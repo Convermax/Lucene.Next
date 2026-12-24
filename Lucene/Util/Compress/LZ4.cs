@@ -5,17 +5,31 @@ using Lucene.Store;
 
 namespace Lucene.Util.Compress;
 
+/// <summary>
+/// <para>
+/// LZ4 compression and decompression routines.
+/// </para>
+/// <para>
+/// https://github.com/lz4/lz4/tree/dev/lib http://fastcompression.blogspot.fr/p/lz4.html
+/// </para>
+/// <para>
+/// The high-compression option is a simpler version of the one of the original algorithm, and
+/// only retains a better hash table that remembers about more occurrences of a previous 4-bytes
+/// sequence, and removes all the logic about handling of the case when overlapping matches are
+/// found.
+/// </para>
+/// </summary>
 public sealed class LZ4
 {
     private LZ4()
     {
     }
 
+    // maximum distance of a reference
     /// <summary>
     /// Window size: this is the maximum supported distance between two strings so that LZ4 can replace
     /// the second one by a reference to the first one.
     /// </summary>
-     // maximum distance of a reference
     public static readonly int MAX_DISTANCE = 1 << 16;
     internal static readonly int MEMORY_USAGE = 14;
     // minimum length of a match
@@ -57,10 +71,10 @@ public sealed class LZ4
     }
 
     /// <summary>
-    /// Decompress at least {@code decompressedLen} bytes into {@code dest[dOff:]}. Please note that
-    /// {@code dest} must be large enough to be able to hold <b>all</b> decompressed data (meaning that
+    /// Decompress at least <c>decompressedLen</c> bytes into <c>dest[dOff:]</c>. Please note that
+    /// <c>dest</c> must be large enough to be able to hold <b>all</b> decompressed data (meaning that
     /// you need to know the total decompressed length). If the given bytes were compressed using a
-    /// preset dictionary then the same dictionary must be provided in {@code dest[dOff-dictLen:dOff]}.
+    /// preset dictionary then the same dictionary must be provided in <c>dest[dOff-dictLen:dOff]</c>.
     /// </summary>
     public static int Decompress(DataInput compressed, int decompressedLen, byte[] dest, int dOff)
     {
@@ -325,18 +339,17 @@ public sealed class LZ4
         /// </summary>
         internal abstract void Reset(byte[] b, int off, int len);
         /// <summary>
-        /// Init {@code dictLen} bytes to be used as a dictionary.
+        /// Init <c>dictLen</c> bytes to be used as a dictionary.
         /// </summary>
         internal abstract void InitDictionary(int dictLen);
         /// <summary>
-        /// Advance the cursor to {@code off} and return an index that stored the same 4 bytes as {@code
-        /// b[o:o+4)}. This may only be called on strictly increasing sequences of offsets. A return
-        /// value of {@code -1} indicates that no other index could be found.
+        /// Advance the cursor to <c>off</c> and return an index that stored the same 4 bytes as <c>b[o:o+4)</c>. This may only be called on strictly increasing sequences of offsets. A return
+        /// value of <c>-1</c> indicates that no other index could be found.
         /// </summary>
         internal abstract int Get(int off);
         /// <summary>
-        /// Return an index that less than {@code off} and stores the same 4 bytes. Unlike {@link #get},
-        /// it doesn't need to be called on increasing offsets. A return value of {@code -1} indicates
+        /// Return an index that less than <c>off</c> and stores the same 4 bytes. Unlike <see cref="Get"/>,
+        /// it doesn't need to be called on increasing offsets. A return value of <c>-1</c> indicates
         /// that no other index could be found.
         /// </summary>
         internal abstract int Previous(int off);
@@ -365,7 +378,7 @@ public sealed class LZ4
 
     /// <summary>
     /// 16 bits per offset. This is by far the most commonly used table since it gets used whenever
-    /// compressing inputs whose size is <  =  6 4 kB.
+    /// compressing inputs whose size is &lt;= 64kB.
     /// </summary>
     private class Table16 : Table
     {
@@ -435,8 +448,7 @@ public sealed class LZ4
     }
 
     /// <summary>
-    /// Simple lossy {@link HashTable} that only stores the last occurrence for each hash on {@code
-    /// 2^14} bytes of memory.
+    /// Simple lossy <see cref="HashTable"/> that only stores the last occurrence for each hash on <c>2^14</c> bytes of memory.
     /// </summary>
     public sealed class FastCompressionHashTable : LZ4.HashTable
     {
@@ -537,9 +549,8 @@ public sealed class LZ4
     }
 
     /// <summary>
-    /// A higher-precision {@link HashTable}. It stores up to 256 occurrences of 4-bytes sequences in
-    /// the last {@code 2^16} bytes, which makes it much more likely to find matches than {@link
-    /// FastCompressionHashTable}.
+    /// A higher-precision <see cref="HashTable"/>. It stores up to 256 occurrences of 4-bytes sequences in
+    /// the last <c>2^16</c> bytes, which makes it much more likely to find matches than <see cref="FastCompressionHashTable"/>.
     /// </summary>
     public sealed class HighCompressionHashTable : LZ4.HashTable
     {
@@ -683,7 +694,7 @@ public sealed class LZ4
     }
 
     /// <summary>
-    /// Compress {@code bytes[off:off+len]} into {@code out} using at most 16kB of memory. {@code ht}
+    /// Compress <c>bytes[off:off+len]</c> into <c>out</c> using at most 16kB of memory. <c>ht</c>
     /// shouldn't be shared across threads but can safely be reused.
     /// </summary>
     public static void Compress(byte[] bytes, int off, int len, DataOutput @out, LZ4.HashTable ht)
@@ -692,11 +703,14 @@ public sealed class LZ4
     }
 
     /// <summary>
-    /// Compress {@code bytes[dictOff+dictLen:dictOff+dictLen+len]} into {@code out} using at most 16kB
-    /// of memory. {@code bytes[dictOff:dictOff+dictLen]} will be used as a dictionary. {@code dictLen}
-    /// must not be greater than {@link LZ4#MAX_DISTANCE 64kB}, the maximum window size.
-    ///
-    /// <p>{@code ht} shouldn't be shared across threads but can safely be reused.
+    /// <para>
+    /// Compress <c>bytes[dictOff+dictLen:dictOff+dictLen+len]</c> into <c>out</c> using at most 16kB
+    /// of memory. <c>bytes[dictOff:dictOff+dictLen]</c> will be used as a dictionary. <c>dictLen</c>
+    /// must not be greater than <see cref="LZ4.MAX_DISTANCE">64kB</see>, the maximum window size.
+    /// </para>
+    /// <para>
+    /// <c>ht</c> shouldn't be shared across threads but can safely be reused.
+    /// </para>
     /// </summary>
     public static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, DataOutput @out, LZ4.HashTable ht)
     {

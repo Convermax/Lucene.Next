@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Common util methods for dealing with <see cref="IndexReader"/>s and <see cref="IndexReaderContext"/>s.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ReaderUtil
 {
     private static readonly int[] EMPTY_INT_ARRAY = new int[0];
@@ -23,7 +27,7 @@ public sealed class ReaderUtil
     }
 
     /// <summary>
-    /// Returns index of the searcher/reader for document <code>n</code> in the array used to construct
+    /// Returns index of the searcher/reader for document <c>n</c> in the array used to construct
     /// this searcher/reader.
     /// </summary>
     public static int SubIndex(int n, int[] docStarts)
@@ -63,7 +67,7 @@ public sealed class ReaderUtil
     }
 
     /// <summary>
-    /// Returns index of the searcher/reader for document <code>n</code> in the array used to construct
+    /// Returns index of the searcher/reader for document <c>n</c> in the array used to construct
     /// this searcher/reader.
     /// </summary>
     public static int SubIndex(int n, IList<LeafReaderContext> leaves)
@@ -103,36 +107,42 @@ public sealed class ReaderUtil
     }
 
     /// <summary>
+    /// <para>
     /// Result of partitioning doc IDs by leaf, including the original input ordinals for
-    /// scatter/gather. {@code docIdsByLeaf[k]} holds the sorted global doc IDs that fall in leaf
-    /// {@code k}, and {@code ordinalsByLeaf[k][i]} is the index in the original {@code globalDocIds}
-    /// input array of the doc ID at {@code docIdsByLeaf[k][i]}.
-    ///
-    /// <p>Both arrays have the same shape: {@code ordinalsByLeaf[k].length == docIdsByLeaf[k].length}
-    /// for every leaf {@code k}.
+    /// scatter/gather. <c>docIdsByLeaf[k]</c> holds the sorted global doc IDs that fall in leaf
+    /// <c>k</c>, and <c>ordinalsByLeaf[k][i]</c> is the index in the original <c>globalDocIds</c>
+    /// input array of the doc ID at <c>docIdsByLeaf[k][i]</c>.
+    /// </para>
+    /// <para>
+    /// Both arrays have the same shape: <c>ordinalsByLeaf[k].length == docIdsByLeaf[k].length</c>
+    /// for every leaf <c>k</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "docIdsByLeaf">per-leaf sorted global doc IDs; {@code docIdsByLeaf[k]} holds the doc IDs
-    /// that fall in leaf {@code k} (empty if none)</param>
-    /// <param name = "ordinalsByLeaf">per-leaf original input positions; {@code ordinalsByLeaf[k][i]} is the
-    /// index in the original input array of the doc ID at {@code docIdsByLeaf[k][i]}</param>
+    /// <param name="docIdsByLeaf">per-leaf sorted global doc IDs; <c>docIdsByLeaf[k]</c> holds the doc IDs
+    /// that fall in leaf <c>k</c> (empty if none)</param>
+    /// <param name="ordinalsByLeaf">per-leaf original input positions; <c>ordinalsByLeaf[k][i]</c> is the
+    /// index in the original input array of the doc ID at <c>docIdsByLeaf[k][i]</c></param>
     public record PartitionedHits(int[][] docIdsByLeaf, int[][] ordinalsByLeaf)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Partitions global doc IDs by leaf, tracking each doc ID's original position in the input array
     /// so callers can reassemble per-leaf results back to input order (scatter/gather).
-    ///
-    /// <p>Doc IDs may be supplied in any order (e.g., ranking order); within each leaf the returned
+    /// </para>
+    /// <para>
+    /// Doc IDs may be supplied in any order (e.g., ranking order); within each leaf the returned
     /// doc IDs are sorted in ascending order. For every partitioned doc ID the result also records its
-    /// index in the original {@code globalDocIds} array, so callers can map per-leaf results back to
-    /// input order. Callers that do not need the ordinals can simply ignore {@link
-    /// PartitionedHits#ordinalsByLeaf()} and use {@link PartitionedHits#docIdsByLeaf()}.
-    ///
-    /// <p>The input array is not mutated.
+    /// index in the original <c>globalDocIds</c> array, so callers can map per-leaf results back to
+    /// input order. Callers that do not need the ordinals can simply ignore <c>PartitionedHits.OrdinalsByLeaf()</c> and use <c>PartitionedHits.DocIdsByLeaf()</c>.
+    /// </para>
+    /// <para>
+    /// The input array is not mutated.
+    /// </para>
     /// </summary>
-    /// <param name = "globalDocIds">global doc IDs in any order (e.g., ranking order)</param>
-    /// <param name = "leaves">the index reader's leaves</param>
+    /// <param name="globalDocIds">global doc IDs in any order (e.g., ranking order)</param>
+    /// <param name="leaves">the index reader's leaves</param>
     /// <returns>per-leaf sorted doc IDs alongside per-leaf ordinals into the input array</returns>
     public static PartitionedHits PartitionByLeaf(int[] globalDocIds, IList<LeafReaderContext> leaves)
     {

@@ -3,6 +3,16 @@ using System.Text;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 
+/// <summary>
+/// <para>
+/// This tree structure stores the hyphenation patterns in an efficient way for fast lookup. It
+/// provides the provides the method to hyphenate a word.
+/// </para>
+/// <para>
+/// This class has been taken from the Apache FOP project (http://xmlgraphics.apache.org/fop/).
+/// They have been slightly modified.
+/// </para>
+/// </summary>
 public class HyphenationTree : TernaryTree, PatternConsumer
 {
     /// <summary>
@@ -165,24 +175,22 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     }
 
     /// <summary>
+    /// <para>
     /// Search for all possible partial matches of word starting at index an update interletter values.
-    /// In other words, it does something like: <code>
-    /// for(i=0; i&lt;patterns.length; i++) {
-    /// if ( word.substring(index).startsWidth(patterns[i]) )
-    /// update_interletter_values(patterns[i]);
-    /// }
-    /// </code>
-    ///
-    /// <p>But it is done in an efficient way since the patterns are stored in a ternary tree. In fact,
+    /// In other words, it does something like: <c>for(i=0; i&lt;patterns.length; i++) { if ( word.substring(index).startsWidth(patterns[i]) ) update_interletter_values(patterns[i]); }</c>
+    /// </para>
+    /// <para>
+    /// But it is done in an efficient way since the patterns are stored in a ternary tree. In fact,
     /// this is the whole purpose of having the tree: doing this search without having to test every
     /// single pattern. The number of patterns for languages such as English range from 4000 to 10000.
     /// Thus, doing thousands of string comparisons for each word to hyphenate would be really slow
     /// without the tree. The tradeoff is memory, but using a ternary tree instead of a trie, almost
     /// halves the memory used by Lout or TeX. It's also faster than using a hash table
+    /// </para>
     /// </summary>
-    /// <param name = "word">null terminated word to match</param>
-    /// <param name = "index">start index from word</param>
-    /// <param name = "il">interletter values array to update</param>
+    /// <param name="word">null terminated word to match</param>
+    /// <param name="index">start index from word</param>
+    /// <param name="il">interletter values array to update</param>
     protected virtual void SearchPatterns(char[] word, int index, byte[] il)
     {
         byte[] values;
@@ -269,10 +277,10 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     /// <summary>
     /// Hyphenate word and return a Hyphenation object.
     /// </summary>
-    /// <param name = "word">the word to be hyphenated</param>
-    /// <param name = "remainCharCount">Minimum number of characters allowed before the hyphenation point.</param>
-    /// <param name = "pushCharCount">Minimum number of characters allowed after the hyphenation point.</param>
-    /// <returns>a {@link Hyphenation Hyphenation} object representing the hyphenated word or null if
+    /// <param name="word">the word to be hyphenated</param>
+    /// <param name="remainCharCount">Minimum number of characters allowed before the hyphenation point.</param>
+    /// <param name="pushCharCount">Minimum number of characters allowed after the hyphenation point.</param>
+    /// <returns>a <see cref="Hyphenation">Hyphenation</see> object representing the hyphenated word or null if
     ///     word is not hyphenated.</returns>
     public virtual Hyphenation Hyphenate(string word, int remainCharCount, int pushCharCount)
     {
@@ -293,12 +301,12 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     /// <summary>
     /// Hyphenate word and return an array of hyphenation points.
     /// </summary>
-    /// <param name = "w">char array that contains the word</param>
-    /// <param name = "offset">Offset to first character in word</param>
-    /// <param name = "len">Length of word</param>
-    /// <param name = "remainCharCount">Minimum number of characters allowed before the hyphenation point.</param>
-    /// <param name = "pushCharCount">Minimum number of characters allowed after the hyphenation point.</param>
-    /// <returns>a {@link Hyphenation Hyphenation} object representing the hyphenated word or null if
+    /// <param name="w">char array that contains the word</param>
+    /// <param name="offset">Offset to first character in word</param>
+    /// <param name="len">Length of word</param>
+    /// <param name="remainCharCount">Minimum number of characters allowed before the hyphenation point.</param>
+    /// <param name="pushCharCount">Minimum number of characters allowed after the hyphenation point.</param>
+    /// <returns>a <see cref="Hyphenation">Hyphenation</see> object representing the hyphenated word or null if
     ///     word is not hyphenated.</returns>
     public virtual Hyphenation Hyphenate(char[] w, int offset, int len, int remainCharCount, int pushCharCount)
     {
@@ -421,7 +429,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     }
 
     /// <summary>
-    /// Add a character class to the tree. It is used by {@link PatternParser PatternParser} as
+    /// Add a character class to the tree. It is used by <see cref="PatternParser">PatternParser</see> as
     /// callback to add character classes. Character classes define the valid word characters for
     /// hyphenation. If a word contains a character not defined in any of the classes, it is not
     /// hyphenated. It also defines a way to normalize the characters in order to compare them with the
@@ -445,22 +453,22 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     }
 
     /// <summary>
-    /// Add an exception to the tree. It is used by {@link PatternParser PatternParser} class as
+    /// Add an exception to the tree. It is used by <see cref="PatternParser">PatternParser</see> class as
     /// callback to store the hyphenation exceptions.
     /// </summary>
-    /// <param name = "word">normalized word</param>
-    /// <param name = "hyphenatedword">a vector of alternating strings and {@link Hyphen hyphen} objects.</param>
+    /// <param name="word">normalized word</param>
+    /// <param name="hyphenatedword">a vector of alternating strings and <see cref="Hyphen">hyphen</see> objects.</param>
     public virtual void AddException(string word, List<object> hyphenatedword)
     {
         stoplist.Put(word, hyphenatedword);
     }
 
     /// <summary>
-    /// Add a pattern to the tree. Mainly, to be used by {@link PatternParser PatternParser} class as
+    /// Add a pattern to the tree. Mainly, to be used by <see cref="PatternParser">PatternParser</see> class as
     /// callback to add a pattern to the tree.
     /// </summary>
-    /// <param name = "pattern">the hyphenation pattern</param>
-    /// <param name = "ivalue">interletter weight values indicating the desirability and priority of hyphenating
+    /// <param name="pattern">the hyphenation pattern</param>
+    /// <param name="ivalue">interletter weight values indicating the desirability and priority of hyphenating
     ///     at a given point within the pattern. It should contain only digit characters. (i.e. '0' to
     ///     '9').</param>
     public virtual void AddPattern(string pattern, string ivalue)

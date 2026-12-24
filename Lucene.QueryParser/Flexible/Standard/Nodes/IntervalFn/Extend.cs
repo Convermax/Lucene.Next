@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.Extend(IntervalsSource, int, int)</c>.
+/// </summary>
 public class Extend : IntervalFunction
 {
     private readonly int before, after;

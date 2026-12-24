@@ -4,6 +4,16 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// A field that contains a single byte numeric vector (or none) for each document. Vectors are dense
+/// - that is, every dimension of a vector contains an explicit value, stored packed into an array
+/// (of type byte[]) whose length is the vector dimension. Values can be retrieved using <see cref="ByteVectorValues"/>, which is a forward-only docID-based iterator and also offers random-access by
+/// dense ordinal (not docId). <see cref="VectorSimilarityFunction"/> may be used to compare vectors at
+/// query time (for example as part of result ranking). A KnnByteVectorField may be associated with a
+/// search similarity function defining the metric used for nearest-neighbor search among vectors of
+/// that field.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class KnnByteVectorField : Field
 {
     private static FieldType CreateType(byte[] v, VectorSimilarityFunction similarityFunction)
@@ -45,9 +55,9 @@ public class KnnByteVectorField : Field
     /// <summary>
     /// A convenience method for creating a vector field type.
     /// </summary>
-    /// <param name = "dimension">dimension of vectors</param>
-    /// <param name = "similarityFunction">a function defining vector proximity.</param>
-    /// <exception cref = "IllegalArgumentException">if any parameter is null, or has dimension &gt; 1024.</exception>
+    /// <param name="dimension">dimension of vectors</param>
+    /// <param name="similarityFunction">a function defining vector proximity.</param>
+    /// <exception cref="ArgumentException">if any parameter is null, or has dimension &gt; 1024.</exception>
     public static FieldType CreateFieldType(int dimension, VectorSimilarityFunction similarityFunction)
     {
         FieldType type = new FieldType();
@@ -59,13 +69,13 @@ public class KnnByteVectorField : Field
     /// <summary>
     /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
     /// no value. Vectors of a single field share the same dimension and similarity function. Note that
-    /// some vector similarities (like {@link VectorSimilarityFunction#DOT_PRODUCT}) require values to
+    /// some vector similarities (like <c>VectorSimilarityFunction.DOT_PRODUCT</c>) require values to
     /// be constant-length.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "vector">value</param>
-    /// <param name = "similarityFunction">a function defining vector proximity.</param>
-    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
+    /// <param name="name">field name</param>
+    /// <param name="vector">value</param>
+    /// <param name="similarityFunction">a function defining vector proximity.</param>
+    /// <exception cref="ArgumentException">if any parameter is null, or the vector is empty or has
     ///     dimension &gt; 1024.</exception>
     public KnnByteVectorField(string name, byte[] vector, VectorSimilarityFunction similarityFunction) : base(name, CreateType(vector, similarityFunction))
     {
@@ -78,9 +88,9 @@ public class KnnByteVectorField : Field
     /// single-valued: each document has either one value or no value. Vectors of a single field share
     /// the same dimension and similarity function.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "vector">value</param>
-    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
+    /// <param name="name">field name</param>
+    /// <param name="vector">value</param>
+    /// <exception cref="ArgumentException">if any parameter is null, or the vector is empty or has
     ///     dimension &gt; 1024.</exception>
     public KnnByteVectorField(string name, byte[] vector) : this(name, vector, VectorSimilarityFunction.EUCLIDEAN)
     {
@@ -90,10 +100,10 @@ public class KnnByteVectorField : Field
     /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
     /// no value. Vectors of a single field share the same dimension and similarity function.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "vector">value</param>
-    /// <param name = "fieldType">field type</param>
-    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
+    /// <param name="name">field name</param>
+    /// <param name="vector">value</param>
+    /// <param name="fieldType">field type</param>
+    /// <exception cref="ArgumentException">if any parameter is null, or the vector is empty or has
     ///     dimension &gt; 1024.</exception>
     public KnnByteVectorField(string name, byte[] vector, FieldType fieldType) : base(name, fieldType)
     {

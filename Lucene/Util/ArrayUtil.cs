@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Methods for manipulating arrays.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ArrayUtil
 {
     private static readonly string PARSING_EXCEPTION_MESSAGE = "Unable to parse";
@@ -21,11 +25,11 @@ public sealed class ArrayUtil
     /// <summary>
     /// Parses a char array into an int.
     /// </summary>
-    /// <param name = "chars">the character array</param>
-    /// <param name = "offset">The offset into the array</param>
-    /// <param name = "len">The length</param>
+    /// <param name="chars">the character array</param>
+    /// <param name="offset">The offset into the array</param>
+    /// <param name="len">The length</param>
     /// <returns>the int</returns>
-    /// <exception cref = "NumberFormatException">if it can't parse</exception>
+    /// <exception cref="FormatException">if it can't parse</exception>
     public static int ParseInt(char[] chars, int offset, int len)
     {
         return ParseInt(chars, offset, len, 10);
@@ -36,10 +40,10 @@ public sealed class ArrayUtil
     /// NumberFormatException if the string does not represent an int quantity. The second argument
     /// specifies the radix to use when parsing the value.
     /// </summary>
-    /// <param name = "chars">a string representation of an int quantity.</param>
-    /// <param name = "radix">the base to use for conversion.</param>
+    /// <param name="chars">a string representation of an int quantity.</param>
+    /// <param name="radix">the base to use for conversion.</param>
     /// <returns>int the value represented by the argument</returns>
-    /// <exception cref = "NumberFormatException">if the argument could not be parsed as an int quantity.</exception>
+    /// <exception cref="FormatException">if the argument could not be parsed as an int quantity.</exception>
     public static int ParseInt(char[] chars, int offset, int len, int radix)
     {
         if (chars == null || radix < Character.MinRadix || radix > Character.MaxRadix)
@@ -111,17 +115,19 @@ public sealed class ArrayUtil
      END APACHE HARMONY CODE
      */
     /// <summary>
+    /// <para>
     /// Returns an array size &gt;= minTargetSize, generally over-allocating exponentially to achieve
     /// amortized linear-time cost as the array grows.
-    ///
-    /// <p>NOTE: this was originally borrowed from Python 2.4.2 listobject.c sources (attribution in
+    /// </para>
+    /// <para>
+    /// NOTE: this was originally borrowed from Python 2.4.2 listobject.c sources (attribution in
     /// LICENSE.txt), but has now been substantially changed based on discussions from java-dev thread
     /// with subject "Dynamic array reallocation algorithms", started on Jan 12 2010.
+    /// </para>
     /// </summary>
-    /// <param name = "minTargetSize">Minimum required value to be returned.</param>
-    /// <param name = "bytesPerElement">Bytes used by each element of the array. See constants in {@link
-    ///     RamUsageEstimator}.</param>
-    /// <remarks>@lucene.internal</remarks>
+    /// <param name="minTargetSize">Minimum required value to be returned.</param>
+    /// <param name="bytesPerElement">Bytes used by each element of the array. See constants in <see cref="RamUsageEstimator"/>.</param>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int Oversize(int minTargetSize, int bytesPerElement)
     {
         if (minTargetSize < 0)
@@ -190,7 +196,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static T[] GrowExact<T>(T[] array, int newLength)
     {
@@ -213,7 +219,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static T[] Grow<T>(T[] array, int minSize)
@@ -230,7 +236,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static short[] GrowExact(short[] array, int newLength)
     {
@@ -245,7 +251,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static short[] Grow(short[] array, int minSize)
@@ -269,7 +275,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static float[] GrowExact(float[] array, int newLength)
     {
@@ -283,7 +289,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static float[] Grow(float[] array, int minSize)
@@ -309,7 +315,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static double[] GrowExact(double[] array, int newLength)
     {
@@ -323,7 +329,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static double[] Grow(double[] array, int minSize)
@@ -347,7 +353,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static int[] GrowExact(int[] array, int newLength)
     {
@@ -361,8 +367,8 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minLength}, generally over-allocating
-    /// exponentially, but never allocating more than {@code maxLength} elements.
+    /// Returns an array whose size is at least <c>minLength</c>, generally over-allocating
+    /// exponentially, but never allocating more than <c>maxLength</c> elements.
     /// </summary>
     public static int[] GrowInRange(int[] array, int minLength, int maxLength)
     {
@@ -383,7 +389,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minLength} but not over {@code maxLength},
+    /// Returns an array whose size is at least <c>minLength</c> but not over <c>maxLength</c>,
     /// growing exponentially if it needs to grow.
     /// </summary>
     public static float[] GrowInRange(float[] array, int minLength, int maxLength)
@@ -405,7 +411,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static int[] Grow(int[] array, int minSize)
@@ -414,7 +420,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially, and it will not copy the origin data to the new array
     /// </summary>
     public static int[] GrowNoCopy(int[] array, int minSize)
@@ -438,7 +444,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static long[] GrowExact(long[] array, int newLength)
     {
@@ -452,7 +458,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static long[] Grow(long[] array, int minSize)
@@ -468,7 +474,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially, and it will not copy the origin data to the new array
     /// </summary>
     public static long[] GrowNoCopy(long[] array, int minSize)
@@ -492,7 +498,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static byte[] GrowExact(byte[] array, int newLength)
     {
@@ -506,7 +512,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static byte[] Grow(byte[] array, int minSize)
@@ -522,7 +528,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially, and it will not copy the origin data to the new array
     /// </summary>
     public static byte[] GrowNoCopy(byte[] array, int minSize)
@@ -547,7 +553,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns a new array whose size is exact the specified {@code newLength} without over-allocating
+    /// Returns a new array whose size is exact the specified <c>newLength</c> without over-allocating
     /// </summary>
     public static char[] GrowExact(char[] array, int newLength)
     {
@@ -561,7 +567,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Returns an array whose size is at least {@code minSize}, generally over-allocating
+    /// Returns an array whose size is at least <c>minSize</c>, generally over-allocating
     /// exponentially
     /// </summary>
     public static char[] Grow(char[] array, int minSize)
@@ -596,7 +602,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Swap values stored in slots <code>i</code> and <code>j</code>
+    /// Swap values stored in slots <c>i</c> and <c>j</c>
     /// </summary>
     public static void Swap<T>(T[] arr, int i, int j)
     {
@@ -607,12 +613,12 @@ public sealed class ArrayUtil
 
     // intro-sorts
     /// <summary>
-    /// Sorts the given array slice using the {@link Comparator}. This method uses the intro sort
+    /// Sorts the given array slice using the <see cref="IComparer{T}"/>. This method uses the intro sort
     /// algorithm, but falls back to insertion sort for small arrays.
     /// </summary>
-    /// <param name = "fromIndex">start index (inclusive)</param>
-    /// <param name = "toIndex">end index (exclusive)</param>
-    /// <remarks>@seeIntroSorter</remarks>
+    /// <param name="fromIndex">start index (inclusive)</param>
+    /// <param name="toIndex">end index (exclusive)</param>
+    /// <seealso cref="IntroSorter"/>
     public static void IntroSort<T>(T[] a, int fromIndex, int toIndex, IComparer<T> comp)
     {
         if (toIndex - fromIndex <= 1)
@@ -621,10 +627,10 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Sorts the given array using the {@link Comparator}. This method uses the intro sort algorithm,
+    /// Sorts the given array using the <see cref="IComparer{T}"/>. This method uses the intro sort algorithm,
     /// but falls back to insertion sort for small arrays.
     /// </summary>
-    /// <remarks>@seeIntroSorter</remarks>
+    /// <seealso cref="IntroSorter"/>
     public static void IntroSort<T>(T[] a, IComparer<T> comp)
     {
         IntroSort(a, 0, a.Length, comp);
@@ -634,9 +640,9 @@ public sealed class ArrayUtil
     /// Sorts the given array slice in natural order. This method uses the intro sort algorithm, but
     /// falls back to insertion sort for small arrays.
     /// </summary>
-    /// <param name = "fromIndex">start index (inclusive)</param>
-    /// <param name = "toIndex">end index (exclusive)</param>
-    /// <remarks>@seeIntroSorter</remarks>
+    /// <param name="fromIndex">start index (inclusive)</param>
+    /// <param name="toIndex">end index (exclusive)</param>
+    /// <seealso cref="IntroSorter"/>
     public static void IntroSort<T>(T[] a, int fromIndex, int toIndex)
         where T : IComparable<T>
     {
@@ -649,7 +655,7 @@ public sealed class ArrayUtil
     /// Sorts the given array in natural order. This method uses the intro sort algorithm, but falls
     /// back to insertion sort for small arrays.
     /// </summary>
-    /// <remarks>@seeIntroSorter</remarks>
+    /// <seealso cref="IntroSorter"/>
     public static void IntroSort<T>(T[] a)
         where T : IComparable<T>
     {
@@ -658,12 +664,12 @@ public sealed class ArrayUtil
 
     // tim sorts:
     /// <summary>
-    /// Sorts the given array slice using the {@link Comparator}. This method uses the Tim sort
+    /// Sorts the given array slice using the <see cref="IComparer{T}"/>. This method uses the Tim sort
     /// algorithm, but falls back to binary sort for small arrays.
     /// </summary>
-    /// <param name = "fromIndex">start index (inclusive)</param>
-    /// <param name = "toIndex">end index (exclusive)</param>
-    /// <remarks>@seeTimSorter</remarks>
+    /// <param name="fromIndex">start index (inclusive)</param>
+    /// <param name="toIndex">end index (exclusive)</param>
+    /// <seealso cref="TimSorter"/>
     public static void TimSort<T>(T[] a, int fromIndex, int toIndex, IComparer<T> comp)
     {
         if (toIndex - fromIndex <= 1)
@@ -672,10 +678,10 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Sorts the given array using the {@link Comparator}. This method uses the Tim sort algorithm,
+    /// Sorts the given array using the <see cref="IComparer{T}"/>. This method uses the Tim sort algorithm,
     /// but falls back to binary sort for small arrays.
     /// </summary>
-    /// <remarks>@seeTimSorter</remarks>
+    /// <seealso cref="TimSorter"/>
     public static void TimSort<T>(T[] a, IComparer<T> comp)
     {
         TimSort(a, 0, a.Length, comp);
@@ -685,9 +691,9 @@ public sealed class ArrayUtil
     /// Sorts the given array slice in natural order. This method uses the Tim sort algorithm, but
     /// falls back to binary sort for small arrays.
     /// </summary>
-    /// <param name = "fromIndex">start index (inclusive)</param>
-    /// <param name = "toIndex">end index (exclusive)</param>
-    /// <remarks>@seeTimSorter</remarks>
+    /// <param name="fromIndex">start index (inclusive)</param>
+    /// <param name="toIndex">end index (exclusive)</param>
+    /// <seealso cref="TimSorter"/>
     public static void TimSort<T>(T[] a, int fromIndex, int toIndex)
         where T : IComparable<T>
     {
@@ -700,7 +706,7 @@ public sealed class ArrayUtil
     /// Sorts the given array in natural order. This method uses the Tim sort algorithm, but falls back
     /// to binary sort for small arrays.
     /// </summary>
-    /// <remarks>@seeTimSorter</remarks>
+    /// <seealso cref="TimSorter"/>
     public static void TimSort<T>(T[] a)
         where T : IComparable<T>
     {
@@ -708,18 +714,21 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Reorganize {@code arr[from:to]} so that the element at offset k is at the same position as if
-    /// {@code arr[from:to]} was sorted, and all elements on its left are less than or equal to it, and
+    /// <para>
+    /// Reorganize <c>arr[from:to]</c> so that the element at offset k is at the same position as if
+    /// <c>arr[from:to]</c> was sorted, and all elements on its left are less than or equal to it, and
     /// all elements on its right are greater than or equal to it.
-    ///
-    /// <p>This runs in linear time on average and in {@code n log(n)} time in the worst case.
+    /// </para>
+    /// <para>
+    /// This runs in linear time on average and in <c>n log(n)</c> time in the worst case.
+    /// </para>
     /// </summary>
-    /// <param name = "arr">Array to be re-organized.</param>
-    /// <param name = "from">Starting index for re-organization. Elements before this index will be left as is.</param>
-    /// <param name = "to">Ending index. Elements after this index will be left as is.</param>
-    /// <param name = "k">Index of element to sort from. Value must be less than 'to' and greater than or equal
+    /// <param name="arr">Array to be re-organized.</param>
+    /// <param name="from">Starting index for re-organization. Elements before this index will be left as is.</param>
+    /// <param name="to">Ending index. Elements after this index will be left as is.</param>
+    /// <param name="k">Index of element to sort from. Value must be less than 'to' and greater than or equal
     ///     to 'from'.</param>
-    /// <param name = "comparator">Comparator to use for sorting</param>
+    /// <param name="comparator">Comparator to use for sorting</param>
     public static void Select<T>(T[] arr, int from, int to, int k, IComparer<T> comparator)
     {
         new AnonymousIntroSelector<T>(arr, comparator).Select(from, to, k);
@@ -958,7 +967,7 @@ public sealed class ArrayUtil
     /// </summary>
     /// <summary>
     /// Compare bytes starting from the given offsets. The return value has the same contract as
-    /// {@link Comparator#compare(Object, Object)}.
+    /// <c>IComparer.Compare(object, object)</c>.
     /// </summary>
     public delegate int ByteArrayComparator(byte[] a, int aI, byte[] b, int bI);
 

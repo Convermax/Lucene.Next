@@ -4,17 +4,20 @@ using Lucene.Search;
 namespace Lucene.Index;
 
 /// <summary>
-/// Vector values restricted to {@code [start, end)} rather than merely masked.
-///
-/// <p>Merging vectors walks every value with {@link KnnVectorValues.DocIndexIterator#nextDoc()} and
-/// drops whatever the document map sends to {@code -1}, having already read it. Each output of a
+/// <para>
+/// Vector values restricted to <c>[start, end)</c> rather than merely masked.
+/// </para>
+/// <para>
+/// Merging vectors walks every value with <c>Lucene.Index.KnnVectorValues.DocIndexIterator.NextDoc()</c> and
+/// drops whatever the document map sends to <c>-1</c>, having already read it. Each output of a
 /// partitioned merge would therefore read every vector of every input, and k outputs would read them
 /// k times -- which for a vector index is most of the data. Seeking to the range instead makes the
 /// outputs together read each vector once.
-///
-/// <p>Only the iteration is restricted. Ordinals still belong to the reader underneath, so {@code
-/// vectorValue(ord)} is unchanged and {@link KnnVectorValues#size()} still reports what that reader
+/// </para>
+/// <para>
+/// Only the iteration is restricted. Ordinals still belong to the reader underneath, so <c>vectorValue(ord)</c> is unchanged and <see cref="KnnVectorValues.Size()"/> still reports what that reader
 /// holds: a caller reaches a value through the ordinal an iterator gave it, never by counting.
+/// </para>
 /// </summary>
 internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
 {
@@ -30,11 +33,14 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
     }
 
     /// <summary>
+    /// <para>
     /// The reader underneath, however many times it has been narrowed.
-    ///
-    /// <p>Every output of one partitioned merge narrows the same reader, so anything that must happen
-    /// once per reader -- {@link KnnVectorsReader#finishMerge()} -- has to be able to tell that these
+    /// </para>
+    /// <para>
+    /// Every output of one partitioned merge narrows the same reader, so anything that must happen
+    /// once per reader -- <c>KnnVectorsReader.FinishMerge()</c> -- has to be able to tell that these
     /// are the same reader.
+    /// </para>
     /// </summary>
     internal static KnnVectorsReader Unwrap(KnnVectorsReader reader)
     {

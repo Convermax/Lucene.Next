@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Abstract dictionary base class.
+/// </summary>
 public abstract class BinaryDictionary
 {
     public static readonly string DICT_FILENAME_SUFFIX = "$buffer.dat";
@@ -11,6 +14,9 @@ public abstract class BinaryDictionary
     public static readonly string POSDICT_FILENAME_SUFFIX = "$posDict.dat";
 }
 
+/// <summary>
+/// Abstract dictionary base class.
+/// </summary>
 public abstract class BinaryDictionary<T> : Dictionary<T>
     where T : MorphData
 {

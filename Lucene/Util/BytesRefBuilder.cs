@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A builder for <see cref="BytesRef"/> instances.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BytesRefBuilder
 {
     private readonly BytesRef @ref;
@@ -52,7 +56,7 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Ensure that this builder can hold at least <code>capacity</code> bytes without resizing.
+    /// Ensure that this builder can hold at least <c>capacity</c> bytes without resizing.
     /// </summary>
     public virtual void Grow(int capacity)
     {
@@ -60,7 +64,7 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Used to grow the builder without copying bytes. see {@link ArrayUtil#growNoCopy(byte[], int)}.
+    /// Used to grow the builder without copying bytes. see <see cref="ArrayUtil.GrowNoCopy(byte[], int)"/>.
     /// </summary>
     public virtual void GrowNoCopy(int capacity)
     {
@@ -111,8 +115,7 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Replace the content of this builder with the provided bytes. Equivalent to calling {@link
-    /// #clear()} and then {@link #append(byte[], int, int)}.
+    /// Replace the content of this builder with the provided bytes. Equivalent to calling <see cref="Clear()"/> and then <see cref="Append(byte[], int, int)"/>.
     /// </summary>
     public virtual void CopyBytes(byte[] b, int off, int len)
     {
@@ -124,8 +127,7 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Replace the content of this builder with the provided bytes. Equivalent to calling {@link
-    /// #clear()} and then {@link #append(BytesRef)}.
+    /// Replace the content of this builder with the provided bytes. Equivalent to calling <see cref="Clear()"/> and then <see cref="Append(BytesRef)"/>.
     /// </summary>
     public virtual void CopyBytes(BytesRef @ref)
     {
@@ -133,8 +135,7 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Replace the content of this builder with the provided bytes. Equivalent to calling {@link
-    /// #clear()} and then {@link #append(BytesRefBuilder)}.
+    /// Replace the content of this builder with the provided bytes. Equivalent to calling <see cref="Clear()"/> and then <see cref="Append(BytesRefBuilder)"/>.
     /// </summary>
     public virtual void CopyBytes(BytesRefBuilder builder)
     {
@@ -171,8 +172,8 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Return a {@link BytesRef} that points to the internal content of this builder. Any update to
-    /// the content of this builder might invalidate the provided <code>ref</code> and vice-versa.
+    /// Return a <see cref="BytesRef"/> that points to the internal content of this builder. Any update to
+    /// the content of this builder might invalidate the provided <c>ref</c> and vice-versa.
     /// </summary>
     public virtual BytesRef Get()
     {
@@ -182,7 +183,7 @@ public class BytesRefBuilder
     }
 
     /// <summary>
-    /// Build a new {@link BytesRef} that has the same content as this buffer.
+    /// Build a new <see cref="BytesRef"/> that has the same content as this buffer.
     /// </summary>
     public virtual BytesRef ToBytesRef()
     {

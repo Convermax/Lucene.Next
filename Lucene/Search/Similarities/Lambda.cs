@@ -1,5 +1,10 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// The <i>lambda (λ_w)</i> parameter in information-based models.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="IBSimilarity"/>
 public abstract class Lambda
 {
     /// <summary>

@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Hi;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="HindiStemmer"/> to stem Hindi words.
+/// </summary>
 public sealed class HindiStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

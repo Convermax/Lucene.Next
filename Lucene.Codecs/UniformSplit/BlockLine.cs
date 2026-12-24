@@ -4,6 +4,26 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// One term block line.
+/// </para>
+/// <para>
+/// Contains a term and its details as a <see cref="Lucene.Codecs.BlockTermState"/>.
+/// </para>
+/// <para>
+/// The line is written to the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see> in two parts. The first part is the term followed by an offset to the details region. The
+/// second part is the term <see cref="Lucene.Codecs.BlockTermState"/>, written in the details region, after all the
+/// terms of the block.
+/// </para>
+/// <para>
+/// The separate details region allows fast scan of the terms without having to decode the details
+/// for each term. At read time, the <see cref="Lucene.Codecs.UniformSplit.BlockLine.Serializer.ReadLine"/> only reads the term and
+/// its offset to the details. The corresponding <see cref="Lucene.Codecs.BlockTermState"/> is decoded on demand in the
+/// <see cref="BlockReader"/> (see <see cref="BlockReader.ReadTermStateIfNotRead"/>).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockLine : Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockLine));
@@ -14,14 +34,14 @@ public class BlockLine : Accountable
     /// </summary>
     protected readonly BlockTermState termState;
     /// <summary>
-    /// Constructor used for writing a {@link BlockLine}.
+    /// Constructor used for writing a <see cref="Lucene.Codecs.UniformSplit.BlockLine"/>.
     /// </summary>
     public BlockLine(TermBytes termBytes, BlockTermState termState) : this(termBytes, -1, termState)
     {
     }
 
     /// <summary>
-    /// Constructor used for reading a {@link BlockLine}.
+    /// Constructor used for reading a <see cref="Lucene.Codecs.UniformSplit.BlockLine"/>.
     /// </summary>
     public BlockLine(TermBytes termBytes, int termStateRelativeOffset) : this(termBytes, termStateRelativeOffset, null)
     {
@@ -34,7 +54,7 @@ public class BlockLine : Accountable
     }
 
     /// <summary>
-    /// Resets this {@link BlockLine} to reuse it when reading.
+    /// Resets this <see cref="Lucene.Codecs.UniformSplit.BlockLine"/> to reuse it when reading.
     /// </summary>
     protected virtual BlockLine Reset(TermBytes termBytes, int termStateRelativeOffset)
     {
@@ -50,9 +70,7 @@ public class BlockLine : Accountable
         return termBytes;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>The offset of the {@link lucene.index.TermState} bytes in the block,
+    /// <returns>The offset of the <c>lucene.index.TermState</c> bytes in the block,
     ///     relatively to the term states base offset.</returns>
     public virtual int GetTermStateRelativeOffset()
     {
@@ -80,9 +98,9 @@ public class BlockLine : Accountable
         /// <summary>
         /// Reads the current line.
         /// </summary>
-        /// <param name = "isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
-        ///     {@code true} for the first and middle term, {@code false} for other terms.</param>
-        /// <param name = "reuse">A {@link BlockLine} instance to reuse; or null if none.</param>
+        /// <param name="isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
+        ///     <c>true</c> for the first and middle term, <c>false</c> for other terms.</param>
+        /// <param name="reuse">A <see cref="BlockLine"/> instance to reuse; or null if none.</param>
         public virtual BlockLine ReadLine(DataInput blockInput, bool isIncrementalEncodingSeed, BlockLine reuse)
         {
             int termStateRelativeOffset = blockInput.ReadVInt();
@@ -97,11 +115,11 @@ public class BlockLine : Accountable
         /// <summary>
         /// Writes a line and its offset to the corresponding term state details in the details region.
         /// </summary>
-        /// <param name = "blockOutput">The output pointing to the block terms region.</param>
-        /// <param name = "termStateRelativeOffset">The offset to the corresponding term state details in the
+        /// <param name="blockOutput">The output pointing to the block terms region.</param>
+        /// <param name="termStateRelativeOffset">The offset to the corresponding term state details in the
         ///     details region.</param>
-        /// <param name = "isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
-        ///     {@code true} for the first and middle term, {@code false} for other terms.</param>
+        /// <param name="isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
+        ///     <c>true</c> for the first and middle term, <c>false</c> for other terms.</param>
         public virtual void WriteLine(DataOutput blockOutput, BlockLine line, BlockLine previousLine, int termStateRelativeOffset, bool isIncrementalEncodingSeed)
         {
             blockOutput.WriteVInt(termStateRelativeOffset);
@@ -191,8 +209,8 @@ public class BlockLine : Accountable
         }
 
         /// <summary>
-        /// Reads {@code length} bytes from the given {@link DataInput} and stores them at {@code offset}
-        /// in {@code bytes.bytes}.
+        /// Reads <c>length</c> bytes from the given <see cref="DataInput"/> and stores them at <c>offset</c>
+        /// in <c>bytes.bytes</c>.
         /// </summary>
         protected virtual void ReadBytes(DataInput input, BytesRef bytes, int offset, int length)
         {

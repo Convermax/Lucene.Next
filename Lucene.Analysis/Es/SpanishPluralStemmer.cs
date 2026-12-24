@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.Es;
 
+/// <summary>
+/// <para>
+/// Plural Stemmer for Spanish
+/// </para>
+/// <para>
+/// This stemmer implements the rules described in:
+/// <i>http://www.wikilengua.org/index.php/Plural_(formación)</i>
+/// </para>
+/// </summary>
 internal class SpanishPluralStemmer
 {
     private static readonly CharArraySet invariants;

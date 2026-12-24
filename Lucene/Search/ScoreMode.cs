@@ -1,52 +1,54 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Different modes of search.
+/// </summary>
 public enum ScoreMode
 {
-    /// <summary>
-    /// Produced scorers will allow visiting all matches and get their score.
-    /// </summary>
-     // /**
+    // /**
     //  * Produced scorers will allow visiting all matches and get their score.
     //  */
     // COMPLETE(true, true)
-    COMPLETE,
     /// <summary>
-    /// Produced scorers will allow visiting all matches but scores won't be available.
+    /// Produced scorers will allow visiting all matches and get their score.
     /// </summary>
-     // /**
+    COMPLETE,
+    // /**
     //  * Produced scorers will allow visiting all matches but scores won't be available.
     //  */
     // COMPLETE_NO_SCORES(true, false)
-    COMPLETE_NO_SCORES,
     /// <summary>
-    /// Produced scorers will optionally allow skipping over non-competitive hits using the {@link
-    /// Scorer#setMinCompetitiveScore(float)} API.
+    /// Produced scorers will allow visiting all matches but scores won't be available.
     /// </summary>
-     // /**
+    COMPLETE_NO_SCORES,
+    // /**
     //  * Produced scorers will optionally allow skipping over non-competitive hits using the {@link
     //  * Scorer#setMinCompetitiveScore(float)} API.
     //  */
     // TOP_SCORES(false, true)
-    TOP_SCORES,
     /// <summary>
-    /// ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
-    /// skip for non-competitive docs
+    /// Produced scorers will optionally allow skipping over non-competitive hits using the <c>Scorer.SetMinCompetitiveScore(float)</c> API.
     /// </summary>
-     // /**
+    TOP_SCORES,
+    // /**
     //  * ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
     //  * skip for non-competitive docs
     //  */
     // TOP_DOCS(false, false)
-    TOP_DOCS,
     /// <summary>
     /// ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
-    /// skip for non-competitive docs. This mode is used when there is a secondary sort by _score.
+    /// skip for non-competitive docs
     /// </summary>
-     // /**
+    TOP_DOCS,
+    // /**
     //  * ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
     //  * skip for non-competitive docs. This mode is used when there is a secondary sort by _score.
     //  */
     // TOP_DOCS_WITH_SCORES(false, true)
+    /// <summary>
+    /// ScoreMode for top field collectors that can provide their own iterators, to optionally allow to
+    /// skip for non-competitive docs. This mode is used when there is a secondary sort by _score.
+    /// </summary>
     TOP_DOCS_WITH_SCORES
     // --------------------
     // TODO enum body members
@@ -82,17 +84,19 @@ public static class ScoreModeUtils
          { ScoreMode.TOP_DOCS, (false, false) },
          {  ScoreMode.TOP_DOCS_WITH_SCORES, (false, true) }
     };
-    /**
-  * Whether this {@link ScoreMode} needs to compute scores.
-  */
+    /// <summary>
+    /// /**
+    /// Whether this <see cref="ScoreMode"/> needs to compute scores.
+    /// </summary>
     public static bool NeedsScores(this ScoreMode mode)
     {
         return PropMap[mode].needsScores;
     }
-    /**
-     * Returns {@code true} if for this {@link ScoreMode} it is necessary to process all documents, or
-     * {@code false} if is enough to go through top documents only.
-     */
+    /// <summary>
+    /// /**
+    /// Returns <c>true</c> if for this <see cref="ScoreMode"/> it is necessary to process all documents, or
+    /// <c>false</c> if is enough to go through top documents only.
+    /// </summary>
     public static bool IsExhaustive(this ScoreMode mode)
     {
         return PropMap[mode].isExhaustive;

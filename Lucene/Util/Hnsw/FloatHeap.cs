@@ -1,5 +1,15 @@
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// A bounded min heap that stores floats. The top element is the lowest value of the heap.
+/// </para>
+/// <para>
+/// A primitive priority queue that maintains a partial ordering of its elements such that the
+/// least element can always be found in constant time. Implementation is based on <c>Lucene.Util.LongHeap</c>
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FloatHeap
 {
     private readonly int maxSize;
@@ -13,11 +23,14 @@ public sealed class FloatHeap
     }
 
     /// <summary>
+    /// <para>
     /// Inserts a value into this heap.
-    ///
-    /// <p>If the number of values would exceed the heap's maxSize, the least value is discarded
+    /// </para>
+    /// <para>
+    /// If the number of values would exceed the heap's maxSize, the least value is discarded
+    /// </para>
     /// </summary>
-    /// <param name = "value">the value to add</param>
+    /// <param name="value">the value to add</param>
     /// <returns>whether the value was added (unless the heap is full, or the new value is less than the
     ///     top value)</returns>
     public bool Offer(float value)
@@ -46,7 +59,7 @@ public sealed class FloatHeap
     /// Removes and returns the head of the heap
     /// </summary>
     /// <returns>the head of the heap, the smallest value</returns>
-    /// <exception cref = "IllegalStateException">if the heap is empty</exception>
+    /// <exception cref="InvalidOperationException">if the heap is empty</exception>
     public float Poll()
     {
         if (size > 0)

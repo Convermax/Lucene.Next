@@ -3,6 +3,11 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// TopKnnCollector is a specific KnnCollector. A minHeap is used to keep track of the currently
+/// collected vectors allowing for efficient updates as better vectors are collected.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TopKnnCollector : AbstractKnnCollector
 {
     protected readonly NeighborQueue queue;

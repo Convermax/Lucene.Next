@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds buffered deletes and updates by term or query, once pushed. Pushed deletes/updates are
+/// write-once, so we shift to more memory efficient data structure to hold them. We don't hold
+/// docIDs because these are applied on flush.
+/// </summary>
 internal sealed class FrozenBufferedUpdates
 {
     /* NOTE: we now apply this frozen packet immediately on creation, yet this process is heavy, and runs
@@ -525,7 +530,7 @@ internal sealed class FrozenBufferedUpdates
 
     /// <summary>
     /// This class helps iterating a term dictionary and consuming all the docs for each terms. It
-    /// accepts a field, value tuple and returns a {@link DocIdSetIterator} if the field has an entry
+    /// accepts a field, value tuple and returns a <see cref="DocIdSetIterator"/> if the field has an entry
     /// for the given value. It has an optimized way of iterating the term dictionary if the terms are
     /// passed in sorted order and makes sure terms and postings are reused as much as possible.
     /// </summary>

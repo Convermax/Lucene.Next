@@ -2,6 +2,15 @@ using System.Collections.ObjectModel;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A <see cref="FragmentChecker"/> based on all character n-grams possible in a certain language, keeping
+/// them in a relatively memory-efficient, but probabilistic data structure. The n-gram length should
+/// be 2, 3 or 4.
+/// </summary>
+/// <remarks>
+/// <para>See <c>FromAllSimpleWords</c> (for enumerating the whole dictionary automatically)</para>
+/// <para>See <c>FromWords</c> (for creating an instance from a precomputed set of all word forms or n-grams)</para>
+/// </remarks>
 public class NGramFragmentChecker : FragmentChecker
 {
     private readonly int n;
@@ -55,15 +64,15 @@ public class NGramFragmentChecker : FragmentChecker
     }
 
     /// <summary>
-    /// Iterate the whole dictionary, derive all word forms (using {@link WordFormGenerator}), vary the
+    /// Iterate the whole dictionary, derive all word forms (using <see cref="WordFormGenerator"/>), vary the
     /// case to get all words acceptable by the spellchecker, and create a fragment checker based on
-    /// their {@code n}-grams. Note that this enumerates only words derivable by suffixes and prefixes.
+    /// their <c>n</c>-grams. Note that this enumerates only words derivable by suffixes and prefixes.
     /// If the language has compounds, some n-grams possible via those compounds can be missed. In the
-    /// latter case, consider using {@link #fromWords}.
+    /// latter case, consider using <see cref="FromWords"/>.
     /// </summary>
-    /// <param name = "n">the length of n-grams</param>
-    /// <param name = "dictionary">the dictionary to traverse</param>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt the traversal
+    /// <param name="n">the length of n-grams</param>
+    /// <param name="dictionary">the dictionary to traverse</param>
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt the traversal
     ///     by throwing an exception</param>
     public static NGramFragmentChecker FromAllSimpleWords(int n, Dictionary dictionary, Runnable checkCanceled)
     {
@@ -99,14 +108,14 @@ public class NGramFragmentChecker : FragmentChecker
 
     /// <summary>
     /// Traverse the whole dictionary, generate all word forms of its entries, and process all n-grams
-    /// in these word forms. No duplication removal is done, so the {@code consumer} should be prepared
+    /// in these word forms. No duplication removal is done, so the <c>consumer</c> should be prepared
     /// to duplicate n-grams. The traversal order is undefined.
     /// </summary>
-    /// <param name = "n">the length of the n-grams</param>
-    /// <param name = "dictionary">the dictionary to traverse</param>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt the traversal
+    /// <param name="n">the length of the n-grams</param>
+    /// <param name="dictionary">the dictionary to traverse</param>
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt the traversal
     ///     by throwing an exception</param>
-    /// <param name = "consumer">the n-gram consumer to be called for each n-gram</param>
+    /// <param name="consumer">the n-gram consumer to be called for each n-gram</param>
     public static void ProcessNGrams(int n, Dictionary dictionary, Runnable checkCanceled, NGramConsumer consumer)
     {
         WordFormGenerator gen = new AnonymousWordFormGenerator(dictionary);
@@ -175,7 +184,7 @@ public class NGramFragmentChecker : FragmentChecker
 public static class NGramConsumerHelper
 {
     /// <summary>
-    /// Call {@link #processNGram} for each fragment of the length {@code n} in the given word
+    /// Call <c>ProcessNGram</c> for each fragment of the length <c>n</c> in the given word
     /// </summary>
     public static void ProcessNGrams(this NGramFragmentChecker.NGramConsumer consumer, int n, ICharSequence word)
     {

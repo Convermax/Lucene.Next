@@ -12,6 +12,9 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Panama Vector API implementation of <see cref="DocValuesBulkDecodeSupport"/>.
+/// </summary>
 internal sealed class PanamaDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupport
 {
     internal static readonly PanamaDocValuesBulkDecodeSupport INSTANCE = new PanamaDocValuesBulkDecodeSupport();

@@ -543,8 +543,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
     }
 
     /// <summary>
-    /// Create a new scorer for the given required clauses. Note that {@code requiredScoring} is a
-    /// subset of {@code required} containing required clauses that should participate in scoring.
+    /// Create a new scorer for the given required clauses. Note that <c>requiredScoring</c> is a
+    /// subset of <c>required</c> containing required clauses that should participate in scoring.
     /// </summary>
     private Scorer Req(ICollection<ScorerSupplier> requiredNoScoring, ICollection<ScorerSupplier> requiredScoring, long leadCost, bool topLevelScoringClause)
     {

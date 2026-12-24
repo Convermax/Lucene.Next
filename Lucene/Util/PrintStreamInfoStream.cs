@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// InfoStream implementation over a <c>PrintStream</c> such as <c>System.out</c>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class PrintStreamInfoStream : InfoStream
 {
     // Used for printing messages

@@ -5,6 +5,63 @@ using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="QueryCache"/> that evicts queries using a LRU (least-recently-used) eviction policy in
+/// order to remain under a given maximum size and number of bytes used.
+/// </para>
+/// <para>
+/// This class is thread-safe.
+/// </para>
+/// <para>
+/// Internally, the cache is split into multiple partitions to reduce lock contention. Each cache
+/// entry is keyed by a composite of (segment, query), and entries are routed to a partition by the
+/// query alone, so all entries for a given query reside in the same partition. Each partition
+/// enforces its share of the maximum size and RAM budget and evicts its own least-recently-used
+/// entries.
+/// </para>
+/// <para>
+/// Each cache entry holds the matching documents of one segment, so this cache works best with
+/// <see cref="QueryCachingPolicy">caching policies</see> that only cache on "large" segments, and it is
+/// advised to not share this cache across too many indices.
+/// </para>
+/// <para>
+/// <see cref="IndexSearcher"/> does not use a query cache by default. Enabling one is typically done
+/// like this:
+/// </para>
+/// <code>
+///   final int maxNumberOfCachedQueries = 256;
+///   final long maxRamBytesUsed = 50 * 1024L * 1024L; // 50MB
+///   // these cache and policy instances can be shared across several queries and readers
+///   // it is fine to eg. store them into static variables
+///   final QueryCache queryCache = new LRUQueryCache(maxNumberOfCachedQueries, maxRamBytesUsed);
+///   final QueryCachingPolicy defaultCachingPolicy = new UsageTrackingQueryCachingPolicy();
+///   indexSearcher.setQueryCache(queryCache);
+///   indexSearcher.setQueryCachingPolicy(defaultCachingPolicy);
+/// </code>
+/// <para>
+/// This cache exposes some global statistics (hit count, miss count, number of cache entries, total number of DocIdSets that have ever been cached, number of evicted entries). In case you would like to have more fine-grained
+/// statistics, such as per-index or per-query-class statistics, it is possible to override various
+/// callbacks: <c>OnHit</c>, <c>OnMiss</c>, <c>OnQueryCache</c>, <c>OnQueryEviction</c>,
+/// <c>OnDocIdSetCache</c>, <c>OnDocIdSetEviction</c> and <c>OnClear</c>. <c>OnQueryCache</c>
+/// and <c>OnQueryEviction</c> fire once per distinct query, while <c>OnDocIdSetCache</c> and
+/// <c>OnDocIdSetEviction</c> fire once per (segment, query) entry. It is better to not perform
+/// heavy computations in these methods though since they are called synchronously and under a lock.
+/// </para>
+/// <para>
+/// Stale cache entries (from closed segments or cleared queries) are not removed inline during
+/// cache operations. Instead, cleanup is performed either automatically by a background thread or
+/// manually by the caller:
+/// </para>
+/// <list type="bullet">
+/// <item><description>To enable automatic background cleanup, pass a <see cref="Lucene.Search.LRUQueryCache.CacheCleanUpParameters"/> with a <c>java.util.concurrent.ScheduledThreadPoolExecutor</c> to the constructor. The cache will
+///       schedule periodic cleanup at the configured interval. The cache implements <see cref="IDisposable"/> and must be closed to shut down the background scheduler.</description></item>
+/// <item><description>If no <see cref="Lucene.Search.LRUQueryCache.CacheCleanUpParameters"/> is provided (or it is <c>null</c>), the caller is
+///       responsible for invoking <c>CleanUp()</c> periodically to remove stale entries.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="QueryCachingPolicy"/>
 public class LRUQueryCache : QueryCache, Accountable, IDisposable
 {
     private readonly long maxRamBytesUsed;
@@ -22,15 +79,17 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private static readonly int DEFAULT_NUMBER_OF_PARTITIONS = 16;
 
     /// <summary>
-    /// Expert: Create a new instance that will cache at most <code>maxSize</code> cache entries (each
-    /// entry being a segment-query pair) with at most <code>maxRamBytesUsed</code> bytes of memory,
-    /// only on leaves that satisfy {@code leavesToCache}. The cache is split into 16 partitions, or
-    /// into the largest power of two that is at most {@code maxSize} if {@code maxSize} is smaller.
-    /// {@code maxSize} must be positive. To turn caching off, use {@link
-    /// IndexSearcher#setQueryCache(QueryCache)} with {@code null} instead.
-    ///
-    /// <p>Also, clauses whose cost is {@code skipCacheFactor} times more than the cost of the
+    /// <para>
+    /// Expert: Create a new instance that will cache at most <c>maxSize</c> cache entries (each
+    /// entry being a segment-query pair) with at most <c>maxRamBytesUsed</c> bytes of memory,
+    /// only on leaves that satisfy <c>leavesToCache</c>. The cache is split into 16 partitions, or
+    /// into the largest power of two that is at most <c>maxSize</c> if <c>maxSize</c> is smaller.
+    /// <c>maxSize</c> must be positive. To turn caching off, use <see cref="IndexSearcher.SetQueryCache(QueryCache)"/> with <c>null</c> instead.
+    /// </para>
+    /// <para>
+    /// Also, clauses whose cost is <c>skipCacheFactor</c> times more than the cost of the
     /// top-level query will not be cached in order to not slow down queries too much.
+    /// </para>
     /// </summary>
     public LRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor) : this(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor, DefaultNumberOfPartitions(maxSize), null)
     {
@@ -43,23 +102,25 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Expert: Create a new instance that will cache at most <code>maxSize</code> cache entries (each
-    /// entry being a segment-query pair) with at most <code>maxRamBytesUsed</code> bytes of memory,
-    /// only on leaves that satisfy {@code leavesToCache}. The cache is internally split into {@code
-    /// numberOfPartitions} partitions to reduce lock contention. {@code maxSize} must be positive. To
-    /// turn caching off, use {@link IndexSearcher#setQueryCache(QueryCache)} with {@code null}
-    /// instead. {@code numberOfPartitions} must be a power of two and no greater than {@code maxSize},
-    /// and {@code maxSize} and {@code maxRamBytesUsed} are divided evenly across partitions.
-    ///
-    /// <p>Also, clauses whose cost is {@code skipCacheFactor} times more than the cost of the
+    /// <para>
+    /// Expert: Create a new instance that will cache at most <c>maxSize</c> cache entries (each
+    /// entry being a segment-query pair) with at most <c>maxRamBytesUsed</c> bytes of memory,
+    /// only on leaves that satisfy <c>leavesToCache</c>. The cache is internally split into <c>numberOfPartitions</c> partitions to reduce lock contention. <c>maxSize</c> must be positive. To
+    /// turn caching off, use <see cref="IndexSearcher.SetQueryCache(QueryCache)"/> with <c>null</c>
+    /// instead. <c>numberOfPartitions</c> must be a power of two and no greater than <c>maxSize</c>,
+    /// and <c>maxSize</c> and <c>maxRamBytesUsed</c> are divided evenly across partitions.
+    /// </para>
+    /// <para>
+    /// Also, clauses whose cost is <c>skipCacheFactor</c> times more than the cost of the
     /// top-level query will not be cached in order to not slow down queries too much.
-    ///
-    /// <p>If {@code cacheCleanUpParameters} is provided with a {@link
-    /// java.util.concurrent.ScheduledThreadPoolExecutor}, stale cache entries (from closed segments or
+    /// </para>
+    /// <para>
+    /// If <c>cacheCleanUpParameters</c> is provided with a <c>java.util.concurrent.ScheduledThreadPoolExecutor</c>, stale cache entries (from closed segments or
     /// cleared queries) will be removed automatically by a background thread at the configured
-    /// interval. When using background cleanup, this cache must be {@link #close() closed} to shut
-    /// down the scheduler. If {@code cacheCleanUpParameters} is {@code null}, the caller must invoke
-    /// {@link #cleanUp()} manually to remove stale entries.
+    /// interval. When using background cleanup, this cache must be <see cref="Dispose()">closed</see> to shut
+    /// down the scheduler. If <c>cacheCleanUpParameters</c> is <c>null</c>, the caller must invoke
+    /// <see cref="CleanUp()"/> manually to remove stale entries.
+    /// </para>
     /// </summary>
     public LRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor, int numberOfPartitions, CacheCleanUpParameters cacheCleanUpParameters)
     {
@@ -140,7 +201,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// This setter enables the skipCacheFactor to be updated dynamically.
     /// </summary>
-    /// <param name = "skipCacheFactor">clauses whose cost is {@code skipCacheFactor} times more than the cost
+    /// <param name="skipCacheFactor">clauses whose cost is <c>skipCacheFactor</c> times more than the cost
     ///     of the top-level query will not be cached in order to not slow down queries too much.</param>
     public virtual void SetSkipCacheFactor(float skipCacheFactor)
     {
@@ -148,14 +209,13 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Create a new instance that will cache at most <code>maxSize</code> cache entries (each entry
-    /// being a segment-query pair) with at most <code>maxRamBytesUsed</code> bytes of memory. Items
+    /// Create a new instance that will cache at most <c>maxSize</c> cache entries (each entry
+    /// being a segment-query pair) with at most <c>maxRamBytesUsed</c> bytes of memory. Items
     /// will only be cached on leaves that have more than 10k documents and have more than half of the
     /// average documents per leave of the index. This should guarantee that all leaves from the upper
-    /// {@link TieredMergePolicy tier} will be cached. Only clauses whose cost is at most 100x the cost
+    /// <see cref="TieredMergePolicy">tier</see> will be cached. Only clauses whose cost is at most 100x the cost
     /// of the top-level query will be cached in order to not hurt latency too much because of caching.
-    /// {@code maxSize} must be positive. To turn caching off, use {@link
-    /// IndexSearcher#setQueryCache(QueryCache)} with {@code null} instead.
+    /// <c>maxSize</c> must be positive. To turn caching off, use <see cref="IndexSearcher.SetQueryCache(QueryCache)"/> with <c>null</c> instead.
     /// </summary>
     public LRUQueryCache(int maxSize, long maxRamBytesUsed) : this(maxSize, maxRamBytesUsed, new MinSegmentSizePredicate(10000).Test, 10)
     {
@@ -174,8 +234,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Shuts down the background cleanup scheduler, if one was configured via {@link
-    /// CacheCleanUpParameters}. This method should be called when the cache is no longer needed to
+    /// Shuts down the background cleanup scheduler, if one was configured via <see cref="CacheCleanUpParameters"/>. This method should be called when the cache is no longer needed to
     /// prevent the background thread from running indefinitely. If no background scheduler was
     /// configured, this method is a no-op.
     /// </summary>
@@ -214,10 +273,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Expert: callback when there is a cache hit on a given query. Implementing this method is
     /// typically useful in order to compute more fine-grained statistics about the query cache.
     /// </summary>
-    /// <remarks>
-    /// @see#onMiss
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="OnMiss"/>
     protected virtual void OnHit(object readerCoreKey, Query query)
     {
         hitCount.Add(1);
@@ -226,10 +283,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// Expert: callback when there is a cache miss on a given query.
     /// </summary>
-    /// <remarks>
-    /// @see#onHit
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="OnHit"/>
     protected virtual void OnMiss(object readerCoreKey, Query query)
     {
         if (Asserts.Enabled && !(query != null))
@@ -238,58 +293,56 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Expert: callback when a query is first cached. Fires once per distinct query (on its first
-    /// {@code (segment, query)} entry), with the RAM used by the query itself, so subclasses can track
+    /// <c>(segment, query)</c> entry), with the RAM used by the query itself, so subclasses can track
     /// unique cached queries without their own deduplication.
-    ///
-    /// <p>This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
+    /// </para>
+    /// <para>
+    /// This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
     /// accounting, size tracking) is handled by the cache partitions.
+    /// </para>
     /// </summary>
-    /// <remarks>
-    /// @see#onQueryEviction
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="OnQueryEviction"/>
     protected virtual void OnQueryCache(Query query, long ramBytesUsed)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Expert: callback when a query's last cache entry is evicted. Fires once per distinct query
-    /// (when its final {@code (segment, query)} entry goes), with the RAM reclaimed for the query
+    /// (when its final <c>(segment, query)</c> entry goes), with the RAM reclaimed for the query
     /// itself.
-    ///
-    /// <p>This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
+    /// </para>
+    /// <para>
+    /// This method is purely a notification hook for subclasses. Internal bookkeeping (RAM
     /// accounting, size tracking) is handled by the cache partitions.
+    /// </para>
     /// </summary>
-    /// <remarks>
-    /// @see#onQueryCache
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="OnQueryCache"/>
     protected virtual void OnQueryEviction(Query query, long ramBytesUsed)
     {
     }
 
     /// <summary>
-    /// Expert: callback when a {@link DocIdSet} is cached for a {@code (segment, query)} entry. Fires
+    /// Expert: callback when a <see cref="DocIdSet"/> is cached for a <c>(segment, query)</c> entry. Fires
     /// once per entry (i.e. once per segment for a given query), with the RAM used by the doc-id set
     /// plus this entry's overhead.
     /// </summary>
-    /// <remarks>
-    /// @see#onDocIdSetEviction
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="OnDocIdSetEviction"/>
     protected virtual void OnDocIdSetCache(object readerCoreKey, long ramBytesUsed)
     {
     }
 
     /// <summary>
-    /// Expert: callback when a {@link DocIdSet} is removed from a {@code (segment, query)} entry.
+    /// Expert: callback when a <see cref="DocIdSet"/> is removed from a <c>(segment, query)</c> entry.
     /// Fires once per entry evicted.
     /// </summary>
-    /// <remarks>
-    /// @see#onDocIdSetCache
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="OnDocIdSetCache"/>
     protected virtual void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
     {
     }
@@ -297,7 +350,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// Expert: callback when the cache is completely cleared.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected virtual void OnClear()
     {
     }
@@ -491,8 +544,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Default cache implementation: uses {@link RoaringDocIdSet} for sets that have a density &lt; 1%
-    /// and a {@link BitDocIdSet} over a {@link FixedBitSet} otherwise.
+    /// Default cache implementation: uses <see cref="RoaringDocIdSet"/> for sets that have a density &lt; 1%
+    /// and a <see cref="BitDocIdSet"/> over a <see cref="FixedBitSet"/> otherwise.
     /// </summary>
     protected internal virtual CacheAndCount CacheImpl(BulkScorer scorer, int maxDoc)
     {
@@ -509,13 +562,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Populates the cache for the given scorer and leaf reader context.
-    ///
-    /// <p>Subclasses can override this method to implement custom caching strategies, such as
+    /// </para>
+    /// <para>
+    /// Subclasses can override this method to implement custom caching strategies, such as
     /// deferring cache population to a background thread or skipping it when other threads are already
     /// populating the cache. This can be useful for intra-segment searches.
+    /// </para>
     /// </summary>
-    /// <returns>the cached result if available; otherwise {@code null}</returns>
+    /// <returns>the cached result if available; otherwise <c>null</c></returns>
     protected virtual CacheAndCount TryPopulateCache(IndexReader.CacheHelper cacheKey, Weight weight, ScorerSupplier scorerSupplier, LeafReaderContext context)
     {
         CacheAndCount cached = CacheImpl(scorerSupplier.BulkScorer(), context.Reader().MaxDoc());
@@ -598,42 +654,34 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Return the total number of times that a {@link Query} has been looked up in this {@link
-    /// QueryCache}. Note that this number is incremented once per segment so running a cached query
+    /// Return the total number of times that a <see cref="Query"/> has been looked up in this <see cref="QueryCache"/>. Note that this number is incremented once per segment so running a cached query
     /// only once will increment this counter by the number of segments that are wrapped by the
-    /// searcher. Note that by definition, {@link #getTotalCount()} is the sum of {@link
-    /// #getHitCount()} and {@link #getMissCount()}.
+    /// searcher. Note that by definition, <see cref="GetTotalCount()"/> is the sum of <see cref="GetHitCount()"/> and <see cref="GetMissCount()"/>.
     /// </summary>
-    /// <remarks>
-    /// @see#getHitCount()
-    /// @see#getMissCount()
-    /// </remarks>
+    /// <seealso cref="GetHitCount()"/>
+    /// <seealso cref="GetMissCount()"/>
     public long GetTotalCount()
     {
         return GetHitCount() + GetMissCount();
     }
 
     /// <summary>
-    /// Over the {@link #getTotalCount() total} number of times that a query has been looked up, return
-    /// how many times a cached {@link DocIdSet} has been found and returned.
+    /// Over the <see cref="GetTotalCount()">total</see> number of times that a query has been looked up, return
+    /// how many times a cached <see cref="DocIdSet"/> has been found and returned.
     /// </summary>
-    /// <remarks>
-    /// @see#getTotalCount()
-    /// @see#getMissCount()
-    /// </remarks>
+    /// <seealso cref="GetTotalCount()"/>
+    /// <seealso cref="GetMissCount()"/>
     public long GetHitCount()
     {
         return hitCount.Sum();
     }
 
     /// <summary>
-    /// Over the {@link #getTotalCount() total} number of times that a query has been looked up, return
+    /// Over the <see cref="GetTotalCount()">total</see> number of times that a query has been looked up, return
     /// how many times this query was not contained in the cache.
     /// </summary>
-    /// <remarks>
-    /// @see#getTotalCount()
-    /// @see#getHitCount()
-    /// </remarks>
+    /// <seealso cref="GetTotalCount()"/>
+    /// <seealso cref="GetHitCount()"/>
     public long GetMissCount()
     {
         return missCount.Sum();
@@ -643,10 +691,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Return the total number of cache entries (segment-query pairs) currently stored in the cache,
     /// across all partitions.
     /// </summary>
-    /// <remarks>
-    /// @see#getCacheCount()
-    /// @see#getEvictionCount()
-    /// </remarks>
+    /// <seealso cref="GetCacheCount()"/>
+    /// <seealso cref="GetEvictionCount()"/>
     public long GetCacheSize()
     {
         long cacheSize = 0;
@@ -659,14 +705,11 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     /// <summary>
     /// Return the total number of cache entries that have been generated and put in the cache. It is
-    /// highly desirable to have a {@link #getHitCount() hit count} that is much higher than the {@link
-    /// #getCacheCount() cache count} as the opposite would indicate that the query cache makes efforts
+    /// highly desirable to have a <see cref="GetHitCount()">hit count</see> that is much higher than the <see cref="GetCacheCount()">cache count</see> as the opposite would indicate that the query cache makes efforts
     /// in order to cache queries but then they do not get reused.
     /// </summary>
-    /// <remarks>
-    /// @see#getCacheSize()
-    /// @see#getEvictionCount()
-    /// </remarks>
+    /// <seealso cref="GetCacheSize()"/>
+    /// <seealso cref="GetEvictionCount()"/>
     public long GetCacheCount()
     {
         long cacheCount = 0;
@@ -680,14 +723,11 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// Return the number of cache entries that have been removed from the cache either in order to
     /// stay under the maximum configured size/ram usage, or because a segment has been closed. High
-    /// numbers of evictions might mean that queries are not reused or that the {@link
-    /// QueryCachingPolicy caching policy} caches too aggressively on NRT segments which get merged
+    /// numbers of evictions might mean that queries are not reused or that the <see cref="QueryCachingPolicy">caching policy</see> caches too aggressively on NRT segments which get merged
     /// early.
     /// </summary>
-    /// <remarks>
-    /// @see#getCacheCount()
-    /// @see#getCacheSize()
-    /// </remarks>
+    /// <seealso cref="GetCacheCount()"/>
+    /// <seealso cref="GetCacheSize()"/>
     public long GetEvictionCount()
     {
         return GetCacheCount() - GetCacheSize();
@@ -960,10 +1000,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         /// <summary>
-        /// Resolve {@code query} to this partition's canonical instance for that value, incrementing its
-        /// reference count (creating the entry on the first reference). Does not touch {@link
-        /// #ramBytesUsed}; callers add the query bytes to it on the first reference (when the returned
-        /// ref's count is 1). Must be called under the write lock. Returns the {@link QueryRef}.
+        /// Resolve <c>query</c> to this partition's canonical instance for that value, incrementing its
+        /// reference count (creating the entry on the first reference). Does not touch <c>RamBytesUsed</c>; callers add the query bytes to it on the first reference (when the returned
+        /// ref's count is 1). Must be called under the write lock. Returns the <see cref="QueryRef"/>.
         /// </summary>
         private QueryRef AcquireQuery(Query query)
         {
@@ -980,10 +1019,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         /// <summary>
-        /// Drops one reference to {@code query}. If that was the last one, the query is removed and we
-        /// hand back its {@link QueryRef} so the caller can subtract its bytes from {@link
-        /// #ramBytesUsed}. Otherwise we return null. We signal "last reference" with a non-null ref and
-        /// not with the byte count, because an {@link Accountable} query can report 0 bytes. Call this
+        /// Drops one reference to <c>query</c>. If that was the last one, the query is removed and we
+        /// hand back its <see cref="QueryRef"/> so the caller can subtract its bytes from <c>RamBytesUsed</c>. Otherwise we return null. We signal "last reference" with a non-null ref and
+        /// not with the byte count, because an <see cref="Accountable"/> query can report 0 bytes. Call this
         /// under the write lock.
         /// </summary>
         private QueryRef ReleaseQuery(Query query)
@@ -1006,7 +1044,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         /// <summary>
         /// How many bytes one (segment, query) entry costs: its key overhead, its slot in the cache map,
-        /// and the cached doc-id set. Both {@code putIfAbsent} and {@code remove} use this, so the bytes
+        /// and the cached doc-id set. Both <c>putIfAbsent</c> and <c>remove</c> use this, so the bytes
         /// we add and subtract always match up.
         /// </summary>
         private static long EntryBytes(long perEntryBytes, CacheAndCount cached)
@@ -1175,10 +1213,10 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         /// <summary>
-        /// Remove a cache entry. {@code knownPerEntryBytes} &gt;= 0 means the caller already removed the
-        /// {@code uniqueCacheKeys} entry (e.g. eviction) and passes its per-entry overhead; otherwise it
+        /// Remove a cache entry. <c>knownPerEntryBytes</c> &gt;= 0 means the caller already removed the
+        /// <c>uniqueCacheKeys</c> entry (e.g. eviction) and passes its per-entry overhead; otherwise it
         /// is removed here. The query's reference count is dropped, and the query bytes are subtracted
-        /// from {@link #ramBytesUsed} when its last entry goes.
+        /// from <c>RamBytesUsed</c> when its last entry goes.
         /// </summary>
         private void Remove(QueryCacheKey queryCacheKey, long knownPerEntryBytes)
         {
@@ -1416,14 +1454,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Configuration for automatic background cache cleanup. When provided to the {@link
-    /// LRUQueryCache} constructor, a background thread will periodically invoke {@link #cleanUp()} to
+    /// <para>
+    /// Configuration for automatic background cache cleanup. When provided to the <see cref="Lucene.Search.LRUQueryCache"/> constructor, a background thread will periodically invoke <see cref="CleanUp()"/> to
     /// remove stale entries from closed segments or cleared queries.
-    ///
-    /// <p>The {@code scheduleDelayMs} parameter controls the fixed delay in milliseconds between
-    /// successive cleanup runs. The {@code scheduledThreadPoolExecutor} is the executor used to
-    /// schedule cleanup tasks. If the executor is {@code null}, no background cleanup is performed and
-    /// the caller must invoke {@link #cleanUp()} manually.
+    /// </para>
+    /// <para>
+    /// The <c>scheduleDelayMs</c> parameter controls the fixed delay in milliseconds between
+    /// successive cleanup runs. The <c>scheduledThreadPoolExecutor</c> is the executor used to
+    /// schedule cleanup tasks. If the executor is <c>null</c>, no background cleanup is performed and
+    /// the caller must invoke <see cref="CleanUp()"/> manually.
+    /// </para>
     /// </summary>
     public class CacheCleanUpParameters
     {
@@ -1448,14 +1488,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Removes stale cache entries that have been marked for cleanup, such as entries belonging to
     /// closed segments or explicitly cleared queries. This method is safe to call concurrently.
-    ///
-    /// <p>If a {@link CacheCleanUpParameters} with a {@link
-    /// java.util.concurrent.ScheduledThreadPoolExecutor} was provided at construction time, this
+    /// </para>
+    /// <para>
+    /// If a <see cref="CacheCleanUpParameters"/> with a <c>java.util.concurrent.ScheduledThreadPoolExecutor</c> was provided at construction time, this
     /// method is invoked automatically at the configured interval and does not need to be called
     /// manually. Otherwise, the caller should invoke this method periodically to prevent stale entries
     /// from accumulating and consuming memory.
+    /// </para>
     /// </summary>
     public virtual void CleanUp()
     {

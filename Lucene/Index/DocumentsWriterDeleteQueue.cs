@@ -4,6 +4,42 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// <see cref="DocumentsWriterDeleteQueue"/> is a non-blocking linked pending deletes queue. In contrast to
+/// other queue implementation we only maintain the tail of the queue. A delete queue is always used
+/// in a context of a set of DWPTs and a global delete pool. Each of the DWPT and the global pool
+/// need to maintain their 'own' head of the queue (as a DeleteSlice instance per <see cref="DocumentsWriterPerThread"/>). The difference between the DWPT and the global pool is that the DWPT
+/// starts maintaining a head once it has added its first document since for its segments private
+/// deletes only the deletes after that document are relevant. The global pool instead starts
+/// maintaining the head once this instance is created by taking the sentinel instance as its initial
+/// head.
+/// </para>
+/// <para>
+/// Since each <see cref="Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice"/> maintains its own head and the list is only single linked the
+/// garbage collector takes care of pruning the list for us. All nodes in the list that are still
+/// relevant should be either directly or indirectly referenced by one of the DWPT's private <see cref="Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice"/> or by the global <see cref="BufferedUpdates"/> slice.
+/// </para>
+/// <para>
+/// Each DWPT as well as the global delete pool maintain their private DeleteSlice instance. In
+/// the DWPT case updating a slice is equivalent to atomically finishing the document. The slice
+/// update guarantees a "happens before" relationship to all other updates in the same indexing
+/// session. When a DWPT updates a document it:
+/// </para>
+/// <list type="number">
+/// <item><description>consumes a document and finishes its processing</description></item>
+/// <item><description>updates its private <see cref="Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice"/> either by calling <c>UpdateSlice(DeleteSlice)</c>
+///       or <c>Add(Node, DeleteSlice)</c> (if the document has a delTerm)</description></item>
+/// <item><description>applies all deletes in the slice to its private <see cref="BufferedUpdates"/> and resets it</description></item>
+/// <item><description>increments its internal document id</description></item>
+/// </list>
+/// <para>
+/// The DWPT also doesn't apply its current documents delete term until it has updated its delete
+/// slice which ensures the consistency of the update. If the update fails before the DeleteSlice
+/// could have been updated the deleteTerm will also not be added to its private deletes neither to
+/// the global deletes.
+/// </para>
+/// </summary>
 internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 {
     // the current end (latest delete operation) in the delete queue:
@@ -198,7 +234,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
     /// <summary>
     /// This may freeze the global buffer unless the delete queue has already been closed. If the queue
-    /// has been closed this method will return <code>null</code>
+    /// has been closed this method will return <c>null</c>
     /// </summary>
     internal FrozenBufferedUpdates MaybeFreezeGlobalBuffer()
     {
@@ -379,8 +415,8 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
 
         /// <summary>
-        /// Returns <code>true</code> iff the given node is identical to the slices tail, otherwise
-        /// <code>false</code>.
+        /// Returns <c>true</c> iff the given node is identical to the slices tail, otherwise
+        /// <c>false</c>.
         /// </summary>
         internal virtual bool IsTail(INode node)
         {
@@ -388,8 +424,8 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
 
         /// <summary>
-        /// Returns <code>true</code> iff the given item is identical to the item hold by the slices
-        /// tail, otherwise <code>false</code>.
+        /// Returns <c>true</c> iff the given item is identical to the item hold by the slices
+        /// tail, otherwise <c>false</c>.
         /// </summary>
         internal virtual bool IsTailItem(object @object)
         {
@@ -662,10 +698,10 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
     /// <summary>
     /// Advances the queue to the next queue on flush. This carries over the generation to the next
-    /// queue and set the {@link #getMaxSeqNo()} based on the given maxNumPendingOps. This method can
+    /// queue and set the <see cref="GetMaxSeqNo()"/> based on the given maxNumPendingOps. This method can
     /// only be called once, subsequently the returned queue should be used.
     /// </summary>
-    /// <param name = "maxNumPendingOps">the max number of possible concurrent operations that will execute on
+    /// <param name="maxNumPendingOps">the max number of possible concurrent operations that will execute on
     ///     this queue after it was advanced. This corresponds to the number of DWPTs that own the
     ///     current queue at the moment when this queue is advanced since each these DWPTs can
     ///     increment the seqId after we advanced it.</param>
@@ -696,7 +732,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Returns <code>true</code> if it was advanced.
+    /// Returns <c>true</c> if it was advanced.
     /// </summary>
     internal bool IsAdvanced()
     {

@@ -1,19 +1,23 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// This is a <see cref="LogMergePolicy"/> that measures size of a segment as the total byte size of the
+/// segment's files.
+/// </summary>
 public class LogByteSizeMergePolicy : LogMergePolicy
 {
     /// <summary>
-    /// Default minimum segment size. @see setMinMergeMB
+    /// Default minimum segment size. See <c>SetMinMergeMB</c>.
     /// </summary>
     public static readonly double DEFAULT_MIN_MERGE_MB = 16;
     /// <summary>
-    /// Default maximum segment size. A segment of this size or larger will never be merged. @see
-    /// setMaxMergeMB
+    /// Default maximum segment size. A segment of this size or larger will never be merged. See
+    /// <c>SetMaxMergeMB</c>.
     /// </summary>
     public static readonly double DEFAULT_MAX_MERGE_MB = 2048;
     /// <summary>
     /// Default maximum segment size. A segment of this size or larger will never be merged during
-    /// forceMerge. @see setMaxMergeMBForForceMerge
+    /// forceMerge. See <c>SetMaxMergeMBForForceMerge</c>.
     /// </summary>
     public static readonly double DEFAULT_MAX_MERGE_MB_FOR_FORCED_MERGE = long.MaxValue;
     /// <summary>
@@ -34,13 +38,16 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Determines the largest segment (measured by total byte size of the segment's files, in MB) that
     /// may be merged with other segments. Small values (e.g., less than 50 MB) are best for
     /// interactive indexing, as this limits the length of pauses while indexing to a few seconds.
     /// Larger values are best for batched indexing and speedier searches.
-    ///
-    /// <p>Note that {@link #setMaxMergeDocs} is also used to check whether a segment is too large for
+    /// </para>
+    /// <para>
+    /// Note that <c>SetMaxMergeDocs</c> is also used to check whether a segment is too large for
     /// merging (it's either or).
+    /// </para>
     /// </summary>
     public virtual void SetMaxMergeMB(double mb)
     {
@@ -51,7 +58,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// Returns the largest segment (measured by total byte size of the segment's files, in MB) that
     /// may be merged with other segments.
     /// </summary>
-    /// <remarks>@see#setMaxMergeMB</remarks>
+    /// <seealso cref="SetMaxMergeMB"/>
     public virtual double GetMaxMergeMB()
     {
         return ((double)maxMergeSize) / 1024 / 1024;
@@ -60,7 +67,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <summary>
     /// Determines the largest segment (measured by total byte size of the segment's files, in MB) that
     /// may be merged with other segments during forceMerge. Setting it low will leave the index with
-    /// more than 1 segment, even if {@link IndexWriter#forceMerge} is called.
+    /// more than 1 segment, even if <see cref="IndexWriter.ForceMerge(int)"/> is called.
     /// </summary>
     public virtual void SetMaxMergeMBForForcedMerge(double mb)
     {
@@ -71,7 +78,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// Returns the largest segment (measured by total byte size of the segment's files, in MB) that
     /// may be merged with other segments during forceMerge.
     /// </summary>
-    /// <remarks>@see#setMaxMergeMBForForcedMerge</remarks>
+    /// <seealso cref="SetMaxMergeMBForForcedMerge"/>
     public virtual double GetMaxMergeMBForForcedMerge()
     {
         return ((double)maxMergeSizeForForcedMerge) / 1024 / 1024;
@@ -91,7 +98,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <summary>
     /// Get the minimum size for a segment to remain un-merged.
     /// </summary>
-    /// <remarks>@see#setMinMergeMB *</remarks>
+    /// <seealso cref="SetMinMergeMB">*</seealso>
     public virtual double GetMinMergeMB()
     {
         return ((double)minMergeSize) / 1024 / 1024;

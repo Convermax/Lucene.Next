@@ -3,6 +3,28 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// Writes blocks in the block file.
+/// </para>
+/// <para>
+/// According the Uniform Split technique, the writing combines three steps per block, and it is
+/// repeated for all the field blocks:
+/// </para>
+/// <list type="number">
+/// <item><description>Select the term with the shortest <see cref="TermBytes">minimal distinguishing prefix</see> (MDP) in
+///       the neighborhood of the target block size (+- delta size)</description></item>
+/// <item><description>The selected term becomes the first term of the next block, and its MDP is the next block
+///       key.</description></item>
+/// <item><description>The current block is written to the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>. And its block key is added to the <see cref="IndexDictionary">index dictionary</see>.</description></item>
+/// </list>
+/// <para>
+/// This stateful <see cref="BlockWriter"/> is called repeatedly to add all the <see cref="BlockLine"/> terms of a field. Then
+/// <c>FinishLastBlock</c> is called. And then this <see cref="BlockWriter"/> can be reused to add the
+/// terms of another field.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockWriter
 {
     protected readonly int targetNumBlockLines;
@@ -61,19 +83,22 @@ public class BlockWriter
     }
 
     /// <summary>
-    /// Adds a new {@link BlockLine} term for the current field.
-    ///
-    /// <p>This method determines whether the new term is part of the current block, or if it is part
+    /// <para>
+    /// Adds a new <see cref="BlockLine"/> term for the current field.
+    /// </para>
+    /// <para>
+    /// This method determines whether the new term is part of the current block, or if it is part
     /// of the next block. In the latter case, a new block is started (including one or more of the
     /// lastly added lines), the current block is written to the block file, and the current block key
-    /// is added to the {@link IndexDictionary.Builder}.
+    /// is added to the <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "term">The block line term. The {@link BytesRef} instance is used directly, the caller is
+    /// <param name="term">The block line term. The <see cref="BytesRef"/> instance is used directly, the caller is
     ///     responsible to make a deep copy if needed. This is required because we keep a list of block
     ///     lines until we decide to write the current block, and each line must have a different term
     ///     instance.</param>
-    /// <param name = "blockTermState">Block line details.</param>
-    /// <param name = "dictionaryBuilder">to which the block keys are added.</param>
+    /// <param name="blockTermState">Block line details.</param>
+    /// <param name="dictionaryBuilder">to which the block keys are added.</param>
     internal virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
     {
         if (Asserts.Enabled && !(term != null))
@@ -91,8 +116,8 @@ public class BlockWriter
 
     /// <summary>
     /// This method is called when there is no more term for the field. It writes the remaining lines
-    /// added with {@link #addLine} as the last block of the field and resets this {@link BlockWriter}
-    /// state. Then this {@link BlockWriter} can be used for another field.
+    /// added with <see cref="AddLine"/> as the last block of the field and resets this <see cref="BlockWriter"/>
+    /// state. Then this <see cref="BlockWriter"/> can be used for another field.
     /// </summary>
     internal virtual void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
     {
@@ -106,10 +131,9 @@ public class BlockWriter
     }
 
     /// <summary>
-    /// Defines the new block start according to {@link #targetNumBlockLines} and {@link
-    /// #deltaNumLines}. The new block is started (including one or more of the lastly added lines),
+    /// Defines the new block start according to <c>TargetNumBlockLines</c> and <c>DeltaNumLines</c>. The new block is started (including one or more of the lastly added lines),
     /// the current block is written to the block file, and the current block key is added to the
-    /// {@link IndexDictionary.Builder}.
+    /// <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/>.
     /// </summary>
     protected virtual void SplitAndWriteBlock(IndexDictionary.Builder dictionaryBuilder)
     {
@@ -224,8 +248,7 @@ public class BlockWriter
     }
 
     /// <summary>
-    /// Adds a new block key with its corresponding block file pointer to the {@link
-    /// IndexDictionary.Builder} . The block key is the MDP (see {@link TermBytes}) of the block first
+    /// Adds a new block key with its corresponding block file pointer to the <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/> . The block key is the MDP (see <see cref="TermBytes"/>) of the block first
     /// term.
     /// </summary>
     protected virtual void AddBlockKey(IList<BlockLine> blockLines, IndexDictionary.Builder dictionaryBuilder)

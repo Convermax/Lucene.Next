@@ -4,6 +4,14 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// 2D polygon implementation represented as a balanced interval tree of edges.
+/// </para>
+/// <para>
+/// Loosely based on the algorithm described in <see href="http://www-ma2.upc.es/geoc/Schirra-pointPolygon.pdf">http://www-ma2.upc.es/geoc/Schirra-pointPolygon.pdf</see>.
+/// </para>
+/// </summary>
 internal sealed class Polygon2D : Component2D
 {
     /// <summary>
@@ -69,10 +77,12 @@ internal sealed class Polygon2D : Component2D
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if the point is contained within this polygon.
-    ///
-    /// <p>See <a href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">
-    /// https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</a> for more information.
+    /// </para>
+    /// <para>
+    /// See <see href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</see> for more information.
+    /// </para>
     /// </summary>
     public bool Contains(double x, double y)
     {

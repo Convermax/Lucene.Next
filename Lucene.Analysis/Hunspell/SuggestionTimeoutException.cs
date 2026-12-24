@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// An exception thrown when <see cref="Hunspell.Suggest(string)"/> call takes too long, if <see cref="TimeoutPolicy.THROW_EXCEPTION"/> is used.
+/// </summary>
 public class SuggestionTimeoutException : Exception
 {
     private readonly IList<string> partialResult;
@@ -8,10 +11,8 @@ public class SuggestionTimeoutException : Exception
         this.partialResult = partialResult == null ? null : Collections.UnmodifiableList(partialResult);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>partial result calculated by {@link Hunspell#suggest} before the time limit was
-    ///     exceeded, or {@code null} if there's none available</returns>
+    /// <returns>partial result calculated by <see cref="Hunspell.Suggest(string)"/> before the time limit was
+    ///     exceeded, or <c>null</c> if there's none available</returns>
     public virtual IList<string> GetPartialResult()
     {
         return partialResult;

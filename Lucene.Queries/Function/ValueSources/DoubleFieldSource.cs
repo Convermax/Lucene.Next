@@ -4,6 +4,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Obtains double field values from <c>Lucene.Index.LeafReader.GetNumericDocValues</c>
+/// and makes those values available as other numeric types, casting as needed.
+/// </summary>
 public class DoubleFieldSource : FieldCacheSource
 {
     public DoubleFieldSource(string field) : base(field)

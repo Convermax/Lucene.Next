@@ -1,5 +1,9 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Scorer for conjunctions that checks the maximum scores of each clause in order to potentially
+/// skip over blocks that can't have competitive matches.
+/// </summary>
 internal sealed class BlockMaxConjunctionScorer : Scorer
 {
     internal readonly Scorer[] scorers;
@@ -8,7 +12,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     internal readonly TwoPhaseIterator[] twoPhases;
     internal float minScore;
     /// <summary>
-    /// Create a new {@link BlockMaxConjunctionScorer} from scoring clauses.
+    /// Create a new <see cref="BlockMaxConjunctionScorer"/> from scoring clauses.
     /// </summary>
     internal BlockMaxConjunctionScorer(ICollection<Scorer> scorersList)
     {

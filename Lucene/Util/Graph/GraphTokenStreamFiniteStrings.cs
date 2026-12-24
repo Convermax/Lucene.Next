@@ -7,6 +7,11 @@ using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Util.Graph;
 
+/// <summary>
+/// Consumes a TokenStream and creates an <see cref="Automaton"/> where the transition labels are terms
+/// from the <see cref="TermToBytesRefAttribute"/>. This class also provides helpers to explore the
+/// different paths of the <see cref="Automaton"/>.
+/// </summary>
 public sealed class GraphTokenStreamFiniteStrings
 {
     /// <summary>
@@ -113,7 +118,7 @@ public sealed class GraphTokenStreamFiniteStrings
     }
 
     /// <summary>
-    /// Get all finite strings that start at {@code startState} and end at {@code endState}.
+    /// Get all finite strings that start at <c>startState</c> and end at <c>endState</c>.
     /// </summary>
     public IPeekableEnumerator<TokenStream> GetFiniteStrings(int startState, int endState)
     {
@@ -197,7 +202,7 @@ public sealed class GraphTokenStreamFiniteStrings
     }
 
     /// <summary>
-    /// Build an automaton from the provided {@link TokenStream}.
+    /// Build an automaton from the provided <see cref="TokenStream"/>.
     /// </summary>
     private Lucene.Util.Automaton.Automaton Build(TokenStream @in)
     {

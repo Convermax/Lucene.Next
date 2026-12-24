@@ -14,6 +14,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// A <see cref="WildcardQueryNode"/> represents wildcard query This does not apply to phrases. Examples:
+/// <c>a*b*c Fl?w? m?ke*g</c>.
+/// </summary>
 public class WildcardQueryNode : FieldQueryNode
 {
     /// <summary>

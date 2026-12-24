@@ -6,6 +6,15 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Finds all previously indexed points that fall within the specified XY geometries.
+/// </para>
+/// <para>
+/// The field must be indexed with using <see cref="XYPointField"/> added per document.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class XYPointInGeometryQuery : Query
 {
     internal readonly string field;

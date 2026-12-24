@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Higher-level abstraction for document acceptance filtering. Can be consumed in either
+/// random-access (Bits) or sequential (DocIdSetIterator) pattern.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class AcceptDocs
 {
     /// <summary>
@@ -11,29 +16,35 @@ public abstract class AcceptDocs
     /// <exception cref = "IOException">if an I/O error occurs</exception>
     public abstract Bits Bits();
     /// <summary>
+    /// <para>
     /// Create a new iterator of accepted docs. There accepted docs already ignore deleted docs.
-    ///
-    /// <p><b>NOTE</b>: If you also plan on calling {@link #bits()} or {@link #cost()}, it is
-    /// recommended to call these methods before {@link #iterator()} for better performance.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: If you also plan on calling <see cref="Bits()"/> or <see cref="Cost()"/>, it is
+    /// recommended to call these methods before <see cref="GetEnumerator()"/> for better performance.
+    /// </para>
     /// </summary>
     /// <returns>DocIdSetIterator for sequential access</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public abstract DocIdSetIterator GetEnumerator();
     /// <summary>
+    /// <para>
     /// Return an approximation of the number of accepted documents. This is typically useful to decide
-    /// whether to consume these accept docs using random access ({@link #bits()}) or sequential access
-    /// ({@link #iterator()}).
-    ///
-    /// <p><b>NOTE</b>: This must not be called after {@link #iterator()}.
+    /// whether to consume these accept docs using random access (<see cref="Bits()"/>) or sequential access
+    /// (<see cref="GetEnumerator()"/>).
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: This must not be called after <see cref="GetEnumerator()"/>.
+    /// </para>
     /// </summary>
     /// <returns>approximate cost</returns>
     public abstract int Cost();
     /// <summary>
-    /// Create AcceptDocs from a {@link Bits} instance representing live documents. A {@code null}
-    /// instance is interpreted as matching all documents, like in {@link LeafReader#getLiveDocs()}.
+    /// Create AcceptDocs from a <see cref="Lucene.Util.Bits"/> instance representing live documents. A <c>null</c>
+    /// instance is interpreted as matching all documents, like in <see cref="Lucene.Index.LeafReader.GetLiveDocs()"/>.
     /// </summary>
-    /// <param name = "bits">the Bits instance for random access</param>
-    /// <param name = "maxDoc">the number of documents in the reader</param>
+    /// <param name="bits">the Bits instance for random access</param>
+    /// <param name="maxDoc">the number of documents in the reader</param>
     /// <returns>AcceptDocs wrapping the Bits</returns>
     public static AcceptDocs FromLiveDocs(Bits bits, int maxDoc)
     {
@@ -41,12 +52,12 @@ public abstract class AcceptDocs
     }
 
     /// <summary>
-    /// Create AcceptDocs from an {@link IOSupplier} of {@link DocIdSetIterator}, optionally filtered
+    /// Create AcceptDocs from an <see cref="IOSupplier{T}"/> of <see cref="DocIdSetIterator"/>, optionally filtered
     /// by live documents.
     /// </summary>
-    /// <param name = "iteratorSupplier">a DocIdSetIterator iterator</param>
-    /// <param name = "liveDocs">Bits representing live documents, or {@code null} if no deleted docs.</param>
-    /// <param name = "maxDoc">the number of documents in the reader</param>
+    /// <param name="iteratorSupplier">a DocIdSetIterator iterator</param>
+    /// <param name="liveDocs">Bits representing live documents, or <c>null</c> if no deleted docs.</param>
+    /// <param name="maxDoc">the number of documents in the reader</param>
     /// <returns>AcceptDocs wrapping the iterator</returns>
     public static AcceptDocs FromIteratorSupplier(IOSupplier<DocIdSetIterator> iteratorSupplier, Bits liveDocs, int maxDoc)
     {
@@ -84,7 +95,7 @@ public abstract class AcceptDocs
     }
 
     /// <summary>
-    /// Impl backed by Bits, expected to be somewhat dense, except when a {@link BitSet} is provided,
+    /// Impl backed by Bits, expected to be somewhat dense, except when a <see cref="BitSet"/> is provided,
     /// in which case it's not necessarily dense.
     /// </summary>
     private class BitsAcceptDocs : AcceptDocs
@@ -133,8 +144,7 @@ public abstract class AcceptDocs
     }
 
     /// <summary>
-    /// Impl backed by a {@link DocIdSetIterator}, which lazily creates a {@link BitSet} if {@link
-    /// #cost()} or {@link #bits()} are called.
+    /// Impl backed by a <see cref="DocIdSetIterator"/>, which lazily creates a <see cref="BitSet"/> if <see cref="Cost()"/> or <see cref="Bits()"/> are called.
     /// </summary>
     private class DocIdSetIteratorAcceptDocs : AcceptDocs
     {

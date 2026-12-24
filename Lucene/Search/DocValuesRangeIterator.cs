@@ -5,6 +5,11 @@ using static Lucene.Search.SkipBlockRangeIterator.Match;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="TwoPhaseIterator"/> over doc values that skips documents with values that lie outside a
+/// specific range, using a <see cref="SkipBlockRangeIterator"/> as an approximation
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class DocValuesRangeIterator : TwoPhaseIterator
 {
     /// <summary>
@@ -91,12 +96,10 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new BulkOrdinalRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 5);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "contiguous">true iff every ordinal in [min, max] is set, in which case the set is
+    /// <param name="contiguous">true iff every ordinal in [min, max] is set, in which case the set is
     ///     equivalent to the contiguous range [min, max] and a cheaper range check can be used in
     ///     place of the per-doc bit lookup. Computed at construction time so callers don't have to
-    ///     trust an undocumented invariant about the bounds of set bits in {@code ords}.</param>
+    ///     trust an undocumented invariant about the bounds of set bits in <c>ords</c>.</param>
     private record OrdinalSet(long min, long max, LongPredicate ords, bool contiguous)
     {
         internal virtual bool Disjoint(DocValuesSkipper skipper)
@@ -240,13 +243,15 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     }
 
     /// <summary>
+    /// <para>
     /// Skip-indexed range iterator that confirms every candidate one doc at a time. Used for arbitrary
     /// ordinal sets, where even a YES block (all docs have a value within the [min, max] ord bounds)
     /// may contain docs whose ordinals fall in the gaps of the set, so there is no block-level
-    /// shortcut and {@code intoBitSet} falls back to the per-doc {@link TwoPhaseIterator} default.
-    ///
-    /// <p>The block-aware bulk variants extend this class and override {@link #matches()}, {@link
-    /// #docIDRunEnd()} and {@link #intoBitSet} to exploit the block classification.
+    /// shortcut and <c>intoBitSet</c> falls back to the per-doc <see cref="TwoPhaseIterator"/> default.
+    /// </para>
+    /// <para>
+    /// The block-aware bulk variants extend this class and override <see cref="Matches()"/>, <c>DocIDRunEnd()</c> and <c>IntoBitSet</c> to exploit the block classification.
+    /// </para>
     /// </summary>
     private class DocValuesBlockRangeIterator : DocValuesRangeIterator
     {
@@ -285,8 +290,8 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
     /// <summary>
     /// Base class for the block-aware variants: a whole YES run is set in one shot, a YES_IF_PRESENT
-    /// run's present docs are marked via {@link DocIdSetIterator#intoBitSet}, and only MAYBE runs need
-    /// per-block confirmation. Subclasses supply the MAYBE handling in {@link #intoMaybeBlock}, which
+    /// run's present docs are marked via <see cref="DocIdSetIterator.IntoBitSet"/>, and only MAYBE runs need
+    /// per-block confirmation. Subclasses supply the MAYBE handling in <c>IntoMaybeBlock</c>, which
     /// is the only piece that depends on the underlying doc-values type.
     /// </summary>
     private abstract class BulkBlockRangeIterator : DocValuesBlockRangeIterator
@@ -353,7 +358,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         }
 
         /// <summary>
-        /// Confirms the docs of a single MAYBE block in {@code [blockStart, blockEnd)}.
+        /// Confirms the docs of a single MAYBE block in <c>[blockStart, blockEnd)</c>.
         /// </summary>
         internal abstract void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset);
 
@@ -471,7 +476,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
     /// <summary>
     /// Bulk range iterator over single-valued sorted (ordinal) doc values. Delegates MAYBE blocks to
-    /// {@link SortedDocValues#ordinalRangeIntoBitSet} so that dense packed implementations can use
+    /// <c>SortedDocValues.OrdinalRangeIntoBitSet</c> so that dense packed implementations can use
     /// direct (SIMD) range evaluation over the ordinal array.
     /// </summary>
     private sealed class BulkSortedRangeIterator : BulkBlockRangeIterator

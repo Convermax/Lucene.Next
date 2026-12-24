@@ -1,5 +1,33 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Java's builtin ThreadLocal has a serious flaw: it can take an arbitrarily long amount of time to
+/// dereference the things you had stored in it, even once the ThreadLocal instance itself is no
+/// longer referenced. This is because there is single, master map stored for each thread, which all
+/// ThreadLocals share, and that master map only periodically purges "stale" entries.
+/// </para>
+/// <para>
+/// While not technically a memory leak, because eventually the memory will be reclaimed, it can
+/// take a long time and you can easily hit OutOfMemoryError because from the GC's standpoint the
+/// stale entries are not reclaimable.
+/// </para>
+/// <para>
+/// This class works around that, by only enrolling WeakReference values into the ThreadLocal, and
+/// separately holding a hard reference to each stored value. When you call <c>Dispose</c>, these
+/// hard references are cleared and then GC is freely able to reclaim space by objects stored in it.
+/// </para>
+/// <para>
+/// We can not rely on <c>ThreadLocal.Remove()</c> as it only removes the value for the caller
+/// thread, whereas <c>Dispose</c> takes care of all threads. You should not call <c>Dispose</c>
+/// until all threads are done using the instance.
+/// </para>
+/// <para>
+/// In contrast to <c>ThreadLocal</c> this class can't be used with value types (Java 28+).
+/// Please avoid usage on classes marked with <c>ValueType</c> annotation.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class CloseableThreadLocal<T> : IDisposable
     where T : class
 {

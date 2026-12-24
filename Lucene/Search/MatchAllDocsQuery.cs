@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A query that matches all documents.
+/// </summary>
 public sealed class MatchAllDocsQuery : Query
 {
     /// <summary>

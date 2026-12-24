@@ -1,5 +1,9 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A composite <see cref="CollectorManager{T1, T2}"/> which wraps a set of <see cref="CollectorManager{T1, T2}"/> instances,
+/// akin to how <see cref="MultiCollector"/> wraps <c>Collector</c> instances.
+/// </summary>
 public class MultiCollectorManager : CollectorManager<Collector, object[]>
 {
     private readonly CollectorManager<Collector, object>[] collectorManagers;

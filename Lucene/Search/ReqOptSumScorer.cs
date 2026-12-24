@@ -2,6 +2,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Scorer for queries with a required part and an optional part. Delays skipTo() on the optional
+/// part until a score() is needed.
+/// </summary>
 internal class ReqOptSumScorer : Scorer
 {
     private readonly Scorer reqScorer;
@@ -15,11 +19,11 @@ internal class ReqOptSumScorer : Scorer
     private readonly float reqMaxScore;
     private bool optIsRequired;
     /// <summary>
-    /// Construct a <code>ReqOptScorer</code>.
+    /// Construct a <c>ReqOptScorer</c>.
     /// </summary>
-    /// <param name = "reqScorer">The required scorer. This must match.</param>
-    /// <param name = "optScorer">The optional scorer. This is used for scoring only.</param>
-    /// <param name = "scoreMode">How the produced scorers will be consumed.</param>
+    /// <param name="reqScorer">The required scorer. This must match.</param>
+    /// <param name="optScorer">The optional scorer. This is used for scoring only.</param>
+    /// <param name="scoreMode">How the produced scorers will be consumed.</param>
     public ReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode)
     {
         if (Asserts.Enabled && !(reqScorer != null))

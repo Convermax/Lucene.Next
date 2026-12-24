@@ -2,6 +2,10 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Te;
 
+/// <summary>
+/// Stemmer for Telugu.
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
 internal class TeluguStemmer
 {
     internal virtual int Stem(char[] buffer, int len)

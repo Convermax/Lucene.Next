@@ -3,6 +3,9 @@ using Lucene.Index;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Base class for queries that expand to sets of simple terms.
+/// </summary>
 public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
 {
     public SimpleTerm(bool q)
@@ -52,7 +55,7 @@ public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
 
     public abstract void VisitMatchingTerms(IndexReader reader, string fieldName, MatchingTermVisitor mtv);
     /// <summary>
-    /// Callback to visit each matching term during "rewrite" in {@link #visitMatchingTerm(Term)}
+    /// Callback to visit each matching term during "rewrite" in <c>VisitMatchingTerm(Term)</c>
     /// </summary>
     public interface MatchingTermVisitor
     {

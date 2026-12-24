@@ -70,8 +70,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
     }
 
     /// <summary>
-    /// Safe (but, slowish) default method to copy every vector field in the provided {@link
-    /// TermVectorsWriter}.
+    /// Safe (but, slowish) default method to copy every vector field in the provided <see cref="TermVectorsWriter"/>.
     /// </summary>
     private static void WriteTermVectors(TermVectorsWriter writer, Fields vectors, FieldInfos fieldInfos)
     {

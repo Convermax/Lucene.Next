@@ -3,9 +3,9 @@ using Lucene.Codecs;
 namespace Lucene.Index;
 
 /// <summary>
-/// Merges several {@link SortedNumericDocValues} layers (newest generation first, base last) into
+/// Merges several <see cref="SortedNumericDocValues"/> layers (newest generation first, base last) into
 /// one view: for a given document the whole value set comes from the newest layer that has it, else
-/// the base. Unlike {@link OverlayNumericDocValues} this preserves multi-valued documents, so it
+/// the base. Unlike <see cref="OverlayNumericDocValues"/> this preserves multi-valued documents, so it
 /// works whether the base column is single- or multi-valued (a set-only sorted-numeric update writes
 /// a single-valued delta on top of a possibly multi-valued base).
 /// </summary>

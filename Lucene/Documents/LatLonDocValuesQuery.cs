@@ -5,6 +5,15 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Finds all previously indexed geo points that comply the given <see cref="Lucene.Documents.ShapeField.QueryRelation"/>
+/// with the specified array of <see cref="LatLonGeometry"/>.
+/// </para>
+/// <para>
+/// The field must be indexed using <see cref="LatLonDocValuesField"/> added per document.
+/// </para>
+/// </summary>
 internal class LatLonDocValuesQuery : Query
 {
     private readonly string field;

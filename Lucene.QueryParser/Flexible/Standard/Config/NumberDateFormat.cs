@@ -13,14 +13,18 @@ using Lucene.Documents;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// This <see cref="Lucene.Util.Packed.PackedInts.Format"/> parses <see cref="long"/> into date strings and vice-versa. It uses the given
+/// <c>DateFormat</c> to parse and format dates, but before, it converts <see cref="long"/> to <c>Date</c> objects or vice-versa.
+/// </summary>
 public class NumberDateFormat : NumberFormat
 {
     private static readonly long serialVersionUID = 964823936071308283L;
     private readonly DateFormat dateFormat;
     /// <summary>
-    /// Constructs a {@link NumberDateFormat} object using the given {@link DateFormat}.
+    /// Constructs a <see cref="NumberDateFormat"/> object using the given <c>DateFormat</c>.
     /// </summary>
-    /// <param name = "dateFormat">{@link DateFormat} used to parse and format dates</param>
+    /// <param name="dateFormat"><c>DateFormat</c> used to parse and format dates</param>
     public NumberDateFormat(DateFormat dateFormat)
     {
         this.dateFormat = dateFormat;

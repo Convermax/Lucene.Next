@@ -3,6 +3,24 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Represents byte[], as a slice (offset + length) into an existing byte[]. The <c>Bytes</c>
+/// member should never be null; use <c>EMPTY_BYTES</c> if necessary.
+/// </para>
+/// <para>
+/// <b>Important note:</b> Unless otherwise noted, Lucene uses this class to represent terms that
+/// are encoded as <b>UTF8</b> bytes in the index. To convert them to a Java <see cref="string"/> (which is
+/// UTF16), use <c>Utf8ToString</c>. Using code like <c>new String(bytes, offset, length)</c> to
+/// do this is <b>wrong</b>, as it does not respect the correct character set and may return wrong
+/// results (depending on the platform's defaults)!
+/// </para>
+/// <para>
+/// <c>BytesRef</c> implements <see cref="IComparable{T}"/>. The underlying byte arrays are sorted
+/// lexicographically, numerically treating elements as unsigned. This is identical to Unicode
+/// codepoint order.
+/// </para>
+/// </summary>
 public sealed class BytesRef : IComparable<BytesRef>, ICloneable
 {
     /// <summary>
@@ -10,7 +28,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public static readonly byte[] EMPTY_BYTES = new byte[0];
     /// <summary>
-    /// The contents of the BytesRef. Should never be {@code null}.
+    /// The contents of the BytesRef. Should never be <c>null</c>.
     /// </summary>
     public byte[] bytes;
     /// <summary>
@@ -22,7 +40,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Create a BytesRef with {@link #EMPTY_BYTES}
+    /// Create a BytesRef with <see cref="EMPTY_BYTES"/>
     /// </summary>
     public BytesRef() : this(EMPTY_BYTES)
     {
@@ -45,7 +63,8 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public BytesRef(byte[] bytes) : this(bytes, 0, bytes.Length)
     {
-    } /// <summary>
+    }
+    /// <summary>
       /// This instance will directly reference bytes w/o making a copy. bytes should not be null
       /// </summary>
     public BytesRef(string str) : this(Encoding.UTF8.GetBytes(str))
@@ -53,7 +72,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     }
 
     /// <summary>
-    /// Create a BytesRef pointing to a new array of size <code>capacity</code>. Offset and length will
+    /// Create a BytesRef pointing to a new array of size <c>capacity</c>. Offset and length will
     /// both be zero.
     /// </summary>
     public BytesRef(int capacity)
@@ -74,7 +93,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// Expert: compares the bytes against another BytesRef, returning true if the bytes are equal.
     /// </summary>
     /// <param name = "other">Another BytesRef, should not be null.</param>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public bool BytesEquals(BytesRef other)
     {
         return Arrays.Equals(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
@@ -84,17 +103,19 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// Returns a shallow clone of this instance (the underlying bytes are <b>not</b> copied and will
     /// be shared by both the returned object and this object.
     /// </summary>
-    /// <remarks>@see#deepCopyOf</remarks>
+    /// <seealso cref="DeepCopyOf"/>
     public BytesRef Clone()
     {
         return new BytesRef(bytes, offset, length);
     }
 
     /// <summary>
+    /// <para>
     /// Calculates the hash code as required by TermsHash during indexing.
-    ///
-    /// <p>This is currently implemented as MurmurHash3 (32 bit), using the seed from {@link
-    /// StringHelper#GOOD_FAST_HASH_SEED}, but is subject to change from release to release.
+    /// </para>
+    /// <para>
+    /// This is currently implemented as MurmurHash3 (32 bit), using the seed from <see cref="StringHelper.GOOD_FAST_HASH_SEED"/>, but is subject to change from release to release.
+    /// </para>
     /// </summary>
     public override int GetHashCode()
     {
@@ -117,8 +138,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     }
 
     /// <summary>
-    /// Interprets stored bytes as UTF-8 bytes, returning the resulting string. May throw an {@link
-    /// AssertionError} or a {@link RuntimeException} if the data is not well-formed UTF-8.
+    /// Interprets stored bytes as UTF-8 bytes, returning the resulting string. May throw an <see cref="InvalidOperationException"/> or a <see cref="Exception"/> if the data is not well-formed UTF-8.
     /// </summary>
     public string Utf8ToString()
     {
@@ -165,9 +185,12 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     }
 
     /// <summary>
-    /// Creates a new BytesRef that points to a copy of the bytes from <code>other</code>
-    ///
-    /// <p>The returned BytesRef will have a length of other.length and an offset of zero.
+    /// <para>
+    /// Creates a new BytesRef that points to a copy of the bytes from <c>other</c>
+    /// </para>
+    /// <para>
+    /// The returned BytesRef will have a length of other.length and an offset of zero.
+    /// </para>
     /// </summary>
     public static BytesRef DeepCopyOf(BytesRef other)
     {
@@ -217,6 +240,11 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
         return true;
     }
 
+    /// <summary>
+    /// Returns a shallow clone of this instance (the underlying bytes are <b>not</b> copied and will
+    /// be shared by both the returned object and this object.
+    /// </summary>
+    /// <seealso cref="DeepCopyOf"/>
     object ICloneable.Clone()
     {
         return Clone();

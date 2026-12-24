@@ -13,6 +13,11 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// A <see cref="PrefixWildcardQueryNode"/> represents wildcardquery that matches abc* or *. This does not
+/// apply to phrases, this is a special case on the original lucene parser. TODO: refactor the code
+/// to remove this special case from the parser. and probably do it on a Processor
+/// </summary>
 public class PrefixWildcardQueryNode : WildcardQueryNode
 {
     /// <summary>

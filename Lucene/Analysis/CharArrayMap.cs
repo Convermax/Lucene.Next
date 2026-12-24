@@ -4,6 +4,12 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// A simple class that stores key Strings as char[]'s in a hash table. Note that this is not a
+/// general purpose class. For example, it cannot remove items from the map, nor does it resize its
+/// hash table to be smaller, etc. It is designed to be quick to retrieve items by char[] keys
+/// without the necessity of converting to a String first.
+/// </summary>
 public class CharArrayMap<V> : AbstractMap<object, V>
 {
     // private only because missing generics
@@ -18,9 +24,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Create map with enough capacity to hold startSize terms
     /// </summary>
-    /// <param name = "startSize">the initial capacity</param>
-    /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
-    ///     <code>true</code>.</param>
+    /// <param name="startSize">the initial capacity</param>
+    /// <param name="ignoreCase"><c>false</c> if and only if the set should be case sensitive otherwise
+    ///     <c>true</c>.</param>
     public CharArrayMap(int startSize, bool ignoreCase)
     {
         this.ignoreCase = ignoreCase;
@@ -35,7 +41,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Returns {@code true} if this map matches keys case-insensitively.
+    /// Returns <c>true</c> if this map matches keys case-insensitively.
     /// </summary>
     public virtual bool IsIgnoreCase()
     {
@@ -45,9 +51,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Creates a map from the mappings in another map.
     /// </summary>
-    /// <param name = "c">a map whose mappings to be copied</param>
-    /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
-    ///     <code>true</code>.</param>
+    /// <param name="c">a map whose mappings to be copied</param>
+    /// <param name="ignoreCase"><c>false</c> if and only if the set should be case sensitive otherwise
+    ///     <c>true</c>.</param>
     public CharArrayMap(IDictionary<object, V> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         foreach (var kv in c)
@@ -69,8 +75,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Clears all entries in this map. This method is supported for reusing, but not {@link
-    /// Map#remove}.
+    /// Clears all entries in this map. This method is supported for reusing, but not <c>Dictionary.Remove</c>.
     /// </summary>
     public virtual void Clear()
     {
@@ -80,8 +85,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// true if the <code>len</code> chars of <code>text</code> starting at <code>off</code> are in the
-    /// {@link #keySet()}
+    /// true if the <c>len</c> chars of <c>text</c> starting at <c>off</c> are in the
+    /// <see cref="KeySet()"/>
     /// </summary>
     public virtual bool ContainsKey(char[] text, int off, int len)
     {
@@ -89,7 +94,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// true if the <code>CharSequence</code> is in the {@link #keySet()}
+    /// true if the <c>CharSequence</c> is in the <see cref="KeySet()"/>
     /// </summary>
     public virtual bool ContainsKey(string cs)
     {
@@ -107,8 +112,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// returns the value of the mapping of <code>len</code> chars of <code>text</code> starting at
-    /// <code>off</code>
+    /// returns the value of the mapping of <c>len</c> chars of <c>text</c> starting at
+    /// <c>off</c>
     /// </summary>
     public virtual bool TryGetValue(char[] text, int off, int len, out V? val)
     {
@@ -124,7 +129,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// returns the value of the mapping of the chars inside this {@code CharSequence}
+    /// returns the value of the mapping of the chars inside this <c>CharSequence</c>
     /// </summary>
     public virtual bool TryGetValue(string cs, out V? val)
     {
@@ -470,10 +475,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Returns an {@link CharArraySet} view on the map's keys. The set will use the same {@code
-    /// matchVersion} as this map.
+    /// Returns an <see cref="CharArraySet"/> view on the map's keys. The set will use the same <c>matchVersion</c> as this map.
     /// </summary>
-    ///
     public virtual ICollection<object> KeySet()
     //public virtual CharArraySet KeySet()
     {
@@ -761,12 +764,12 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Returns an unmodifiable {@link CharArrayMap}. This allows to provide unmodifiable views of
+    /// Returns an unmodifiable <see cref="Lucene.Analysis.CharArrayMap{T}"/>. This allows to provide unmodifiable views of
     /// internal map for "read-only" use.
     /// </summary>
-    /// <param name = "map">a map for which the unmodifiable map is returned.</param>
-    /// <returns>an new unmodifiable {@link CharArrayMap}.</returns>
-    /// <exception cref = "NullPointerException">if the given map is <code>null</code>.</exception>
+    /// <param name="map">a map for which the unmodifiable map is returned.</param>
+    /// <returns>an new unmodifiable <see cref="Lucene.Analysis.CharArrayMap{T}"/>.</returns>
+    /// <exception cref="NullReferenceException">if the given map is <c>null</c>.</exception>
     public static CharArrayMap<V> UnmodifiableMap<V>(CharArrayMap<V> map)
     {
         if (map == null)
@@ -779,12 +782,10 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Returns a copy of the given map as a {@link CharArrayMap}. If the given map is a {@link
-    /// CharArrayMap} the ignoreCase property will be preserved.
+    /// Returns a copy of the given map as a <see cref="Lucene.Analysis.CharArrayMap{T}"/>. If the given map is a <see cref="Lucene.Analysis.CharArrayMap{T}"/> the ignoreCase property will be preserved.
     /// </summary>
-    /// <param name = "map">a map to copy</param>
-    /// <returns>a copy of the given map as a {@link CharArrayMap}. If the given map is a {@link
-    ///     CharArrayMap} the ignoreCase property as well as the matchVersion will be of the given map
+    /// <param name="map">a map to copy</param>
+    /// <returns>a copy of the given map as a <see cref="Lucene.Analysis.CharArrayMap{T}"/>. If the given map is a <see cref="Lucene.Analysis.CharArrayMap{T}"/> the ignoreCase property as well as the matchVersion will be of the given map
     ///     will be preserved.</returns>
     public static CharArrayMap<V> Copy<V>(CharArrayMap<V> map)
         where V : class
@@ -890,8 +891,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Empty {@link lucene.analysis.CharArrayMap.UnmodifiableCharArrayMap} optimized for
-    /// speed. Contains checks will always return <code>false</code> or throw NPE if necessary.
+    /// Empty <c>lucene.analysis.CharArrayMap.UnmodifiableCharArrayMap</c> optimized for
+    /// speed. Contains checks will always return <c>false</c> or throw NPE if necessary.
     /// </summary>
     private sealed class EmptyCharArrayMap<V> : UnmodifiableCharArrayMap<V>
     {

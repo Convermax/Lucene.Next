@@ -1,5 +1,9 @@
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Filters <see cref="LetterTokenizer"/> with <see cref="LowerCaseFilter"/> and <see cref="StopFilter"/>.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class StopAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -13,8 +17,8 @@ public sealed class StopAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the stop words from the given path.
     /// </summary>
-    /// <param name = "stopwordsFile">File to load stop words from</param>
-    /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
+    /// <param name="stopwordsFile">File to load stop words from</param>
+    /// <seealso cref="Lucene.Analysis.WordlistLoader.GetWordSet(TextReader)"/>
     public StopAnalyzer(DirectoryInfo stopwordsFile) : this(LoadStopwordSet(stopwordsFile))
     {
     }
@@ -22,18 +26,17 @@ public sealed class StopAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the stop words from the given reader.
     /// </summary>
-    /// <param name = "stopwords">Reader to load stop words from</param>
-    /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
+    /// <param name="stopwords">Reader to load stop words from</param>
+    /// <seealso cref="Lucene.Analysis.WordlistLoader.GetWordSet(TextReader)"/>
     public StopAnalyzer(TextReader stopwords) : this(LoadStopwordSet(stopwords))
     {
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     LetterTokenizer} filtered with {@link StopFilter}</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="LetterTokenizer"/> filtered with <see cref="StopFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new LetterTokenizer();

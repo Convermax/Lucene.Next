@@ -3,6 +3,11 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Utility class for updating a big graph with smaller graphs. This is used during merging of
+/// segments containing HNSW graphs.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class UpdateGraphsUtils
 {
     /// <summary>
@@ -96,15 +101,18 @@ public class UpdateGraphsUtils
     }
 
     /// <summary>
+    /// <para>
     /// How many times a node needs to be covered by the nodes of the join set before we consider it
     /// covered.
-    ///
-    /// <p>A node's neighbours are the only nodes that can cover it, so a node can never be covered
-    /// more than {@code degree} times. Requesting a bigger coverage than that would make the coverage
+    /// </para>
+    /// <para>
+    /// A node's neighbours are the only nodes that can cover it, so a node can never be covered
+    /// more than <c>degree</c> times. Requesting a bigger coverage than that would make the coverage
     /// unsatisfiable, and the node would be forced to join the join set itself. This happens on
     /// degenerate graphs (e.g. hub-and-spoke shapes produced by highly duplicated or low dimensional
     /// vectors) where most of the nodes have a degree of 1: without clamping, every leaf ends up in
     /// the join set, and the join set degenerates to the whole graph.
+    /// </para>
     /// </summary>
     private static int Coverage(int degree)
     {

@@ -15,6 +15,47 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
+/// <summary>
+/// <para>
+/// This is a default implementation for the <see cref="QueryNodeProcessor"/> interface, it's an abstract
+/// class, so it should be extended by classes that want to process a <see cref="QueryNode"/> tree.
+/// </para>
+/// <para>
+/// This class process <see cref="QueryNode"/>s from left to right in the tree. While it's walking down
+/// the tree, for every node, <c>PreProcessNode(QueryNode)</c> is invoked. After a node's children
+/// are processed, <c>PostProcessNode(QueryNode)</c> is invoked for that node. <c>SetChildrenOrder(IList)</c> is invoked before <c>PostProcessNode(QueryNode)</c> only if the node
+/// has at least one child, in <c>SetChildrenOrder(IList)</c> the implementor might redefine the
+/// children order or remove any children from the children list.
+/// </para>
+/// <para>
+/// Here is an example about how it process the nodes:
+/// </para>
+/// <code>
+///      a
+///     / \
+///    b   e
+///   / \
+///  c   d
+/// </code>
+/// <para>
+/// Here is the order the methods would be invoked for the tree described above:
+/// </para>
+/// <code>
+///      preProcessNode( a );
+///      preProcessNode( b );
+///      preProcessNode( c );
+///      postProcessNode( c );
+///      preProcessNode( d );
+///      postProcessNode( d );
+///      setChildrenOrder( bChildrenList );
+///      postProcessNode( b );
+///      preProcessNode( e );
+///      postProcessNode( e );
+///      setChildrenOrder( aChildrenList );
+///      postProcessNode( a )
+/// </code>
+/// </summary>
+/// <remarks>See <c>Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor</c></remarks>
 public abstract class QueryNodeProcessorImpl : QueryNodeProcessor
 {
     private List<ChildrenList> childrenListPool = new List();
@@ -100,27 +141,22 @@ public abstract class QueryNodeProcessorImpl : QueryNodeProcessor
     }
 
     /// <summary>
-    /// For reference about this method check: {@link
-    /// QueryNodeProcessor#setQueryConfigHandler(QueryConfigHandler)}.
+    /// For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.
     /// </summary>
-    /// <param name = "queryConfigHandler">the query configuration handler to be set.</param>
-    /// <remarks>
-    /// @seeQueryNodeProcessor#getQueryConfigHandler()
-    /// @seeQueryConfigHandler
-    /// </remarks>
+    /// <param name="queryConfigHandler">the query configuration handler to be set.</param>
+    /// <remarks>See <c>QueryNodeProcessor.GetQueryConfigHandler()</c></remarks>
+    /// <seealso cref="QueryConfigHandler"/>
     public virtual void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler)
     {
         this.queryConfig = queryConfigHandler;
     }
 
     /// <summary>
-    /// For reference about this method check: {@link QueryNodeProcessor#getQueryConfigHandler()}.
+    /// For reference about this method check: <c>QueryNodeProcessor.GetQueryConfigHandler()</c>.
     /// </summary>
     /// <returns>QueryConfigHandler the query configuration handler to be set.</returns>
-    /// <remarks>
-    /// @seeQueryNodeProcessor#setQueryConfigHandler(QueryConfigHandler)
-    /// @seeQueryConfigHandler
-    /// </remarks>
+    /// <remarks>See <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c></remarks>
+    /// <seealso cref="QueryConfigHandler"/>
     public virtual QueryConfigHandler GetQueryConfigHandler()
     {
         return this.queryConfig;
@@ -142,11 +178,11 @@ public abstract class QueryNodeProcessorImpl : QueryNodeProcessor
     protected abstract QueryNode PostProcessNode(QueryNode node);
     /// <summary>
     /// This method is invoked for every node that has at least on child. It's invoked right before
-    /// {@link #postProcessNode(QueryNode)} is invoked.
+    /// <see cref="PostProcessNode(QueryNode)"/> is invoked.
     /// </summary>
-    /// <param name = "children">the list containing all current node's children</param>
+    /// <param name="children">the list containing all current node's children</param>
     /// <returns>a new list containing all children that should be set to the current node</returns>
-    /// <exception cref = "QueryNodeException">if something goes wrong during the query node processing</exception>
+    /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
     protected abstract IList<QueryNode> SetChildrenOrder(IList<QueryNode> children);
     private class ChildrenList : List<QueryNode>
     {

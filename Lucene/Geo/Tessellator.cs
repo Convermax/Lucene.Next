@@ -5,6 +5,59 @@ using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Computes a triangular mesh tessellation for a given polygon.
+/// </para>
+/// <para>
+/// This is inspired by mapbox's earcut algorithm (https://github.com/mapbox/earcut) which is a
+/// modification to FIST (https://www.cosy.sbg.ac.at/~held/projects/triang/triang.html) written by
+/// Martin Held, and ear clipping
+/// (https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf) written by David
+/// Eberly.
+/// </para>
+/// <para>
+/// Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Requires valid polygons:
+///       <list type="bullet">
+/// <item><description>No self intersections</description></item>
+/// <item><description>Holes must be inside the polygon</description></item>
+/// <item><description>Holes may only touch at one vertex</description></item>
+/// <item><description>Polygon must have an area (e.g., no "line" boxes)</description></item>
+/// <item><description>sensitive to overflow (e.g, subatomic values such as E-200 can cause unexpected
+///             behavior)</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// </list>
+///
+/// <para>
+/// The code is a modified version of the javascript implementation provided by MapBox under the
+/// following license:
+/// </para>
+/// <para>
+/// ISC License
+/// </para>
+/// <para>
+/// Copyright (c) 2016, Mapbox
+/// </para>
+/// <para>
+/// Permission to use, copy, modify, and/or distribute this software for any purpose with or
+/// without fee is hereby granted, provided that the above copyright notice and this permission
+/// notice appear in all copies.
+/// </para>
+/// <para>
+/// THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH' REGARD TO THIS
+/// SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
+/// AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+/// WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+/// NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+/// OF THIS SOFTWARE.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class Tessellator
 {
     // this is a dumb heuristic to control whether we cut over to sorted morton values
@@ -486,9 +539,12 @@ public sealed class Tessellator
     }
 
     /// <summary>
+    /// <para>
     /// David Eberly's algorithm for finding a bridge between a hole and outer polygon
-    ///
-    /// <p>see: http://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf
+    /// </para>
+    /// <para>
+    /// see: http://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf
+    /// </para>
     /// </summary>
     private static Node FetchHoleBridge(Node holeNode, Node outerNode)
     {

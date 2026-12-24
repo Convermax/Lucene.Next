@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.En;
 
+/// <summary>
+/// A list of words used by Kstem
+/// </summary>
 internal class KStemData4
 {
     private KStemData4()

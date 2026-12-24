@@ -2,6 +2,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// An FST <see cref="Outputs{T}"/> implementation where each output is a sequence of characters.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class CharSequenceOutputs : Outputs<CharsRef>
 {
     private static readonly CharsRef NO_OUTPUT = new CharsRef();

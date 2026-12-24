@@ -3,6 +3,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Expert: Public for extension only. This does not work correctly for terms that indexed at
+/// position Integer.MAX_VALUE.
+/// </summary>
 public class TermSpans : Spans
 {
     protected readonly PostingsEnum postings;

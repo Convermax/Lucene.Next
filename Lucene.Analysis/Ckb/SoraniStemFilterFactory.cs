@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Ckb;
 
+/// <summary>
+/// Factory for <see cref="SoraniStemFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_ckbstem" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.SoraniNormalizationFilterFactory"/&gt;
+///     &lt;filter class="solr.SoraniStemFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.7.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class SoraniStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

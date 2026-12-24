@@ -15,6 +15,10 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Native provider returning native implementations which delegates to Panama implementation.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class NativeVectorizationProvider : VectorizationProvider
 {
     private readonly VectorizationProvider delegateVectorUtilProvider = new PanamaVectorizationProvider();

@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// BulkScorer implementation of <see cref="ConjunctionScorer"/>. For simplicity, it focuses on scorers
+/// that produce regular <see cref="DocIdSetIterator"/>s and not <see cref="TwoPhaseIterator"/>s.
+/// </summary>
 internal sealed class ConjunctionBulkScorer : BulkScorer
 {
     private readonly Scorable[] scoringScorers;

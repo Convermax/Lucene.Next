@@ -5,12 +5,18 @@ using Lucene.Util;
 namespace Lucene.Analysis.Sq;
 
 /// <summary>
-/// <see cref="Analyzer"/> for Albanian.
-///
-/// <para>Tokenizes with <see cref="StandardTokenizer"/>, lower-cases, folds <code>ë</code>/<code>ç</code> and
+/// <para>
+/// Tokenizes with <see cref="StandardTokenizer"/>, lower-cases, folds <c>ë</c>/<c>ç</c> and
 /// in-word apostrophes with <see cref="AlbanianNormalizationFilter"/>, removes stop words and applies
-/// <see cref="AlbanianLightStemFilter"/>. Normalization runs before stop word removal, so the stop word
-/// list matches both <code>është</code> and <code>eshte</code>.</para>
+/// </para>
+/// </summary>
+/// <summary>
+/// <para>
+/// list matches both <c>është</c> and <c>eshte</c>.
+/// </para>
+/// <para>
+///
+/// </para>
 /// </summary>
 public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
 {
@@ -28,6 +34,10 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
         return DefaultSetHolder.DEFAULT_STOP_SET;
     }
 
+    /// <summary>
+    /// Atomically loads the DEFAULT_STOP_SET in a lazy fashion once the outer class accesses the
+    /// static final set the first time.
+    /// </summary>
     private class DefaultSetHolder
     {
         internal static readonly CharArraySet DEFAULT_STOP_SET;
@@ -95,6 +105,13 @@ public sealed class AlbanianAnalyzer : StopwordAnalyzerBase
         this.stemExclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));
     }
 
+    /// <summary>
+    /// Creates a <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> which tokenizes all
+    /// the text in the provided <see cref="TextReader"/>.
+    /// </summary>
+    /// <returns>A <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from an
+    ///     <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <see cref="AlbanianNormalizationFilter"/>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem
+    ///     exclusion set is provided and <see cref="AlbanianLightStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

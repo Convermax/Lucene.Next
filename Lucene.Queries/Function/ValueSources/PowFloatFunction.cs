@@ -1,5 +1,8 @@
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Function to raise the base "a" to the power "b"
+/// </summary>
 public class PowFloatFunction : DualFloatFunction
 {
     /// <summary>

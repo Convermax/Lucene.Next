@@ -14,38 +14,40 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// This query node represents a range query composed by <see cref="PointQueryNode"/> bounds, which means
+/// the bound values are <see cref="Number"/>s.
+/// </summary>
+/// <seealso cref="PointQueryNode"/>
+/// <seealso cref="AbstractRangeQueryNode{T}"/>
 public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
 {
     public PointsConfig numericConfig;
     /// <summary>
-    /// Constructs a {@link PointRangeQueryNode} object using the given {@link PointQueryNode} as its
-    /// bounds and {@link PointsConfig}.
+    /// Constructs a <see cref="PointRangeQueryNode"/> object using the given <see cref="PointQueryNode"/> as its
+    /// bounds and <see cref="PointsConfig"/>.
     /// </summary>
-    /// <param name = "lower">the lower bound</param>
-    /// <param name = "upper">the upper bound</param>
-    /// <param name = "lowerInclusive"><code>true</code> if the lower bound is inclusive, otherwise, <code>false
-    ///     </code></param>
-    /// <param name = "upperInclusive"><code>true</code> if the upper bound is inclusive, otherwise, <code>false
-    ///     </code></param>
-    /// <param name = "numericConfig">the {@link PointsConfig} that represents associated with the upper and
+    /// <param name="lower">the lower bound</param>
+    /// <param name="upper">the upper bound</param>
+    /// <param name="lowerInclusive"><c>true</c> if the lower bound is inclusive, otherwise, <c>false</c></param>
+    /// <param name="upperInclusive"><c>true</c> if the upper bound is inclusive, otherwise, <c>false</c></param>
+    /// <param name="numericConfig">the <see cref="PointsConfig"/> that represents associated with the upper and
     ///     lower bounds</param>
-    /// <remarks>@see#setBounds(PointQueryNode, PointQueryNode, boolean, boolean, PointsConfig)</remarks>
+    /// <seealso cref="SetBounds(PointQueryNode, PointQueryNode, bool, bool, PointsConfig)"/>
     public PointRangeQueryNode(PointQueryNode lower, PointQueryNode upper, bool lowerInclusive, bool upperInclusive, PointsConfig numericConfig)
     {
         SetBounds(lower, upper, lowerInclusive, upperInclusive, numericConfig);
     }
 
     /// <summary>
-    /// Sets the upper and lower bounds of this range query node and the {@link PointsConfig}
+    /// Sets the upper and lower bounds of this range query node and the <see cref="PointsConfig"/>
     /// associated with these bounds.
     /// </summary>
-    /// <param name = "lower">the lower bound</param>
-    /// <param name = "upper">the upper bound</param>
-    /// <param name = "lowerInclusive"><code>true</code> if the lower bound is inclusive, otherwise, <code>false
-    ///     </code></param>
-    /// <param name = "upperInclusive"><code>true</code> if the upper bound is inclusive, otherwise, <code>false
-    ///     </code></param>
-    /// <param name = "pointsConfig">the {@link PointsConfig} that represents associated with the upper and
+    /// <param name="lower">the lower bound</param>
+    /// <param name="upper">the upper bound</param>
+    /// <param name="lowerInclusive"><c>true</c> if the lower bound is inclusive, otherwise, <c>false</c></param>
+    /// <param name="upperInclusive"><c>true</c> if the upper bound is inclusive, otherwise, <c>false</c></param>
+    /// <param name="pointsConfig">the <see cref="PointsConfig"/> that represents associated with the upper and
     ///     lower bounds</param>
     public virtual void SetBounds(PointQueryNode lower, PointQueryNode upper, bool lowerInclusive, bool upperInclusive, PointsConfig pointsConfig)
     {
@@ -88,9 +90,9 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
     }
 
     /// <summary>
-    /// Returns the {@link PointsConfig} associated with the lower and upper bounds.
+    /// Returns the <see cref="PointsConfig"/> associated with the lower and upper bounds.
     /// </summary>
-    /// <returns>the {@link PointsConfig} associated with the lower and upper bounds</returns>
+    /// <returns>the <see cref="PointsConfig"/> associated with the lower and upper bounds</returns>
     public virtual PointsConfig GetPointsConfig()
     {
         return this.numericConfig;

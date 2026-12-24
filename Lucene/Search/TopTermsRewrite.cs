@@ -4,21 +4,31 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// Java's {@code TopTermsRewrite<?>}: a rewrite with any kind of builder.
+/// Java's <c>TopTermsRewrite&lt;?&gt;</c>: a rewrite with any kind of builder.
 /// </summary>
 public interface TopTermsRewrite
 {
+    /// <summary>
+    /// return the maximum priority queue size
+    /// </summary>
     int GetSize();
 }
 
+/// <summary>
+/// Base rewrite method for collecting only the top terms via a priority queue.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRewrite
 {
     private readonly int size;
     /// <summary>
-    /// Create a TopTermsBooleanQueryRewrite for at most <code>size</code> terms.
-    ///
-    /// <p>NOTE: if {@link IndexSearcher#getMaxClauseCount} is smaller than <code>size</code>, then it
+    /// <para>
+    /// Create a TopTermsBooleanQueryRewrite for at most <c>size</c> terms.
+    /// </para>
+    /// <para>
+    /// NOTE: if <see cref="IndexSearcher.GetMaxClauseCount"/> is smaller than <c>size</c>, then it
     /// will be used instead.
+    /// </para>
     /// </summary>
     public TopTermsRewrite(int size)
     {

@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Represents a single field for indexing. IndexWriter consumes Iterable&lt;IndexableField&gt; as a
+/// document.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface IndexableField
 {
     /// <summary>
@@ -11,7 +16,7 @@ public interface IndexableField
     /// </summary>
     string Name();
     /// <summary>
-    /// {@link IndexableFieldType} describing the properties of this field.
+    /// <see cref="IndexableFieldType"/> describing the properties of this field.
     /// </summary>
     IndexableFieldType FieldType();
     /// <summary>

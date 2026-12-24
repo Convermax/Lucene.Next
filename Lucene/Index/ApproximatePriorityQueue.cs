@@ -2,6 +2,10 @@ using System.Collections;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// An approximate priority queue, which attempts to poll items by decreasing log of the weight,
+/// though exact ordering is not guaranteed. This class doesn't support null elements.
+/// </summary>
 internal sealed class ApproximatePriorityQueue<T>
 {
     // Indexes between 0 and 63 are sparsely populated, and indexes that are
@@ -52,7 +56,7 @@ internal sealed class ApproximatePriorityQueue<T>
 
     /// <summary>
     /// Return an entry matching the predicate. This will usually be one of the available entries that
-    /// have the highest weight, though this is not guaranteed. This method returns {@code null} if no
+    /// have the highest weight, though this is not guaranteed. This method returns <c>null</c> if no
     /// free entries are available.
     /// </summary>
     internal object Poll(Predicate<T> predicate)

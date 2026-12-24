@@ -2,6 +2,37 @@ using System.Text;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Represents a circle on the Earth's surface defined by a center point and radius.
+/// </para>
+/// <para>
+/// The circle is defined using:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Center point (latitude/longitude in degrees)</description></item>
+/// <item><description>Radius in meters</description></item>
+/// </list>
+/// <para>
+/// Important Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>The circle is approximated on the spherical Earth model</description></item>
+/// <item><description>For very large circles or circles near poles, consider using polygons instead</description></item>
+/// <item><description>Dateline crossing is handled automatically</description></item>
+/// </list>
+/// <para>
+/// Example usage:
+/// </para>
+/// <code>
+/// // Create a circle with 1km radius around the Eiffel Tower
+/// Circle circle = new Circle(48.8584, 2.2945, 1000);
+///
+/// // Create a query using this circle
+/// Query query = LatLonShape.newDistanceQuery("location", circle);
+/// </code>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Circle : LatLonGeometry
 {
     /// <summary>

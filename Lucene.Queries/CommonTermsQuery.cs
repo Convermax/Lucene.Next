@@ -5,6 +5,26 @@ using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries;
 
+/// <summary>
+/// <para>
+/// A query that executes high-frequency terms in a optional sub-query to prevent slow queries due to
+/// "common" terms like stopwords. This query builds 2 queries off the added
+/// terms: low-frequency terms are added to a required boolean clause and high-frequency terms are
+/// added to an optional boolean clause. The optional clause is only executed if the required
+/// "low-frequency" clause matches. In most cases, high-frequency terms are unlikely to significantly
+/// contribute to the document score unless at least one of the low-frequency terms are matched. This
+/// query can improve query execution times significantly if applicable.
+/// </para>
+/// <para>
+/// <see cref="CommonTermsQuery"/> has several advantages over stopword filtering at index or query time
+/// since a term can be "classified" based on the actual document frequency in the index and can
+/// prevent slow queries even across domains without specialized stopword files.
+/// </para>
+/// <para>
+/// <b>Note:</b> if the query only contains high-frequency terms the query is rewritten into a
+/// plain conjunction query ie. all high-frequency terms need to match in order to match a document.
+/// </para>
+/// </summary>
 public class CommonTermsQuery : Query
 {
     /*
@@ -21,13 +41,13 @@ public class CommonTermsQuery : Query
     protected float lowFreqMinNrShouldMatch = 0;
     protected float highFreqMinNrShouldMatch = 0;
     /// <summary>
-    /// Creates a new {@link CommonTermsQuery}
+    /// Creates a new <see cref="CommonTermsQuery"/>
     /// </summary>
-    /// <param name = "highFreqOccur">{@link Occur} used for high frequency terms</param>
-    /// <param name = "lowFreqOccur">{@link Occur} used for low frequency terms</param>
-    /// <param name = "maxTermFrequency">a value in [0..1) (or absolute number &gt;=1) representing the maximum
+    /// <param name="highFreqOccur"><see cref="Occur"/> used for high frequency terms</param>
+    /// <param name="lowFreqOccur"><see cref="Occur"/> used for low frequency terms</param>
+    /// <param name="maxTermFrequency">a value in [0..1) (or absolute number &gt;=1) representing the maximum
     ///     threshold of a terms document frequency to be considered a low frequency term.</param>
-    /// <exception cref = "IllegalArgumentException">if {@link Occur#MUST_NOT} is pass as lowFreqOccur or
+    /// <exception cref="ArgumentException">if <c>Occur.MUST_NOT</c> is pass as lowFreqOccur or
     ///     highFreqOccur</exception>
     public CommonTermsQuery(BooleanClause.Occur highFreqOccur, BooleanClause.Occur lowFreqOccur, float maxTermFrequency)
     {
@@ -47,9 +67,9 @@ public class CommonTermsQuery : Query
     }
 
     /// <summary>
-    /// Adds a term to the {@link CommonTermsQuery}
+    /// Adds a term to the <see cref="CommonTermsQuery"/>
     /// </summary>
-    /// <param name = "term">the term to add</param>
+    /// <param name="term">the term to add</param>
     public virtual void Add(Term term)
     {
         if (term == null)
@@ -229,15 +249,18 @@ public class CommonTermsQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Specifies a minimum number of the low frequent optional BooleanClauses which must be satisfied
     /// in order to produce a match on the low frequency terms query part. This method accepts a float
     /// value in the range [0..1) as a fraction of the actual query terms in the low frequent clause or
-    /// a number <code>&gt;=1</code> as an absolute number of clauses that need to match.
-    ///
-    /// <p>By default no optional clauses are necessary for a match (unless there are no required
+    /// a number <c>&gt;=1</c> as an absolute number of clauses that need to match.
+    /// </para>
+    /// <para>
+    /// By default no optional clauses are necessary for a match (unless there are no required
     /// clauses). If this method is used, then the specified number of clauses is required.
+    /// </para>
     /// </summary>
-    /// <param name = "min">the number of optional clauses that must match</param>
+    /// <param name="min">the number of optional clauses that must match</param>
     public virtual void SetLowFreqMinimumNumberShouldMatch(float min)
     {
         this.lowFreqMinNrShouldMatch = min;
@@ -252,15 +275,18 @@ public class CommonTermsQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Specifies a minimum number of the high frequent optional BooleanClauses which must be satisfied
     /// in order to produce a match on the low frequency terms query part. This method accepts a float
     /// value in the range [0..1) as a fraction of the actual query terms in the low frequent clause or
-    /// a number <code>&gt;=1</code> as an absolute number of clauses that need to match.
-    ///
-    /// <p>By default no optional clauses are necessary for a match (unless there are no required
+    /// a number <c>&gt;=1</c> as an absolute number of clauses that need to match.
+    /// </para>
+    /// <para>
+    /// By default no optional clauses are necessary for a match (unless there are no required
     /// clauses). If this method is used, then the specified number of clauses is required.
+    /// </para>
     /// </summary>
-    /// <param name = "min">the number of optional clauses that must match</param>
+    /// <param name="min">the number of optional clauses that must match</param>
     public virtual void SetHighFreqMinimumNumberShouldMatch(float min)
     {
         this.highFreqMinNrShouldMatch = min;
@@ -291,7 +317,7 @@ public class CommonTermsQuery : Query
     }
 
     /// <summary>
-    /// Gets the {@link Occur} used for low frequency terms.
+    /// Gets the <see cref="Occur"/> used for low frequency terms.
     /// </summary>
     public virtual BooleanClause.Occur GetLowFreqOccur()
     {
@@ -299,7 +325,7 @@ public class CommonTermsQuery : Query
     }
 
     /// <summary>
-    /// Gets the {@link Occur} used for high frequency terms.
+    /// Gets the <see cref="Occur"/> used for high frequency terms.
     /// </summary>
     public virtual BooleanClause.Occur GetHighFreqOccur()
     {
@@ -382,13 +408,15 @@ public class CommonTermsQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Builds a new TermQuery instance.
-    ///
-    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
+    /// <para>
+    /// This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
     /// </summary>
-    /// <param name = "term">term</param>
-    /// <param name = "termStates">the TermStates to be used to create the low level term query. Can be <code>
-    ///     null</code>.</param>
+    /// <param name="term">term</param>
+    /// <param name="termStates">the TermStates to be used to create the low level term query. Can be <c>null</c>.</param>
     /// <returns>new TermQuery instance</returns>
     protected virtual Query NewTermQuery(Term term, TermStates termStates)
     {

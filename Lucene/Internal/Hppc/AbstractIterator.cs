@@ -1,5 +1,14 @@
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// <para>
+/// Simplifies the implementation of iterators a bit. Modeled loosely after Google Guava's API.
+/// </para>
+/// <para>
+/// Forked from com.carrotsearch.hppc.AbstractIterator
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnumerator<E>
     where E : class
 {
@@ -11,7 +20,7 @@ public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnu
     /// </summary>
     private int state = NOT_CACHED;
     /// <summary>
-    /// The next element to be returned from {@link #next()} if fetched.
+    /// The next element to be returned from <see cref="Next()"/> if fetched.
     /// </summary>
     private E nextElement;
 
@@ -38,7 +47,7 @@ public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnu
     }
 
     /// <summary>
-    /// Default implementation throws {@link UnsupportedOperationException}.
+    /// Default implementation throws <see cref="NotSupportedException"/>.
     /// </summary>
     public virtual void Remove()
     {
@@ -46,10 +55,10 @@ public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnu
     }
 
     /// <summary>
-    /// Fetch next element. The implementation must return {@link #done()} when all elements have been
+    /// Fetch next element. The implementation must return <see cref="Done()"/> when all elements have been
     /// fetched.
     /// </summary>
-    /// <returns>Returns the next value for the iterator or chain-calls {@link #done()}.</returns>
+    /// <returns>Returns the next value for the iterator or chain-calls <see cref="Done()"/>.</returns>
     protected abstract E Fetch();
     /// <summary>
     /// Call when done.

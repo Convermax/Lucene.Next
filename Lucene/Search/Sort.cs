@@ -3,11 +3,22 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Encapsulates sort criteria for returned hits.
+/// </para>
+/// <para>
+/// A <see cref="Sort"/> can be created with an empty constructor, yielding an object that will instruct
+/// searches to return their hits sorted by relevance; or it can be created with one or more <see cref="SortField"/>s.
+/// </para>
+/// </summary>
+/// <remarks>Since: lucene 1.4</remarks>
+/// <seealso cref="SortField"/>
 public sealed class Sort
 {
     /// <summary>
     /// Represents sorting by computed relevance. Using this sort criteria returns the same results as
-    /// calling {@link IndexSearcher#search(Query,int) IndexSearcher#search()}without a sort criteria,
+    /// calling <see cref="IndexSearcher.Search(Query, int)">IndexSearcher#search()</see>without a sort criteria,
     /// only with slightly more overhead.
     /// </summary>
     public static readonly Sort RELEVANCE = new Sort();
@@ -18,8 +29,7 @@ public sealed class Sort
     // internal representation of the sort criteria
     private readonly SortField[] fields;
     /// <summary>
-    /// Sorts by computed relevance. This is the same sort criteria as calling {@link
-    /// IndexSearcher#search(Query,int) IndexSearcher#search()}without a sort criteria, only with
+    /// Sorts by computed relevance. This is the same sort criteria as calling <see cref="IndexSearcher.Search(Query, int)">IndexSearcher#search()</see>without a sort criteria, only with
     /// slightly more overhead.
     /// </summary>
     public Sort() : this(SortField.FIELD_SCORE)
@@ -54,10 +64,10 @@ public sealed class Sort
     /// Rewrites the SortFields in this Sort, returning a new Sort if any of the fields changes during
     /// their rewriting.
     /// </summary>
-    /// <param name = "searcher">IndexSearcher to use in the rewriting</param>
-    /// <returns>{@code this} if the Sort/Fields have not changed, or a new Sort if there is a change</returns>
-    /// <exception cref = "IOException">Can be thrown by the rewriting</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="searcher">IndexSearcher to use in the rewriting</param>
+    /// <returns><c>this</c> if the Sort/Fields have not changed, or a new Sort if there is a change</returns>
+    /// <exception cref="IOException">Can be thrown by the rewriting</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public Sort Rewrite(IndexSearcher searcher)
     {
         bool changed = false;
@@ -88,7 +98,7 @@ public sealed class Sort
     }
 
     /// <summary>
-    /// Returns true if <code>o</code> is equal to this.
+    /// Returns true if <c>o</c> is equal to this.
     /// </summary>
     public override bool Equals(object o)
     {
@@ -127,11 +137,14 @@ public sealed class Sort
     }
 
     /// <summary>
+    /// <para>
     /// Returns the primary index sort field for the given LeafReader, or null if none is configured.
-    ///
-    /// <p>If sorting against a field would have no effect then that SortField is skipped over and the
+    /// </para>
+    /// <para>
+    /// If sorting against a field would have no effect then that SortField is skipped over and the
     /// next SortField in the list is returned. This can happen for fields with no values in the
     /// segment, or fields that have only a single distinct value.
+    /// </para>
     /// </summary>
     public static SortField GetPrimarySortField(LeafReader reader)
     {
@@ -140,7 +153,7 @@ public sealed class Sort
     }
 
     /// <summary>
-    /// Returns the position in the index sort of the field that {@link #getPrimarySortField} would
+    /// Returns the position in the index sort of the field that <see cref="GetPrimarySortField"/> would
     /// return, or -1 if the reader has no index sort or every field in it is a no-op.
     /// </summary>
     internal static int PrimarySortFieldIndex(LeafReader reader)

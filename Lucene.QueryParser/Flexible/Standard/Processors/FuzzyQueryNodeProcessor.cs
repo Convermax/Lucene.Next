@@ -20,6 +20,14 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor iterates the query node tree looking for every <see cref="FuzzyQueryNode"/>, when this
+/// kind of node is found, it checks on the query configuration for <c>ConfigurationKeys.FUZZY_CONFIG</c>, gets the fuzzy prefix length and default similarity from it and
+/// set to the fuzzy node. For more information about fuzzy prefix length check: <see cref="FuzzyQuery"/>.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.FUZZY_CONFIG</c></remarks>
+/// <seealso cref="FuzzyQuery"/>
+/// <seealso cref="FuzzyQueryNode"/>
 public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override QueryNode PostProcessNode(QueryNode node)

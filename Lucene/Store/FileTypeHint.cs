@@ -1,5 +1,14 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Hints on the type of file being opened.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: There is no constant for metadata files, since metadata files should be opened
+/// with <see cref="Directory.OpenChecksumInput(string)"/>, which doesn't take hints.
+/// </para>
+/// </summary>
 public enum FileTypeHint
 {
     /// <summary>

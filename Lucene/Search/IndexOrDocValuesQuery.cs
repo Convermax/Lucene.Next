@@ -2,15 +2,47 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A query that uses either an index structure (points or terms) or doc values in order to run a
+/// query, depending which one is more efficient. This is typically useful for range queries, whose
+/// <see cref="Weight.Scorer"/> is costly to create since it usually needs to sort large lists of doc ids.
+/// For instance, for a field that both indexed <see cref="Lucene.Documents.LongPoint"/>s and <see cref="Lucene.Documents.SortedNumericDocValuesField"/>s with the same values, an efficient range query could be created by
+/// doing:
+/// </para>
+/// <code>
+///   String field;
+///   long minValue, maxValue;
+///   Query pointQuery = LongPoint.newRangeQuery(field, minValue, maxValue);
+///   Query dvQuery = SortedNumericDocValuesField.newSlowRangeQuery(field, minValue, maxValue);
+///   Query query = new IndexOrDocValuesQuery(pointQuery, dvQuery);
+/// </code>
+/// <para>
+/// The above query will be efficient as it will use points in the case that they perform better, ie.
+/// when we need a good lead iterator that will be almost entirely consumed; and doc values
+/// otherwise, ie. in the case that another part of the query is already leading iteration but we
+/// still need the ability to verify that some documents match.
+/// </para>
+/// <para>
+/// Some field types that work well with <see cref="IndexOrDocValuesQuery"/> are <c>Lucene.Documents.IntField</c>, <c>Lucene.Documents.LongField</c>, <c>Lucene.Documents.FloatField</c>, <c>Lucene.Documents.DoubleField</c>, and
+/// <c>Lucene.Documents.KeywordField</c>. These fields provide both an indexed structure
+/// and doc values.
+/// </para>
+/// <para>
+/// <b>NOTE</b>This query currently only works well with point range/exact queries and their
+/// equivalent doc values queries.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class IndexOrDocValuesQuery : Query
 {
     private readonly Query indexQuery, dvQuery;
     /// <summary>
-    /// Create an {@link IndexOrDocValuesQuery}. Both provided queries must match the same documents
+    /// Create an <see cref="IndexOrDocValuesQuery"/>. Both provided queries must match the same documents
     /// and give the same scores.
     /// </summary>
-    /// <param name = "indexQuery">a query that has a good iterator but whose scorer may be costly to create</param>
-    /// <param name = "dvQuery">a query whose scorer is cheap to create that can quickly check whether a given
+    /// <param name="indexQuery">a query that has a good iterator but whose scorer may be costly to create</param>
+    /// <param name="dvQuery">a query whose scorer is cheap to create that can quickly check whether a given
     ///     document matches</param>
     public IndexOrDocValuesQuery(Query indexQuery, Query dvQuery)
     {

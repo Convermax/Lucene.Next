@@ -1,5 +1,13 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A helper to propagate block boundaries for disjunctions. Because a disjunction matches if any of
+/// its sub clauses matches, it is tempting to return the minimum block boundary across all clauses.
+/// The problem is that it might then make the query slow when the minimum competitive score is high
+/// and low-scoring clauses don't drive iteration anymore. So this class computes block boundaries
+/// only across clauses whose maximum score is greater than or equal to the minimum competitive
+/// score, or the maximum scoring clause if there is no such clause.
+/// </summary>
 internal sealed class DisjunctionScoreBlockBoundaryPropagator
 {
     private static readonly IComparer<Scorer> MAX_SCORE_COMPARATOR = Comparator.Comparing((Scorer s) =>
@@ -33,7 +41,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
     }
 
     /// <summary>
-    /// See {@link Scorer#advanceShallow(int)}.
+    /// See <see cref="Scorer.AdvanceShallow(int)"/>.
     /// </summary>
     internal int AdvanceShallow(int target)
     {
@@ -82,7 +90,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
     /// <summary>
     /// Set the minimum competitive score to filter out clauses that score less than this threshold.
     /// </summary>
-    /// <remarks>@seeScorer#setMinCompetitiveScore</remarks>
+    /// <remarks>See <c>Scorer.SetMinCompetitiveScore</c></remarks>
     internal void SetMinCompetitiveScore(float minScore)
     {
         // Update the lead index if necessary

@@ -5,11 +5,11 @@ namespace Lucene.Store;
 internal abstract class NativeAccess
 {
     /// <summary>
-    /// Invoke the {@code madvise} call for the given {@link MemorySegment}.
+    /// Invoke the <c>madvise</c> call for the given <see cref="MemorySegment"/>.
     /// </summary>
     public abstract void Madvise(MemorySegment segment, ReadAdvice readAdvice);
     /// <summary>
-    /// Invoke the {@code madvise} call for the given {@link MemorySegment} with {@code MADV_WILLNEED}.
+    /// Invoke the <c>madvise</c> call for the given <see cref="MemorySegment"/> with <c>MADV_WILLNEED</c>.
     /// </summary>
     public abstract void MadviseWillNeed(MemorySegment segment);
     /// <summary>

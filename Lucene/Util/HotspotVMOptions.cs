@@ -1,5 +1,8 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Accessor to get Hotspot VM Options (if available).
+/// </summary>
 internal sealed class HotspotVMOptions
 {
     // can't construct

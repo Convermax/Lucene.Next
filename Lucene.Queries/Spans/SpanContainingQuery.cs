@@ -3,12 +3,15 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Keep matches that contain another SpanScorer.
+/// </summary>
 public sealed class SpanContainingQuery : SpanContainQuery
 {
     /// <summary>
-    /// Construct a SpanContainingQuery matching spans from <code>big</code> that contain at least one
-    /// spans from <code>little</code>. This query has the boost of <code>big</code>. <code>big</code>
-    /// and <code>little</code> must be in the same field.
+    /// Construct a SpanContainingQuery matching spans from <c>big</c> that contain at least one
+    /// spans from <c>little</c>. This query has the boost of <c>big</c>. <c>big</c>
+    /// and <c>little</c> must be in the same field.
     /// </summary>
     public SpanContainingQuery(SpanQuery big, SpanQuery little) : base(big, little)
     {
@@ -29,7 +32,7 @@ public sealed class SpanContainingQuery : SpanContainQuery
     /// <summary>
     /// Creates SpanContainingQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanContainingWeight : SpanContainWeight
     {
         public SpanContainingWeight(SpanContainingQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(pclass, searcher, terms, bigWeight, littleWeight, boost)
@@ -37,8 +40,8 @@ public sealed class SpanContainingQuery : SpanContainQuery
         }
 
         /// <summary>
-        /// Return spans from <code>big</code> that contain at least one spans from <code>little</code>.
-        /// The payload is from the spans of <code>big</code>.
+        /// Return spans from <c>big</c> that contain at least one spans from <c>little</c>.
+        /// The payload is from the spans of <c>big</c>.
         /// </summary>
         public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {

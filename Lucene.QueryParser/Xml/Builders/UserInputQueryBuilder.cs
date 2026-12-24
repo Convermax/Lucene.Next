@@ -17,6 +17,11 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// UserInputQueryBuilder uses 1 of 2 strategies for thread-safe parsing: 1) Synchronizing access to
+/// "parse" calls on a previously supplied QueryParser or.. 2) creating a new QueryParser object for
+/// each parse request
+/// </summary>
 public class UserInputQueryBuilder : QueryBuilder
 {
     private QueryParser unSafeParser;

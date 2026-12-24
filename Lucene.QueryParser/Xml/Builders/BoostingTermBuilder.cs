@@ -17,6 +17,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="PayloadScoreQuery"/>
+/// </summary>
 public class BoostingTermBuilder : SpanBuilderBase
 {
     public override SpanQuery GetSpanQuery(Element e)

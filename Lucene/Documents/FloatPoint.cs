@@ -5,12 +5,32 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed <c>float</c> field for fast range filters. If you also need to store the value, you
+/// should add a separate <see cref="StoredField"/> instance.
+/// </para>
+/// <para>
+/// Finding all documents within an N-dimensional at search time is efficient. Multiple values for
+/// the same field in one document is allowed.
+/// </para>
+/// <para>
+/// This field defines static factory methods for creating common queries:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>NewExactQuery(string, float)</c> for matching an exact 1D point.</description></item>
+/// <item><description><c>NewSetQuery(string, float[])</c> for matching a set of 1D values.</description></item>
+/// <item><description><c>NewRangeQuery(string, float, float)</c> for matching a 1D range.</description></item>
+/// <item><description><c>NewRangeQuery(string, float[], float[])</c> for matching points/ranges in
+///       n-dimensional space.</description></item>
+/// </list>
+/// </summary>
+/// <seealso cref="PointValues"/>
 public sealed class FloatPoint : Field
 {
     /// <summary>
-    /// Return the least float that compares greater than {@code f} consistently with {@link
-    /// Float#compare}. The only difference with {@link Math#nextUp(float)} is that this method returns
-    /// {@code +0f} when the argument is {@code -0f}.
+    /// Return the least float that compares greater than <c>f</c> consistently with <c>float.Compare</c>. The only difference with <c>Math.NextUp(float)</c> is that this method returns
+    /// <c>+0f</c> when the argument is <c>-0f</c>.
     /// </summary>
     public static float NextUp(float f)
     {
@@ -24,9 +44,8 @@ public sealed class FloatPoint : Field
     }
 
     /// <summary>
-    /// Return the greatest float that compares less than {@code f} consistently with {@link
-    /// Float#compare}. The only difference with {@link Math#nextDown(float)} is that this method
-    /// returns {@code -0f} when the argument is {@code +0f}.
+    /// Return the greatest float that compares less than <c>f</c> consistently with <c>float.Compare</c>. The only difference with <c>Math.NextDown(float)</c> is that this method
+    /// returns <c>-0f</c> when the argument is <c>+0f</c>.
     /// </summary>
     public static float NextDown(float f)
     {
@@ -86,8 +105,8 @@ public sealed class FloatPoint : Field
     /// <summary>
     /// Pack a float point into a BytesRef
     /// </summary>
-    /// <param name = "point">float[] value</param>
-    /// <exception cref = "IllegalArgumentException">is the value is null or of zero length</exception>
+    /// <param name="point">float[] value</param>
+    /// <exception cref="ArgumentException">is the value is null or of zero length</exception>
     public static BytesRef Pack(params float[] point)
     {
         if (point == null)
@@ -112,9 +131,9 @@ public sealed class FloatPoint : Field
     /// <summary>
     /// Creates a new FloatPoint, indexing the provided N-dimensional float point.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "point">float[] value</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="point">float[] value</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public FloatPoint(string name, params float[] point) : base(name, Pack(point), GetType(point.Length))
     {
     }
@@ -164,14 +183,16 @@ public sealed class FloatPoint : Field
 
     // static methods for generating queries
     /// <summary>
+    /// <para>
     /// Create a query for matching an exact float value.
-    ///
-    /// <p>This is for simple one-dimension points, for multidimensional points use {@link
-    /// #newRangeQuery(String, float[], float[])} instead.
+    /// </para>
+    /// <para>
+    /// This is for simple one-dimension points, for multidimensional points use <see cref="NewRangeQuery(string, float[], float[])"/> instead.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">float value</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">float value</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, float value)
     {
@@ -179,23 +200,28 @@ public sealed class FloatPoint : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for float values.
-    ///
-    /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
-    /// #newRangeQuery(String, float[], float[])} instead.
-    ///
-    /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = float.NegativeInfinity} or {@code upperValue = float.PositiveInfinity}.
-    ///
-    /// <p>Ranges are inclusive. For exclusive ranges, pass {@link #nextUp(float) nextUp(lowerValue)}
-    /// or {@link #nextUp(float) nextDown(upperValue)}.
-    ///
-    /// <p>Range comparisons are consistent with {@link Float#compareTo(Float)}.
+    /// </para>
+    /// <para>
+    /// This is for simple one-dimension ranges, for multidimensional ranges use <see cref="NewRangeQuery(string, float[], float[])"/> instead.
+    /// </para>
+    /// <para>
+    /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
+    /// <c>lowerValue = float.NegativeInfinity</c> or <c>upperValue = float.PositiveInfinity</c>.
+    /// </para>
+    /// <para>
+    /// Ranges are inclusive. For exclusive ranges, pass <see cref="NextUp(float)">nextUp(lowerValue)</see>
+    /// or <see cref="NextUp(float)">nextDown(upperValue)</see>.
+    /// </para>
+    /// <para>
+    /// Range comparisons are consistent with <c>float.CompareTo(float)</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive).</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive).</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive).</param>
+    /// <param name="upperValue">upper portion of the range (inclusive).</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, float lowerValue, float upperValue)
     {
@@ -203,22 +229,26 @@ public sealed class FloatPoint : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for n-dimensional float values.
-    ///
-    /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue[i] = float.NegativeInfinity} or {@code upperValue[i] =
-    /// float.PositiveInfinity}.
-    ///
-    /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math#nextUp(lowerValue[i])} or
-    /// {@code Math.nextDown(upperValue[i])}.
-    ///
-    /// <p>Range comparisons are consistent with {@link Float#compareTo(Float)}.
+    /// </para>
+    /// <para>
+    /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
+    /// <c>lowerValue[i] = float.NegativeInfinity</c> or <c>upperValue[i] = float.PositiveInfinity</c>.
+    /// </para>
+    /// <para>
+    /// Ranges are inclusive. For exclusive ranges, pass <c>Math#nextUp(lowerValue[i])</c> or
+    /// <c>Math.nextDown(upperValue[i])</c>.
+    /// </para>
+    /// <para>
+    /// Range comparisons are consistent with <c>float.CompareTo(float)</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive). must not be {@code null}.</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive). must not be {@code null}.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, if {@code lowerValue} is null, if
-    ///     {@code upperValue} is null, or if {@code lowerValue.length != upperValue.length}</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive). must not be <c>null</c>.</param>
+    /// <param name="upperValue">upper portion of the range (inclusive). must not be <c>null</c>.</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, if <c>lowerValue</c> is null, if
+    ///     <c>upperValue</c> is null, or if <c>lowerValue.length != upperValue.length</c></exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, float[] lowerValue, float[] upperValue)
     {
@@ -239,11 +269,10 @@ public sealed class FloatPoint : Field
     }
 
     /// <summary>
-    /// Create a query matching any of the specified 1D values. This is the points equivalent of {@code
-    /// TermsQuery}.
+    /// Create a query matching any of the specified 1D values. This is the points equivalent of <c>TermsQuery</c>.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">all values to match</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">all values to match</param>
     public static Query NewSetQuery(string field, params float[] values)
     {
         // Don't unexpectedly change the user's incoming values array:
@@ -295,11 +324,10 @@ public sealed class FloatPoint : Field
     }
 
     /// <summary>
-    /// Create a query matching any of the specified 1D values. This is the points equivalent of {@code
-    /// TermsQuery}.
+    /// Create a query matching any of the specified 1D values. This is the points equivalent of <c>TermsQuery</c>.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">all values to match</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">all values to match</param>
     public static Query NewSetQuery(string field, ICollection<float> values)
     {
         float[] boxed = values.ToArray();

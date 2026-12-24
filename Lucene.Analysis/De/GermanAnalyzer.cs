@@ -5,6 +5,29 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.De;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for German language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all) and an external
+/// list of exclusions (word that will not be stemmed, but indexed). A default set of stopwords is
+/// used unless an alternative list is specified, but the exclusion list is empty by default.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class uses the same <c>Lucene.Util.Version</c> dependent
+/// settings as <see cref="StandardAnalyzer"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class does not decompound nouns, additional data files are needed,
+/// incompatible with the Apache 2.0 License. You can find these data files and example code for
+/// decompounding <see href="https://github.com/uschindler/german-decompounder#lucene-api-example">here</see>.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>See <c>&lt;a</c> (href="https://github.com/uschindler/german-decompounder"&gt;https://github.com/uschindler/german-decompounder&lt;/a&gt;)</para>
+/// </remarks>
 public sealed class GermanAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -43,7 +66,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// </summary>
     private readonly CharArraySet exclusionSet;
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #getDefaultStopSet()}.
+    /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet()"/>.
     /// </summary>
     public GermanAnalyzer() : this(DefaultSetHolder.DEFAULT_SET)
     {
@@ -68,13 +91,10 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, {@link
-    ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, {@link
-    ///     GermanNormalizationFilter} and {@link GermanLightStemFilter}</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is provided, <see cref="GermanNormalizationFilter"/> and <see cref="GermanLightStemFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

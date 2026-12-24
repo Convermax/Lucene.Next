@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class contains utility methods and constants for DocValues
+/// </summary>
 public sealed class DocValues
 {
     /* no instantiation */
@@ -10,7 +13,7 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// An empty {@link BinaryDocValues} which returns no documents
+    /// An empty <see cref="BinaryDocValues"/> which returns no documents
     /// </summary>
     public static BinaryDocValues EmptyBinary()
     {
@@ -100,7 +103,7 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// An empty SortedDocValues which returns {@link BytesRef#EMPTY_BYTES} for every document
+    /// An empty SortedDocValues which returns <c>BytesRef.EMPTY_BYTES</c> for every document
     /// </summary>
     public static SortedDocValues EmptySorted()
     {
@@ -170,7 +173,7 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// An empty SortedDocValues which returns {@link BytesRef#EMPTY_BYTES} for every document
+    /// An empty SortedDocValues which returns <c>BytesRef.EMPTY_BYTES</c> for every document
     /// </summary>
     public static SortedSetDocValues EmptySortedSet()
     {
@@ -187,7 +190,7 @@ public sealed class DocValues
 
     /// <summary>
     /// Returns a single-valued view of the SortedSetDocValues, if it was previously wrapped with
-    /// {@link #singleton(SortedDocValues)}, or null.
+    /// <see cref="Singleton(SortedDocValues)"/>, or null.
     /// </summary>
     public static SortedDocValues UnwrapSingleton(SortedSetDocValues dv)
     {
@@ -203,7 +206,7 @@ public sealed class DocValues
 
     /// <summary>
     /// Returns a single-valued view of the SortedNumericDocValues, if it was previously wrapped with
-    /// {@link #singleton(NumericDocValues)}, or null.
+    /// <see cref="Singleton(NumericDocValues)"/>, or null.
     /// </summary>
     public static NumericDocValues UnwrapSingleton(SortedNumericDocValues dv)
     {
@@ -248,14 +251,13 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// Returns NumericDocValues for the field, or {@link #emptyNumeric()} if it has none.
+    /// Returns NumericDocValues for the field, or <see cref="EmptyNumeric()"/> if it has none.
     /// </summary>
-    /// <returns>docvalues instance, or an empty instance if {@code field} does not exist in this
+    /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
-    /// <exception cref = "IllegalStateException">if {@code field} exists, but was not indexed with docvalues.</exception>
-    /// <exception cref = "IllegalStateException">if {@code field} has docvalues, but the type is not {@link
-    ///     DocValuesType#NUMERIC}.</exception>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.NUMERIC"/>.</exception>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static NumericDocValues GetNumeric(LeafReader reader, string field)
     {
         NumericDocValues dv = reader.GetNumericDocValues(field);
@@ -271,14 +273,13 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// Returns BinaryDocValues for the field, or {@link #emptyBinary} if it has none.
+    /// Returns BinaryDocValues for the field, or <see cref="EmptyBinary"/> if it has none.
     /// </summary>
-    /// <returns>docvalues instance, or an empty instance if {@code field} does not exist in this
+    /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
-    /// <exception cref = "IllegalStateException">if {@code field} exists, but was not indexed with docvalues.</exception>
-    /// <exception cref = "IllegalStateException">if {@code field} has docvalues, but the type is not {@link
-    ///     DocValuesType#BINARY}.</exception>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.BINARY"/>.</exception>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static BinaryDocValues GetBinary(LeafReader reader, string field)
     {
         BinaryDocValues dv = reader.GetBinaryDocValues(field);
@@ -292,14 +293,13 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// Returns SortedDocValues for the field, or {@link #emptySorted} if it has none.
+    /// Returns SortedDocValues for the field, or <see cref="EmptySorted"/> if it has none.
     /// </summary>
-    /// <returns>docvalues instance, or an empty instance if {@code field} does not exist in this
+    /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
-    /// <exception cref = "IllegalStateException">if {@code field} exists, but was not indexed with docvalues.</exception>
-    /// <exception cref = "IllegalStateException">if {@code field} has docvalues, but the type is not {@link
-    ///     DocValuesType#SORTED}.</exception>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SORTED"/>.</exception>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static SortedDocValues GetSorted(LeafReader reader, string field)
     {
         SortedDocValues dv = reader.GetSortedDocValues(field);
@@ -315,14 +315,13 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// Returns SortedNumericDocValues for the field, or {@link #emptySortedNumeric} if it has none.
+    /// Returns SortedNumericDocValues for the field, or <see cref="EmptySortedNumeric"/> if it has none.
     /// </summary>
-    /// <returns>docvalues instance, or an empty instance if {@code field} does not exist in this
+    /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
-    /// <exception cref = "IllegalStateException">if {@code field} exists, but was not indexed with docvalues.</exception>
-    /// <exception cref = "IllegalStateException">if {@code field} has docvalues, but the type is not {@link
-    ///     DocValuesType#SORTED_NUMERIC} or {@link DocValuesType#NUMERIC}.</exception>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SORTED_NUMERIC"/> or <see cref="DocValuesType.NUMERIC"/>.</exception>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static SortedNumericDocValues GetSortedNumeric(LeafReader reader, string field)
     {
         SortedNumericDocValues dv = reader.GetSortedNumericDocValues(field);
@@ -342,14 +341,13 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// Returns SortedSetDocValues for the field, or {@link #emptySortedSet} if it has none.
+    /// Returns SortedSetDocValues for the field, or <see cref="EmptySortedSet"/> if it has none.
     /// </summary>
-    /// <returns>docvalues instance, or an empty instance if {@code field} does not exist in this
+    /// <returns>docvalues instance, or an empty instance if <c>field</c> does not exist in this
     ///     reader.</returns>
-    /// <exception cref = "IllegalStateException">if {@code field} exists, but was not indexed with docvalues.</exception>
-    /// <exception cref = "IllegalStateException">if {@code field} has docvalues, but the type is not {@link
-    ///     DocValuesType#SORTED_SET} or {@link DocValuesType#SORTED}.</exception>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with docvalues.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has docvalues, but the type is not <see cref="DocValuesType.SORTED_SET"/> or <see cref="DocValuesType.SORTED"/>.</exception>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static SortedSetDocValues GetSortedSet(LeafReader reader, string field)
     {
         SortedSetDocValues dv = reader.GetSortedSetDocValues(field);
@@ -369,7 +367,7 @@ public sealed class DocValues
     }
 
     /// <summary>
-    /// Returns {@code true} if the specified docvalues fields have not been updated
+    /// Returns <c>true</c> if the specified docvalues fields have not been updated
     /// </summary>
     public static bool IsCacheable(LeafReaderContext ctx, params string[] fields)
     {

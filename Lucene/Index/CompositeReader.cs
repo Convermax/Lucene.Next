@@ -2,6 +2,34 @@ using System.Text;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Instances of this reader type can only be used to get stored fields from the underlying
+/// LeafReaders, but it is not possible to directly retrieve postings. To do that, get the <see cref="LeafReaderContext"/> for all sub-readers via <c>Leaves()</c>.
+/// </para>
+/// <para>
+/// IndexReader instances for indexes on disk are usually constructed with a call to one of the
+/// static <c>DirectoryReader.open()</c> methods, e.g. <see cref="DirectoryReader.Open(Directory)"/>.
+/// <see cref="DirectoryReader"/> implements the <c>CompositeReader</c> interface, it is not possible to
+/// directly get postings.
+/// </para>
+/// <para>
+/// Concrete subclasses of IndexReader are usually constructed with a call to one of the static
+/// <c>open()</c> methods, e.g. <see cref="DirectoryReader.Open(Directory)"/>.
+/// </para>
+/// <para>
+/// For efficiency, in this API documents are often referred to via <i>document numbers</i>,
+/// non-negative integers which each name a unique document in the index. These document numbers are
+/// ephemeral -- they may change as documents are added to and deleted from an index. Clients should
+/// thus not rely on a given document having the same number between sessions.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: <see cref="IndexReader"/> instances are completely thread safe, meaning multiple
+/// threads can call any of its methods, concurrently. If your application requires external
+/// synchronization, you should <b>not</b> synchronize on the <c>IndexReader</c> instance; use
+/// your own (non-Lucene) objects instead.
+/// </para>
+/// </summary>
 public abstract class CompositeReader : IndexReader
 {
     // lazy init
@@ -45,14 +73,16 @@ public abstract class CompositeReader : IndexReader
     }
 
     /// <summary>
+    /// <para>
     /// Expert: returns the sequential sub readers that this reader is logically composed of. This
-    /// method may not return {@code null}.
-    ///
-    /// <p><b>NOTE:</b> In contrast to previous Lucene versions this method is no longer public, code
-    /// that wants to get all {@link LeafReader}s this composite is composed of should use {@link
-    /// IndexReader#leaves()}.
+    /// method may not return <c>null</c>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> In contrast to previous Lucene versions this method is no longer public, code
+    /// that wants to get all <see cref="LeafReader"/>s this composite is composed of should use <see cref="IndexReader.Leaves()"/>.
+    /// </para>
     /// </summary>
-    /// <remarks>@seeIndexReader#leaves()</remarks>
+    /// <seealso cref="IndexReader.Leaves()"/>
     public abstract IReadOnlyList<IndexReader> GetSequentialSubReaders();
     public override CompositeReaderContext GetContext()
     {

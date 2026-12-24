@@ -4,6 +4,10 @@ using static Lucene.Index.FieldInfo;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Collection of <c>Lucene.Index.FieldInfo</c>s (accessible by number or by name).
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FieldInfos : IEnumerable<FieldInfo>
 {
     /// <summary>
@@ -159,11 +163,14 @@ public class FieldInfos : IEnumerable<FieldInfo>
     }
 
     /// <summary>
+    /// <para>
     /// Call this to get the (merged) FieldInfos for a composite reader.
-    ///
-    /// <p>NOTE: the returned field numbers will likely not correspond to the actual field numbers in
-    /// the underlying readers, and codec metadata ({@link FieldInfo#getAttribute(String)} will be
+    /// </para>
+    /// <para>
+    /// NOTE: the returned field numbers will likely not correspond to the actual field numbers in
+    /// the underlying readers, and codec metadata (<see cref="Lucene.Index.FieldInfo.GetAttribute(string)"/> will be
     /// unavailable.
+    /// </para>
     /// </summary>
     public static FieldInfos GetMergedFieldInfos(IndexReader reader)
     {
@@ -326,10 +333,10 @@ public class FieldInfos : IEnumerable<FieldInfo>
         return byName.Count;
     }
 
+    // TODO: what happens if in fact a different order is used?
     /// <summary>
     /// Returns an iterator over all the fieldinfo objects present, ordered by ascending field number
     /// </summary>
-     // TODO: what happens if in fact a different order is used?
     public virtual IEnumerator<FieldInfo> GetEnumerator()
     {
         return values.GetEnumerator();
@@ -349,9 +356,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// <summary>
     /// Return the fieldinfo object referenced by the fieldNumber.
     /// </summary>
-    /// <param name = "fieldNumber">field's number.</param>
+    /// <param name="fieldNumber">field's number.</param>
     /// <returns>the FieldInfo object or null when the given fieldNumber doesn't exist.</returns>
-    /// <exception cref = "IllegalArgumentException">if fieldNumber is negative</exception>
+    /// <exception cref="ArgumentException">if fieldNumber is negative</exception>
     public virtual FieldInfo FieldInfo(int fieldNumber)
     {
         if (fieldNumber < 0)
@@ -532,15 +539,15 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
 
         /// <summary>
-        /// This function is called from {@link IndexWriter} to verify if doc values of the field can be
+        /// This function is called from <see cref="IndexWriter"/> to verify if doc values of the field can be
         /// updated. If the field with this name already exists, we verify that it is a doc values-only
         /// field. If the field doesn't exist and the parameter fieldMustExist is false, we create a new
         /// field in the global field numbers.
         /// </summary>
-        /// <param name = "fieldName">- name of the field</param>
-        /// <param name = "dvType">- expected doc values type</param>
-        /// <param name = "fieldMustExist">– if the field must exist.</param>
-        /// <exception cref = "IllegalArgumentException">if the field must exist, but it doesn't, or if the field
+        /// <param name="fieldName">- name of the field</param>
+        /// <param name="dvType">- expected doc values type</param>
+        /// <param name="fieldMustExist">– if the field must exist.</param>
+        /// <exception cref="ArgumentException">if the field must exist, but it doesn't, or if the field
         ///     exists, but it is not doc values only field with the provided doc values type.</exception>
         internal void VerifyOrCreateDvOnlyField(string fieldName, DocValuesType dvType, bool fieldMustExist)
         {
@@ -600,11 +607,11 @@ public class FieldInfos : IEnumerable<FieldInfo>
         /// Construct a new FieldInfo based on the options in global field numbers. This method is not
         /// synchronized as all the options it uses are not modifiable.
         /// </summary>
-        /// <param name = "fieldName">name of the field</param>
-        /// <param name = "dvType">doc values type</param>
-        /// <param name = "newFieldNumber">a new field number</param>
-        /// <returns>{@code null} if {@code fieldName} doesn't exist in the map or is not of the same
-        ///     {@code dvType} returns a new FieldInfo based based on the options in global field numbers</returns>
+        /// <param name="fieldName">name of the field</param>
+        /// <param name="dvType">doc values type</param>
+        /// <param name="newFieldNumber">a new field number</param>
+        /// <returns><c>null</c> if <c>fieldName</c> doesn't exist in the map or is not of the same
+        ///     <c>dvType</c> returns a new FieldInfo based based on the options in global field numbers</returns>
         internal FieldInfo ConstructFieldInfo(string fieldName, DocValuesType dvType, int newFieldNumber)
         {
             FieldProperties fieldProperties;
@@ -648,7 +655,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         internal readonly FieldInfos.FieldNumbers globalFieldNumbers;
         private bool finished;
         /// <summary>
-        /// Creates a new instance with the given {@link FieldNumbers}.
+        /// Creates a new instance with the given <see cref="Lucene.Index.FieldInfos.FieldNumbers"/>.
         /// </summary>
         internal Builder(FieldInfos.FieldNumbers globalFieldNumbers)
         {
@@ -663,7 +670,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
 
         /// <summary>
-        /// Returns the name of the parent document field or <tt>null</tt> if no parent field is
+        /// Returns the name of the parent document field or <c>null</c> if no parent field is
         /// configured
         /// </summary>
         public string GetParentFieldName()
@@ -672,24 +679,27 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
 
         /// <summary>
+        /// <para>
         /// Adds the provided FieldInfo to this Builder if this field doesn't exist in this Builder. Also
         /// adds a new field with its schema options to the global FieldNumbers if the field doesn't
         /// exist globally in the index. The field number is reused if possible for consistent field
         /// numbers across segments.
-        ///
-        /// <p>If the field already exists: 1) the provided FieldInfo's schema is checked against the
+        /// </para>
+        /// <para>
+        /// If the field already exists: 1) the provided FieldInfo's schema is checked against the
         /// existing field and 2) the provided FieldInfo's attributes are added to the existing
         /// FieldInfo's attributes.
+        /// </para>
         /// </summary>
-        /// <param name = "fi">– FieldInfo to add</param>
+        /// <param name="fi">– FieldInfo to add</param>
         /// <returns>The existing FieldInfo if the field with this name already exists in the builder, or
         ///     a new constructed FieldInfo with the same schema as provided and a consistent global
         ///     field number.</returns>
-        /// <exception cref = "IllegalArgumentException">if there already exists field with this name in Builder but
+        /// <exception cref="ArgumentException">if there already exists field with this name in Builder but
         ///     with a different schema</exception>
-        /// <exception cref = "IllegalArgumentException">if there already exists field with this name globally but
+        /// <exception cref="ArgumentException">if there already exists field with this name globally but
         ///     with a different schema.</exception>
-        /// <exception cref = "IllegalStateException">if the Builder is already finished building and doesn't accept
+        /// <exception cref="InvalidOperationException">if the Builder is already finished building and doesn't accept
         ///     new fields.</exception>
         public FieldInfo Add(FieldInfo fi)
         {
@@ -697,25 +707,28 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
 
         /// <summary>
+        /// <para>
         /// Adds the provided FieldInfo with the provided dvGen to this Builder if this field doesn't
         /// exist in this Builder. Also adds a new field with its schema options to the global
         /// FieldNumbers if the field doesn't exist globally in the index. The field number is reused if
         /// possible for consistent field numbers across segments.
-        ///
-        /// <p>If the field already exists: 1) the provided FieldInfo's schema is checked against the
+        /// </para>
+        /// <para>
+        /// If the field already exists: 1) the provided FieldInfo's schema is checked against the
         /// existing field and 2) the provided FieldInfo's attributes are added to the existing
         /// FieldInfo's attributes.
+        /// </para>
         /// </summary>
-        /// <param name = "fi">– FieldInfo to add</param>
-        /// <param name = "dvGen">– doc values generation of the FieldInfo to add</param>
+        /// <param name="fi">– FieldInfo to add</param>
+        /// <param name="dvGen">– doc values generation of the FieldInfo to add</param>
         /// <returns>The existing FieldInfo if the field with this name already exists in the builder, or
         ///     a new constructed FieldInfo with the same schema as provided and a consistent global
         ///     field number.</returns>
-        /// <exception cref = "IllegalArgumentException">if there already exists field with this name in Builder but
+        /// <exception cref="ArgumentException">if there already exists field with this name in Builder but
         ///     with a different schema</exception>
-        /// <exception cref = "IllegalArgumentException">if there already exists field with this name globally but
+        /// <exception cref="ArgumentException">if there already exists field with this name globally but
         ///     with a different schema.</exception>
-        /// <exception cref = "IllegalStateException">if the Builder is already finished building and doesn't accept
+        /// <exception cref="InvalidOperationException">if the Builder is already finished building and doesn't accept
         ///     new fields.</exception>
         internal FieldInfo Add(FieldInfo fi, long dvGen)
         {
@@ -773,6 +786,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
     }
 
+    /// <summary>
+    /// Returns an iterator over all the fieldinfo objects present, ordered by ascending field number
+    /// </summary>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();

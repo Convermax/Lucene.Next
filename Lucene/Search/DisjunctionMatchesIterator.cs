@@ -3,12 +3,25 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="MatchesIterator"/> that combines matches from a set of sub-iterators
+/// </para>
+/// <para>
+/// Matches are sorted by their start positions, and then by their end positions, so that prefixes
+/// sort first. Matches may overlap, or be duplicated if they appear in more than one of the
+/// sub-iterators.
+/// </para>
+/// </summary>
 internal sealed class DisjunctionMatchesIterator : MatchesIterator
 {
     /// <summary>
-    /// Create a {@link DisjunctionMatchesIterator} over a list of terms
-    ///
-    /// <p>Only terms that have at least one match in the given document will be included
+    /// <para>
+    /// Create a <see cref="DisjunctionMatchesIterator"/> over a list of terms
+    /// </para>
+    /// <para>
+    /// Only terms that have at least one match in the given document will be included
+    /// </para>
     /// </summary>
     internal static MatchesIterator FromTerms(LeafReaderContext context, int doc, Query query, string field, IList<Term> terms)
     {
@@ -47,10 +60,12 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     }
 
     /// <summary>
-    /// Create a {@link DisjunctionMatchesIterator} over a list of terms extracted from a {@link
-    /// BytesRefIterator}
-    ///
-    /// <p>Only terms that have at least one match in the given document will be included
+    /// <para>
+    /// Create a <see cref="DisjunctionMatchesIterator"/> over a list of terms extracted from a <see cref="BytesRefIterator"/>
+    /// </para>
+    /// <para>
+    /// Only terms that have at least one match in the given document will be included
+    /// </para>
     /// </summary>
     internal static MatchesIterator FromTermsEnum(LeafReaderContext context, int doc, Query query, string field, BytesRefIterator terms)
     {

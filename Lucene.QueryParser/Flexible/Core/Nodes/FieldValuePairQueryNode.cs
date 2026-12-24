@@ -12,6 +12,12 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// This interface should be implemented by <see cref="QueryNode"/> that holds a field and an arbitrary
+/// value.
+/// </summary>
+/// <seealso cref="FieldableNode"/>
+/// <seealso cref="ValueQueryNode{T}"/>
 public interface FieldValuePairQueryNode<T> : FieldableNode, ValueQueryNode<T>
 {
 }

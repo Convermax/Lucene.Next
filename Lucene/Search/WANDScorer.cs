@@ -4,18 +4,42 @@ using static Lucene.Search.ScorerUtil;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// This implements the WAND (Weak AND) algorithm for dynamic pruning described in "Efficient Query
+/// Evaluation using a Two-Level Retrieval Process" by Broder, Carmel, Herscovici, Soffer and Zien.
+/// Enhanced with techniques described in "Faster Top-k Document Retrieval Using Block-Max Indexes"
+/// by Ding and Suel. For scoreMode == <see cref="ScoreMode.TOP_SCORES"/>, this scorer maintains a feedback
+/// loop with the collector in order to know at any time the minimum score that is required in order
+/// for a hit to be competitive.
+/// </para>
+/// <para>
+/// The implementation supports both minCompetitiveScore by enforce that <c>∑ max_score &gt;= minCompetitiveScore</c>, and minShouldMatch by enforcing <c>freq &gt;= minShouldMatch</c>. It keeps
+/// sub scorers in 3 different places: - tail: a heap that contains scorers that are behind the
+/// desired doc ID. These scorers are ordered by cost so that we can advance the least costly ones
+/// first. - lead: a linked list of scorer that are positioned on the desired doc ID - head: a heap
+/// that contains scorers which are beyond the desired doc ID, ordered by doc ID in order to move
+/// quickly to the next candidate.
+/// </para>
+/// <para>
+/// When scoreMode == <see cref="ScoreMode.TOP_SCORES"/>, it leverages the <see cref="Scorer.GetMaxScore(int)">max score</see> from each scorer in order to know when it may call <see cref="DocIdSetIterator.Advance"/> rather than <see cref="DocIdSetIterator.NextDoc"/> to move to the next
+/// competitive hit. When scoreMode != <see cref="ScoreMode.TOP_SCORES"/>, block-max scoring related logic
+/// is skipped. Finding the next match consists of first setting the desired doc ID to the least
+/// entry in 'head', and then advance 'tail' until there is a match, by meeting the configured <c>freq &gt;= minShouldMatch</c> and / or <c>∑ max_score &gt;= minCompetitiveScore</c> requirements.
+/// </para>
+/// </summary>
 internal sealed class WANDScorer : Scorer
 {
     internal static readonly int FLOAT_MANTISSA_BITS = 24;
     private static readonly long MAX_SCALED_SCORE = (1L << 24) - 1;
     /// <summary>
-    /// Return a scaling factor for the given float so that {@code f x 2^scalingFactor} would be in
-    /// {@code [2^23, 2^24[}. Special cases:
+    /// Return a scaling factor for the given float so that <c>f x 2^scalingFactor</c> would be in
+    /// <c>[2^23, 2^24[</c>. Special cases:
     ///
-    /// <pre>
+    /// <code>
     ///    scalingFactor(0) = scalingFactor(MIN_VALUE) + 1
     ///    scalingFactor(+Infty) = scalingFactor(MAX_VALUE) - 1
-    /// </pre>
+    /// </code>
     /// </summary>
     internal static int ScalingFactor(float f)
     {
@@ -528,8 +552,8 @@ internal sealed class WANDScorer : Scorer
     }
 
     /// <summary>
-    /// Update {@code upTo} and maximum scores of sub scorers so that {@code upTo} is greater than or
-    /// equal to the next candidate after {@code target}, i.e. the top of `head`.
+    /// Update <c>upTo</c> and maximum scores of sub scorers so that <c>upTo</c> is greater than or
+    /// equal to the next candidate after <c>target</c>, i.e. the top of `head`.
     /// </summary>
     private void MoveToNextBlock(int target)
     {

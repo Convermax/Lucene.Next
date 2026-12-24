@@ -21,6 +21,21 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processors process <see cref="TermRangeQueryNode"/>s. It reads the lower and upper bounds value
+/// from the <see cref="TermRangeQueryNode"/> object and try to parse their values using a <c>DateFormat</c>. If the values cannot be parsed to a date value, it will only create the <see cref="TermRangeQueryNode"/> using the non-parsed values. <br/>
+/// <br/>
+/// If a <c>ConfigurationKeys.LOCALE</c> is defined in the <see cref="QueryConfigHandler"/> it will be
+/// used to parse the date, otherwise <c>Locale.GetDefault()</c> will be used. <br/>
+/// <br/>
+/// If a <c>ConfigurationKeys.DATE_RESOLUTION</c> is defined and the <see cref="Resolution"/> is not
+/// <c>null</c> it will also be used to parse the date value.
+/// </summary>
+/// <remarks>
+/// <para>See <c>ConfigurationKeys.DATE_RESOLUTION</c></para>
+/// <para>See <c>ConfigurationKeys.LOCALE</c></para>
+/// </remarks>
+/// <seealso cref="TermRangeQueryNode"/>
 public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public TermRangeQueryNodeProcessor()

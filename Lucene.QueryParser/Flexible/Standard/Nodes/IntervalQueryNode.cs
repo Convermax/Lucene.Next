@@ -19,6 +19,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// Node that represents an interval function.
+/// </summary>
 public class IntervalQueryNode : QueryNodeImpl, FieldableNode
 {
     private readonly IntervalFunction source;

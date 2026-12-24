@@ -1,5 +1,9 @@
 namespace Lucene.Analysis.Ro;
 
+/// <summary>
+/// Factory for <see cref="RomanianNormalizationFilter"/>.
+/// </summary>
+/// <remarks>@lucene.spi <c>NAME</c></remarks>
 public class RomanianNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

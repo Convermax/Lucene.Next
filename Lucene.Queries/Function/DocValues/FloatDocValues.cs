@@ -2,6 +2,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.FunctionValues"/> implementation which supports retrieving float values.
+/// Implementations can control how the float values are loaded through <c>FloatVal(int)</c>}
+/// </summary>
 public abstract class FloatDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

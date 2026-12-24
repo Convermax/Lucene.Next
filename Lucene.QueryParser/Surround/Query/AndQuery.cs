@@ -2,6 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Factory for conjunctions
+/// </summary>
 public class AndQuery : ComposedQuery
 {
     public AndQuery(IList<SrndQuery> queries, bool inf, string opName) : base(queries, inf, opName)

@@ -3,6 +3,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Classic;
 
+/// <summary>
+/// Factory for <see cref="ClassicTokenizer"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_clssc" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.ClassicTokenizerFactory" maxTokenLength="120"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ClassicTokenizerFactory : TokenizerFactory
 {
     /// <summary>

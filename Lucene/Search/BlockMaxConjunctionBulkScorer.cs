@@ -2,6 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// BulkScorer implementation of <see cref="BlockMaxConjunctionScorer"/> that focuses on top-level
+/// conjunctions over clauses that do not have two-phase iterators. Use a <see cref="Lucene.Search.Weight.DefaultBulkScorer"/>
+/// around a <see cref="BlockMaxConjunctionScorer"/> if you need two-phase support. Another difference with
+/// <see cref="BlockMaxConjunctionScorer"/> is that this scorer computes scores on the fly in order to be
+/// able to skip evaluating more clauses if the total score would be under the minimum competitive
+/// score anyway. This generally works well because computing a score is cheaper than decoding a
+/// block of postings.
+/// </summary>
 internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 {
     private static readonly int MAX_WINDOW_SIZE = 65536;

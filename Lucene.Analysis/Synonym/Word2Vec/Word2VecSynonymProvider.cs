@@ -7,6 +7,10 @@ using static Lucene.Util.Hnsw.HnswGraphBuilder;
 
 namespace Lucene.Analysis.Synonym.Word2Vec;
 
+/// <summary>
+/// The Word2VecSynonymProvider generates the list of synonyms of a term.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Word2VecSynonymProvider
 {
     private static readonly VectorSimilarityFunction SIMILARITY_FUNCTION = VectorSimilarityFunction.DOT_PRODUCT;

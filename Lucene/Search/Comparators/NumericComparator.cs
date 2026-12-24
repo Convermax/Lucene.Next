@@ -3,6 +3,18 @@ using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
 
+/// <summary>
+/// <para>
+/// Abstract numeric comparator for comparing numeric values. This comparator provides a skipping
+/// functionality – an iterator that can skip over non-competitive documents.
+/// </para>
+/// <para>
+/// Parameter <c>field</c> provided in the constructor is used as a field name in the default
+/// implementations of the methods <c>getNumericDocValues</c> and <c>getPointValues</c> to retrieve
+/// doc values and points. You can pass a dummy value for a field name (e.g. when sorting by script),
+/// but in this case you must override both of these methods.
+/// </para>
+/// </summary>
 public abstract class NumericComparator<T> : FieldComparator<T>
 {
     // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
@@ -36,12 +48,12 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
     protected abstract long MissingValueAsComparableLong();
     /// <summary>
-    /// Decode sortable bytes to long. It should be consistent with the codec that {@link PointValues}
+    /// Decode sortable bytes to long. It should be consistent with the codec that <see cref="PointValues"/>
     /// of this field is using.
     /// </summary>
     protected abstract long SortableBytesToLong(byte[] bytes);
     /// <summary>
-    /// Leaf comparator for {@link NumericComparator} that provides skipping functionality
+    /// Leaf comparator for <see cref="NumericComparator{T}"/> that provides skipping functionality
     /// </summary>
     public abstract class NumericLeafComparator : LeafFieldComparator
     {
@@ -94,16 +106,19 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         }
 
         /// <summary>
+        /// <para>
         /// Retrieves the NumericDocValues for the field in this segment
-        ///
-        /// <p>If you override this method, you should probably always disable skipping as the comparator
+        /// </para>
+        /// <para>
+        /// If you override this method, you should probably always disable skipping as the comparator
         /// uses values from the points index to build its competitive iterators, and assumes that the
         /// values in doc values and points are the same.
+        /// </para>
         /// </summary>
-        /// <param name = "context">– reader context</param>
-        /// <param name = "field">- field name</param>
+        /// <param name="context">– reader context</param>
+        /// <param name="field">- field name</param>
         /// <returns>numeric doc values for the field in this segment.</returns>
-        /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+        /// <exception cref="IOException">If there is a low-level I/O error</exception>
         public virtual NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return DocValues.GetNumeric(context.Reader(), field);
@@ -171,7 +186,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// </summary>
         protected readonly NumericLeafComparator leafComparator;
         /// <summary>
-        /// According to {@link FieldComparator#setTopValue}, topValueSet is final in leafComparator
+        /// According to <c>FieldComparator.SetTopValue</c>, topValueSet is final in leafComparator
         /// </summary>
         internal readonly bool leafTopSet;
         internal readonly UpdateableDocIdSetIterator competitiveIterator = new UpdateableDocIdSetIterator();
@@ -193,7 +208,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <summary>
         /// Build a new DocIdSetIterator to use as a competitive iterator, if the new iterator will
         /// filter out enough documents. Implementations should pass their newly built iterators to
-        /// {@link #updateCompetitiveIterator(DocIdSetIterator)}
+        /// <see cref="UpdateCompetitiveIterator(DocIdSetIterator)"/>
         /// </summary>
         protected abstract void DoUpdateCompetitiveIterator();
         /// <summary>
@@ -263,8 +278,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         }
 
         /// <summary>
-        /// If {@link NumericComparator#pruning} equals {@link Pruning#GREATER_THAN_OR_EQUAL_TO}, we
-        /// could better tune the {@link #maxValueAsLong}/{@link #minValueAsLong}. For instance, if the
+        /// If <c>NumericComparator.Pruning</c> equals <see cref="Lucene.Search.Pruning.GREATER_THAN_OR_EQUAL_TO"/>, we
+        /// could better tune the <c>MaxValueAsLong</c>/<c>MinValueAsLong</c>. For instance, if the
         /// sort is ascending and bottom value is 5, we will use a range on [MIN_VALUE, 4].
         /// </summary>
         private void EncodeBottom()

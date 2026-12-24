@@ -2,12 +2,22 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// <para>
+/// Class to construct DFAs that match a word within some edit distance.
+/// </para>
+/// <para>
+/// Implements the algorithm described in: Schulz and Mihov: Fast String Correction with
+/// Levenshtein Automata
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class LevenshteinAutomata
 {
     /// <summary>
     /// Maximum edit distance this class can generate an automaton for.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static readonly int MAXIMUM_SUPPORTED_DISTANCE = 2;
     /* input word */
     internal readonly int[] word;
@@ -98,15 +108,17 @@ public class LevenshteinAutomata
     }
 
     /// <summary>
-    /// Compute a DFA that accepts all strings within an edit distance of <code>n</code>.
-    ///
-    /// <p>All automata have the following properties:
-    ///
-    /// <ul>
-    ///   <li>They are deterministic (DFA).
-    ///   <li>There are no transitions to dead states.
-    ///   <li>They are not minimal (some transitions could be combined).
-    /// </ul>
+    /// <para>
+    /// Compute a DFA that accepts all strings within an edit distance of <c>n</c>.
+    /// </para>
+    /// <para>
+    /// All automata have the following properties:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>They are deterministic (DFA).</description></item>
+    /// <item><description>There are no transitions to dead states.</description></item>
+    /// <item><description>They are not minimal (some transitions could be combined).</description></item>
+    /// </list>
     /// </summary>
     public virtual Automaton ToAutomaton(int n)
     {
@@ -114,16 +126,18 @@ public class LevenshteinAutomata
     }
 
     /// <summary>
-    /// Compute a DFA that accepts all strings within an edit distance of <code>n</code>, matching the
+    /// <para>
+    /// Compute a DFA that accepts all strings within an edit distance of <c>n</c>, matching the
     /// specified exact prefix.
-    ///
-    /// <p>All automata have the following properties:
-    ///
-    /// <ul>
-    ///   <li>They are deterministic (DFA).
-    ///   <li>There are no transitions to dead states.
-    ///   <li>They are not minimal (some transitions could be combined).
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// All automata have the following properties:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>They are deterministic (DFA).</description></item>
+    /// <item><description>There are no transitions to dead states.</description></item>
+    /// <item><description>They are not minimal (some transitions could be combined).</description></item>
+    /// </list>
     /// </summary>
     public virtual Automaton ToAutomaton(int n, string prefix)
     {
@@ -213,7 +227,7 @@ public class LevenshteinAutomata
     }
 
     /// <summary>
-    /// Get the characteristic vector <code>X(x, V)</code> where V is <code>substring(pos, end)</code>
+    /// Get the characteristic vector <c>X(x, V)</c> where V is <c>substring(pos, end)</c>
     /// </summary>
     internal virtual int GetVector(int x, int pos, int end)
     {
@@ -229,17 +243,19 @@ public class LevenshteinAutomata
     }
 
     /// <summary>
+    /// <para>
     /// A ParametricDescription describes the structure of a Levenshtein DFA for some degree n.
-    ///
-    /// <p>There are four components of a parametric description, all parameterized on the length of
-    /// the word <code>w</code>:
-    ///
-    /// <ol>
-    ///   <li>The number of states: {@link #size()}
-    ///   <li>The set of final states: {@link #isAccept(int)}
-    ///   <li>The transition function: {@link #transition(int, int, int)}
-    ///   <li>Minimal boundary function: {@link #getPosition(int)}
-    /// </ol>
+    /// </para>
+    /// <para>
+    /// There are four components of a parametric description, all parameterized on the length of
+    /// the word <c>w</c>:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>The number of states: <c>Size()</c></description></item>
+    /// <item><description>The set of final states: <c>IsAccept(int)</c></description></item>
+    /// <item><description>The transition function: <c>Transition(int, int, int)</c></description></item>
+    /// <item><description>Minimal boundary function: <c>GetPosition(int)</c></description></item>
+    /// </list>
     /// </summary>
     internal abstract class ParametricDescription
     {
@@ -262,7 +278,7 @@ public class LevenshteinAutomata
         }
 
         /// <summary>
-        /// Returns true if the <code>state</code> in any Levenshtein DFA is an accept state (final
+        /// Returns true if the <c>state</c> in any Levenshtein DFA is an accept state (final
         /// state).
         /// </summary>
         internal virtual bool IsAccept(int absState)
@@ -276,7 +292,7 @@ public class LevenshteinAutomata
         }
 
         /// <summary>
-        /// Returns the position in the input word for a given <code>state</code>. This is the minimal
+        /// Returns the position in the input word for a given <c>state</c>. This is the minimal
         /// boundary for the state.
         /// </summary>
         internal virtual int GetPosition(int absState)
@@ -285,8 +301,7 @@ public class LevenshteinAutomata
         }
 
         /// <summary>
-        /// Returns the state number for a transition from the given <code>state</code>, assuming <code>
-        /// position</code> and characteristic vector <code>vector</code>
+        /// Returns the state number for a transition from the given <c>state</c>, assuming <c>position</c> and characteristic vector <c>vector</c>
         /// </summary>
         internal abstract int Transition(int state, int position, int vector);
         private static readonly long[] MASKS = new long[]

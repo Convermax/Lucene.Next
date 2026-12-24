@@ -2,6 +2,16 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// <para>
+/// Default implementation of <see cref="SentenceAttribute"/>.
+/// </para>
+/// <para>
+/// The current implementation is coincidentally identical to <see cref="FlagsAttributeImpl"/> It was
+/// decided to keep it separate because this attribute will NOT be an implied bitmap. Also, this
+/// class may hold other sentence specific data in the future.
+/// </para>
+/// </summary>
 public class SentenceAttributeImpl : AttributeImpl, SentenceAttribute
 {
     private int index = 0;

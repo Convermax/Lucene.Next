@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: Interface to supply commit for searcher refresh.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface RefreshCommitSupplier
 {
     /// <summary>

@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// Builds a <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> that is the union of multiple <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class UnionFieldMetadataBuilder
 {
     private long dictionaryStartFP;

@@ -3,6 +3,10 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Converts UTF-32 automata to the equivalent UTF-8 representation.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class UTF32ToUTF8
 {
     // Unicode boundaries for UTF8 bytes 1,2,3,4
@@ -21,6 +25,9 @@ public sealed class UTF32ToUTF8
         1114111
     };
     private static readonly byte[] MASKS = new byte[8];
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
     static UTF32ToUTF8()
     {
         for (int i = 0; i < 7; i++)

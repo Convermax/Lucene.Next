@@ -4,6 +4,10 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Access to the terms in a specific field. See <see cref="Fields"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class Terms
 {
     /// <summary>
@@ -14,10 +18,10 @@ public abstract class Terms
     }
 
     /// <summary>
-    /// Returns the {@link Terms} index for this field, or {@link #EMPTY} if it has none.
+    /// Returns the <see cref="Terms"/> index for this field, or <see cref="EMPTY"/> if it has none.
     /// </summary>
-    /// <returns>terms instance, or an empty instance if {@code field} does not exist in this reader</returns>
-    /// <exception cref = "IOException">if an I/O error occurs.</exception>
+    /// <returns>terms instance, or an empty instance if <c>field</c> does not exist in this reader</returns>
+    /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static Terms GetTerms(LeafReader reader, string field)
     {
         Terms terms = reader.Terms(field);
@@ -34,17 +38,21 @@ public abstract class Terms
     /// </summary>
     public abstract TermsEnum GetEnumerator();
     /// <summary>
+    /// <para>
     /// Returns a TermsEnum that iterates over all terms and documents that are accepted by the
-    /// provided {@link CompiledAutomaton}. If the <code>startTerm</code> is provided then the returned
-    /// enum will only return terms {@code > startTerm}, but you still must call next() first to get to
-    /// the first term. Note that the provided <code>startTerm</code> must be accepted by the
+    /// provided <see cref="CompiledAutomaton"/>. If the <c>startTerm</c> is provided then the returned
+    /// enum will only return terms <c>&gt; startTerm</c>, but you still must call next() first to get to
+    /// the first term. Note that the provided <c>startTerm</c> must be accepted by the
     /// automaton.
-    ///
-    /// <p>This is an expert low-level API and will only work for {@code NORMAL} compiled automata. To
-    /// handle any compiled automata you should instead use {@link CompiledAutomaton#getTermsEnum}
+    /// </para>
+    /// <para>
+    /// This is an expert low-level API and will only work for <c>NORMAL</c> compiled automata. To
+    /// handle any compiled automata you should instead use <c>CompiledAutomaton.GetTermsEnum</c>
     /// instead.
-    ///
-    /// <p><b>NOTE</b>: the returned TermsEnum cannot seek.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: the returned TermsEnum cannot seek.
+    /// </para>
     /// </summary>
     public virtual TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
@@ -84,11 +92,11 @@ public abstract class Terms
     }
 
     /// <summary>
-    /// Like {@link #intersect(CompiledAutomaton, BytesRef)}, but the returned enum may also check the
+    /// Like <see cref="Intersect(CompiledAutomaton, BytesRef)"/>, but the returned enum may also check the
     /// timeout while it scans terms internally. The default implementation ignores the timeout.
     /// </summary>
-    /// <param name = "queryTimeout">the timeout to check, or {@code null}</param>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="queryTimeout">the timeout to check, or <c>null</c></param>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
     {
         return Intersect(compiled, startTerm);
@@ -101,12 +109,12 @@ public abstract class Terms
     /// </summary>
     public abstract long Size();
     /// <summary>
-    /// Returns the sum of {@link TermsEnum#totalTermFreq} for all terms in this field. Note that, just
+    /// Returns the sum of <see cref="TermsEnum.TotalTermFreq"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
     public abstract long GetSumTotalTermFreq();
     /// <summary>
-    /// Returns the sum of {@link TermsEnum#docFreq()} for all terms in this field. Note that, just
+    /// Returns the sum of <see cref="TermsEnum.DocFreq()"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
     public abstract long GetSumDocFreq();
@@ -116,8 +124,7 @@ public abstract class Terms
     /// </summary>
     public abstract int GetDocCount();
     /// <summary>
-    /// Returns true if documents in this field store per-document term frequency ({@link
-    /// PostingsEnum#freq}).
+    /// Returns true if documents in this field store per-document term frequency (<see cref="PostingsEnum.Freq"/>).
     /// </summary>
     public abstract bool HasFreqs();
     /// <summary>
@@ -236,7 +243,7 @@ public abstract class Terms
     }
 
     /// <summary>
-    /// An empty {@link Terms} which returns no terms
+    /// An empty <see cref="Terms"/> which returns no terms
     /// </summary>
     private static readonly Terms EMPTY = new AnonymousTerms();
     private sealed class AnonymousTerms : Terms

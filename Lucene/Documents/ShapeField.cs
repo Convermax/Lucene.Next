@@ -3,6 +3,24 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A base shape utility class used for both LatLon (spherical) and XY (cartesian) shape fields.
+/// </para>
+/// <para>
+/// <see cref="Polygon"/>'s and <see cref="Line"/>'s are decomposed into a triangular mesh using the <see cref="Tessellator"/> utility class. Each <c>Triangle</c> is encoded by this base class and indexed as a
+/// seven dimension multi-value field.
+/// </para>
+/// <para>
+/// Finding all shapes that intersect a range (e.g., bounding box), or target shape, at search
+/// time is efficient.
+/// </para>
+/// <para>
+/// This class defines the static methods for encoding the three vertices of a tessellated
+/// triangles as a seven dimension point. The coordinates are converted from double precision values
+/// into 32 bit integers so they are sortable at index time.
+/// </para>
+/// </summary>
 public sealed class ShapeField
 {
     /// <summary>
@@ -26,8 +44,7 @@ public sealed class ShapeField
     }
 
     /// <summary>
-    /// polygons are decomposed into tessellated triangles using {@link
-    /// lucene.geo.Tessellator} these triangles are encoded and inserted as separate indexed
+    /// polygons are decomposed into tessellated triangles using <c>lucene.geo.Tessellator</c> these triangles are encoded and inserted as separate indexed
     /// POINT fields
     /// </summary>
     public class Triangle : Field
@@ -270,8 +287,7 @@ public sealed class ShapeField
     }
 
     /// <summary>
-    /// Decode a triangle encoded by {@link ShapeField#encodeTriangle(byte[], int, int, boolean, int,
-    /// int, boolean, int, int, boolean)}.
+    /// Decode a triangle encoded by <see cref="ShapeField.EncodeTriangle(byte[], int, int, bool, int, int, bool, int, int, bool)"/>.
     /// </summary>
     public static void DecodeTriangle(byte[] t, DecodedTriangle triangle)
     {
@@ -400,7 +416,7 @@ public sealed class ShapeField
     }
 
     /// <summary>
-    /// Represents a encoded triangle using {@link ShapeField#decodeTriangle(byte[], DecodedTriangle)}.
+    /// Represents a encoded triangle using <see cref="ShapeField.DecodeTriangle(byte[], DecodedTriangle)"/>.
     /// </summary>
     public class DecodedTriangle
     {

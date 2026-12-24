@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// AbstractHnswGraphSearcher is the base class for HnswGraphSearcher implementations.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class AbstractHnswGraphSearcher
 {
     internal static readonly int UNK_EP = -1;

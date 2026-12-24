@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// DataInput backed by a byte array. <b>WARNING:</b> This class omits all low-level checks.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class ByteArrayDataInput : DataInput
 {
     private byte[] bytes;

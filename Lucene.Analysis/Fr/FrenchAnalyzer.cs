@@ -6,6 +6,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Fr;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for French language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all) and an external
+/// list of exclusions (word that will not be stemmed, but indexed). A default set of stopwords is
+/// used unless an alternative list is specified, but the exclusion list is empty by default.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class uses the same <c>Lucene.Util.Version</c> dependent
+/// settings as <see cref="StandardAnalyzer"/>.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class FrenchAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -48,7 +63,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words ({@link #getDefaultStopSet}).
+    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet"/>).
     /// </summary>
     public FrenchAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
@@ -73,13 +88,10 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link ElisionFilter}, {@link LowerCaseFilter}, {@link
-    ///     StopFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion set is provided, and {@link
-    ///     FrenchLightStemFilter}</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <see cref="ElisionFilter"/>, <c>LowerCaseFilter</c>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is provided, and <see cref="FrenchLightStemFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

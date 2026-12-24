@@ -2,6 +2,16 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Bn;
 
+/// <summary>
+/// <para>
+/// Normalizer for Bengali.
+/// </para>
+/// <para>
+/// Implements the Bengali-language specific algorithm specified in: <i>A Double Metaphone
+/// encoding for Bangla and its application in spelling checker</i> Naushad UzZaman and Mumit Khan.
+/// http://www.panl10n.net/english/final%20reports/pdf%20files/Bangladesh/BAN16.pdf
+/// </para>
+/// </summary>
 internal class BengaliNormalizer
 {
     /// <summary>

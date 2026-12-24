@@ -1,5 +1,11 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Access to the Field Info file that describes document fields and whether or not they are indexed.
+/// Each segment has a separate Field Info file. Objects of this class are thread-safe for multiple
+/// readers, but only one thread can be adding documents at a time, with no other reader or writer
+/// threads accessing this object.
+/// </summary>
 public sealed class FieldInfo
 {
     /// <summary>
@@ -22,8 +28,7 @@ public sealed class FieldInfo
     private IDictionary<string, string> attributes;
     private long dvGen;
     /// <summary>
-    /// If both of these are positive it means this field indexed points (see {@link
-    /// lucene.codecs.PointsFormat}).
+    /// If both of these are positive it means this field indexed points (see <c>lucene.codecs.PointsFormat</c>).
     /// </summary>
     private int pointDimensionCount;
     private int pointIndexDimensionCount;
@@ -38,7 +43,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public FieldInfo(string name, int number, bool storeTermVector, bool omitNorms, bool storePayloads, IndexOptions indexOptions, DocValuesType docValues, DocValuesSkipIndexType docValuesSkipIndex, long dvGen, IDictionary<string, string> attributes, int pointDimensionCount, int pointIndexDimensionCount, int pointNumBytes, int vectorDimension, VectorEncoding vectorEncoding, VectorSimilarityFunction vectorSimilarityFunction, bool softDeletesField, bool isParentField)
     {
         this.name = Objects.RequireNonNull(name);
@@ -76,7 +81,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Check correctness of the FieldInfo options
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if some options are incorrect</exception>
+    /// <exception cref="ArgumentException">if some options are incorrect</exception>
     public void CheckConsistency()
     {
         if (indexOptions != IndexOptions.NONE)
@@ -159,8 +164,8 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided FieldInfo has the same schema as this FieldInfo
     /// </summary>
-    /// <param name = "o">– other FieldInfo whose schema is verified against this FieldInfo's schema</param>
-    /// <exception cref = "IllegalArgumentException">if the field schemas are not the same</exception>
+    /// <param name="o">– other FieldInfo whose schema is verified against this FieldInfo's schema</param>
+    /// <exception cref="ArgumentException">if the field schemas are not the same</exception>
     internal void VerifySameSchema(FieldInfo o)
     {
         string fieldName = this.name;
@@ -180,7 +185,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided index options are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySameIndexOptions(string fieldName, IndexOptions indexOptions1, IndexOptions indexOptions2)
     {
         if (indexOptions1 != indexOptions2)
@@ -192,7 +197,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided docValues type are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySameDocValuesType(string fieldName, DocValuesType docValuesType1, DocValuesType docValuesType2)
     {
         if (docValuesType1 != docValuesType2)
@@ -204,7 +209,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided docValues type are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySameDocValuesSkipIndex(string fieldName, DocValuesSkipIndexType hasDocValuesSkipIndex1, DocValuesSkipIndexType hasDocValuesSkipIndex2)
     {
         if (hasDocValuesSkipIndex1 != hasDocValuesSkipIndex2)
@@ -216,7 +221,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided store term vectors options are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySameStoreTermVectors(string fieldName, bool storeTermVector1, bool storeTermVector2)
     {
         if (storeTermVector1 != storeTermVector2)
@@ -228,7 +233,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided omitNorms are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySameOmitNorms(string fieldName, bool omitNorms1, bool omitNorms2)
     {
         if (omitNorms1 != omitNorms2)
@@ -240,7 +245,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided points indexing options are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySamePointsOptions(string fieldName, int pointDimensionCount1, int indexDimensionCount1, int numBytes1, int pointDimensionCount2, int indexDimensionCount2, int numBytes2)
     {
         if (pointDimensionCount1 != pointDimensionCount2 || indexDimensionCount1 != indexDimensionCount2 || numBytes1 != numBytes2)
@@ -252,7 +257,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Verify that the provided vector indexing options are the same
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
+    /// <exception cref="ArgumentException">if they are not the same</exception>
     internal static void VerifySameVectorOptions(string fieldName, int vd1, VectorEncoding ve1, VectorSimilarityFunction vsf1, int vd2, VectorEncoding ve2, VectorSimilarityFunction vsf2)
     {
         if (vd1 != vd2 || vsf1 != vsf2 || ve1 != ve2)
@@ -354,7 +359,7 @@ public sealed class FieldInfo
     }
 
     /// <summary>
-    /// Returns {@link VectorSimilarityFunction} for the field
+    /// Returns <see cref="VectorSimilarityFunction"/> for the field
     /// </summary>
     public VectorSimilarityFunction GetVectorSimilarityFunction()
     {
@@ -402,7 +407,7 @@ public sealed class FieldInfo
     }
 
     /// <summary>
-    /// Returns {@link DocValuesType} of the docValues; this is {@code DocValuesType.NONE} if the field
+    /// Returns <see cref="DocValuesType"/> of the docValues; this is <c>DocValuesType.NONE</c> if the field
     /// has no docvalues.
     /// </summary>
     public DocValuesType GetDocValuesType()
@@ -517,15 +522,18 @@ public sealed class FieldInfo
     }
 
     /// <summary>
+    /// <para>
     /// Puts a codec attribute value.
-    ///
-    /// <p>This is a key-value mapping for the field that the codec can use to store additional
-    /// metadata, and will be available to the codec when reading the segment via {@link
-    /// #getAttribute(String)}
-    ///
-    /// <p>If a value already exists for the key in the field, it will be replaced with the new value.
+    /// </para>
+    /// <para>
+    /// This is a key-value mapping for the field that the codec can use to store additional
+    /// metadata, and will be available to the codec when reading the segment via <see cref="GetAttribute(string)"/>
+    /// </para>
+    /// <para>
+    /// If a value already exists for the key in the field, it will be replaced with the new value.
     /// If the value of the attributes for a same field is changed between the documents, the behaviour
     /// after merge is undefined.
+    /// </para>
     /// </summary>
     public string PutAttribute(string key, string value)
     {
@@ -541,10 +549,13 @@ public sealed class FieldInfo
     }
 
     /// <summary>
+    /// <para>
     /// Puts some codec attribute values.
-    ///
-    /// <p>If multiples attributes need to be added {@code putAttributes} is more efficient than
-    /// calling {@code putAttribute} multiple times as it avoid unnecessary copies and synchronisation.
+    /// </para>
+    /// <para>
+    /// If multiples attributes need to be added <c>putAttributes</c> is more efficient than
+    /// calling <c>putAttribute</c> multiple times as it avoid unnecessary copies and synchronisation.
+    /// </para>
     /// </summary>
     public void PutAttributes(IDictionary<string, string> map)
     {
@@ -570,8 +581,7 @@ public sealed class FieldInfo
     }
 
     /// <summary>
-    /// Returns true if this field is configured and used as the soft-deletes field. See {@link
-    /// IndexWriterConfig#softDeletesField}
+    /// Returns true if this field is configured and used as the soft-deletes field. See <c>IndexWriterConfig.SoftDeletesField</c>
     /// </summary>
     public bool IsSoftDeletesField()
     {
@@ -580,7 +590,7 @@ public sealed class FieldInfo
 
     /// <summary>
     /// Returns true if this field is configured and used as the parent document field field. See
-    /// {@link IndexWriterConfig#setParentField(String)}
+    /// <see cref="IndexWriterConfig.SetParentField(string)"/>
     /// </summary>
     public bool IsParentField()
     {

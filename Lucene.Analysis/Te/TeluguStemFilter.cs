@@ -2,6 +2,10 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Te;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="TeluguStemmer"/> to stem Telugu words.
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
 public sealed class TeluguStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute;

@@ -14,13 +14,16 @@ using System.Diagnostics;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Filters all tokens that cannot be parsed to a date, using the provided <c>DateFormat</c>.
+/// </summary>
 public class DateRecognizerFilter : FilteringTokenFilter
 {
     public static readonly string DATE_TYPE = "date";
     private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     private readonly DateFormat dateFormat;
     /// <summary>
-    /// Uses {@link DateFormat#DEFAULT} and {@link Locale#ENGLISH} to create a {@link DateFormat}
+    /// Uses <c>DateFormat.DEFAULT</c> and <c>Locale.ENGLISH</c> to create a <c>DateFormat</c>
     /// instance.
     /// </summary>
     public DateRecognizerFilter(TokenStream input) : this(input, null)

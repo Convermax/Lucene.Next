@@ -4,22 +4,39 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A field for storing multi-vector values for late interaction models.
+/// </para>
+/// <para>
+/// The value is stored as a binary payload, and can be retrieved using <see cref="LateInteractionField.Decode(BytesRef)"/>. Multi-vectors are expected to have the same dimension for
+/// each composing token vector. This is stored along with the token vectors in the first 4 bytes of
+/// the payload.
+/// </para>
+/// <para>
+/// Note: This field does not ensure consistency in token vector dimensions for values across
+/// documents.
+/// </para>
+/// </summary>
 public class LateInteractionField : BinaryDocValuesField
 {
     /// <summary>
-    /// Creates a new {@link LateInteractionField} from the provided multi-vector matrix.
+    /// Creates a new <see cref="Lucene.Documents.LateInteractionField"/> from the provided multi-vector matrix.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">multi-vector value</param>
+    /// <param name="name">field name</param>
+    /// <param name="value">multi-vector value</param>
     public LateInteractionField(string name, float[][] value) : base(name, Encode(value))
     {
     }
 
     /// <summary>
+    /// <para>
     /// Set multi-vector value for the field.
-    ///
-    /// <p>Value should not be null or empty. Composing token vectors for provided multi-vector value
+    /// </para>
+    /// <para>
+    /// Value should not be null or empty. Composing token vectors for provided multi-vector value
     /// should have the same dimension.
+    /// </para>
     /// </summary>
     public virtual void SetValue(float[][] value)
     {
@@ -35,14 +52,15 @@ public class LateInteractionField : BinaryDocValuesField
     }
 
     /// <summary>
-    /// Encodes provided multi-vector matrix into a {@link BytesRef} that can be stored in the {@link
-    /// LateInteractionField}.
-    ///
-    /// <p>Composing token vectors for the multi-vector are expected to have the same dimension, which
-    /// is stored along with the token vectors in the first 4 bytes of the payload. Use {@link
-    /// LateInteractionField#decode(BytesRef)} to retrieve the multi-vector.
+    /// <para>
+    /// Encodes provided multi-vector matrix into a <see cref="BytesRef"/> that can be stored in the <see cref="Lucene.Documents.LateInteractionField"/>.
+    /// </para>
+    /// <para>
+    /// Composing token vectors for the multi-vector are expected to have the same dimension, which
+    /// is stored along with the token vectors in the first 4 bytes of the payload. Use <see cref="Lucene.Documents.LateInteractionField.Decode(BytesRef)"/> to retrieve the multi-vector.
+    /// </para>
     /// </summary>
-    /// <param name = "value">Multi-Vector to encode</param>
+    /// <param name="value">Multi-Vector to encode</param>
     /// <returns>BytesRef representation for provided multi-vector</returns>
     public static BytesRef Encode(float[][] value)
     {
@@ -75,13 +93,15 @@ public class LateInteractionField : BinaryDocValuesField
     }
 
     /// <summary>
-    /// Decodes provided {@link BytesRef} into a multi-vector matrix.
-    ///
-    /// <p>The token vectors are expected to have the same dimension, which is stored along with the
-    /// token vectors in the first 4 bytes of the payload. Meant to be used as a counterpart to {@link
-    /// LateInteractionField#encode(float[][])}
+    /// <para>
+    /// Decodes provided <see cref="BytesRef"/> into a multi-vector matrix.
+    /// </para>
+    /// <para>
+    /// The token vectors are expected to have the same dimension, which is stored along with the
+    /// token vectors in the first 4 bytes of the payload. Meant to be used as a counterpart to <see cref="Lucene.Documents.LateInteractionField.Encode(float[][])"/>
+    /// </para>
     /// </summary>
-    /// <param name = "payload">to decode into multi-vector value</param>
+    /// <param name="payload">to decode into multi-vector value</param>
     /// <returns>decoded multi-vector value</returns>
     public static float[][] Decode(BytesRef payload)
     {

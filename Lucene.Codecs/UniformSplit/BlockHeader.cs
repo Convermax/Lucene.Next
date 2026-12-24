@@ -4,6 +4,25 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// Block header containing block metadata.
+/// </para>
+/// <para>
+/// Holds the number of lines in the block.
+/// </para>
+/// <para>
+/// Holds the base file pointers to apply delta base encoding to all the file pointers in the
+/// block with <see cref="DeltaBaseTermStateSerializer"/>.
+/// </para>
+/// <para>
+/// Holds the offset to the details region of the block (the term states).
+/// </para>
+/// <para>
+/// Holds the offset to the middle term of the block to divide the number of terms to scan by 2.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockHeader : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockHeader));
@@ -31,7 +50,7 @@ public class BlockHeader : Accountable
     }
 
     /// <summary>
-    /// Empty constructor. {@link #reset} must be called before writing.
+    /// Empty constructor. <see cref="Reset"/> must be called before writing.
     /// </summary>
     public BlockHeader()
     {

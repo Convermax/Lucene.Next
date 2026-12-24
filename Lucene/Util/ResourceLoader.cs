@@ -2,6 +2,9 @@ using System.Reflection;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Abstraction for loading resources (streams, files, and classes).
+/// </summary>
 public interface ResourceLoader
 {
     /// <summary>
@@ -12,10 +15,10 @@ public interface ResourceLoader
     /// Finds class of the name and expected type
     /// </summary>
     Type FindClass<T>(string cname, Type expectedType);
+    // TODO: fix exception handling
     /// <summary>
     /// Creates an instance of the name and expected type
     /// </summary>
-     // TODO: fix exception handling
     T NewInstance<T>(string cname, Type expectedType)
     {
         Type clazz = FindClass<T>(cname, expectedType);

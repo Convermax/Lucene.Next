@@ -3,6 +3,32 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// This abstract class writes skip lists with multiple levels.
+///
+/// <code>
+/// Example for skipInterval = 3:
+///                                                     c            (skip level 2)
+///                 c                 c                 c            (skip level 1)
+///     x     x     x     x     x     x     x     x     x     x      (skip level 0)
+/// d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d  (posting list)
+///     3     6     9     12    15    18    21    24    27    30     (df)
+///
+/// d - document
+/// x - skip data
+/// c - skip data with child pointer
+///
+/// Skip level i contains every skipInterval-th entry from skip level i-1.
+/// Therefore the number of entries on level i is: floor(df / ((skipInterval ^ (i + 1))).
+///
+/// Each skip entry on a level i&gt;0 contains a pointer to the corresponding skip entry in list i-1.
+/// This guarantees a logarithmic amount of skips to find the target document.
+///
+/// While this class takes care of writing the different skip levels,
+/// subclasses must define the actual format of the skip data.
+/// </code>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class MultiLevelSkipListWriter
 {
     /// <summary>
@@ -26,7 +52,7 @@ public abstract class MultiLevelSkipListWriter
     /// </summary>
     private readonly int windowLength;
     /// <summary>
-    /// Creates a {@code MultiLevelSkipListWriter}.
+    /// Creates a <c>MultiLevelSkipListWriter</c>.
     /// </summary>
     protected MultiLevelSkipListWriter(int skipInterval, int skipMultiplier, int maxSkipLevels, int df)
     {
@@ -47,8 +73,7 @@ public abstract class MultiLevelSkipListWriter
     }
 
     /// <summary>
-    /// Creates a {@code MultiLevelSkipListWriter}, where {@code skipInterval} and {@code
-    /// skipMultiplier} are the same.
+    /// Creates a <c>MultiLevelSkipListWriter</c>, where <c>skipInterval</c> and <c>skipMultiplier</c> are the same.
     /// </summary>
     protected MultiLevelSkipListWriter(int skipInterval, int maxSkipLevels, int df) : this(skipInterval, skipInterval, maxSkipLevels, df)
     {

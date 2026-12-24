@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Hint on the data access pattern likely to be used
+/// </summary>
 public enum DataAccessHint
 {
     /// <summary>

@@ -3,6 +3,15 @@ using System.Text;
 
 namespace Lucene.Analysis.De;
 
+/// <summary>
+/// <para>
+/// A stemmer for German words.
+/// </para>
+/// <para>
+/// The algorithm is based on the report "A Fast and Simple Stemming Algorithm for German Words"
+/// by Jörg Caumanns (joerg.caumanns at isst.fhg.de).
+/// </para>
+/// </summary>
 public class GermanStemmer
 {
     /// <summary>
@@ -10,15 +19,15 @@ public class GermanStemmer
     /// </summary>
     private StringBuilder sb = new StringBuilder();
     /// <summary>
-    /// Amount of characters that are removed with <code>substitute()</code> while stemming.
+    /// Amount of characters that are removed with <c>substitute()</c> while stemming.
     /// </summary>
     private int substCount = 0;
     private static readonly CultureInfo locale = new CultureInfo("de-DE");
     /// <summary>
-    /// Stemms the given term to an unique <code>discriminator</code>.
+    /// Stemms the given term to an unique <c>discriminator</c>.
     /// </summary>
-    /// <param name = "term">The term that should be stemmed.</param>
-    /// <returns>Discriminator for <code>term</code></returns>
+    /// <param name="term">The term that should be stemmed.</param>
+    /// <returns>Discriminator for <c>term</c></returns>
     public virtual string Stem(string term)
     {
         // Use lowercase for medium stemming.
@@ -140,12 +149,13 @@ public class GermanStemmer
     }
 
     /// <summary>
+    /// <para>
     /// Do some substitutions for the term to reduce overstemming:
-    ///
-    /// <p>- Substitute Umlauts with their corresponding vowel:{@code äöü -> aou}, "ß" is substituted
-    /// by "ss" - Substitute a second char of a pair of equal characters with an asterisk: {@code ?? ->
-    /// ?*} - Substitute some common character combinations with a token: {@code sch/ch/ei/ie/ig/st ->
-    /// $/§/%/&/#/!}
+    /// </para>
+    /// <para>
+    /// - Substitute Umlauts with their corresponding vowel:<c>äöü -&gt; aou</c>, "ß" is substituted
+    /// by "ss" - Substitute a second char of a pair of equal characters with an asterisk: <c>?? -&gt; ?*</c> - Substitute some common character combinations with a token: <c>sch/ch/ei/ie/ig/st -&gt; $/§/%/&amp;/#/!</c>
+    /// </para>
     /// </summary>
     private void Substitute(StringBuilder buffer)
     {

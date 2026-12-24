@@ -9,18 +9,35 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.PerField;
 
+/// <summary>
+/// <para>
+/// Enables per field numeric vector support.
+/// </para>
+/// <para>
+/// Note, when extending this class, the name (<c>GetName</c>) is written into the index. In
+/// order for the field to be read, the name must resolve to your implementation via <c>ForName(string)</c>. This method uses Java's <see cref="ServiceLoader">Service Provider Interface</see> to
+/// resolve format names.
+/// </para>
+/// <para>
+/// Files written by each numeric vectors format have an additional suffix containing the format
+/// name. For example, in a per-field configuration instead of <c>_1.dat</c> filenames would
+/// look like <c>_1_Lucene40_0.dat</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="ServiceLoader"/>
 public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 {
     /// <summary>
-    /// Name of this {@link KnnVectorsFormat}.
+    /// Name of this <see cref="Lucene.Codecs.KnnVectorsFormat"/>.
     /// </summary>
     public static readonly string PER_FIELD_NAME = "PerFieldVectors90";
     /// <summary>
-    /// {@link FieldInfo} attribute name used to store the format name for each field.
+    /// <see cref="FieldInfo"/> attribute name used to store the format name for each field.
     /// </summary>
     public static readonly string PER_FIELD_FORMAT_KEY = typeof(PerFieldKnnVectorsFormat).GetSimpleName() + ".format";
     /// <summary>
-    /// {@link FieldInfo} attribute name used to store the segment suffix name for each field.
+    /// <see cref="FieldInfo"/> attribute name used to store the segment suffix name for each field.
     /// </summary>
     public static readonly string PER_FIELD_SUFFIX_KEY = typeof(PerFieldKnnVectorsFormat).GetSimpleName() + ".suffix";
     /// <summary>
@@ -46,11 +63,13 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     }
 
     /// <summary>
-    /// Returns the numeric vector format that should be used for writing new segments of <code>field
-    /// </code>.
-    ///
-    /// <p>The field to format mapping is written to the index, so this method is only invoked when
+    /// <para>
+    /// Returns the numeric vector format that should be used for writing new segments of <c>field</c>.
+    /// </para>
+    /// <para>
+    /// The field to format mapping is written to the index, so this method is only invoked when
     /// writing, not when reading.
+    /// </para>
     /// </summary>
     public abstract KnnVectorsFormat GetKnnVectorsFormatForField(string field);
     private class FieldsWriterClass : KnnVectorsWriter

@@ -2,6 +2,18 @@ using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Represents a logical list of ByteRef backed by a <see cref="ByteBlockPool"/>. It uses up to two bytes
+/// to record the length of the BytesRef followed by the actual bytes. They can be read using the
+/// start position returned when they are appended.
+/// </para>
+/// <para>
+/// The <see cref="BytesRef"/> is written so it never crosses the <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>
+/// boundary. The limit of the largest <see cref="BytesRef"/> is therefore <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>-2 bytes.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BytesRefBlockPool : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefBlockPool));
@@ -28,7 +40,7 @@ public class BytesRefBlockPool : Accountable
     /// <summary>
     /// Populates the given BytesRef with the term starting at <i>start</i>.
     /// </summary>
-    /// <remarks>@see#fillBytesRef(BytesRef, int)</remarks>
+    /// <seealso cref="FillBytesRef(BytesRef, int)"/>
     public virtual void FillBytesRef(BytesRef term, int start)
     {
         byte[] bytes = term.bytes = byteBlockPool.GetBuffer(start >> BYTE_BLOCK_SHIFT);
@@ -51,10 +63,10 @@ public class BytesRefBlockPool : Accountable
     }
 
     /// <summary>
-    /// Add a term returning the start position on the underlying {@link ByteBlockPool}. THis can be
-    /// used to read back the value using {@link #fillBytesRef(BytesRef, int)}.
+    /// Add a term returning the start position on the underlying <see cref="ByteBlockPool"/>. THis can be
+    /// used to read back the value using <see cref="FillBytesRef(BytesRef, int)"/>.
     /// </summary>
-    /// <remarks>@see#fillBytesRef(BytesRef, int)</remarks>
+    /// <seealso cref="FillBytesRef(BytesRef, int)"/>
     public virtual int AddBytesRef(BytesRef bytes)
     {
         int length = bytes.length;
@@ -99,11 +111,11 @@ public class BytesRefBlockPool : Accountable
     /// <summary>
     /// Computes the hash of the BytesRef at the given start. This is equivalent of doing:
     ///
-    /// <pre>
+    /// <code>
     ///     BytesRef bytes = new BytesRef();
     ///     fillTerm(bytes, start);
     ///     BytesRefHash.doHash(bytes.bytes, bytes.pos, bytes.len);
-    ///  </pre>
+    /// </code>
     ///
     /// It just saves the work of filling the BytesRef.
     /// </summary>
@@ -132,11 +144,11 @@ public class BytesRefBlockPool : Accountable
     /// Computes the equality between the BytesRef at the start position with the provided BytesRef.
     /// This is equivalent of doing:
     ///
-    /// <pre>
+    /// <code>
     ///     BytesRef bytes = new BytesRef();
     ///     fillTerm(bytes, start);
     ///     Arrays.equals(bytes.bytes, bytes.offset, bytes.offset + length, b.bytes, b.offset, b.offset + b.length);
-    ///  </pre>
+    /// </code>
     ///
     /// It just saves the work of filling the BytesRef.
     /// </summary>

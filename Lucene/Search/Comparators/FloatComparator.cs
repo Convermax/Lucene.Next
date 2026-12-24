@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
 
+/// <summary>
+/// Comparator based on <c>float.Compare</c> for <c>numHits</c>. This comparator provides a
+/// skipping functionality – an iterator that can skip over non-competitive documents.
+/// </summary>
 public class FloatComparator : NumericComparator<float>
 {
     private readonly float[] values;
@@ -45,7 +49,7 @@ public class FloatComparator : NumericComparator<float>
     }
 
     /// <summary>
-    /// Leaf comparator for {@link FloatComparator} that provides skipping functionality
+    /// Leaf comparator for <see cref="FloatComparator"/> that provides skipping functionality
     /// </summary>
     public class FloatLeafComparator : NumericLeafComparator
     {

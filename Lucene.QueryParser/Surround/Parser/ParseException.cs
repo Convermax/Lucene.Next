@@ -2,6 +2,16 @@ using System.Text;
 
 namespace Lucene.QueryParsers.Surround.Parser;
 
+/// <summary>
+/// <para>
+/// This exception is thrown when parse errors are encountered. You can explicitly create objects of
+/// this exception type by calling the method generateParseException in the generated parser.
+/// </para>
+/// <para>
+/// You can modify this class to customize your error reporting mechanisms so long as you retain
+/// the public fields.
+/// </para>
+/// </summary>
 public class ParseException : Exception
 {
     /// <summary>

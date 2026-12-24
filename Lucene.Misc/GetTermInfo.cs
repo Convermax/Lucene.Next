@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Misc;
 
+/// <summary>
+/// Utility to get document frequency and total number of occurrences (sum of the tf for each doc) of
+/// a term.
+/// </summary>
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class GetTermInfo
 {

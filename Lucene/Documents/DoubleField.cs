@@ -4,6 +4,22 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Field that stores a per-document <c>double</c> value for scoring, sorting or value
+/// retrieval and index the field for fast range filters. If you need more fine-grained control you
+/// can use <see cref="DoublePoint"/>, <see cref="DoubleDocValuesField"/> and <see cref="StoredField"/>.
+/// </para>
+/// <para>
+/// This field defines static factory methods for creating common queries:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>NewExactQuery(string, double)</c> for matching an exact 1D point.</description></item>
+/// <item><description><c>NewRangeQuery(string, double, double)</c> for matching a 1D range.</description></item>
+/// <item><description><c>NewSetQuery(string, double[])</c> for matching a 1D set.</description></item>
+/// </list>
+/// </summary>
+/// <seealso cref="PointValues"/>
 public sealed class DoubleField : Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -23,10 +39,10 @@ public sealed class DoubleField : Field
     /// Creates a new DoubleField, indexing the provided point, storing it as a DocValue, and
     /// optionally storing it as a stored field.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">the double value</param>
-    /// <param name = "stored">whether to store the field</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="value">the double value</param>
+    /// <param name="stored">whether to store the field</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public DoubleField(string name, double value, Field.Store stored) : base(name, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         fieldsData = NumericUtils.DoubleToSortableLong(value);
@@ -80,9 +96,9 @@ public sealed class DoubleField : Field
     /// <summary>
     /// Create a query for matching an exact double value.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">exact value</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">exact value</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, double value)
     {
@@ -90,17 +106,21 @@ public sealed class DoubleField : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for double values.
-    ///
-    /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = double.NegativeInfinity} or {@code upperValue = double.PositiveInfinity}.
-    ///
-    /// <p>Range comparisons are consistent with {@link Double#compareTo(Double)}.
+    /// </para>
+    /// <para>
+    /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
+    /// <c>lowerValue = double.NegativeInfinity</c> or <c>upperValue = double.PositiveInfinity</c>.
+    /// </para>
+    /// <para>
+    /// Range comparisons are consistent with <c>double.CompareTo(double)</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive).</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive).</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive).</param>
+    /// <param name="upperValue">upper portion of the range (inclusive).</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, double lowerValue, double upperValue)
     {
@@ -111,9 +131,9 @@ public sealed class DoubleField : Field
     /// <summary>
     /// Create a query matching values in a supplied set
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">double values</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">double values</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents within this set.</returns>
     public static Query NewSetQuery(string field, params double[] values)
     {
@@ -132,23 +152,23 @@ public sealed class DoubleField : Field
     }
 
     /// <summary>
-    /// Create a new {@link SortField} for double values.
+    /// Create a new <see cref="SortField"/> for double values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "reverse">true if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="reverse">true if natural order should be reversed.</param>
+    /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
         return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, null);
     }
 
     /// <summary>
-    /// Create a new {@link SortField} for double values.
+    /// Create a new <see cref="SortField"/> for double values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "reverse">true if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
-    /// <param name = "missingValue">a sort value to use for documents with no value in the field</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="reverse">true if natural order should be reversed.</param>
+    /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, double missingValue)
     {
         return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, missingValue);

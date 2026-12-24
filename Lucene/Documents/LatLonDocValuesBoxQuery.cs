@@ -5,6 +5,9 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Distance query for <see cref="LatLonDocValuesField"/>.
+/// </summary>
 internal sealed class LatLonDocValuesBoxQuery : Query
 {
     private readonly string field;

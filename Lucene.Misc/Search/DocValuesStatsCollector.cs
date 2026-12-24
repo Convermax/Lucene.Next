@@ -3,11 +3,14 @@ using Lucene.Search;
 
 namespace Lucene.Misc.Search;
 
+/// <summary>
+/// A <c>Collector</c> which computes statistics for a DocValues field.
+/// </summary>
 public class DocValuesStatsCollector : Collector
 {
     private readonly IDocValuesStats stats;
     /// <summary>
-    /// Creates a collector to compute statistics for a DocValues field using the given {@code stats}.
+    /// Creates a collector to compute statistics for a DocValues field using the given <c>stats</c>.
     /// </summary>
     public DocValuesStatsCollector(IDocValuesStats stats)
     {

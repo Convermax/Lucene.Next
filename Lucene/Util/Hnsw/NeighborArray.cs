@@ -1,5 +1,12 @@
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// NeighborArray encodes the neighbors of a node and their mutual scores in the HNSW graph as a pair
+/// of growable arrays. Nodes are arranged in the sorted order of their scores in descending order
+/// (if scoresDescOrder is true), or in the ascending order of their scores (if scoresDescOrder is
+/// false)
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class NeighborArray
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(NeighborArray));
@@ -29,7 +36,7 @@ public class NeighborArray
 
     /// <summary>
     /// Add a new node to the NeighborArray. The new node must be worse than all previously stored
-    /// nodes. This cannot be called after {@link #addOutOfOrder(int, float)}
+    /// nodes. This cannot be called after <see cref="AddOutOfOrder(int, float)"/>
     /// </summary>
     public virtual void AddInOrder(int newNode, float newScore)
     {
@@ -55,7 +62,7 @@ public class NeighborArray
     }
 
     /// <summary>
-    /// /// Grow the [#scores] and [#nodes] fields if they are full, up to [#maxSize]. Grow in larger steps.
+    /// Grow the [#scores] and [#nodes] fields if they are full, up to [#maxSize]. Grow in larger steps.
     /// </summary>
     private void GrowArrays()
     {
@@ -99,13 +106,16 @@ public class NeighborArray
     }
 
     /// <summary>
-    /// In addition to {@link #addOutOfOrder(int, float)}, this function will also remove the
+    /// <para>
+    /// In addition to <see cref="AddOutOfOrder(int, float)"/>, this function will also remove the
     /// least-diverse node if the node array is full after insertion
-    ///
-    /// <p>In multi-threading environment, this method need to be locked as it will be called by
+    /// </para>
+    /// <para>
+    /// In multi-threading environment, this method need to be locked as it will be called by
     /// multiple threads while other add method is only supposed to be called by one thread.
+    /// </para>
     /// </summary>
-    /// <param name = "nodeId">node Id of the owner of this NeighbourArray</param>
+    /// <param name="nodeId">node Id of the owner of this NeighbourArray</param>
     public virtual void AddAndEnsureDiversity(int newNode, float newScore, int nodeId, UpdateableRandomVectorScorer scorer)
     {
         AddOutOfOrder(newNode, newScore);
@@ -202,7 +212,7 @@ public class NeighborArray
     /// <summary>
     /// Direct access to the internal list of node ids; provided for efficient writing of the graph
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual int[] Nodes()
     {
         return nodes;

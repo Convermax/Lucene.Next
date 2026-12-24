@@ -2,6 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Factory for disjunctions
+/// </summary>
 public class OrQuery : ComposedQuery, DistanceSubQuery
 {
     public OrQuery(IList<SrndQuery> queries, bool infix, string opName) : base(queries, infix, opName)

@@ -1,5 +1,10 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A <see cref="BytesRef"/> sorter tries to use a efficient radix sorter if <c>StringSorter.Cmp</c> is a
+/// <see cref="BytesRefComparator"/>, otherwise fallback to <see cref="StringSorter.FallbackSorter"/>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class StringSorter : Sorter
 {
     protected readonly IComparer<BytesRef> cmp;
@@ -35,7 +40,7 @@ public abstract class StringSorter : Sorter
     }
 
     /// <summary>
-    /// A radix sorter for {@link BytesRef}
+    /// A radix sorter for <see cref="BytesRef"/>
     /// </summary>
     internal class MSBStringRadixSorter : MSBRadixSorter
     {

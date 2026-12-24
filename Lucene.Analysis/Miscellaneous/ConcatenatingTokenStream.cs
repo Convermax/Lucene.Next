@@ -3,6 +3,19 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// A TokenStream that takes an array of input TokenStreams as sources, and concatenates them
+/// together.
+/// </para>
+/// <para>
+/// Offsets from the second and subsequent sources are incremented to behave as if all the inputs
+/// were from a single source.
+/// </para>
+/// <para>
+/// All of the input TokenStreams must have the same attribute implementations
+/// </para>
+/// </summary>
 public sealed class ConcatenatingTokenStream : TokenStream
 {
     private readonly TokenStream[] sources;

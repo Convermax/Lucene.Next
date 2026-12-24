@@ -4,6 +4,9 @@ using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// This merger merges graph in a concurrent manner, by using <see cref="HnswConcurrentMergeBuilder"/>
+/// </summary>
 public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
 {
     private readonly TaskExecutor taskExecutor;
@@ -15,9 +18,9 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
     {
     }
 
-    /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
-    /// <param name = "abortCheck">optional check invoked before every node insertion during graph construction;
-    /// may throw {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the
+    /// <param name="fieldInfo">FieldInfo for the field being merged</param>
+    /// <param name="abortCheck">optional check invoked before every node insertion during graph construction;
+    /// may throw <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to abort the
     /// build when the surrounding merge has been aborted, or null</param>
     public ConcurrentHnswMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker, IORunnable abortCheck) : base(fieldInfo, scorerSupplier, M, beamWidth, abortCheck)
     {

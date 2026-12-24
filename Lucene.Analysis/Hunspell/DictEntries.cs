@@ -1,15 +1,18 @@
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// An object representing homonym dictionary entries. Note that the order of entries here may differ
+/// from the order in the *.dic file!
+/// </summary>
+/// <remarks>See <c>Dictionary{TKey, TValue}.LookupEntries</c></remarks>
 public interface DictEntries : IReadOnlyList<DictEntry>
 {
-    /// <summary>
-    /// </summary>
     /// <returns>a positive number of dictionary entries with the same word. Most often it's 1 (unless
-    ///     there are homonyms). Entries are indexed from 0 to {@code size() - 1} and these indices can
+    ///     there are homonyms). Entries are indexed from 0 to <c>size() - 1</c> and these indices can
     ///     be passed into other methods of this class.</returns>
     int Size();
     /// <summary>
-    /// Same as {@code get(entryIndex).getMorphologicalData()}
+    /// Same as <c>get(entryIndex).getMorphologicalData()</c>
     /// </summary>
     string GetMorphologicalData(int entryIndex)
     {
@@ -17,7 +20,7 @@ public interface DictEntries : IReadOnlyList<DictEntry>
     }
 
     /// <summary>
-    /// Same as {@code get(entryIndex).getMorphologicalValues(key)}
+    /// Same as <c>get(entryIndex).getMorphologicalValues(key)</c>
     /// </summary>
     IList<string> GetMorphologicalValues(int entryIndex, string key)
     {

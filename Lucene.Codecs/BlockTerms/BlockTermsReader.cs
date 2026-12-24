@@ -4,6 +4,18 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// <para>
+/// Handles a terms dict, but decouples all details of doc/freqs/positions reading to an instance of
+/// <see cref="Lucene.Codecs.PostingsReaderBase"/>. This class is reusable for codecs that use a different format for
+/// docs/freqs/positions (though codecs are also free to make their own terms dict impl).
+/// </para>
+/// <para>
+/// This class also interacts with an instance of <see cref="TermsIndexReaderBase"/>, to abstract away
+/// the specific implementation of the terms dict index.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tis)

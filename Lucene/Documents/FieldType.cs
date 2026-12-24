@@ -3,6 +3,9 @@ using Lucene.Index;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Describes the properties of a field.
+/// </summary>
 public class FieldType : IndexableFieldType
 {
     private bool stored;
@@ -24,7 +27,7 @@ public class FieldType : IndexableFieldType
     private VectorSimilarityFunction vectorSimilarityFunction = Index.VectorSimilarityFunction.EUCLIDEAN;
     private Dictionary<string, string> attributes;
     /// <summary>
-    /// Create a new mutable FieldType with all of the properties from <code>ref</code>
+    /// Create a new mutable FieldType with all of the properties from <c>ref</c>
     /// </summary>
     public FieldType(IndexableFieldType @ref)
     {
@@ -81,18 +84,21 @@ public class FieldType : IndexableFieldType
     /// <summary>
     /// Returns the frozen FieldTypes's state.
     /// </summary>
-    /// <returns><code>true</code> if this FieldType is frozen against future modifications.</returns>
+    /// <returns><c>true</c> if this FieldType is frozen against future modifications.</returns>
     public virtual bool IsFrozen()
     {
         return frozen;
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>false</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>false</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setStored(boolean)</remarks>
+    /// <seealso cref="SetStored(bool)"/>
     public virtual bool IsStored
     {
         get
@@ -106,11 +112,11 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// Set to <code>true</code> to store this field.
+    /// Set to <c>true</c> to store this field.
     /// </summary>
-    /// <param name = "value">true if this field should be stored.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#stored()</remarks>
+    /// <param name="value">true if this field should be stored.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <remarks>See <c>Stored()</c></remarks>
     public virtual void SetStored(bool value)
     {
         CheckIfFrozen();
@@ -118,11 +124,14 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>true</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>true</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setTokenized(boolean)</remarks>
+    /// <seealso cref="SetTokenized(bool)"/>
     public virtual bool IsTokenized
     {
         get
@@ -136,11 +145,11 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// Set to <code>true</code> to tokenize this field's contents via the configured {@link Analyzer}.
+    /// Set to <c>true</c> to tokenize this field's contents via the configured <see cref="Lucene.Analysis.Analyzer"/>.
     /// </summary>
-    /// <param name = "value">true if this field should be tokenized.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#tokenized()</remarks>
+    /// <param name="value">true if this field should be tokenized.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <remarks>See <c>Tokenized()</c></remarks>
     public virtual void SetTokenized(bool value)
     {
         CheckIfFrozen();
@@ -148,11 +157,14 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>false</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>false</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setStoreTermVectors(boolean)</remarks>
+    /// <seealso cref="SetStoreTermVectors(bool)"/>
     public virtual bool StoreTermVectors
     {
         get
@@ -166,11 +178,11 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// Set to <code>true</code> if this field's indexed form should be also stored into term vectors.
+    /// Set to <c>true</c> if this field's indexed form should be also stored into term vectors.
     /// </summary>
-    /// <param name = "value">true if this field should store term vectors.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#storeTermVectors()</remarks>
+    /// <param name="value">true if this field should store term vectors.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <remarks>See <c>StoreTermVectors()</c></remarks>
     public virtual void SetStoreTermVectors(bool value)
     {
         CheckIfFrozen();
@@ -178,23 +190,26 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>false</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>false</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setStoreTermVectorOffsets(boolean)</remarks>
+    /// <seealso cref="SetStoreTermVectorOffsets(bool)"/>
     public virtual bool StoreTermVectorOffsets()
     {
         return this.storeTermVectorOffsets;
     }
 
     /// <summary>
-    /// Set to <code>true</code> to also store token character offsets into the term vector for this
+    /// Set to <c>true</c> to also store token character offsets into the term vector for this
     /// field.
     /// </summary>
-    /// <param name = "value">true if this field should store term vector offsets.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#storeTermVectorOffsets()</remarks>
+    /// <param name="value">true if this field should store term vector offsets.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <seealso cref="StoreTermVectorOffsets()"/>
     public virtual void SetStoreTermVectorOffsets(bool value)
     {
         CheckIfFrozen();
@@ -202,11 +217,14 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>false</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>false</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setStoreTermVectorPositions(boolean)</remarks>
+    /// <seealso cref="SetStoreTermVectorPositions(bool)"/>
     public virtual bool StoreTermVectorPositions
     {
         get
@@ -220,11 +238,11 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// Set to <code>true</code> to also store token positions into the term vector for this field.
+    /// Set to <c>true</c> to also store token positions into the term vector for this field.
     /// </summary>
-    /// <param name = "value">true if this field should store term vector positions.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#storeTermVectorPositions()</remarks>
+    /// <param name="value">true if this field should store term vector positions.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <remarks>See <c>StoreTermVectorPositions()</c></remarks>
     public virtual void SetStoreTermVectorPositions(bool value)
     {
         CheckIfFrozen();
@@ -232,22 +250,25 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>false</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>false</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setStoreTermVectorPayloads(boolean)</remarks>
+    /// <seealso cref="SetStoreTermVectorPayloads(bool)"/>
     public virtual bool StoreTermVectorPayloads()
     {
         return this.storeTermVectorPayloads;
     }
 
     /// <summary>
-    /// Set to <code>true</code> to also store token payloads into the term vector for this field.
+    /// Set to <c>true</c> to also store token payloads into the term vector for this field.
     /// </summary>
-    /// <param name = "value">true if this field should store term vector payloads.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#storeTermVectorPayloads()</remarks>
+    /// <param name="value">true if this field should store term vector payloads.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <seealso cref="StoreTermVectorPayloads()"/>
     public virtual void SetStoreTermVectorPayloads(bool value)
     {
         CheckIfFrozen();
@@ -255,11 +276,14 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>false</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>false</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setOmitNorms(boolean)</remarks>
+    /// <seealso cref="SetOmitNorms(bool)"/>
     public virtual bool OmitNorms
     {
         get
@@ -273,11 +297,11 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// Set to <code>true</code> to omit normalization values for the field.
+    /// Set to <c>true</c> to omit normalization values for the field.
     /// </summary>
-    /// <param name = "value">true if this field should omit norms.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#omitNorms()</remarks>
+    /// <param name="value">true if this field should omit norms.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <remarks>See <c>OmitNorms()</c></remarks>
     public virtual void SetOmitNorms(bool value)
     {
         CheckIfFrozen();
@@ -285,11 +309,14 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is {@link IndexOptions#DOCS_AND_FREQS_AND_POSITIONS}.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>IndexOptions.DOCS_AND_FREQS_AND_POSITIONS</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setIndexOptions(IndexOptions)</remarks>
+    /// <seealso cref="SetIndexOptions(IndexOptions)"/>
     public virtual IndexOptions IndexOptions
     {
         get
@@ -305,9 +332,9 @@ public class FieldType : IndexableFieldType
     /// <summary>
     /// Sets the indexing options for the field:
     /// </summary>
-    /// <param name = "value">indexing options</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#indexOptions()</remarks>
+    /// <param name="value">indexing options</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <remarks>See <c>IndexOptions()</c></remarks>
     public virtual void SetIndexOptions(IndexOptions value)
     {
         CheckIfFrozen();
@@ -436,16 +463,20 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
+    /// <para>
     /// Puts an attribute value.
-    ///
-    /// <p>This is a key-value mapping for the field that the codec can use to store additional
+    /// </para>
+    /// <para>
+    /// This is a key-value mapping for the field that the codec can use to store additional
     /// metadata.
-    ///
-    /// <p>If a value already exists for the field, it will be replaced with the new value. This method
+    /// </para>
+    /// <para>
+    /// If a value already exists for the field, it will be replaced with the new value. This method
     /// is not thread-safe, user must not add attributes while other threads are indexing documents
     /// with this field type.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual string PutAttribute(string key, string value)
     {
         CheckIfFrozen();
@@ -545,11 +576,14 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>The default is <code>null</code> (no docValues)
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// The default is <c>null</c> (no docValues)
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setDocValuesType(DocValuesType)</remarks>
+    /// <seealso cref="SetDocValuesType(DocValuesType)"/>
     public virtual DocValuesType DocValuesType()
     {
         return docValuesType;
@@ -558,9 +592,9 @@ public class FieldType : IndexableFieldType
     /// <summary>
     /// Sets the field's DocValuesType
     /// </summary>
-    /// <param name = "type">DocValues type, or null if no DocValues should be stored.</param>
-    /// <exception cref = "IllegalStateException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>@see#docValuesType()</remarks>
+    /// <param name="type">DocValues type, or null if no DocValues should be stored.</param>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
+    /// <seealso cref="DocValuesType()"/>
     public virtual void SetDocValuesType(DocValuesType type)
     {
         CheckIfFrozen();
@@ -574,7 +608,7 @@ public class FieldType : IndexableFieldType
 
     /// <summary>
     /// Set whether to enable a skip index for doc values on this field. This is typically useful on
-    /// fields that are part of the {@link IndexWriterConfig#setIndexSort index sort}, or that
+    /// fields that are part of the index sort, or that
     /// correlate with fields that are part of the index sort, so that values can be expected to be
     /// clustered in the doc ID space.
     /// </summary>

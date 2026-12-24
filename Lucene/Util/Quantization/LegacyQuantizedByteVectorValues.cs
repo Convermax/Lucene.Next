@@ -1,5 +1,10 @@
 namespace Lucene.Util.Quantization;
 
+/// <summary>
+/// A version of <see cref="BaseQuantizedByteVectorValues"/>, but additionally retrieving score correction
+/// offset for Scalar quantization scores.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class LegacyQuantizedByteVectorValues : BaseQuantizedByteVectorValues
 {
     public virtual ScalarQuantizer GetScalarQuantizer()

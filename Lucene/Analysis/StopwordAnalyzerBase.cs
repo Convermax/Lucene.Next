@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Base class for Analyzers that need to make use of stopword sets.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public abstract class StopwordAnalyzerBase : Analyzer
 {
     /// <summary>
@@ -38,9 +42,9 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <summary>
     /// Creates a CharArraySet from a path.
     /// </summary>
-    /// <param name = "stopwords">the stopwords file to load</param>
+    /// <param name="stopwords">the stopwords file to load</param>
     /// <returns>a CharArraySet containing the distinct stopwords from the given file</returns>
-    /// <exception cref = "IOException">if loading the stopwords throws an {@link IOException}</exception>
+    /// <exception cref="IOException">if loading the stopwords throws an <see cref="IOException"/></exception>
     protected static CharArraySet LoadStopwordSet(FileSystemInfo stopwords)
     {
         using (StreamReader reader = Files.NewBufferedReader(stopwords, Encoding.UTF8))
@@ -52,9 +56,9 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <summary>
     /// Creates a CharArraySet from a file.
     /// </summary>
-    /// <param name = "stopwords">the stopwords reader to load</param>
+    /// <param name="stopwords">the stopwords reader to load</param>
     /// <returns>a CharArraySet containing the distinct stopwords from the given reader</returns>
-    /// <exception cref = "IOException">if loading the stopwords throws an {@link IOException}</exception>
+    /// <exception cref="IOException">if loading the stopwords throws an <see cref="IOException"/></exception>
     protected static CharArraySet LoadStopwordSet(TextReader stopwords)
     {
         try

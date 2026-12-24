@@ -9,6 +9,9 @@ using static Lucene.Codecs.Lucene90.Lucene90DocValuesFormat;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// writer for <see cref="Lucene90DocValuesFormat"/>
+/// </summary>
 internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 {
     internal IndexOutput data, meta, skipIndex, disiData;
@@ -91,7 +94,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     }
 
     /// <summary>
-    /// Writes a sparse field's {@link IndexedDISI} to the {@code .dvp} file and records its offset,
+    /// Writes a sparse field's <see cref="IndexedDISI"/> to the <c>.dvp</c> file and records its offset,
     /// length and shape in the metadata.
     /// </summary>
     private void WriteDISI(DocIdSetIterator values)

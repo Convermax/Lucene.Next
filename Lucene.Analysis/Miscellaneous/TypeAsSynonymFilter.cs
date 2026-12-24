@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Adds the <c>TypeAttribute.Type()</c> as a synonym, i.e. another token at the same position,
+/// optionally with a specified prefix prepended, optionally transferring flags, and optionally
+/// ignoring some types. See <see cref="TypeAsSynonymFilterFactory"/> for full details.
+/// </summary>
 public sealed class TypeAsSynonymFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

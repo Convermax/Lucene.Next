@@ -2,6 +2,22 @@ using Lucene.Analysis.En;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="KeepWordFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_keepword" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.KeepWordFilterFactory" words="keepwords.txt" ignoreCase="false"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class KeepWordFilterFactory : AbstractWordsFileFilterFactory
 {
     /// <summary>

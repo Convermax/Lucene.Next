@@ -4,6 +4,12 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Consumes a TokenStream and creates an <see cref="Automaton"/> where the transition labels are UTF8
+/// bytes (or Unicode code points if unicodeArcs is true) from the <see cref="TermToBytesRefAttribute"/>.
+/// Between tokens we insert POS_SEP and for holes we insert HOLE.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TokenStreamToAutomaton
 {
     private bool preservePositionIncrements;
@@ -18,7 +24,7 @@ public class TokenStreamToAutomaton
     }
 
     /// <summary>
-    /// Whether to generate holes in the automaton for missing positions, <code>true</code> by default.
+    /// Whether to generate holes in the automaton for missing positions, <c>true</c> by default.
     /// </summary>
     public virtual void SetPreservePositionIncrements(bool enablePositionIncrements)
     {
@@ -34,7 +40,7 @@ public class TokenStreamToAutomaton
     }
 
     /// <summary>
-    /// Whether to make transition labels Unicode code points instead of UTF8 bytes, <code>false</code>
+    /// Whether to make transition labels Unicode code points instead of UTF8 bytes, <c>false</c>
     /// by default
     /// </summary>
     public virtual void SetUnicodeArcs(bool unicodeArcs)
@@ -80,8 +86,7 @@ public class TokenStreamToAutomaton
     /// </summary>
     public static readonly int HOLE = 0x001e;
     /// <summary>
-    /// Pulls the graph (including {@link PositionLengthAttribute}) from the provided {@link
-    /// TokenStream}, and creates the corresponding automaton where arcs are bytes (or Unicode code
+    /// Pulls the graph (including <see cref="PositionLengthAttribute"/>) from the provided <see cref="TokenStream"/>, and creates the corresponding automaton where arcs are bytes (or Unicode code
     /// points if unicodeArcs = true) from each term.
     /// </summary>
     public virtual Automaton ToAutomaton(TokenStream @in)

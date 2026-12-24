@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="Rescorer"/> that uses a provided Query to assign scores to the first-pass hits.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class QueryRescorer : Rescorer
 {
     private readonly Query query;

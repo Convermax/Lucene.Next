@@ -6,6 +6,21 @@ using static Lucene.Index.PointValues.Relation;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Abstract class for range queries against single or multidimensional points such as <see cref="Lucene.Documents.IntPoint"/>.
+/// </para>
+/// <para>
+/// This is for subclasses and works on the underlying binary encoding: to create range queries
+/// for lucene's standard <c>Point</c> types, refer to factory methods on those classes, e.g. <see cref="Lucene.Documents.IntPoint.NewRangeQuery(string, int, int)">IntPoint.newRangeQuery()</see> for fields indexed with <see cref="Lucene.Documents.IntPoint"/>.
+/// </para>
+/// <para>
+/// For a single-dimensional field this query is a simple range query; in a multi-dimensional
+/// field it's a box shape.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="PointValues"/>
 public abstract class PointRangeQuery : Query
 {
     internal readonly string field;
@@ -17,12 +32,11 @@ public abstract class PointRangeQuery : Query
     /// <summary>
     /// Expert: create a multidimensional range query for point values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerPoint">lower portion of the range (inclusive).</param>
-    /// <param name = "upperPoint">upper portion of the range (inclusive).</param>
-    /// <param name = "numDims">number of dimensions.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, or if {@code lowerValue.length !=
-    ///     upperValue.length}</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerPoint">lower portion of the range (inclusive).</param>
+    /// <param name="upperPoint">upper portion of the range (inclusive).</param>
+    /// <param name="numDims">number of dimensions.</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, or if <c>lowerValue.length != upperValue.length</c></exception>
     protected PointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims)
     {
         CheckArgs(field, lowerPoint, upperPoint);
@@ -57,7 +71,7 @@ public abstract class PointRangeQuery : Query
     /// <summary>
     /// Check preconditions for all factory methods
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if {@code field}, {@code lowerPoint} or {@code upperPoint} are
+    /// <exception cref="ArgumentException">if <c>field</c>, <c>lowerPoint</c> or <c>upperPoint</c> are
     ///     null.</exception>
     public static void CheckArgs(string field, object lowerPoint, object upperPoint)
     {
@@ -440,14 +454,14 @@ public abstract class PointRangeQuery : Query
 
         /// <summary>
         /// Finds the number of points matching the provided range conditions. Using this method is
-        /// faster than calling {@link PointValues#intersect(IntersectVisitor)} to get the count of
+        /// faster than calling <c>PointValues.Intersect(IntersectVisitor)</c> to get the count of
         /// intersecting points. This method does not enforce live documents, therefore it should only
         /// be used when there are no deleted documents.
         /// </summary>
-        /// <param name = "pointTree">start node of the count operation</param>
-        /// <param name = "nodeComparator">comparator to be used for checking whether the internal node is
+        /// <param name="pointTree">start node of the count operation</param>
+        /// <param name="nodeComparator">comparator to be used for checking whether the internal node is
         ///     inside the range</param>
-        /// <param name = "leafComparator">comparator to be used for checking whether the leaf node is inside
+        /// <param name="leafComparator">comparator to be used for checking whether the leaf node is inside
         ///     the range</param>
         /// <returns>count of points that match the range</returns>
         private long PointCount(PointValues.PointTree pointTree, Func<byte[], byte[], PointValues.Relation> nodeComparator, Predicate<byte[]> leafComparator)
@@ -591,10 +605,10 @@ public abstract class PointRangeQuery : Query
 
     /// <summary>
     /// Returns a string of a single value in a human-readable format for debugging. This is used by
-    /// {@link #toString()}.
+    /// <c>ToString()</c>.
     /// </summary>
-    /// <param name = "dimension">dimension of the particular value</param>
-    /// <param name = "value">single value, never null</param>
+    /// <param name="dimension">dimension of the particular value</param>
+    /// <param name="value">single value, never null</param>
     /// <returns>human readable value for debugging</returns>
     protected abstract string ToString(int dimension, byte[] value);
     public override Query Rewrite(IndexSearcher searcher)

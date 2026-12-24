@@ -3,6 +3,15 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// <para>
+/// A query that retrieves all documents with a <see cref="DoubleValues"/> value matching a predicate
+/// </para>
+/// <para>
+/// This query works by a linear scan of the index, and is best used in conjunction with other
+/// queries that can restrict the number of documents visited
+/// </para>
+/// </summary>
 public sealed class FunctionMatchQuery : Query
 {
     internal static readonly float DEFAULT_MATCH_COST = 100;
@@ -11,11 +20,10 @@ public sealed class FunctionMatchQuery : Query
     // not used in equals/hashCode
     private readonly float matchCost;
     /// <summary>
-    /// Create a FunctionMatchQuery with default TwoPhaseIterator matchCost - {@link
-    /// #DEFAULT_MATCH_COST} = {@value #DEFAULT_MATCH_COST}
+    /// Create a FunctionMatchQuery with default TwoPhaseIterator matchCost - <see cref="DEFAULT_MATCH_COST"/> = <see cref="DEFAULT_MATCH_COST"/>
     /// </summary>
-    /// <param name = "source">a {@link DoubleValuesSource} to use for values</param>
-    /// <param name = "filter">the predicate to match against</param>
+    /// <param name="source">a <see cref="DoubleValuesSource"/> to use for values</param>
+    /// <param name="filter">the predicate to match against</param>
     public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter) : this(source, filter, DEFAULT_MATCH_COST)
     {
     }
@@ -23,9 +31,9 @@ public sealed class FunctionMatchQuery : Query
     /// <summary>
     /// Create a FunctionMatchQuery
     /// </summary>
-    /// <param name = "source">a {@link DoubleValuesSource} to use for values</param>
-    /// <param name = "filter">the predicate to match against</param>
-    /// <param name = "matchCost">to be returned by {@link TwoPhaseIterator#matchCost()}</param>
+    /// <param name="source">a <see cref="DoubleValuesSource"/> to use for values</param>
+    /// <param name="filter">the predicate to match against</param>
+    /// <param name="matchCost">to be returned by <c>TwoPhaseIterator.MatchCost()</c></param>
     public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter, float matchCost)
     {
         this.source = source;

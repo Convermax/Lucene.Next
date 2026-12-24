@@ -5,6 +5,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Ckb;
 
+/// <summary>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Sorani Kurdish.
+/// </summary>
+/// <remarks>Since: 4.10.0</remarks>
 public sealed class SoraniAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;
@@ -44,7 +48,7 @@ public sealed class SoraniAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #DEFAULT_STOPWORD_FILE}.
+    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
     /// </summary>
     public SoraniAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
@@ -60,23 +64,21 @@ public sealed class SoraniAnalyzer : StopwordAnalyzerBase
 
     /// <summary>
     /// Builds an analyzer with the given stop words. If a non-empty stem exclusion set is provided
-    /// this analyzer will add a {@link SetKeywordMarkerFilter} before stemming.
+    /// this analyzer will add a <see cref="SetKeywordMarkerFilter"/> before stemming.
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclusionSet">a set of terms not to be stemmed</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclusionSet">a set of terms not to be stemmed</param>
     public SoraniAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
     {
         this.stemExclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));
     }
 
     /// <summary>
-    /// Creates a {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} which tokenizes all
-    /// the text in the provided {@link Reader}.
+    /// Creates a <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> which tokenizes all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>A {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from an
-    ///     {@link StandardTokenizer} filtered with {@link SoraniNormalizationFilter}, {@link
-    ///     LowerCaseFilter}, {@link DecimalDigitFilter}, {@link StopFilter}, {@link
-    ///     SetKeywordMarkerFilter} if a stem exclusion set is provided and {@link SoraniStemFilter}.</returns>
+    /// <returns>A <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from an
+    ///     <see cref="StandardTokenizer"/> filtered with <see cref="SoraniNormalizationFilter"/>, <see cref="LowerCaseFilter"/>, <see cref="DecimalDigitFilter"/>, <see cref="StopFilter"/>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is provided and <see cref="SoraniStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

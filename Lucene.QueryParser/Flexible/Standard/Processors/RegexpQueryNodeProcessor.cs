@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// Processor for Regexp queries.
+/// </summary>
 public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override QueryNode PreProcessNode(QueryNode node)

@@ -1,5 +1,8 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Efficient sequential read/write of packed integers.
+/// </summary>
 internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
 {
     private static readonly BulkOperation[] packedBulkOps = new BulkOperation[]
@@ -133,23 +136,25 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
     }
 
     /// <summary>
+    /// <para>
     /// For every number of bits per value, there is a minimum number of blocks (b) / values (v) you
     /// need to write in order to reach the next block boundary:
-    ///
-    /// <pre>
+    /// </para>
+    /// <code>
     ///  - 16 bits per value -&gt; b=2, v=1
     ///  - 24 bits per value -&gt; b=3, v=1
     ///  - 50 bits per value -&gt; b=25, v=4
     ///  - 63 bits per value -&gt; b=63, v=8
     ///  - ...
-    /// </pre>
-    ///
-    /// A bulk read consists in copying <code>iterations*v</code> values that are contained in <code>
-    /// iterations*b</code> blocks into a <code>long[]</code> (higher values of <code>iterations</code>
+    /// </code>
+    /// <para>
+    /// A bulk read consists in copying <c>iterations*v</c> values that are contained in <c>iterations*b</c> blocks into a <c>long[]</c> (higher values of <c>iterations</c>
     /// are likely to yield a better throughput): this requires n * (b + 8v) bytes of memory.
-    ///
-    /// <p>This method computes <code>iterations</code> as <code>ramBudget / (b + 8v)</code> (since a
+    /// </para>
+    /// <para>
+    /// This method computes <c>iterations</c> as <c>ramBudget / (b + 8v)</c> (since a
     /// long is 8 bytes).
+    /// </para>
     /// </summary>
     public int ComputeIterations(int valueCount, int ramBudget)
     {

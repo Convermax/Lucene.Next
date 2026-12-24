@@ -52,6 +52,10 @@ public class AlbanianNormalizer
         KEEP_C_PREFIXES = CharArraySet.UnmodifiableSet(prefixes);
     }
 
+    /// <summary>
+    /// Whether the word really has a c (cili, caktuar, kec) and keeps it: it is, lowercased and with ë
+    /// read as e, one of the words in <see cref="KEEP_C_FILE"/> or starts with one of its prefixes.
+    /// </summary>
     internal static bool KeepsC(char[] s, int len)
     {
         int first = -1;
@@ -87,6 +91,12 @@ public class AlbanianNormalizer
         return false;
     }
 
+    /// <summary>
+    /// Normalize an input buffer of Albanian text.
+    /// </summary>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <returns>length of input buffer after normalization</returns>
     public virtual int Normalize(char[] s, int len)
     {
         bool keepC = KeepsC(s, len);

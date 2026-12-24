@@ -1,5 +1,13 @@
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Factory for <see cref="FlattenGraphFilter"/>.
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>Since: 6.4.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class FlattenGraphFilterFactory : TokenFilterFactory
 {
     /// <summary>

@@ -6,6 +6,33 @@ using static Lucene.Documents.RangeFieldQuery;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed Integer Range field.
+/// </para>
+/// <para>
+/// This field indexes dimensional ranges defined as min/max pairs. It supports up to a maximum of
+/// 4 dimensions (indexed as 8 numeric values). With 1 dimension representing a single integer range,
+/// 2 dimensions representing a bounding box, 3 dimensions a bounding cube, and 4 dimensions a
+/// tesseract.
+/// </para>
+/// <para>
+/// Multiple values for the same field in one document is supported, and open ended ranges can be
+/// defined using <c>Integer.MIN_VALUE</c> and <c>Integer.MAX_VALUE</c>.
+/// </para>
+/// <para>
+/// This field defines the following static factory methods for common search operations over
+/// integer ranges:
+/// </para>
+/// <list type="bullet">
+/// <item><description>newIntersectsQuery() matches ranges that intersect the defined
+///       search range.</description></item>
+/// <item><description>newWithinQuery() matches ranges that are within the defined search
+///       range.</description></item>
+/// <item><description>newContainsQuery() matches ranges that contain the defined search
+///       range.</description></item>
+/// </list>
+/// </summary>
 public class IntRange : Field
 {
     /// <summary>
@@ -43,9 +70,9 @@ public class IntRange : Field
     /// <summary>
     /// Changes the values of the field.
     /// </summary>
-    /// <param name = "min">array of min values. (accepts {@code Integer.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Integer.POSITIVE_INFINITY})</param>
-    /// <exception cref = "IllegalArgumentException">if {@code min} or {@code max} is invalid</exception>
+    /// <param name="min">array of min values. (accepts <c>Integer.NEGATIVE_INFINITY</c>)</param>
+    /// <param name="max">array of max values. (accepts <c>Integer.POSITIVE_INFINITY</c>)</param>
+    /// <exception cref="ArgumentException">if <c>min</c> or <c>max</c> is invalid</exception>
     public virtual void SetRangeValues(int[] min, int[] max)
     {
         CheckArgs(min, max);
@@ -101,9 +128,12 @@ public class IntRange : Field
     }
 
     /// <summary>
-    /// encode the ranges into a sortable byte array ({@code double.NaN} not allowed)
-    ///
-    /// <p>example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
+    /// <para>
+    /// encode the ranges into a sortable byte array (<c>double.NaN</c> not allowed)
+    /// </para>
+    /// <para>
+    /// example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
+    /// </para>
     /// </summary>
     internal static void VerifyAndEncode(int[] min, int[] max, byte[] bytes)
     {
@@ -180,11 +210,11 @@ public class IntRange : Field
     /// <summary>
     /// Create a query for matching indexed ranges that intersect the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code int.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code int.MaxValue})</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">array of min values. (accepts <c>int.MinValue</c>)</param>
+    /// <param name="max">array of max values. (accepts <c>int.MaxValue</c>)</param>
     /// <returns>query for matching intersecting ranges (overlap, within, or contains)</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewIntersectsQuery(string field, int[] min, int[] max)
     {
@@ -194,11 +224,11 @@ public class IntRange : Field
     /// <summary>
     /// Create a query for matching indexed ranges that contain the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code int.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code int.MaxValue})</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">array of min values. (accepts <c>int.MinValue</c>)</param>
+    /// <param name="max">array of max values. (accepts <c>int.MaxValue</c>)</param>
     /// <returns>query for matching ranges that contain the defined range</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewContainsQuery(string field, int[] min, int[] max)
     {
@@ -208,11 +238,11 @@ public class IntRange : Field
     /// <summary>
     /// Create a query for matching indexed ranges that are within the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code int.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code int.MaxValue})</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">array of min values. (accepts <c>int.MinValue</c>)</param>
+    /// <param name="max">array of max values. (accepts <c>int.MaxValue</c>)</param>
     /// <returns>query for matching ranges within the defined range</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewWithinQuery(string field, int[] min, int[] max)
     {
@@ -224,11 +254,11 @@ public class IntRange : Field
     /// as any set of ranges that are not disjoint and not wholly contained by the query. Effectively,
     /// its the complement of union(WITHIN, DISJOINT).
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code int.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code int.MaxValue})</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">array of min values. (accepts <c>int.MinValue</c>)</param>
+    /// <param name="max">array of max values. (accepts <c>int.MaxValue</c>)</param>
     /// <returns>query for matching ranges within the defined range</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewCrossesQuery(string field, int[] min, int[] max)
     {

@@ -6,6 +6,22 @@ using static Lucene.Analysis.Hunspell.WordContext;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// <para>
+/// A spell checker based on Hunspell dictionaries. This class can be used in place of native
+/// Hunspell for many languages for spell-checking and suggesting purposes. Note that not all
+/// languages are supported yet. For example:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Hungarian (as it doesn't only rely on dictionaries, but has some logic directly in the
+///       source code</description></item>
+/// <item><description>Languages with Unicode characters outside of the Basic Multilingual Plane</description></item>
+/// <item><description>PHONE affix file option for suggestions</description></item>
+/// </list>
+/// <para>
+/// The objects of this class are thread-safe.
+/// </para>
+/// </summary>
 public class Hunspell
 {
     internal static readonly long SUGGEST_TIME_LIMIT = 250;
@@ -291,15 +307,18 @@ public class Hunspell
     }
 
     /// <summary>
+    /// <para>
     /// Find all roots that could result in the given word after case conversion and adding affixes.
-    /// This corresponds to the original {@code hunspell -s} (stemming) functionality.
-    ///
-    /// <p>Some affix rules are relaxed in this stemming process: e.g. explicitly forbidden words are
+    /// This corresponds to the original <c>hunspell -s</c> (stemming) functionality.
+    /// </para>
+    /// <para>
+    /// Some affix rules are relaxed in this stemming process: e.g. explicitly forbidden words are
     /// still returned. Some of the returned roots may be synthetic and not directly occur in the *.dic
     /// file (but differ from some existing entries in case). No roots are returned for compound words.
-    ///
-    /// <p>The returned roots may be used to retrieve morphological data via {@link
-    /// Dictionary#lookupEntries}.
+    /// </para>
+    /// <para>
+    /// The returned roots may be used to retrieve morphological data via <c>Dictionary{TKey, TValue}.LookupEntries</c>.
+    /// </para>
     /// </summary>
     public virtual IList<string> GetRoots(string word)
     {
@@ -337,7 +356,7 @@ public class Hunspell
     /// Generate all word forms for all dictionary entries with the given root word. The result order
     /// is stable but not specified. This is equivalent to "unmunch" from the "hunspell-tools" package.
     /// </summary>
-    /// <remarks>@seeWordFormGenerator for finer-grained APIs</remarks>
+    /// <seealso cref="WordFormGenerator">for finer-grained APIs</seealso>
     public virtual IList<AffixedWord> GetAllWordForms(string root)
     {
         return new WordFormGenerator(dictionary).GetAllWordForms(root, checkCanceled);
@@ -348,7 +367,7 @@ public class Hunspell
     /// that would generate these words. This is equivalent to "munch" from the "hunspell-tools"
     /// package.
     /// </summary>
-    /// <remarks>@seeWordFormGenerator#compress for more details and control</remarks>
+    /// <seealso cref="WordFormGenerator.Compress">for more details and control</seealso>
     public virtual EntrySuggestion Compress(IList<string> words)
     {
         return new WordFormGenerator(dictionary).Compress(words, new HashSet<string>(), checkCanceled);
@@ -609,25 +628,18 @@ public class Hunspell
         return breakPos > 0 && breakPos < word.Length - breakStr.Length && Spell(word.Substring(0, breakPos)) && Spell(word.Substring(breakPos + breakStr.Length));
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>suggestions for the given misspelled word</returns>
-    /// <exception cref = "SuggestionTimeoutException">if the computation takes too long and {@link
-    ///     TimeoutPolicy#THROW_EXCEPTION} was specified in the constructor</exception>
-    /// <remarks>@seeSuggester for finer-grained APIs and performance optimizations</remarks>
+    /// <exception cref="SuggestionTimeoutException">if the computation takes too long and <see cref="TimeoutPolicy.THROW_EXCEPTION"/> was specified in the constructor</exception>
+    /// <seealso cref="Suggester">for finer-grained APIs and performance optimizations</seealso>
     public virtual IList<string> Suggest(string word)
     {
         return Suggest(word, SUGGEST_TIME_LIMIT);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "word">the misspelled word to calculate suggestions for</param>
-    /// <param name = "timeLimitMs">the duration limit in milliseconds, after which the associated {@link
-    ///     TimeoutPolicy}'s effects (exception or partial result) may kick in</param>
-    /// <exception cref = "SuggestionTimeoutException">if the computation takes too long and {@link
-    ///     TimeoutPolicy#THROW_EXCEPTION} was specified in the constructor</exception>
-    /// <remarks>@seeSuggester for finer-grained APIs and performance optimizations</remarks>
+    /// <param name="word">the misspelled word to calculate suggestions for</param>
+    /// <param name="timeLimitMs">the duration limit in milliseconds, after which the associated <see cref="TimeoutPolicy"/>'s effects (exception or partial result) may kick in</param>
+    /// <exception cref="SuggestionTimeoutException">if the computation takes too long and <see cref="TimeoutPolicy.THROW_EXCEPTION"/> was specified in the constructor</exception>
+    /// <seealso cref="Suggester">for finer-grained APIs and performance optimizations</seealso>
     public virtual IList<string> Suggest(string word, long timeLimitMs)
     {
         Suggester suggester = new Suggester(dictionary);

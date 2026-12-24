@@ -1,5 +1,14 @@
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// plain text index format.
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SimpleTextCodec : Codec
 {
     private readonly PostingsFormat postings = new SimpleTextPostingsFormat();

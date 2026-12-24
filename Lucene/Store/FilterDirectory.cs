@@ -1,10 +1,15 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Directory implementation that delegates calls to another directory. This class can be used to add
+/// limitations on top of an existing <see cref="Directory"/> implementation such as <see cref="NRTCachingDirectory"/> or to add additional sanity checks for tests. However, if you plan to write
+/// your own <see cref="Directory"/> implementation, you should consider extending directly <see cref="Directory"/> or <see cref="BaseDirectory"/> rather than try to reuse functionality of existing <see cref="Directory"/>s by extending this class.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class FilterDirectory : Directory
 {
     /// <summary>
-    /// Get the wrapped instance by <code>dir</code> as long as this reader is an instance of {@link
-    /// FilterDirectory}.
+    /// Get the wrapped instance by <c>dir</c> as long as this reader is an instance of <see cref="FilterDirectory"/>.
     /// </summary>
     public static Directory Unwrap(Directory dir)
     {
@@ -26,7 +31,7 @@ public abstract class FilterDirectory : Directory
     }
 
     /// <summary>
-    /// Return the wrapped {@link Directory}.
+    /// Return the wrapped <see cref="Directory"/>.
     /// </summary>
     public Directory GetDelegate()
     {
@@ -94,10 +99,9 @@ public abstract class FilterDirectory : Directory
     }
 
     /// <summary>
-    /// Not delegated to {@link #in}: routes through {@link #createOutput} so per-file bookkeeping
-    /// there covers copied files too. Subclasses that don't override {@link #createOutput} and want an
-    /// optimized copy (e.g. {@code HardlinkCopyDirectoryWrapper}) may override to delegate: {@code
-    /// in.copyFrom(from, src, dest, context)}.
+    /// Not delegated to <c>In</c>: routes through <see cref="CreateOutput"/> so per-file bookkeeping
+    /// there covers copied files too. Subclasses that don't override <see cref="CreateOutput"/> and want an
+    /// optimized copy (e.g. <c>HardlinkCopyDirectoryWrapper</c>) may override to delegate: <c>in.copyFrom(from, src, dest, context)</c>.
     /// </summary>
     public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {

@@ -6,6 +6,9 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Utilities for use in tests involving HNSW graphs
+/// </summary>
 public class HnswUtil
 {
     // utility class; only has static methods

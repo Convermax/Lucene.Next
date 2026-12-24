@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.Ordered(IntervalsSource[])</c>.
+/// </summary>
 public class Ordered : IntervalFunction
 {
     private readonly IList<IntervalFunction> sources;

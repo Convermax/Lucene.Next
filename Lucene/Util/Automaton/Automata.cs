@@ -4,10 +4,14 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Construction of basic automata.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Automata
 {
     /// <summary>
-    /// {@link #makeStringUnion(Iterable)} limits terms of this max length to ensure the stack doesn't
+    /// <see cref="MakeStringUnion(BytesRefIterator)"/> limits terms of this max length to ensure the stack doesn't
     /// overflow while building, since our algorithm currently relies on recursion.
     /// </summary>
     public static readonly int MAX_STRING_UNION_TERM_LENGTH = 1000;
@@ -306,7 +310,7 @@ public sealed class Automata
 
     /// <summary>
     /// Creates a new deterministic, minimal automaton accepting all binary terms in the specified
-    /// interval. Note that unlike {@link #makeDecimalInterval}, the returned automaton is infinite,
+    /// interval. Note that unlike <see cref="MakeDecimalInterval"/>, the returned automaton is infinite,
     /// because terms behave like floating point numbers leading with a decimal point. However, in the
     /// special case where min == max, and both are inclusive, the automata will be finite and accept
     /// exactly one term.
@@ -568,12 +572,12 @@ public sealed class Automata
     /// Returns a new automaton that accepts strings representing decimal (base 10) non-negative
     /// integers in the given interval.
     /// </summary>
-    /// <param name = "min">minimal value of interval</param>
-    /// <param name = "max">maximal value of interval (both end points are included in the interval)</param>
-    /// <param name = "digits">if &gt; 0, use fixed number of digits (strings must be prefixed by 0's to obtain
+    /// <param name="min">minimal value of interval</param>
+    /// <param name="max">maximal value of interval (both end points are included in the interval)</param>
+    /// <param name="digits">if &gt; 0, use fixed number of digits (strings must be prefixed by 0's to obtain
     ///     the right length) - otherwise, the number of digits is not fixed (any number of leading 0s
     ///     is accepted)</param>
-    /// <exception cref = "IllegalArgumentException">if min &gt; max or if numbers in the interval cannot be
+    /// <exception cref="ArgumentException">if min &gt; max or if numbers in the interval cannot be
     ///     expressed with the given fixed number of digits</exception>
     public static Automaton MakeDecimalInterval(int min, int max, int digits)
     {
@@ -730,10 +734,10 @@ public sealed class Automata
 
     /// <summary>
     /// Returns a new (deterministic and minimal) automaton that accepts the union of the given
-    /// collection of {@link BytesRef}s representing UTF-8 encoded strings.
+    /// collection of <see cref="Lucene.Util.BytesRef"/>s representing UTF-8 encoded strings.
     /// </summary>
-    /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The collection must be in sorted order.</param>
-    /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is codepoint
+    /// <param name="utf8Strings">The input strings, UTF-8 encoded. The collection must be in sorted order.</param>
+    /// <returns>An <see cref="Automaton"/> accepting all input strings. The resulting automaton is codepoint
     ///     based (full unicode codepoints on transitions).</returns>
     public static Automaton MakeStringUnion(IEnumerable<BytesRef> utf8Strings)
     {
@@ -749,11 +753,11 @@ public sealed class Automata
 
     /// <summary>
     /// Returns a new (deterministic and minimal) automaton that accepts the union of the given
-    /// collection of {@link BytesRef}s representing UTF-8 encoded strings. The resulting automaton
+    /// collection of <see cref="Lucene.Util.BytesRef"/>s representing UTF-8 encoded strings. The resulting automaton
     /// will be built in a binary representation.
     /// </summary>
-    /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The collection must be in sorted order.</param>
-    /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is binary
+    /// <param name="utf8Strings">The input strings, UTF-8 encoded. The collection must be in sorted order.</param>
+    /// <returns>An <see cref="Automaton"/> accepting all input strings. The resulting automaton is binary
     ///     based (UTF-8 encoded byte transition labels).</returns>
     public static Automaton MakeBinaryStringUnion(IEnumerable<BytesRef> utf8Strings)
     {
@@ -769,10 +773,10 @@ public sealed class Automata
 
     /// <summary>
     /// Returns a new (deterministic and minimal) automaton that accepts the union of the given
-    /// iterator of {@link BytesRef}s representing UTF-8 encoded strings.
+    /// iterator of <see cref="Lucene.Util.BytesRef"/>s representing UTF-8 encoded strings.
     /// </summary>
-    /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
-    /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is codepoint
+    /// <param name="utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
+    /// <returns>An <see cref="Automaton"/> accepting all input strings. The resulting automaton is codepoint
     ///     based (full unicode codepoints on transitions).</returns>
     public static Automaton MakeStringUnion(BytesRefIterator utf8Strings)
     {
@@ -781,11 +785,11 @@ public sealed class Automata
 
     /// <summary>
     /// Returns a new (deterministic and minimal) automaton that accepts the union of the given
-    /// iterator of {@link BytesRef}s representing UTF-8 encoded strings. The resulting automaton will
+    /// iterator of <see cref="Lucene.Util.BytesRef"/>s representing UTF-8 encoded strings. The resulting automaton will
     /// be built in a binary representation.
     /// </summary>
-    /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
-    /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is binary
+    /// <param name="utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
+    /// <returns>An <see cref="Automaton"/> accepting all input strings. The resulting automaton is binary
     ///     based (UTF-8 encoded byte transition labels).</returns>
     public static Automaton MakeBinaryStringUnion(BytesRefIterator utf8Strings)
     {
@@ -793,12 +797,15 @@ public sealed class Automata
     }
 
     /// <summary>
+    /// <para>
     /// This function handles uses the Unicode spec for generating case-insensitive alternates.
-    ///
-    /// <p>See the {@link RegExp#CASE_INSENSITIVE} flag for details on case folding within the Unicode
+    /// </para>
+    /// <para>
+    /// See the <see cref="RegExp.CASE_INSENSITIVE"/> flag for details on case folding within the Unicode
     /// spec.
+    /// </para>
     /// </summary>
-    /// <param name = "codepoint">the Character code point to encode as an Automaton</param>
+    /// <param name="codepoint">the Character code point to encode as an Automaton</param>
     /// <returns>the original codepoint and the set of alternates</returns>
     private static int[] ToCaseInsensitiveChar(int codepoint)
     {

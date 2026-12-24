@@ -6,6 +6,9 @@ using Lucene.Util.Bkd;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// Reads point values previously written with <see cref="Lucene90PointsWriter"/>
+/// </summary>
 public class Lucene90PointsReader : PointsReader
 {
     internal readonly IndexInput indexIn, dataIn;
@@ -79,9 +82,9 @@ public class Lucene90PointsReader : PointsReader
     }
 
     /// <summary>
-    /// Returns the underlying {@link BKDReader}.
+    /// Returns the underlying <see cref="BKDReader"/>.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public override PointValues GetValues(string fieldName)
     {
         FieldInfo fieldInfo = readState.fieldInfos.FieldInfo(fieldName);

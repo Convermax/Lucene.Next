@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>FloatVectorSimilarityFunction</c> returns a similarity function between two knn vectors
+/// with float elements.
+/// </summary>
 public class FloatVectorSimilarityFunction : VectorSimilarityFunction
 {
     public FloatVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2) : base(similarityFunction, vector1, vector2)

@@ -2,6 +2,11 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Represents long[], as a slice (offset + length) into an existing long[]. The <c>Longs</c>
+/// member should never be null; use <c>EMPTY_LONGS</c> if necessary.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LongsRef : IComparable<LongsRef>, ICloneable
 {
     /// <summary>
@@ -9,7 +14,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public static readonly long[] EMPTY_LONGS = new long[0];
     /// <summary>
-    /// The contents of the LongsRef. Should never be {@code null}.
+    /// The contents of the LongsRef. Should never be <c>null</c>.
     /// </summary>
     public long[] longs;
     /// <summary>
@@ -21,7 +26,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Create a LongsRef with {@link #EMPTY_LONGS}
+    /// Create a LongsRef with <see cref="EMPTY_LONGS"/>
     /// </summary>
     public LongsRef()
     {
@@ -29,7 +34,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     }
 
     /// <summary>
-    /// Create a LongsRef pointing to a new array of size <code>capacity</code>. Offset and length will
+    /// Create a LongsRef pointing to a new array of size <c>capacity</c>. Offset and length will
     /// both be zero.
     /// </summary>
     public LongsRef(int capacity)
@@ -53,7 +58,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// Returns a shallow clone of this instance (the underlying longs are <b>not</b> copied and will
     /// be shared by both the returned object and this object.
     /// </summary>
-    /// <remarks>@see#deepCopyOf</remarks>
+    /// <seealso cref="DeepCopyOf"/>
     public LongsRef Clone()
     {
         return new LongsRef(longs, offset, length);
@@ -120,9 +125,12 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     }
 
     /// <summary>
-    /// Creates a new LongsRef that points to a copy of the longs from <code>other</code>
-    ///
-    /// <p>The returned LongsRef will have a length of other.length and an offset of zero.
+    /// <para>
+    /// Creates a new LongsRef that points to a copy of the longs from <c>other</c>
+    /// </para>
+    /// <para>
+    /// The returned LongsRef will have a length of other.length and an offset of zero.
+    /// </para>
     /// </summary>
     public static LongsRef DeepCopyOf(LongsRef other)
     {
@@ -172,6 +180,11 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
         return true;
     }
 
+    /// <summary>
+    /// Returns a shallow clone of this instance (the underlying longs are <b>not</b> copied and will
+    /// be shared by both the returned object and this object.
+    /// </summary>
+    /// <seealso cref="DeepCopyOf"/>
     object ICloneable.Clone()
     {
         return Clone();

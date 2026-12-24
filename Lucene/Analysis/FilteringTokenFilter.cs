@@ -2,22 +2,25 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Abstract base class for TokenFilters that may remove tokens. You have to implement <c>Accept</c> and return a boolean if the current token should be preserved. <c>IncrementToken</c>
+/// uses this method to decide if a token should be passed to the caller.
+/// </summary>
 public abstract class FilteringTokenFilter : TokenFilter
 {
     private readonly PositionIncrementAttribute posIncrAtt;
     private int skippedPositions;
     /// <summary>
-    /// Create a new {@link FilteringTokenFilter}.
+    /// Create a new <see cref="Lucene.Analysis.FilteringTokenFilter"/>.
     /// </summary>
-    /// <param name = "in">the {@link TokenStream} to consume</param>
+    /// <param name="in">the <see cref="Lucene.Analysis.TokenStream"/> to consume</param>
     public FilteringTokenFilter(TokenStream @in) : base(@in)
     {
         posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>
-    /// Override this method and return if the current input token should be returned by {@link
-    /// #incrementToken}.
+    /// Override this method and return if the current input token should be returned by <see cref="IncrementToken"/>.
     /// </summary>
     protected abstract bool Accept();
     public override bool IncrementToken()

@@ -15,11 +15,15 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// This class should be extended by nodes intending to represent range queries.
+/// </summary>
+/// <typeparam name="T">the type of the range query bounds (lower and upper)</typeparam>
 public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValuePairQueryNode<object>>
 {
     private bool lowerInclusive, upperInclusive;
     /// <summary>
-    /// Constructs an {@link AbstractRangeQueryNode}, it should be invoked only by its extenders.
+    /// Constructs an <see cref="AbstractRangeQueryNode{T}"/>, it should be invoked only by its extenders.
     /// </summary>
     protected AbstractRangeQueryNode()
     {
@@ -27,10 +31,8 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
         Allocate();
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>the field associated with this node</returns>
-    /// <remarks>@seeFieldableNode</remarks>
+    /// <seealso cref="FieldableNode"/>
     public virtual ICharSequence GetField()
     {
         ICharSequence field = null;
@@ -86,7 +88,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     /// <summary>
     /// Returns whether the lower bound is inclusive or exclusive.
     /// </summary>
-    /// <returns><code>true</code> if the lower bound is inclusive, otherwise, <code>false</code></returns>
+    /// <returns><c>true</c> if the lower bound is inclusive, otherwise, <c>false</c></returns>
     public virtual bool IsLowerInclusive()
     {
         return lowerInclusive;
@@ -95,7 +97,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     /// <summary>
     /// Returns whether the upper bound is inclusive or exclusive.
     /// </summary>
-    /// <returns><code>true</code> if the upper bound is inclusive, otherwise, <code>false</code></returns>
+    /// <returns><c>true</c> if the upper bound is inclusive, otherwise, <c>false</c></returns>
     public virtual bool IsUpperInclusive()
     {
         return upperInclusive;
@@ -104,18 +106,14 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     /// <summary>
     /// Sets the lower and upper bounds.
     /// </summary>
-    /// <param name = "lower">the lower bound, <code>null</code> if lower bound is open</param>
-    /// <param name = "upper">the upper bound, <code>null</code> if upper bound is open</param>
-    /// <param name = "lowerInclusive"><code>true</code> if the lower bound is inclusive, otherwise, <code>false
-    ///     </code></param>
-    /// <param name = "upperInclusive"><code>true</code> if the upper bound is inclusive, otherwise, <code>false
-    ///     </code></param>
-    /// <remarks>
-    /// @see#getLowerBound()
-    /// @see#getUpperBound()
-    /// @see#isLowerInclusive()
-    /// @see#isUpperInclusive()
-    /// </remarks>
+    /// <param name="lower">the lower bound, <c>null</c> if lower bound is open</param>
+    /// <param name="upper">the upper bound, <c>null</c> if upper bound is open</param>
+    /// <param name="lowerInclusive"><c>true</c> if the lower bound is inclusive, otherwise, <c>false</c></param>
+    /// <param name="upperInclusive"><c>true</c> if the upper bound is inclusive, otherwise, <c>false</c></param>
+    /// <seealso cref="GetLowerBound()"/>
+    /// <seealso cref="GetUpperBound()"/>
+    /// <seealso cref="IsLowerInclusive()"/>
+    /// <seealso cref="IsUpperInclusive()"/>
     public virtual void SetBounds(T lower, T upper, bool lowerInclusive, bool upperInclusive)
     {
         if (lower != null && upper != null)
@@ -194,11 +192,13 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
         return sb.ToString();
     }
 
+    /// <returns>the lower bound node.</returns>
     Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.RangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetLowerBound()
     {
         return GetLowerBound();
     }
 
+    /// <returns>the upper bound node.</returns>
     Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.RangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetUpperBound()
     {
         return GetUpperBound();

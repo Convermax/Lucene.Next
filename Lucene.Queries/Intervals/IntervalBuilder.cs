@@ -6,6 +6,15 @@ using Lucene.Util.Graph;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// <para>
+/// Constructs an <see cref="IntervalsSource"/> based on analyzed text.
+/// </para>
+/// <para>
+/// Code adopted from ASL-licensed <see href="https://github.com/elastic/elasticsearch">Elasticsearch</see>.
+/// </para>
+/// </summary>
+/// <remarks>See "https://github.com/elastic/elasticsearch/blob/7.10/server/src/main/java/org/elasticsearch/index/query/IntervalBuilder.java"</remarks>
 internal sealed class IntervalBuilder
 {
     private static readonly IntervalsSource NO_INTERVALS = Intervals.NoIntervals("No terms in analyzed text");

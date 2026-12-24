@@ -305,7 +305,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
     internal class SortingPostingsEnum : PostingsEnum
     {
         /// <summary>
-        /// A {@link TimSorter} which sorts two parallel arrays of doc IDs and offsets in one go. Everyti
+        /// A <see cref="TimSorter"/> which sorts two parallel arrays of doc IDs and offsets in one go. Everyti
         /// me a doc ID is 'swapped', its corresponding offset is swapped too.
         /// </summary>
         private sealed class DocOffsetSorter : TimSorter
@@ -538,7 +538,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
 
         /// <summary>
-        /// Returns the wrapped {@link PostingsEnum}.
+        /// Returns the wrapped <see cref="PostingsEnum"/>.
         /// </summary>
         internal virtual PostingsEnum GetWrapped()
         {

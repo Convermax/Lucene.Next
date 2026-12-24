@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.Compound.Hyphenation;
 
+/// <summary>
+/// <para>
+/// This interface is used to connect the XML pattern file parser to the hyphenation tree.
+/// </para>
+/// <para>
+/// This class has been taken from the Apache FOP project (http://xmlgraphics.apache.org/fop/).
+/// They have been slightly modified.
+/// </para>
+/// </summary>
 public interface PatternConsumer
 {
     /// <summary>
@@ -11,7 +20,7 @@ public interface PatternConsumer
     /// <summary>
     /// Add a hyphenation exception. An exception replaces the result obtained by the algorithm for
     /// cases for which this fails or the user wants to provide his own hyphenation. A hyphenatedword
-    /// is a vector of alternating String's and {@link Hyphen Hyphen} instances
+    /// is a vector of alternating String's and <see cref="Hyphen">Hyphen</see> instances
     /// </summary>
     void AddException(string word, List<object> hyphenatedword);
     /// <summary>

@@ -2,10 +2,13 @@ using Lucene.Store;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Utility class to decode postings.
+/// </summary>
 public class PostingDecodingUtil
 {
     /// <summary>
-    /// The wrapper {@link IndexInput}.
+    /// The wrapper <see cref="IndexInput"/>.
     /// </summary>
     public readonly IndexInput @in;
     /// <summary>
@@ -19,13 +22,11 @@ public class PostingDecodingUtil
     /// <summary>
     /// Core methods for decoding blocks of docs / freqs / positions / offsets.
     ///
-    /// <ul>
-    ///   <li>Read {@code count} ints.
-    ///   <li>For all {@code i} &gt;= 0 so that {@code bShift - i * dec} &gt; 0, apply shift {@code
-    ///       bShift - i * dec} and store the result in {@code b} at offset {@code count * i}.
-    ///   <li>Apply mask {@code cMask} and store the result in {@code c} starting at offset {@code
-    ///       cIndex}.
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>Read <c>count</c> ints.</description></item>
+    /// <item><description>For all <c>i</c> &gt;= 0 so that <c>bShift - i * dec</c> &gt; 0, apply shift <c>bShift - i * dec</c> and store the result in <c>b</c> at offset <c>count * i</c>.</description></item>
+    /// <item><description>Apply mask <c>cMask</c> and store the result in <c>c</c> starting at offset <c>cIndex</c>.</description></item>
+    /// </list>
     /// </summary>
     public virtual void SplitInts(int count, int[] b, int bShift, int dec, int bMask, int[] c, int cIndex, int cMask)
     {

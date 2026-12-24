@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Util class for Scorer related methods
+/// </summary>
 internal class ScorerUtil
 {
     private static readonly Type DEFAULT_IMPACTS_ENUM_CLASS = Lucene104PostingsFormat.GetImpactsEnumImpl();
@@ -27,9 +30,8 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Optimize a {@link DocIdSetIterator} for the case when it is likely implemented via an {@link
-    /// ImpactsEnum}. This return method only has 2 possible return types, which helps make sure that
-    /// calls to {@link DocIdSetIterator#nextDoc()} and {@link DocIdSetIterator#advance(int)} are
+    /// Optimize a <see cref="DocIdSetIterator"/> for the case when it is likely implemented via an <see cref="Lucene.Index.ImpactsEnum"/>. This return method only has 2 possible return types, which helps make sure that
+    /// calls to <see cref="DocIdSetIterator.NextDoc()"/> and <see cref="DocIdSetIterator.Advance(int)"/> are
     /// bimorphic at most and candidate for inlining.
     /// </summary>
     internal static DocIdSetIterator LikelyImpactsEnum(DocIdSetIterator it)
@@ -43,9 +45,8 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Optimize a {@link Scorable} for the case when it is likely implemented via a {@link
-    /// TermScorer}. This return method only has 2 possible return types, which helps make sure that
-    /// calls to {@link Scorable#score()} are bimorphic at most and candidate for inlining.
+    /// Optimize a <see cref="Scorable"/> for the case when it is likely implemented via a <see cref="TermScorer"/>. This return method only has 2 possible return types, which helps make sure that
+    /// calls to <see cref="Scorable.Score()"/> are bimorphic at most and candidate for inlining.
     /// </summary>
     internal static Scorable LikelyTermScorer(Scorable scorable)
     {
@@ -58,10 +59,10 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Optimize {@link Bits} representing the set of accepted documents for the case when it is likely
-    /// implemented as live docs. This helps make calls to {@link Bits#get(int)} inlinable, which
+    /// Optimize <see cref="Bits"/> representing the set of accepted documents for the case when it is likely
+    /// implemented as live docs. This helps make calls to <c>Bits.Get(int)</c> inlinable, which
     /// in-turn helps speed up query evaluation. This is especially helpful as inlining will sometimes
-    /// enable auto-vectorizing shifts and masks that are done in {@link FixedBitSet#get(int)}.
+    /// enable auto-vectorizing shifts and masks that are done in <c>FixedBitSet.Get(int)</c>.
     /// </summary>
     internal static Bits LikelyLiveDocs(Bits acceptDocs)
     {
@@ -104,7 +105,11 @@ internal class ScorerUtil
 
     /// <summary>
     /// Compute a minimum required score, so that (float) MathUtil.sumUpperBound(minRequiredScore +
-    /// maxRemainingScore, numScorers) <  =  minCompetitiveScore.  The  computed  value  may  not  be  the  ///greatest  value  that  meets  this  condition , which  means  that  we  may  fail  to  filter  out  some  docs.  ///However , this  doesn ' t  hurt  correctness , it  just  means  that  these  docs  will  be  filtered  out  ///later , and  the  extra  work  required  to  compute  an  optimal  value  would  unlikely  result  in  a  ///speedup.
+    /// maxRemainingScore, numScorers) &lt;= minCompetitiveScore. The computed value may not be the
+    /// greatest value that meets this condition, which means that we may fail to filter out some docs.
+    /// However, this doesn't hurt correctness, it just means that these docs will be filtered out
+    /// later, and the extra work required to compute an optimal value would unlikely result in a
+    /// speedup.
     /// </summary>
     internal static double MinRequiredScore(double maxRemainingScore, float minCompetitiveScore, int numScorers)
     {
@@ -120,11 +125,14 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Filters competitive hits from the provided {@link DocAndScoreAccBuffer}.
-    ///
-    /// <p>This method removes documents from the buffer that cannot possibly have a score competitive
+    /// <para>
+    /// Filters competitive hits from the provided <see cref="DocAndScoreAccBuffer"/>.
+    /// </para>
+    /// <para>
+    /// This method removes documents from the buffer that cannot possibly have a score competitive
     /// enough to exceed the minimum competitive score, given the maximum remaining score and the
     /// number of scorers.
+    /// </para>
     /// </summary>
     internal static void FilterCompetitiveHits(DocAndScoreAccBuffer buffer, double maxRemainingScore, float minCompetitiveScore, int numScorers)
     {
@@ -138,11 +146,13 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Apply the provided {@link Scorable} as a required clause on the given {@link
-    /// DocAndScoreAccBuffer}. This filters out documents from the buffer that do not match, and adds
-    /// the scores of this {@link Scorable} to the scores.
-    ///
-    /// <p><b>NOTE</b>: The provided buffer must contain doc IDs in sorted order, with no duplicates.
+    /// <para>
+    /// Apply the provided <see cref="Scorable"/> as a required clause on the given <see cref="DocAndScoreAccBuffer"/>. This filters out documents from the buffer that do not match, and adds
+    /// the scores of this <see cref="Scorable"/> to the scores.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: The provided buffer must contain doc IDs in sorted order, with no duplicates.
+    /// </para>
     /// </summary>
     internal static void ApplyRequiredClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
     {
@@ -168,10 +178,12 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Apply the provided {@link Scorable} as an optional clause on the given {@link
-    /// DocAndScoreAccBuffer}. This adds the scores of this {@link Scorer} to the existing scores.
-    ///
-    /// <p><b>NOTE</b>: The provided buffer must contain doc IDs in sorted order, with no duplicates.
+    /// <para>
+    /// Apply the provided <see cref="Scorable"/> as an optional clause on the given <see cref="DocAndScoreAccBuffer"/>. This adds the scores of this <see cref="Scorer"/> to the existing scores.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: The provided buffer must contain doc IDs in sorted order, with no duplicates.
+    /// </para>
     /// </summary>
     internal static void ApplyOptionalClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
     {

@@ -3,6 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// <para>
+/// This abstract class reads skip lists with multiple levels.
+/// </para>
+/// <para>
+/// See <see cref="MultiLevelSkipListWriter"/> for the information about the encoding of the multi level
+/// skip lists.
+/// </para>
+/// <para>
+/// Subclasses must implement the abstract method <c>ReadSkipData(int, IndexInput)</c> which
+/// defines the actual format of the skip data.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class MultiLevelSkipListReader : IDisposable
 {
     /// <summary>
@@ -49,7 +63,7 @@ public abstract class MultiLevelSkipListReader : IDisposable
     private long lastChildPointer;
     private readonly int skipMultiplier;
     /// <summary>
-    /// Creates a {@code MultiLevelSkipListReader}.
+    /// Creates a <c>MultiLevelSkipListReader</c>.
     /// </summary>
     protected MultiLevelSkipListReader(IndexInput skipStream, int maxSkipLevels, int skipInterval, int skipMultiplier)
     {
@@ -72,15 +86,14 @@ public abstract class MultiLevelSkipListReader : IDisposable
     }
 
     /// <summary>
-    /// Creates a {@code MultiLevelSkipListReader}, where {@code skipInterval} and {@code
-    /// skipMultiplier} are the same.
+    /// Creates a <c>MultiLevelSkipListReader</c>, where <c>skipInterval</c> and <c>skipMultiplier</c> are the same.
     /// </summary>
     protected MultiLevelSkipListReader(IndexInput skipStream, int maxSkipLevels, int skipInterval) : this(skipStream, maxSkipLevels, skipInterval, skipInterval)
     {
     }
 
     /// <summary>
-    /// Returns the id of the doc to which the last call of {@link #skipTo(int)} has skipped.
+    /// Returns the id of the doc to which the last call of <see cref="SkipTo(int)"/> has skipped.
     /// </summary>
     public virtual int GetDoc()
     {
@@ -240,10 +253,9 @@ public abstract class MultiLevelSkipListReader : IDisposable
     /// <param name = "skipStream">the skip stream to read from</param>
     protected abstract int ReadSkipData(int level, IndexInput skipStream);
     /// <summary>
-    /// read the length of the current level written via {@link
-    /// MultiLevelSkipListWriter#writeLevelLength(long, IndexOutput)}.
+    /// read the length of the current level written via <see cref="MultiLevelSkipListWriter.WriteLevelLength(long, IndexOutput)"/>.
     /// </summary>
-    /// <param name = "skipStream">the IndexInput the length shall be read from</param>
+    /// <param name="skipStream">the IndexInput the length shall be read from</param>
     /// <returns>level length</returns>
     protected virtual long ReadLevelLength(IndexInput skipStream)
     {
@@ -251,10 +263,9 @@ public abstract class MultiLevelSkipListReader : IDisposable
     }
 
     /// <summary>
-    /// read the child pointer written via {@link MultiLevelSkipListWriter#writeChildPointer(long,
-    /// DataOutput)}.
+    /// read the child pointer written via <see cref="MultiLevelSkipListWriter.WriteChildPointer(long, DataOutput)"/>.
     /// </summary>
-    /// <param name = "skipStream">the IndexInput the child pointer shall be read from</param>
+    /// <param name="skipStream">the IndexInput the child pointer shall be read from</param>
     /// <returns>child pointer</returns>
     protected virtual long ReadChildPointer(IndexInput skipStream)
     {

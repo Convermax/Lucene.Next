@@ -3,15 +3,22 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Utilities for dealing with <see cref="IDisposable"/>s.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IOUtils
 {
     /// <summary>
+    /// <para>
     /// UTF-8 charset string.
-    ///
-    /// <p>Where possible, use {@link StandardCharsets#UTF_8} instead, as using the String constant may
+    /// </para>
+    /// <para>
+    /// Where possible, use <c>StandardCharsets.UTF_8</c> instead, as using the String constant may
     /// slow things down.
+    /// </para>
     /// </summary>
-    /// <remarks>@seeStandardCharsets#UTF_8</remarks>
+    /// <remarks>See <c>StandardCharsets.UTF_8</c></remarks>
     public static readonly string UTF_8 = StandardCharsets.UTF_8.Name();
     // no instance
     private IOUtils()
@@ -19,20 +26,20 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s. Some of the <code>Closeable</code>s may be null; they
+    /// Closes all given <c>Closeable</c>s. Some of the <c>Closeable</c>s may be null; they
     /// are ignored. After everything is closed, the method either throws the first exception it hit
     /// while closing, or completes normally if there were no exceptions.
     /// </summary>
-    /// <param name = "objects">objects to call <code>close()</code> on</param>
+    /// <param name="objects">objects to call <c>close()</c> on</param>
     public static void Dispose(params IDisposable[] objects)
     {
         Dispose(Arrays.AsList(objects));
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s.
+    /// Closes all given <c>Closeable</c>s.
     /// </summary>
-    /// <remarks>@see#close(Closeable...)</remarks>
+    /// <seealso cref="Dispose(IDisposable[])"/>
     public static void Dispose(IEnumerable<IDisposable> objects)
     {
         Exception th = null;
@@ -58,21 +65,20 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s, suppressing all thrown Throwables in {@code ex}. Some
-    /// of the <code>
-    /// Closeable</code>s may be null, they are ignored.
+    /// Closes all given <c>Closeable</c>s, suppressing all thrown Throwables in <c>ex</c>. Some
+    /// of the <c>Closeable</c>s may be null, they are ignored.
     /// </summary>
-    /// <param name = "objects">objects to call <code>close()</code> on</param>
+    /// <param name="objects">objects to call <c>close()</c> on</param>
     public static void CloseWhileSuppressingExceptions(Exception ex, params IDisposable[] objects)
     {
         CloseWhileSuppressingExceptions(ex, Arrays.AsList(objects));
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s, suppressing all thrown Throwables in {@code ex}. Even
-    /// if a {@link Error} is thrown all given closeable are closed.
+    /// Closes all given <c>Closeable</c>s, suppressing all thrown Throwables in <c>ex</c>. Even
+    /// if a <see cref="Exception"/> is thrown all given closeable are closed.
     /// </summary>
-    /// <remarks>@see#closeWhileHandlingException(Closeable...)</remarks>
+    /// <seealso cref="CloseWhileHandlingException(IDisposable[])"/>
     public static void CloseWhileSuppressingExceptions(Exception ex, IEnumerable<IDisposable> objects)
     {
         Exception firstError = ex.IsBad() ? ex : null;
@@ -107,20 +113,19 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s, ignoring all thrown exceptions. Some of the <code>
-    /// Closeable</code>s may be null, they are ignored.
+    /// Closes all given <c>Closeable</c>s, ignoring all thrown exceptions. Some of the <c>Closeable</c>s may be null, they are ignored.
     /// </summary>
-    /// <param name = "objects">objects to call <code>close()</code> on</param>
+    /// <param name="objects">objects to call <c>close()</c> on</param>
     public static void CloseWhileHandlingException(params IDisposable[] objects)
     {
         CloseWhileHandlingException(Arrays.AsList(objects));
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s, ignoring all thrown non {@link Error} exceptions.
-    /// Even if a {@link Error} is thrown all given closeable are closed.
+    /// Closes all given <c>Closeable</c>s, ignoring all thrown non <see cref="Exception"/> exceptions.
+    /// Even if a <see cref="Exception"/> is thrown all given closeable are closed.
     /// </summary>
-    /// <remarks>@see#closeWhileHandlingException(Closeable...)</remarks>
+    /// <seealso cref="CloseWhileHandlingException(IDisposable[])"/>
     public static void CloseWhileHandlingException(IEnumerable<IDisposable> objects)
     {
         Exception firstError = null;
@@ -160,15 +165,18 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Wrapping the given {@link InputStream} in a reader using a {@link CharsetDecoder}. Unlike
+    /// <para>
+    /// Wrapping the given <see cref="Stream"/> in a reader using a <c>CharsetDecoder</c>. Unlike
     /// Java's defaults this reader will throw an exception if your it detects the read charset doesn't
-    /// match the expected {@link Charset}.
-    ///
-    /// <p>Decoding readers are useful to load configuration files, stopword lists or synonym files to
+    /// match the expected <see cref="Charset"/>.
+    /// </para>
+    /// <para>
+    /// Decoding readers are useful to load configuration files, stopword lists or synonym files to
     /// detect character set problems. However, it's not recommended to use as a common purpose reader.
+    /// </para>
     /// </summary>
-    /// <param name = "stream">the stream to wrap in a reader</param>
-    /// <param name = "charSet">the expected charset</param>
+    /// <param name="stream">the stream to wrap in a reader</param>
+    /// <param name="charSet">the expected charset</param>
     /// <returns>a wrapping reader</returns>
     public static StreamReader GetDecodingReader(Stream stream, Encoding charSet)
     {
@@ -178,14 +186,13 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Wrap all calls to {@link Class#getResource(String)} or {@link
-    /// Class#getResourceAsStream(String)} using this method to enforce existence of the resource. This
-    /// code works around those methods returning {@code null} to signal non-existence.
+    /// Wrap all calls to <c>Class.GetResource(string)</c> or <c>Class.GetResourceAsStream(string)</c> using this method to enforce existence of the resource. This
+    /// code works around those methods returning <c>null</c> to signal non-existence.
     /// </summary>
-    /// <param name = "resource">return value of above methods</param>
-    /// <param name = "name">of resource</param>
+    /// <param name="resource">return value of above methods</param>
+    /// <param name="name">of resource</param>
     /// <returns>the resource passed in if existent</returns>
-    /// <exception cref = "FileNotFoundException">if resource was not found</exception>
+    /// <exception cref="FileNotFoundException">if resource was not found</exception>
     public static T RequireResourceNonNull<T>(T resource, string name)
     {
         if (resource == null)
@@ -197,9 +204,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
+    /// <para>
     /// Deletes all given files, ignoring all thrown Throwables.
-    ///
-    /// <p>Note that the files should not be null.
+    /// </para>
+    /// <para>
+    /// Note that the files should not be null.
+    /// </para>
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(Directory dir, ICollection<string> files)
     {
@@ -216,9 +226,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
+    /// <para>
     /// Deletes all given files, ignoring all thrown Throwables.
-    ///
-    /// <p>Note that the files should not be null.
+    /// </para>
+    /// <para>
+    /// Note that the files should not be null.
+    /// </para>
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(Directory dir, params string[] files)
     {
@@ -226,9 +239,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    ///
-    /// <p>Note that the files should not be null.
+    /// <para>
+    /// Deletes all given files, suppressing all thrown Throwables in <c>ex</c>.
+    /// </para>
+    /// <para>
+    /// Note that the files should not be null.
+    /// </para>
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, Directory dir, ICollection<string> files)
     {
@@ -261,9 +277,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    ///
-    /// <p>Note that the files should not be null.
+    /// <para>
+    /// Deletes all given files, suppressing all thrown Throwables in <c>ex</c>.
+    /// </para>
+    /// <para>
+    /// Note that the files should not be null.
+    /// </para>
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, Directory dir, params string[] files)
     {
@@ -302,9 +321,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
+    /// <para>
     /// Deletes all given files, ignoring all thrown Throwables.
-    ///
-    /// <p>Some of the files may be null, if so they are ignored.
+    /// </para>
+    /// <para>
+    /// Some of the files may be null, if so they are ignored.
+    /// </para>
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(params FileSystemInfo[] files)
     {
@@ -312,9 +334,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
+    /// <para>
     /// Deletes all given files, ignoring all thrown Throwables.
-    ///
-    /// <p>Some of the files may be null, if so they are ignored.
+    /// </para>
+    /// <para>
+    /// Some of the files may be null, if so they are ignored.
+    /// </para>
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(ICollection<FileSystemInfo> files)
     {
@@ -334,9 +359,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    ///
-    /// <p>Some of the files may be null, if so they are ignored.
+    /// <para>
+    /// Deletes all given files, suppressing all thrown Throwables in <c>ex</c>.
+    /// </para>
+    /// <para>
+    /// Some of the files may be null, if so they are ignored.
+    /// </para>
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, params DirectoryInfo[] files)
     {
@@ -344,9 +372,12 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
-    ///
-    /// <p>Some of the files may be null, if so they are ignored.
+    /// <para>
+    /// Deletes all given files, suppressing all thrown Throwables in <c>ex</c>.
+    /// </para>
+    /// <para>
+    /// Some of the files may be null, if so they are ignored.
+    /// </para>
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, ICollection<DirectoryInfo> files)
     {
@@ -367,22 +398,22 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given <code>Path</code>s, if they exist. Some of the <code>File</code>s may be
+    /// Deletes all given <c>Path</c>s, if they exist. Some of the <c>File</c>s may be
     /// null; they are ignored. After everything is deleted, the method either throws the first
     /// exception it hit while deleting, or completes normally if there were no exceptions.
     /// </summary>
-    /// <param name = "files">files to delete</param>
+    /// <param name="files">files to delete</param>
     public static void DeleteFilesIfExist(params FileSystemInfo[] files)
     {
         DeleteFilesIfExist(Arrays.AsList(files));
     }
 
     /// <summary>
-    /// Deletes all given <code>Path</code>s, if they exist. Some of the <code>File</code>s may be
+    /// Deletes all given <c>Path</c>s, if they exist. Some of the <c>File</c>s may be
     /// null; they are ignored. After everything is deleted, the method either throws the first
     /// exception it hit while deleting, or completes normally if there were no exceptions.
     /// </summary>
-    /// <param name = "files">files to delete</param>
+    /// <param name="files">files to delete</param>
     public static void DeleteFilesIfExist(ICollection<FileSystemInfo> files)
     {
         Exception th = null;
@@ -507,25 +538,25 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// This utility method takes a previously caught (non-null) {@code Throwable} and rethrows either
-    /// the original argument if it was a subclass of the {@code IOException} or an {@code
-    /// RuntimeException} with the cause set to the argument.
-    ///
-    /// <p>This method <strong>never returns any value</strong>, even though it declares a return value
-    /// of type {@link Error}. The return value declaration is very useful to let the compiler know
+    /// <para>
+    /// This utility method takes a previously caught (non-null) <c>Throwable</c> and rethrows either
+    /// the original argument if it was a subclass of the <c>IOException</c> or an <c>RuntimeException</c> with the cause set to the argument.
+    /// </para>
+    /// <para>
+    /// This method <b>never returns any value</b>, even though it declares a return value
+    /// of type <see cref="Exception"/>. The return value declaration is very useful to let the compiler know
     /// that the code path following the invocation of this method is unreachable. So in most cases the
-    /// invocation of this method will be guarded by an {@code if} and used together with a {@code
-    /// throw} statement, as in:
-    ///
-    /// <pre>{@code
+    /// invocation of this method will be guarded by an <c>if</c> and used together with a <c>throw</c> statement, as in:
+    /// </para>
+    /// <code>
     /// if (t != null) throw IOUtils.rethrowAlways(t)
-    /// }</pre>
+    /// </code>
     /// </summary>
-    /// <param name = "th">The throwable to rethrow, <strong>must not be null</strong>.</param>
+    /// <param name="th">The throwable to rethrow, <b>must not be null</b>.</param>
     /// <returns>This method always results in an exception, it never returns any value. See method
     ///     documentation for details and usage example.</returns>
-    /// <exception cref = "IOException">if the argument was an instance of IOException</exception>
-    /// <exception cref = "RuntimeException">with the {@link RuntimeException#getCause()} set to the argument, if
+    /// <exception cref="IOException">if the argument was an instance of IOException</exception>
+    /// <exception cref="Exception">with the <c>Exception.GetCause()</c> set to the argument, if
     ///     it was not an instance of IOException.</exception>
     public static Exception RethrowAlways(Exception th)
     {

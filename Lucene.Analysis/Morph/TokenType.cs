@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Token type reflecting the original source of this token
+/// </summary>
 public enum TokenType
 {
     /// <summary>

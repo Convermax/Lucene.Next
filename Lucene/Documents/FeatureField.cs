@@ -6,6 +6,75 @@ using Lucene.Search.Similarities;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// <see cref="Field"/> that can be used to store static scoring factors into documents. This is mostly
+/// inspired by the work of Nick Craswell, Stephen Robertson, Hugo Zaragoza and Michael Taylor:
+/// Relevance weighting for query independent evidence. Proceedings of the 28th annual international
+/// ACM SIGIR conference on Research and development in information retrieval. August 15-19, 2005,
+/// Salvador, Brazil.
+/// </para>
+/// <para>
+/// Feature values are internally encoded as term frequencies. Putting feature queries as <c>Lucene.Search.BooleanClause.Occur.SHOULD</c> clauses of a <see cref="BooleanQuery"/> allows to
+/// combine query-dependent scores (eg. BM25) with query-independent scores using a linear
+/// combination. The fact that feature values are stored as frequencies also allows search logic to
+/// efficiently skip documents that can't be competitive when total hit counts are not requested.
+/// This makes it a compelling option compared to storing such factors eg. in a doc-value field.
+/// </para>
+/// <para>
+/// This field may only store factors that are positively correlated with the final score, like
+/// pagerank. In case of factors that are inversely correlated with the score like url length, the
+/// inverse of the scoring factor should be stored, ie. <c>1/urlLength</c>.
+/// </para>
+/// <para>
+/// This field only considers the top 9 significant bits for storage efficiency which allows to
+/// store them on 16 bits internally. In practice this limitation means that values are stored with a
+/// relative precision of 2^-8 = 0.00390625.
+/// </para>
+/// <para>
+/// Given a scoring factor <c>S &gt; 0</c> and its weight <c>w &gt; 0</c>, there are four ways that S
+/// can be turned into a score:
+/// </para>
+/// <list type="bullet">
+/// <item><description>w * log(a + S), with a ≥ 1. This function usually makes sense
+///       because the distribution of scoring factors often follows a power law. This is typically
+///       the case for pagerank for instance. However the paper suggested that the <c>satu</c> and
+///       <c>sigm</c> functions give even better results.</description></item>
+/// <item><description>satu(S) = w * S / (S + k), with k &gt; 0. This function is
+///       similar to the one used by <see cref="BM25Similarity"/> in order to incorporate term frequency
+///       into the final score and produces values between 0 and 1. A value of 0.5 is obtained when S
+///       and k are equal.</description></item>
+/// <item><description>sigm(S) = w * S&lt;sup&gt;a&lt;/sup&gt; / (S&lt;sup&gt;a&lt;/sup&gt; + k&lt;sup&gt;a&lt;/sup&gt;),
+///       with k &gt; 0, a &gt; 0. This function provided even better results than the two above but
+///       is also harder to tune due to the fact it has 2 parameters. Like with <c>satu</c>, values
+///       are in the 0..1 range and 0.5 is obtained when S and k are equal.</description></item>
+/// <item><description>w * S. Expert: This function doesn't apply any transformation to an
+///       indexed feature value, and the indexed value itself, multiplied by weight, determines the
+///       score. Thus, there is an expectation that a feature value is encoded in the index in a way
+///       that makes sense for scoring.</description></item>
+/// </list>
+/// <para>
+/// The constants in the above formulas typically need training in order to compute optimal
+/// values. If you don't know where to start, the <c>NewSaturationQuery(string, string)</c> method
+/// uses <c>1f</c> as a weight and tries to guess a sensible value for the <c>pivot</c> parameter
+/// of the saturation function based on index statistics, which shouldn't perform too bad. Here is an
+/// example, assuming that documents have a <see cref="FeatureField"/> called 'features' with values for
+/// the 'pagerank' feature.
+/// </para>
+/// <code>
+/// Query query = new BooleanQuery.Builder()
+///     .add(new TermQuery(new Term("body", "apache")), Occur.SHOULD)
+///     .add(new TermQuery(new Term("body", "lucene")), Occur.SHOULD)
+///     .build();
+/// Query boost = FeatureField.newSaturationQuery("features", "pagerank");
+/// Query boostedQuery = new BooleanQuery.Builder()
+///     .add(query, Occur.MUST)
+///     .add(boost, Occur.SHOULD)
+///     .build();
+/// TopDocs topDocs = searcher.search(boostedQuery, 10);
+/// </code>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FeatureField : Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -548,13 +617,13 @@ public sealed class FeatureField : Field
     /// </summary>
     private static readonly float MAX_WEIGHT = (sizeof(long) * 8);
     /// <summary>
-    /// Return a new {@link Query} that will score documents as {@code weight * S} where S is the value
+    /// Return a new <see cref="Query"/> that will score documents as <c>weight * S</c> where S is the value
     /// of the static feature.
     /// </summary>
-    /// <param name = "fieldName">field that stores features</param>
-    /// <param name = "featureName">name of the feature</param>
-    /// <param name = "weight">weight to give to this feature, must be in (0,64]</param>
-    /// <exception cref = "IllegalArgumentException">if weight is not in (0,64]</exception>
+    /// <param name="fieldName">field that stores features</param>
+    /// <param name="featureName">name of the feature</param>
+    /// <param name="weight">weight to give to this feature, must be in (0,64]</param>
+    /// <exception cref="ArgumentException">if weight is not in (0,64]</exception>
     public static Query NewLinearQuery(string fieldName, string featureName, float weight)
     {
         if (weight <= 0 || weight > MAX_WEIGHT)
@@ -572,15 +641,14 @@ public sealed class FeatureField : Field
     }
 
     /// <summary>
-    /// Return a new {@link Query} that will score documents as {@code weight * Math.log(scalingFactor
-    /// + S)} where S is the value of the static feature.
+    /// Return a new <see cref="Query"/> that will score documents as <c>weight * Math.log(scalingFactor + S)</c> where S is the value of the static feature.
     /// </summary>
-    /// <param name = "fieldName">field that stores features</param>
-    /// <param name = "featureName">name of the feature</param>
-    /// <param name = "weight">weight to give to this feature, must be in (0,64]</param>
-    /// <param name = "scalingFactor">scaling factor applied before taking the logarithm, must be in [1,
+    /// <param name="fieldName">field that stores features</param>
+    /// <param name="featureName">name of the feature</param>
+    /// <param name="weight">weight to give to this feature, must be in (0,64]</param>
+    /// <param name="scalingFactor">scaling factor applied before taking the logarithm, must be in [1,
     ///     +Infinity)</param>
-    /// <exception cref = "IllegalArgumentException">if weight is not in (0,64] or scalingFactor is not in [1,
+    /// <exception cref="ArgumentException">if weight is not in (0,64] or scalingFactor is not in [1,
     ///     +Infinity)</exception>
     public static Query NewLogQuery(string fieldName, string featureName, float weight, float scalingFactor)
     {
@@ -604,28 +672,28 @@ public sealed class FeatureField : Field
     }
 
     /// <summary>
-    /// Return a new {@link Query} that will score documents as {@code weight * S / (S + pivot)} where
+    /// Return a new <see cref="Query"/> that will score documents as <c>weight * S / (S + pivot)</c> where
     /// S is the value of the static feature.
     /// </summary>
-    /// <param name = "fieldName">field that stores features</param>
-    /// <param name = "featureName">name of the feature</param>
-    /// <param name = "weight">weight to give to this feature, must be in (0,64]</param>
-    /// <param name = "pivot">feature value that would give a score contribution equal to weight/2, must be in
+    /// <param name="fieldName">field that stores features</param>
+    /// <param name="featureName">name of the feature</param>
+    /// <param name="weight">weight to give to this feature, must be in (0,64]</param>
+    /// <param name="pivot">feature value that would give a score contribution equal to weight/2, must be in
     ///     (0, +Infinity)</param>
-    /// <exception cref = "IllegalArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
+    /// <exception cref="ArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
     public static Query NewSaturationQuery(string fieldName, string featureName, float weight, float pivot)
     {
         return NewSaturationQuery(fieldName, featureName, weight, (float?)pivot);
     }
 
     /// <summary>
-    /// Same as {@link #newSaturationQuery(String, String, float, float)} but {@code 1f} is used as a
+    /// Same as <see cref="NewSaturationQuery(string, string, float, float)"/> but <c>1f</c> is used as a
     /// weight and a reasonably good default pivot value is computed based on index statistics and is
     /// approximately equal to the geometric mean of all values that exist in the index.
     /// </summary>
-    /// <param name = "fieldName">field that stores features</param>
-    /// <param name = "featureName">name of the feature</param>
-    /// <exception cref = "IllegalArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
+    /// <param name="fieldName">field that stores features</param>
+    /// <param name="featureName">name of the feature</param>
+    /// <exception cref="ArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
     public static Query NewSaturationQuery(string fieldName, string featureName)
     {
         return NewSaturationQuery(fieldName, featureName, 1F, null);
@@ -653,17 +721,17 @@ public sealed class FeatureField : Field
     }
 
     /// <summary>
-    /// Return a new {@link Query} that will score documents as {@code weight * S^a / (S^a + pivot^a)}
+    /// Return a new <see cref="Query"/> that will score documents as <c>weight * S^a / (S^a + pivot^a)</c>
     /// where S is the value of the static feature.
     /// </summary>
-    /// <param name = "fieldName">field that stores features</param>
-    /// <param name = "featureName">name of the feature</param>
-    /// <param name = "weight">weight to give to this feature, must be in (0,64]</param>
-    /// <param name = "pivot">feature value that would give a score contribution equal to weight/2, must be in
+    /// <param name="fieldName">field that stores features</param>
+    /// <param name="featureName">name of the feature</param>
+    /// <param name="weight">weight to give to this feature, must be in (0,64]</param>
+    /// <param name="pivot">feature value that would give a score contribution equal to weight/2, must be in
     ///     (0, +Infinity)</param>
-    /// <param name = "exp">exponent, higher values make the function grow slower before 'pivot' and faster
+    /// <param name="exp">exponent, higher values make the function grow slower before 'pivot' and faster
     ///     after 'pivot', must be in (0, +Infinity)</param>
-    /// <exception cref = "IllegalArgumentException">if w is not in (0,64] or either k or a are not in (0,
+    /// <exception cref="ArgumentException">if w is not in (0,64] or either k or a are not in (0,
     ///     +Infinity)</exception>
     public static Query NewSigmoidQuery(string fieldName, string featureName, float weight, float pivot, float exp)
     {
@@ -692,16 +760,14 @@ public sealed class FeatureField : Field
     }
 
     /// <summary>
-    /// Compute a feature value that may be used as the {@code pivot} parameter of the {@link
-    /// #newSaturationQuery(String, String, float, float)} and {@link #newSigmoidQuery(String, String,
-    /// float, float, float)} factory methods. The implementation takes the average of the int bits of
+    /// Compute a feature value that may be used as the <c>pivot</c> parameter of the <see cref="NewSaturationQuery(string, string, float, float)"/> and <see cref="NewSigmoidQuery(string, string, float, float, float)"/> factory methods. The implementation takes the average of the int bits of
     /// the float representation in practice before converting it back to a float. Given that floats
     /// store the exponent in the higher bits, it means that the result will be an approximation of the
     /// geometric mean of all feature values.
     /// </summary>
-    /// <param name = "searcher">the {@link IndexSearcher} to perform the search</param>
-    /// <param name = "featureField">the field that stores features</param>
-    /// <param name = "featureName">the name of the feature</param>
+    /// <param name="searcher">the <see cref="IndexSearcher"/> to perform the search</param>
+    /// <param name="featureField">the field that stores features</param>
+    /// <param name="featureName">the name of the feature</param>
     internal static float ComputePivotFeatureValue(IndexSearcher searcher, string featureField, string featureName)
     {
         Term term = new Term(featureField, featureName);
@@ -720,32 +786,34 @@ public sealed class FeatureField : Field
     }
 
     /// <summary>
+    /// <para>
     /// Creates a SortField for sorting by the value of a feature.
-    ///
-    /// <p>This sort orders documents by descending value of a feature. The value returned in {@link
-    /// FieldDoc} for the hits contains a Float instance with the feature value.
-    ///
-    /// <p>If a document is missing the field, then it is treated as having a value of <code>0.0f
-    /// </code>.
+    /// </para>
+    /// <para>
+    /// This sort orders documents by descending value of a feature. The value returned in <see cref="FieldDoc"/> for the hits contains a Float instance with the feature value.
+    /// </para>
+    /// <para>
+    /// If a document is missing the field, then it is treated as having a value of <c>0.0f</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. Must not be null.</param>
-    /// <param name = "featureName">feature name. Must not be null.</param>
+    /// <param name="field">field name. Must not be null.</param>
+    /// <param name="featureName">feature name. Must not be null.</param>
     /// <returns>SortField ordering documents by the value of the feature</returns>
-    /// <exception cref = "NullPointerException">if {@code field} or {@code featureName} is null.</exception>
+    /// <exception cref="NullReferenceException">if <c>field</c> or <c>featureName</c> is null.</exception>
     public static SortField NewFeatureSort(string field, string featureName)
     {
         return new FeatureSortField(field, featureName);
     }
 
     /// <summary>
-    /// Creates a {@link DoubleValuesSource} instance which can be used to read the values of a feature
-    /// from the a {@link FeatureField} for documents.
+    /// Creates a <see cref="DoubleValuesSource"/> instance which can be used to read the values of a feature
+    /// from the a <see cref="Lucene.Documents.FeatureField"/> for documents.
     /// </summary>
-    /// <param name = "field">field name. Must not be null.</param>
-    /// <param name = "featureName">feature name. Must not be null.</param>
-    /// <returns>a {@link DoubleValuesSource} which can be used to access the values of the feature for
+    /// <param name="field">field name. Must not be null.</param>
+    /// <param name="featureName">feature name. Must not be null.</param>
+    /// <returns>a <see cref="DoubleValuesSource"/> which can be used to access the values of the feature for
     ///     documents</returns>
-    /// <exception cref = "NullPointerException">if {@code field} or {@code featureName} is null.</exception>
+    /// <exception cref="NullReferenceException">if <c>field</c> or <c>featureName</c> is null.</exception>
     public static DoubleValuesSource NewDoubleValues(string field, string featureName)
     {
         return new FeatureDoubleValuesSource(field, featureName);

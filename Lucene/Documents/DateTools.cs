@@ -1,5 +1,21 @@
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Provides support for converting dates to strings and vice-versa. The strings are structured so
+/// that lexicographic sorting orders them by date, which makes them suitable for use as field values
+/// and search terms.
+/// </para>
+/// <para>
+/// This class also helps you to limit the resolution of your dates. Do not save dates with a
+/// finer resolution than you really need, as then <see cref="Lucene.Search.TermRangeQuery"/> and <see cref="Lucene.Search.PrefixQuery"/>
+/// will require more memory and become slower.
+/// </para>
+/// <para>
+/// Another approach is <see cref="LongPoint"/>, which indexes the values in sorted order. For indexing
+/// a <c>Date</c> or <see cref="Calendar"/>, just get the unix timestamp as <c>long</c> using <c>Date.GetTime</c> or <c>Calendar.GetTimeInMillis</c> and index this as a numeric value with <see cref="LongPoint"/> and use <c>Lucene.Search.PointRangeQuery</c> to query it.
+/// </para>
+/// </summary>
 public class DateTools
 {
     internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
@@ -25,10 +41,9 @@ public class DateTools
     /// <summary>
     /// Converts a Date to a string suitable for indexing.
     /// </summary>
-    /// <param name = "date">the date to be converted</param>
-    /// <param name = "resolution">the desired resolution, see {@link #round(Date, DateTools.Resolution)}</param>
-    /// <returns>a string in format <code>yyyyMMddHHmmssSSS</code> or shorter, depending on <code>
-    ///     resolution</code>; using GMT as timezone</returns>
+    /// <param name="date">the date to be converted</param>
+    /// <param name="resolution">the desired resolution, see <c>Round(long, Resolution)</c></param>
+    /// <returns>a string in format <c>yyyyMMddHHmmssSSS</c> or shorter, depending on <c>resolution</c>; using GMT as timezone</returns>
     public static string DateToString(DateTime date, Resolution? resolution)
     {
         return TimeToString(date.GetTime(), resolution);
@@ -37,10 +52,9 @@ public class DateTools
     /// <summary>
     /// Converts a millisecond time to a string suitable for indexing.
     /// </summary>
-    /// <param name = "time">the date expressed as milliseconds since January 1, 1970, 00:00:00 GMT</param>
-    /// <param name = "resolution">the desired resolution, see {@link #round(long, DateTools.Resolution)}</param>
-    /// <returns>a string in format <code>yyyyMMddHHmmssSSS</code> or shorter, depending on <code>
-    ///     resolution</code>; using GMT as timezone</returns>
+    /// <param name="time">the date expressed as milliseconds since January 1, 1970, 00:00:00 GMT</param>
+    /// <param name="resolution">the desired resolution, see <c>Round(long, Resolution)</c></param>
+    /// <returns>a string in format <c>yyyyMMddHHmmssSSS</c> or shorter, depending on <c>resolution</c>; using GMT as timezone</returns>
     public static string TimeToString(long time, Resolution? resolution)
     {
         DateTime date = Round(time, resolution).AsMsDateTime();
@@ -48,24 +62,24 @@ public class DateTools
     }
 
     /// <summary>
-    /// Converts a string produced by <code>timeToString</code> or <code>dateToString</code> back to a
+    /// Converts a string produced by <c>timeToString</c> or <c>dateToString</c> back to a
     /// time, represented as the number of milliseconds since January 1, 1970, 00:00:00 GMT.
     /// </summary>
-    /// <param name = "dateString">the date string to be converted</param>
+    /// <param name="dateString">the date string to be converted</param>
     /// <returns>the number of milliseconds since January 1, 1970, 00:00:00 GMT</returns>
-    /// <exception cref = "ParseException">if <code>dateString</code> is not in the expected format</exception>
+    /// <exception cref="FormatException">if <c>dateString</c> is not in the expected format</exception>
     public static long StringToTime(string dateString)
     {
         return StringToDate(dateString).GetTime();
     }
 
     /// <summary>
-    /// Converts a string produced by <code>timeToString</code> or <code>dateToString</code> back to a
+    /// Converts a string produced by <c>timeToString</c> or <c>dateToString</c> back to a
     /// time, represented as a Date object.
     /// </summary>
-    /// <param name = "dateString">the date string to be converted</param>
+    /// <param name="dateString">the date string to be converted</param>
     /// <returns>the parsed time as a Date object</returns>
-    /// <exception cref = "ParseException">if <code>dateString</code> is not in the expected format</exception>
+    /// <exception cref="FormatException">if <c>dateString</c> is not in the expected format</exception>
     public static DateTime StringToDate(string dateString)
     {
         try
@@ -80,23 +94,23 @@ public class DateTools
     }
 
     /// <summary>
-    /// Limit a date's resolution. For example, the date <code>2004-09-21 13:50:11</code> will be
-    /// changed to <code>2004-09-01 00:00:00</code> when using <code>Resolution.MONTH</code>.
+    /// Limit a date's resolution. For example, the date <c>2004-09-21 13:50:11</c> will be
+    /// changed to <c>2004-09-01 00:00:00</c> when using <c>Resolution.MONTH</c>.
     /// </summary>
-    /// <param name = "resolution">The desired resolution of the date to be returned</param>
-    /// <returns>the date with all values more precise than <code>resolution</code> set to 0 or 1</returns>
+    /// <param name="resolution">The desired resolution of the date to be returned</param>
+    /// <returns>the date with all values more precise than <c>resolution</c> set to 0 or 1</returns>
     public static DateTime Round(DateTime date, Resolution? resolution)
     {
         return Round(date.GetTime(), resolution).AsMsDateTime();
     }
 
     /// <summary>
-    /// Limit a date's resolution. For example, the date <code>1095767411000</code> (which represents
-    /// 2004-09-21 13:50:11) will be changed to <code>1093989600000</code> (2004-09-01 00:00:00) when
-    /// using <code>Resolution.MONTH</code>.
+    /// Limit a date's resolution. For example, the date <c>1095767411000</c> (which represents
+    /// 2004-09-21 13:50:11) will be changed to <c>1093989600000</c> (2004-09-01 00:00:00) when
+    /// using <c>Resolution.MONTH</c>.
     /// </summary>
-    /// <param name = "resolution">The desired resolution of the date to be returned</param>
-    /// <returns>the date with all values more precise than <code>resolution</code> set to 0 or 1,
+    /// <param name="resolution">The desired resolution of the date to be returned</param>
+    /// <returns>the date with all values more precise than <c>resolution</c> set to 0 or 1,
     ///     expressed as milliseconds since January 1, 1970, 00:00:00 GMT</returns>
     public static long Round(long time, Resolution? resolution)
     {
@@ -152,61 +166,61 @@ public class DateTools
     /// </summary>
     public enum Resolution
     {
-        /// <summary>
-        /// Limit a date's resolution to year granularity.
-        /// </summary>
-         // /**
+        // /**
         //  * Limit a date's resolution to year granularity.
         //  */
         // YEAR(4)
-        YEAR = 4,
         /// <summary>
-        /// Limit a date's resolution to month granularity.
+        /// Limit a date's resolution to year granularity.
         /// </summary>
-         // /**
+        YEAR = 4,
+        // /**
         //  * Limit a date's resolution to month granularity.
         //  */
         // MONTH(6)
-        MONTH = 6,
         /// <summary>
-        /// Limit a date's resolution to day granularity.
+        /// Limit a date's resolution to month granularity.
         /// </summary>
-         // /**
+        MONTH = 6,
+        // /**
         //  * Limit a date's resolution to day granularity.
         //  */
         // DAY(8)
-        DAY = 8,
         /// <summary>
-        /// Limit a date's resolution to hour granularity.
+        /// Limit a date's resolution to day granularity.
         /// </summary>
-         // /**
+        DAY = 8,
+        // /**
         //  * Limit a date's resolution to hour granularity.
         //  */
         // HOUR(10)
-        HOUR = 10,
         /// <summary>
-        /// Limit a date's resolution to minute granularity.
+        /// Limit a date's resolution to hour granularity.
         /// </summary>
-         // /**
+        HOUR = 10,
+        // /**
         //  * Limit a date's resolution to minute granularity.
         //  */
         // MINUTE(12)
-        MINUTE = 12,
         /// <summary>
-        /// Limit a date's resolution to second granularity.
+        /// Limit a date's resolution to minute granularity.
         /// </summary>
-         // /**
+        MINUTE = 12,
+        // /**
         //  * Limit a date's resolution to second granularity.
         //  */
         // SECOND(14)
-        SECOND = 14,
         /// <summary>
-        /// Limit a date's resolution to millisecond granularity.
+        /// Limit a date's resolution to second granularity.
         /// </summary>
-         // /**
+        SECOND = 14,
+        // /**
         //  * Limit a date's resolution to millisecond granularity.
         //  */
         // MILLISECOND(17)
+        /// <summary>
+        /// Limit a date's resolution to millisecond granularity.
+        /// </summary>
         MILLISECOND = 17
         // public String toString() {
         //     return super.toString().toLowerCase(Locale.ROOT);

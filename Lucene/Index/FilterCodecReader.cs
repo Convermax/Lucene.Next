@@ -3,11 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A <c>FilterCodecReader</c> contains another CodecReader, which it uses as its basic source
+/// of data, possibly transforming the data along the way or providing additional functionality.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: If this <see cref="FilterCodecReader"/> does not change the content the contained
+/// reader, you could consider delegating calls to <c>GetCoreCacheHelper()</c> and <c>GetReaderCacheHelper()</c>.
+/// </para>
+/// </summary>
 public abstract class FilterCodecReader : CodecReader
 {
     /// <summary>
-    /// Get the wrapped instance by <code>reader</code> as long as this reader is an instance of {@link
-    /// FilterCodecReader}.
+    /// Get the wrapped instance by <c>reader</c> as long as this reader is an instance of <see cref="FilterCodecReader"/>.
     /// </summary>
     public static CodecReader Unwrap(CodecReader reader)
     {
@@ -108,7 +117,7 @@ public abstract class FilterCodecReader : CodecReader
     }
 
     /// <summary>
-    /// Returns the wrapped {@link CodecReader}.
+    /// Returns the wrapped <see cref="CodecReader"/>.
     /// </summary>
     public virtual CodecReader GetDelegate()
     {

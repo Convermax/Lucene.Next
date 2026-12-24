@@ -2,6 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Wraps a provided KnnCollector object, translating the provided vectorId ordinal to a documentId
+/// </summary>
 public sealed class OrdinalTranslatedKnnCollector : KnnCollector.Decorator
 {
     private readonly IntToIntFunction vectorOrdinalToDocId;

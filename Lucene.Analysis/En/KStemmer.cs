@@ -2,6 +2,9 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.En;
 
+/// <summary>
+/// This class implements the Kstem algorithm
+/// </summary>
 internal class KStemmer
 {
     private static readonly int MaxWordLen = 50;
@@ -1287,6 +1290,12 @@ internal class KStemmer
     }
 
     private static readonly CharArrayMap<DictEntry> dict_ht = InitializeDictHash();
+    /// <summary>
+    /// caching off private int maxCacheSize; private CharArrayMap&lt;String&gt; cache =
+    /// null; private static final String SAME = "SAME"; // use if stemmed form is
+    /// the same
+    /// *
+    /// </summary>
     private readonly OpenStringBuilder word = new OpenStringBuilder();
     private int j;
     /* index of final letter in stem (within word) */

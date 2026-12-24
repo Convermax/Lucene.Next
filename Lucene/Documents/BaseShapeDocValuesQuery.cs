@@ -7,6 +7,10 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Base query class for ShapeDocValues queries. Concrete implementations include: <see cref="LatLonShapeDocValuesQuery"/> and <see cref="XYShapeDocValuesQuery"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 {
     internal BaseShapeDocValuesQuery(string field, ShapeField.QueryRelation queryRelation, params Geometry[] geometries) : base(field, ValidateRelation(queryRelation), geometries)

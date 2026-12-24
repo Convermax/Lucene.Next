@@ -5,6 +5,12 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// Selects index terms according to provided pluggable <see cref="Lucene.Codecs.BlockTerms.VariableGapTermsIndexWriter.IndexTermSelector"/>, and stores them in
+/// a prefix trie that's loaded entirely in RAM stored as an FST. This terms index only supports
+/// unsigned byte term sort order (unicode codepoint order when the bytes are UTF8).
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 {
     protected IndexOutput metaOut;
@@ -24,12 +30,15 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     private readonly FieldInfos fieldInfos; // unread
     private readonly IndexTermSelector policy;
     /// <summary>
+    /// <para>
     /// Hook for selecting which terms should be placed in the terms index.
-    ///
-    /// <p>{@link #newField} is called at the start of each new field, and {@link #isIndexTerm} for
+    /// </para>
+    /// <para>
+    /// <c>NewField</c> is called at the start of each new field, and <c>IsIndexTerm</c> for
     /// each term in that field.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public abstract class IndexTermSelector
     {
         /// <summary>
@@ -44,7 +53,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     }
 
     /// <summary>
-    /// Same policy as {@link FixedGapTermsIndexWriter}
+    /// Same policy as <see cref="FixedGapTermsIndexWriter"/>
     /// </summary>
     public sealed class EveryNTermSelector : IndexTermSelector
     {
@@ -136,9 +145,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
     public override FieldWriter AddField(FieldInfo field, long termsFilePointer)
     {
-        /// <summary>
-        /// //// System.out.println("VGW: field=" + field.name);
-        /// </summary>
+        // System.out.println("VGW: field=" + field.name);
         policy.NewField(field);
         return new FSTFieldWriter(field, termsFilePointer, this);
     }
@@ -181,9 +188,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
             fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
-            /// <summary>
-            /// //// System.out.println("VGW: field=" + fieldInfo.name);
-            /// </summary>
+            // System.out.println("VGW: field=" + fieldInfo.name);
              // Always put empty string in
             fstCompiler.Add(new IntsRef(), termsFilePointer);
             startTermsFilePointer = termsFilePointer;

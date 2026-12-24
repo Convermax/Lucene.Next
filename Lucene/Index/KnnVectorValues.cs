@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class abstracts addressing of document vector values indexed as <see cref="Lucene.Documents.KnnFloatVectorField"/>
+/// or <see cref="Lucene.Documents.KnnByteVectorField"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class KnnVectorValues
 {
     /// <summary>
@@ -25,14 +30,14 @@ public abstract class KnnVectorValues
     }
 
     /// <summary>
-    /// Prefetches {@code count} consecutive vectors starting at the given ordinal, so that later calls
+    /// Prefetches <c>count</c> consecutive vectors starting at the given ordinal, so that later calls
     /// to read them are more likely to hit memory. Implementations should start the reads and return
     /// without waiting for them, and are free to prefetch fewer vectors than asked for, including none
-    /// at all. {@code count} is clamped to the number of vectors remaining after {@code ord}. The
+    /// at all. <c>count</c> is clamped to the number of vectors remaining after <c>ord</c>. The
     /// default implementation is a no-op.
     /// </summary>
-    /// <param name = "ord">the ordinal of the first vector to prefetch</param>
-    /// <param name = "count">how many consecutive vectors to prefetch, starting at {@code ord}</param>
+    /// <param name="ord">the ordinal of the first vector to prefetch</param>
+    /// <param name="count">how many consecutive vectors to prefetch, starting at <c>ord</c></param>
     /// <returns>true if prefetch actually prefetched something, hence the caller can benefit from
     /// deferring the reads</returns>
     public virtual bool Prefetch(int ord, int count)
@@ -42,10 +47,10 @@ public abstract class KnnVectorValues
 
     /// <summary>
     /// Prefetches the provided ordinals. Ordinals that are consecutive in the array are prefetched
-    /// together with a single call to {@link #prefetch(int, int)}.
+    /// together with a single call to <see cref="Prefetch(int, int)"/>.
     /// </summary>
-    /// <param name = "ordsToPrefetch">a list of ordinals to prefetch</param>
-    /// <param name = "numOrds">number of ords to prefetch from ordsToPrefetch array</param>
+    /// <param name="ordsToPrefetch">a list of ordinals to prefetch</param>
+    /// <param name="numOrds">number of ords to prefetch from ordsToPrefetch array</param>
     public virtual void Prefetch(int[] ordsToPrefetch, int numOrds)
     {
         if (ordsToPrefetch == null)
@@ -75,7 +80,7 @@ public abstract class KnnVectorValues
     }
 
     /// <summary>
-    /// Creates a new copy of this {@link KnnVectorValues}. This is helpful when you need to access
+    /// Creates a new copy of this <see cref="KnnVectorValues"/>. This is helpful when you need to access
     /// different values at once, to avoid overwriting the underlying vector returned.
     /// </summary>
     public abstract KnnVectorValues Copy();
@@ -129,10 +134,10 @@ public abstract class KnnVectorValues
 
     /// <summary>
     /// Returns a new iterator over the documents that have a vector, positioned before the first
-    /// document. For values read through a {@link org.apache.lucene.codecs.KnnVectorsReader},
+    /// document. For values read through a <c>Lucene.Codecs.KnnVectorsReader</c>,
     /// iterators returned by separate calls are independent of each other. Values used while flushing
     /// or merging a segment may support only a single iteration. To read several vectors at once, or
-    /// from another thread, use {@link #copy()}.
+    /// from another thread, use <see cref="Copy()"/>.
     /// </summary>
     public virtual DocIndexIterator GetEnumerator()
     {

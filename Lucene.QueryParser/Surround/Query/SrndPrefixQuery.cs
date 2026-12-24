@@ -6,6 +6,9 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Query that matches String prefixes
+/// </summary>
 public class SrndPrefixQuery : SimpleTerm
 {
     private readonly CompiledAutomaton compiled;

@@ -5,6 +5,12 @@ using static Lucene.Documents.StoredValue.Type;
 
 namespace Lucene.Documents.Columns;
 
+/// <summary>
+/// Static validation and bounds-checking helpers for the columnar indexing path. These helpers are
+/// pure functions over the public column API and <see cref="IndexableFieldType"/>; they do not touch any
+/// indexing-chain state.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ColumnValidation
 {
     private ColumnValidation()
@@ -12,27 +18,27 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Inverted-index feature ({@code indexOptions() != NONE}).
+    /// Inverted-index feature (<c>indexOptions() != NONE</c>).
     /// </summary>
     internal static readonly int FEATURE_INVERSION = 1 << 0;
     /// <summary>
-    /// Stored-fields feature ({@code stored()}).
+    /// Stored-fields feature (<c>stored()</c>).
     /// </summary>
     internal static readonly int FEATURE_STORED = 1 << 1;
     /// <summary>
-    /// Doc-values feature ({@code docValuesType() != NONE}).
+    /// Doc-values feature (<c>docValuesType() != NONE</c>).
     /// </summary>
     internal static readonly int FEATURE_DOCVALUES = 1 << 2;
     /// <summary>
-    /// Points feature ({@code pointDimensionCount() != 0}).
+    /// Points feature (<c>pointDimensionCount() != 0</c>).
     /// </summary>
     internal static readonly int FEATURE_POINTS = 1 << 3;
     /// <summary>
-    /// KNN-vector feature ({@code vectorDimension() != 0}).
+    /// KNN-vector feature (<c>vectorDimension() != 0</c>).
     /// </summary>
     internal static readonly int FEATURE_VECTOR = 1 << 4;
     /// <summary>
-    /// Returns a bitmask of the indexing features ({@code FEATURE_*}) declared by {@code fieldType}.
+    /// Returns a bitmask of the indexing features (<c>FEATURE_*</c>) declared by <c>fieldType</c>.
     /// Used by the column-batch path to enforce that, when several columns share a field name, each
     /// feature is carried by at most one column.
     /// </summary>
@@ -68,7 +74,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Returns a human-readable comma-separated list of the feature names set in {@code mask}.
+    /// Returns a human-readable comma-separated list of the feature names set in <c>mask</c>.
     /// </summary>
     public static string FeatureNames(int mask)
     {
@@ -110,7 +116,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Throws {@link IllegalArgumentException} if {@code fieldType} declares no indexing feature (no
+    /// Throws <see cref="ArgumentException"/> if <c>fieldType</c> declares no indexing feature (no
     /// doc values, no points, not stored, no index options, no vectors).
     /// </summary>
     public static void ValidateColumnHasIndexingFeature(string fieldName, IndexableFieldType fieldType)
@@ -122,7 +128,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Validates a {@link LongColumn} against the field type it will feed.
+    /// Validates a <see cref="LongColumn"/> against the field type it will feed.
     /// </summary>
     public static void ValidateLongColumn(LongColumn column, IndexableFieldType fieldType)
     {
@@ -164,7 +170,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Validates a {@link BinaryColumn} against the field type it will feed.
+    /// Validates a <see cref="BinaryColumn"/> against the field type it will feed.
     /// </summary>
     public static void ValidateBinaryColumn(BinaryColumn column, IndexableFieldType fieldType)
     {
@@ -197,7 +203,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Validates a {@link DictionaryColumn} against the field type it will feed.
+    /// Validates a <see cref="DictionaryColumn"/> against the field type it will feed.
     /// </summary>
     public static void ValidateDictionaryColumn(DictionaryColumn column, IndexableFieldType fieldType)
     {
@@ -240,7 +246,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Validates a {@link TokenStreamColumn} against the field type it will feed.
+    /// Validates a <see cref="TokenStreamColumn"/> against the field type it will feed.
     /// </summary>
     public static void ValidateTokenStreamColumn(TokenStreamColumn column, IndexableFieldType fieldType)
     {
@@ -256,7 +262,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Validates a {@link VectorColumn} against the field type it will feed.
+    /// Validates a <c>VectorColumn</c> against the field type it will feed.
     /// </summary>
     public static void ValidateVectorColumn(VectorColumn column, IndexableFieldType fieldType)
     {
@@ -272,7 +278,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Throws if {@code batchDocID} is outside {@code [0, numDocs)}.
+    /// Throws if <c>batchDocID</c> is outside <c>[0, numDocs)</c>.
     /// </summary>
     public static void CheckDocID(Column column, int batchDocID, int numDocs)
     {
@@ -283,7 +289,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Throws if a dense column did not produce exactly {@code numDocs} values.
+    /// Throws if a dense column did not produce exactly <c>numDocs</c> values.
     /// </summary>
     public static void CheckDenseCount(Column column, int consumed, int numDocs)
     {
@@ -327,9 +333,8 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Throws if a float vector has a non-finite component, or is a zero vector while {@code
-    /// similarityFunction} is {@link VectorSimilarityFunction#COSINE COSINE}. Mirrors the checks done
-    /// by {@link org.apache.lucene.document.KnnFloatVectorField}.
+    /// Throws if a float vector has a non-finite component, or is a zero vector while <c>similarityFunction</c> is COSINE. Mirrors the checks done
+    /// by <c>Lucene.Documents.KnnFloatVectorField</c>.
     /// </summary>
     public static void CheckFloatVectorValue(VectorColumn column, float[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
@@ -337,8 +342,8 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Like {@link #checkFloatVectorValue(VectorColumn, float[], VectorSimilarityFunction, int)}, for
-    /// the vector stored in {@code data[offset, offset + dimension)}.
+    /// Like <see cref="CheckFloatVectorValue(VectorColumn, float[], VectorSimilarityFunction, int)"/>, for
+    /// the vector stored in <c>data[offset, offset + dimension)</c>.
     /// </summary>
     public static void CheckFloatVectorValue(VectorColumn column, float[] data, int offset, int dimension, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
@@ -361,9 +366,7 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Throws if a byte vector is a zero vector while {@code similarityFunction} is {@link
-    /// VectorSimilarityFunction#COSINE COSINE}. Mirrors the checks done by {@link
-    /// org.apache.lucene.document.KnnByteVectorField}.
+    /// Throws if a byte vector is a zero vector while <c>similarityFunction</c> is COSINE. Mirrors the checks done by <c>Lucene.Documents.KnnByteVectorField</c>.
     /// </summary>
     public static void CheckByteVectorValue(VectorColumn column, byte[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
@@ -374,8 +377,8 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Like {@link #checkByteVectorValue(VectorColumn, byte[], VectorSimilarityFunction, int)}, for
-    /// the vector stored in {@code data[offset, offset + dimension)}.
+    /// Like <see cref="CheckByteVectorValue(VectorColumn, byte[], VectorSimilarityFunction, int)"/>, for
+    /// the vector stored in <c>data[offset, offset + dimension)</c>.
     /// </summary>
     public static void CheckByteVectorValue(VectorColumn column, byte[] data, int offset, int dimension, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
@@ -396,9 +399,9 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Throws if a float16 vector, encoded as {@code short[]}, has a non-finite component, or is a
-    /// zero vector while {@code similarityFunction} is {@link VectorSimilarityFunction#COSINE COSINE}.
-    /// Mirrors the checks done by {@link org.apache.lucene.document.KnnFloat16VectorField}.
+    /// Throws if a float16 vector, encoded as <c>short[]</c>, has a non-finite component, or is a
+    /// zero vector while <c>similarityFunction</c> is COSINE.
+    /// Mirrors the checks done by <c>Lucene.Documents.KnnFloat16VectorField</c>.
     /// </summary>
     public static void CheckFloat16VectorValue(VectorColumn column, short[] vector, VectorSimilarityFunction similarityFunction, int batchDocID)
     {
@@ -406,8 +409,8 @@ public sealed class ColumnValidation
     }
 
     /// <summary>
-    /// Like {@link #checkFloat16VectorValue(VectorColumn, short[], VectorSimilarityFunction, int)},
-    /// for the vector stored in {@code data[offset, offset + dimension)}.
+    /// Like <see cref="CheckFloat16VectorValue(VectorColumn, short[], VectorSimilarityFunction, int)"/>,
+    /// for the vector stored in <c>data[offset, offset + dimension)</c>.
     /// </summary>
     public static void CheckFloat16VectorValue(VectorColumn column, short[] data, int offset, int dimension, VectorSimilarityFunction similarityFunction, int batchDocID)
     {

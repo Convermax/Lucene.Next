@@ -3,7 +3,7 @@ namespace Lucene.Analysis.Th;
 /// <summary>
 /// Factory for <see cref="ThaiCharFilter"/>.
 /// </summary>
-/// <remarks>@since 10.6.0</remarks>
+/// <remarks>Since: 10.6.0</remarks>
 public class ThaiCharFilterFactory : CharFilterFactory
 {
     /// <summary>

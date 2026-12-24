@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Holds all state required for <see cref="PostingsReaderBase"/> to produce a <c>Lucene.Index.PostingsEnum</c> without re-seeking the terms dict.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BlockTermState : OrdTermState
 {
     /// <summary>
@@ -16,10 +20,10 @@ public class BlockTermState : OrdTermState
     /// the term's ord in the current block
     /// </summary>
     public int termBlockOrd;
+    // TODO: update BTR to nuke this
     /// <summary>
     /// fp into the terms dict primary file (_X.tim) that holds this term
     /// </summary>
-     // TODO: update BTR to nuke this
     public long blockFilePointer;
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)

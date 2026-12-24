@@ -3,6 +3,15 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Selects a value from the document's list to use as the representative value
+/// </para>
+/// <para>
+/// This provides a NumericDocValues view over the SortedNumeric, for use with sorting,
+/// expressions, function queries, etc.
+/// </para>
+/// </summary>
 public class SortedNumericSelector
 {
     /// <summary>

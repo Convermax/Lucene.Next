@@ -5,17 +5,26 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A Query that matches documents containing terms with a specified prefix. A PrefixQuery is built
+/// by QueryParser for input like <c>app*</c>.
+/// </para>
+/// <para>
+/// This query uses the <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> rewrite method.
+/// </para>
+/// </summary>
 public class PrefixQuery : AutomatonQuery
 {
     /// <summary>
-    /// Constructs a query for terms starting with <code>prefix</code>.
+    /// Constructs a query for terms starting with <c>prefix</c>.
     /// </summary>
     public PrefixQuery(Term prefix) : this(prefix, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
     /// <summary>
-    /// Constructs a query for terms starting with <code>prefix</code> using a defined RewriteMethod
+    /// Constructs a query for terms starting with <c>prefix</c> using a defined RewriteMethod
     /// </summary>
     public PrefixQuery(Term prefix, MultiTermQuery.RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes()), true, rewriteMethod)
     {

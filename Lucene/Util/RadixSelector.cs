@@ -1,5 +1,15 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Radix selector.
+/// </para>
+/// <para>
+/// This implementation works similarly to a MSB radix sort except that it only recurses into the
+/// sub partition that contains the desired value.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class RadixSelector : Selector
 {
     // after that many levels of recursion we fall back to introselect anyway
@@ -18,7 +28,7 @@ public abstract class RadixSelector : Selector
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "maxLength">the maximum length of keys, pass {@link Integer#MAX_VALUE} if unknown.</param>
+    /// <param name="maxLength">the maximum length of keys, pass <c>int.MAX_VALUE</c> if unknown.</param>
     protected RadixSelector(int maxLength)
     {
         this.maxLength = maxLength;
@@ -26,13 +36,13 @@ public abstract class RadixSelector : Selector
     }
 
     /// <summary>
-    /// Return the k-th byte of the entry at index {@code i}, or {@code -1} if its length is less than
-    /// or equal to {@code k}. This may only be called with a value of {@code k} between {@code 0}
-    /// included and {@code maxLength} excluded.
+    /// Return the k-th byte of the entry at index <c>i</c>, or <c>-1</c> if its length is less than
+    /// or equal to <c>k</c>. This may only be called with a value of <c>k</c> between <c>0</c>
+    /// included and <c>maxLength</c> excluded.
     /// </summary>
     protected abstract int ByteAt(int i, int k);
     /// <summary>
-    /// Get a fall-back selector which may assume that the first {@code d} bytes of all compared
+    /// Get a fall-back selector which may assume that the first <c>d</c> bytes of all compared
     /// strings are equal. This fallback selector is used when the range becomes narrow or when the
     /// maximum level of recursion has been exceeded.
     /// </summary>
@@ -203,20 +213,20 @@ public abstract class RadixSelector : Selector
     }
 
     /// <summary>
-    /// Return a number for the k-th character between 0 and {@link #HISTOGRAM_SIZE}.
+    /// Return a number for the k-th character between 0 and <see cref="HISTOGRAM_SIZE"/>.
     /// </summary>
     private int GetBucket(int i, int k)
     {
         return ByteAt(i, k) + 1;
     }
 
+    // This method, and its namesakes, have been manually split to work around a JVM crash.
+    // See https://github.com/apache/lucene/issues/12898
     /// <summary>
-    /// Build a histogram of the number of values per {@link #getBucket(int, int) bucket} and return a
+    /// Build a histogram of the number of values per <see cref="GetBucket(int, int)">bucket</see> and return a
     /// common prefix length for all visited values.
     /// </summary>
-    /// <remarks>@see#buildHistogram</remarks>
-     // This method, and its namesakes, have been manually split to work around a JVM crash.
-    // See https://github.com/apache/lucene/issues/12898
+    /// <seealso cref="BuildHistogram"/>
     private int ComputeCommonPrefixLengthAndBuildHistogram(int from, int to, int k, int[] histogram)
     {
         int commonPrefixLength = ComputeInitialCommonPrefixLength(from, k);
@@ -293,8 +303,8 @@ public abstract class RadixSelector : Selector
     }
 
     /// <summary>
-    /// Build an histogram of the k-th characters of values occurring between offsets {@code from} and
-    /// {@code to}, using {@link #getBucket}.
+    /// Build an histogram of the k-th characters of values occurring between offsets <c>from</c> and
+    /// <c>to</c>, using <see cref="GetBucket"/>.
     /// </summary>
     private void BuildHistogram(int from, int to, int k, int[] histogram)
     {
@@ -305,8 +315,7 @@ public abstract class RadixSelector : Selector
     }
 
     /// <summary>
-    /// Reorder elements so that all of them that fall into {@code bucket} are between offsets {@code
-    /// bucketFrom} and {@code bucketTo}.
+    /// Reorder elements so that all of them that fall into <c>bucket</c> are between offsets <c>bucketFrom</c> and <c>bucketTo</c>.
     /// </summary>
     private void Partition(int from, int to, int bucket, int bucketFrom, int bucketTo, int d)
     {

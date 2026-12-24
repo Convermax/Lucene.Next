@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Helper class for loading named SPIs from classpath (e.g. Tokenizers, TokenStreams).
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class AnalysisSPILoader<S>
 {
     private volatile IDictionary<string, Type> services = Collections.EmptyMap<string, Type>();
@@ -33,15 +37,19 @@ public sealed class AnalysisSPILoader<S>
     }
 
     /// <summary>
-    /// Reloads the internal SPI list from the given {@link ClassLoader}. Changes to the service list
-    /// are visible after the method ends, all iterators (e.g., from {@link #availableServices()},...)
+    /// <para>
+    /// Reloads the internal SPI list from the given <see cref="ClassLoader"/>. Changes to the service list
+    /// are visible after the method ends, all iterators (e.g., from <see cref="AvailableServices()"/>,...)
     /// stay consistent.
-    ///
-    /// <p><b>NOTE:</b> Only new service providers are added, existing ones are never removed or
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new service providers are added, existing ones are never removed or
     /// replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new service
-    /// providers on the given classpath/classloader!</em>
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new service
+    /// providers on the given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public void Reload(ClassLoader classloader)
     {
@@ -140,8 +148,8 @@ public sealed class AnalysisSPILoader<S>
     /// class and declared in the concrete class.
     /// </summary>
     /// <returns>the SPI name</returns>
-    /// <exception cref = "NoSuchFieldException">- if the "NAME" field is not defined.</exception>
-    /// <exception cref = "IllegalStateException">- if the "NAME" field does not have appropriate modifiers or
+    /// <exception cref="NoSuchFieldException">- if the "NAME" field is not defined.</exception>
+    /// <exception cref="InvalidOperationException">- if the "NAME" field does not have appropriate modifiers or
     ///     isn't a String field.</exception>
     public static string LookupSPIName(Type service)
     {
@@ -157,7 +165,7 @@ public sealed class AnalysisSPILoader<S>
     }
 
     /// <summary>
-    /// Creates a new instance of the given {@link AbstractAnalysisFactory} by invoking the
+    /// Creates a new instance of the given <see cref="AbstractAnalysisFactory"/> by invoking the
     /// constructor, passing the given argument map.
     /// </summary>
     public static T NewFactoryClassInstance<T>(Type clazz, Dictionary<string, string> args)
@@ -188,8 +196,16 @@ public sealed class AnalysisSPILoader<S>
     }
 }
 
+/// <summary>
+/// Helper class for loading named SPIs from classpath (e.g. Tokenizers, TokenStreams).
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class AnalysisSPILoader
 {
+    /// <summary>
+    /// Creates a new instance of the given <see cref="AbstractAnalysisFactory"/> by invoking the
+    /// constructor, passing the given argument map.
+    /// </summary>
     public static T NewFactoryClassInstance<T>(Type clazz, Dictionary<string, string> args)
     {
         return AnalysisSPILoader<T>.NewFactoryClassInstance<T>(clazz, args);

@@ -12,6 +12,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Config;
 
+/// <summary>
+/// <para>
+/// This class is the base of <see cref="QueryConfigHandler"/> and <see cref="FieldConfig"/>. It has operations
+/// to set, unset and get configuration values.
+/// </para>
+/// <para>
+/// Each configuration is a key-&gt;value pair. The key should be a unique <see cref="ConfigurationKey{T}"/> instance, and it also holds the value's type.
+/// </para>
+/// </summary>
+/// <seealso cref="ConfigurationKey{T}"/>
 public abstract class AbstractQueryConfig
 {
     private readonly Dictionary<ConfigurationKey<object>, object> configMap = new Dictionary();
@@ -22,8 +32,8 @@ public abstract class AbstractQueryConfig
     /// <summary>
     /// Returns the value held by the given key.
     /// </summary>
-    /// <param name = "<T>">the value's type</param>
-    /// <param name = "key">the key, cannot be <code>null</code></param>
+    /// <remarks>"&gt;the value's type</remarks>
+    /// <param name="key">the key, cannot be <c>null</c></param>
     /// <returns>the value held by the given key</returns>
     public virtual T Get<T>(ConfigurationKey<T> key)
     {
@@ -38,8 +48,8 @@ public abstract class AbstractQueryConfig
     /// <summary>
     /// Returns true if there is a value set with the given key, otherwise false.
     /// </summary>
-    /// <param name = "<T>">the value's type</param>
-    /// <param name = "key">the key, cannot be <code>null</code></param>
+    /// <remarks>"&gt;the value's type</remarks>
+    /// <param name="key">the key, cannot be <c>null</c></param>
     /// <returns>true if there is a value set with the given key, otherwise false</returns>
     public virtual bool Has<T>(ConfigurationKey<T> key)
     {
@@ -54,9 +64,9 @@ public abstract class AbstractQueryConfig
     /// <summary>
     /// Sets a key and its value.
     /// </summary>
-    /// <param name = "<T>">the value's type</param>
-    /// <param name = "key">the key, cannot be <code>null</code></param>
-    /// <param name = "value">value to set</param>
+    /// <remarks>"&gt;the value's type</remarks>
+    /// <param name="key">the key, cannot be <c>null</c></param>
+    /// <param name="value">value to set</param>
     public virtual void Set<T>(ConfigurationKey<T> key, T value)
     {
         if (key == null)
@@ -77,8 +87,8 @@ public abstract class AbstractQueryConfig
     /// <summary>
     /// Unsets the given key and its value.
     /// </summary>
-    /// <param name = "<T>">the value's type</param>
-    /// <param name = "key">the key</param>
+    /// <remarks>"&gt;the value's type</remarks>
+    /// <param name="key">the key</param>
     /// <returns>true if the key and value was set and removed, otherwise false</returns>
     public virtual bool Unset<T>(ConfigurationKey<T> key)
     {

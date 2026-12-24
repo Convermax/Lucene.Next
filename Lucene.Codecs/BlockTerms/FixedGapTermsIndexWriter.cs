@@ -5,6 +5,12 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// Selects every Nth term as and index term, and hold term bytes (mostly) fully expanded in memory.
+/// This terms index supports seeking by ord. See <see cref="VariableGapTermsIndexWriter"/> for a more
+/// memory efficient terms index that does not support seeking by ord.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FixedGapTermsIndexWriter : TermsIndexWriterBase
 {
     protected IndexOutput @out;

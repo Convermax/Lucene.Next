@@ -2,6 +2,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// A null FST <see cref="Outputs{T}"/> implementation; use this if you just want to build an FSA.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class NoOutputs : Outputs<object>
 {
     internal static readonly object NO_OUTPUT = new Anonymousobject();

@@ -1,5 +1,12 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Simple counter class
+/// </summary>
+/// <remarks>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public abstract class Counter
 {
     /// <summary>
@@ -24,7 +31,7 @@ public abstract class Counter
     /// <summary>
     /// Returns a new counter.
     /// </summary>
-    /// <param name = "threadSafe"><code>true</code> if the returned counter can be used by multiple threads
+    /// <param name="threadSafe"><c>true</c> if the returned counter can be used by multiple threads
     ///     concurrently.</param>
     /// <returns>a new counter.</returns>
     public static Counter NewCounter(bool threadSafe)

@@ -12,6 +12,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Util;
 
+/// <summary>
+/// CharsSequence with escaped chars information.
+/// </summary>
 public sealed class UnescapedCharSequence : ICharSequence
 {
     private readonly char[] chars;

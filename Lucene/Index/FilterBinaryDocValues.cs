@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Delegates all methods to a wrapped <see cref="BinaryDocValues"/>.
+/// </summary>
 public abstract class FilterBinaryDocValues : BinaryDocValues
 {
     /// <summary>

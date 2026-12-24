@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Factory for <see cref="SpanQueryBuilder"/>s
+/// </summary>
 public class SpanQueryBuilderFactory : SpanQueryBuilder
 {
     private readonly Dictionary<string, SpanQueryBuilder> builders = new Dictionary();

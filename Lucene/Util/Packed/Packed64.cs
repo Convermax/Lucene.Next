@@ -1,5 +1,23 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// <para>
+/// Space optimized random access capable array of values with a fixed number of bits/value. Values
+/// are packed contiguously.
+/// </para>
+/// <para>
+/// The implementation strives to perform as fast as possible under the constraint of contiguous
+/// bits, by avoiding expensive operations. This comes at the cost of code clarity.
+/// </para>
+/// <para>
+/// Technical details: This implementation is a refinement of a non-branching version. The
+/// non-branching get and set methods meant that 2 or 4 atomics in the underlying array were always
+/// accessed, even for the cases where only 1 or 2 were needed. Even with caching, this had a
+/// detrimental effect on performance. Related to this issue, the old implementation used lookup
+/// tables for shifts and masks, which also proved to be a bit slower than calculating the shifts and
+/// masks on the fly. See https://issues.apache.org/jira/browse/LUCENE-4062 for details.
+/// </para>
+/// </summary>
 internal class Packed64 : PackedInts.MutableImpl
 {
     // 32 = int, 64 = long
@@ -13,11 +31,11 @@ internal class Packed64 : PackedInts.MutableImpl
     /// </summary>
     private readonly long[] blocks;
     /// <summary>
-    /// A right-aligned mask of width BitsPerValue used by {@link #get(int)}.
+    /// A right-aligned mask of width BitsPerValue used by <see cref="Get(int)"/>.
     /// </summary>
     private readonly long maskRight;
     /// <summary>
-    /// Optimization: Saves one lookup in {@link #get(int)}.
+    /// Optimization: Saves one lookup in <see cref="Get(int)"/>.
     /// </summary>
     private readonly int bpvMinusBlockSize;
     /// <summary>

@@ -6,6 +6,11 @@ using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Compressing;
 
+/// <summary>
+/// A compression mode. Tells how much effort should be spent on compression and decompression of
+/// stored fields.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class CompressionMode
 {
     /// <summary>
@@ -60,7 +65,7 @@ public abstract class CompressionMode
     }
 
     /// <summary>
-    /// This compression mode is similar to {@link #FAST} but it spends more time compressing in order
+    /// This compression mode is similar to <see cref="FAST"/> but it spends more time compressing in order
     /// to improve the compression ratio. This compression mode is best used with indices that have a
     /// low update rate but should be able to load documents from disk quickly.
     /// </summary>
@@ -91,11 +96,11 @@ public abstract class CompressionMode
     }
 
     /// <summary>
-    /// Create a new {@link Compressor} instance.
+    /// Create a new <see cref="Compressor"/> instance.
     /// </summary>
     public abstract Compressor NewCompressor();
     /// <summary>
-    /// Create a new {@link Decompressor} instance.
+    /// Create a new <see cref="Decompressor"/> instance.
     /// </summary>
     public abstract Decompressor NewDecompressor();
     private static readonly Decompressor LZ4_DECOMPRESSOR = new AnonymousDecompressor();

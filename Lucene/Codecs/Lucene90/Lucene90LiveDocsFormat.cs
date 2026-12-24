@@ -5,6 +5,24 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// <para>
+/// Lucene 9.0 live docs format
+/// </para>
+/// <para>
+/// The .liv file is optional, and only exists when a segment contains deletions.
+/// </para>
+/// <para>
+/// Although per-segment, this file is maintained exterior to compound segment files.
+/// </para>
+/// <para>
+/// Deletions (.liv) --&gt; IndexHeader,Generation,Bits
+/// </para>
+/// <list type="bullet">
+/// <item><description>SegmentHeader --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteIndexHeader">IndexHeader</see></description></item>
+/// <item><description>Bits --&gt; &lt;Int64&gt; ^LongCount</description></item>
+/// </list>
+/// </summary>
 public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 {
     /// <summary>
@@ -20,11 +38,11 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     /// </summary>
     private static readonly int VERSION_START = 0;
     private static readonly int VERSION_CURRENT = VERSION_START;
+    // 1%
     /// <summary>
     /// Deletion rate threshold for choosing sparse vs dense representation. If deletion rate is at or
     /// below this threshold, use SparseFixedBitSet; otherwise use dense FixedBitSet.
     /// </summary>
-     // 1%
     private static readonly double SPARSE_DENSE_THRESHOLD = 0.01;
     /// <summary>
     /// Sole constructor.

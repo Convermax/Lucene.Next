@@ -9,6 +9,10 @@ using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
 
 namespace Lucene.Codecs.Lucene99;
 
+/// <summary>
+/// Reads vectors from the index segments.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
@@ -34,7 +38,6 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// </summary>
     /// <param name = "state">the segment read state</param>
     /// <param name = "scorer">the flat vectors scorer</param>
-    /// <param name = "accessHint">a data access hint, or null</param>
     public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer)
     {
         this.fields = new IntObjectHashMap<FieldEntry>();
@@ -59,7 +62,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     }
 
     /// <summary>
-    /// Reads the same fields as {@code reader}, through {@code vectorData}.
+    /// Reads the same fields as <c>reader</c>, through <c>vectorData</c>.
     /// </summary>
     private Lucene99FlatVectorsReader(Lucene99FlatVectorsReader reader, IndexInput vectorData)
     {
@@ -211,7 +214,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     }
 
     /// <summary>
-    /// Returns an input efficient for {@code context}, opening the data file again if none is.
+    /// Returns an input efficient for <c>context</c>, opening the data file again if none is.
     /// </summary>
     private IndexInput VectorDataFor(IOContext context, IndexInput other)
     {

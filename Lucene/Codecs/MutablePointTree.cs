@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// One leaf <see cref="Lucene.Index.PointValues.PointTree"/> whose order of points can be changed. This class is useful for codecs
+/// to optimize flush.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class MutablePointTree : PointValues.PointTree
 {
     /// <summary>
@@ -13,7 +18,7 @@ public abstract class MutablePointTree : PointValues.PointTree
     }
 
     /// <summary>
-    /// Set {@code packedValue} with a reference to the packed bytes of the i-th value.
+    /// Set <c>packedValue</c> with a reference to the packed bytes of the i-th value.
     /// </summary>
     public abstract void GetValue(int i, BytesRef packedValue);
     /// <summary>

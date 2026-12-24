@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.Bloom;
 
+/// <summary>
+/// Default policy is to allocate a bitset targeting a max false-positive rate of 10%. Bits are set
+/// via MurmurHash3 hashing function.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class DefaultBloomFilterFactory : BloomFilterFactory
 {
     public override FuzzySet GetSetForField(SegmentWriteState state, FieldInfo info)

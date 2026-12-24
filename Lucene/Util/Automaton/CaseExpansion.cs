@@ -1,5 +1,9 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// This file contains unicode properties used by <c>RegExp</c>. The data was generated using ICU4J
+/// v79.1.0.0, unicode version: 18.0.0.0.
+/// </summary>
 internal sealed class CaseExpansion
 {
     private CaseExpansion()
@@ -7,7 +11,7 @@ internal sealed class CaseExpansion
     }
 
     /// <summary>
-    /// Calls {@code fn} consumer with {@code c} itself and its {@code scf} mappings.
+    /// Calls <c>fn</c> consumer with <c>c</c> itself and its <c>scf</c> mappings.
     /// </summary>
     internal static void Expand(int c, Action<int> fn)
     {

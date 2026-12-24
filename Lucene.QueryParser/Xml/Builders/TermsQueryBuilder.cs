@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builds a BooleanQuery from all of the terms found in the XML element using the choice of analyzer
+/// </summary>
 public class TermsQueryBuilder : QueryBuilder
 {
     private readonly Analyzer analyzer;

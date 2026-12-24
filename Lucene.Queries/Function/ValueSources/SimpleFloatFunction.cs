@@ -3,6 +3,9 @@ using Lucene.Queries.Function.DocValues;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// A simple float function with a single argument
+/// </summary>
 public abstract class SimpleFloatFunction : SingleFunction
 {
     public SimpleFloatFunction(ValueSource source) : base(source)

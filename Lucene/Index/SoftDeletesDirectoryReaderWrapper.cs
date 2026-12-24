@@ -3,6 +3,14 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This reader filters out documents that have a doc-values value in the given field and treats
+/// these documents as soft-deleted. Hard deleted documents will also be filtered out in the live
+/// docs of this reader.
+/// </summary>
+/// <seealso cref="IndexWriterConfig.SetSoftDeletesField(string)"/>
+/// <remarks>See <c>IndexWriter.SoftUpdateDocument(Term, IEnumerable{IndexableField}, Field[])</c></remarks>
+/// <seealso cref="SoftDeletesRetentionMergePolicy"/>
 public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 {
     private readonly string field;

@@ -307,10 +307,10 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     }
 
     /// <summary>
-    /// Collect matches of essential clauses into {@link #windowMatches} and {@link #windowScores}. The
-    /// caller is responsible for populating {@link #docAndScoreAccBuffer} from the window afterwards.
+    /// Collect matches of essential clauses into <c>WindowMatches</c> and <c>WindowScores</c>. The
+    /// caller is responsible for populating <c>DocAndScoreAccBuffer</c> from the window afterwards.
     /// </summary>
-    /// <param name = "acceptDocs">docs to accept, passed to {@link Scorer#nextDocsAndScores}</param>
+    /// <param name="acceptDocs">docs to accept, passed to <see cref="Scorer.NextDocsAndScores"/></param>
     private void CollectEssentialScoresIntoWindow(DisiWrapper top, int innerWindowMax, int innerWindowMin, Bits acceptDocs)
     {
         do
@@ -335,7 +335,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     }
 
     /// <summary>
-    /// Flush {@link #windowMatches} and {@link #windowScores} into {@link #docAndScoreAccBuffer}.
+    /// Flush <c>WindowMatches</c> and <c>WindowScores</c> into <c>DocAndScoreAccBuffer</c>.
     /// </summary>
     private void FlushWindowToDocAndScoreAccBuffer(int innerWindowMin, int innerWindowSize)
     {
@@ -379,7 +379,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     }
 
     /// <summary>
-    /// A wrapper around {@link FixedBitSet} that supports setting an offset.
+    /// A wrapper around <see cref="FixedBitSet"/> that supports setting an offset.
     /// </summary>
     private sealed class OffsetBits : Bits
     {
@@ -593,7 +593,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     }
 
     /// <summary>
-    /// Return the next candidate on or after {@code rangeEnd}.
+    /// Return the next candidate on or after <c>rangeEnd</c>.
     /// </summary>
     private int NextCandidate(int rangeEnd)
     {

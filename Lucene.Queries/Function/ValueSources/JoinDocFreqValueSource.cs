@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Use a field value and find the Document Frequency within another field.
+/// </summary>
+/// <remarks>Since: solr 4.0</remarks>
 public class JoinDocFreqValueSource : FieldCacheSource
 {
     public static readonly string NAME = "joindf";

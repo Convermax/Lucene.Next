@@ -20,6 +20,12 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="BooleanQuery"/> object from a <see cref="BooleanQueryNode"/> object. Every children in
+/// the <see cref="BooleanQueryNode"/> object must be already tagged using <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> with a <see cref="Query"/> object. <br/>
+/// <br/>
+/// It takes in consideration if the children is a <see cref="ModifierQueryNode"/> to define the <see cref="BooleanClause"/>.
+/// </summary>
 public class BooleanQueryNodeBuilder : StandardQueryBuilder
 {
     public BooleanQueryNodeBuilder()

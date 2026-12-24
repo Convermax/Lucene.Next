@@ -7,6 +7,38 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Expert: directly create a field for a document. Most users should use one of the sugar
+/// subclasses:
+/// </para>
+/// <list type="bullet">
+/// <item><description><see cref="TextField"/>: <see cref="TextReader"/> or <see cref="string"/> indexed for full-text search</description></item>
+/// <item><description><see cref="StringField"/>: <see cref="string"/> indexed verbatim as a single token</description></item>
+/// <item><description><see cref="IntField"/>: <c>int</c> indexed for exact/range queries.</description></item>
+/// <item><description><see cref="LongField"/>: <c>long</c> indexed for exact/range queries.</description></item>
+/// <item><description><see cref="FloatField"/>: <c>float</c> indexed for exact/range queries.</description></item>
+/// <item><description><see cref="DoubleField"/>: <c>double</c> indexed for exact/range queries.</description></item>
+/// <item><description><see cref="SortedDocValuesField"/>: <c>byte[]</c> indexed column-wise for sorting/faceting</description></item>
+/// <item><description><see cref="SortedSetDocValuesField"/>: <c>SortedSet&lt;byte[]&gt;</c> indexed column-wise for
+///       sorting/faceting</description></item>
+/// <item><description><see cref="NumericDocValuesField"/>: <c>long</c> indexed column-wise for sorting/faceting</description></item>
+/// <item><description><see cref="SortedNumericDocValuesField"/>: <c>SortedSet&lt;long&gt;</c> indexed column-wise for
+///       sorting/faceting</description></item>
+/// <item><description><see cref="StoredField"/>: Stored-only value for retrieving in summary results</description></item>
+/// </list>
+/// <para>
+/// A field is a section of a Document. Each field has three parts: name, type and value. Values
+/// may be text (String, Reader or pre-analyzed TokenStream), binary (byte[]), or numeric (a Number).
+/// Fields are optionally stored in the index, so that they may be returned with hits on the
+/// document.
+/// </para>
+/// <para>
+/// NOTE: the field type is an <see cref="IndexableFieldType"/>. Making changes to the state of the
+/// IndexableFieldType will impact any Field it is used in. It is strongly recommended that no
+/// changes be made after Field instantiation.
+/// </para>
+/// </summary>
 public class Field : IndexableField
 {
     /// <summary>
@@ -22,12 +54,11 @@ public class Field : IndexableField
     /// </summary>
     protected object fieldsData;
     /// <summary>
-    /// Expert: creates a field with no initial value. This is intended to be used by custom {@link
-    /// Field} sub-classes with pre-configured {@link IndexableFieldType}s.
+    /// Expert: creates a field with no initial value. This is intended to be used by custom <see cref="Lucene.Documents.Field"/> sub-classes with pre-configured <see cref="IndexableFieldType"/>s.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if either the name or type is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if either the name or type is null.</exception>
     protected Field(string name, IndexableFieldType type)
     {
         if (name == null)
@@ -47,12 +78,12 @@ public class Field : IndexableField
     /// <summary>
     /// Create field with Reader value.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "reader">reader value</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if either the name or type is null, or if the field's type is
+    /// <param name="name">field name</param>
+    /// <param name="reader">reader value</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if either the name or type is null, or if the field's type is
     ///     stored(), or if tokenized() is false.</exception>
-    /// <exception cref = "NullPointerException">if the reader is null</exception>
+    /// <exception cref="NullReferenceException">if the reader is null</exception>
     public Field(string name, TextReader reader, IndexableFieldType type)
     {
         if (name == null)
@@ -88,12 +119,12 @@ public class Field : IndexableField
     /// <summary>
     /// Create field with TokenStream value.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "tokenStream">TokenStream value</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if either the name or type is null, or if the field's type is
+    /// <param name="name">field name</param>
+    /// <param name="tokenStream">TokenStream value</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if either the name or type is null, or if the field's type is
     ///     stored(), or if tokenized() is false, or if indexed() is false.</exception>
-    /// <exception cref = "NullPointerException">if the tokenStream is null</exception>
+    /// <exception cref="NullReferenceException">if the tokenStream is null</exception>
     public Field(string name, TokenStream tokenStream, IndexableFieldType type)
     {
         if (name == null)
@@ -122,47 +153,56 @@ public class Field : IndexableField
     }
 
     /// <summary>
+    /// <para>
     /// Create field with binary value.
-    ///
-    /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
+    /// </para>
+    /// <para>
+    /// NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
+    /// </para>
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">byte array pointing to binary content (not copied)</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if the field name, value or type is null, or the field's type
+    /// <param name="name">field name</param>
+    /// <param name="value">byte array pointing to binary content (not copied)</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if the field name, value or type is null, or the field's type
     ///     is indexed().</exception>
     public Field(string name, byte[] value, IndexableFieldType type) : this(name, value, 0, value.Length, type)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Create field with binary value.
-    ///
-    /// <p>NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
+    /// </para>
+    /// <para>
+    /// NOTE: the provided byte[] is not copied so be sure not to change it until you're done with
     /// this field.
+    /// </para>
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">byte array pointing to binary content (not copied)</param>
-    /// <param name = "offset">starting position of the byte array</param>
-    /// <param name = "length">valid length of the byte array</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if the field name, value or type is null, or the field's type
+    /// <param name="name">field name</param>
+    /// <param name="value">byte array pointing to binary content (not copied)</param>
+    /// <param name="offset">starting position of the byte array</param>
+    /// <param name="length">valid length of the byte array</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if the field name, value or type is null, or the field's type
     ///     is indexed().</exception>
     public Field(string name, byte[] value, int offset, int length, IndexableFieldType type) : this(name, value != null ? new BytesRef(value, offset, length) : null, type)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Create field with binary value.
-    ///
-    /// <p>NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
+    /// </para>
+    /// <para>
+    /// NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
     /// this field.
+    /// </para>
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "bytes">BytesRef pointing to binary content (not copied)</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if the field name, bytes or type is null, or the field's type
+    /// <param name="name">field name</param>
+    /// <param name="bytes">BytesRef pointing to binary content (not copied)</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if the field name, bytes or type is null, or the field's type
     ///     is indexed().</exception>
     public Field(string name, BytesRef bytes, IndexableFieldType type)
     {
@@ -205,10 +245,10 @@ public class Field : IndexableField
     /// <summary>
     /// Create field with String value.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">string value</param>
-    /// <param name = "type">field type</param>
-    /// <exception cref = "IllegalArgumentException">if either the name, value or type is null, or if the field's
+    /// <param name="name">field name</param>
+    /// <param name="value">string value</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if either the name, value or type is null, or if the field's
     ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
     ///     true.</exception>
     public Field(string name, ICharSequence value, IndexableFieldType type)
@@ -238,6 +278,15 @@ public class Field : IndexableField
         this.type = type;
     }
 
+    /// <summary>
+    /// Create field with String value.
+    /// </summary>
+    /// <param name="name">field name</param>
+    /// <param name="value">string value</param>
+    /// <param name="type">field type</param>
+    /// <exception cref="ArgumentException">if either the name, value or type is null, or if the field's
+    ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
+    ///     true.</exception>
     public Field(string name, string value, IndexableFieldType type)
     {
         if (name == null)
@@ -325,14 +374,17 @@ public class Field : IndexableField
     }
 
     /// <summary>
+    /// <para>
     /// Expert: change the value of this field. This can be used during indexing to re-use a single
     /// Field instance to improve indexing speed by avoiding GC cost of new'ing and reclaiming Field
-    /// instances. Typically a single {@link Document} instance is re-used as well. This helps most on
+    /// instances. Typically a single <see cref="Document"/> instance is re-used as well. This helps most on
     /// small documents.
-    ///
-    /// <p>Each Field instance should only be used once within a single {@link Document} instance. See
-    /// <a href="http://wiki.apache.org/lucene-java/ImproveIndexingSpeed">ImproveIndexingSpeed</a> for
+    /// </para>
+    /// <para>
+    /// Each Field instance should only be used once within a single <see cref="Document"/> instance. See
+    /// <see href="http://wiki.apache.org/lucene-java/ImproveIndexingSpeed">ImproveIndexingSpeed</see> for
     /// details.
+    /// </para>
     /// </summary>
     public virtual void SetStringValue(string value)
     {
@@ -350,7 +402,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetReaderValue(TextReader value)
     {
@@ -363,7 +415,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetBytesValue(byte[] value)
     {
@@ -371,10 +423,13 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
-    ///
-    /// <p>NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
+    /// <para>
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
+    /// </para>
+    /// <para>
+    /// NOTE: the provided BytesRef is not copied so be sure not to change it until you're done with
     /// this field.
+    /// </para>
     /// </summary>
     public virtual void SetBytesValue(BytesRef value)
     {
@@ -392,7 +447,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetByteValue(byte value)
     {
@@ -405,7 +460,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetShortValue(short value)
     {
@@ -418,7 +473,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetIntValue(int value)
     {
@@ -431,7 +486,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetLongValue(long value)
     {
@@ -444,7 +499,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetFloatValue(float value)
     {
@@ -457,7 +512,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Expert: change the value of this field. See {@link #setStringValue(String)}.
+    /// Expert: change the value of this field. See <see cref="SetStringValue(string)"/>.
     /// </summary>
     public virtual void SetDoubleValue(double value)
     {
@@ -547,7 +602,7 @@ public class Field : IndexableField
     }
 
     /// <summary>
-    /// Returns the {@link FieldType} for this field.
+    /// Returns the <see cref="Lucene.Documents.FieldType"/> for this field.
     /// </summary>
     public virtual IndexableFieldType FieldType()
     {
@@ -621,10 +676,13 @@ public class Field : IndexableField
         private bool used = true;
         private BytesRef value;
         /// <summary>
+        /// <para>
         /// Creates a new TokenStream that returns a BytesRef as single token.
-        ///
-        /// <p>Warning: Does not initialize the value, you must call {@link #setValue(BytesRef)}
+        /// </para>
+        /// <para>
+        /// Warning: Does not initialize the value, you must call <see cref="SetValue(BytesRef)"/>
         /// afterwards!
+        /// </para>
         /// </summary>
         internal BinaryTokenStream()
         {
@@ -667,10 +725,13 @@ public class Field : IndexableField
         private bool used = true;
         private string value = null;
         /// <summary>
+        /// <para>
         /// Creates a new TokenStream that returns a String as single token.
-        ///
-        /// <p>Warning: Does not initialize the value, you must call {@link #setValue(String)}
+        /// </para>
+        /// <para>
+        /// Warning: Does not initialize the value, you must call <see cref="SetValue(string)"/>
         /// afterwards!
+        /// </para>
         /// </summary>
         internal StringTokenStream()
         {

@@ -2,10 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Embeds a [read-only] SegmentInfo and adds per-commit fields.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SegmentCommitInfo
 {
     /// <summary>
-    /// The {@link SegmentInfo} that we wrap.
+    /// The <see cref="SegmentInfo"/> that we wrap.
     /// </summary>
     public readonly SegmentInfo info;
     /// <summary>
@@ -51,13 +55,13 @@ public class SegmentCommitInfo
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "info">{@link SegmentInfo} that we wrap</param>
-    /// <param name = "delCount">number of deleted documents in this segment</param>
-    /// <param name = "delGen">deletion generation number (used to name deletion files)</param>
-    /// <param name = "fieldInfosGen">FieldInfos generation number (used to name field-infos files)</param>
-    /// <param name = "docValuesGen">DocValues generation number (used to name doc-values updates files)</param>
-    /// <param name = "id">Id that uniquely identifies this segment commit. This id must be 16 bytes long. See
-    ///     {@link StringHelper#randomId()}</param>
+    /// <param name="info"><see cref="SegmentInfo"/> that we wrap</param>
+    /// <param name="delCount">number of deleted documents in this segment</param>
+    /// <param name="delGen">deletion generation number (used to name deletion files)</param>
+    /// <param name="fieldInfosGen">FieldInfos generation number (used to name field-infos files)</param>
+    /// <param name="docValuesGen">DocValues generation number (used to name doc-values updates files)</param>
+    /// <param name="id">Id that uniquely identifies this segment commit. This id must be 16 bytes long. See
+    ///     <c>StringHelper.RandomId()</c></param>
     public SegmentCommitInfo(SegmentInfo info, int delCount, int softDelCount, long delGen, long fieldInfosGen, long docValuesGen, byte[] id)
     {
         this.info = info;
@@ -104,18 +108,17 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Per-field incremental doc-values overlay, as {@code field number -> {baseGen,
-    /// deltaGenNewestFirst...}}. Empty for segments whose doc-values fields all use the classic
+    /// Per-field incremental doc-values overlay, as <c>field number -&gt; {baseGen, deltaGenNewestFirst...}</c>. Empty for segments whose doc-values fields all use the classic
     /// single-generation column.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual IDictionary<int, long[]> GetDocValuesOverlays()
     {
         return Collections.UnmodifiableMap(dvOverlays);
     }
 
     /// <summary>
-    /// The {@code {baseGen, deltaGenNewestFirst...}} overlay for a field, or {@code null} if it has
+    /// The <c>{baseGen, deltaGenNewestFirst...}</c> overlay for a field, or <c>null</c> if it has
     /// none.
     /// </summary>
     internal virtual long[] GetDocValuesOverlay(int fieldNumber)
@@ -124,8 +127,7 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Records the sparse doc-values overlay generations for a field (newest delta first, over {@code
-    /// baseGen}), or clears it when {@code deltaGensNewestFirst} is empty.
+    /// Records the sparse doc-values overlay generations for a field (newest delta first, over <c>baseGen</c>), or clears it when <c>deltaGensNewestFirst</c> is empty.
     /// </summary>
     internal virtual void SetDocValuesOverlay(int fieldNumber, long baseGen, long[] deltaGensNewestFirst)
     {
@@ -532,7 +534,7 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Returns and Id that uniquely identifies this segment commit or <code>null</code> if there is no
+    /// Returns and Id that uniquely identifies this segment commit or <c>null</c> if there is no
     /// ID assigned. This ID changes each time the segment changes due to a delete, doc-value or field
     /// update.
     /// </summary>

@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// Implementation class for buffered <see cref="IndexOutput"/> that writes to an <see cref="Stream"/>.
+/// </summary>
 public class OutputStreamIndexOutput : IndexOutput
 {
     private readonly CRC32 crc = new CRC32();
@@ -9,11 +12,10 @@ public class OutputStreamIndexOutput : IndexOutput
     private long bytesWritten = 0L;
     private bool flushedOnClose = false;
     /// <summary>
-    /// Creates a new {@link OutputStreamIndexOutput} with the given buffer size.
+    /// Creates a new <see cref="Lucene.Store.OutputStreamIndexOutput"/> with the given buffer size.
     /// </summary>
-    /// <param name = "bufferSize">the buffer size in bytes used to buffer writes internally.</param>
-    /// <exception cref = "IllegalArgumentException">if the given buffer size is less than <code>
-    ///     {@value Long#BYTES}</code></exception>
+    /// <param name="bufferSize">the buffer size in bytes used to buffer writes internally.</param>
+    /// <exception cref="ArgumentException">if the given buffer size is less than <c><c>long.BYTES</c></c></exception>
     public OutputStreamIndexOutput(string resourceDescription, string name, Stream @out, int bufferSize) : base(resourceDescription, name)
     {
         if (bufferSize < sizeof(long))

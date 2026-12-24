@@ -5,6 +5,15 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// <para>
+/// Utility class for reading and writing versioned headers.
+/// </para>
+/// <para>
+/// Writing codec headers is useful to ensure that a file is in the format you think it is.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class CodecUtil
 {
     // no instance
@@ -21,29 +30,31 @@ public sealed class CodecUtil
     /// </summary>
     public static readonly int FOOTER_MAGIC = ~CODEC_MAGIC;
     /// <summary>
+    /// <para>
     /// Writes a codec header, which records both a string to identify the file and a version number.
-    /// This header can be parsed and validated with {@link #checkHeader(DataInput, String, int, int)
-    /// checkHeader()}.
-    ///
-    /// <p>CodecHeader --&gt; Magic,CodecName,Version
-    ///
-    /// <ul>
-    ///   <li>Magic --&gt; {@link DataOutput#writeInt Uint32}. This identifies the start of the header.
-    ///       It is always {@value #CODEC_MAGIC}.
-    ///   <li>CodecName --&gt; {@link DataOutput#writeString String}. This is a string to identify this
-    ///       file.
-    ///   <li>Version --&gt; {@link DataOutput#writeInt Uint32}. Records the version of the file.
-    /// </ul>
-    ///
-    /// <p>Note that the length of a codec header depends only upon the name of the codec, so this
-    /// length can be computed at any time with {@link #headerLength(String)}.
+    /// This header can be parsed and validated with <see cref="CheckHeader(DataInput, string, int, int)">checkHeader()</see>.
+    /// </para>
+    /// <para>
+    /// CodecHeader --&gt; Magic,CodecName,Version
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Magic --&gt; Uint32. This identifies the start of the header.
+    ///       It is always <see cref="CODEC_MAGIC"/>.</description></item>
+    /// <item><description>CodecName --&gt; String. This is a string to identify this
+    ///       file.</description></item>
+    /// <item><description>Version --&gt; Uint32. Records the version of the file.</description></item>
+    /// </list>
+    /// <para>
+    /// Note that the length of a codec header depends only upon the name of the codec, so this
+    /// length can be computed at any time with <see cref="HeaderLength(string)"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "out">Output stream</param>
-    /// <param name = "codec">String to identify this file. It should be simple ASCII, less than 128 characters
+    /// <param name="out">Output stream</param>
+    /// <param name="codec">String to identify this file. It should be simple ASCII, less than 128 characters
     ///     in length.</param>
-    /// <param name = "version">Version number</param>
-    /// <exception cref = "IOException">If there is an I/O error writing to the underlying medium.</exception>
-    /// <exception cref = "IllegalArgumentException">If the codec name is not simple ASCII, or is more than 127
+    /// <param name="version">Version number</param>
+    /// <exception cref="IOException">If there is an I/O error writing to the underlying medium.</exception>
+    /// <exception cref="ArgumentException">If the codec name is not simple ASCII, or is more than 127
     ///     characters in length</exception>
     public static void WriteHeader(DataOutput @out, string codec, int version)
     {
@@ -59,35 +70,38 @@ public sealed class CodecUtil
     }
 
     /// <summary>
+    /// <para>
     /// Writes a codec header for an index file, which records both a string to identify the format of
     /// the file, a version number, and data to identify the file instance (ID and auxiliary suffix
     /// such as generation).
-    ///
-    /// <p>This header can be parsed and validated with {@link #checkIndexHeader(DataInput, String,
-    /// int, int, byte[], String) checkIndexHeader()}.
-    ///
-    /// <p>IndexHeader --&gt; CodecHeader,ObjectID,ObjectSuffix
-    ///
-    /// <ul>
-    ///   <li>CodecHeader --&gt; {@link #writeHeader}
-    ///   <li>ObjectID --&gt; {@link DataOutput#writeByte byte}<sup>16</sup>
-    ///   <li>ObjectSuffix --&gt; SuffixLength,SuffixBytes
-    ///   <li>SuffixLength --&gt; {@link DataOutput#writeByte byte}
-    ///   <li>SuffixBytes --&gt; {@link DataOutput#writeByte byte}<sup>SuffixLength</sup>
-    /// </ul>
-    ///
-    /// <p>Note that the length of an index header depends only upon the name of the codec and suffix,
-    /// so this length can be computed at any time with {@link #indexHeaderLength(String,String)}.
+    /// </para>
+    /// <para>
+    /// This header can be parsed and validated with <see cref="CheckIndexHeader(DataInput, string, int, int, byte[], string)">checkIndexHeader()</see>.
+    /// </para>
+    /// <para>
+    /// IndexHeader --&gt; CodecHeader,ObjectID,ObjectSuffix
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>CodecHeader --&gt; <see cref="WriteHeader"/></description></item>
+    /// <item><description>ObjectID --&gt; byte^16</description></item>
+    /// <item><description>ObjectSuffix --&gt; SuffixLength,SuffixBytes</description></item>
+    /// <item><description>SuffixLength --&gt; byte</description></item>
+    /// <item><description>SuffixBytes --&gt; byte^SuffixLength</description></item>
+    /// </list>
+    /// <para>
+    /// Note that the length of an index header depends only upon the name of the codec and suffix,
+    /// so this length can be computed at any time with <see cref="IndexHeaderLength(string, string)"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "out">Output stream</param>
-    /// <param name = "codec">String to identify the format of this file. It should be simple ASCII, less than
+    /// <param name="out">Output stream</param>
+    /// <param name="codec">String to identify the format of this file. It should be simple ASCII, less than
     ///     128 characters in length.</param>
-    /// <param name = "id">Unique identifier for this particular file instance.</param>
-    /// <param name = "suffix">auxiliary suffix information for the file. It should be simple ASCII, less than
+    /// <param name="id">Unique identifier for this particular file instance.</param>
+    /// <param name="suffix">auxiliary suffix information for the file. It should be simple ASCII, less than
     ///     256 characters in length.</param>
-    /// <param name = "version">Version number</param>
-    /// <exception cref = "IOException">If there is an I/O error writing to the underlying medium.</exception>
-    /// <exception cref = "IllegalArgumentException">If the codec name is not simple ASCII, or is more than 127
+    /// <param name="version">Version number</param>
+    /// <exception cref="IOException">If there is an I/O error writing to the underlying medium.</exception>
+    /// <exception cref="ArgumentException">If the codec name is not simple ASCII, or is more than 127
     ///     characters in length, or if id is invalid, or if the suffix is not simple ASCII, or more
     ///     than 255 characters in length.</exception>
     public static void WriteIndexHeader(DataOutput @out, string codec, int version, byte[] id, string suffix)
@@ -112,9 +126,9 @@ public sealed class CodecUtil
     /// <summary>
     /// Computes the length of a codec header.
     /// </summary>
-    /// <param name = "codec">Codec name.</param>
+    /// <param name="codec">Codec name.</param>
     /// <returns>length of the entire codec header.</returns>
-    /// <remarks>@see#writeHeader(DataOutput, String, int)</remarks>
+    /// <seealso cref="WriteHeader(DataOutput, string, int)"/>
     public static int HeaderLength(string codec)
     {
         return 9 + codec.Length;
@@ -123,35 +137,37 @@ public sealed class CodecUtil
     /// <summary>
     /// Computes the length of an index header.
     /// </summary>
-    /// <param name = "codec">Codec name.</param>
+    /// <param name="codec">Codec name.</param>
     /// <returns>length of the entire index header.</returns>
-    /// <remarks>@see#writeIndexHeader(DataOutput, String, int, byte[], String)</remarks>
+    /// <seealso cref="WriteIndexHeader(DataOutput, string, int, byte[], string)"/>
     public static int IndexHeaderLength(string codec, string suffix)
     {
         return HeaderLength(codec) + StringHelper.ID_LENGTH + 1 + suffix.Length;
     }
 
     /// <summary>
-    /// Reads and validates a header previously written with {@link #writeHeader(DataOutput, String,
-    /// int)}.
-    ///
-    /// <p>When reading a file, supply the expected <code>codec</code> and an expected version range (
-    /// <code>minVersion to maxVersion</code>).
+    /// <para>
+    /// Reads and validates a header previously written with <see cref="WriteHeader(DataOutput, string, int)"/>.
+    /// </para>
+    /// <para>
+    /// When reading a file, supply the expected <c>codec</c> and an expected version range (
+    /// <c>minVersion to maxVersion</c>).
+    /// </para>
     /// </summary>
-    /// <param name = "in">Input stream, positioned at the point where the header was previously written.
+    /// <param name="in">Input stream, positioned at the point where the header was previously written.
     ///     Typically this is located at the beginning of the file.</param>
-    /// <param name = "codec">The expected codec name.</param>
-    /// <param name = "minVersion">The minimum supported expected version number.</param>
-    /// <param name = "maxVersion">The maximum supported expected version number.</param>
-    /// <returns>The actual version found, when a valid header is found that matches <code>codec</code>,
-    ///     with an actual version where {@code minVersion <  =  actual  <  =  maxVersion } . Otherwise  an  ///exception  is  thrown. </returns>
-    /// <exception cref = "CorruptIndexException">If the first four bytes are not {@link #CODEC_MAGIC}, or if the
-    ///     actual codec found is not <code>codec</code>.</exception>
-    /// <exception cref = "IndexFormatTooOldException">If the actual version is less than <code>minVersion</code>.</exception>
-    /// <exception cref = "IndexFormatTooNewException">If the actual version is greater than <code>maxVersion
-    ///     </code>.</exception>
-    /// <exception cref = "IOException">If there is an I/O error reading from the underlying medium.</exception>
-    /// <remarks>@see#writeHeader(DataOutput, String, int)</remarks>
+    /// <param name="codec">The expected codec name.</param>
+    /// <param name="minVersion">The minimum supported expected version number.</param>
+    /// <param name="maxVersion">The maximum supported expected version number.</param>
+    /// <returns>The actual version found, when a valid header is found that matches <c>codec</c>,
+    ///     with an actual version where <c>minVersion &lt;= actual &lt;= maxVersion</c>. Otherwise an
+    ///     exception is thrown.</returns>
+    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CODEC_MAGIC"/>, or if the
+    ///     actual codec found is not <c>codec</c>.</exception>
+    /// <exception cref="IndexFormatTooOldException">If the actual version is less than <c>minVersion</c>.</exception>
+    /// <exception cref="IndexFormatTooNewException">If the actual version is greater than <c>maxVersion</c>.</exception>
+    /// <exception cref="IOException">If there is an I/O error reading from the underlying medium.</exception>
+    /// <seealso cref="WriteHeader(DataOutput, string, int)"/>
     public static int CheckHeader(DataInput @in, string codec, int minVersion, int maxVersion)
     {
         // Safety to guard against reading a bogus string:
@@ -165,7 +181,7 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Like {@link #checkHeader(DataInput,String,int,int)} except this version assumes the first int
+    /// Like <see cref="CheckHeader(DataInput, string, int, int)"/> except this version assumes the first int
     /// has already been read and validated from the input.
     /// </summary>
     public static int CheckHeaderNoMagic(DataInput @in, string codec, int minVersion, int maxVersion)
@@ -191,30 +207,29 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Reads and validates a header previously written with {@link #writeIndexHeader(DataOutput,
-    /// String, int, byte[], String)}.
-    ///
-    /// <p>When reading a file, supply the expected <code>codec</code>, expected version range (<code>
-    /// minVersion to maxVersion</code>), and object ID and suffix.
+    /// <para>
+    /// Reads and validates a header previously written with <see cref="WriteIndexHeader(DataOutput, string, int, byte[], string)"/>.
+    /// </para>
+    /// <para>
+    /// When reading a file, supply the expected <c>codec</c>, expected version range (<c>minVersion to maxVersion</c>), and object ID and suffix.
+    /// </para>
     /// </summary>
-    /// <param name = "in">Input stream, positioned at the point where the header was previously written.
+    /// <param name="in">Input stream, positioned at the point where the header was previously written.
     ///     Typically this is located at the beginning of the file.</param>
-    /// <param name = "codec">The expected codec name.</param>
-    /// <param name = "minVersion">The minimum supported expected version number.</param>
-    /// <param name = "maxVersion">The maximum supported expected version number.</param>
-    /// <param name = "expectedID">The expected object identifier for this file.</param>
-    /// <param name = "expectedSuffix">The expected auxiliary suffix for this file.</param>
-    /// <returns>The actual version found, when a valid header is found that matches <code>codec</code>,
-    ///     with an actual version where {@code minVersion <  =  actual  <  =  maxVersion } , and  matching
-    ///     <code>expectedID</code> and <code>expectedSuffix</code> Otherwise an exception is thrown.</returns>
-    /// <exception cref = "CorruptIndexException">If the first four bytes are not {@link #CODEC_MAGIC}, or if the
-    ///     actual codec found is not <code>codec</code>, or if the <code>expectedID</code> or <code>
-    ///     expectedSuffix</code> do not match.</exception>
-    /// <exception cref = "IndexFormatTooOldException">If the actual version is less than <code>minVersion</code>.</exception>
-    /// <exception cref = "IndexFormatTooNewException">If the actual version is greater than <code>maxVersion
-    ///     </code>.</exception>
-    /// <exception cref = "IOException">If there is an I/O error reading from the underlying medium.</exception>
-    /// <remarks>@see#writeIndexHeader(DataOutput, String, int, byte[],String)</remarks>
+    /// <param name="codec">The expected codec name.</param>
+    /// <param name="minVersion">The minimum supported expected version number.</param>
+    /// <param name="maxVersion">The maximum supported expected version number.</param>
+    /// <param name="expectedID">The expected object identifier for this file.</param>
+    /// <param name="expectedSuffix">The expected auxiliary suffix for this file.</param>
+    /// <returns>The actual version found, when a valid header is found that matches <c>codec</c>,
+    ///     with an actual version where <c>minVersion &lt;= actual &lt;= maxVersion</c>, and matching
+    ///     <c>expectedID</c> and <c>expectedSuffix</c> Otherwise an exception is thrown.</returns>
+    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CODEC_MAGIC"/>, or if the
+    ///     actual codec found is not <c>codec</c>, or if the <c>expectedID</c> or <c>expectedSuffix</c> do not match.</exception>
+    /// <exception cref="IndexFormatTooOldException">If the actual version is less than <c>minVersion</c>.</exception>
+    /// <exception cref="IndexFormatTooNewException">If the actual version is greater than <c>maxVersion</c>.</exception>
+    /// <exception cref="IOException">If there is an I/O error reading from the underlying medium.</exception>
+    /// <seealso cref="WriteIndexHeader(DataOutput, string, int, byte[], string)"/>
     public static int CheckIndexHeader(DataInput @in, string codec, int minVersion, int maxVersion, byte[] expectedID, string expectedSuffix)
     {
         int version = CheckHeader(@in, codec, minVersion, maxVersion);
@@ -224,18 +239,17 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Expert: verifies the incoming {@link IndexInput} has an index header and that its segment ID
-    /// matches the expected one, and then copies that index header into the provided {@link
-    /// DataOutput}. This is useful when building compound files.
+    /// Expert: verifies the incoming <see cref="IndexInput"/> has an index header and that its segment ID
+    /// matches the expected one, and then copies that index header into the provided <see cref="DataOutput"/>. This is useful when building compound files.
     /// </summary>
-    /// <param name = "in">Input stream, positioned at the point where the index header was previously written.
+    /// <param name="in">Input stream, positioned at the point where the index header was previously written.
     ///     Typically this is located at the beginning of the file.</param>
-    /// <param name = "out">Output stream, where the header will be copied to.</param>
-    /// <param name = "expectedID">Expected segment ID</param>
-    /// <exception cref = "CorruptIndexException">If the first four bytes are not {@link #CODEC_MAGIC}, or if the
-    ///     <code>expectedID</code> does not match.</exception>
-    /// <exception cref = "IOException">If there is an I/O error reading from the underlying medium.</exception>
-    /// <remarks>@lucene.internal</remarks>
+    /// <param name="out">Output stream, where the header will be copied to.</param>
+    /// <param name="expectedID">Expected segment ID</param>
+    /// <exception cref="CorruptIndexException">If the first four bytes are not <see cref="CODEC_MAGIC"/>, or if the
+    ///     <c>expectedID</c> does not match.</exception>
+    /// <exception cref="IOException">If there is an I/O error reading from the underlying medium.</exception>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static void VerifyAndCopyIndexHeader(IndexInput @in, DataOutput @out, byte[] expectedID)
     {
         // make sure it's large enough to have a header and footer
@@ -269,8 +283,7 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Retrieves the full index header from the provided {@link IndexInput}. This throws {@link
-    /// CorruptIndexException} if this file does not appear to be an index file.
+    /// Retrieves the full index header from the provided <see cref="IndexInput"/>. This throws <see cref="CorruptIndexException"/> if this file does not appear to be an index file.
     /// </summary>
     public static byte[] ReadIndexHeader(IndexInput @in)
     {
@@ -292,8 +305,7 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Retrieves the full footer from the provided {@link IndexInput}. This throws {@link
-    /// CorruptIndexException} if this file does not have a valid footer.
+    /// Retrieves the full footer from the provided <see cref="IndexInput"/>. This throws <see cref="CorruptIndexException"/> if this file does not have a valid footer.
     /// </summary>
     public static byte[] ReadFooter(IndexInput @in)
     {
@@ -343,22 +355,24 @@ public sealed class CodecUtil
     }
 
     /// <summary>
+    /// <para>
     /// Writes a codec footer, which records both a checksum algorithm ID and a checksum. This footer
-    /// can be parsed and validated with {@link #checkFooter(ChecksumIndexInput) checkFooter()}.
-    ///
-    /// <p>CodecFooter --&gt; Magic,AlgorithmID,Checksum
-    ///
-    /// <ul>
-    ///   <li>Magic --&gt; {@link DataOutput#writeInt Uint32}. This identifies the start of the footer.
-    ///       It is always {@value #FOOTER_MAGIC}.
-    ///   <li>AlgorithmID --&gt; {@link DataOutput#writeInt Uint32}. This indicates the checksum
-    ///       algorithm used. Currently this is always 0, for zlib-crc32.
-    ///   <li>Checksum --&gt; {@link DataOutput#writeLong Uint64}. The actual checksum value for all
-    ///       previous bytes in the stream, including the bytes from Magic and AlgorithmID.
-    /// </ul>
+    /// can be parsed and validated with <see cref="CheckFooter(ChecksumIndexInput)">checkFooter()</see>.
+    /// </para>
+    /// <para>
+    /// CodecFooter --&gt; Magic,AlgorithmID,Checksum
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Magic --&gt; Uint32. This identifies the start of the footer.
+    ///       It is always <see cref="FOOTER_MAGIC"/>.</description></item>
+    /// <item><description>AlgorithmID --&gt; Uint32. This indicates the checksum
+    ///       algorithm used. Currently this is always 0, for zlib-crc32.</description></item>
+    /// <item><description>Checksum --&gt; Uint64. The actual checksum value for all
+    ///       previous bytes in the stream, including the bytes from Magic and AlgorithmID.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "out">Output stream</param>
-    /// <exception cref = "IOException">If there is an I/O error writing to the underlying medium.</exception>
+    /// <param name="out">Output stream</param>
+    /// <exception cref="IOException">If there is an I/O error writing to the underlying medium.</exception>
     public static void WriteFooter(IndexOutput @out)
     {
         WriteBEInt(@out, FOOTER_MAGIC);
@@ -370,17 +384,17 @@ public sealed class CodecUtil
     /// Computes the length of a codec footer.
     /// </summary>
     /// <returns>length of the entire codec footer.</returns>
-    /// <remarks>@see#writeFooter(IndexOutput)</remarks>
+    /// <seealso cref="WriteFooter(IndexOutput)"/>
     public static int FooterLength()
     {
         return 16;
     }
 
     /// <summary>
-    /// Validates the codec footer previously written by {@link #writeFooter}.
+    /// Validates the codec footer previously written by <see cref="WriteFooter"/>.
     /// </summary>
     /// <returns>actual checksum value</returns>
-    /// <exception cref = "IOException">if the footer is invalid, if the checksum does not match, or if {@code in}
+    /// <exception cref="IOException">if the footer is invalid, if the checksum does not match, or if <c>in</c>
     ///     is not properly positioned before the footer at the end of the stream.</exception>
     public static long CheckFooter(ChecksumIndexInput @in)
     {
@@ -396,16 +410,19 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Validates the codec footer previously written by {@link #writeFooter}, optionally passing an
+    /// <para>
+    /// Validates the codec footer previously written by <see cref="WriteFooter"/>, optionally passing an
     /// unexpected exception that has already occurred.
-    ///
-    /// <p>When a {@code priorException} is provided, this method will add a suppressed exception
+    /// </para>
+    /// <para>
+    /// When a <c>priorException</c> is provided, this method will add a suppressed exception
     /// indicating whether the checksum for the stream passes, fails, or cannot be computed, and
-    /// rethrow it. Otherwise it behaves the same as {@link #checkFooter(ChecksumIndexInput)}.
-    ///
-    /// <p>Example usage:
-    ///
-    /// <pre><code class="language-java">
+    /// rethrow it. Otherwise it behaves the same as <see cref="CheckFooter(ChecksumIndexInput)"/>.
+    /// </para>
+    /// <para>
+    /// Example usage:
+    /// </para>
+    /// <code>
     /// try (ChecksumIndexInput input = ...) {
     ///   Throwable priorE = null;
     ///   try {
@@ -416,7 +433,7 @@ public sealed class CodecUtil
     ///     CodecUtil.checkFooter(input, priorE);
     ///   }
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
     public static void CheckFooter(ChecksumIndexInput @in, Exception priorException)
     {
@@ -469,10 +486,10 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Returns (but does not validate) the checksum previously written by {@link #checkFooter}.
+    /// Returns (but does not validate) the checksum previously written by <see cref="CheckFooter(ChecksumIndexInput)"/>.
     /// </summary>
     /// <returns>actual checksum value</returns>
-    /// <exception cref = "IOException">if the footer is invalid</exception>
+    /// <exception cref="IOException">if the footer is invalid</exception>
     public static long RetrieveChecksum(IndexInput @in)
     {
         if (@in.Length() < FooterLength())
@@ -486,10 +503,10 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Returns (but does not validate) the checksum previously written by {@link #checkFooter}.
+    /// Returns (but does not validate) the checksum previously written by <see cref="CheckFooter(ChecksumIndexInput)"/>.
     /// </summary>
     /// <returns>actual checksum value</returns>
-    /// <exception cref = "IOException">if the footer is invalid</exception>
+    /// <exception cref="IOException">if the footer is invalid</exception>
     public static long RetrieveChecksum(IndexInput @in, long expectedLength)
     {
         if (expectedLength < FooterLength())
@@ -536,17 +553,19 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Number of bytes between consecutive merge abort checks during {@link
-    /// #checksumEntireFile(IndexInput, MergePolicy.OneMerge)}. Files smaller than this are checksummed
+    /// Number of bytes between consecutive merge abort checks during <see cref="ChecksumEntireFile(IndexInput, MergePolicy.OneMerge)"/>. Files smaller than this are checksummed
     /// in one shot without checking for abort.
     /// </summary>
     private static readonly long ABORT_CHECK_INTERVAL = 1024 * 1024;
 
     /// <summary>
-    /// Clones the provided input, reads all bytes from the file, and calls {@link #checkFooter}
-    ///
-    /// <p>Note that this method may be slow, as it must process the entire file. If you just need to
-    /// extract the checksum value, call {@link #retrieveChecksum}.
+    /// <para>
+    /// Clones the provided input, reads all bytes from the file, and calls <see cref="CheckFooter(ChecksumIndexInput)"/>
+    /// </para>
+    /// <para>
+    /// Note that this method may be slow, as it must process the entire file. If you just need to
+    /// extract the checksum value, call <see cref="RetrieveChecksum(IndexInput)"/>.
+    /// </para>
     /// </summary>
     public static long ChecksumEntireFile(IndexInput input)
     {
@@ -554,14 +573,13 @@ public sealed class CodecUtil
     }
 
     /// <summary>
-    /// Like {@link #checksumEntireFile(IndexInput)}, but periodically checks whether the provided
+    /// Like <see cref="ChecksumEntireFile(IndexInput)"/>, but periodically checks whether the provided
     /// merge has been aborted. This avoids spending a long time checksumming a large file when the
     /// merge has already been cancelled.
     /// </summary>
     /// <param name="input">the index input to checksum</param>
-    /// <param name="merge">the merge to check for abort, or {@code null} to behave like {@link
-    /// #checksumEntireFile(IndexInput)}</param>
-    /// <exception cref = "MergePolicy.MergeAbortedException">if the merge is aborted during checksumming</exception>
+    /// <param name="merge">the merge to check for abort, or <c>null</c> to behave like <see cref="ChecksumEntireFile(IndexInput)"/></param>
+    /// <exception cref="Lucene.Index.MergePolicy.MergeAbortedException">if the merge is aborted during checksumming</exception>
     public static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge)
     {
         return ChecksumEntireFile(input, merge, ABORT_CHECK_INTERVAL);
@@ -625,8 +643,8 @@ public sealed class CodecUtil
     /// <summary>
     /// Writes CRC32 value as a 64-bit long to the output.
     /// </summary>
-    /// <exception cref = "IllegalStateException">if CRC is formatted incorrectly (wrong bits set)</exception>
-    /// <exception cref = "IOException">if an i/o error occurs</exception>
+    /// <exception cref="InvalidOperationException">if CRC is formatted incorrectly (wrong bits set)</exception>
+    /// <exception cref="IOException">if an i/o error occurs</exception>
     internal static void WriteCRC(IndexOutput output)
     {
         long value = output.GetChecksum();

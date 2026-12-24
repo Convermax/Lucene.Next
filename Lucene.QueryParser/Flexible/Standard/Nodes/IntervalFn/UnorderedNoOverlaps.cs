@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.UnorderedNoOverlaps(IntervalsSource, IntervalsSource)</c>.
+/// </summary>
 public class UnorderedNoOverlaps : IntervalFunction
 {
     private readonly IntervalFunction a, b;

@@ -1,5 +1,9 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// A <see cref="RateLimiter">rate limiting</see> <see cref="IndexOutput"/>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class RateLimitedIndexOutput : FilterIndexOutput
 {
     private readonly RateLimiter rateLimiter;

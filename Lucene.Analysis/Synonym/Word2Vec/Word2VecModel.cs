@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2Vec;
 
+/// <summary>
+/// Word2VecModel is a class representing the parsed Word2Vec model containing the vectors for each
+/// word in dictionary
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Word2VecModel : FloatVectorValues
 {
     private readonly int dictionarySize;

@@ -3,6 +3,12 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class tracks the number and position / offset parameters of terms being added to the index.
+/// The information collected in this class is also used to calculate the normalization factor for a
+/// field.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FieldInvertState
 {
     internal readonly int indexCreatedVersionMajor;
@@ -116,7 +122,7 @@ public sealed class FieldInvertState
     }
 
     /// <summary>
-    /// Get the number of terms with <code>positionIncrement == 0</code>.
+    /// Get the number of terms with <c>positionIncrement == 0</c>.
     /// </summary>
     /// <returns>the numOverlap</returns>
     public int GetNumOverlap()
@@ -125,7 +131,7 @@ public sealed class FieldInvertState
     }
 
     /// <summary>
-    /// Set number of terms with {@code positionIncrement == 0}.
+    /// Set number of terms with <c>positionIncrement == 0</c>.
     /// </summary>
     public void SetNumOverlap(int numOverlap)
     {
@@ -159,7 +165,7 @@ public sealed class FieldInvertState
     }
 
     /// <summary>
-    /// Returns the {@link AttributeSource} from the {@link TokenStream} that provided the indexed
+    /// Returns the <see cref="AttributeSource"/> from the <see cref="Lucene.Analysis.TokenStream"/> that provided the indexed
     /// tokens for this field.
     /// </summary>
     public AttributeSource GetAttributeSource()

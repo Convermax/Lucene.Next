@@ -1,5 +1,10 @@
 namespace Lucene.Analysis.Pt;
 
+/// <summary>
+/// Portuguese stemmer implementing the RSLP (Removedor de Sufixos da Lingua Portuguesa) algorithm.
+/// This is sometimes also referred to as the Orengo stemmer.
+/// </summary>
+/// <seealso cref="RSLPStemmerBase"/>
 internal class PortugueseStemmer : RSLPStemmerBase
 {
     private static readonly Step plural, feminine, adverb, augmentative, noun, verb, vowel;
@@ -15,10 +20,8 @@ internal class PortugueseStemmer : RSLPStemmerBase
         vowel = steps["Vowel"];
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "s">buffer, oversized to at least <code>len+1</code></param>
-    /// <param name = "len">initial valid length of buffer</param>
+    /// <param name="s">buffer, oversized to at least <c>len+1</c></param>
+    /// <param name="len">initial valid length of buffer</param>
     /// <returns>new valid length, stemmed</returns>
     internal virtual int Stem(char[] s, int len)
     {

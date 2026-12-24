@@ -21,10 +21,23 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor is used to convert <see cref="FieldQueryNode"/>s to <see cref="PointRangeQueryNode"/>s. It
+/// looks for <c>ConfigurationKeys.POINTS_CONFIG</c> set in the <see cref="FieldConfig"/> of every <see cref="FieldQueryNode"/> found. If <c>ConfigurationKeys.POINTS_CONFIG</c> is found, it considers that
+/// <see cref="FieldQueryNode"/> to be a numeric query and convert it to <see cref="PointRangeQueryNode"/> with
+/// upper and lower inclusive and lower and upper equals to the value represented by the <see cref="FieldQueryNode"/> converted to <see cref="Number"/>. It means that <b>field:1</b> is converted to
+/// <b>field:[1 TO 1]</b>. <br/>
+/// <br/>
+/// Note that <see cref="FieldQueryNode"/>s children of a <see cref="RangeQueryNode{T}"/> are ignored.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.POINTS_CONFIG</c></remarks>
+/// <seealso cref="FieldQueryNode"/>
+/// <seealso cref="PointsConfig"/>
+/// <seealso cref="PointQueryNode"/>
 public class PointQueryNodeProcessor : QueryNodeProcessorImpl
 {
     /// <summary>
-    /// Constructs a {@link PointQueryNodeProcessor} object.
+    /// Constructs a <see cref="PointQueryNodeProcessor"/> object.
     /// </summary>
     public PointQueryNodeProcessor()
     {

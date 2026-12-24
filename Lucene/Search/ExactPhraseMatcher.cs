@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: Find exact phrases
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ExactPhraseMatcher : PhraseMatcher
 {
     private class PostingsAndPosition
@@ -104,8 +108,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     }
 
     /// <summary>
-    /// Advance the given pos enum to the first position on or after {@code target}. Return {@code
-    /// false} if the enum was exhausted before reaching {@code target} and {@code true} otherwise.
+    /// Advance the given pos enum to the first position on or after <c>target</c>. Return <c>false</c> if the enum was exhausted before reaching <c>target</c> and <c>true</c> otherwise.
     /// </summary>
     private static bool AdvancePosition(PostingsAndPosition posting, int target)
     {
@@ -248,7 +251,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         }
 
         /// <summary>
-        /// Return the minimum level whose impacts are valid up to {@code docIdUpTo}, or {@code -1}
+        /// Return the minimum level whose impacts are valid up to <c>docIdUpTo</c>, or <c>-1</c>
         /// if there is no such level.
         /// </summary>
         private int GetLevel(Impacts impacts, int docIdUpTo)

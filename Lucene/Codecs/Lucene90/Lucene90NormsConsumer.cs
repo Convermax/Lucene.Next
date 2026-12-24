@@ -6,6 +6,9 @@ using static Lucene.Codecs.Lucene90.Lucene90NormsFormat;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// Writer for <see cref="Lucene90NormsFormat"/>
+/// </summary>
 internal sealed class Lucene90NormsConsumer : NormsConsumer
 {
     internal IndexOutput data, meta;

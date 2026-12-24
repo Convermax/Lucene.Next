@@ -1,5 +1,9 @@
 namespace Lucene.Util.Mutable;
 
+/// <summary>
+/// Base class for all mutable values.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class MutableValue : IComparable<MutableValue>
 {
     public bool exists = true;

@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Contains static functions that aid the implementation of <see cref="Matches"/> and <see cref="MatchesIterator"/> interfaces.
+/// </summary>
 public sealed class MatchesUtils
 {
     // static functions only
@@ -40,7 +43,7 @@ public sealed class MatchesUtils
     }
 
     /// <summary>
-    /// Amalgamate a collection of {@link Matches} into a single object
+    /// Amalgamate a collection of <see cref="Matches"/> into a single object
     /// </summary>
     public static Matches FromSubMatches(IList<Matches> subMatches)
     {
@@ -174,10 +177,12 @@ public sealed class MatchesUtils
     }
 
     /// <summary>
-    /// Create a MatchesIterator that is a disjunction over a list of terms extracted from a {@link
-    /// BytesRefIterator}.
-    ///
-    /// <p>Only terms that have at least one match in the given document will be included
+    /// <para>
+    /// Create a MatchesIterator that is a disjunction over a list of terms extracted from a <see cref="BytesRefIterator"/>.
+    /// </para>
+    /// <para>
+    /// Only terms that have at least one match in the given document will be included
+    /// </para>
     /// </summary>
     public static MatchesIterator Disjunction(LeafReaderContext context, int doc, Query query, string field, BytesRefIterator terms)
     {

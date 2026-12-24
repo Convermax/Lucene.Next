@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// A vectorization provider that leverages the Panama Vector API.
+/// </summary>
 internal sealed class PanamaVectorizationProvider : VectorizationProvider
 {
     private readonly VectorUtilSupport vectorUtilSupport;

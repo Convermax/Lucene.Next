@@ -2,6 +2,15 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Query that re-scores another Query with a <see cref="DoubleValuesSource"/> function and cut-off the
+/// results at top N. Unlike <see cref="Rescorer"/> which does rescoring at post-collection phase, this
+/// Query does the rescoring at rewrite() phase. The reason it operates in rewrite phase is to be
+/// compatible with KNN vector query, where the results are collected upfront, but it can work with
+/// any type of Query. Unlike or <c>FunctionScoreQuery</c>, this Query will work even with the
+/// no-scoring <see cref="ScoreMode"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class RescoreTopNQuery : Query
 {
     /// <summary>
@@ -18,10 +27,10 @@ public class RescoreTopNQuery : Query
     /// Execute the inner Query, re-score using a customizable DoubleValueSource and trim down the
     /// result to k
     /// </summary>
-    /// <param name = "query">the query to execute as initial phase</param>
-    /// <param name = "valuesSource">the double value source to re-score</param>
-    /// <param name = "n">the number of documents to find</param>
-    /// <exception cref = "IllegalArgumentException">if <code>n</code> is less than 1</exception>
+    /// <param name="query">the query to execute as initial phase</param>
+    /// <param name="valuesSource">the double value source to re-score</param>
+    /// <param name="n">the number of documents to find</param>
+    /// <exception cref="ArgumentException">if <c>n</c> is less than 1</exception>
     public RescoreTopNQuery(Query query, DoubleValuesSource valuesSource, int n)
     {
         if (n < 1)
@@ -85,18 +94,21 @@ public class RescoreTopNQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Starts the loads for the candidates ahead of the scoring position, so that more than one read
     /// is in flight when the values live on slow storage.
-    ///
-    /// <p>Candidates are held in a fixed-size ring rather than buffered in full: a rerank shortlist
+    /// </para>
+    /// <para>
+    /// Candidates are held in a fixed-size ring rather than buffered in full: a rerank shortlist
     /// can be large, and its size is a function of the query rather than of the index. Each iteration
     /// issues the prefetch for one candidate and, once the ring is full, scores the oldest one, which
-    /// by then has had a whole window of candidates' worth of time to load. That keeps {@link
-    /// #PREFETCH_WINDOW} reads in flight from end to end instead of draining every time a batch is
+    /// by then has had a whole window of candidates' worth of time to load. That keeps <see cref="PREFETCH_WINDOW"/> reads in flight from end to end instead of draining every time a batch is
     /// scored. The ring spans segments, because a shortlist is spread over all of them and a
     /// segment-at-a-time window would go idle at every boundary.
-    ///
-    /// <p>Only doc ids are buffered, never values.
+    /// </para>
+    /// <para>
+    /// Only doc ids are buffered, never values.
+    /// </para>
     /// </summary>
     private int RescoreWithPrefetch(IndexReader reader, Weight weight, DoubleValuesSource rewrittenValueSource, HitQueue queue)
     {
@@ -297,20 +309,23 @@ public class RescoreTopNQuery : Query
     }
 
     /// <summary>
-    /// Creates a {@code RescoreTopNQuery} that computes top N results using multi-vector similarity
+    /// <para>
+    /// Creates a <c>RescoreTopNQuery</c> that computes top N results using multi-vector similarity
     /// comparisons against a late interaction field.
-    ///
-    /// <p>Note: This query computes late interaction field similarity for the entire match-set of
+    /// </para>
+    /// <para>
+    /// Note: This query computes late interaction field similarity for the entire match-set of
     /// wrapped query, and returns a new query with only top-N hits in the match-set. This is typically
     /// useful in combining a query's results with other queries for hybrid search. To simply rerank
-    /// the top N hits without scoring entire match-set, see {@link LateInteractionRescorer}.
+    /// the top N hits without scoring entire match-set, see <see cref="LateInteractionRescorer"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "in">the inner Query to rescore</param>
-    /// <param name = "n">number of results to keep</param>
-    /// <param name = "fieldName">the {@link Lucene.document.LateInteractionField} for recomputing
+    /// <param name="in">the inner Query to rescore</param>
+    /// <param name="n">number of results to keep</param>
+    /// <param name="fieldName">the <c>Lucene.document.LateInteractionField</c> for recomputing
     ///     top N hits</param>
-    /// <param name = "queryVector">query multi-vector to use for similarity comparisons</param>
-    /// <param name = "vectorSimilarityFunction">function to use for vector similarity comparisons.</param>
+    /// <param name="queryVector">query multi-vector to use for similarity comparisons</param>
+    /// <param name="vectorSimilarityFunction">function to use for vector similarity comparisons.</param>
     public static Query CreateLateInteractionQuery(Query @in, int n, string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction)
     {
         LateInteractionFloatValuesSource valuesSource = new LateInteractionFloatValuesSource(fieldName, queryVector, vectorSimilarityFunction);

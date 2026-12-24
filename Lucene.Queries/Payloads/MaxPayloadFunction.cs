@@ -1,5 +1,13 @@
 namespace Lucene.Queries.Payloads;
 
+/// <summary>
+/// <para>
+/// Returns the maximum payload score seen, else 1 if there are no payloads on the doc.
+/// </para>
+/// <para>
+/// Is thread safe and completely reusable.
+/// </para>
+/// </summary>
 public class MaxPayloadFunction : PayloadFunction
 {
     public override float CurrentScore(int docId, string field, int start, int end, int numPayloadsSeen, float currentScore, float currentPayloadScore)

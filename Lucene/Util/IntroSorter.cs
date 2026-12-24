@@ -1,5 +1,19 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// <see cref="Sorter"/> implementation based on a variant of the quicksort algorithm called <see href="http://en.wikipedia.org/wiki/Introsort">introsort</see>: when the recursion level exceeds the
+/// log of the length of the array to sort, it falls back to heapsort. This prevents quicksort from
+/// running into its worst-case quadratic runtime. Selects the pivot using Tukey's ninther
+/// median-of-medians, and partitions using Bentley-McIlroy 3-way partitioning. Small ranges are
+/// sorted with insertion sort.
+/// </para>
+/// <para>
+/// This algorithm is <b>NOT</b> stable. It's fast on most data shapes, especially with low
+/// cardinality. If the data to sort is known to be strictly ascending or descending, prefer <see cref="TimSorter"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class IntroSorter : Sorter
 {
     /// <summary>
@@ -7,7 +21,7 @@ public abstract class IntroSorter : Sorter
     /// </summary>
     internal static readonly int SINGLE_MEDIAN_THRESHOLD = 40;
     /// <summary>
-    /// Create a new {@link IntroSorter}.
+    /// Create a new <see cref="IntroSorter"/>.
     /// </summary>
     public IntroSorter()
     {
@@ -20,11 +34,14 @@ public abstract class IntroSorter : Sorter
     }
 
     /// <summary>
+    /// <para>
     /// Sorts between from (inclusive) and to (exclusive) with intro sort.
-    ///
-    /// <p>Sorts small ranges with insertion sort. Fallbacks to heap sort to avoid quadratic worst
+    /// </para>
+    /// <para>
+    /// Sorts small ranges with insertion sort. Fallbacks to heap sort to avoid quadratic worst
     /// case. Selects the pivot with medians and partitions with the Bentley-McIlroy fast 3-ways
     /// algorithm (Engineering a Sort Function, Bentley-McIlroy).
+    /// </para>
     /// </summary>
     internal virtual void Sort(int from, int to, int maxDepth)
     {

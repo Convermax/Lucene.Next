@@ -4,6 +4,28 @@ using Snowball;
 
 namespace Lucene.Analysis.Snowball;
 
+/// <summary>
+/// <para>
+/// A filter that stems words using a Snowball-generated stemmer.
+/// </para>
+/// <para>
+/// Available stemmers are listed in <c>org.tartarus.snowball.ext</c>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: SnowballFilter expects lowercased text.
+/// </para>
+/// <list type="bullet">
+/// <item><description>For the Turkish language, see <see cref="Lucene.Analysis.Tr.TurkishLowerCaseFilter"/>.</description></item>
+/// <item><description>For other languages, see <c>LowerCaseFilter</c>.</description></item>
+/// </list>
+/// <para>
+/// Note: This filter is aware of the <see cref="KeywordAttribute"/>. To prevent certain terms from
+/// being passed to the stemmer <c>KeywordAttribute.IsKeyword()</c> should be set to <c>true</c> in a previous <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// <para>
+/// Note: For including the original term as well as the stemmed version, see <c>Lucene.Analysis.Miscellaneous.KeywordRepeatFilterFactory</c>
+/// </para>
+/// </summary>
 public sealed class SnowballFilter : TokenFilter
 {
     private readonly SnowballStemmer stemmer;
@@ -17,14 +39,16 @@ public sealed class SnowballFilter : TokenFilter
     }
 
     /// <summary>
+    /// <para>
     /// Construct the named stemming filter.
-    ///
-    /// <p>Available stemmers are listed in {@link org.tartarus.snowball.ext}. The name of a stemmer is
-    /// the part of the class name before "Stemmer", e.g., the stemmer in {@link
-    /// org.tartarus.snowball.ext.EnglishStemmer} is named "English".
+    /// </para>
+    /// <para>
+    /// Available stemmers are listed in <c>org.tartarus.snowball.ext</c>. The name of a stemmer is
+    /// the part of the class name before "Stemmer", e.g., the stemmer in <c>org.tartarus.snowball.ext.EnglishStemmer</c> is named "English".
+    /// </para>
     /// </summary>
-    /// <param name = "in">the input tokens to stem</param>
-    /// <param name = "name">the name of a stemmer</param>
+    /// <param name="in">the input tokens to stem</param>
+    /// <param name="name">the name of a stemmer</param>
     public SnowballFilter(TokenStream @in, string name) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

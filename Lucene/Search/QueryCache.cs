@@ -1,12 +1,17 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A cache for queries.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="LRUQueryCache"/>
 public interface QueryCache
 {
     /// <summary>
-    /// Return a wrapper around the provided <code>weight</code> that will cache matching docs
-    /// per-segment accordingly to the given <code>policy</code>. NOTE: The returned weight will only
+    /// Return a wrapper around the provided <c>weight</c> that will cache matching docs
+    /// per-segment accordingly to the given <c>policy</c>. NOTE: The returned weight will only
     /// be equivalent if scores are not needed.
     /// </summary>
-    /// <remarks>@seeCollector#scoreMode()</remarks>
+    /// <remarks>See <c>Collector.ScoreMode()</c></remarks>
     Weight DoCache(Weight weight, QueryCachingPolicy policy);
 }

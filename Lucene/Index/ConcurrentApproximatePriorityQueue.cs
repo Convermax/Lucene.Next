@@ -1,5 +1,10 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Concurrent version of <see cref="ApproximatePriorityQueue{T}"/>, which trades a bit more of ordering for
+/// better concurrency by maintaining multiple sub <see cref="ApproximatePriorityQueue{T}"/>s that are locked
+/// independently. The number of subs is computed dynamically based on hardware concurrency.
+/// </summary>
 internal sealed class ConcurrentApproximatePriorityQueue<T>
 {
     internal static readonly int MIN_CONCURRENCY = 1;

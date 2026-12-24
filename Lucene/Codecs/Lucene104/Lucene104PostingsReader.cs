@@ -9,15 +9,19 @@ using static Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.D
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Concrete class that reads docId(maybe frq,pos,offset,payloads) list with postings format.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene104PostingsReader : PostingsReaderBase
 {
     internal static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();
 
+    // Ahead of Java: #17024, a postings enum allocates its buffers when it needs them
     /// <summary>
     /// Frequencies returned by postings enums that do not need frequencies. This array is shared
     /// across all such postings enums and must never be modified.
     /// </summary>
-    // Ahead of Java: #17024, a postings enum allocates its buffers when it needs them
     private static readonly int[] ALL_ONES_FREQS = Enumerable.Repeat(1, BLOCK_SIZE).ToArray();
 
     private static bool AllOnes(int[] buffer)
@@ -239,7 +243,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             /// </summary>
             PACKED,
             /// <summary>
-            /// Deltas between consecutive docs are stored using unary coding, ie. {@code delta-1} zero
+            /// Deltas between consecutive docs are stored using unary coding, ie. <c>delta-1</c> zero
             /// bits followed by a one bit, ie. the block is encoded as an offset plus a bit set.
             /// </summary>
             UNARY
@@ -1629,9 +1633,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private readonly Lucene104PostingsReader pclass;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeLucene104PostingsWriter#writeVInt15(Lucene.store.DataOutput, int)</remarks>
+    /// <seealso cref="Lucene104PostingsWriter.WriteVInt15(DataOutput, int)"/>
     internal static int ReadVInt15(DataInput @in)
     {
         short s = @in.ReadShort();
@@ -1645,9 +1647,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         }
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeLucene104PostingsWriter#writeVLong15(Lucene.store.DataOutput, long)</remarks>
+    /// <seealso cref="Lucene104PostingsWriter.WriteVLong15(DataOutput, long)"/>
     internal static long ReadVLong15(DataInput @in)
     {
         short s = @in.ReadShort();

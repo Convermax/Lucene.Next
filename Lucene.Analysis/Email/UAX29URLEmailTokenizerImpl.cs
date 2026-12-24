@@ -2,6 +2,30 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Email;
 
+/// <summary>
+/// <para>
+/// This class implements Word Break rules from the Unicode Text Segmentation
+/// algorithm, as specified in
+/// <see href="http://unicode.org/reports/tr29/">Unicode Standard Annex #29</see>
+/// URLs and email addresses are also tokenized according to the relevant RFCs.
+/// </para>
+/// <para>
+/// Tokens produced are of the following types:
+/// </para>
+/// <list type="bullet">
+/// <item><description>&lt;ALPHANUM&gt;: A sequence of alphabetic and numeric characters</description></item>
+/// <item><description>&lt;NUM&gt;: A number</description></item>
+/// <item><description>&lt;URL&gt;: A URL</description></item>
+/// <item><description>&lt;EMAIL&gt;: An email address</description></item>
+/// <item><description>&lt;SOUTHEAST_ASIAN&gt;: A sequence of characters from South and Southeast
+///       Asian languages, including Thai, Lao, Myanmar, and Khmer</description></item>
+/// <item><description>&lt;IDEOGRAPHIC&gt;: A single CJKV ideographic character</description></item>
+/// <item><description>&lt;HIRAGANA&gt;: A single hiragana character</description></item>
+/// <item><description>&lt;KATAKANA&gt;: A sequence of katakana characters</description></item>
+/// <item><description>&lt;HANGUL&gt;: A sequence of Hangul characters</description></item>
+/// <item><description>&lt;EMOJI&gt;: A sequence of Emoji characters</description></item>
+/// </list>
+/// </summary>
 public sealed class UAX29URLEmailTokenizerImpl
 {
     /// <summary>
@@ -12,6 +36,9 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// Initial size of the lookahead buffer.
     /// </summary>
     private const int INIT_ZZ_BUFFERSIZE = 255;
+    /// <summary>
+    /// Initial size of the lookahead buffer.
+    /// </summary>
     private int ZZ_BUFFERSIZE = INIT_ZZ_BUFFERSIZE;
     /// <summary>
     /// Lexical states.
@@ -11177,12 +11204,12 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// </summary>
     private static readonly int ZZ_PUSHBACK_2BIG = 2;
     /// <summary>
-    /// Error messages for {@link #ZZ_UNKNOWN_ERROR}, {@link #ZZ_NO_MATCH}, and
-    /// {@link #ZZ_PUSHBACK_2BIG} respectively.
+    /// Error messages for <see cref="ZZ_UNKNOWN_ERROR"/>, <see cref="ZZ_NO_MATCH"/>, and
+    /// <see cref="ZZ_PUSHBACK_2BIG"/> respectively.
     /// </summary>
     private static readonly string[] ZZ_ERROR_MSG = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
     /// <summary>
-    /// ZZ_ATTRIBUTE[aState] contains the attributes of state {@code aState}
+    /// ZZ_ATTRIBUTE[aState] contains the attributes of state <c>aState</c>
     /// </summary>
     private static readonly int[] ZZ_ATTRIBUTE = ZzUnpackAttribute();
     private const string ZZ_ATTRIBUTE_PACKED_0 = "\u0002\u0000\u0001\t\"\u0001\u0007\u0000\u0001\u0001\u0005\u0000\u0008\u0001\u0002\u0000\u0001\u0001" +
@@ -11346,7 +11373,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// </summary>
     private int zzLexicalState = YYINITIAL;
     /// <summary>
-    /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
+    /// This buffer contains the current text to be matched and is the source of the <see cref="Yytext()"/>
     /// string.
     /// </summary>
     private char[] zzBuffer = new char[Math.Min(INIT_ZZ_BUFFERSIZE, ZzMaxBufferLen())];
@@ -11359,7 +11386,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// </summary>
     private int zzCurrentPos;
     /// <summary>
-    /// Marks the beginning of the {@link #yytext()} string in the buffer.
+    /// Marks the beginning of the <see cref="Yytext()"/> string in the buffer.
     /// </summary>
     private int zzStartRead;
     /// <summary>
@@ -11369,14 +11396,17 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Whether the scanner is at the end of file.
     /// </summary>
-    /// <remarks>@see#yyatEOF</remarks>
+    /// <seealso cref="YyatEOF"/>
     private bool zzAtEOF;
     /// <summary>
-    /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    ///
-    /// <p>When the last char read from the input is a lead/high surrogate, {@link #zzRefill} will hold
-    /// it back at {@code zzBuffer[zzEndRead]} until the next refill, and {@code zzFinalHighSurrogate}
+    /// <para>
+    /// The number of occupied positions in <c>ZzBuffer</c> beyond <c>ZzEndRead</c>.
+    /// </para>
+    /// <para>
+    /// When the last char read from the input is a lead/high surrogate, <see cref="ZzRefill"/> will hold
+    /// it back at <c>zzBuffer[zzEndRead]</c> until the next refill, and <c>zzFinalHighSurrogate</c>
     /// will be 1. Otherwise, it will be 0.
+    /// </para>
     /// </summary>
     private int zzFinalHighSurrogate = 0;
     /// <summary>
@@ -11409,12 +11439,15 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// </summary>
     public static readonly int NUMERIC_TYPE = UAX29URLEmailTokenizer.NUM;
     /// <summary>
+    /// <para>
     /// Chars in class \p{Line_Break = Complex_Context} are from South East Asian
     /// scripts (Thai, Lao, Myanmar, Khmer, etc.).  Sequences of these are kept
     /// together as as a single token rather than broken up, because the logic
     /// required to break them at word boundaries is too complex for UAX#29.
-    /// <p>
+    /// </para>
+    /// <para>
     /// See Unicode Line Breaking Algorithm: http://www.unicode.org/reports/tr14/#SA
+    /// </para>
     /// </summary>
     public static readonly int SOUTH_EAST_ASIAN_TYPE = UAX29URLEmailTokenizer.SOUTHEAST_ASIAN;
     /// <summary>
@@ -11476,7 +11509,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Creates a new scanner
     /// </summary>
-    /// <param name = "">in  the java.io.Reader to read input from.</param>
+    /// <param name="in">the java.io.Reader to read input from.</param>
     public UAX29URLEmailTokenizerImpl(TextReader @in)
     {
         this.zzReader = @in;
@@ -11511,8 +11544,8 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// Refills the input buffer. Unlike in the default skeleton, the buffer never grows: once it is
     /// full, the scanner is told there is no more input, which cuts the current token short.
     /// </summary>
-    /// <returns>{@code false} iff there was new input.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs</exception>
+    /// <returns><c>false</c> iff there was new input.</returns>
+    /// <exception cref="IOException">if any I/O-Error occurs</exception>
     private bool ZzRefill()
     {
         /* a high surrogate held back by the previous refill is part of the input again */
@@ -11578,7 +11611,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Closes the input reader.
     /// </summary>
-    /// <exception cref = "java.io.IOException">if the reader could not be closed.</exception>
+    /// <exception cref="IOException">if the reader could not be closed.</exception>
     public void Yyclose()
     {
         // indicate end of file
@@ -11592,16 +11625,21 @@ public sealed class UAX29URLEmailTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Resets the scanner to read from a new input stream.
-    ///
-    /// <p>Does not close the old reader.
-    ///
-    /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
-    /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    ///
-    /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
+    /// <para>
+    /// Does not close the old reader.
+    /// </para>
+    /// <para>
+    /// All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
+    /// buffer is discarded and lost). Lexical state is set to <c>YYINITIAL</c>.
+    /// </para>
+    /// <para>
+    /// Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
     /// </summary>
-    /// <param name = "reader">The new input stream.</param>
+    /// <param name="reader">The new input stream.</param>
     public void Yyreset(TextReader reader)
     {
         zzReader = reader;
@@ -11669,12 +11707,15 @@ public sealed class UAX29URLEmailTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Returns the character at the given position from the matched text.
-    ///
-    /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
+    /// </para>
+    /// <para>
+    /// It is equivalent to <c>yytext().charAt(pos)</c>, but faster.
+    /// </para>
     /// </summary>
-    /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
-    /// <returns>the character at {@code position}.</returns>
+    /// <param name="position">the position of the character to fetch. A value from 0 to <c>yylength()-1</c>.</param>
+    /// <returns>the character at <c>position</c>.</returns>
     public char Yycharat(int position)
     {
         return zzBuffer[zzStartRead + position];
@@ -11690,18 +11731,23 @@ public sealed class UAX29URLEmailTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Reports an error that occurred while scanning.
-    ///
-    /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
+    /// </para>
+    /// <para>
+    /// In a well-formed scanner (no or only correct usage of <c>yypushback(int)</c> and a
     /// match-all fallback rule) this method will only be called with things that
     /// "Can't Possibly Happen".
-    ///
-    /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
+    /// </para>
+    /// <para>
+    /// If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    ///
-    /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
+    /// <para>
+    /// Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
     /// </summary>
-    /// <param name = "errorCode">the code of the error message to display.</param>
+    /// <param name="errorCode">the code of the error message to display.</param>
     private static void ZzScanError(int errorCode)
     {
         string message;
@@ -11718,12 +11764,15 @@ public sealed class UAX29URLEmailTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Pushes the specified amount of characters back into the input stream.
-    ///
-    /// <p>They will be read again by then next call of the scanning method.
+    /// </para>
+    /// <para>
+    /// They will be read again by then next call of the scanning method.
+    /// </para>
     /// </summary>
-    /// <param name = "number">the number of characters to be read again. This number must not be greater than
-    ///     {@link #yylength()}.</param>
+    /// <param name="number">the number of characters to be read again. This number must not be greater than
+    ///     <see cref="Yylength()"/>.</param>
     public void Yypushback(int number)
     {
         if (number > Yylength())
@@ -11736,7 +11785,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// or an I/O-Error occurs.
     /// </summary>
     /// <returns>the next token.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs.</exception>
+    /// <exception cref="IOException">if any I/O-Error occurs.</exception>
     public int GetNextToken()
     {
         int zzInput;

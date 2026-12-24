@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2Vec;
 
+/// <summary>
+/// Supply Word2Vec Word2VecSynonymProvider cache avoiding that multiple instances of
+/// Word2VecSynonymFilterFactory will instantiate multiple instances of the same SynonymProvider.
+/// Assumes synonymProvider implementations are thread-safe.
+/// </summary>
 public class Word2VecSynonymProviderFactory
 {
     public enum Word2VecSupportedFormats

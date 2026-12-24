@@ -15,6 +15,29 @@ using Lucene.Store;
 
 namespace Lucene.Misc.Store;
 
+/// <summary>
+/// <para>
+/// A <see cref="Directory"/> implementation for all Unixes and Windows that uses DIRECT I/O to bypass OS
+/// level IO caching during merging. For all other cases (searching, writing) we delegate to the
+/// provided Directory instance.
+/// </para>
+/// <para>
+/// See Overview for more
+/// details.
+/// </para>
+/// <para>
+/// <b>WARNING</b>: this code is very new and quite easily could contain horrible bugs.
+/// </para>
+/// <para>
+/// This directory passes Solr and Lucene tests on Linux, OS X, and Windows; other systems should
+/// work but have not been tested! Use at your own risk.
+/// </para>
+/// <para>
+/// @throws UnsupportedOperationException if the operating system, file system or JDK does not
+/// support Direct I/O or a sufficient equivalent.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class DirectIODirectory : FilterDirectory
 {
     /// <summary>
@@ -29,24 +52,26 @@ public class DirectIODirectory : FilterDirectory
     private readonly int blockSize, mergeBufferSize;
     private readonly long minBytesDirect;
     internal volatile bool isOpen = true;
+    // visible for test
     /// <summary>
-    /// Reference to {@code com.sun.nio.file.ExtendedOpenOption.DIRECT} by reflective class and enum
+    /// <para>
+    /// Reference to <c>com.sun.nio.file.ExtendedOpenOption.DIRECT</c> by reflective class and enum
     /// lookup. There are two reasons for using this instead of directly referencing
     /// ExtendedOpenOption.DIRECT:
-    ///
-    /// <ol>
-    ///   <li>ExtendedOpenOption.DIRECT is OpenJDK's internal proprietary API. This API causes
+    /// </para>
+    /// <list type="number">
+    /// <item><description>ExtendedOpenOption.DIRECT is OpenJDK's internal proprietary API. This API causes
     ///       un-suppressible(?) warning to be emitted when compiling with --release flag and value N,
     ///       where N is smaller than the version of javac used for compilation. For details, please
-    ///       refer to https://bugs.java.com/bugdatabase/view_bug.do?bug_id=JDK-8259039.
-    ///   <li>It is possible that Lucene is run using JDK that does not support
+    ///       refer to https://bugs.java.com/bugdatabase/view_bug.do?bug_id=JDK-8259039.</description></item>
+    /// <item><description>It is possible that Lucene is run using JDK that does not support
     ///       ExtendedOpenOption.DIRECT. In such a case, dynamic lookup allows us to bail out with
-    ///       UnsupportedOperationException with meaningful error message.
-    /// </ol>
-    ///
-    /// <p>This reference is {@code null}, if the JDK does not support direct I/O.
+    ///       UnsupportedOperationException with meaningful error message.</description></item>
+    /// </list>
+    /// <para>
+    /// This reference is <c>null</c>, if the JDK does not support direct I/O.
+    /// </para>
     /// </summary>
-     // visible for test
     internal static readonly OpenOption? ExtendedOpenOption_DIRECT;
     static DirectIODirectory()
     {
@@ -67,11 +92,11 @@ public class DirectIODirectory : FilterDirectory
     /// <summary>
     /// Create a new DirectIODirectory for the named location.
     /// </summary>
-    /// <param name = "delegate">Directory for non-merges, also used as reference to file system path.</param>
-    /// <param name = "mergeBufferSize">Size of buffer to use for merging.</param>
-    /// <param name = "minBytesDirect">Merges, or files to be opened for reading, smaller than this will not use
-    ///     direct IO. See {@link #DEFAULT_MIN_BYTES_DIRECT} and {@link #useDirectIO}.</param>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+    /// <param name="delegate">Directory for non-merges, also used as reference to file system path.</param>
+    /// <param name="mergeBufferSize">Size of buffer to use for merging.</param>
+    /// <param name="minBytesDirect">Merges, or files to be opened for reading, smaller than this will not use
+    ///     direct IO. See <see cref="DEFAULT_MIN_BYTES_DIRECT"/> and <see cref="UseDirectIO"/>.</param>
+    /// <exception cref="IOException">If there is a low-level I/O error</exception>
     public DirectIODirectory(FSDirectory @delegate, int mergeBufferSize, long minBytesDirect) : base(@delegate)
     {
         this.blockSize = checked((int)(Files.GetFileStore(@delegate.GetDirectory()).GetBlockSize()));
@@ -107,14 +132,13 @@ public class DirectIODirectory : FilterDirectory
     /// <summary>
     /// Determines if direct IO should be used for a file. By default this tests if it is a merge
     /// context and if the merge, when its size is known, or the file length exceeds the minimum size
-    /// (see {@link #DEFAULT_MIN_BYTES_DIRECT}). Subclasses may override method to enforce direct IO
+    /// (see <see cref="DEFAULT_MIN_BYTES_DIRECT"/>). Subclasses may override method to enforce direct IO
     /// for specific file types.
     /// </summary>
-    /// <param name = "name">file name (unused by default implementation)</param>
-    /// <param name = "context">information about merge size</param>
-    /// <param name = "fileLength">if available, gives the file length. Will be empty when requesting an {@link
-    ///     IndexOutput}.</param>
-    /// <returns>{@code true} if direct IO should be used; {@code false} if input/output should be
+    /// <param name="name">file name (unused by default implementation)</param>
+    /// <param name="context">information about merge size</param>
+    /// <param name="fileLength">if available, gives the file length. Will be empty when requesting an <see cref="IndexOutput"/>.</param>
+    /// <returns><c>true</c> if direct IO should be used; <c>false</c> if input/output should be
     ///     requested from delegate directory.</returns>
     protected virtual bool UseDirectIO(string name, Lucene.Store.IOContext context, OptionalLong fileLength)
     {
@@ -174,8 +198,8 @@ public class DirectIODirectory : FilterDirectory
         /// Creates a new instance of DirectIOIndexOutput for writing index output with direct IO
         /// bypassing OS buffer
         /// </summary>
-        /// <exception cref = "UnsupportedOperationException">if the JDK does not support Direct I/O</exception>
-        /// <exception cref = "IOException">if the operating system or filesystem does not support Direct I/O or a
+        /// <exception cref="NotSupportedException">if the JDK does not support Direct I/O</exception>
+        /// <exception cref="IOException">if the operating system or filesystem does not support Direct I/O or a
         ///     sufficient equivalent.</exception>
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
@@ -273,8 +297,8 @@ public class DirectIODirectory : FilterDirectory
         /// Creates a new instance of DirectIOIndexInput for reading index input with direct IO bypassing
         /// OS buffer
         /// </summary>
-        /// <exception cref = "UnsupportedOperationException">if the JDK does not support Direct I/O</exception>
-        /// <exception cref = "IOException">if the operating system or filesystem does not support support Direct I/O
+        /// <exception cref="NotSupportedException">if the JDK does not support Direct I/O</exception>
+        /// <exception cref="IOException">if the operating system or filesystem does not support support Direct I/O
         ///     or a sufficient equivalent.</exception>
         public DirectIOIndexInput(System.IO.FileSystemInfo path, int blockSize, int bufferSize) : base("DirectIOIndexInput(path=\"" + path + "\")")
         {

@@ -1,5 +1,11 @@
 namespace Lucene.Util.Mutable;
 
+/// <summary>
+/// <see cref="MutableValue"/> implementation of type <c>boolean</c>. When mutating instances of this
+/// object, the caller is responsible for ensuring that any instance where <c>exists</c> is set
+/// to <c>false</c> must also <c>value</c> set to <c>false</c> for proper
+/// operation.
+/// </summary>
 public class MutableValueBool : MutableValue
 {
     public bool value;

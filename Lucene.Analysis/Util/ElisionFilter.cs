@@ -2,6 +2,11 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// Removes elisions from a <see cref="Lucene.Analysis.TokenStream"/>. For example, "l'avion" (the plane) will be tokenized
+/// as "avion" (plane).
+/// </summary>
+/// <seealso href="http://fr.wikipedia.org/wiki/%C3%89lision">Elision in Wikipedia</seealso>
 public sealed class ElisionFilter : TokenFilter
 {
     private readonly CharArraySet articles;
@@ -9,8 +14,8 @@ public sealed class ElisionFilter : TokenFilter
     /// <summary>
     /// Constructs an elision filter with a Set of stop words
     /// </summary>
-    /// <param name = "input">the source {@link TokenStream}</param>
-    /// <param name = "articles">a set of stopword articles</param>
+    /// <param name="input">the source <see cref="Lucene.Analysis.TokenStream"/></param>
+    /// <param name="articles">a set of stopword articles</param>
     public ElisionFilter(TokenStream input, CharArraySet articles) : base(input)
     {
         this.articles = Objects.RequireNonNull(articles, "articles");
@@ -18,7 +23,7 @@ public sealed class ElisionFilter : TokenFilter
     }
 
     /// <summary>
-    /// Increments the {@link TokenStream} with a {@link CharTermAttribute} without elisioned start
+    /// Increments the <see cref="Lucene.Analysis.TokenStream"/> with a <see cref="CharTermAttribute"/> without elisioned start
     /// </summary>
     public override bool IncrementToken()
     {

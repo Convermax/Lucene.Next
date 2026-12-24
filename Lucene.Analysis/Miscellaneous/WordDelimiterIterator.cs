@@ -2,6 +2,11 @@ using static System.Globalization.UnicodeCategory;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// A BreakIterator-like API for iterating over subwords in text, according to
+/// WordDelimiterGraphFilter rules.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class WordDelimiterIterator
 {
     internal const byte LOWER = 0x01;
@@ -47,9 +52,12 @@ public sealed class WordDelimiterIterator
     /// </summary>
     internal readonly bool splitOnNumerics;
     /// <summary>
+    /// <para>
     /// If true, causes trailing "'s" to be removed for each subword. (Defaults to true)
-    ///
-    /// <p>"O'Neil's" =&gt; "O", "Neil"
+    /// </para>
+    /// <para>
+    /// "O'Neil's" =&gt; "O", "Neil"
+    /// </para>
     /// </summary>
     internal readonly bool stemEnglishPossessive;
     private readonly byte[] charTypeTable;
@@ -120,7 +128,7 @@ public sealed class WordDelimiterIterator
     /// <summary>
     /// Advance to the next subword in the string.
     /// </summary>
-    /// <returns>index of the next subword, or {@link #DONE} if all subwords have been returned</returns>
+    /// <returns>index of the next subword, or <see cref="DONE"/> if all subwords have been returned</returns>
     internal int Next()
     {
         current = end;
@@ -205,9 +213,9 @@ public sealed class WordDelimiterIterator
     /// <summary>
     /// Determines whether the transition from lastType to type indicates a break
     /// </summary>
-    /// <param name = "lastType">Last subword type</param>
-    /// <param name = "type">Current subword type</param>
-    /// <returns>{@code true} if the transition indicates a break, {@code false} otherwise</returns>
+    /// <param name="lastType">Last subword type</param>
+    /// <param name="type">Current subword type</param>
+    /// <returns><c>true</c> if the transition indicates a break, <c>false</c> otherwise</returns>
     private bool IsBreak(int lastType, int type)
     {
         if ((type & lastType) != 0)
@@ -238,7 +246,7 @@ public sealed class WordDelimiterIterator
     /// Determines if the current word contains only one subword. Note, it could be potentially
     /// surrounded by delimiters
     /// </summary>
-    /// <returns>{@code true} if the current word contains only one subword, {@code false} otherwise</returns>
+    /// <returns><c>true</c> if the current word contains only one subword, <c>false</c> otherwise</returns>
     internal bool IsSingleWord()
     {
         if (hasFinalPossessive)
@@ -279,8 +287,8 @@ public sealed class WordDelimiterIterator
     /// Determines if the text at the given position indicates an English possessive which should be
     /// removed
     /// </summary>
-    /// <param name = "pos">Position in the text to check if it indicates an English possessive</param>
-    /// <returns>{@code true} if the text at the position indicates an English possessive, {@code false}
+    /// <param name="pos">Position in the text to check if it indicates an English possessive</param>
+    /// <returns><c>true</c> if the text at the position indicates an English possessive, <c>false</c>
     ///     otherwise</returns>
     private bool EndsWithPossessive(int pos)
     {
@@ -334,40 +342,40 @@ public sealed class WordDelimiterIterator
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #ALPHA}
+    /// Checks if the given word type includes <see cref="ALPHA"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains ALPHA, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains ALPHA, <c>false</c> otherwise</returns>
     internal static bool IsAlpha(int type)
     {
         return (type & ALPHA) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #DIGIT}
+    /// Checks if the given word type includes <see cref="DIGIT"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains DIGIT, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains DIGIT, <c>false</c> otherwise</returns>
     internal static bool IsDigit(int type)
     {
         return (type & DIGIT) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #SUBWORD_DELIM}
+    /// Checks if the given word type includes <see cref="SUBWORD_DELIM"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains SUBWORD_DELIM, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains SUBWORD_DELIM, <c>false</c> otherwise</returns>
     internal static bool IsSubwordDelim(int type)
     {
         return (type & SUBWORD_DELIM) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #UPPER}
+    /// Checks if the given word type includes <see cref="UPPER"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains UPPER, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains UPPER, <c>false</c> otherwise</returns>
     internal static bool IsUpper(int type)
     {
         return (type & UPPER) != 0;

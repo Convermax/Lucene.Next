@@ -5,6 +5,11 @@ using Lucene.Store;
 
 namespace Lucene.Internal.Tests;
 
+/// <summary>
+/// A set of static methods returning accessors for internal, package-private functionality in
+/// Lucene. All getters may only be called by the Lucene Test Framework module. Setters are
+/// initialized once on startup.
+/// </summary>
 public sealed class TestSecrets
 {
     private static void EnsureInitialized(Type clazz)
@@ -22,7 +27,7 @@ public sealed class TestSecrets
     }
 
     /// <summary>
-    /// Return the accessor to internal secrets for an {@link IndexReader}.
+    /// Return the accessor to internal secrets for an <see cref="IndexReader"/>.
     /// </summary>
     public static IndexPackageAccess GetIndexPackageAccess()
     {
@@ -36,7 +41,7 @@ public sealed class TestSecrets
     }
 
     /// <summary>
-    /// Return the accessor to internal secrets for an {@link ConcurrentMergeScheduler}.
+    /// Return the accessor to internal secrets for an <see cref="ConcurrentMergeScheduler"/>.
     /// </summary>
     public static ConcurrentMergeSchedulerAccess GetConcurrentMergeSchedulerAccess()
     {
@@ -50,7 +55,7 @@ public sealed class TestSecrets
     }
 
     /// <summary>
-    /// Return the accessor to internal secrets for an {@link SegmentReader}.
+    /// Return the accessor to internal secrets for an <see cref="SegmentReader"/>.
     /// </summary>
     public static SegmentReaderAccess GetSegmentReaderAccess()
     {
@@ -64,7 +69,7 @@ public sealed class TestSecrets
     }
 
     /// <summary>
-    /// Return the accessor to internal secrets for an {@link IndexWriter}.
+    /// Return the accessor to internal secrets for an <see cref="IndexWriter"/>.
     /// </summary>
     public static IndexWriterAccess GetIndexWriterAccess()
     {
@@ -78,7 +83,7 @@ public sealed class TestSecrets
     }
 
     /// <summary>
-    /// Return the accessor to internal secrets for an {@link FilterIndexInput}.
+    /// Return the accessor to internal secrets for an <see cref="FilterIndexInput"/>.
     /// </summary>
     public static FilterIndexInputAccess GetFilterInputIndexAccess()
     {

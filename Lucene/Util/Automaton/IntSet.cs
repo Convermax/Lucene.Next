@@ -4,14 +4,14 @@ internal abstract class IntSet
 {
     /// <summary>
     /// Return an array representation of this int set's values. Values are valid for indices [0,
-    /// {@link #size()}). If this is a mutable int set, then changes to the set are not guaranteed to
+    /// <see cref="Size()"/>). If this is a mutable int set, then changes to the set are not guaranteed to
     /// be visible in this array.
     /// </summary>
-    /// <returns>an array containing the values for this set, guaranteed to be at least {@link #size()}
+    /// <returns>an array containing the values for this set, guaranteed to be at least <see cref="Size()"/>
     ///     elements</returns>
     internal abstract int[] GetArray();
     /// <summary>
-    /// Guaranteed to be less than or equal to the length of the array returned by {@link #getArray()}.
+    /// Guaranteed to be less than or equal to the length of the array returned by <see cref="GetArray()"/>.
     /// </summary>
     /// <returns>The number of values in this set.</returns>
     internal abstract int Size();

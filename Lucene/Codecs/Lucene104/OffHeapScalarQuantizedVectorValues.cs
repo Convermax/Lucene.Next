@@ -11,6 +11,10 @@ using Lucene.Util.Quantization;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Scalar quantized vector values loaded from off-heap
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorValues
 {
     internal readonly int dimension;
@@ -123,7 +127,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     }
 
     /// <summary>
-    /// Packs two 4-bit values per output byte: the upper half holds {@code unpacked[i]}.
+    /// Packs two 4-bit values per output byte: the upper half holds <c>unpacked[i]</c>.
     /// </summary>
     public static void PackNibbles(byte[] unpacked, byte[] packed)
     {
@@ -137,7 +141,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     }
 
     /// <summary>
-    /// Unpacks two 4-bit values per input byte, the reverse of {@link #packNibbles}.
+    /// Unpacks two 4-bit values per input byte, the reverse of <see cref="PackNibbles"/>.
     /// </summary>
     public static void UnpackNibbles(byte[] packed, byte[] unpacked)
     {

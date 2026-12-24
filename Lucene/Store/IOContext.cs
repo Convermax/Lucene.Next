@@ -1,5 +1,14 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// IOContext holds additional details on the merge/search context. An IOContext object can never be
+/// passed as a <c>null</c> parameter to either <c>Lucene.Store.Directory.OpenInput(string, IOContext)</c> or <c>Lucene.Store.Directory.CreateOutput(string, IOContext)</c>
+/// </para>
+/// <para>
+/// Implementations of IOContext are immutable and thread-safe.
+/// </para>
+/// </summary>
 public interface IOContext
 {
     /// <summary>
@@ -29,30 +38,35 @@ public interface IOContext
     }
 
     /// <summary>
-    /// A default context for normal reads/writes. Use {@link #withHints} to specify additional
+    /// <para>
+    /// A default context for normal reads/writes. Use <c>WithHints</c> to specify additional
     /// information on how the file is to be used.
-    ///
-    /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
-    /// lucene.store.defaultReadAdvice}.
+    /// </para>
+    /// <para>
+    /// It will use <see cref="ReadAdvice.RANDOM"/> by default, unless set by system property <c>lucene.store.defaultReadAdvice</c>.
+    /// </para>
     /// </summary>
     public static readonly IOContext DEFAULT = new DefaultIOContext();
     /// <summary>
-    /// A default context for reads with {@link ReadAdvice#SEQUENTIAL}.
-    ///
-    /// <p>This context should only be used when the read operations will be performed in the same
+    /// <para>
+    /// A default context for reads with <see cref="ReadAdvice.SEQUENTIAL"/>.
+    /// </para>
+    /// <para>
+    /// This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
+    /// </para>
     /// </summary>
     public static readonly IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
 
     /// <summary>
     /// A default context for reads that are all performed in the same thread as the one that opens the
     /// underlying storage, which lets the directory confine the input to that thread. It carries no
-    /// {@link DataAccessHint}, so callers can set the access pattern with {@link #overrideHints}.
+    /// <see cref="DataAccessHint"/>, so callers can set the access pattern with <c>OverrideHints</c>.
     /// </summary>
     public static readonly IOContext READONCE_SINGLETHREAD = new DefaultIOContext(ReadOnceHint.INSTANCE);
 
     /// <summary>
-    /// Returns an {@link IOContext} for merging with the specified {@link MergeInfo}
+    /// Returns an <see cref="IOContext"/> for merging with the specified <see cref="MergeInfo"/>
     /// </summary>
     static IOContext Merge(MergeInfo mergeInfo)
     {
@@ -61,8 +75,8 @@ public interface IOContext
     }
 
     /// <summary>
-    /// Returns an {@link IOContext} for merging when the caller does not know how large the merge is.
-    /// Unlike {@link #merge(MergeInfo)}, {@link #mergeInfo()} on the returned context is {@code null}.
+    /// Returns an <see cref="IOContext"/> for merging when the caller does not know how large the merge is.
+    /// Unlike <see cref="Merge(MergeInfo)"/>, <c>MergeInfo()</c> on the returned context is <c>null</c>.
     /// </summary>
     static IOContext Merge()
     {
@@ -113,7 +127,7 @@ public interface IOContext
     }
 
     /// <summary>
-    /// Returns an {@link IOContext} for flushing with the specified {@link FlushInfo}
+    /// Returns an <see cref="IOContext"/> for flushing with the specified <see cref="FlushInfo"/>
     /// </summary>
     static IOContext Flush(FlushInfo flushInfo)
     {
@@ -165,16 +179,16 @@ public interface IOContext
     }
 
     /// <summary>
-    /// The {@link Context} this context is for
+    /// The <see cref="Context"/> this context is for
     /// </summary>
     Context DoContext();
     /// <summary>
-    /// Merge info, or {@code null} if {@link #context()} is not {@link Context#MERGE}, or if it is but
-    /// the caller does not know how large the merge is (see {@link #merge()}).
+    /// Merge info, or <c>null</c> if <see cref="Context"/> is not <see cref="Context.MERGE"/>, or if it is but
+    /// the caller does not know how large the merge is (see <see cref="Merge()"/>).
     /// </summary>
     MergeInfo MergeInfo();
     /// <summary>
-    /// Flush info, if {@link #context()} is {@link Context#FLUSH}
+    /// Flush info, if <see cref="Context"/> is <see cref="Context.FLUSH"/>
     /// </summary>
     FlushInfo FlushInfo();
     /// <summary>
@@ -182,7 +196,7 @@ public interface IOContext
     /// </summary>
     ISet<object> Hints();
     /// <summary>
-    /// Finds all hints of type {@code cls}
+    /// Finds all hints of type <c>cls</c>
     /// </summary>
     Stream<T> Hints<T>(Type cls)
     {
@@ -190,7 +204,7 @@ public interface IOContext
     }
 
     /// <summary>
-    /// Returns all the hints that are not of type {@code cls}
+    /// Returns all the hints that are not of type <c>cls</c>
     /// </summary>
     Stream<object> RemoveHints(Type cls)
     {
@@ -198,12 +212,15 @@ public interface IOContext
     }
 
     /// <summary>
+    /// <para>
     /// Returns an IOContext with the given hints.
-    ///
-    /// <p>The returned context has the same {@link #context()}, {@link #mergeInfo()}, and {@link
-    /// #flushInfo()} as this context.
-    ///
-    /// <p>This instance is immutable and unaffected by this method call.
+    /// </para>
+    /// <para>
+    /// The returned context has the same <see cref="Context"/>, <c>MergeInfo()</c>, and <c>FlushInfo()</c> as this context.
+    /// </para>
+    /// <para>
+    /// This instance is immutable and unaffected by this method call.
+    /// </para>
     /// </summary>
     IOContext WithHints(params object[] hints);
 
@@ -211,7 +228,7 @@ public interface IOContext
     /// Returns an IOContext with the given hints added to the ones it already has. A hint it already
     /// has is added once.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if that would give it two different hints of the same type</exception>
+    /// <exception cref="ArgumentException">if that would give it two different hints of the same type</exception>
     IOContext Union(params object[] hints)
     {
         HashSet<object> merged = new HashSet<object>(Hints());
@@ -220,13 +237,16 @@ public interface IOContext
     }
 
     /// <summary>
+    /// <para>
     /// Returns an IOContext with the given hints added to the ones it already has. A hint type that is
     /// already present is overridden by a hint of the same type passed in here.
-    ///
-    /// <p>Unlike {@link #union}, a hint of the same type as a given hint is replaced rather than
-    /// rejected, and unlike {@link #withHints}, existing hints of other types are preserved.
+    /// </para>
+    /// <para>
+    /// Unlike <c>Union</c>, a hint of the same type as a given hint is replaced rather than
+    /// rejected, and unlike <c>WithHints</c>, existing hints of other types are preserved.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if two of the given hints are of the same type</exception>
+    /// <exception cref="ArgumentException">if two of the given hints are of the same type</exception>
     IOContext OverrideHints(params object[] hints)
     {
         IList<object> merged = new List<object>(Hints());

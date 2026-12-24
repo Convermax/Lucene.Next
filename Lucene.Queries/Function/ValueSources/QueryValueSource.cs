@@ -5,6 +5,9 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>QueryValueSource</c> returns the relevance score of the query
+/// </summary>
 public class QueryValueSource : ValueSource
 {
     internal readonly Query q;

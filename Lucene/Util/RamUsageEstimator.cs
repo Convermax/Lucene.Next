@@ -5,6 +5,20 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Estimates the size (memory representation) of Java objects.
+/// </para>
+/// <para>
+/// This class uses assumptions that were discovered for the Hotspot virtual machine. If you use a
+/// non-OpenJDK/Oracle-based JVM, the measurements may be slightly wrong.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>See <c>ShallowSizeOf(object)</c></para>
+/// <para>See <c>ShallowSizeOfInstance(Class)</c></para>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public sealed class RamUsageEstimator
 {
     /// <summary>
@@ -87,6 +101,9 @@ public sealed class RamUsageEstimator
     /// </summary>
     internal static readonly bool JVM_IS_HOTSPOT_64BIT;
     /* Initialize constants and try to collect information about the JVM internals. */
+    /// <summary>
+    /// No instantiation.
+    /// </summary>
     static RamUsageEstimator()
     {
         RamUsageEstimatorBase();
@@ -138,7 +155,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY;
     /// <summary>
-    /// Aligns an object size to be the next multiple of {@link #NUM_BYTES_OBJECT_ALIGNMENT}.
+    /// Aligns an object size to be the next multiple of <see cref="NUM_BYTES_OBJECT_ALIGNMENT"/>.
     /// </summary>
     public static long AlignObjectSize(long size)
     {
@@ -147,7 +164,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Return the shallow size of the provided {@link Integer} object. Ignores the possibility that
+    /// Return the shallow size of the provided <see cref="int"/> object. Ignores the possibility that
     /// this object is part of the VM IntegerCache
     /// </summary>
     public static long SizeOf(int ignored)
@@ -156,7 +173,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Return the shallow size of the provided {@link Long} object. Ignores the possibility that this
+    /// Return the shallow size of the provided <see cref="long"/> object. Ignores the possibility that this
     /// object is part of the VM LongCache
     /// </summary>
     public static long SizeOf(long ignored)
@@ -253,8 +270,8 @@ public sealed class RamUsageEstimator
     public static readonly int MAX_DEPTH = 1;
     /// <summary>
     /// Returns the size in bytes of a Map object, including sizes of its keys and values, supplying
-    /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED} when object type is not well known. This method
-    /// recurses up to {@link #MAX_DEPTH}.
+    /// <see cref="UNKNOWN_DEFAULT_RAM_BYTES_USED"/> when object type is not well known. This method
+    /// recurses up to <see cref="MAX_DEPTH"/>.
     /// </summary>
     public static long SizeOfMap(IDictionary map)
     {
@@ -263,8 +280,7 @@ public sealed class RamUsageEstimator
 
     /// <summary>
     /// Returns the size in bytes of a Map object, including sizes of its keys and values, supplying
-    /// default object size when object type is not well known. This method recurses up to {@link
-    /// #MAX_DEPTH}.
+    /// default object size when object type is not well known. This method recurses up to <see cref="MAX_DEPTH"/>.
     /// </summary>
     public static long SizeOfMap(IDictionary map, long defSize)
     {
@@ -302,8 +318,8 @@ public sealed class RamUsageEstimator
 
     /// <summary>
     /// Returns the size in bytes of a Collection object, including sizes of its values, supplying
-    /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED} when object type is not well known. This method
-    /// recurses up to {@link #MAX_DEPTH}.
+    /// <see cref="UNKNOWN_DEFAULT_RAM_BYTES_USED"/> when object type is not well known. This method
+    /// recurses up to <see cref="MAX_DEPTH"/>.
     /// </summary>
     public static long SizeOfCollection(IReadOnlyCollection<object> collection)
     {
@@ -312,8 +328,7 @@ public sealed class RamUsageEstimator
 
     /// <summary>
     /// Returns the size in bytes of a Collection object, including sizes of its values, supplying
-    /// default object size when object type is not well known. This method recurses up to {@link
-    /// #MAX_DEPTH}.
+    /// default object size when object type is not well known. This method recurses up to <see cref="MAX_DEPTH"/>.
     /// </summary>
     public static long SizeOfCollection(IReadOnlyCollection<object> collection, long defSize)
     {
@@ -413,8 +428,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns the size in bytes of a Query object. Unknown query types will be estimated as {@link
-    /// #QUERY_DEFAULT_RAM_BYTES_USED}.
+    /// Returns the size in bytes of a Query object. Unknown query types will be estimated as <see cref="QUERY_DEFAULT_RAM_BYTES_USED"/>.
     /// </summary>
     public static long SizeOf(Query q)
     {
@@ -422,8 +436,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns the size in bytes of a Query object. Unknown query types will be estimated using {@link
-    /// #shallowSizeOf(Object)}, or using the supplied <code>defSize</code> parameter if its value is
+    /// Returns the size in bytes of a Query object. Unknown query types will be estimated using <see cref="ShallowSizeOf(object)"/>, or using the supplied <c>defSize</c> parameter if its value is
     /// greater than 0.
     /// </summary>
     public static long SizeOf(Query q, long defSize)
@@ -443,7 +456,7 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Best effort attempt to estimate the size in bytes of an undetermined object. Known types will
     /// be estimated according to their formulas, and all other object sizes will be estimated as
-    /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED}.
+    /// <see cref="UNKNOWN_DEFAULT_RAM_BYTES_USED"/>.
     /// </summary>
     public static long SizeOfObject(object o)
     {
@@ -453,7 +466,7 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Best effort attempt to estimate the size in bytes of an undetermined object. Known types will
     /// be estimated according to their formulas, and all other object sizes will be estimated using
-    /// {@link #shallowSizeOf(Object)}, or using the supplied <code>defSize</code> parameter if its
+    /// <see cref="ShallowSizeOf(object)"/>, or using the supplied <c>defSize</c> parameter if its
     /// value is greater than 0.
     /// </summary>
     public static long SizeOfObject(object o, long defSize)
@@ -556,8 +569,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns the size in bytes of the {@link Accountable} object, using its {@link
-    /// Accountable#ramBytesUsed()} method. Returns 0, if the {@link Accountable} object is null.
+    /// Returns the size in bytes of the <see cref="Accountable"/> object, using its <c>Accountable.RamBytesUsed()</c> method. Returns 0, if the <see cref="Accountable"/> object is null.
     /// </summary>
     public static long SizeOf(Accountable accountable)
     {
@@ -649,21 +661,24 @@ public sealed class RamUsageEstimator
         return SizeOf(arr);
     }
 
+    // Use this method instead of #shallowSizeOf(Object) to avoid costly reflection
     /// <summary>
     /// Returns the shallow size in bytes of the Object[] object.
     /// </summary>
-     // Use this method instead of #shallowSizeOf(Object) to avoid costly reflection
     public static long ShallowSizeOf(object[] arr)
     {
         return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)NUM_BYTES_OBJECT_REF * arr.Length);
     }
 
     /// <summary>
+    /// <para>
     /// Estimates a "shallow" memory usage of the given object. For arrays, this will be the memory
     /// taken by array storage (no subreferences will be followed). For objects, this will be the
     /// memory taken by the fields.
-    ///
-    /// <p>JVM object alignments are also applied.
+    /// </para>
+    /// <para>
+    /// JVM object alignments are also applied.
+    /// </para>
     /// </summary>
     public static long ShallowSizeOf(object obj)
     {
@@ -690,8 +705,8 @@ public sealed class RamUsageEstimator
     /// works with all conventional classes and primitive types, but not with arrays (the size then
     /// depends on the number of elements and varies from object to object).
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if {@code clazz} is an array class.</exception>
-    /// <remarks>@see#shallowSizeOf(Object)</remarks>
+    /// <exception cref="ArgumentException">if <c>clazz</c> is an array class.</exception>
+    /// <seealso cref="ShallowSizeOf(object)"/>
     public static long ShallowSizeOfInstance(Type clazz)
     {
         if (clazz.IsArray)
@@ -718,7 +733,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Return shallow size of any <code>array</code>.
+    /// Return shallow size of any <c>array</c>.
     /// </summary>
     private static long ShallowSizeOfArray(object array)
     {
@@ -741,11 +756,14 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// This method returns the maximum representation size of an object. <code>sizeSoFar</code> is the
-    /// object's size measured so far. <code>f</code> is the field being probed.
-    ///
-    /// <p>The returned offset will be the maximum of whatever was measured so far and <code>f</code>
+    /// <para>
+    /// This method returns the maximum representation size of an object. <c>sizeSoFar</c> is the
+    /// object's size measured so far. <c>f</c> is the field being probed.
+    /// </para>
+    /// <para>
+    /// The returned offset will be the maximum of whatever was measured so far and <c>f</c>
     /// field's offset and representation size (unaligned).
+    /// </para>
     /// </summary>
     public static long AdjustForField(long sizeSoFar, System.Reflection.FieldInfo f)
     {
@@ -756,7 +774,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns <code>size</code> in human-readable units (GB, MB, KB or bytes).
+    /// Returns <c>size</c> in human-readable units (GB, MB, KB or bytes).
     /// </summary>
     public static string HumanReadableUnits(long bytes)
     {
@@ -764,7 +782,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns <code>size</code> in human-readable units (GB, MB, KB or bytes).
+    /// Returns <c>size</c> in human-readable units (GB, MB, KB or bytes).
     /// </summary>
     public static string HumanReadableUnits(long bytes, string format, CultureInfo df)
     {
@@ -787,9 +805,8 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Return the size of the provided array of {@link Accountable}s by summing up the shallow size of
-    /// the array and the {@link Accountable#ramBytesUsed() memory usage} reported by each {@link
-    /// Accountable}.
+    /// Return the size of the provided array of <see cref="Accountable"/>s by summing up the shallow size of
+    /// the array and the memory usage reported by each <see cref="Accountable"/>.
     /// </summary>
     public static long SizeOf(Accountable[] accountables)
     {

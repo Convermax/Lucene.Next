@@ -3,6 +3,12 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class is passed each token produced by the analyzer on each field during indexing, and it
+/// stores these tokens in a hash table, and allocates separate byte streams per token. Consumers of
+/// this class, eg <see cref="FreqProxTermsWriter"/> and <see cref="TermVectorsConsumer"/>, write their own byte
+/// streams under each term.
+/// </summary>
 internal abstract class TermsHash
 {
     internal readonly TermsHash nextTermsHash;

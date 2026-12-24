@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
 
+/// <summary>
+/// Defines a way of converting payloads to float values, for use by <see cref="PayloadScoreQuery"/>
+/// </summary>
 public interface PayloadDecoder
 {
     /// <summary>
@@ -9,7 +12,7 @@ public interface PayloadDecoder
     /// </summary>
     public delegate float ComputePayloadFactor(BytesRef payload);
     /// <summary>
-    /// A {@link PayloadDecoder} that interprets the bytes of a payload as a float
+    /// A <see cref="PayloadDecoder"/> that interprets the bytes of a payload as a float
     /// </summary>
     internal static PayloadDecoder.ComputePayloadFactor FLOAT_DECODER = (bytes) => bytes == null ? 1 : bytes.bytes[bytes.offset];
 }

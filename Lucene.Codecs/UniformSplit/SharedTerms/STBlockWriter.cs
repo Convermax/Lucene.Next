@@ -3,6 +3,16 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// <para>
+/// Writes terms blocks with the Shared Terms format.
+/// </para>
+/// <para>
+/// As defined in <see cref="STUniformSplitTermsWriter"/>, all the fields terms are shared in the same
+/// dictionary. Each block line contains a term and all the fields <c>Lucene.Index.TermState</c>s for this term.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class STBlockWriter : BlockWriter
 {
     protected readonly HashSet<FieldMetadata> fieldsInBlock;
@@ -12,19 +22,22 @@ public class STBlockWriter : BlockWriter
     }
 
     /// <summary>
-    /// Adds a new {@link BlockLine} term for the current field.
-    ///
-    /// <p>This method determines whether the new term is part of the current block, or if it is part
+    /// <para>
+    /// Adds a new <see cref="Lucene.Codecs.UniformSplit.BlockLine"/> term for the current field.
+    /// </para>
+    /// <para>
+    /// This method determines whether the new term is part of the current block, or if it is part
     /// of the next block. In the latter case, a new block is started (including one or more of the
     /// lastly added lines), the current block is written to the block file, and the current block key
-    /// is added to the {@link lucene.codecs.uniformsplit.IndexDictionary.Builder}.
+    /// is added to the <c>lucene.codecs.uniformsplit.IndexDictionary.Builder</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "term">The block line term. The {@link BytesRef} instance is used directly, the caller is
+    /// <param name="term">The block line term. The <see cref="BytesRef"/> instance is used directly, the caller is
     ///     responsible to make a deep copy if needed. This is required because we keep a list of block
     ///     lines until we decide to write the current block, and each line must have a different term
     ///     instance.</param>
-    /// <param name = "termStates">Block line details for all fields in the line.</param>
-    /// <param name = "dictionaryBuilder">to which the block keys are added.</param>
+    /// <param name="termStates">Block line details for all fields in the line.</param>
+    /// <param name="dictionaryBuilder">to which the block keys are added.</param>
     public virtual void AddLine(BytesRef term, IList<FieldMetadataTermState> termStates, IndexDictionary.Builder dictionaryBuilder)
     {
         if (termStates.IsEmpty())

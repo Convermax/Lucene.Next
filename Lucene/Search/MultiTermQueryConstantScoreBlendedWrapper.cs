@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// This class provides the functionality behind <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/>. It maintains a boolean query-like approach over a
+/// limited number of the most costly terms while rewriting the remaining terms into a filter bitset.
+/// </summary>
 internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
     where Q : MultiTermQuery
 {
@@ -104,9 +108,8 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
     }
 
     /// <summary>
-    /// Wraps a DISI with a "dummy" scorer so we can easily use {@link DisiWrapper} and {@link
-    /// DisjunctionDISIApproximation} as-is. This is really just a convenient vehicle to get the DISI
-    /// into the priority queue used by {@link DisjunctionDISIApproximation}. The {@link Scorer}
+    /// Wraps a DISI with a "dummy" scorer so we can easily use <see cref="DisiWrapper"/> and <see cref="DisjunctionDISIApproximation"/> as-is. This is really just a convenient vehicle to get the DISI
+    /// into the priority queue used by <see cref="DisjunctionDISIApproximation"/>. The <see cref="Scorer"/>
     /// ultimately provided by the weight provides a constant boost and reflects the actual score mode.
     /// </summary>
     private static Scorer WrapWithDummyScorer(Weight weight, DocIdSetIterator disi)

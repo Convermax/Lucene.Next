@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Streams vector values for indexing to the given codec's vectors writer. The codec's vectors
+/// writer is responsible for buffering and processing vectors.
+/// </summary>
 internal class VectorValuesConsumer
 {
     private readonly Codec codec;

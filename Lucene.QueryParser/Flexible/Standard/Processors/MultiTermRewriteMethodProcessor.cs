@@ -17,6 +17,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor instates the default <c>Lucene.Search.MultiTermQuery.RewriteMethod</c>, <c>MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE</c>, for multi-term query nodes.
+/// </summary>
 public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
 {
     public static readonly string TAG_ID = "MultiTermRewriteMethodConfiguration";

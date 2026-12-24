@@ -1,5 +1,21 @@
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// Factory for <see cref="TypeAsPayloadTokenFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_typeaspayload" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.TypeAsPayloadTokenFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class TypeAsPayloadTokenFilterFactory : TokenFilterFactory
 {
     /// <summary>

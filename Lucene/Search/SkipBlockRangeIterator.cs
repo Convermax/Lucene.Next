@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A DocIdSetIterator that returns all documents within DocValuesSkipper blocks that have minimum
+/// and maximum values that fall within a specified range.
+/// </summary>
 public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 {
     /// <summary>
@@ -96,9 +100,12 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
     }
 
     /// <summary>
+    /// <para>
     /// Returns the match state of the current positioned block
-    ///
-    /// <p>Should only be called when the iterator is positioned
+    /// </para>
+    /// <para>
+    /// Should only be called when the iterator is positioned
+    /// </para>
     /// </summary>
     public virtual Match GetMatch()
     {
@@ -112,7 +119,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     /// <summary>
     /// Returns the exclusive end of the current skip block (the actual block boundary from the
-    /// skipper), regardless of match state. {@link #docIDRunEnd()} returns the same boundary for MAYBE
+    /// skipper), regardless of match state. <see cref="DocIDRunEnd()"/> returns the same boundary for MAYBE
     /// and YES_IF_PRESENT blocks, but may extend beyond it for YES blocks.
     /// </summary>
     public virtual int BlockEnd()

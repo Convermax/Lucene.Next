@@ -5,7 +5,7 @@ namespace Lucene.Analysis.Th;
 /// <summary>
 /// A <see cref="CharFilter"/> that normalizes Thai text at the character stream level before tokenization.
 /// </summary>
-/// <remarks>@since 10.6.0</remarks>
+/// <remarks>Since: 10.6.0</remarks>
 public class ThaiCharFilter : BaseCharFilter
 {
     private readonly char[] inputBuffer = new char[8];

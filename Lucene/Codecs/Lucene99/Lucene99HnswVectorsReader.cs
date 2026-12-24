@@ -12,6 +12,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene99;
 
+/// <summary>
+/// Reads vectors from the index segments along with index data structures supporting KNN search.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVectorsReader, HnswGraphProvider
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsFormat));

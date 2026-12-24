@@ -3,7 +3,7 @@ using Lucene.Index;
 namespace Lucene.Search;
 
 /// <summary>
-/// Base class for {@link DoubleValuesSource} implementations that compute vector similarity between
+/// Base class for <see cref="DoubleValuesSource"/> implementations that compute vector similarity between
 /// a query vector and the raw full precision vectors of a KNN vector field. Subclasses supply the
 /// vector-type-specific access to the field values, leaving the common scoring flow here.
 /// </summary>
@@ -105,7 +105,7 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
     }
 
     /// <summary>
-    /// Returns the full precision vector values for the field, or {@code null} if the field is absent.
+    /// Returns the full precision vector values for the field, or <c>null</c> if the field is absent.
     /// </summary>
     protected abstract KnnVectorValues GetVectorValues(LeafReaderContext ctx);
 
@@ -120,8 +120,8 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
     protected abstract int QueryDimension();
 
     /// <summary>
-    /// Returns a {@link VectorScorer} that scores the query vector against the full precision vectors,
-    /// or {@code null} if no scorer is available.
+    /// Returns a <see cref="VectorScorer"/> that scores the query vector against the full precision vectors,
+    /// or <c>null</c> if no scorer is available.
     /// </summary>
     protected abstract VectorScorer FullPrecisionRescorer(KnnVectorValues vectorValues);
 

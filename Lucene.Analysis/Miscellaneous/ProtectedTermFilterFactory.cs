@@ -2,6 +2,60 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Factory for a <see cref="ProtectedTermFilter"/>
+/// </para>
+/// <para>
+/// CustomAnalyzer example:
+/// </para>
+/// <code>
+/// Analyzer ana = CustomAnalyzer.builder()
+///   .withTokenizer("standard")
+///   .when("protectedterm", "ignoreCase", "true", "protected", "protectedTerms.txt")
+///     .addTokenFilter("truncate", "truncateAfterChars", "4")
+///     .addTokenFilter("lowercase")
+///   .endwhen()
+///   .build();
+/// </code>
+/// <para>
+/// Solr example, in which conditional filters are specified via the <c>wrappedFilters</c>
+/// parameter - a comma-separated list of case-insensitive TokenFilter SPI names - and conditional
+/// filter args are specified via <c>filterName.argName</c> parameters:
+/// </para>
+/// <code>
+/// &lt;fieldType name="reverse_lower_with_exceptions" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ProtectedTermFilterFactory" ignoreCase="true" protected="protectedTerms.txt"
+///             wrappedFilters="truncate,lowercase" truncate.truncateAfterChars="4" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// <para>
+/// When using the <c>wrappedFilters</c> parameter, each filter name must be unique, so if
+/// you need to specify the same filter more than once, you must add case-insensitive unique '-id'
+/// suffixes (note that the '-id' suffix is stripped prior to SPI lookup), e.g.:
+/// </para>
+/// <code>
+/// &lt;fieldType name="double_synonym_with_exceptions" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ProtectedTermFilterFactory" ignoreCase="true" protected="protectedTerms.txt"
+///             wrappedFilters="synonymgraph-A,synonymgraph-B"
+///             synonymgraph-A.synonyms="synonyms-1.txt"
+///             synonymgraph-B.synonyms="synonyms-2.txt"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// <para>
+/// See related <c>Lucene.Analysis.Custom.CustomAnalyzer.Builder.WhenTerm(Predicate)</c>
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>Since: 7.4.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 {
     public new static readonly string NAME = "protectedTerm";

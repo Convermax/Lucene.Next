@@ -1,5 +1,18 @@
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// <para>
+/// Wraps an IntervalIterator and extends the bounds of its intervals
+/// </para>
+/// <para>
+/// Useful for specifying gaps in an ordered iterator; if you want to match `a b [2 spaces] c`,
+/// you can search for phrase(a, extended(b, 0, 2), c)
+/// </para>
+/// <para>
+/// An interval with prefix bounds extended by n will skip over matches that appear in positions
+/// lower than n
+/// </para>
+/// </summary>
 internal class ExtendedIntervalIterator : IntervalIterator
 {
     private readonly IntervalIterator @in;

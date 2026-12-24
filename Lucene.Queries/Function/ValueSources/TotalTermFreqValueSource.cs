@@ -5,6 +5,11 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>TotalTermFreqValueSource</c> returns the total term freq (sum of term freqs across all
+/// documents).
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class TotalTermFreqValueSource : ValueSource
 {
     protected readonly string field;

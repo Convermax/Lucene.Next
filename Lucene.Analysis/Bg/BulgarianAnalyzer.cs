@@ -4,13 +4,26 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Bg;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Bulgarian.
+/// </para>
+/// <para>
+/// This analyzer implements light-stemming as specified by: <i> Searching Strategies for the
+/// Bulgarian Language </i> http://members.unine.ch/jacques.savoy/Papers/BUIR.pdf
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class BulgarianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
+    /// <para>
     /// File containing default Bulgarian stopwords.
-    ///
-    /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
+    /// </para>
+    /// <para>
+    /// Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
     /// stopword list is BSD-Licensed.
+    /// </para>
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Bg.stopwords.txt";
     /// <summary>
@@ -46,7 +59,7 @@ public sealed class BulgarianAnalyzer : StopwordAnalyzerBase
 
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #DEFAULT_STOPWORD_FILE}.
+    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
     /// </summary>
     public BulgarianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
@@ -61,8 +74,7 @@ public sealed class BulgarianAnalyzer : StopwordAnalyzerBase
 
     /// <summary>
     /// Builds an analyzer with the given stop words and a stem exclusion set. If a stem exclusion set
-    /// is provided this analyzer will add a {@link SetKeywordMarkerFilter} before {@link
-    /// BulgarianStemFilter}.
+    /// is provided this analyzer will add a <see cref="SetKeywordMarkerFilter"/> before <see cref="BulgarianStemFilter"/>.
     /// </summary>
     public BulgarianAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
     {
@@ -70,13 +82,11 @@ public sealed class BulgarianAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Creates a {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} which tokenizes all
-    /// the text in the provided {@link Reader}.
+    /// Creates a <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> which tokenizes all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>A {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from an
-    ///     {@link StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, {@link
-    ///     SetKeywordMarkerFilter} if a stem exclusion set is provided and {@link
-    ///     BulgarianStemFilter}.</returns>
+    /// <returns>A <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from an
+    ///     <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is provided and <see cref="BulgarianStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

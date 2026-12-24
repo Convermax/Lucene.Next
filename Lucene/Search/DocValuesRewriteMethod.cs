@@ -2,6 +2,15 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Rewrites MultiTermQueries into a filter, using DocValues for term enumeration.
+/// </para>
+/// <para>
+/// This can be used to perform these queries against an unindexed docvalues field.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 {
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
@@ -13,7 +22,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
     {
         protected readonly MultiTermQuery query;
         /// <summary>
-        /// Wrap a {@link MultiTermQuery} as a Filter.
+        /// Wrap a <see cref="MultiTermQuery"/> as a Filter.
         /// </summary>
         internal MultiTermQueryDocValuesWrapper(MultiTermQuery query)
         {

@@ -3,6 +3,20 @@ using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// <see cref="BytesRefHash"/> is a special purpose hash-map like data-structure optimized for <see cref="BytesRef"/> instances. BytesRefHash maintains mappings of byte arrays to ids
+/// (Map&lt;BytesRef,int&gt;) storing the hashed bytes efficiently in continuous storage. The mapping
+/// to the id is encapsulated inside <see cref="BytesRefHash"/> and is guaranteed to be increased for each
+/// added <see cref="BytesRef"/>.
+/// </para>
+/// <para>
+/// Note: The maximum capacity <see cref="BytesRef"/> instance passed to <c>Add(BytesRef)</c> must not
+/// be longer than <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>-2. The internal storage is limited to 2GB
+/// total byte storage.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class BytesRefHash : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
@@ -18,70 +32,74 @@ public sealed class BytesRefHash : Accountable
     private int highMask;
     private int count;
     /// <summary>
-    /// The <code>ids</code> array serves a dual purpose:
+    /// <para>
+    /// The <c>ids</c> array serves a dual purpose:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>When the value is <c>-1</c>, it indicates an empty slot in the hash table.</description></item>
+    /// <item><description>When the value is not <c>-1</c>, it stores:
+    ///       <list type="bullet">
+    /// <item><description>The actual index into the <c>bytesStart</c> array (low bits, masked by <c>hashMask</c>).</description></item>
+    /// <item><description>The high bits of the original hashcode (high bits, masked by <c>highMask</c>
+    ///             ).</description></item>
+    /// </list>
+    /// <para>
+    /// </para></description></item>
+    /// </list>
     ///
-    /// <ol>
-    ///   <li>When the value is <code>-1</code>, it indicates an empty slot in the hash table.
-    ///   <li>When the value is not <code>-1</code>, it stores:
-    ///       <ul>
-    ///         <li>The actual index into the <code>bytesStart</code> array (low bits, masked by <code>
-    ///             hashMask</code>).
-    ///         <li>The high bits of the original hashcode (high bits, masked by <code>highMask</code>
-    ///             ).
-    ///       </ul>
-    /// </ol>
-    ///
-    /// <p>This "trick" allows us to store both the index and part of the hashcode in a single int,
+    /// <para>
+    /// This "trick" allows us to store both the index and part of the hashcode in a single int,
     /// which speeds up hash collisions by quickly rejecting non-matching entries without having to
     /// compare the actual byte values. During lookups, we can immediately check if the high bits match
     /// before doing the more expensive byte comparison.
-    ///
-    /// <p><b>Example:</b>
-    ///
-    /// <ul>
-    ///   <li>hashSize = 16, therefore <code>hashMask = 15</code> (<code>0x0000000F</code>)
-    ///   <li><code>highMask = ~hashMask = 0xFFFFFFF0</code>
-    /// </ul>
-    ///
-    /// <p>When storing the value 7 with hashcode <code>0x12345678</code>:
-    ///
-    /// <ul>
-    ///   <li>The low bits (index) are 7 (<code>0x00000007</code>)
-    ///   <li>The high bits of hashcode are <code>0x12345670</code>
-    ///   <li>The stored value becomes: <code>0x12345677</code>
-    /// </ul>
-    ///
-    /// <p><b>During lookup:</b>
-    ///
-    /// <ol>
-    ///   <li>We compute the hashcode and find the slot.
-    ///   <li>We extract the stored value's high bits (<code>& highMask</code>).
-    ///   <li>If they match the lookup hashcode's high bits, we proceed to comparing actual bytes.
-    ///   <li>Otherwise, we immediately know it's not a match and continue probing.
-    /// </ol>
-    ///
-    /// <p>This significantly improves performance for hash lookups, especially with many collisions.
+    /// </para>
+    /// <para>
+    /// <b>Example:</b>
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>hashSize = 16, therefore <c>hashMask = 15</c> (<c>0x0000000F</c>)</description></item>
+    /// <item><description><c>highMask = ~hashMask = 0xFFFFFFF0</c></description></item>
+    /// </list>
+    /// <para>
+    /// When storing the value 7 with hashcode <c>0x12345678</c>:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>The low bits (index) are 7 (<c>0x00000007</c>)</description></item>
+    /// <item><description>The high bits of hashcode are <c>0x12345670</c></description></item>
+    /// <item><description>The stored value becomes: <c>0x12345677</c></description></item>
+    /// </list>
+    /// <para>
+    /// <b>During lookup:</b>
+    /// </para>
+    /// <list type="number">
+    /// <item><description>We compute the hashcode and find the slot.</description></item>
+    /// <item><description>We extract the stored value's high bits (<c>&amp; highMask</c>).</description></item>
+    /// <item><description>If they match the lookup hashcode's high bits, we proceed to comparing actual bytes.</description></item>
+    /// <item><description>Otherwise, we immediately know it's not a match and continue probing.</description></item>
+    /// </list>
+    /// <para>
+    /// This significantly improves performance for hash lookups, especially with many collisions.
+    /// </para>
     /// </summary>
     private int[] ids;
     private readonly BytesRefHash.BytesStartArray bytesStartArray;
     private readonly Counter bytesUsed;
     /// <summary>
-    /// Creates a new {@link BytesRefHash} with a {@link ByteBlockPool} using a {@link
-    /// DirectAllocator}.
+    /// Creates a new <see cref="Lucene.Util.BytesRefHash"/> with a <see cref="ByteBlockPool"/> using a <see cref="DirectAllocator"/>.
     /// </summary>
     public BytesRefHash() : this(new ByteBlockPool(new DirectAllocator()))
     {
     }
 
     /// <summary>
-    /// Creates a new {@link BytesRefHash}
+    /// Creates a new <see cref="Lucene.Util.BytesRefHash"/>
     /// </summary>
     public BytesRefHash(ByteBlockPool pool) : this(pool, DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(DEFAULT_CAPACITY))
     {
     }
 
     /// <summary>
-    /// Creates a new {@link BytesRefHash}
+    /// Creates a new <see cref="Lucene.Util.BytesRefHash"/>
     /// </summary>
     public BytesRefHash(ByteBlockPool pool, int capacity, BytesRefHash.BytesStartArray bytesStartArray)
     {
@@ -110,22 +128,24 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Returns the number of {@link BytesRef} values in this {@link BytesRefHash}.
+    /// Returns the number of <see cref="BytesRef"/> values in this <see cref="Lucene.Util.BytesRefHash"/>.
     /// </summary>
-    /// <returns>the number of {@link BytesRef} values in this {@link BytesRefHash}.</returns>
+    /// <returns>the number of <see cref="BytesRef"/> values in this <see cref="Lucene.Util.BytesRefHash"/>.</returns>
     public int Size()
     {
         return count;
     }
 
     /// <summary>
-    /// Populates and returns a {@link BytesRef} with the bytes for the given bytesID.
-    ///
-    /// <p>Note: the given bytesID must be a non-negative integer less than the current size ({@link
-    /// #size()})
+    /// <para>
+    /// Populates and returns a <see cref="BytesRef"/> with the bytes for the given bytesID.
+    /// </para>
+    /// <para>
+    /// Note: the given bytesID must be a non-negative integer less than the current size (<see cref="Size()"/>)
+    /// </para>
     /// </summary>
-    /// <param name = "bytesID">the id</param>
-    /// <param name = "ref">the {@link BytesRef} to populate</param>
+    /// <param name="bytesID">the id</param>
+    /// <param name="ref">the <see cref="BytesRef"/> to populate</param>
     /// <returns>the given BytesRef instance populated with the bytes for the given bytesID</returns>
     public BytesRef Get(int bytesID, BytesRef @ref)
     {
@@ -138,13 +158,16 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Returns the ids array in arbitrary order. Valid ids start at offset of 0 and end at a limit of
-    /// {@link #size()} - 1
-    ///
-    /// <p>Note: This is a destructive operation. {@link #clear()} must be called in order to reuse
-    /// this {@link BytesRefHash} instance.
+    /// <see cref="Size()"/> - 1
+    /// </para>
+    /// <para>
+    /// Note: This is a destructive operation. <see cref="Clear()"/> must be called in order to reuse
+    /// this <see cref="Lucene.Util.BytesRefHash"/> instance.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public int[] Compact()
     {
         if (Asserts.Enabled && !(bytesStart != null))
@@ -160,10 +183,13 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Returns the values array sorted by the referenced byte values.
-    ///
-    /// <p>Note: This is a destructive operation. {@link #clear()} must be called in order to reuse
-    /// this {@link BytesRefHash} instance.
+    /// </para>
+    /// <para>
+    /// Note: This is a destructive operation. <see cref="Clear()"/> must be called in order to reuse
+    /// this <see cref="Lucene.Util.BytesRefHash"/> instance.
+    /// </para>
     /// </summary>
     public int[] Sort()
     {
@@ -291,7 +317,7 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Clears the {@link BytesRef} which maps to the given {@link BytesRef}
+    /// Clears the <see cref="BytesRef"/> which maps to the given <see cref="BytesRef"/>
     /// </summary>
     public void Clear(bool resetPool)
     {
@@ -316,14 +342,13 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Adds a new {@link BytesRef}
+    /// Adds a new <see cref="BytesRef"/>
     /// </summary>
-    /// <param name = "bytes">the bytes to hash</param>
+    /// <param name="bytes">the bytes to hash</param>
     /// <returns>the id the given bytes are hashed if there was no mapping for the given bytes,
-    ///     otherwise <code>(-(id)-1)</code>. This guarantees that the return value will always be
+    ///     otherwise <c>(-(id)-1)</c>. This guarantees that the return value will always be
     ///     &gt;= 0 if the given bytes haven't been hashed before.</returns>
-    /// <exception cref = "MaxBytesLengthExceededException">if the given bytes are {@code > 2 +} {@link
-    ///     ByteBlockPool#BYTE_BLOCK_SIZE}</exception>
+    /// <exception cref="MaxBytesLengthExceededException">if the given bytes are <c>&gt; 2 +</c> <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/></exception>
     public int Add(BytesRef bytes)
     {
         if (Asserts.Enabled && !(bytesStart != null))
@@ -360,10 +385,10 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Returns the id of the given {@link BytesRef}.
+    /// Returns the id of the given <see cref="BytesRef"/>.
     /// </summary>
-    /// <param name = "bytes">the bytes to look for</param>
-    /// <returns>the id of the given bytes, or {@code -1} if there is no mapping for the given bytes.</returns>
+    /// <param name="bytes">the bytes to look for</param>
+    /// <returns>the id of the given bytes, or <c>-1</c> if there is no mapping for the given bytes.</returns>
     public int Find(BytesRef bytes)
     {
         int hashcode = DoHash(bytes.bytes, bytes.offset, bytes.length);
@@ -444,7 +469,7 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Called when hash reaches {@code 50%} occupancy.
+    /// Called when hash reaches <c>50%</c> occupancy.
     /// </summary>
     private void Rehash(int newSize, bool hashOnData)
     {
@@ -495,8 +520,7 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// reinitializes the {@link BytesRefHash} after a previous {@link #clear()} call. If {@link
-    /// #clear()} has not been called previously this method has no effect.
+    /// reinitializes the <see cref="Lucene.Util.BytesRefHash"/> after a previous <see cref="Clear()"/> call. If <see cref="Clear()"/> has not been called previously this method has no effect.
     /// </summary>
     public void Reinit()
     {
@@ -513,11 +537,11 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Returns the bytesStart offset into the internally used {@link ByteBlockPool} for the given
+    /// Returns the bytesStart offset into the internally used <see cref="ByteBlockPool"/> for the given
     /// bytesID
     /// </summary>
-    /// <param name = "bytesID">the id to look up</param>
-    /// <returns>the bytesStart offset into the internally used {@link ByteBlockPool} for the given id</returns>
+    /// <param name="bytesID">the id to look up</param>
+    /// <returns>the bytesStart offset into the internally used <see cref="ByteBlockPool"/> for the given id</returns>
     public int ByteStart(int bytesID)
     {
         if (Asserts.Enabled && !(bytesStart != null))
@@ -534,8 +558,7 @@ public sealed class BytesRefHash : Accountable
     }
 
     /// <summary>
-    /// Thrown if a {@link BytesRef} exceeds the {@link BytesRefHash} limit of {@link
-    /// ByteBlockPool#BYTE_BLOCK_SIZE}-2.
+    /// Thrown if a <see cref="BytesRef"/> exceeds the <see cref="Lucene.Util.BytesRefHash"/> limit of <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>-2.
     /// </summary>
     public class MaxBytesLengthExceededException : Exception
     {
@@ -555,26 +578,25 @@ public sealed class BytesRefHash : Accountable
         /// <returns>the initialized bytes start array</returns>
         public abstract int[] Init();
         /// <summary>
-        /// Grows the {@link BytesStartArray}
+        /// Grows the <see cref="Lucene.Util.BytesRefHash.BytesStartArray"/>
         /// </summary>
         /// <returns>the grown array</returns>
         public abstract int[] Grow();
         /// <summary>
-        /// clears the {@link BytesStartArray} and returns the cleared instance.
+        /// clears the <see cref="Lucene.Util.BytesRefHash.BytesStartArray"/> and returns the cleared instance.
         /// </summary>
-        /// <returns>the cleared instance, this might be <code>null</code></returns>
+        /// <returns>the cleared instance, this might be <c>null</c></returns>
         public abstract int[] Clear();
         /// <summary>
-        /// A {@link Counter} reference holding the number of bytes used by this {@link BytesStartArray}.
-        /// The {@link BytesRefHash} uses this reference to track it memory usage
+        /// A <see cref="Counter"/> reference holding the number of bytes used by this <see cref="Lucene.Util.BytesRefHash.BytesStartArray"/>.
+        /// The <see cref="BytesRefHash"/> uses this reference to track it memory usage
         /// </summary>
-        /// <returns>a {@link AtomicLong} reference holding the number of bytes used by this {@link
-        ///     BytesStartArray}.</returns>
+        /// <returns>a <see cref="AtomicInt64"/> reference holding the number of bytes used by this <see cref="Lucene.Util.BytesRefHash.BytesStartArray"/>.</returns>
         public abstract Counter BytesUsed();
     }
 
     /// <summary>
-    /// A simple {@link BytesStartArray} that tracks memory allocation using a private {@link Counter}
+    /// A simple <see cref="BytesStartArray"/> that tracks memory allocation using a private <see cref="Counter"/>
     /// instance.
     /// </summary>
     public class DirectBytesStartArray : BytesRefHash.BytesStartArray

@@ -2,6 +2,11 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// A <see cref="DocIdSetIterator"/> which is a disjunction of the approximations of the provided
+/// iterators.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal class DisjunctionDISIApproximation : DocIdSetIterator
 {
     internal readonly DisiPriorityQueue subIterators;

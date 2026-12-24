@@ -3,6 +3,27 @@ using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// <para>
+/// Class for writing packed integers to be directly read from Directory. Integers can be read
+/// on-the-fly via <see cref="DirectReader"/>.
+/// </para>
+/// <para>
+/// Unlike PackedInts, it optimizes for read i/o operations and supports &gt; 2B values. Example
+/// usage:
+/// </para>
+/// <code>
+///   int bitsPerValue = DirectWriter.bitsRequired(100); // values up to and including 100
+///   IndexOutput output = dir.createOutput("packed", IOContext.DEFAULT);
+///   DirectWriter writer = DirectWriter.getInstance(output, numberOfValues, bitsPerValue);
+///   for (int i = 0; i &lt; numberOfValues; i++) {
+///     writer.add(value);
+///   }
+///   writer.finish();
+///   output.close();
+/// </code>
+/// </summary>
+/// <seealso cref="DirectReader"/>
 public sealed class DirectWriter
 {
     internal readonly int bitsPerValue;
@@ -188,7 +209,7 @@ public sealed class DirectWriter
     }
 
     /// <summary>
-    /// Returns an instance suitable for encoding {@code numValues} using {@code bitsPerValue}
+    /// Returns an instance suitable for encoding <c>numValues</c> using <c>bitsPerValue</c>
     /// </summary>
     public static DirectWriter GetInstance(DataOutput output, long numValues, int bitsPerValue)
     {
@@ -227,9 +248,9 @@ public sealed class DirectWriter
     /// <summary>
     /// Returns how many bits are required to hold values up to and including maxValue
     /// </summary>
-    /// <param name = "maxValue">the maximum value that should be representable.</param>
+    /// <param name="maxValue">the maximum value that should be representable.</param>
     /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
-    /// <remarks>@seePackedInts#bitsRequired(long)</remarks>
+    /// <seealso cref="PackedInts.BitsRequired(long)"/>
     public static int BitsRequired(long maxValue)
     {
         return RoundBits(PackedInts.BitsRequired(maxValue));
@@ -239,9 +260,9 @@ public sealed class DirectWriter
     /// Returns how many bits are required to hold values up to and including maxValue, interpreted as
     /// an unsigned value.
     /// </summary>
-    /// <param name = "maxValue">the maximum value that should be representable.</param>
+    /// <param name="maxValue">the maximum value that should be representable.</param>
     /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
-    /// <remarks>@seePackedInts#unsignedBitsRequired(long)</remarks>
+    /// <seealso cref="PackedInts.UnsignedBitsRequired(long)"/>
     public static int UnsignedBitsRequired(long maxValue)
     {
         return RoundBits(PackedInts.UnsignedBitsRequired(maxValue));
@@ -265,10 +286,10 @@ public sealed class DirectWriter
         64
     };
     /// <summary>
-    /// Returns how many bytes are written for encoding {@code numValues} using {@code bitsPerValue}.
+    /// Returns how many bytes are written for encoding <c>numValues</c> using <c>bitsPerValue</c>.
     /// </summary>
-    /// <param name = "numValues">total number of values</param>
-    /// <param name = "bitsPerValue">the number of bits required per value</param>
+    /// <param name="numValues">total number of values</param>
+    /// <param name="bitsPerValue">the number of bits required per value</param>
     /// <returns>The amount of bytes written</returns>
     public static long BytesRequired(long numValues, int bitsPerValue)
     {

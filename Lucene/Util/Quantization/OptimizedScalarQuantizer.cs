@@ -3,6 +3,24 @@ using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Util.Quantization;
 
+/// <summary>
+/// <para>
+/// This is a scalar quantizer that optimizes the quantization intervals for a given vector. This is
+/// done by optimizing the quantiles of the vector centered on a provided centroid. The optimization
+/// is done by minimizing the quantization loss via coordinate descent.
+/// </para>
+/// <para>
+/// Local vector quantization parameters was originally proposed with LVQ in <see href="https://arxiv.org/abs/2304.04759">Similarity search in the blink of an eye with compressed
+/// indices</see> This technique builds on LVQ, but instead of taking the min/max values, a grid search
+/// over the centered vector is done to find the optimal quantization intervals, taking into account
+/// anisotropic loss.
+/// </para>
+/// <para>
+/// Anisotropic loss is first discussed in depth by <see href="https://arxiv.org/abs/1908.10396">Accelerating Large-Scale Inference with Anisotropic
+/// Vector Quantization</see> by Ruiqi Guo, et al.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class OptimizedScalarQuantizer
 {
     // The initial interval is set to the minimum MSE grid for each number of bits
@@ -237,17 +255,20 @@ public class OptimizedScalarQuantizer
     }
 
     /// <summary>
+    /// <para>
     /// Dequantizes a quantized byte vector back to float values.
-    ///
-    /// <p>This method reconstructs float vectors from their quantized byte representation using linear
+    /// </para>
+    /// <para>
+    /// This method reconstructs float vectors from their quantized byte representation using linear
     /// interpolation between the corrective range [a, b] and adding back the centroid offset.
+    /// </para>
     /// </summary>
-    /// <param name = "quantized">the quantized byte vector to dequantize</param>
-    /// <param name = "dequantized">the output array to store dequantized float values</param>
-    /// <param name = "bits">the number of bits used for quantization</param>
-    /// <param name = "lowerInterval">lower value of quantization range</param>
-    /// <param name = "upperInterval">upper value of quantization range</param>
-    /// <param name = "centroid">the centroid vector that was subtracted during quantization</param>
+    /// <param name="quantized">the quantized byte vector to dequantize</param>
+    /// <param name="dequantized">the output array to store dequantized float values</param>
+    /// <param name="bits">the number of bits used for quantization</param>
+    /// <param name="lowerInterval">lower value of quantization range</param>
+    /// <param name="upperInterval">upper value of quantization range</param>
+    /// <param name="centroid">the centroid vector that was subtracted during quantization</param>
     /// <returns>the dequantized float array (same as dequantized parameter)</returns>
     public static float[] DeQuantize(byte[] quantized, float[] dequantized, byte bits, float lowerInterval, float upperInterval, float[] centroid)
     {
@@ -263,17 +284,20 @@ public class OptimizedScalarQuantizer
     }
 
     /// <summary>
+    /// <para>
     /// Dequantizes a quantized byte vector back to float16 values.
-    ///
-    /// <p>Behaves as {@link #deQuantize(byte[], float[], byte, float, float, float[])}, narrowing each
+    /// </para>
+    /// <para>
+    /// Behaves as <see cref="DeQuantize(byte[], float[], byte, float, float, float[])"/>, narrowing each
     /// reconstructed value to float16.
+    /// </para>
     /// </summary>
-    /// <param name = "quantized">the quantized byte vector to dequantize</param>
-    /// <param name = "dequantized">the output array to store dequantized float16 bit patterns</param>
-    /// <param name = "bits">the number of bits used for quantization</param>
-    /// <param name = "lowerInterval">lower value of quantization range</param>
-    /// <param name = "upperInterval">upper value of quantization range</param>
-    /// <param name = "centroid">the centroid vector that was subtracted during quantization</param>
+    /// <param name="quantized">the quantized byte vector to dequantize</param>
+    /// <param name="dequantized">the output array to store dequantized float16 bit patterns</param>
+    /// <param name="bits">the number of bits used for quantization</param>
+    /// <param name="lowerInterval">lower value of quantization range</param>
+    /// <param name="upperInterval">upper value of quantization range</param>
+    /// <param name="centroid">the centroid vector that was subtracted during quantization</param>
     /// <returns>the dequantized float16 array (same as dequantized parameter)</returns>
     public static short[] DeQuantize(byte[] quantized, short[] dequantized, byte bits, float lowerInterval, float upperInterval, float[] centroid)
     {
@@ -397,23 +421,25 @@ public class OptimizedScalarQuantizer
     }
 
     /// <summary>
+    /// <para>
     /// Transpose the query vector into a byte array allowing for efficient bitwise operations with the
     /// index bit vectors. The idea here is to organize the query vector bits such that the first bit
     /// of every dimension is in the first set dimensions bits, or (dimensions/8) bytes. The second,
     /// third, and fourth bits are in the second, third, and fourth set of dimensions bits,
     /// respectively. This allows for direct bitwise comparisons with the stored index vectors through
     /// summing the bitwise results with the relative required bit shifts.
-    ///
-    /// <p>This bit decomposition for fast bitwise SIMD operations was first proposed in:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// This bit decomposition for fast bitwise SIMD operations was first proposed in:
+    /// </para>
+    /// <code>
     ///   Gao, Jianyang, and Cheng Long. "RaBitQ: Quantizing High-
     ///   Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search."
     ///   Proceedings of the ACM on Management of Data 2, no. 3 (2024): 1-27.
-    ///   </code></pre>
+    /// </code>
     /// </summary>
-    /// <param name = "q">the query vector, assumed to be half-byte quantized with values between 0 and 15</param>
-    /// <param name = "quantQueryByte">the byte array to store the transposed query vector</param>
+    /// <param name="q">the query vector, assumed to be half-byte quantized with values between 0 and 15</param>
+    /// <param name="quantQueryByte">the byte array to store the transposed query vector</param>
     public static void TransposeHalfByte(byte[] q, byte[] quantQueryByte)
     {
         for (int i = 0; i < q.Length;)
@@ -487,10 +513,10 @@ public class OptimizedScalarQuantizer
 
     /// <summary>
     /// Transpose a 2-bit (dibit) quantized vector into a byte array for efficient bitwise operations.
-    /// The result has 2 stripes: similar to {@link #transposeHalfByte}, but only for 2 bits
+    /// The result has 2 stripes: similar to <see cref="TransposeHalfByte"/>, but only for 2 bits
     /// </summary>
-    /// <param name = "vector">the 2-bit quantized vector (values 0-3)</param>
-    /// <param name = "packed">the byte array to store the transposed vector</param>
+    /// <param name="vector">the 2-bit quantized vector (values 0-3)</param>
+    /// <param name="packed">the byte array to store the transposed vector</param>
     public static void TransposeDibit(byte[] vector, byte[] packed)
     {
         int limit = vector.Length - 7;
@@ -525,10 +551,10 @@ public class OptimizedScalarQuantizer
 
     /// <summary>
     /// Untranspose a packed 2-bit (dibit) vector back to its original form. This is the reverse of
-    /// {@link #transposeDibit}.
+    /// <see cref="TransposeDibit"/>.
     /// </summary>
-    /// <param name = "packed">the packed/transposed byte array</param>
-    /// <param name = "vector">the output vector where each byte will contain a 2-bit value (0-3)</param>
+    /// <param name="packed">the packed/transposed byte array</param>
+    /// <param name="vector">the output vector where each byte will contain a 2-bit value (0-3)</param>
     public static void UntransposeDibit(byte[] packed, byte[] vector)
     {
         int stripeSize = packed.Length / 2;

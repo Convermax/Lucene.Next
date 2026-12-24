@@ -4,6 +4,13 @@ using Lucene.Search;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Immutable class holding compiled details for a given Automaton. The Automaton could either be
+/// deterministic or non-deterministic, For deterministic automaton, it must not have dead states but
+/// is not necessarily minimal. And will be executed using <see cref="ByteRunAutomaton"/> For
+/// non-deterministic automaton, it will be executed using <see cref="NFARunAutomaton"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class CompiledAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
@@ -36,36 +43,36 @@ public class CompiledAutomaton : Accountable
     /// </summary>
     public readonly AUTOMATON_TYPE type;
     /// <summary>
-    /// For {@link AUTOMATON_TYPE#SINGLE} this is the singleton term.
+    /// For <see cref="AUTOMATON_TYPE.SINGLE"/> this is the singleton term.
     /// </summary>
     public readonly BytesRef term;
     /// <summary>
-    /// Matcher for quickly determining if a byte[] is accepted. only valid for {@link
-    /// AUTOMATON_TYPE#NORMAL}.
+    /// Matcher for quickly determining if a byte[] is accepted. only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>.
     /// </summary>
     public readonly ByteRunAutomaton runAutomaton;
     /// <summary>
     /// Two dimensional array of transitions, indexed by state number for traversal. The state
-    /// numbering is consistent with {@link #runAutomaton}. Only valid for {@link
-    /// AUTOMATON_TYPE#NORMAL}.
+    /// numbering is consistent with <c>RunAutomaton</c>. Only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>.
     /// </summary>
     public readonly Automaton automaton;
     /// <summary>
+    /// <para>
     /// Matcher directly run on a NFA, it will determinize the state on need and caches it, note that
-    /// this field and {@link #runAutomaton} will not be non-null at the same time
-    ///
-    /// <p>TODO: merge this with runAutomaton
+    /// this field and <c>RunAutomaton</c> will not be non-null at the same time
+    /// </para>
+    /// <para>
+    /// TODO: merge this with runAutomaton
+    /// </para>
     /// </summary>
     internal readonly NFARunAutomaton nfaRunAutomaton;
     /// <summary>
-    /// Shared common suffix accepted by the automaton. Only valid for {@link AUTOMATON_TYPE#NORMAL},
+    /// Shared common suffix accepted by the automaton. Only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>,
     /// and only when the automaton accepts an infinite language. This will be null if the common
     /// prefix is length 0.
     /// </summary>
     public readonly BytesRef commonSuffixRef;
     /// <summary>
-    /// Indicates if the automaton accepts a finite set of strings. Only valid for {@link
-    /// AUTOMATON_TYPE#NORMAL}.
+    /// Indicates if the automaton accepts a finite set of strings. Only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>.
     /// </summary>
     public readonly bool finite;
     /// <summary>
@@ -116,7 +123,7 @@ public class CompiledAutomaton : Accountable
 
     /// <summary>
     /// Create this. If simplify is true, we run possibly expensive operations to determine if the
-    /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
+    /// automaton is one the cases in <see cref="Lucene.Util.Automaton.CompiledAutomaton.AUTOMATON_TYPE"/>. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
     public CompiledAutomaton(Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
@@ -125,7 +132,7 @@ public class CompiledAutomaton : Accountable
 
     /// <summary>
     /// Create this. If simplify is true, we run possibly expensive operations to determine if the
-    /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
+    /// automaton is one the cases in <see cref="Lucene.Util.Automaton.CompiledAutomaton.AUTOMATON_TYPE"/>. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
     public CompiledAutomaton(Automaton automaton, bool finite, bool simplify, bool isBinary)
@@ -338,7 +345,7 @@ public class CompiledAutomaton : Accountable
     // Terms.intersect could forward to this method if type !=
     // NORMAL:
     /// <summary>
-    /// Return a {@link TermsEnum} intersecting the provided {@link Terms} with the terms accepted by
+    /// Return a <see cref="TermsEnum"/> intersecting the provided <see cref="Terms"/> with the terms accepted by
     /// this automaton.
     /// </summary>
     public virtual TermsEnum GetTermsEnum(Terms terms)
@@ -495,7 +502,7 @@ public class CompiledAutomaton : Accountable
     }
 
     /// <summary>
-    /// Get a {@link ByteRunnable} instance, it will be different depending on whether a NFA or DFA is
+    /// Get a <see cref="ByteRunnable"/> instance, it will be different depending on whether a NFA or DFA is
     /// passed in, and does not guarantee returning non-null object
     /// </summary>
     public virtual ByteRunnable GetByteRunnable()
@@ -512,17 +519,17 @@ public class CompiledAutomaton : Accountable
     }
 
     /// <summary>
-    /// Returns {@code true} if this {@link CompiledAutomaton} internally holds the given {@link
-    /// Automaton} instance. This is only the case on the {@link AUTOMATON_TYPE#NORMAL} paths built
-    /// without a UTF-8 conversion (typically {@code isBinary=true} construction): the DFA path retains
-    /// it as {@link #automaton}, and the NFA path retains it inside the internal NFA runner. Returns
-    /// {@code false} for {@link AUTOMATON_TYPE#NONE}, {@link AUTOMATON_TYPE#ALL} and {@link
-    /// AUTOMATON_TYPE#SINGLE} -- those short-circuit and keep no reference -- and for {@code
-    /// isBinary=false} construction, where the internal automaton is a distinct UTF-8 conversion of
+    /// <para>
+    /// Returns <c>true</c> if this <see cref="Lucene.Util.Automaton.CompiledAutomaton"/> internally holds the given <see cref="Automaton"/> instance. This is only the case on the <see cref="AUTOMATON_TYPE.NORMAL"/> paths built
+    /// without a UTF-8 conversion (typically <c>isBinary=true</c> construction): the DFA path retains
+    /// it as <c>Automaton</c>, and the NFA path retains it inside the internal NFA runner. Returns
+    /// <c>false</c> for <see cref="AUTOMATON_TYPE.NONE"/>, <see cref="AUTOMATON_TYPE.ALL"/> and <see cref="AUTOMATON_TYPE.SINGLE"/> -- those short-circuit and keep no reference -- and for <c>isBinary=false</c> construction, where the internal automaton is a distinct UTF-8 conversion of
     /// the input.
-    ///
-    /// <p>Useful for callers that keep their own reference to the same {@link Automaton} and want to
-    /// avoid double-counting it in their own {@link Accountable#ramBytesUsed()} calculation.
+    /// </para>
+    /// <para>
+    /// Useful for callers that keep their own reference to the same <see cref="Automaton"/> and want to
+    /// avoid double-counting it in their own <c>Accountable.RamBytesUsed()</c> calculation.
+    /// </para>
     /// </summary>
     public virtual bool SharesAutomaton(Automaton a)
     {
@@ -530,7 +537,7 @@ public class CompiledAutomaton : Accountable
     }
 
     /// <summary>
-    /// Get a {@link TransitionAccessor} instance, it will be different depending on whether a NFA or
+    /// Get a <see cref="TransitionAccessor"/> instance, it will be different depending on whether a NFA or
     /// DFA is passed in, and does not guarantee returning non-null object
     /// </summary>
     public virtual TransitionAccessor GetTransitionAccessor()

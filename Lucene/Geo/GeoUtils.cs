@@ -5,6 +5,34 @@ using static Lucene.Util.SloppyMath;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Utility methods for geo-spatial calculations and coordinate validation.
+/// </para>
+/// <para>
+/// This class provides:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Coordinate validation methods</description></item>
+/// <item><description>Earth model constants</description></item>
+/// <item><description>Common geometric calculations</description></item>
+/// <item><description>Coordinate normalization utilities</description></item>
+/// </list>
+/// <para>
+/// Important Constants:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Earth's mean radius: 6,371,008.7714 meters</description></item>
+/// <item><description>Latitude range: -90° to +90°</description></item>
+/// <item><description>Longitude range: -180° to +180°</description></item>
+/// </list>
+/// <para>
+/// Note: This class uses a spherical Earth model for simplicity and performance. For applications
+/// requiring higher precision, consider using a geodetic library that implements the WGS84 ellipsoid
+/// model.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class GeoUtils
 {
     /// <summary>
@@ -40,10 +68,10 @@ public sealed class GeoUtils
     /// </summary>
     public static readonly double MAX_LAT_RADIANS = MathUtils.ToRadians(MAX_LAT_INCL);
     // WGS84 earth-ellipsoid parameters
+    // see http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
     /// <summary>
     /// mean earth axis in meters
     /// </summary>
-     // see http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
     public static readonly double EARTH_MEAN_RADIUS_METERS = 6371008.7714;
     // No instance:
     private GeoUtils()
@@ -145,7 +173,7 @@ public sealed class GeoUtils
     }
 
     /// <summary>
-    /// Return whether all points of {@code [minLon,maxLon]} are within 90 degrees of {@code lon}.
+    /// Return whether all points of <c>[minLon,maxLon]</c> are within 90 degrees of <c>lon</c>.
     /// </summary>
     internal static bool Within90LonDegrees(double lon, double minLon, double maxLon)
     {
@@ -161,14 +189,14 @@ public sealed class GeoUtils
         return maxLon - lon < 90 && lon - minLon < 90;
     }
 
+    // see the "Orient2D" method described here:
+    // http://www.cs.berkeley.edu/~jrs/meshpapers/robnotes.pdf
+    // https://www.cs.cmu.edu/~quake/robust.html
+    // Note that this one does not yet have the floating point tricks to be exact!
     /// <summary>
     /// Returns a positive value if points a, b, and c are arranged in counter-clockwise order,
     /// negative value if clockwise, zero if collinear.
     /// </summary>
-     // see the "Orient2D" method described here:
-    // http://www.cs.berkeley.edu/~jrs/meshpapers/robnotes.pdf
-    // https://www.cs.cmu.edu/~quake/robust.html
-    // Note that this one does not yet have the floating point tricks to be exact!
     public static int Orient(double ax, double ay, double bx, double by, double cx, double cy)
     {
         double v1 = (bx - ax) * (cy - ay);
@@ -204,13 +232,17 @@ public sealed class GeoUtils
     }
 
     /// <summary>
+    /// <para>
     /// uses orient method to compute whether two line segments cross; boundaries included - returning
     /// true for lines that terminate on each other.
-    ///
-    /// <p>e.g., (plus sign) + == true, and (capital 't') T == true
-    ///
-    /// <p>Use {@link #lineCrossesLine} to exclude lines that terminate on each other from the truth
+    /// </para>
+    /// <para>
+    /// e.g., (plus sign) + == true, and (capital 't') T == true
+    /// </para>
+    /// <para>
+    /// Use <see cref="LineCrossesLine"/> to exclude lines that terminate on each other from the truth
     /// table
+    /// </para>
     /// </summary>
     public static bool LineCrossesLineWithBoundary(double a1x, double a1y, double b1x, double b1y, double a2x, double a2y, double b2x, double b2y)
     {

@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="KeywordAttribute"/>.
+/// </summary>
 public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
 {
     private bool keyword;

@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="QuotedFieldQueryNode"/> represents phrase query. Example: "life is great"
+/// </summary>
 public class QuotedFieldQueryNode : FieldQueryNode
 {
     /// <summary>

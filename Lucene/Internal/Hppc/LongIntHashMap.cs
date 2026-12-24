@@ -4,6 +4,19 @@ using Lucene.Util;
 
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// <para>
+/// A hash map of <c>long</c> to <c>int</c>, implemented using open addressing with
+/// linear probing for collision resolution.
+/// </para>
+/// <para>
+/// Mostly forked and trimmed from com.carrotsearch.hppc.LongIntHashMap
+/// </para>
+/// <para>
+/// github: https://github.com/carrotsearch/hppc release 0.10.0
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongIntHashMap));
@@ -17,16 +30,16 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     public int[] values;
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any (use
-    /// {@link #size()} instead).
+    /// <see cref="Size()"/> instead).
     /// </summary>
-    /// <remarks>@see#size()</remarks>
+    /// <seealso cref="Size()"/>
     internal int assigned;
     /// <summary>
-    /// Mask for slot scans in {@link #keys}.
+    /// Mask for slot scans in <see cref="Keys"/>.
     /// </summary>
     protected int mask;
     /// <summary>
-    /// Expand (rehash) {@link #keys} when {@link #assigned} hits this value.
+    /// Expand (rehash) <see cref="Keys"/> when <c>Assigned</c> hits this value.
     /// </summary>
     protected int resizeAt;
     /// <summary>
@@ -34,7 +47,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// </summary>
     protected bool hasEmptyKey;
     /// <summary>
-    /// The load factor for {@link #keys}.
+    /// The load factor for <see cref="Keys"/>.
     /// </summary>
     protected double loadFactor;
     /// <summary>
@@ -60,10 +73,10 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// <summary>
     /// New instance with the provided defaults.
     /// </summary>
-    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
+    /// <param name="expectedElements">The expected number of elements guaranteed not to cause a rehash
     ///     (inclusive).</param>
-    /// <param name = "loadFactor">The load factor for internal buffers. Insane load factors (zero, full
-    ///     capacity) are rejected by {@link #verifyLoadFactor(double)}.</param>
+    /// <param name="loadFactor">The load factor for internal buffers. Insane load factors (zero, full
+    ///     capacity) are rejected by <see cref="VerifyLoadFactor(double)"/>.</param>
     public LongIntHashMap(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
@@ -135,16 +148,16 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
-    /// <a href="http://trove4j.sourceforge.net">Trove</a>-inspired API method. An equivalent of the
+    /// <see href="http://trove4j.sourceforge.net">Trove</see>-inspired API method. An equivalent of the
     /// following code:
     ///
-    /// <pre>
+    /// <code>
     /// if (!map.containsKey(key)) map.put(value);
-    /// </pre>
+    /// </code>
     /// </summary>
-    /// <param name = "key">The key of the value to check.</param>
-    /// <param name = "value">The value to put if <code>key</code> does not exist.</param>
-    /// <returns><code>true</code> if <code>key</code> did not exist and <code>value</code> was placed
+    /// <param name="key">The key of the value to check.</param>
+    /// <param name="value">The value to put if <c>key</c> does not exist.</param>
+    /// <returns><c>true</c> if <c>key</c> did not exist and <c>value</c> was placed
     ///     in the map.</returns>
     public virtual bool PutIfAbsent(long key, int value)
     {
@@ -161,13 +174,13 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
-    /// If <code>key</code> exists, <code>putValue</code> is inserted into the map, otherwise any
-    /// existing value is incremented by <code>additionValue</code>.
+    /// If <c>key</c> exists, <c>putValue</c> is inserted into the map, otherwise any
+    /// existing value is incremented by <c>additionValue</c>.
     /// </summary>
-    /// <param name = "key">The key of the value to adjust.</param>
-    /// <param name = "putValue">The value to put if <code>key</code> does not exist.</param>
-    /// <param name = "incrementValue">The value to add to the existing value if <code>key</code> exists.</param>
-    /// <returns>Returns the current value associated with <code>key</code> (after changes).</returns>
+    /// <param name="key">The key of the value to adjust.</param>
+    /// <param name="putValue">The value to put if <c>key</c> does not exist.</param>
+    /// <param name="incrementValue">The value to add to the existing value if <c>key</c> exists.</param>
+    /// <returns>Returns the current value associated with <c>key</c> (after changes).</returns>
     public virtual int PutOrAdd(long key, int putValue, int incrementValue)
     {
         if (Asserts.Enabled && !(assigned < mask + 1))
@@ -187,12 +200,12 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
-    /// Adds <code>incrementValue</code> to any existing value for the given <code>key</code> or
-    /// inserts <code>incrementValue</code> if <code>key</code> did not previously exist.
+    /// Adds <c>incrementValue</c> to any existing value for the given <c>key</c> or
+    /// inserts <c>incrementValue</c> if <c>key</c> did not previously exist.
     /// </summary>
-    /// <param name = "key">The key of the value to adjust.</param>
-    /// <param name = "incrementValue">The value to put or add to the existing value if <code>key</code> exists.</param>
-    /// <returns>Returns the current value associated with <code>key</code> (after changes).</returns>
+    /// <param name="key">The key of the value to adjust.</param>
+    /// <param name="incrementValue">The value to put or add to the existing value if <c>key</c> exists.</param>
+    /// <returns>Returns the current value associated with <c>key</c> (after changes).</returns>
     public virtual int AddTo(long key, int incrementValue)
     {
         return PutOrAdd(key, incrementValue, incrementValue);
@@ -516,7 +529,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
-    /// An iterator implementation for {@link #iterator}.
+    /// An iterator implementation for <see cref="GetEnumerator"/>.
     /// </summary>
     private sealed class EntryIterator : AbstractIterator<LongIntCursor>
     {
@@ -821,9 +834,12 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
+    /// <para>
     /// Returns a hash code for the given key.
-    ///
-    /// <p>The output from this function should evenly distribute keys across the entire integer range.
+    /// </para>
+    /// <para>
+    /// The output from this function should evenly distribute keys across the entire integer range.
+    /// </para>
     /// </summary>
     protected virtual int HashKey(long key)
     {
@@ -904,12 +920,15 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
+    /// <para>
     /// This method is invoked when there is a new key/ value pair to be inserted into the buffers but
     /// there is not enough empty slots to do so.
-    ///
-    /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
+    /// </para>
+    /// <para>
+    /// New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.
+    /// </para>
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, long pendingKey, int pendingValue)
     {
@@ -930,7 +949,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     }
 
     /// <summary>
-    /// Shift all the slot-conflicting keys and values allocated to (and including) <code>slot</code>.
+    /// Shift all the slot-conflicting keys and values allocated to (and including) <c>slot</c>.
     /// </summary>
     protected virtual void ShiftConflictingKeys(int gapSlot)
     {

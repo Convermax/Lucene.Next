@@ -5,6 +5,22 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A Query that matches documents within an range of terms.
+/// </para>
+/// <para>
+/// This query matches the documents looking for terms that fall into the supplied range according
+/// to <c>BytesRef.CompareTo(BytesRef)</c>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: <see cref="TermRangeQuery"/> performs significantly slower than <see cref="PointRangeQuery">point-based ranges</see> as it needs to visit all terms that match the range and merges their matches.
+/// </para>
+/// <para>
+/// This query uses the <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> rewrite method.
+/// </para>
+/// </summary>
+/// <remarks>Since: 2.9</remarks>
 public class TermRangeQuery : AutomatonQuery
 {
     private readonly BytesRef lowerTerm;
@@ -12,36 +28,42 @@ public class TermRangeQuery : AutomatonQuery
     private readonly bool includeLower;
     private readonly bool includeUpper;
     /// <summary>
-    /// Constructs a query selecting all terms greater/equal than <code>lowerTerm</code> but less/equal
-    /// than <code>upperTerm</code>.
-    ///
-    /// <p>If an endpoint is null, it is said to be "open". Either or both endpoints may be open. Open
+    /// <para>
+    /// Constructs a query selecting all terms greater/equal than <c>lowerTerm</c> but less/equal
+    /// than <c>upperTerm</c>.
+    /// </para>
+    /// <para>
+    /// If an endpoint is null, it is said to be "open". Either or both endpoints may be open. Open
     /// endpoints may not be exclusive (you can't select all but the first or last term without
     /// explicitly specifying the term to exclude.)
+    /// </para>
     /// </summary>
-    /// <param name = "field">The field that holds both lower and upper terms.</param>
-    /// <param name = "lowerTerm">The term text at the lower end of the range</param>
-    /// <param name = "upperTerm">The term text at the upper end of the range</param>
-    /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range.</param>
-    /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range.</param>
+    /// <param name="field">The field that holds both lower and upper terms.</param>
+    /// <param name="lowerTerm">The term text at the lower end of the range</param>
+    /// <param name="upperTerm">The term text at the upper end of the range</param>
+    /// <param name="includeLower">If true, the <c>lowerTerm</c> is included in the range.</param>
+    /// <param name="includeUpper">If true, the <c>upperTerm</c> is included in the range.</param>
     public TermRangeQuery(string field, BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper) : this(field, lowerTerm, upperTerm, includeLower, includeUpper, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
     /// <summary>
-    /// Constructs a query selecting all terms greater/equal than <code>lowerTerm</code> but less/equal
-    /// than <code>upperTerm</code>.
-    ///
-    /// <p>If an endpoint is null, it is said to be "open". Either or both endpoints may be open. Open
+    /// <para>
+    /// Constructs a query selecting all terms greater/equal than <c>lowerTerm</c> but less/equal
+    /// than <c>upperTerm</c>.
+    /// </para>
+    /// <para>
+    /// If an endpoint is null, it is said to be "open". Either or both endpoints may be open. Open
     /// endpoints may not be exclusive (you can't select all but the first or last term without
     /// explicitly specifying the term to exclude.)
+    /// </para>
     /// </summary>
-    /// <param name = "field">The field that holds both lower and upper terms.</param>
-    /// <param name = "lowerTerm">The term text at the lower end of the range</param>
-    /// <param name = "upperTerm">The term text at the upper end of the range</param>
-    /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range.</param>
-    /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range.</param>
-    /// <param name = "rewriteMethod">the rewrite method to use when building the final query</param>
+    /// <param name="field">The field that holds both lower and upper terms.</param>
+    /// <param name="lowerTerm">The term text at the lower end of the range</param>
+    /// <param name="upperTerm">The term text at the upper end of the range</param>
+    /// <param name="includeLower">If true, the <c>lowerTerm</c> is included in the range.</param>
+    /// <param name="includeUpper">If true, the <c>upperTerm</c> is included in the range.</param>
+    /// <param name="rewriteMethod">the rewrite method to use when building the final query</param>
     public TermRangeQuery(string field, BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper, MultiTermQuery.RewriteMethod rewriteMethod) : base(new Term(field, lowerTerm), ToAutomaton(lowerTerm, upperTerm, includeLower, includeUpper), true, rewriteMethod)
     {
         this.lowerTerm = lowerTerm;
@@ -102,7 +124,7 @@ public class TermRangeQuery : AutomatonQuery
     }
 
     /// <summary>
-    /// Returns <code>true</code> if the lower endpoint is inclusive
+    /// Returns <c>true</c> if the lower endpoint is inclusive
     /// </summary>
     public virtual bool IncludesLower()
     {
@@ -110,7 +132,7 @@ public class TermRangeQuery : AutomatonQuery
     }
 
     /// <summary>
-    /// Returns <code>true</code> if the upper endpoint is inclusive
+    /// Returns <c>true</c> if the upper endpoint is inclusive
     /// </summary>
     public virtual bool IncludesUpper()
     {

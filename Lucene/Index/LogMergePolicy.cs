@@ -2,6 +2,23 @@ using System.Text;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// This class implements a <see cref="MergePolicy"/> that tries to merge segments into levels of
+/// exponentially increasing size, where each level has fewer segments than the value of the merge
+/// factor. Whenever extra segments (beyond the merge factor upper bound) are encountered, all
+/// segments within the level are merged. You can get or set the merge factor using <c>GetMergeFactor()</c> and <c>SetMergeFactor(int)</c> respectively.
+/// </para>
+/// <para>
+/// This class is abstract and requires a subclass to define the <c>Size</c> method which
+/// specifies how a segment's size is determined. <see cref="LogDocMergePolicy"/> is one subclass that
+/// measures size by document count in the segment. <see cref="LogByteSizeMergePolicy"/> is another
+/// subclass that measures size as the total byte size of the file(s) for the segment.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This policy returns natural merges whose size is below the minimum merge size for full-flush merges.
+/// </para>
+/// </summary>
 public abstract class LogMergePolicy : MergePolicy
 {
     /// <summary>
@@ -14,8 +31,8 @@ public abstract class LogMergePolicy : MergePolicy
     /// </summary>
     public static readonly int DEFAULT_MERGE_FACTOR = 10;
     /// <summary>
-    /// Default maximum segment size. A segment of this size or larger will never be merged. @see
-    /// setMaxMergeDocs
+    /// Default maximum segment size. A segment of this size or larger will never be merged. See
+    /// <c>SetMaxMergeDocs</c>.
     /// </summary>
     public static readonly int DEFAULT_MAX_MERGE_DOCS = int.MaxValue;
     /// <summary>
@@ -34,8 +51,7 @@ public abstract class LogMergePolicy : MergePolicy
     // Although the core MPs set it explicitly, we must default in case someone
     // out there wrote his own LMP ...
     /// <summary>
-    /// If the size of a segment exceeds this value then it will never be merged during {@link
-    /// IndexWriter#forceMerge}.
+    /// If the size of a segment exceeds this value then it will never be merged during <see cref="IndexWriter.ForceMerge(int)"/>.
     /// </summary>
     protected long maxMergeSizeForForcedMerge = long.MaxValue;
     /// <summary>
@@ -48,7 +64,7 @@ public abstract class LogMergePolicy : MergePolicy
     protected bool calibrateSizeByDeletes = true;
     /// <summary>
     /// Target search concurrency. This merge policy will avoid creating segments that have more than
-    /// {@code maxDoc / targetSearchConcurrency} documents.
+    /// <c>maxDoc / targetSearchConcurrency</c> documents.
     /// </summary>
     protected int targetSearchConcurrency = 1;
     /// <summary>
@@ -71,8 +87,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Determines how often segment indices are merged by addDocument(). With smaller values, less RAM
     /// is used while indexing, and searches are faster, but indexing speed is slower. With larger
     /// values, more RAM is used during indexing, and while searches is slower, indexing is faster.
-    /// Thus larger values ({@code > 10}) are best for batch index creation, and smaller values ({@code
-    /// < 1 0 } ) for  indices  that  are  interactively  maintained.
+    /// Thus larger values (<c>&gt; 10</c>) are best for batch index creation, and smaller values (<c>&lt; 1 0</c> ) for  indices  that  are  interactively  maintained.
     /// </summary>
     public virtual void SetMergeFactor(int mergeFactor)
     {
@@ -100,13 +115,16 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Sets the target search concurrency. This prevents creating segments that are bigger than
     /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
     /// targetSearchConcurrency slices of similar doc counts.
-    ///
-    /// <p><b>NOTE:</b> Configuring a value greater than 1 will increase the number of segments in the
-    /// index linearly with the value of {@code targetSearchConcurrency} and also increase write
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Configuring a value greater than 1 will increase the number of segments in the
+    /// index linearly with the value of <c>targetSearchConcurrency</c> and also increase write
     /// amplification.
+    /// </para>
     /// </summary>
     public virtual void SetTargetSearchConcurrency(int targetSearchConcurrency)
     {
@@ -127,8 +145,8 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Return the number of documents in the provided {@link SegmentCommitInfo}, pro-rated by
-    /// percentage of non-deleted documents if {@link #setCalibrateSizeByDeletes} is set.
+    /// Return the number of documents in the provided <see cref="SegmentCommitInfo"/>, pro-rated by
+    /// percentage of non-deleted documents if <see cref="SetCalibrateSizeByDeletes"/> is set.
     /// </summary>
     protected internal virtual long SizeDocs(SegmentCommitInfo info, MergeContext mergeContext)
     {
@@ -146,8 +164,8 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Return the byte size of the provided {@link SegmentCommitInfo}, pro-rated by percentage of
-    /// non-deleted documents if {@link #setCalibrateSizeByDeletes} is set.
+    /// Return the byte size of the provided <see cref="SegmentCommitInfo"/>, pro-rated by percentage of
+    /// non-deleted documents if <see cref="SetCalibrateSizeByDeletes"/> is set.
     /// </summary>
     protected virtual long SizeBytes(SegmentCommitInfo info, MergeContext mergeContext)
     {
@@ -161,7 +179,7 @@ public abstract class LogMergePolicy : MergePolicy
 
     /// <summary>
     /// Returns true if the number of segments eligible for merging is less than or equal to the
-    /// specified {@code maxNumSegments}.
+    /// specified <c>maxNumSegments</c>.
     /// </summary>
     protected virtual bool IsMerged(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
@@ -191,9 +209,9 @@ public abstract class LogMergePolicy : MergePolicy
 
     /// <summary>
     /// Returns the merges necessary to merge the index, taking the max merge size or max merge docs
-    /// into consideration. This method attempts to respect the {@code maxNumSegments} parameter,
+    /// into consideration. This method attempts to respect the <c>maxNumSegments</c> parameter,
     /// however it might be, due to size constraints, that more than that number of segments will
-    /// remain in the index. Also, this method does not guarantee that exactly {@code maxNumSegments}
+    /// remain in the index. Also, this method does not guarantee that exactly <c>maxNumSegments</c>
     /// will remain, but &lt;= that number.
     /// </summary>
     private MergePolicy.MergeSpecification FindForcedMergesSizeLimit(SegmentInfos infos, int last, MergeContext mergeContext)
@@ -244,7 +262,7 @@ public abstract class LogMergePolicy : MergePolicy
 
     /// <summary>
     /// Returns the merges necessary to forceMerge the index. This method constraints the returned
-    /// merges only by the {@code maxNumSegments} parameter, and guaranteed that exactly that number of
+    /// merges only by the <c>maxNumSegments</c> parameter, and guaranteed that exactly that number of
     /// segments will remain in the index.
     /// </summary>
     private MergePolicy.MergeSpecification FindForcedMergesMaxNumSegments(SegmentInfos infos, int maxNumSegments, int last, MergeContext mergeContext)
@@ -310,11 +328,10 @@ public abstract class LogMergePolicy : MergePolicy
 
     /// <summary>
     /// Returns the merges necessary to merge the index down to a specified number of segments. This
-    /// respects the {@link #maxMergeSizeForForcedMerge} setting. By default, and assuming {@code
-    /// maxNumSegments=1}, only one segment will be left in the index, where that segment has no
+    /// respects the <c>MaxMergeSizeForForcedMerge</c> setting. By default, and assuming <c>maxNumSegments=1</c>, only one segment will be left in the index, where that segment has no
     /// deletions pending nor separate norms, and it is in compound file format if the current
     /// useCompoundFile setting is true. This method returns multiple merges (mergeFactor at a time) so
-    /// the {@link MergeScheduler} in use may make use of concurrency.
+    /// the <see cref="MergeScheduler"/> in use may make use of concurrency.
     /// </summary>
     public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
@@ -396,8 +413,7 @@ public abstract class LogMergePolicy : MergePolicy
 
     /// <summary>
     /// Finds merges necessary to force-merge all deletes from the index. Adjacent segments with
-    /// deletes are grouped up to {@link #setMergeFactor mergeFactor}, {@code maxMergeSize}, and {@link
-    /// #setMaxMergeDocs maxMergeDocs}; a single oversized segment is merged alone.
+    /// deletes are grouped up to <see cref="SetMergeFactor">mergeFactor</see>, <c>maxMergeSize</c>, and <see cref="SetMaxMergeDocs">maxMergeDocs</see>; a single oversized segment is merged alone.
     /// </summary>
     public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
@@ -495,10 +511,10 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Checks if any merges are now necessary and returns a {@link MergePolicy.MergeSpecification} if
-    /// so. A merge is necessary when there are more than {@link #setMergeFactor} segments at a given
+    /// Checks if any merges are now necessary and returns a <see cref="Lucene.Index.MergePolicy.MergeSpecification"/> if
+    /// so. A merge is necessary when there are more than <see cref="SetMergeFactor"/> segments at a given
     /// level. When multiple levels have too many segments, this method will return multiple merges,
-    /// allowing the {@link MergeScheduler} to use concurrency.
+    /// allowing the <see cref="MergeScheduler"/> to use concurrency.
     /// </summary>
     public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
     {
@@ -708,15 +724,19 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Determines the largest segment (measured by document count) that may be merged with other
     /// segments. Small values (e.g., less than 10,000) are best for interactive indexing, as this
     /// limits the length of pauses while indexing to a few seconds. Larger values are best for batched
     /// indexing and speedier searches.
-    ///
-    /// <p>The default value is {@link Integer#MAX_VALUE}.
-    ///
-    /// <p>The default merge policy ({@link LogByteSizeMergePolicy}) also allows you to set this limit
-    /// by net size (in MB) of the segment, using {@link LogByteSizeMergePolicy#setMaxMergeMB}.
+    /// </para>
+    /// <para>
+    /// The default value is <c>int.MAX_VALUE</c>.
+    /// </para>
+    /// <para>
+    /// The default merge policy (<see cref="LogByteSizeMergePolicy"/>) also allows you to set this limit
+    /// by net size (in MB) of the segment, using <see cref="LogByteSizeMergePolicy.SetMaxMergeMB"/>.
+    /// </para>
     /// </summary>
     public virtual void SetMaxMergeDocs(int maxMergeDocs)
     {
@@ -727,7 +747,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Returns the largest segment (measured by document count) that may be merged with other
     /// segments.
     /// </summary>
-    /// <remarks>@see#setMaxMergeDocs</remarks>
+    /// <seealso cref="SetMaxMergeDocs"/>
     public virtual int GetMaxMergeDocs()
     {
         return maxMergeDocs;

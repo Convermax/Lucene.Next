@@ -1,5 +1,12 @@
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// Factory for <see cref="PersianStemFilter"/>.
+/// </summary>
+/// <remarks>
+/// <para>Since: 9.2</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class PersianStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

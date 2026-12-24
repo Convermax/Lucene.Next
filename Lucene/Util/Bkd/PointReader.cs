@@ -1,5 +1,10 @@
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// One pass iterator through all points previously written with a <see cref="PointWriter"/>, abstracting
+/// away whether points are read from (offline) disk or simple arrays in heap.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface PointReader : IDisposable
 {
     /// <summary>

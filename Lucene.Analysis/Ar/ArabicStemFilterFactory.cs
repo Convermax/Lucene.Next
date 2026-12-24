@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Ar;
 
+/// <summary>
+/// Factory for <see cref="ArabicStemFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_arstem" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ArabicNormalizationFilterFactory"/&gt;
+///     &lt;filter class="solr.ArabicStemFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ArabicStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

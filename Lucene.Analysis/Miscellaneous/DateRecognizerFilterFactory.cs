@@ -13,6 +13,28 @@ using System.Diagnostics;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="DateRecognizerFilter"/>.
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_filter_none_date" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.DateRecognizerFilterFactory" datePattern="yyyy/mm/dd" locale="en-US" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// <para>
+/// The <c>datePattern</c> is optional. If omitted, <see cref="DateRecognizerFilter"/> will be created
+/// with the default date format of the system. The <c>locale</c> is optional and if omitted the
+/// filter will be created with <c>Locale.ENGLISH</c>.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>Since: 5.5.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class DateRecognizerFilterFactory : TokenFilterFactory
 {
     /// <summary>

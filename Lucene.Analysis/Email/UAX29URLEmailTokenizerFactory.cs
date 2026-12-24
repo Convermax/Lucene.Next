@@ -3,6 +3,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Email;
 
+/// <summary>
+/// Factory for <see cref="UAX29URLEmailTokenizer"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_urlemail" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.UAX29URLEmailTokenizerFactory" maxTokenLength="255"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class UAX29URLEmailTokenizerFactory : TokenizerFactory
 {
     /// <summary>

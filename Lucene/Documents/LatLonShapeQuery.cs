@@ -5,10 +5,20 @@ using static Lucene.Documents.ShapeField;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Finds all previously indexed geo shapes that comply the given <see cref="QueryRelation"/> with the
+/// specified array of <see cref="LatLonGeometry"/>.
+/// </para>
+/// <para>
+/// The field must be indexed using <see cref="LatLonShape.CreateIndexableFields(string, Line)"/> added per document.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class LatLonShapeQuery : SpatialQuery
 {
     /// <summary>
-    /// Creates a query that matches all indexed shapes to the provided array of {@link LatLonGeometry}
+    /// Creates a query that matches all indexed shapes to the provided array of <see cref="LatLonGeometry"/>
     /// </summary>
     internal LatLonShapeQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometries(queryRelation, geometries))
     {

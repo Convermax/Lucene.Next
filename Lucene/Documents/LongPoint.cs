@@ -5,6 +5,27 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed <c>long</c> field for fast range filters. If you also need to store the value, you
+/// should add a separate <see cref="StoredField"/> instance.
+/// </para>
+/// <para>
+/// Finding all documents within an N-dimensional shape or range at search time is efficient.
+/// Multiple values for the same field in one document is allowed.
+/// </para>
+/// <para>
+/// This field defines static factory methods for creating common queries:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>NewExactQuery(string, long)</c> for matching an exact 1D point.</description></item>
+/// <item><description><c>NewSetQuery(string, long[])</c> for matching a set of 1D values.</description></item>
+/// <item><description><c>NewRangeQuery(string, long, long)</c> for matching a 1D range.</description></item>
+/// <item><description><c>NewRangeQuery(string, long[], long[])</c> for matching points/ranges in n-dimensional
+///       space.</description></item>
+/// </list>
+/// </summary>
+/// <seealso cref="Lucene.Index.PointValues"/>
 public sealed class LongPoint : Field
 {
     private static FieldType GetType(int numDims)
@@ -54,8 +75,8 @@ public sealed class LongPoint : Field
     /// <summary>
     /// Pack a long point into a BytesRef
     /// </summary>
-    /// <param name = "point">long[] value</param>
-    /// <exception cref = "IllegalArgumentException">is the value is null or of zero length</exception>
+    /// <param name="point">long[] value</param>
+    /// <exception cref="ArgumentException">is the value is null or of zero length</exception>
     public static BytesRef Pack(params long[] point)
     {
         if (point == null)
@@ -79,12 +100,12 @@ public sealed class LongPoint : Field
 
     /// <summary>
     /// Unpack a BytesRef into a long point. This method can be used to unpack values that were packed
-    /// with {@link #pack(long...)}.
+    /// with <see cref="Pack(long[])"/>.
     /// </summary>
-    /// <param name = "bytesRef">BytesRef Value</param>
-    /// <param name = "start">the start offset to unpack the values from</param>
-    /// <param name = "buf">the buffer to store the values in</param>
-    /// <exception cref = "IllegalArgumentException">if bytesRef or buf are null</exception>
+    /// <param name="bytesRef">BytesRef Value</param>
+    /// <param name="start">the start offset to unpack the values from</param>
+    /// <param name="buf">the buffer to store the values in</param>
+    /// <exception cref="ArgumentException">if bytesRef or buf are null</exception>
     public static void Unpack(BytesRef bytesRef, int start, long[] buf)
     {
         if (bytesRef == null || buf == null)
@@ -101,9 +122,9 @@ public sealed class LongPoint : Field
     /// <summary>
     /// Creates a new LongPoint, indexing the provided N-dimensional long point.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "point">long[] value</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="point">long[] value</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public LongPoint(string name, params long[] point) : base(name, Pack(point), GetType(point.Length))
     {
     }
@@ -153,14 +174,16 @@ public sealed class LongPoint : Field
 
     // static methods for generating queries
     /// <summary>
+    /// <para>
     /// Create a query for matching an exact long value.
-    ///
-    /// <p>This is for simple one-dimension points, for multidimensional points use {@link
-    /// #newRangeQuery(String, long[], long[])} instead.
+    /// </para>
+    /// <para>
+    /// This is for simple one-dimension points, for multidimensional points use <see cref="NewRangeQuery(string, long[], long[])"/> instead.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">exact value</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">exact value</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, long value)
     {
@@ -168,21 +191,25 @@ public sealed class LongPoint : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for long values.
-    ///
-    /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
-    /// #newRangeQuery(String, long[], long[])} instead.
-    ///
-    /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = long.MinValue} or {@code upperValue = long.MaxValue}.
-    ///
-    /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue, 1)} or
-    /// {@code Math.addExact(upperValue, -1)}.
+    /// </para>
+    /// <para>
+    /// This is for simple one-dimension ranges, for multidimensional ranges use <see cref="NewRangeQuery(string, long[], long[])"/> instead.
+    /// </para>
+    /// <para>
+    /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
+    /// <c>lowerValue = long.MinValue</c> or <c>upperValue = long.MaxValue</c>.
+    /// </para>
+    /// <para>
+    /// Ranges are inclusive. For exclusive ranges, pass <c>Math.addExact(lowerValue, 1)</c> or
+    /// <c>Math.addExact(upperValue, -1)</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive).</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive).</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive).</param>
+    /// <param name="upperValue">upper portion of the range (inclusive).</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, long lowerValue, long upperValue)
     {
@@ -190,19 +217,23 @@ public sealed class LongPoint : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for n-dimensional long values.
-    ///
-    /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue[i] = long.MinValue} or {@code upperValue[i] = long.MaxValue}.
-    ///
-    /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math.addExact(lowerValue[i], 1)} or
-    /// {@code Math.addExact(upperValue[i], -1)}.
+    /// </para>
+    /// <para>
+    /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
+    /// <c>lowerValue[i] = long.MinValue</c> or <c>upperValue[i] = long.MaxValue</c>.
+    /// </para>
+    /// <para>
+    /// Ranges are inclusive. For exclusive ranges, pass <c>Math.addExact(lowerValue[i], 1)</c> or
+    /// <c>Math.addExact(upperValue[i], -1)</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive). must not be {@code null}.</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive). must not be {@code null}.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, if {@code lowerValue} is null, if
-    ///     {@code upperValue} is null, or if {@code lowerValue.length != upperValue.length}</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive). must not be <c>null</c>.</param>
+    /// <param name="upperValue">upper portion of the range (inclusive). must not be <c>null</c>.</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, if <c>lowerValue</c> is null, if
+    ///     <c>upperValue</c> is null, or if <c>lowerValue.length != upperValue.length</c></exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, long[] lowerValue, long[] upperValue)
     {
@@ -223,11 +254,10 @@ public sealed class LongPoint : Field
     }
 
     /// <summary>
-    /// Create a query matching any of the specified 1D values. This is the points equivalent of {@code
-    /// TermsQuery}.
+    /// Create a query matching any of the specified 1D values. This is the points equivalent of <c>TermsQuery</c>.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">all values to match</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">all values to match</param>
     public static Query NewSetQuery(string field, params long[] values)
     {
         // Don't unexpectedly change the user's incoming values array:
@@ -279,11 +309,10 @@ public sealed class LongPoint : Field
     }
 
     /// <summary>
-    /// Create a query matching any of the specified 1D values. This is the points equivalent of {@code
-    /// TermsQuery}.
+    /// Create a query matching any of the specified 1D values. This is the points equivalent of <c>TermsQuery</c>.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">all values to match</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">all values to match</param>
     public static Query NewSetQuery(string field, ICollection<long> values)
     {
         long[] boxed = values.ToArray();

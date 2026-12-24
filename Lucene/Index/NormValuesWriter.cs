@@ -5,6 +5,9 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Buffers up pending long per doc, then flushes when segment flushes.
+/// </summary>
 internal class NormValuesWriter
 {
     private DocsWithFieldSet docsWithField;

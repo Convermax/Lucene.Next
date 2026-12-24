@@ -6,6 +6,15 @@ using static Lucene.Util.OfflineSorter;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// The strategy defining how a Hunspell dictionary should be loaded, with different tradeoffs. The
+/// entries should be sorted in a special way, and this can be done either in-memory (faster, but
+/// temporarily allocating more memory) or using disk (slower, but not needing much memory).
+/// </summary>
+/// <remarks>
+/// <para>See <c>Offline(Directory, string)</c></para>
+/// <para>See <c>InMemory()</c></para>
+/// </remarks>
 public abstract class SortingStrategy
 {
     internal abstract EntryAccumulator Start();
@@ -19,14 +28,14 @@ public abstract class SortingStrategy
     {
         int WordCount();
         /// <summary>
-        /// The next line or {@code null} if the end is reached
+        /// The next line or <c>null</c> if the end is reached
         /// </summary>
         string Next();
     }
 
     /// <summary>
     /// An "offline" strategy that creates temporary files in the given directory and uses them for
-    /// sorting with {@link OfflineSorter}. It's slower than {@link #inMemory()}, but doesn't need to
+    /// sorting with <see cref="OfflineSorter"/>. It's slower than <see cref="InMemory()"/>, but doesn't need to
     /// load the entire dictionary into memory.
     /// </summary>
     public static SortingStrategy Offline(Directory tempDir, string tempFileNamePrefix)
@@ -141,9 +150,9 @@ public abstract class SortingStrategy
     }
 
     /// <summary>
-    /// The strategy that loads all entries as {@link String} objects and sorts them in memory. The
+    /// The strategy that loads all entries as <see cref="string"/> objects and sorts them in memory. The
     /// entries are then stored in a more compressed way, and the strings are gc-ed, but the loading
-    /// itself needs {@code O(dictionary_size)} memory.
+    /// itself needs <c>O(dictionary_size)</c> memory.
     /// </summary>
     public static SortingStrategy InMemory()
     {

@@ -7,6 +7,18 @@ using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 
 namespace Lucene.Analysis.Nl;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Dutch language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all), an external
+/// list of exclusions (word that will not be stemmed, but indexed) and an external list of word-stem
+/// pairs that overrule the algorithm (dictionary stemming). A default set of stopwords is used
+/// unless an alternative list is specified, but the exclusion list is empty by default.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class DutchAnalyzer : Analyzer
 {
     /// <summary>
@@ -59,7 +71,7 @@ public sealed class DutchAnalyzer : Analyzer
     private readonly CharArraySet excltable;
     private readonly StemmerOverrideMap stemdict;
     /// <summary>
-    /// Builds an analyzer with the default stop words ({@link #getDefaultStopSet()}) and a few default
+    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>) and a few default
     /// entries for the stem exclusion table.
     /// </summary>
     public DutchAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET, CharArraySet.EMPTY_SET, DefaultSetHolder.DEFAULT_STEM_DICT)
@@ -107,12 +119,11 @@ public sealed class DutchAnalyzer : Analyzer
     }
 
     /// <summary>
-    /// Returns a (possibly reused) {@link TokenStream} which tokenizes all the text in the provided
-    /// {@link Reader}.
+    /// Returns a (possibly reused) <see cref="Lucene.Analysis.TokenStream"/> which tokenizes all the text in the provided
+    /// <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>A {@link TokenStream} built from a {@link StandardTokenizer} filtered with {@link
-    ///     LowerCaseFilter}, {@link StopFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion
-    ///     set is provided, {@link StemmerOverrideFilter}, and {@link SnowballFilter}</returns>
+    /// <returns>A <see cref="Lucene.Analysis.TokenStream"/> built from a <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion
+    ///     set is provided, <see cref="StemmerOverrideFilter"/>, and <see cref="SnowballFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

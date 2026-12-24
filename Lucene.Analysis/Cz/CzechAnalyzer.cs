@@ -4,6 +4,16 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Cz;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Czech language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all). A default set
+/// of stopwords is used unless an alternative list is specified.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class CzechAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -39,7 +49,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
 
     private readonly CharArraySet stemExclusionTable;
     /// <summary>
-    /// Builds an analyzer with the default stop words ({@link #getDefaultStopSet()}).
+    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>).
     /// </summary>
     public CzechAnalyzer() : this(DefaultSetHolder.DEFAULT_SET)
     {
@@ -54,25 +64,22 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the given stop words and a set of work to be excluded from the {@link
-    /// CzechStemFilter}.
+    /// Builds an analyzer with the given stop words and a set of work to be excluded from the <see cref="CzechStemFilter"/>.
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclusionTable">a stemming exclusion set</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclusionTable">a stemming exclusion set</param>
     public CzechAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionTable) : base(stopwords)
     {
         this.stemExclusionTable = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionTable));
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, and {@link
-    ///     CzechStemFilter} (only if version is &gt;= LUCENE_31). If a stem exclusion set is provided
-    ///     via {@link #CzechAnalyzer(CharArraySet, CharArraySet)} a {@link SetKeywordMarkerFilter} is
-    ///     added before {@link CzechStemFilter}.</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <c>StopFilter</c>, and <see cref="CzechStemFilter"/> (only if version is &gt;= LUCENE_31). If a stem exclusion set is provided
+    ///     via <see cref="CzechAnalyzer(CharArraySet, CharArraySet)"/> a <see cref="SetKeywordMarkerFilter"/> is
+    ///     added before <see cref="CzechStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

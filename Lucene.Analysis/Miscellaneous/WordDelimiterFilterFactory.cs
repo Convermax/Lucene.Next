@@ -3,6 +3,29 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="WordDelimiterFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_wd" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.WordDelimiterFilterFactory" protected="protectedword.txt"
+///             preserveOriginal="0" splitOnNumerics="1" splitOnCaseChange="1"
+///             catenateWords="0" catenateNumbers="0" catenateAll="0"
+///             generateWordParts="1" generateNumberParts="1" stemEnglishPossessive="1"
+///             types="wdfftypes.txt" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Deprecated: Use <see cref="WordDelimiterGraphFilterFactory"/> instead: it produces a correct token
+///     graph so that e.g. <see cref="Lucene.Search.PhraseQuery"/> works correctly when it's used in the search time
+///     analyzer.</para>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 [Obsolete("Obsolete")]
 public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {

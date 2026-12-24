@@ -4,12 +4,23 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A builder of <see cref="DocIdSet"/>s. At first it uses a sparse structure to gather documents, and then
+/// upgrades to a non-sparse bit set once enough hits match.
+/// </para>
+/// <para>
+/// To add documents, you first need to call <c>Grow</c> in order to reserve space, and then
+/// call <c>BulkAdder.Add(int)</c> on the returned <see cref="Lucene.Util.DocIdSetBuilder.BulkAdder"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DocIdSetBuilder
 {
     /// <summary>
     /// Utility class to efficiently add many docs in one go.
     /// </summary>
-    /// <remarks>@seeDocIdSetBuilder#grow</remarks>
+    /// <seealso cref="Lucene.Util.DocIdSetBuilder.Grow"/>
     public interface BulkAdder
     {
         void Add(int doc);
@@ -119,23 +130,23 @@ public sealed class DocIdSetBuilder
     private long counter = -1;
     private BulkAdder adder;
     /// <summary>
-    /// Create a builder that can contain doc IDs between {@code 0} and {@code maxDoc}.
+    /// Create a builder that can contain doc IDs between <c>0</c> and <c>maxDoc</c>.
     /// </summary>
     public DocIdSetBuilder(int maxDoc) : this(maxDoc, -1, -1)
     {
     }
 
     /// <summary>
-    /// Create a {@link DocIdSetBuilder} instance that is optimized for accumulating docs that match
-    /// the given {@link Terms}.
+    /// Create a <see cref="Lucene.Util.DocIdSetBuilder"/> instance that is optimized for accumulating docs that match
+    /// the given <see cref="Terms"/>.
     /// </summary>
     public DocIdSetBuilder(int maxDoc, Terms terms) : this(maxDoc, terms.GetDocCount(), terms.GetSumDocFreq())
     {
     }
 
     /// <summary>
-    /// Create a {@link DocIdSetBuilder} instance that is optimized for accumulating docs that match
-    /// the given {@link PointValues}.
+    /// Create a <see cref="Lucene.Util.DocIdSetBuilder"/> instance that is optimized for accumulating docs that match
+    /// the given <see cref="PointValues"/>.
     /// </summary>
     public DocIdSetBuilder(int maxDoc, PointValues values) : this(maxDoc, values.GetDocCount(), values.Size())
     {
@@ -168,9 +179,8 @@ public sealed class DocIdSetBuilder
     }
 
     /// <summary>
-    /// Add the content of the provided {@link DocIdSetIterator} to this builder. NOTE: if you need to
-    /// build a {@link DocIdSet} out of a single {@link DocIdSetIterator}, you should rather use {@link
-    /// RoaringDocIdSet.Builder}.
+    /// Add the content of the provided <see cref="DocIdSetIterator"/> to this builder. NOTE: if you need to
+    /// build a <see cref="DocIdSet"/> out of a single <see cref="DocIdSetIterator"/>, you should rather use <see cref="Lucene.Util.RoaringDocIdSet.Builder"/>.
     /// </summary>
     public void Add(DocIdSetIterator iter)
     {
@@ -200,8 +210,7 @@ public sealed class DocIdSetBuilder
     }
 
     /// <summary>
-    /// Reserve space and return a {@link BulkAdder} object that can be used to add up to {@code
-    /// numDocs} documents.
+    /// Reserve space and return a <see cref="BulkAdder"/> object that can be used to add up to <c>numDocs</c> documents.
     /// </summary>
     public BulkAdder Grow(int numDocs)
     {
@@ -323,7 +332,7 @@ public sealed class DocIdSetBuilder
     }
 
     /// <summary>
-    /// Build a {@link DocIdSet} from the accumulated doc IDs.
+    /// Build a <see cref="DocIdSet"/> from the accumulated doc IDs.
     /// </summary>
     public DocIdSet Build()
     {

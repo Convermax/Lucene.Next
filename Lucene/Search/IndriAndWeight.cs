@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// The Weight for IndriAndQuery, used to normalize, score and explain these queries.
+/// </summary>
 public class IndriAndWeight : Weight
 {
     private readonly IndriAndQuery query;

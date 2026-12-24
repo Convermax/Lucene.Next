@@ -3,11 +3,20 @@ using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// <para>
+/// Matches spans near the beginning of a field.
+/// </para>
+/// <para>
+/// This class is a simple extension of <see cref="SpanPositionRangeQuery"/> in that it assumes the
+/// start to be zero and only checks the end boundary.
+/// </para>
+/// </summary>
 public class SpanFirstQuery : SpanPositionRangeQuery
 {
     /// <summary>
-    /// Construct a SpanFirstQuery matching spans in <code>match</code> whose end position is less than
-    /// or equal to <code>end</code>.
+    /// Construct a SpanFirstQuery matching spans in <c>match</c> whose end position is less than
+    /// or equal to <c>end</c>.
     /// </summary>
     public SpanFirstQuery(SpanQuery match, int end) : base(match, 0, end)
     {

@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Abstraction over an array of longs.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class LongValues
 {
     /// <summary>
@@ -24,7 +28,7 @@ public abstract class LongValues
     }
 
     /// <summary>
-    /// Get value at <code>index</code>.
+    /// Get value at <c>index</c>.
     /// </summary>
     public abstract long Get(long index);
     public long this[long index]

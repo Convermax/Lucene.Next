@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Search.Comparators;
 
+/// <summary>
+/// Comparator that sorts by asc _doc
+/// </summary>
 public class DocComparator : FieldComparator<int>
 {
     private readonly int[] docIDs;
@@ -13,7 +16,7 @@ public class DocComparator : FieldComparator<int>
     private bool bottomValueSet;
     private bool hitsThresholdReached;
     /// <summary>
-    /// Creates a new comparator based on document ids for {@code numHits}
+    /// Creates a new comparator based on document ids for <c>numHits</c>
     /// </summary>
     public DocComparator(int numHits, bool reverse, Pruning pruning)
     {

@@ -1,5 +1,29 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Base class for implementing <see cref="CompositeReader"/>s based on an array of sub-readers. The
+/// implementing class has to add code for correctly refcounting and closing the sub-readers.
+/// </para>
+/// <para>
+/// User code will most likely use <see cref="MultiReader"/> to build a composite reader on a set of
+/// sub-readers (like several <see cref="DirectoryReader"/>s).
+/// </para>
+/// <para>
+/// For efficiency, in this API documents are often referred to via <i>document numbers</i>,
+/// non-negative integers which each name a unique document in the index. These document numbers are
+/// ephemeral -- they may change as documents are added to and deleted from an index. Clients should
+/// thus not rely on a given document having the same number between sessions.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: <see cref="IndexReader"/> instances are completely thread safe, meaning multiple
+/// threads can call any of its methods, concurrently. If your application requires external
+/// synchronization, you should <b>not</b> synchronize on the <c>IndexReader</c> instance; use
+/// your own (non-Lucene) objects instead.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="MultiReader"/>
 public abstract class BaseCompositeReader<R> : CompositeReader
     where R : IndexReader
 {
@@ -14,18 +38,17 @@ public abstract class BaseCompositeReader<R> : CompositeReader
     // computed lazily
     private AtomicInt32 numDocs = new AtomicInt32(-1);
     /// <summary>
-    /// List view solely for {@link #getSequentialSubReaders()}, for effectiveness the array is used
+    /// List view solely for <see cref="GetSequentialSubReaders()"/>, for effectiveness the array is used
     /// internally.
     /// </summary>
     private readonly IReadOnlyList<R> subReadersList;
     /// <summary>
-    /// Constructs a {@code BaseCompositeReader} on the given subReaders.
+    /// Constructs a <c>BaseCompositeReader</c> on the given subReaders.
     /// </summary>
-    /// <param name = "subReaders">the wrapped sub-readers. This array is returned by {@link
-    ///     #getSequentialSubReaders} and used to resolve the correct subreader for docID-based
+    /// <param name="subReaders">the wrapped sub-readers. This array is returned by <see cref="GetSequentialSubReaders"/> and used to resolve the correct subreader for docID-based
     ///     methods. <b>Please note:</b> This array is <b>not</b> cloned and not protected for
     ///     modification, the subclass is responsible to do this.</param>
-    /// <param name = "subReadersSorter">– a comparator for sorting sub readers. If not {@code null}, this
+    /// <param name="subReadersSorter">– a comparator for sorting sub readers. If not <c>null</c>, this
     ///     comparator is used to sort sub readers, before using the for resolving doc IDs.</param>
     protected BaseCompositeReader(R[] subReaders, IComparer<R> subReadersSorter)
     {

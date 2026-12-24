@@ -3,6 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.El;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for the Greek language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all). A default set
+/// of stopwords is used unless an alternative list is specified.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class uses the same <c>Lucene.Util.Version</c> dependent
+/// settings as <see cref="StandardAnalyzer"/>.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class GreekAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -44,23 +58,24 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
+    /// <para>
     /// Builds an analyzer with the given stop words.
-    ///
-    /// <p><b>NOTE:</b> The stopwords set should be pre-processed with the logic of {@link
-    /// GreekLowerCaseFilter} for best results.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> The stopwords set should be pre-processed with the logic of <see cref="GreekLowerCaseFilter"/> for best results.
+    /// </para>
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
+    /// <param name="stopwords">a stopword set</param>
     public GreekAnalyzer(CharArraySet stopwords) : base(stopwords)
     {
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link GreekLowerCaseFilter}, {@link StopFilter}, and
-    ///     {@link GreekStemFilter}</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <see cref="GreekLowerCaseFilter"/>, <c>StopFilter</c>, and
+    ///     <see cref="GreekStemFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

@@ -1,5 +1,8 @@
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>SumFloatFunction</c> returns the sum of its components.
+/// </summary>
 public class SumFloatFunction : MultiFloatFunction
 {
     public SumFloatFunction(ValueSource[] sources) : base(sources)

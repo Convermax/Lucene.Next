@@ -2,6 +2,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// An FST <see cref="Outputs{T}"/> implementation, holding two other outputs.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     where A : class
     where B : class

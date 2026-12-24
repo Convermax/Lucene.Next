@@ -3,13 +3,47 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Expert: a FieldComparator compares hits so as to determine their sort order when collecting the
+/// top results with <see cref="TopFieldCollector"/>. The concrete public FieldComparator classes here
+/// correspond to the SortField types.
+/// </para>
+/// <para>
+/// The document IDs passed to these methods must only move forwards, since they are using doc
+/// values iterators to retrieve sort values.
+/// </para>
+/// <para>
+/// This API is designed to achieve high performance sorting, by exposing a tight interaction with
+/// <c>FieldValueHitQueue</c> as it visits hits. Whenever a hit is competitive, it's enrolled into a
+/// virtual slot, which is an int ranging from 0 to numHits-1. Segment transitions are handled by
+/// creating a dedicated per-segment <see cref="LeafFieldComparator"/> which also needs to interact with
+/// the <c>FieldValueHitQueue</c> but can optimize based on the segment to collect.
+/// </para>
+/// <para>
+/// The following functions need to be implemented
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>Compare</c> Compare a hit at 'slot a' with hit 'slot b'.</description></item>
+/// <item><description><c>SetTopValue</c> This method is called by <see cref="TopFieldCollector"/> to notify the
+///       FieldComparator of the top most value, which is used by future calls to <c>LeafFieldComparator.CompareTop</c>.</description></item>
+/// <item><description><c>GetLeafComparator(Lucene.Index.LeafReaderContext)</c> Invoked when the
+///       search is switching to the next segment. You may need to update internal state of the
+///       comparator, for example retrieving new values from DocValues.</description></item>
+/// <item><description><c>Value</c> Return the sort value stored in the specified slot. This is only called at
+///       the end of the search, in order to populate <c>FieldDoc.Fields</c> when returning the top
+///       results.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="LeafFieldComparator"/>
 public abstract class FieldComparator<T> : FieldComparator
     where T : notnull
 {
     /// <summary>
-    /// Record the top value, for future calls to {@link LeafFieldComparator#compareTop}. This is only
+    /// Record the top value, for future calls to <c>LeafFieldComparator.CompareTop</c>. This is only
     /// called for searches that use searchAfter (deep paging), and is called before any calls to
-    /// {@link #getLeafComparator(LeafReaderContext)}.
+    /// <c>GetLeafComparator(LeafReaderContext)</c>.
     /// </summary>
     public abstract void SetTopValue(T value);
     /// <summary>
@@ -53,11 +87,22 @@ public abstract class FieldComparator<T> : FieldComparator
         }
     }
 
+    /// <summary>
+    /// Returns a negative integer if first is less than second, 0 if they are equal and a positive
+    /// integer otherwise. Default impl to assume the type implements Comparable and invoke .compareTo;
+    /// be sure to override this method if your FieldComparator's type isn't a Comparable or if your
+    /// values may sometimes be null
+    /// </summary>
     public override int CompareValues(object first, object second)
     {
         return CompareValues((T)first, (T)second);
     }
 
+    /// <summary>
+    /// Record the top value, for future calls to <c>LeafFieldComparator.CompareTop</c>. This is only
+    /// called for searches that use searchAfter (deep paging), and is called before any calls to
+    /// <c>GetLeafComparator(LeafReaderContext)</c>.
+    /// </summary>
     public override void SetTopValue(object value)
     {
         SetTopValue((T)value);
@@ -70,34 +115,77 @@ public abstract class FieldComparator<T> : FieldComparator
     }
 }
 
+/// <summary>
+/// <para>
+/// Expert: a FieldComparator compares hits so as to determine their sort order when collecting the
+/// top results with <see cref="TopFieldCollector"/>. The concrete public FieldComparator classes here
+/// correspond to the SortField types.
+/// </para>
+/// <para>
+/// The document IDs passed to these methods must only move forwards, since they are using doc
+/// values iterators to retrieve sort values.
+/// </para>
+/// <para>
+/// This API is designed to achieve high performance sorting, by exposing a tight interaction with
+/// <c>FieldValueHitQueue</c> as it visits hits. Whenever a hit is competitive, it's enrolled into a
+/// virtual slot, which is an int ranging from 0 to numHits-1. Segment transitions are handled by
+/// creating a dedicated per-segment <see cref="LeafFieldComparator"/> which also needs to interact with
+/// the <c>FieldValueHitQueue</c> but can optimize based on the segment to collect.
+/// </para>
+/// <para>
+/// The following functions need to be implemented
+/// </para>
+/// <list type="bullet">
+/// <item><description><see cref="Compare"/> Compare a hit at 'slot a' with hit 'slot b'.</description></item>
+/// <item><description><c>SetTopValue(T)</c> This method is called by <see cref="TopFieldCollector"/> to notify the
+///       FieldComparator of the top most value, which is used by future calls to <c>LeafFieldComparator.CompareTop</c>.</description></item>
+/// <item><description><see cref="GetLeafComparator(LeafReaderContext)"/> Invoked when the
+///       search is switching to the next segment. You may need to update internal state of the
+///       comparator, for example retrieving new values from DocValues.</description></item>
+/// <item><description><c>Value</c> Return the sort value stored in the specified slot. This is only called at
+///       the end of the search, in order to populate <c>FieldDoc.Fields</c> when returning the top
+///       results.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="LeafFieldComparator"/>
 public abstract class FieldComparator
 {
+    /// <summary>
+    /// Record the top value, for future calls to <c>LeafFieldComparator.CompareTop</c>. This is only
+    /// called for searches that use searchAfter (deep paging), and is called before any calls to
+    /// <see cref="GetLeafComparator(LeafReaderContext)"/>.
+    /// </summary>
     public abstract void SetTopValue(object value);
     public abstract object ObjValue(int slot);
+    /// <summary>
+    /// Returns a negative integer if first is less than second, 0 if they are equal and a positive
+    /// integer otherwise. Default impl to assume the type implements Comparable and invoke .compareTo;
+    /// be sure to override this method if your FieldComparator's type isn't a Comparable or if your
+    /// values may sometimes be null
+    /// </summary>
     public abstract int CompareValues(object first, object second);
     /// <summary>
     /// Compare hit at slot1 with hit at slot2.
     /// </summary>
-    /// <param name = "slot1">first slot to compare</param>
-    /// <param name = "slot2">second slot to compare</param>
-    /// <returns>any {@code N < 0 } if  slot2 ' s  value  is  sorted  after  slot1 , any { @ code  N> 0} if the
-    ///     slot2's value is sorted before slot1 and {@code 0} if they are equal</returns>
+    /// <param name="slot1">first slot to compare</param>
+    /// <param name="slot2">second slot to compare</param>
+    /// <returns>any <c>N &lt; 0</c> if slot2's value is sorted after slot1, any <c>N &gt; 0</c> if the
+    ///     slot2's value is sorted before slot1 and <c>0</c> if they are equal</returns>
     public abstract int Compare(int slot1, int slot2);
     /// <summary>
-    /// Get a per-segment {@link LeafFieldComparator} to collect the given {@link
-    /// lucene.index.LeafReaderContext}. All docIDs supplied to this {@link
-    /// LeafFieldComparator} are relative to the current reader (you must add docBase if you need to
+    /// Get a per-segment <see cref="LeafFieldComparator"/> to collect the given <c>lucene.index.LeafReaderContext</c>. All docIDs supplied to this <see cref="LeafFieldComparator"/> are relative to the current reader (you must add docBase if you need to
     /// map it to a top-level docID).
     /// </summary>
-    /// <param name = "context">current reader context</param>
+    /// <param name="context">current reader context</param>
     /// <returns>the comparator to use for this segment</returns>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public abstract LeafFieldComparator GetLeafComparator(LeafReaderContext context);
 
     /// <summary>
     /// Sorts by descending relevance. NOTE: if you are sorting only by descending relevance and then
-    /// secondarily by ascending docID, performance is faster using {@link TopScoreDocCollector}
-    /// directly (which {@link IndexSearcher#search(Query, int)} uses when no {@link Sort} is
+    /// secondarily by ascending docID, performance is faster using <see cref="TopScoreDocCollector"/>
+    /// directly (which <see cref="IndexSearcher.Search(Query, int)"/> uses when no <see cref="Sort"/> is
     /// specified).
     /// </summary>
     public sealed class RelevanceComparator : FieldComparator<float>, LeafFieldComparator
@@ -107,7 +195,7 @@ public abstract class FieldComparator
         private Scorable scorer;
         private float topValue;
         /// <summary>
-        /// Creates a new comparator based on relevance for {@code numHits}.
+        /// Creates a new comparator based on relevance for <c>numHits</c>.
         /// </summary>
         public RelevanceComparator(int numHits)
         {

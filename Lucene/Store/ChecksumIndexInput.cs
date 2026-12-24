@@ -1,5 +1,9 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Extension of IndexInput, computing checksum as it goes. Callers can retrieve the checksum via
+/// <c>GetChecksum()</c>.
+/// </summary>
 public abstract class ChecksumIndexInput : IndexInput
 {
     private static readonly int SKIP_BUFFER_SIZE = 1024;
@@ -13,7 +17,7 @@ public abstract class ChecksumIndexInput : IndexInput
     private byte[] skipBuffer;
     /// <summary>
     /// resourceDescription should be a non-null, opaque string describing this resource; it's returned
-    /// from {@link #toString}.
+    /// from <c>ToString</c>.
     /// </summary>
     protected ChecksumIndexInput(string resourceDescription) : base(resourceDescription)
     {
@@ -24,11 +28,14 @@ public abstract class ChecksumIndexInput : IndexInput
     /// </summary>
     public abstract long GetChecksum();
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>{@link ChecksumIndexInput} can only seek forward and seeks are expensive since they imply to
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <see cref="Lucene.Store.ChecksumIndexInput"/> can only seek forward and seeks are expensive since they imply to
     /// read bytes in-between the current position and the target position in order to update the
     /// checksum.
+    /// </para>
     /// </summary>
     public override void Seek(long pos)
     {
@@ -43,9 +50,9 @@ public abstract class ChecksumIndexInput : IndexInput
     }
 
     /// <summary>
-    /// Skip over <code>numBytes</code> bytes. The contract on this method is that it should have the
+    /// Skip over <c>numBytes</c> bytes. The contract on this method is that it should have the
     /// same behavior as reading the same number of bytes into a buffer and discarding its content.
-    /// Negative values of <code>numBytes</code> are not supported.
+    /// Negative values of <c>numBytes</c> are not supported.
     /// </summary>
     private void SkipByReading(long numBytes)
     {

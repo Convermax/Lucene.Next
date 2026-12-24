@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// A <see cref="MergeScheduler"/> that simply does each merge sequentially, using the current thread.
+/// </summary>
 public class SerialMergeScheduler : MergeScheduler
 {
     /// <summary>

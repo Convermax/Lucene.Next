@@ -1,5 +1,21 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="DelimitedTermFrequencyTokenFilter"/>. The field must have <c>omitPositions=true</c>.
+///
+/// <code>
+/// &lt;fieldType name="text_tfdl" class="solr.TextField" omitPositions="true"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.DelimitedTermFrequencyTokenFilterFactory" delimiter="|"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 7.0.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class DelimitedTermFrequencyTokenFilterFactory : TokenFilterFactory
 {
     /// <summary>

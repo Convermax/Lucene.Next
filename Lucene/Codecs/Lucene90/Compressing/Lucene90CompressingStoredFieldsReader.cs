@@ -6,6 +6,10 @@ using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingStoredFieldsW
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 
+/// <summary>
+/// <see cref="Lucene.Codecs.StoredFieldsReader"/> impl for <see cref="Lucene90CompressingStoredFieldsFormat"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 {
     private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
@@ -153,9 +157,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
     }
 
-    /// <summary>
-    /// </summary>
-    /// <exception cref = "AlreadyClosedException">if this FieldsReader is closed</exception>
+    /// <exception cref="ObjectDisposedException">if this FieldsReader is closed</exception>
     private void EnsureOpen()
     {
         if (closed)
@@ -165,7 +167,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     }
 
     /// <summary>
-    /// Close the underlying {@link IndexInput}s.
+    /// Close the underlying <see cref="IndexInput"/>s.
     /// </summary>
     public override void Dispose()
     {
@@ -331,7 +333,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     }
 
     /// <summary>
-    /// A serialized document, you need to decode its input in order to get an actual {@link Document}.
+    /// A serialized document, you need to decode its input in order to get an actual <see cref="Lucene.Documents.Document"/>.
     /// </summary>
     internal class SerializedDocument
     {

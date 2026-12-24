@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Wrapper around parallel arrays storing doc IDs and their corresponding features, stored as Java
+/// floats. These features may be anything, but are typically a term frequency or a score.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DocAndFloatFeatureBuffer
 {
     private static readonly float[] EMPTY_FLOATS = new float[0];
@@ -37,7 +42,7 @@ public sealed class DocAndFloatFeatureBuffer
     }
 
     /// <summary>
-    /// Remove entries from this buffer if their bit is unset in the given {@link Bits}.
+    /// Remove entries from this buffer if their bit is unset in the given <see cref="Bits"/>.
     /// </summary>
     public void Apply(Bits liveDocs)
     {

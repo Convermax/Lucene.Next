@@ -3,6 +3,24 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Caches all docs, and optionally also scores, coming from a search, and is then able to replay
+/// them to another collector. You specify the max RAM this class may use. Once the collection is
+/// done, call <c>IsCached</c>. If this returns true, you can use <c>Replay(Collector)</c>
+/// against a new collector. If it returns false, this means too much RAM was required and you must
+/// instead re-run the original search.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: this class consumes 4 (or 8 bytes, if scoring is cached) per collected document.
+/// If the result set is large this can easily be a very substantial amount of RAM!
+/// </para>
+/// <para>
+/// See the Lucene <c>modules/grouping</c> module for more details including a full code
+/// example.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class CachingCollector : FilterCollector
 {
     private static readonly int INITIAL_ARRAY_SIZE = 128;
@@ -265,8 +283,8 @@ public abstract class CachingCollector : FilterCollector
     }
 
     /// <summary>
-    /// Creates a {@link CachingCollector} which does not wrap another collector. The cached documents
-    /// and scores can later be {@link #replay(Collector) replayed}.
+    /// Creates a <see cref="Lucene.Search.CachingCollector"/> which does not wrap another collector. The cached documents
+    /// and scores can later be <see cref="Replay(Collector)">replayed</see>.
     /// </summary>
     public static CachingCollector Create(bool cacheScores, double maxRAMMB)
     {
@@ -287,13 +305,13 @@ public abstract class CachingCollector : FilterCollector
     }
 
     /// <summary>
-    /// Create a new {@link CachingCollector} that wraps the given collector and caches documents and
+    /// Create a new <see cref="Lucene.Search.CachingCollector"/> that wraps the given collector and caches documents and
     /// scores up to the specified RAM threshold.
     /// </summary>
-    /// <param name = "other">the Collector to wrap and delegate calls to.</param>
-    /// <param name = "cacheScores">whether to cache scores in addition to document IDs. Note that this
+    /// <param name="other">the Collector to wrap and delegate calls to.</param>
+    /// <param name="cacheScores">whether to cache scores in addition to document IDs. Note that this
     ///     increases the RAM consumed per doc</param>
-    /// <param name = "maxRAMMB">the maximum RAM in MB to consume for caching the documents and scores. If the
+    /// <param name="maxRAMMB">the maximum RAM in MB to consume for caching the documents and scores. If the
     ///     collector exceeds the threshold, no documents and scores are cached.</param>
     public static CachingCollector Create(Collector other, bool cacheScores, double maxRAMMB)
     {
@@ -308,13 +326,13 @@ public abstract class CachingCollector : FilterCollector
     }
 
     /// <summary>
-    /// Create a new {@link CachingCollector} that wraps the given collector and caches documents and
+    /// Create a new <see cref="Lucene.Search.CachingCollector"/> that wraps the given collector and caches documents and
     /// scores up to the specified max docs threshold.
     /// </summary>
-    /// <param name = "other">the Collector to wrap and delegate calls to.</param>
-    /// <param name = "cacheScores">whether to cache scores in addition to document IDs. Note that this
+    /// <param name="other">the Collector to wrap and delegate calls to.</param>
+    /// <param name="cacheScores">whether to cache scores in addition to document IDs. Note that this
     ///     increases the RAM consumed per doc</param>
-    /// <param name = "maxDocsToCache">the maximum number of documents for caching the documents and possible
+    /// <param name="maxDocsToCache">the maximum number of documents for caching the documents and possible
     ///     the scores. If the collector exceeds the threshold, no documents and scores are cached.</param>
     public static CachingCollector Create(Collector other, bool cacheScores, int maxDocsToCache)
     {
@@ -338,11 +356,11 @@ public abstract class CachingCollector : FilterCollector
 
     /// <summary>
     /// Replays the cached doc IDs (and scores) to the given Collector. If this instance does not cache
-    /// scores, then Scorer is not set on {@code other.setScorer} as well as scores are not replayed.
+    /// scores, then Scorer is not set on <c>other.setScorer</c> as well as scores are not replayed.
     /// </summary>
-    /// <exception cref = "IllegalStateException">if this collector is not cached (i.e., if the RAM limits were too
+    /// <exception cref="InvalidOperationException">if this collector is not cached (i.e., if the RAM limits were too
     ///     low for the number of documents + scores to cache).</exception>
-    /// <exception cref = "IllegalArgumentException">if the given Collect's does not support out-of-order
+    /// <exception cref="ArgumentException">if the given Collect's does not support out-of-order
     ///     collection, while the collector passed to the ctor does.</exception>
     public abstract void Replay(Collector other);
 }

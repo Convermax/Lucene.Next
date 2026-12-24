@@ -2,13 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Bulk scorer for no-score constant-score iterators that batches doc IDs via <see cref="DocIdSetIterator.IntoBitSet"/>.
+/// </summary>
 internal sealed class ConstantScoreBulkScorer : BulkScorer
 {
     /// <summary>
     /// Plain iterators that are expected to match less than one doc out of this number are better
     /// collected one doc at a time: loading, collecting and clearing a window costs the same however
-    /// few matches it has. This is 32 matches per window of {@link
-    /// DenseConjunctionBulkScorer#WINDOW_SIZE} docs.
+    /// few matches it has. This is 32 matches per window of <see cref="DenseConjunctionBulkScorer.WINDOW_SIZE"/> docs.
     /// </summary>
     internal static readonly int SPARSE_THRESHOLD_INVERSE = 128;
 
@@ -23,8 +25,8 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
     }
 
     /// <summary>
-    /// Variant that confirms the matches of a {@link TwoPhaseIterator}. It is worthwhile when the
-    /// two-phase iterator overrides {@link TwoPhaseIterator#intoBitSet} with a bulk implementation, so
+    /// Variant that confirms the matches of a <see cref="TwoPhaseIterator"/>. It is worthwhile when the
+    /// two-phase iterator overrides <see cref="TwoPhaseIterator.IntoBitSet"/> with a bulk implementation, so
     /// a single clause can be collected window-by-window instead of confirmed one doc at a time.
     /// </summary>
     internal ConstantScoreBulkScorer(float score, ScoreMode scoreMode, TwoPhaseIterator twoPhase) : this(score, scoreMode, twoPhase.approximation, twoPhase)

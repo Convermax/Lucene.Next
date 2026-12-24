@@ -1,5 +1,14 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Encapsulates all required internal state to position the associated <see cref="TermsEnum"/> without
+/// re-seeking.
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>See <c>TermsEnum.SeekExact(BytesRef, TermState)</c></para>
+/// </remarks>
+/// <seealso cref="TermsEnum.TermState()"/>
 public abstract class TermState : ICloneable
 {
     /// <summary>
@@ -10,9 +19,9 @@ public abstract class TermState : ICloneable
     }
 
     /// <summary>
-    /// Copies the content of the given {@link TermState} to this instance
+    /// Copies the content of the given <see cref="TermState"/> to this instance
     /// </summary>
-    /// <param name = "other">the TermState to copy</param>
+    /// <param name="other">the TermState to copy</param>
     public abstract void CopyFrom(TermState other);
     public virtual TermState Clone()
     {

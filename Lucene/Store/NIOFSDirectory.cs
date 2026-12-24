@@ -2,6 +2,26 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// An <see cref="FSDirectory"/> implementation that uses java.nio's FileChannel's positional read, which
+/// allows multiple threads to read from the same file without synchronizing.
+/// </para>
+/// <para>
+/// This class only uses FileChannel when reading; writing is achieved with <see cref="Lucene.Store.FSDirectory.FSIndexOutput"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: NIOFSDirectory is not recommended on Windows because of a bug in how
+/// FileChannel.read is implemented in Sun's JRE. Inside of the implementation the position is
+/// apparently synchronized. See <see href="https://bugs.java.com/bugdatabase/view_bug?bug_id=6265734">here</see> for details.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Accessing this class either directly or indirectly from a thread while it's
+/// interrupted can close the underlying file descriptor immediately if at the same time the thread
+/// is blocked on IO. The file descriptor will remain closed and subsequent access to <see cref="NIOFSDirectory"/> will throw a <c>ClosedChannelException</c>. If your application uses either
+/// <c>ThreadWrapper.Interrupt()</c> or <c>Future.Cancel(bool)</c> you should use the legacy <c>RAFDirectory</c> from the Lucene <c>misc</c> module in favor of <see cref="NIOFSDirectory"/>.
+/// </para>
+/// </summary>
 public class NIOFSDirectory : FSDirectory
 {
     /// <summary>
@@ -16,11 +36,11 @@ public class NIOFSDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Create a new NIOFSDirectory for the named location and {@link FSLockFactory#getDefault()}. The
+    /// Create a new NIOFSDirectory for the named location and <see cref="FSLockFactory.GetDefault()"/>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="path">the path of the directory</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public NIOFSDirectory(FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
@@ -43,7 +63,7 @@ public class NIOFSDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Reads bytes with {@link FileChannel#read(ByteBuffer, long)}
+    /// Reads bytes with <c>FileChannel.Read(ByteBuffer, long)</c>
     /// </summary>
     internal sealed class NIOFSIndexInput : BufferedIndexInput
     {

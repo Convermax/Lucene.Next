@@ -1,5 +1,17 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="FingerprintFilter"/>.
+/// </para>
+/// <para>
+/// The <c>maxOutputTokenSize</c> property is optional and defaults to <c>1024</c>. The <c>separator</c> property is optional and defaults to the space character. See <see cref="FingerprintFilter"/> for an explanation of its use.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>Since: 5.4.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class FingerprintFilterFactory : TokenFilterFactory
 {
     /// <summary>

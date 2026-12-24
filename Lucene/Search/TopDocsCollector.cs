@@ -3,6 +3,14 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A base class for all collectors that return a <c>Lucene.Search.TopDocs</c> output. This collector allows easy
+/// extension by providing a single constructor which accepts a <c>PriorityQueue</c> as well as
+/// protected members for that priority queue and a counter of the number of total hits.<br/>
+/// Extending classes can override any of the methods to provide their own implementation, as well as
+/// avoid the use of the priority queue entirely by passing null to <c>TopDocsCollector(PriorityQueue)</c>. In that case however, you might want to consider overriding
+/// all methods, in order to avoid a NullPointerException.
+/// </summary>
 public abstract class TopDocsCollector<T> : Collector
     where T : ScoreDoc
 {
@@ -10,7 +18,7 @@ public abstract class TopDocsCollector<T> : Collector
     /// This is used in case topDocs() is called with illegal parameters, or there simply aren't
     /// (enough) results.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static readonly TopDocs EMPTY_TOPDOCS = new TopDocs(new TotalHits(0, TotalHits.Relation.EQUAL_TO), new ScoreDoc[0]);
     /// <summary>
     /// The priority queue which holds the top documents. Note that different implementations of
@@ -24,7 +32,7 @@ public abstract class TopDocsCollector<T> : Collector
     /// </summary>
     public int totalHits;
     /// <summary>
-    /// Whether {@link #totalHits} is exact or a lower bound.
+    /// Whether <c>TotalHits</c> is exact or a lower bound.
     /// </summary>
     protected TotalHits.Relation totalHitsRelation = TotalHits.Relation.EQUAL_TO;
     protected TopDocsCollector(PriorityQueue<T> pq)
@@ -45,7 +53,7 @@ public abstract class TopDocsCollector<T> : Collector
     }
 
     /// <summary>
-    /// Returns a {@link TopDocs} instance containing the given results. If <code>results</code> is
+    /// Returns a <see cref="Lucene.Search.TopDocs"/> instance containing the given results. If <c>results</c> is
     /// null it means there are no results to return, either because there were 0 calls to collect() or
     /// because the arguments to topDocs were invalid.
     /// </summary>
@@ -86,12 +94,12 @@ public abstract class TopDocsCollector<T> : Collector
 
     /// <summary>
     /// Returns the documents in the range [start .. pq.size()) that were collected by this collector.
-    /// Note that if {@code start >= pq.size()}, an empty TopDocs is returned.<br>
+    /// Note that if <c>start &gt;= pq.size()</c>, an empty TopDocs is returned.<br/>
     /// This method is convenient to call if the application always asks for the last results, starting
-    /// from the last 'page'.<br>
+    /// from the last 'page'.<br/>
     /// <b>NOTE:</b> you cannot call this method more than once for each search execution. If you need
-    /// to call it more than once, passing each time a different <code>start</code>, you should call
-    /// {@link #topDocs()} and work with the returned {@link TopDocs} object, which will contain all
+    /// to call it more than once, passing each time a different <c>start</c>, you should call
+    /// <see cref="TopDocs()"/> and work with the returned <see cref="Lucene.Search.TopDocs"/> object, which will contain all
     /// the results this search execution collected.
     /// </summary>
     public virtual TopDocs TopDocs(int start)
@@ -104,15 +112,14 @@ public abstract class TopDocsCollector<T> : Collector
 
     /// <summary>
     /// Returns the documents in the range [start .. start+howMany) that were collected by this
-    /// collector. Note that if {@code start >= pq.size()}, an empty TopDocs is returned, and if
+    /// collector. Note that if <c>start &gt;= pq.size()</c>, an empty TopDocs is returned, and if
     /// pq.size() - start &lt; howMany, then only the available documents in [start .. pq.size()) are
-    /// returned.<br>
+    /// returned.<br/>
     /// This method is useful to call in case pagination of search results is allowed by the search
     /// application, as well as it attempts to optimize the memory used by allocating only as much as
-    /// requested by howMany.<br>
+    /// requested by howMany.<br/>
     /// <b>NOTE:</b> you cannot call this method more than once for each search execution. If you need
-    /// to call it more than once, passing each time a different range, you should call {@link
-    /// #topDocs()} and work with the returned {@link TopDocs} object, which will contain all the
+    /// to call it more than once, passing each time a different range, you should call <see cref="TopDocs()"/> and work with the returned <see cref="Lucene.Search.TopDocs"/> object, which will contain all the
     /// results this search execution collected.
     /// </summary>
     public virtual TopDocs TopDocs(int start, int howMany)
@@ -150,8 +157,7 @@ public abstract class TopDocsCollector<T> : Collector
     }
 
     /// <summary>
-    /// Prune the least competitive hits until the number of candidates is less than or equal to {@code
-    /// keep}. This is typically called before {@link #populateResults} to ensure we are at right pos.
+    /// Prune the least competitive hits until the number of candidates is less than or equal to <c>keep</c>. This is typically called before <see cref="PopulateResults"/> to ensure we are at right pos.
     /// </summary>
     protected virtual void PruneLeastCompetitiveHitsTo(int keep)
     {

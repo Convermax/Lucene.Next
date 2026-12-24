@@ -6,6 +6,37 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A Query that matches documents containing a particular sequence of terms. A PhraseQuery is built
+/// by QueryParser for input like <c>"new york"</c>.
+/// </para>
+/// <para>
+/// This query may be combined with other terms or queries with a <see cref="BooleanQuery"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: All terms in the phrase must match, even those at the same position. If you have
+/// terms at the same position, perhaps synonyms, you probably want <see cref="MultiPhraseQuery"/> instead
+/// which only requires one term at a position to match. <br/>
+/// Also, Leading holes don't have any particular meaning for this query and will be ignored. For
+/// instance this query:
+/// </para>
+/// <code>
+/// PhraseQuery.Builder builder = new PhraseQuery.Builder();
+/// builder.add(new Term("body", "one"), 4);
+/// builder.add(new Term("body", "two"), 5);
+/// PhraseQuery pq = builder.build();
+/// </code>
+/// <para>
+/// is equivalent to the below query:
+/// </para>
+/// <code>
+/// PhraseQuery.Builder builder = new PhraseQuery.Builder();
+/// builder.add(new Term("body", "one"), 0);
+/// builder.add(new Term("body", "two"), 1);
+/// PhraseQuery pq = builder.build();
+/// </code>
+/// </summary>
 public class PhraseQuery : Query
 {
     /// <summary>
@@ -31,7 +62,7 @@ public class PhraseQuery : Query
         /// <summary>
         /// Set the slop.
         /// </summary>
-        /// <remarks>@seePhraseQuery#getSlop()</remarks>
+        /// <seealso cref="PhraseQuery.GetSlop()"/>
         public virtual Builder SetSlop(int slop)
         {
             this.slop = slop;
@@ -39,11 +70,14 @@ public class PhraseQuery : Query
         }
 
         /// <summary>
+        /// <para>
         /// Set the maximum number of terms allowed in the phrase query. This helps prevent excessive
         /// memory usage for very long phrases.
-        ///
-        /// <p>If the number of terms added via {@link #add(Term)} or {@link #add(Term, int)} exceeds
-        /// this threshold, an {@link IllegalArgumentException} will be thrown.
+        /// </para>
+        /// <para>
+        /// If the number of terms added via <see cref="Add(Term)"/> or <see cref="Add(Term, int)"/> exceeds
+        /// this threshold, an <see cref="ArgumentException"/> will be thrown.
+        /// </para>
         /// </summary>
         public virtual Builder SetMaxTerms(int maxTerms)
         {
@@ -64,7 +98,7 @@ public class PhraseQuery : Query
         /// Adds a term to the end of the query phrase. The relative position of the term within the
         /// phrase is specified explicitly, but must be greater than or equal to that of the previously
         /// added term. A greater position allows phrases with gaps (e.g. in connection with stopwords).
-        /// If the position is equal, you most likely should be using {@link MultiPhraseQuery} instead
+        /// If the position is equal, you most likely should be using <see cref="MultiPhraseQuery"/> instead
         /// which only requires one term at each position to match; this class requires all of them.
         /// </summary>
         public virtual Builder Add(Term term, int position)
@@ -197,17 +231,17 @@ public class PhraseQuery : Query
 
     /// <summary>
     /// Create a phrase query which will match documents that contain the given list of terms at
-    /// consecutive positions in {@code field}, and at a maximum edit distance of {@code slop}. For
-    /// more complicated use-cases, use {@link PhraseQuery.Builder}.
+    /// consecutive positions in <c>field</c>, and at a maximum edit distance of <c>slop</c>. For
+    /// more complicated use-cases, use <see cref="Lucene.Search.PhraseQuery.Builder"/>.
     /// </summary>
-    /// <remarks>@see#getSlop()</remarks>
+    /// <seealso cref="GetSlop()"/>
     public PhraseQuery(int slop, string field, params string[] terms) : this(slop, ToTerms(field, terms), IncrementalPositions(terms.Length))
     {
     }
 
     /// <summary>
     /// Create a phrase query which will match documents that contain the given list of terms at
-    /// consecutive positions in {@code field}.
+    /// consecutive positions in <c>field</c>.
     /// </summary>
     public PhraseQuery(string field, params string[] terms) : this(0, field, terms)
     {
@@ -215,37 +249,41 @@ public class PhraseQuery : Query
 
     /// <summary>
     /// Create a phrase query which will match documents that contain the given list of terms at
-    /// consecutive positions in {@code field}, and at a maximum edit distance of {@code slop}. For
-    /// more complicated use-cases, use {@link PhraseQuery.Builder}.
+    /// consecutive positions in <c>field</c>, and at a maximum edit distance of <c>slop</c>. For
+    /// more complicated use-cases, use <see cref="Lucene.Search.PhraseQuery.Builder"/>.
     /// </summary>
-    /// <remarks>@see#getSlop()</remarks>
+    /// <seealso cref="GetSlop()"/>
     public PhraseQuery(int slop, string field, params BytesRef[] terms) : this(slop, ToTerms(field, terms), IncrementalPositions(terms.Length))
     {
     }
 
     /// <summary>
     /// Create a phrase query which will match documents that contain the given list of terms at
-    /// consecutive positions in {@code field}.
+    /// consecutive positions in <c>field</c>.
     /// </summary>
     public PhraseQuery(string field, params BytesRef[] terms) : this(0, field, terms)
     {
     }
 
     /// <summary>
-    /// Return the slop for this {@link PhraseQuery}.
-    ///
-    /// <p>The slop is an edit distance between respective positions of terms as defined in this {@link
-    /// PhraseQuery} and the positions of terms in a document.
-    ///
-    /// <p>For instance, when searching for {@code "quick fox"}, it is expected that the difference
-    /// between the positions of {@code fox} and {@code quick} is 1. So {@code "a quick brown fox"}
-    /// would be at an edit distance of 1 since the difference of the positions of {@code fox} and
-    /// {@code quick} is 2. Similarly, {@code "the fox is quick"} would be at an edit distance of 3
-    /// since the difference of the positions of {@code fox} and {@code quick} is -2. The slop defines
+    /// <para>
+    /// Return the slop for this <see cref="Lucene.Search.PhraseQuery"/>.
+    /// </para>
+    /// <para>
+    /// The slop is an edit distance between respective positions of terms as defined in this <see cref="Lucene.Search.PhraseQuery"/> and the positions of terms in a document.
+    /// </para>
+    /// <para>
+    /// For instance, when searching for <c>"quick fox"</c>, it is expected that the difference
+    /// between the positions of <c>fox</c> and <c>quick</c> is 1. So <c>"a quick brown fox"</c>
+    /// would be at an edit distance of 1 since the difference of the positions of <c>fox</c> and
+    /// <c>quick</c> is 2. Similarly, <c>"the fox is quick"</c> would be at an edit distance of 3
+    /// since the difference of the positions of <c>fox</c> and <c>quick</c> is -2. The slop defines
     /// the maximum edit distance for a document to match.
-    ///
-    /// <p>More exact matches are scored higher than sloppier matches, thus search results are sorted
+    /// </para>
+    /// <para>
+    /// More exact matches are scored higher than sloppier matches, thus search results are sorted
     /// by exactness.
+    /// </para>
     /// </summary>
     public virtual int GetSlop()
     {
@@ -316,7 +354,7 @@ public class PhraseQuery : Query
     /// <summary>
     /// Term postings and position information for phrase matching
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class PostingsAndFreq : IComparable<PostingsAndFreq>
     {
         internal readonly PostingsEnum postings;
@@ -434,28 +472,28 @@ public class PhraseQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// A guess of the average number of simple operations for the initial seek and buffer refill per
-    /// document for the positions of a term. See also {@link
-    /// Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}.
-    ///
-    /// <p>Aside: Instead of being constant this could depend among others on {@link
-    /// Lucene104PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
-    /// TermsEnum#totalTermFreq()}, {@link DocIdSetIterator#cost()} (expected number of matching docs),
-    /// {@link LeafReader#maxDoc()} (total number of docs in the segment), and the seek time and block
+    /// document for the positions of a term. See also <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>.
+    /// </para>
+    /// <para>
+    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BLOCK_SIZE"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <see cref="DocIdSetIterator.Cost()"/> (expected number of matching docs),
+    /// <c>LeafReader.MaxDoc()</c> (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
+    /// </para>
     /// </summary>
     private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 256;
     /// <summary>
-    /// Number of simple operations in {@link Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}
+    /// Number of simple operations in <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>
     /// when no seek or buffer refill is done.
     /// </summary>
     private static readonly int TERM_OPS_PER_POS = 7;
     /// <summary>
     /// Returns an expected cost in simple operations of processing the occurrences of a term in a
-    /// document that contains the term. This is for use by {@link TwoPhaseIterator#matchCost}
+    /// document that contains the term. This is for use by <see cref="TwoPhaseIterator.MatchCost"/>
     /// implementations.
     /// </summary>
-    /// <param name = "termsEnum">The term is the term at which this TermsEnum is positioned.</param>
+    /// <param name="termsEnum">The term is the term at which this TermsEnum is positioned.</param>
     public static float TermPositionsCost(TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();
@@ -665,7 +703,7 @@ public class PhraseQuery : Query
     }
 
     /// <summary>
-    /// Returns true iff <code>o</code> is equal to this.
+    /// Returns true iff <c>o</c> is equal to this.
     /// </summary>
     public override bool Equals(Query other)
     {

@@ -3,6 +3,10 @@ using static Lucene.Queries.Spans.FilterSpans.AcceptStatus;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// A <see cref="Spans"/> implementation wrapping another spans instance, allowing to filter spans matches
+/// easily by implementing <c>Accept</c>
+/// </summary>
 public abstract class FilterSpans : Spans
 {
     /// <summary>
@@ -12,7 +16,7 @@ public abstract class FilterSpans : Spans
     private bool atFirstInCurrentDoc = false;
     private int startPos = -1;
     /// <summary>
-    /// Wrap the given {@link Spans}.
+    /// Wrap the given <see cref="Spans"/>.
     /// </summary>
     protected FilterSpans(Spans @in)
     {
@@ -194,12 +198,15 @@ public abstract class FilterSpans : Spans
         throw new NotSupportedException();
     }
 
+    // return true if the current document matches
     /// <summary>
+    /// <para>
     /// Returns true if the current document matches.
-    ///
-    /// <p>This is called during two-phase processing.
+    /// </para>
+    /// <para>
+    /// This is called during two-phase processing.
+    /// </para>
     /// </summary>
-     // return true if the current document matches
     private bool TwoPhaseCurrentDocMatches()
     {
         atFirstInCurrentDoc = false;
@@ -228,7 +235,7 @@ public abstract class FilterSpans : Spans
     }
 
     /// <summary>
-    /// Status returned from {@link FilterSpans#accept(Spans)} that indicates whether a candidate match
+    /// Status returned from <see cref="FilterSpans.Accept(Spans)"/> that indicates whether a candidate match
     /// should be accepted, rejected, or rejected and move on to the next document.
     /// </summary>
     public enum AcceptStatus

@@ -6,6 +6,24 @@ using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// <para>
+/// This tool splits input index into multiple equal parts. The method employed here uses <c>IndexWriter.AddIndexes(CodecReader[])</c> where the input data comes from the input index with
+/// artificially applied deletes to the document id-s that fall outside the selected partition.
+/// </para>
+/// <para>
+/// Note 1: Deletes are only applied to a buffered list of deleted docs and don't affect the
+/// source index - this tool works also with read-only indexes.
+/// </para>
+/// <para>
+/// Note 2: the disadvantage of this tool is that source index needs to be read as many times as
+/// there are parts to be created, hence the name of this tool.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: this tool is unaware of documents added atomically via <c>IndexWriter.AddDocuments</c> or <c>IndexWriter.UpdateDocuments</c>, which means it can easily break
+/// up such document groups.
+/// </para>
+/// </summary>
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class MultiPassIndexSplitter
 {

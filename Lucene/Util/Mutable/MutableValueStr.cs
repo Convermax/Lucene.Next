@@ -1,5 +1,10 @@
 namespace Lucene.Util.Mutable;
 
+/// <summary>
+/// <see cref="MutableValue"/> implementation of type <see cref="string"/>. When mutating instances of this
+/// object, the caller is responsible for ensuring that any instance where <c>exists</c> is set
+/// to <c>false</c> must also have a <c>value</c> with a length set to 0.
+/// </summary>
 public class MutableValueStr : MutableValue
 {
     public BytesRefBuilder value = new BytesRefBuilder();

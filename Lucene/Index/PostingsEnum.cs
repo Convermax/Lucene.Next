@@ -3,35 +3,39 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Iterates through the postings. NOTE: you must first call <c>NextDoc</c> before using any of the
+/// per-doc methods.
+/// </summary>
 public abstract class PostingsEnum : DocIdSetIterator
 {
     /// <summary>
-    /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you don't require per-document
+    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you don't require per-document
     /// postings in the returned enum.
     /// </summary>
     public static readonly short NONE = 0;
     /// <summary>
-    /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require term frequencies
+    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require term frequencies
     /// in the returned enum.
     /// </summary>
     public static readonly short FREQS = 1 << 3;
     /// <summary>
-    /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require term positions in
+    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require term positions in
     /// the returned enum.
     /// </summary>
     public static readonly short POSITIONS = (short)(FREQS | 1 << 4);
     /// <summary>
-    /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require offsets in the
+    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require offsets in the
     /// returned enum.
     /// </summary>
     public static readonly short OFFSETS = (short)(POSITIONS | 1 << 5);
     /// <summary>
-    /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require payloads in the
+    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require payloads in the
     /// returned enum.
     /// </summary>
     public static readonly short PAYLOADS = (short)(POSITIONS | 1 << 6);
     /// <summary>
-    /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} to get positions, payloads and
+    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> to get positions, payloads and
     /// offsets in the returned enum
     /// </summary>
     public static readonly short ALL = (short)(OFFSETS | PAYLOADS);
@@ -51,17 +55,17 @@ public abstract class PostingsEnum : DocIdSetIterator
     }
 
     /// <summary>
-    /// Returns term frequency in the current document, or 1 if the field was indexed with {@link
-    /// IndexOptions#DOCS}. Do not call this before {@link #nextDoc} is first called, nor after {@link
-    /// #nextDoc} returns {@link DocIdSetIterator#NO_MORE_DOCS}.
-    ///
-    /// <p><b>NOTE:</b> if the {@link PostingsEnum} was obtain with {@link #NONE}, the result of this
+    /// <para>
+    /// Returns term frequency in the current document, or 1 if the field was indexed with <see cref="IndexOptions.DOCS"/>. Do not call this before <c>NextDoc</c> is first called, nor after <c>NextDoc</c> returns <c>DocIdSetIterator.NO_MORE_DOCS</c>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> if the <see cref="PostingsEnum"/> was obtain with <see cref="NONE"/>, the result of this
     /// method is undefined.
+    /// </para>
     /// </summary>
     public abstract int Freq();
     /// <summary>
-    /// Returns the next position, or -1 if positions were not indexed. Calling this more than {@link
-    /// #freq()} times is undefined.
+    /// Returns the next position, or -1 if positions were not indexed. Calling this more than <see cref="Freq()"/> times is undefined.
     /// </summary>
     public abstract int NextPosition();
     /// <summary>
@@ -78,21 +82,25 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// </summary>
     public abstract BytesRef GetPayload();
     /// <summary>
+    /// <para>
     /// Fill a buffer of doc IDs and frequencies with some number of doc IDs and their corresponding
-    /// frequencies, starting at the current doc ID, and ending before {@code upTo}. Because it starts
-    /// on the current doc ID, it is illegal to call this method if the {@link #docID() current doc ID}
-    /// is {@code -1}.
-    ///
-    /// <p>An empty buffer after this method returns indicates that there are no postings left between
-    /// the current doc ID and {@code upTo}.
-    ///
-    /// <p>Implementations should ideally fill the buffer with a number of entries comprised between 8
+    /// frequencies, starting at the current doc ID, and ending before <c>upTo</c>. Because it starts
+    /// on the current doc ID, it is illegal to call this method if the current doc ID
+    /// is <c>-1</c>.
+    /// </para>
+    /// <para>
+    /// An empty buffer after this method returns indicates that there are no postings left between
+    /// the current doc ID and <c>upTo</c>.
+    /// </para>
+    /// <para>
+    /// Implementations should ideally fill the buffer with a number of entries comprised between 8
     /// and a couple hundreds, to keep heap requirements contained, while still being large enough to
     /// enable operations on the buffer to auto-vectorize efficiently.
-    ///
-    /// <p>The default implementation is provided below:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// The default implementation is provided below:
+    /// </para>
+    /// <code>
     /// int batchSize = 16; // arbitrary
     /// buffer.growNoCopy(batchSize);
     /// int size = 0;
@@ -102,12 +110,13 @@ public abstract class PostingsEnum : DocIdSetIterator
     ///   ++size;
     /// }
     /// buffer.size = size;
-    /// </code></pre>
-    ///
-    /// <p><b>NOTE</b>: The provided {@link DocAndFloatFeatureBuffer} should not hold references to
+    /// </code>
+    /// <para>
+    /// <b>NOTE</b>: The provided <see cref="DocAndFloatFeatureBuffer"/> should not hold references to
     /// internal data structures.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void NextPostings(int upTo, DocAndFloatFeatureBuffer buffer)
     {
         // arbitrary

@@ -2,12 +2,13 @@ using System.Text;
 
 namespace Lucene.QueryParsers.Classic;
 
+/// <summary>
+/// Token Manager Error.
+/// </summary>
 public class TokenMgrError : Exception
 {
-    /// <summary>
-    /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
-    /// form of the class changes.
-    /// </summary>
+    // The version identifier for this Serializable class. Increment only if the <i>serialized</i>
+    // form of the class changes.
     /*
      * Ordinals for various reasons why an Error of this type can be thrown.
      */
@@ -99,13 +100,17 @@ public class TokenMgrError : Exception
     }
 
     /// <summary>
+    /// <para>
     /// You can also modify the body of this method to customize your error messages. For example,
     /// cases like LOOP_DETECTED and INVALID_LEXICAL_STATE are not of end-users concern, so you can
     /// return something like :
-    ///
-    /// <p>"Internal Error : Please file a bug report .... "
-    ///
-    /// <p>from this method for such cases in the release version of your parser.
+    /// </para>
+    /// <para>
+    /// "Internal Error : Please file a bug report .... "
+    /// </para>
+    /// <para>
+    /// from this method for such cases in the release version of your parser.
+    /// </para>
     /// </summary>
     public virtual string GetMessage()
     {

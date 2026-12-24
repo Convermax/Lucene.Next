@@ -2,6 +2,23 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Factory class for <see cref="TypeTokenFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="chars" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.TypeTokenFilterFactory" types="stoptypes.txt"
+///                   useWhitelist="false"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.6.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class TypeTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

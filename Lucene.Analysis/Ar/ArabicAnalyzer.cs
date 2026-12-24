@@ -5,13 +5,34 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Ar;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Arabic.
+/// </para>
+/// <para>
+/// This analyzer implements light-stemming as specified by: <i> Light Stemming for Arabic
+/// Information Retrieval </i> http://www.mtholyoke.edu/~lballest/Pubs/arab_stem05.pdf
+/// </para>
+/// <para>
+/// The analysis package contains three primary components:
+/// </para>
+/// <list type="bullet">
+/// <item><description><see cref="ArabicNormalizationFilter"/>: Arabic orthographic normalization.</description></item>
+/// <item><description><see cref="ArabicStemFilter"/>: Arabic light stemming</description></item>
+/// <item><description>Arabic stop words file: a set of default Arabic stop words.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class ArabicAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
+    /// <para>
     /// File containing default Arabic stopwords.
-    ///
-    /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
+    /// </para>
+    /// <para>
+    /// Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
     /// stopword list is BSD-Licensed.
+    /// </para>
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ar.stopwords.txt";
     /// <summary>
@@ -47,7 +68,7 @@ public sealed class ArabicAnalyzer : StopwordAnalyzerBase
 
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #DEFAULT_STOPWORD_FILE}.
+    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
     /// </summary>
     public ArabicAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
@@ -63,23 +84,22 @@ public sealed class ArabicAnalyzer : StopwordAnalyzerBase
 
     /// <summary>
     /// Builds an analyzer with the given stop word. If a none-empty stem exclusion set is provided
-    /// this analyzer will add a {@link SetKeywordMarkerFilter} before {@link ArabicStemFilter}.
+    /// this analyzer will add a <see cref="SetKeywordMarkerFilter"/> before <see cref="ArabicStemFilter"/>.
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclusionSet">a set of terms not to be stemmed</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclusionSet">a set of terms not to be stemmed</param>
     public ArabicAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
     {
         this.stemExclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from an {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter},
-    ///     {@link StopFilter}, {@link ArabicNormalizationFilter}, {@link SetKeywordMarkerFilter} if a
-    ///     stem exclusion set is provided and {@link ArabicStemFilter}.</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from an <see cref="StandardTokenizer"/> filtered with <see cref="LowerCaseFilter"/>, <see cref="DecimalDigitFilter"/>,
+    ///     <see cref="StopFilter"/>, <see cref="ArabicNormalizationFilter"/>, <see cref="SetKeywordMarkerFilter"/> if a
+    ///     stem exclusion set is provided and <see cref="ArabicStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

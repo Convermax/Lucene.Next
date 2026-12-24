@@ -2,6 +2,22 @@ using Lucene.Analysis.En;
 
 namespace Lucene.Analysis.CommonGrams;
 
+/// <summary>
+/// Constructs a <see cref="CommonGramsFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_cmmngrms" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.CommonGramsFilterFactory" words="commongramsstopwords.txt" ignoreCase="false"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class CommonGramsFilterFactory : AbstractWordsFileFilterFactory
 {
     /// <summary>

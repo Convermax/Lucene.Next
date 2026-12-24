@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A Query that matches documents matching combinations of subqueries.
+/// </summary>
 public class IndriAndQuery : IndriQuery
 {
     public IndriAndQuery(IList<BooleanClause> clauses) : base(clauses)

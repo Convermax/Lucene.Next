@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Shingle;
 
+/// <summary>
+/// Factory for <see cref="ShingleFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_shingle" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ShingleFilterFactory" minShingleSize="2" maxShingleSize="2"
+///             outputUnigrams="true" outputUnigramsIfNoShingles="false" tokenSeparator=" " fillerToken="_"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ShingleFilterFactory : TokenFilterFactory
 {
     /// <summary>

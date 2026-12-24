@@ -1,5 +1,8 @@
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Basic parameters for indexing points on the BKD tree.
+/// </summary>
 public record BKDConfig : ValidatedRecord
 {
     /// <summary>
@@ -20,6 +23,13 @@ public record BKDConfig : ValidatedRecord
     public int bytesPerDim;
     public int maxPointsInLeafNode;
 
+    /// <summary>
+    /// Creates a new BKDConfig.
+    /// </summary>
+    /// <param name="numDims">How many dimensions we are storing at the leaf (data) node</param>
+    /// <param name="numIndexDims">How many dimensions we are indexing in the internal nodes</param>
+    /// <param name="bytesPerDim">How many bytes each value in each dimension takes.</param>
+    /// <param name="maxPointsInLeafNode">max points allowed on a Leaf block</param>
     public BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
     {
         // Check inputs are on bounds

@@ -4,6 +4,21 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Implements the wildcard search query. Supported wildcards are <c>*</c>, which matches any
+/// character sequence (including the empty one), and <c>?</c>, which matches any single
+/// character. '\' is the escape character.
+/// </para>
+/// <para>
+/// Note this query can be slow, as it needs to iterate over many terms. In order to prevent
+/// extremely slow WildcardQueries, a Wildcard term should not start with the wildcard <c>*</c>
+/// </para>
+/// <para>
+/// This query uses the <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> rewrite method.
+/// </para>
+/// </summary>
+/// <seealso cref="AutomatonQuery"/>
 public class WildcardQuery : AutomatonQuery
 {
     /// <summary>
@@ -19,16 +34,16 @@ public class WildcardQuery : AutomatonQuery
     /// </summary>
     public const char WILDCARD_ESCAPE = '\\';
     /// <summary>
-    /// Constructs a query for terms matching <code>term</code>.
+    /// Constructs a query for terms matching <c>term</c>.
     /// </summary>
     public WildcardQuery(Term term) : this(term, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
     /// <summary>
-    /// Constructs a query for terms matching <code>term</code>.
+    /// Constructs a query for terms matching <c>term</c>.
     /// </summary>
-    /// <param name = "rewriteMethod">the rewrite method to use when building the final query</param>
+    /// <param name="rewriteMethod">the rewrite method to use when building the final query</param>
     public WildcardQuery(Term term, MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term), false, rewriteMethod)
     {
     }
@@ -36,7 +51,7 @@ public class WildcardQuery : AutomatonQuery
     /// <summary>
     /// Convert Lucene wildcard syntax into an automaton.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static Automaton ToAutomaton(Term wildcardquery)
     {
         IList<Automaton> automata = new List<Automaton>();

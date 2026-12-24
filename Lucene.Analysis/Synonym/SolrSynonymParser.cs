@@ -3,6 +3,35 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
 
+/// <summary>
+/// Parser for the Solr synonyms format.
+///
+/// <list type="number">
+/// <item><description>Blank lines and lines starting with '#' are comments.</description></item>
+/// <item><description>Explicit mappings match any token sequence on the LHS of "=&gt;" and replace with all
+///       alternatives on the RHS. These types of mappings ignore the expand parameter in the
+///       constructor. Example:
+///       &lt;blockquote&gt;
+///       i-pod, i pod =&gt; ipod
+///       &lt;/blockquote&gt;</description></item>
+/// <item><description>Equivalent synonyms may be separated with commas and give no explicit mapping. In this case
+///       the mapping behavior will be taken from the expand parameter in the constructor. This
+///       allows the same synonym file to be used in different synonym handling strategies. Example:
+///       &lt;blockquote&gt;
+///       ipod, i-pod, i pod
+///       &lt;/blockquote&gt;</description></item>
+/// <item><description>Multiple synonym mapping entries are merged. Example:
+///       &lt;blockquote&gt;
+///       foo =&gt; foo bar<br/>
+///       foo =&gt; baz<br/>
+///       <br/>
+///       is equivalent to<br/>
+///       <br/>
+///       foo =&gt; foo bar, baz
+///       &lt;/blockquote&gt;</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SolrSynonymParser : SynonymMap.Parser
 {
     private readonly bool expand;

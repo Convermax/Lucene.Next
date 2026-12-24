@@ -3,6 +3,10 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Utility APIs for sorting and partitioning buffered points.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class MutablePointTreeReaderUtils
 {
     internal MutablePointTreeReaderUtils()
@@ -10,7 +14,7 @@ public sealed class MutablePointTreeReaderUtils
     }
 
     /// <summary>
-    /// Sort the given {@link MutablePointTree} based on its packed value then doc ID.
+    /// Sort the given <see cref="MutablePointTree"/> based on its packed value then doc ID.
     /// </summary>
     public static void Sort(BKDConfig config, int maxDoc, MutablePointTree reader, int from, int to)
     {
@@ -142,7 +146,7 @@ public sealed class MutablePointTreeReaderUtils
     }
 
     /// <summary>
-    /// Partition points around {@code mid}. All values on the left must be less than or equal to it
+    /// Partition points around <c>mid</c>. All values on the left must be less than or equal to it
     /// and all values on the right must be greater than or equal to it.
     /// </summary>
     public static void Partition(BKDConfig config, int maxDoc, int splitDim, int commonPrefixLen, MutablePointTree reader, int from, int to, int mid, BytesRef scratch1, BytesRef scratch2)

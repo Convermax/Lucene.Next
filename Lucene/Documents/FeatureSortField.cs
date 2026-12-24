@@ -5,14 +5,17 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Sorts using the value of a specified feature name from a <see cref="FeatureField"/>.
+/// </summary>
 internal sealed class FeatureSortField : SortField
 {
     private readonly string featureName;
     /// <summary>
-    /// Creates a {@link FeatureSortField} that can be used to sort hits by the value of a particular
-    /// feature in a {@link FeatureField}.
+    /// Creates a <see cref="Lucene.Documents.FeatureSortField"/> that can be used to sort hits by the value of a particular
+    /// feature in a <see cref="FeatureField"/>.
     /// </summary>
-    /// <param name = "featureName">The name of the feature to use for the sort value</param>
+    /// <param name="featureName">The name of the feature to use for the sort value</param>
     public FeatureSortField(string field, string featureName) : base(Objects.RequireNonNull(field), SortField.Type.CUSTOM, true)
     {
         this.featureName = Objects.RequireNonNull(featureName);
@@ -68,7 +71,7 @@ internal sealed class FeatureSortField : SortField
         private float topValue;
         private PostingsEnum currentReaderPostingsValues;
         /// <summary>
-        /// Creates a new comparator based on relevance for {@code numHits}.
+        /// Creates a new comparator based on relevance for <c>numHits</c>.
         /// </summary>
         public FeatureComparator(int numHits, string field, string featureName)
         {

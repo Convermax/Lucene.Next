@@ -3,33 +3,32 @@ using Lucene.Index;
 namespace Lucene.Search;
 
 /// <summary>
-/// A {@link DoubleValuesSource} that computes vector similarity between a query vector and the raw
-/// full-precision vectors indexed in the provided {@link
-/// org.apache.lucene.document.KnnFloatVectorField} in documents.
+/// A <see cref="DoubleValuesSource"/> that computes vector similarity between a query vector and the raw
+/// full-precision vectors indexed in the provided <c>Lucene.Documents.KnnFloatVectorField</c> in documents.
 /// </summary>
 public class FullPrecisionFloatVectorSimilarityValuesSource : AbstractFullPrecisionVectorSimilarityValuesSource
 {
     private readonly float[] queryVector;
 
     /// <summary>
-    /// Creates a {@link DoubleValuesSource} that returns the vector similarity score between the
+    /// Creates a <see cref="DoubleValuesSource"/> that returns the vector similarity score between the
     /// provided query vector and the field for documents.
     /// </summary>
-    /// <param name = "vector">the query vector</param>
-    /// <param name = "fieldName">the field name of the {@link org.apache.lucene.document.KnnFloatVectorField}</param>
-    /// <param name = "vectorSimilarityFunction">the vector similarity function to use</param>
+    /// <param name="vector">the query vector</param>
+    /// <param name="fieldName">the field name of the <c>Lucene.Documents.KnnFloatVectorField</c></param>
+    /// <param name="vectorSimilarityFunction">the vector similarity function to use</param>
     public FullPrecisionFloatVectorSimilarityValuesSource(float[] vector, string fieldName, VectorSimilarityFunction? vectorSimilarityFunction) : base(fieldName, vectorSimilarityFunction)
     {
         this.queryVector = vector;
     }
 
     /// <summary>
-    /// Creates a {@link DoubleValuesSource} that returns the vector similarity score between the
+    /// Creates a <see cref="DoubleValuesSource"/> that returns the vector similarity score between the
     /// provided query vector and the field for documents, using the similarity function configured for
     /// the field.
     /// </summary>
-    /// <param name = "vector">the query vector</param>
-    /// <param name = "fieldName">the field name of the {@link org.apache.lucene.document.KnnFloatVectorField}</param>
+    /// <param name="vector">the query vector</param>
+    /// <param name="fieldName">the field name of the <c>Lucene.Documents.KnnFloatVectorField</c></param>
     public FullPrecisionFloatVectorSimilarityValuesSource(float[] vector, string fieldName) : this(vector, fieldName, null)
     {
     }

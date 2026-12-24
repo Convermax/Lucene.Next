@@ -5,16 +5,143 @@ using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// <para>
+/// Block-based terms index and dictionary writer.
+/// </para>
+/// <para>
+/// Writes terms dict and index, block-encoding (column stride) each term's metadata for each set
+/// of terms between two index terms.
+/// </para>
+/// <para>
+/// Files:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>.tim</c>: Term Dictionary</description></item>
+/// <item><description><c>.tmd</c>: Term Metadata</description></item>
+/// <item><description><c>.tip</c>: Term Index</description></item>
+/// </list>
+/// <para>
+/// <para><b>Term Dictionary</b></para>
+/// </para>
+/// <para>
+/// The .tim file contains the list of terms in each field along with per-term statistics (such as
+/// docfreq) and per-term metadata (typically pointers to the postings list for that term in the
+/// inverted index).
+/// </para>
+/// <para>
+/// The .tim is arranged in blocks: with blocks containing a variable number of entries (by
+/// default 25-48), where each entry is either a term or a reference to a sub-block.
+/// </para>
+/// <para>
+/// NOTE: The term dictionary can plug into different postings implementations: the postings
+/// writer/reader are actually responsible for encoding and decoding the Postings Metadata and Term
+/// Metadata sections.
+/// </para>
+/// <list type="bullet">
+/// <item><description>TermsDict (.tim) --&gt; Header, FieldDict^NumFields, Footer</description></item>
+/// <item><description>FieldDict --&gt; <i>PostingsHeader</i>, NodeBlock^NumBlocks</description></item>
+/// <item><description>NodeBlock --&gt; (OuterNode | InnerNode)</description></item>
+/// <item><description>OuterNode --&gt; EntryCount, SuffixLength, Byte^SuffixLength, StatsLength, &lt;
+///       TermStats &gt;^EntryCount, MetaLength,
+///       &lt;<i>TermMetadata</i>&gt;^EntryCount</description></item>
+/// <item><description>InnerNode --&gt; EntryCount, SuffixLength[,Sub?], Byte^SuffixLength, StatsLength,
+///       &lt; TermStats ? &gt;^EntryCount, MetaLength, &lt;<i>TermMetadata ?
+///       </i>&gt;^EntryCount</description></item>
+/// <item><description>TermStats --&gt; DocFreq, TotalTermFreq</description></item>
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteHeader">CodecHeader</see></description></item>
+/// <item><description>EntryCount,SuffixLength,StatsLength,DocFreq,MetaLength --&gt; VInt</description></item>
+/// <item><description>TotalTermFreq --&gt; VLong</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// <para>
+/// Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Header is a <see cref="Lucene.Codecs.CodecUtil.WriteHeader">CodecHeader</see> storing the version information for
+///       the BlockTree implementation.</description></item>
+/// <item><description>DocFreq is the count of documents which contain the term.</description></item>
+/// <item><description>TotalTermFreq is the total number of occurrences of the term. This is encoded as the
+///       difference between the total number of occurrences and the DocFreq.</description></item>
+/// <item><description>PostingsHeader and TermMetadata are plugged into by the specific postings implementation:
+///       these contain arbitrary per-file data (such as parameters or versioning information) and
+///       per-term data (such as pointers to inverted files).</description></item>
+/// <item><description>For inner nodes of the tree, every entry will steal one bit to mark whether it points to
+///       child nodes(sub-block). If so, the corresponding TermStats and TermMetaData are omitted.</description></item>
+/// </list>
+/// <para>
+/// <para><b>Term Metadata</b></para>
+/// </para>
+/// <para>
+/// The .tmd file contains the list of term metadata (such as trie index metadata) and field level
+/// statistics (such as sum of total term freq).
+/// </para>
+/// <list type="bullet">
+/// <item><description>TermsMeta (.tmd) --&gt; Header, NumFields, &lt;FieldStats&gt;^NumFields,
+///       TermIndexLength, TermDictLength, Footer</description></item>
+/// <item><description>FieldStats --&gt; FieldNumber, NumTerms, RootCodeLength, Byte^RootCodeLength,
+///       SumTotalTermFreq?, SumDocFreq, DocCount, MinTerm, MaxTerm, IndexStartFP, TrieRootNodeFp,
+///       IndexEndFp</description></item>
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteHeader">CodecHeader</see></description></item>
+/// <item><description>TermIndexLength, TermDictLength --&gt; Uint64</description></item>
+/// <item><description>MinTerm,MaxTerm --&gt; VInt length followed by the byte[]</description></item>
+/// <item><description>NumFields,FieldNumber,RootCodeLength,DocCount --&gt; VInt</description></item>
+/// <item><description>NumTerms,SumTotalTermFreq,SumDocFreq,IndexStartFP,TrieRootNodeFp,IndexEndFp --&gt; VLong</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// <para>
+/// Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>FieldNumber is the fields number from <see cref="FieldInfos"/>. (.fnm)</description></item>
+/// <item><description>NumTerms is the number of unique terms for the field.</description></item>
+/// <item><description>RootCode points to the root block for the field.</description></item>
+/// <item><description>SumDocFreq is the total number of postings, the number of term-document pairs across the
+///       entire field.</description></item>
+/// <item><description>DocCount is the number of documents that have at least one posting for this field.</description></item>
+/// <item><description>MinTerm, MaxTerm are the lowest and highest term in this field.</description></item>
+/// </list>
+/// <para>
+/// <para><b>Term Index</b></para>
+/// </para>
+/// <para>
+/// The .tip file contains an index into the term dictionary, so that it can be accessed randomly.
+/// The index is also used to determine when a given term cannot exist on disk (in the .tim file),
+/// saving a disk seek.
+/// </para>
+/// <list type="bullet">
+/// <item><description>TermsIndex (.tip) --&gt; Header, TrieIndex^NumFieldsFooter</description></item>
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteHeader">CodecHeader</see>
+///       &lt;!-- TODO: better describe trie output here --&gt;</description></item>
+/// <item><description>TrieIndex --&gt; {trie&lt;byte[]&gt;}</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// <para>
+/// Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>The .tip file contains a separate trie for each field. The trie maps a term prefix to the
+///       on-disk block that holds all terms starting with that prefix. Each field's IndexStartFP
+///       points to its trie.</description></item>
+/// <item><description>The trie stores its nodes in a depth-first order. Each node stores its output (if any) and
+///       children's labels and file pointers. Nodes have various strategies to store their children,
+///       decided by the distribution of the children's labels.</description></item>
+/// <item><description>It's possible that an on-disk block would contain too many terms (more than the allowed
+///       maximum (default: 48)). When this happens, the block is sub-divided into new blocks (called
+///       "floor blocks"), and then the output in the trie for the block's prefix encodes the leading
+///       byte of each sub-block, and its file pointer.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="Lucene103BlockTreeTermsReader"/>
 public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
 {
     /// <summary>
-    /// Suggested default value for the {@code minItemsInBlock} parameter to {@link
-    /// #Lucene103BlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
+    /// Suggested default value for the <c>minItemsInBlock</c> parameter to <see cref="Lucene103BlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)"/>.
     /// </summary>
     public static readonly int DEFAULT_MIN_BLOCK_SIZE = 25;
     /// <summary>
-    /// Suggested default value for the {@code maxItemsInBlock} parameter to {@link
-    /// #Lucene103BlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
+    /// Suggested default value for the <c>maxItemsInBlock</c> parameter to <see cref="Lucene103BlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)"/>.
     /// </summary>
     public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
     private readonly IndexOutput metaOut;
@@ -78,7 +205,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
     }
 
     /// <summary>
-    /// Throws {@code IllegalArgumentException} if any of these settings is invalid.
+    /// Throws <c>IllegalArgumentException</c> if any of these settings is invalid.
     /// </summary>
     public static void ValidateSettings(int minItemsInBlock, int maxItemsInBlock)
     {

@@ -2,6 +2,22 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// <para>
+/// Normalizer for Persian.
+/// </para>
+/// <para>
+/// Normalization is done in-place for efficiency, operating on a termbuffer.
+/// </para>
+/// <para>
+/// Normalization is defined as:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Normalization of various heh + hamza forms and heh goal to heh.</description></item>
+/// <item><description>Normalization of farsi yeh and yeh barree to arabic yeh</description></item>
+/// <item><description>Normalization of persian keheh to arabic kaf</description></item>
+/// </list>
+/// </summary>
 internal class PersianNormalizer
 {
     internal const char YEH = 'ي';

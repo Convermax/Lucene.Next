@@ -1,5 +1,10 @@
 namespace Lucene.Analysis.Standard;
 
+/// <summary>
+/// Filters <see cref="StandardTokenizer"/> with <see cref="Lucene.Analysis.LowerCaseFilter"/> and <see cref="Lucene.Analysis.StopFilter"/>, using a
+/// configurable list of stop words.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class StandardAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -25,8 +30,8 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the stop words from the given reader.
     /// </summary>
-    /// <param name = "stopwords">Reader to read stop words from</param>
-    /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
+    /// <param name="stopwords">Reader to read stop words from</param>
+    /// <seealso cref="Lucene.Analysis.WordlistLoader.GetWordSet(TextReader)"/>
     public StandardAnalyzer(StreamReader stopwords) : this(LoadStopwordSet(stopwords))
     {
     }
@@ -34,8 +39,8 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
-    /// increase this max length, and then use {@code LengthFilter} to remove long tokens. The default
-    /// is {@link StandardAnalyzer#DEFAULT_MAX_TOKEN_LENGTH}.
+    /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
+    /// is <see cref="Lucene.Analysis.Standard.StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH"/>.
     /// </summary>
     public void SetMaxTokenLength(int length)
     {
@@ -45,7 +50,7 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Returns the current maximum token length
     /// </summary>
-    /// <remarks>@see#setMaxTokenLength</remarks>
+    /// <seealso cref="SetMaxTokenLength"/>
     public int GetMaxTokenLength()
     {
         return maxTokenLength;

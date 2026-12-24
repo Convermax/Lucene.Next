@@ -1,5 +1,10 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// The Indri implementation of a disjunction scorer which stores the subscorers for the child
+/// queries. The score and smoothingScore methods use the list of all subscorers and not just the
+/// matches so that a smoothingScore can be calculated if there is not an exact match.
+/// </summary>
 public abstract class IndriDisjunctionScorer : IndriScorer
 {
     private readonly IList<Scorer> subScorersList;

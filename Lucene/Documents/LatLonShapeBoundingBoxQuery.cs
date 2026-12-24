@@ -8,6 +8,15 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Finds all previously indexed geo shapes that intersect the specified bounding box.
+/// </para>
+/// <para>
+/// The field must be indexed using <c>Lucene.Documents.LatLonShape.CreateIndexableFields</c> added per document.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 {
     private readonly Rectangle rectangle;

@@ -4,6 +4,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Br;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Brazilian Portuguese language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all) and an external
+/// list of exclusions (words that will not be stemmed, but indexed).
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class uses the same <c>Lucene.Util.Version</c> dependent
+/// settings as <see cref="StandardAnalyzer"/>.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -42,7 +56,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// </summary>
     private CharArraySet excltable = CharArraySet.EMPTY_SET;
     /// <summary>
-    /// Builds an analyzer with the default stop words ({@link #getDefaultStopSet()}).
+    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>).
     /// </summary>
     public BrazilianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
@@ -66,12 +80,10 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, and {@link
-    ///     BrazilianStemFilter}.</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <c>StopFilter</c>, and <see cref="BrazilianStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

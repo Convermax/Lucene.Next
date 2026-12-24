@@ -17,6 +17,31 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Builders;
 
+/// <summary>
+/// <para>
+/// This class should be used when there is a builder for each type of node.
+/// </para>
+/// <para>
+/// The type of node may be defined in 2 different ways: - by the field name, when the node
+/// implements the <see cref="FieldableNode"/> interface - by its class, it keeps checking the class and
+/// all the interfaces and classes this class implements/extends until it finds a builder for that
+/// class/interface
+/// </para>
+/// <para>
+/// This class always check if there is a builder for the field name before it checks for the node
+/// class. So, field name builders have precedence over class builders.
+/// </para>
+/// <para>
+/// When a builder is found for a node, it's called and the node is passed to the builder. If the
+/// returned built object is not <c>null</c>, it's tagged on the node using the tag <see cref="QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID"/>.
+/// </para>
+/// <para>
+/// The children are usually built before the parent node. However, if a builder associated to a
+/// node is an instance of <see cref="QueryTreeBuilder"/>, the node is delegated to this builder and it's
+/// responsible to build the node and its children.
+/// </para>
+/// </summary>
+/// <seealso cref="QueryBuilder"/>
 public class QueryTreeBuilder : QueryBuilder
 {
     /// <summary>
@@ -27,7 +52,7 @@ public class QueryTreeBuilder : QueryBuilder
     private Dictionary<Type, QueryBuilder> queryNodeBuilders;
     private Dictionary<string, QueryBuilder> fieldNameBuilders;
     /// <summary>
-    /// {@link QueryTreeBuilder} constructor.
+    /// <see cref="QueryTreeBuilder"/> constructor.
     /// </summary>
     public QueryTreeBuilder()
     {
@@ -151,9 +176,9 @@ public class QueryTreeBuilder : QueryBuilder
     /// Builds some kind of object from a query tree. Each node in the query tree is built using an
     /// specific builder associated to it.
     /// </summary>
-    /// <param name = "queryNode">the query tree root node</param>
+    /// <param name="queryNode">the query tree root node</param>
     /// <returns>the built object</returns>
-    /// <exception cref = "QueryNodeException">if some node builder throws a {@link QueryNodeException} or if there
+    /// <exception cref="QueryNodeException">if some node builder throws a <see cref="QueryNodeException"/> or if there
     ///     is a node which had no builder associated to it</exception>
     public virtual object Build(QueryNode queryNode)
     {

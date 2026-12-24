@@ -2,6 +2,14 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Sr;
 
+/// <summary>
+/// <para>
+/// Normalizes Serbian Cyrillic to Latin.
+/// </para>
+/// <para>
+/// Note that it expects lowercased input.
+/// </para>
+/// </summary>
 public sealed class SerbianNormalizationRegularFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

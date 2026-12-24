@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.Compound.Hyphenation;
 
+/// <summary>
+/// <para>
+/// This class implements a simple char vector with access to the underlying array.
+/// </para>
+/// <para>
+/// This class has been taken from the Apache FOP project (http://xmlgraphics.apache.org/fop/).
+/// They have been slightly modified.
+/// </para>
+/// </summary>
 public class CharVector : ICloneable
 {
     /// <summary>

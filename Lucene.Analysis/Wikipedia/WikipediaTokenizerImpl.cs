@@ -3,6 +3,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Wikipedia;
 
+/// <summary>
+/// JFlex-generated tokenizer that is aware of Wikipedia syntax.
+/// </summary>
 internal class WikipediaTokenizerImpl
 {
     /// <summary>
@@ -221,12 +224,11 @@ internal class WikipediaTokenizerImpl
     /// </summary>
     private static readonly int ZZ_PUSHBACK_2BIG = 2;
     /// <summary>
-    /// Error messages for {@link #ZZ_UNKNOWN_ERROR}, {@link #ZZ_NO_MATCH}, and {@link
-    /// #ZZ_PUSHBACK_2BIG} respectively.
+    /// Error messages for <c>ZZ_UNKNOWN_ERROR</c>, <c>ZZ_NO_MATCH</c>, and <c>ZZ_PUSHBACK_2BIG</c> respectively.
     /// </summary>
     private static readonly string[] ZZ_ERROR_MSG = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
     /// <summary>
-    /// ZZ_ATTRIBUTE[aState] contains the attributes of state {@code aState}
+    /// ZZ_ATTRIBUTE[aState] contains the attributes of state <c>aState</c>
     /// </summary>
     private static readonly int[] ZZ_ATTRIBUTE = ZzUnpackAttribute();
     private const string ZZ_ATTRIBUTE_PACKED_0 = "\n\0\u0001\t\b\u0001\u0001\t\u0001\u0001\u0001\t\u0005\u0001\u0001\t" + "\u0003\u0001\u0001\t\v\u0001\u0001\t\u0005\u0001\u0002\t\a\0\u0001\t" + "\u0006\0\u0002\u0001\u0002\0\u0002\t\u0001\u0001\u0001\0\u0002\u0001\u0001\t" + "\u0001\0\u0001\u0001\u0001\0\n\u0001\u0004\0\u0004\u0001\u0002\0\u0005\u0001" + "\u0003\0\u0004\u0001\u0001\t\u0003\0\u0001\u0001\u0001\t\n\0\u0002\u0001" + "\u0003\0\u0003\u0001\u0004\0\u0001\u0001\u0001\0\u0001\t\u0002\u0001\u0003\0" + "\u0001\u0001\u0002\0\u0001\t\u0018\0\u0001\u0001\u0002\0\u0003\t";
@@ -269,7 +271,7 @@ internal class WikipediaTokenizerImpl
     /// </summary>
     private int zzLexicalState = YYINITIAL;
     /// <summary>
-    /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
+    /// This buffer contains the current text to be matched and is the source of the <c>Yytext()</c>
     /// string.
     /// </summary>
     private char[] zzBuffer = new char[Math.Min(ZZ_BUFFERSIZE, ZzMaxBufferLen())];
@@ -282,7 +284,7 @@ internal class WikipediaTokenizerImpl
     /// </summary>
     private int zzCurrentPos;
     /// <summary>
-    /// Marks the beginning of the {@link #yytext()} string in the buffer.
+    /// Marks the beginning of the <c>Yytext()</c> string in the buffer.
     /// </summary>
     private int zzStartRead;
     /// <summary>
@@ -292,14 +294,17 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Whether the scanner is at the end of file.
     /// </summary>
-    /// <remarks>@see#yyatEOF</remarks>
+    /// <remarks>See <c>YyatEOF</c></remarks>
     private bool zzAtEOF;
     /// <summary>
-    /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    ///
-    /// <p>When the last char read from the input is a lead/high surrogate, {@link #zzRefill} will hold
-    /// it back at {@code zzBuffer[zzEndRead]} until the next refill, and {@code zzFinalHighSurrogate}
+    /// <para>
+    /// The number of occupied positions in <c>ZzBuffer</c> beyond <c>ZzEndRead</c>.
+    /// </para>
+    /// <para>
+    /// When the last char read from the input is a lead/high surrogate, <c>ZzRefill</c> will hold
+    /// it back at <c>zzBuffer[zzEndRead]</c> until the next refill, and <c>zzFinalHighSurrogate</c>
     /// will be 1. Otherwise, it will be 0.
+    /// </para>
     /// </summary>
     private int zzFinalHighSurrogate = 0;
     /// <summary>
@@ -431,8 +436,8 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Refills the input buffer.
     /// </summary>
-    /// <returns>{@code false} iff there was new input.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs</exception>
+    /// <returns><c>false</c> iff there was new input.</returns>
+    /// <exception cref="IOException">if any I/O-Error occurs</exception>
     private bool ZzRefill()
     {
         /* a high surrogate held back by the previous refill is part of the input again */
@@ -496,7 +501,7 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Closes the input reader.
     /// </summary>
-    /// <exception cref = "java.io.IOException">if the reader could not be closed.</exception>
+    /// <exception cref="IOException">if the reader could not be closed.</exception>
     public void Yyclose()
     {
         // indicate end of file
@@ -510,16 +515,21 @@ internal class WikipediaTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Resets the scanner to read from a new input stream.
-    ///
-    /// <p>Does not close the old reader.
-    ///
-    /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
-    /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    ///
-    /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
+    /// <para>
+    /// Does not close the old reader.
+    /// </para>
+    /// <para>
+    /// All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
+    /// buffer is discarded and lost). Lexical state is set to <c>YYINITIAL</c>.
+    /// </para>
+    /// <para>
+    /// Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
     /// </summary>
-    /// <param name = "reader">The new input stream.</param>
+    /// <param name="reader">The new input stream.</param>
     public void Yyreset(TextReader reader)
     {
         zzReader = reader;
@@ -587,12 +597,15 @@ internal class WikipediaTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Returns the character at the given position from the matched text.
-    ///
-    /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
+    /// </para>
+    /// <para>
+    /// It is equivalent to <c>yytext().charAt(pos)</c>, but faster.
+    /// </para>
     /// </summary>
-    /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
-    /// <returns>the character at {@code position}.</returns>
+    /// <param name="position">the position of the character to fetch. A value from 0 to <c>yylength()-1</c>.</param>
+    /// <returns>the character at <c>position</c>.</returns>
     public char Yycharat(int position)
     {
         return zzBuffer[zzStartRead + position];
@@ -608,18 +621,23 @@ internal class WikipediaTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Reports an error that occurred while scanning.
-    ///
-    /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
+    /// </para>
+    /// <para>
+    /// In a well-formed scanner (no or only correct usage of <c>yypushback(int)</c> and a
     /// match-all fallback rule) this method will only be called with things that "Can't Possibly
     /// Happen".
-    ///
-    /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
+    /// </para>
+    /// <para>
+    /// If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    ///
-    /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
+    /// <para>
+    /// Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
     /// </summary>
-    /// <param name = "errorCode">the code of the error message to display.</param>
+    /// <param name="errorCode">the code of the error message to display.</param>
     private static void ZzScanError(int errorCode)
     {
         string message;
@@ -636,12 +654,15 @@ internal class WikipediaTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Pushes the specified amount of characters back into the input stream.
-    ///
-    /// <p>They will be read again by then next call of the scanning method.
+    /// </para>
+    /// <para>
+    /// They will be read again by then next call of the scanning method.
+    /// </para>
     /// </summary>
-    /// <param name = "number">the number of characters to be read again. This number must not be greater than
-    ///     {@link #yylength()}.</param>
+    /// <param name="number">the number of characters to be read again. This number must not be greater than
+    ///     <c>Yylength()</c>.</param>
     public virtual void Yypushback(int number)
     {
         if (number > Yylength())
@@ -654,7 +675,7 @@ internal class WikipediaTokenizerImpl
     /// or an I/O-Error occurs.
     /// </summary>
     /// <returns>the next token.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs.</exception>
+    /// <exception cref="IOException">if any I/O-Error occurs.</exception>
     public virtual int GetNextToken()
     {
         int zzInput;

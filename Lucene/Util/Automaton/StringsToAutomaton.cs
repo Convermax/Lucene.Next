@@ -1,5 +1,17 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Builds a minimal, deterministic <see cref="Automaton"/> that accepts a set of strings using the
+/// algorithm described in <see href="https://aclanthology.org/J00-1002.pdf">Incremental Construction
+/// of Minimal Acyclic Finite-State Automata by Daciuk, Mihov, Watson and Watson</see>. This requires
+/// sorted input data, but is very fast (nearly linear with the input size). Also offers the ability
+/// to directly build a binary <see cref="Automaton"/> representation. Users should access this
+/// functionality through <see cref="Automata"/> static methods.
+/// </summary>
+/// <seealso cref="Automata.MakeStringUnion(BytesRefIterator)"/>
+/// <seealso cref="Automata.MakeBinaryStringUnion(BytesRefIterator)"/>
+/// <seealso cref="Automata.MakeStringUnion(BytesRefIterator)"/>
+/// <seealso cref="Automata.MakeBinaryStringUnion(BytesRefIterator)"/>
 internal sealed class StringsToAutomaton
 {
     /// <summary>
@@ -10,7 +22,7 @@ internal sealed class StringsToAutomaton
     }
 
     /// <summary>
-    /// DFSA state with <code>char</code> labels on transitions.
+    /// DFSA state with <c>char</c> labels on transitions.
     /// </summary>
     private sealed class State
     {
@@ -23,21 +35,20 @@ internal sealed class StringsToAutomaton
         /// </summary>
         private static readonly State[] NO_STATES = new State[0];
         /// <summary>
-        /// Labels of outgoing transitions. Indexed identically to {@link #states}. Labels must be sorted
+        /// Labels of outgoing transitions. Indexed identically to <c>States</c>. Labels must be sorted
         /// lexicographically.
         /// </summary>
         internal int[] labels = NO_LABELS;
         /// <summary>
-        /// States reachable from outgoing transitions. Indexed identically to {@link #labels}.
+        /// States reachable from outgoing transitions. Indexed identically to <c>Labels</c>.
         /// </summary>
         internal State[] states = NO_STATES;
         /// <summary>
-        /// <code>true</code> if this state corresponds to the end of at least one input sequence.
+        /// <c>true</c> if this state corresponds to the end of at least one input sequence.
         /// </summary>
         internal bool is_final;
         /// <summary>
-        /// Returns the target state of a transition leaving this state and labeled with <code>label
-        /// </code>. If no such transition exists, returns <code>null</code>.
+        /// Returns the target state of a transition leaving this state and labeled with <c>label</c>. If no such transition exists, returns <c>null</c>.
         /// </summary>
         internal State GetState(int label)
         {
@@ -48,11 +59,11 @@ internal sealed class StringsToAutomaton
         /// <summary>
         /// Two states are equal if:
         ///
-        /// <ul>
-        ///   <li>they have an identical number of outgoing transitions, labeled with the same labels
-        ///   <li>corresponding outgoing transitions lead to the same states (to states with an identical
-        ///       right-language).
-        /// </ul>
+        /// <list type="bullet">
+        /// <item><description>they have an identical number of outgoing transitions, labeled with the same labels</description></item>
+        /// <item><description>corresponding outgoing transitions lead to the same states (to states with an identical
+        ///       right-language).</description></item>
+        /// </list>
         /// </summary>
         public override bool Equals(object obj)
         {
@@ -84,7 +95,7 @@ internal sealed class StringsToAutomaton
         }
 
         /// <summary>
-        /// Return <code>true</code> if this state has any children (outgoing transitions).
+        /// Return <c>true</c> if this state has any children (outgoing transitions).
         /// </summary>
         internal bool HasChildren()
         {
@@ -92,7 +103,7 @@ internal sealed class StringsToAutomaton
         }
 
         /// <summary>
-        /// Create a new outgoing transition labeled <code>label</code> and return the newly created
+        /// Create a new outgoing transition labeled <c>label</c> and return the newly created
         /// target state for this transition.
         /// </summary>
         internal State NewState(int label)
@@ -116,7 +127,7 @@ internal sealed class StringsToAutomaton
         }
 
         /// <summary>
-        /// Return the associated state if the most recent transition is labeled with <code>label</code>.
+        /// Return the associated state if the most recent transition is labeled with <c>label</c>.
         /// </summary>
         internal State LastChild(int label)
         {
@@ -177,7 +188,7 @@ internal sealed class StringsToAutomaton
     /// </summary>
     private BytesRefBuilder previous;
     /// <summary>
-    /// Copy <code>current</code> into an internal buffer.
+    /// Copy <c>current</c> into an internal buffer.
     /// </summary>
     private bool SetPrevious(BytesRef current)
     {
@@ -215,8 +226,7 @@ internal sealed class StringsToAutomaton
     }
 
     /// <summary>
-    /// Called after adding all terms. Performs final minimization and converts to a standard {@link
-    /// Automaton} instance.
+    /// Called after adding all terms. Performs final minimization and converts to a standard <see cref="Automaton"/> instance.
     /// </summary>
     private Automaton CompleteAndConvert()
     {
@@ -233,10 +243,9 @@ internal sealed class StringsToAutomaton
     }
 
     /// <summary>
-    /// Build a minimal, deterministic automaton from a sorted list of {@link BytesRef} representing
-    /// strings in UTF-8. These strings must be binary-sorted. Creates an {@link Automaton} with either
-    /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on {@code
-    /// asBinary}.
+    /// Build a minimal, deterministic automaton from a sorted list of <see cref="Lucene.Util.BytesRef"/> representing
+    /// strings in UTF-8. These strings must be binary-sorted. Creates an <see cref="Automaton"/> with either
+    /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on <c>asBinary</c>.
     /// </summary>
     internal static Automaton Build(IEnumerable<BytesRef> input, bool asBinary)
     {
@@ -250,10 +259,9 @@ internal sealed class StringsToAutomaton
     }
 
     /// <summary>
-    /// Build a minimal, deterministic automaton from a sorted list of {@link BytesRef} representing
-    /// strings in UTF-8. These strings must be binary-sorted. Creates an {@link Automaton} with either
-    /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on {@code
-    /// asBinary}.
+    /// Build a minimal, deterministic automaton from a sorted list of <see cref="Lucene.Util.BytesRef"/> representing
+    /// strings in UTF-8. These strings must be binary-sorted. Creates an <see cref="Automaton"/> with either
+    /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on <c>asBinary</c>.
     /// </summary>
     internal static Automaton Build(BytesRefIterator input, bool asBinary)
     {
@@ -336,7 +344,7 @@ internal sealed class StringsToAutomaton
     }
 
     /// <summary>
-    /// Replace last child of <code>state</code> with an already registered state or stateRegistry the
+    /// Replace last child of <c>state</c> with an already registered state or stateRegistry the
     /// last child state.
     /// </summary>
     private void ReplaceOrRegister(State state)

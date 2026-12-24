@@ -2,10 +2,20 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <c>Collector</c> which allows running a search with several <c>Collector</c>s. It offers a
+/// static <c>Wrap</c> method which accepts a list of collectors and wraps them with <see cref="MultiCollector"/>, while filtering out the <c>null</c> ones.
+/// </para>
+/// <para>
+/// <b>NOTE:</b>When mixing collectors that want to skip low-scoring hits (<see cref="ScoreMode.TOP_SCORES"/>) with ones that require to see all hits, such as mixing <see cref="TopScoreDocCollector"/> and <see cref="TotalHitCountCollector"/>, it should be faster to run the query
+/// twice, once for each collector, rather than using this wrapper on a single search.
+/// </para>
+/// </summary>
 public class MultiCollector : Collector
 {
     /// <summary>
-    /// See {@link #wrap(Iterable)}.
+    /// See <see cref="Wrap(Collector[])"/>.
     /// </summary>
     public static Collector Wrap(params Collector[] collectors)
     {
@@ -13,17 +23,16 @@ public class MultiCollector : Collector
     }
 
     /// <summary>
-    /// Wraps a list of {@link Collector}s with a {@link MultiCollector}. This method works as follows:
+    /// Wraps a list of <c>Collector</c>s with a <see cref="MultiCollector"/>. This method works as follows:
     ///
-    /// <ul>
-    ///   <li>Filters out the <code>null</code> collectors, so they are not used during search time.
-    ///   <li>If the input contains 1 real collector (i.e. non-<code>null</code> ), it is returned.
-    ///   <li>Otherwise the method returns a {@link MultiCollector} which wraps the non-<code>null
-    ///       </code> ones.
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>Filters out the <c>null</c> collectors, so they are not used during search time.</description></item>
+    /// <item><description>If the input contains 1 real collector (i.e. non-<c>null</c> ), it is returned.</description></item>
+    /// <item><description>Otherwise the method returns a <see cref="MultiCollector"/> which wraps the non-<c>null</c> ones.</description></item>
+    /// </list>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if either 0 collectors were input, or all collectors are
-    ///     <code>null</code>.</exception>
+    /// <exception cref="ArgumentException">if either 0 collectors were input, or all collectors are
+    ///     <c>null</c>.</exception>
     public static Collector Wrap(IEnumerable<Collector> collectors)
     {
         // For the user's convenience, we allow null collectors to be passed.
@@ -178,7 +187,7 @@ public class MultiCollector : Collector
     }
 
     /// <summary>
-    /// Provides access to the wrapped {@code Collector}s for advanced use-cases
+    /// Provides access to the wrapped <c>Collector</c>s for advanced use-cases
     /// </summary>
     public virtual Collector[] GetCollectors()
     {

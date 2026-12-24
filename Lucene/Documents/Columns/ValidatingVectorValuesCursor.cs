@@ -3,22 +3,27 @@ using Lucene.Index;
 namespace Lucene.Documents.Columns;
 
 /// <summary>
-/// Wraps the cursor of a DENSE {@link VectorColumn} and validates every vector as the vectors writer
+/// <para>
+/// Wraps the cursor of a DENSE <c>VectorColumn</c> and validates every vector as the vectors writer
 /// consumes it, applying the same checks as the tuple-cursor path: dimension, non-finite values, and
-/// zero vectors with {@link VectorSimilarityFunction#COSINE COSINE}.
-///
-/// <p>Validation travels with the cursor rather than running inline in the indexing chain because
-/// dense vectors are handed to {@link
-/// org.apache.lucene.codecs.KnnFieldVectorsWriter#addDenseValues}, which is implemented by pluggable
+/// zero vectors with COSINE.
+/// </para>
+/// <para>
+/// Validation travels with the cursor rather than running inline in the indexing chain because
+/// dense vectors are handed to <c>Lucene.Codecs.KnnFieldVectorsWriter.AddDenseValues</c>, which is implemented by pluggable
 /// codecs; the indexing chain cannot rely on each codec to validate. Wrapping keeps validation to a
 /// single pass over the data, however the writer consumes it.
-///
-/// <p>Vectors returned by {@link #next()} are checked for dimension and value. Vectors produced by
-/// {@link #fill} are checked in place in the writer's buffer; their per-vector length is the
-/// responsibility of the wrapped cursor's {@code fill}.
+/// </para>
+/// <para>
+/// Vectors returned by <c>Next()</c> are checked for dimension and value. Vectors produced by
+/// <c>Fill</c> are checked in place in the writer's buffer; their per-vector length is the
+/// responsibility of the wrapped cursor's <c>fill</c>.
+/// </para>
 /// </summary>
-/// <param name = "<T>">the vector array type</param>
-/// <remarks>@lucene.internal</remarks>
+/// <remarks>
+/// <para>"&gt;the vector array type</para>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
 {
     private readonly VectorColumn column;
@@ -32,7 +37,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     }
 
     /// <summary>
-    /// Wraps a {@code byte[]} cursor for a {@link org.apache.lucene.index.VectorEncoding#BYTE} field.
+    /// Wraps a <c>byte[]</c> cursor for a <c>Lucene.Index.VectorEncoding.BYTE</c> field.
     /// </summary>
     public static ValidatingVectorValuesCursor<byte[]> OfBytes(VectorColumn column, VectorValuesCursor<byte[]> @in, VectorSimilarityFunction similarityFunction)
     {
@@ -53,7 +58,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     }
 
     /// <summary>
-    /// Wraps a {@code short[]} cursor for a {@link org.apache.lucene.index.VectorEncoding#FLOAT16}
+    /// Wraps a <c>short[]</c> cursor for a <c>Lucene.Index.VectorEncoding.FLOAT16</c>
     /// field.
     /// </summary>
     public static ValidatingVectorValuesCursor<short[]> OfFloat16s(VectorColumn column, VectorValuesCursor<short[]> @in, VectorSimilarityFunction similarityFunction)
@@ -75,7 +80,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     }
 
     /// <summary>
-    /// Wraps a {@code float[]} cursor for a {@link org.apache.lucene.index.VectorEncoding#FLOAT32}
+    /// Wraps a <c>float[]</c> cursor for a <c>Lucene.Index.VectorEncoding.FLOAT32</c>
     /// field.
     /// </summary>
     public static ValidatingVectorValuesCursor<float[]> OfFloats(VectorColumn column, VectorValuesCursor<float[]> @in, VectorSimilarityFunction similarityFunction)
@@ -101,7 +106,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     internal abstract void CheckValue(T data, int offset, int batchDocID);
 
     /// <summary>
-    /// Number of vectors consumed so far through {@link #next()} and {@link #fill}.
+    /// Number of vectors consumed so far through <see cref="Next()"/> and <see cref="Fill"/>.
     /// </summary>
     public virtual int Consumed()
     {

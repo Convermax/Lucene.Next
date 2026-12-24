@@ -2,6 +2,41 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Sinks;
 
+/// <summary>
+/// <para>
+/// This TokenFilter provides the ability to set aside attribute states that have already been
+/// analyzed. This is useful in situations where multiple fields share many common analysis steps and
+/// then go their separate ways.
+/// </para>
+/// <para>
+/// It is also useful for doing things like entity extraction or proper noun analysis as part of
+/// the analysis workflow and saving off those tokens for use in another field.
+/// </para>
+/// <code>
+/// TeeSinkTokenFilter source1 = new TeeSinkTokenFilter(new WhitespaceTokenizer());
+/// TeeSinkTokenFilter.SinkTokenStream sink1 = source1.newSinkTokenStream();
+/// TeeSinkTokenFilter.SinkTokenStream sink2 = source1.newSinkTokenStream();
+///
+/// TokenStream final1 = new LowerCaseFilter(source1);
+/// TokenStream final2 = new EntityDetect(sink1);
+/// TokenStream final3 = new URLDetect(sink2);
+///
+/// d.add(new TextField("f1", final1));
+/// d.add(new TextField("f2", final2));
+/// d.add(new TextField("f3", final3));
+/// </code>
+/// <para>
+/// In this example, <c>sink1</c> and <c>sink2</c> will both get tokens from <c>source1</c>
+/// after whitespace tokenization, and will further do additional token filtering, e.g. detect
+/// entities and URLs.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: it is important, that tees are consumed before sinks, therefore you should add
+/// them to the document before the sinks. In the above example, <i>f1</i> is added before the other
+/// fields, and so by the time they are processed, it has already been consumed, which is the correct
+/// way to index the three streams. If for some reason you cannot ensure that, you should call <c>ConsumeAllTokens()</c> before adding the sinks to document fields.
+/// </para>
+/// </summary>
 public sealed class TeeSinkTokenFilter : TokenFilter
 {
     private readonly States cachedStates = new States();
@@ -10,7 +45,7 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     }
 
     /// <summary>
-    /// Returns a new {@link SinkTokenStream} that receives all tokens consumed by this stream.
+    /// Returns a new <see cref="SinkTokenStream"/> that receives all tokens consumed by this stream.
     /// </summary>
     public TokenStream NewSinkTokenStream()
     {
@@ -18,7 +53,7 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     }
 
     /// <summary>
-    /// <code>TeeSinkTokenFilter</code> passes all tokens to the added sinks when itself is consumed.
+    /// <c>TeeSinkTokenFilter</c> passes all tokens to the added sinks when itself is consumed.
     /// To be sure that all tokens from the input stream are passed to the sinks, you can call this
     /// methods. This instance is exhausted after this method returns, but all sinks are instant
     /// available.

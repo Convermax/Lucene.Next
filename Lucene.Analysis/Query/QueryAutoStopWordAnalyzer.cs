@@ -3,6 +3,18 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Query;
 
+/// <summary>
+/// <para>
+/// An <see cref="Lucene.Analysis.Analyzer"/> used primarily at query time to wrap another analyzer and provide a layer of
+/// protection which prevents very common words from being passed into queries.
+/// </para>
+/// <para>
+/// For very large indexes the cost of reading TermDocs for a very common word can be high. This
+/// analyzer was created after experience with a 38 million doc index which had a term in around 50%
+/// of docs and was causing TermQueries for this term to take 2 seconds.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;
@@ -12,11 +24,11 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     public static readonly float defaultMaxDocFreqPercent = 0.4F;
     /// <summary>
     /// Creates a new QueryAutoStopWordAnalyzer with stopwords calculated for all indexed fields from
-    /// terms with a document frequency percentage greater than {@link #defaultMaxDocFreqPercent}
+    /// terms with a document frequency percentage greater than <c>DefaultMaxDocFreqPercent</c>
     /// </summary>
-    /// <param name = "delegate">Analyzer whose TokenStream will be filtered</param>
-    /// <param name = "indexReader">IndexReader to identify the stopwords from</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
+    /// <param name="delegate">Analyzer whose TokenStream will be filtered</param>
+    /// <param name="indexReader">IndexReader to identify the stopwords from</param>
+    /// <exception cref="IOException">Can be thrown while reading from the IndexReader</exception>
     public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader) : this(@delegate, indexReader, defaultMaxDocFreqPercent)
     {
     }

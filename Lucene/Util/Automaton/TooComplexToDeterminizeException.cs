@@ -1,5 +1,8 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// This exception is thrown when determinizing an automaton would require too much work.
+/// </summary>
 public class TooComplexToDeterminizeException : Exception
 {
     private readonly Automaton automaton;

@@ -3,6 +3,10 @@ using Lucene.Store;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// This class contains utility methods and constants for group varint
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class GroupVIntUtil
 {
     // the maximum length of a single group-varint is 1 byte flag and 4 integers.
@@ -19,7 +23,7 @@ public sealed class GroupVIntUtil
     /// </summary>
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "limit">the number of int values to read.</param>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static void ReadGroupVInts(DataInput @in, int[] dst, int limit)
     {
         // HotSpot inlines the reads below, .NET does not: decode all values of a mapped file in one call.
@@ -84,12 +88,11 @@ public sealed class GroupVIntUtil
     }
 
     /// <summary>
-    /// Default implementation of read single group, for optimal performance, you should use {@link
-    /// GroupVIntUtil#readGroupVInts(DataInput, int[], int)} instead.
+    /// Default implementation of read single group, for optimal performance, you should use <see cref="GroupVIntUtil.ReadGroupVInts(DataInput, int[], int)"/> instead.
     /// </summary>
-    /// <param name = "in">the input to use to read data.</param>
-    /// <param name = "dst">the array to read ints into.</param>
-    /// <param name = "offset">the offset in the array to start storing ints.</param>
+    /// <param name="in">the input to use to read data.</param>
+    /// <param name="dst">the array to read ints into.</param>
+    /// <param name="offset">the offset in the array to start storing ints.</param>
     private static void ReadGroupVInt(DataInput @in, int[] dst, int offset)
     {
         int flag = @in.ReadByte() & 0xFF;
@@ -124,9 +127,7 @@ public sealed class GroupVIntUtil
         dst[offset + 3] = ReadIntInGroup(@in, n4Minus1);
     }
 
-    /// <summary>
-    /// DO not use! Only visible for benchmarking purposes!
-    /// </summary>
+    // DO not use! Only visible for benchmarking purposes!
     //public static void ReadGroupVInts $Baseline(Lucene.Store.DataInput @in, int[] dst, int limit)
     //{
     //    int i;
@@ -177,8 +178,7 @@ public sealed class GroupVIntUtil
     }
 
     /// <summary>
-    /// The implementation for group-varint encoding, It uses a maximum of {@link
-    /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
+    /// The implementation for group-varint encoding, It uses a maximum of <see cref="MAX_LENGTH_PER_GROUP"/> bytes scratch buffer.
     /// </summary>
     public static void WriteGroupVInts(DataOutput @out, byte[] scratch, int[] values, int limit)
     {

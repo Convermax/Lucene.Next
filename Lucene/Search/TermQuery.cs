@@ -5,6 +5,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Query that matches documents containing a term. This may be combined with other terms with a
+/// <see cref="BooleanQuery"/>.
+/// </summary>
 public class TermQuery : Query
 {
     private readonly Term term;
@@ -195,7 +199,7 @@ public class TermQuery : Query
         }
 
         /// <summary>
-        /// Returns a {@link TermsEnum} positioned at this weights Term or null if the term does not
+        /// Returns a <see cref="TermsEnum"/> positioned at this weights Term or null if the term does not
         /// exist in the given context
         /// </summary>
         private TermsEnum GetTermsEnum(LeafReaderContext context)
@@ -278,7 +282,7 @@ public class TermQuery : Query
     }
 
     /// <summary>
-    /// Constructs a query for the term <code>t</code>.
+    /// Constructs a query for the term <c>t</c>.
     /// </summary>
     public TermQuery(Term t)
     {
@@ -348,16 +352,16 @@ public class TermQuery : Query
     }
 
     /// <summary>
-    /// Returns the {@link TermStates} passed to the constructor, or null if it was not passed.
+    /// Returns the <see cref="TermStates"/> passed to the constructor, or null if it was not passed.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual TermStates GetTermStates()
     {
         return perReaderTermState;
     }
 
     /// <summary>
-    /// Returns true iff <code>other</code> is equal to <code>this</code>.
+    /// Returns true iff <c>other</c> is equal to <c>this</c>.
     /// </summary>
     public override bool Equals(Query other)
     {

@@ -4,6 +4,10 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Provides the ability to override any <see cref="KeywordAttribute"/> aware stemmer with custom
+/// dictionary-based stemming.
+/// </summary>
 public sealed class StemmerOverrideFilter : TokenFilter
 {
     private readonly StemmerOverrideMap stemmerOverrideMap;
@@ -13,11 +17,14 @@ public sealed class StemmerOverrideFilter : TokenFilter
     private readonly FST.Arc<BytesRef> scratchArc = new FST.Arc<BytesRef>();
     private char[] spare = new char[0];
     /// <summary>
+    /// <para>
     /// Create a new StemmerOverrideFilter, performing dictionary-based stemming with the provided
-    /// <code>dictionary</code>.
-    ///
-    /// <p>Any dictionary-stemmed terms will be marked with {@link KeywordAttribute} so that they will
+    /// <c>dictionary</c>.
+    /// </para>
+    /// <para>
+    /// Any dictionary-stemmed terms will be marked with <see cref="KeywordAttribute"/> so that they will
     /// not be stemmed with stemmers down the chain.
+    /// </para>
     /// </summary>
     public StemmerOverrideFilter(TokenStream input, StemmerOverrideMap stemmerOverrideMap) : base(input)
     {
@@ -66,20 +73,20 @@ public sealed class StemmerOverrideFilter : TokenFilter
         }
     }
 
+    // TODO maybe we can generalize this and reuse this map somehow?
     /// <summary>
     /// A read-only 4-byte FST backed map that allows fast case-insensitive key value lookups for
-    /// {@link StemmerOverrideFilter}
+    /// <see cref="Lucene.Analysis.Miscellaneous.StemmerOverrideFilter"/>
     /// </summary>
-     // TODO maybe we can generalize this and reuse this map somehow?
     public sealed class StemmerOverrideMap
     {
         private readonly FST<BytesRef> fst;
         private readonly bool ignoreCase;
         /// <summary>
-        /// Creates a new {@link StemmerOverrideMap}
+        /// Creates a new <see cref="Lucene.Analysis.Miscellaneous.StemmerOverrideFilter.StemmerOverrideMap"/>
         /// </summary>
-        /// <param name = "fst">the fst to lookup the overrides</param>
-        /// <param name = "ignoreCase">if the keys case should be ignored</param>
+        /// <param name="fst">the fst to lookup the overrides</param>
+        /// <param name="ignoreCase">if the keys case should be ignored</param>
         public StemmerOverrideMap(FST<BytesRef> fst, bool ignoreCase)
         {
             this.fst = fst;
@@ -87,8 +94,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         }
 
         /// <summary>
-        /// Returns a {@link BytesReader} to pass to the {@link #get(char[], int, FST.Arc,
-        /// FST.BytesReader)} method.
+        /// Returns a <see cref="Lucene.Util.Fst.FST.BytesReader"/> to pass to the <see cref="Get(char[], int, FST.Arc{BytesRef}, FST.BytesReader)"/> method.
         /// </summary>
         public FST.BytesReader GetBytesReader()
         {
@@ -103,7 +109,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         }
 
         /// <summary>
-        /// Returns the value mapped to the given key or <code>null</code> if the key is not in the FST
+        /// Returns the value mapped to the given key or <c>null</c> if the key is not in the FST
         /// dictionary.
         /// </summary>
         public BytesRef Get(char[] buffer, int bufferLen, FST.Arc<BytesRef> scratchArc, FST.BytesReader fstReader)
@@ -134,7 +140,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
     }
 
     /// <summary>
-    /// This builder builds an {@link FST} for the {@link StemmerOverrideFilter}
+    /// This builder builds an <c>FST</c> for the <see cref="Lucene.Analysis.Miscellaneous.StemmerOverrideFilter"/>
     /// </summary>
     public class Builder
     {
@@ -144,16 +150,16 @@ public sealed class StemmerOverrideFilter : TokenFilter
         private readonly bool ignoreCase;
         private readonly CharsRefBuilder charsSpare = new CharsRefBuilder();
         /// <summary>
-        /// Creates a new {@link Builder} with ignoreCase set to <code>false</code>
+        /// Creates a new <see cref="Builder"/> with ignoreCase set to <c>false</c>
         /// </summary>
         public Builder() : this(false)
         {
         }
 
         /// <summary>
-        /// Creates a new {@link Builder}
+        /// Creates a new <see cref="Builder"/>
         /// </summary>
-        /// <param name = "ignoreCase">if the input case should be ignored.</param>
+        /// <param name="ignoreCase">if the input case should be ignored.</param>
         public Builder(bool ignoreCase)
         {
             this.ignoreCase = ignoreCase;
@@ -162,10 +168,10 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// <summary>
         /// Adds an input string and its stemmer override output to this builder.
         /// </summary>
-        /// <param name = "input">the input char sequence</param>
-        /// <param name = "output">the stemmer override output char sequence</param>
-        /// <returns><code>false</code> iff the input has already been added to this builder otherwise
-        ///     <code>true</code>.</returns>
+        /// <param name="input">the input char sequence</param>
+        /// <param name="output">the stemmer override output char sequence</param>
+        /// <returns><c>false</c> iff the input has already been added to this builder otherwise
+        ///     <c>true</c>.</returns>
         public virtual bool Add(ICharSequence input, ICharSequence output)
         {
             int length = input.Length;
@@ -196,10 +202,10 @@ public sealed class StemmerOverrideFilter : TokenFilter
         }
 
         /// <summary>
-        /// Returns an {@link StemmerOverrideMap} to be used with the {@link StemmerOverrideFilter}
+        /// Returns an <see cref="Lucene.Analysis.Miscellaneous.StemmerOverrideFilter.StemmerOverrideMap"/> to be used with the <see cref="StemmerOverrideFilter"/>
         /// </summary>
-        /// <returns>an {@link StemmerOverrideMap} to be used with the {@link StemmerOverrideFilter}</returns>
-        /// <exception cref = "IOException">if an {@link IOException} occurs;</exception>
+        /// <returns>an <see cref="Lucene.Analysis.Miscellaneous.StemmerOverrideFilter.StemmerOverrideMap"/> to be used with the <see cref="StemmerOverrideFilter"/></returns>
+        /// <exception cref="IOException">if an <see cref="IOException"/> occurs;</exception>
         public virtual StemmerOverrideMap Build()
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();

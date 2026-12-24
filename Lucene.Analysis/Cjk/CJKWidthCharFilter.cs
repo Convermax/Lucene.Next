@@ -2,6 +2,18 @@ using Lucene.Analysis.CharFilters;
 
 namespace Lucene.Analysis.Cjk;
 
+/// <summary>
+/// <para>
+/// A <c>Lucene.Analysis.CharFilter</c> that normalizes CJK width differences:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Folds fullwidth ASCII variants into the equivalent basic latin</description></item>
+/// <item><description>Folds halfwidth Katakana variants into the equivalent kana</description></item>
+/// </list>
+/// <para>
+/// NOTE: this char filter is the exact counterpart of <see cref="CJKWidthFilter"/>.
+/// </para>
+/// </summary>
 public class CJKWidthCharFilter : BaseCharFilter
 {
     /* halfwidth kana mappings: 0xFF65-0xFF9D
@@ -260,7 +272,7 @@ public class CJKWidthCharFilter : BaseCharFilter
     private int prevChar = -1;
     private int inputOff = 0;
     /// <summary>
-    /// Default constructor that takes a {@link Reader}.
+    /// Default constructor that takes a <see cref="TextReader"/>.
     /// </summary>
     public CJKWidthCharFilter(TextReader @in) : base(@in)
     {

@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Interface for retrieving a <see cref="SpanQuery"/>.
+/// </summary>
 public interface SpanQueryBuilder : QueryBuilder
 {
     SpanQuery GetSpanQuery(Element e);

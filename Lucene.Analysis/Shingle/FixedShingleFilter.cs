@@ -2,6 +2,26 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Shingle;
 
+/// <summary>
+/// <para>
+/// A FixedShingleFilter constructs shingles (token n-grams) from a token stream. In other words, it
+/// creates combinations of tokens as a single token.
+/// </para>
+/// <para>
+/// Unlike the <see cref="ShingleFilter"/>, FixedShingleFilter only emits shingles of a fixed size, and
+/// never emits unigrams, even at the end of a TokenStream. In addition, if the filter encounters
+/// stacked tokens (eg synonyms), then it will output stacked shingles
+/// </para>
+/// <para>
+/// For example, the sentence "please divide this sentence into shingles" might be tokenized into
+/// shingles "please divide", "divide this", "this sentence", "sentence into", and "into shingles".
+/// </para>
+/// <para>
+/// This filter handles position increments &gt; 1 by inserting filler tokens (tokens with
+/// termtext "_").
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FixedShingleFilter : GraphTokenFilter
 {
     private static readonly int MAX_SHINGLE_SIZE = 4;

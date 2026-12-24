@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Just like a <see cref="RandomVectorScorer"/> but allows the scoring ordinal to be changed. Useful
+/// during indexing operations
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface UpdateableRandomVectorScorer : RandomVectorScorer
 {
     /// <summary>

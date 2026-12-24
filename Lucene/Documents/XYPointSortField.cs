@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Sorts by distance from an origin location.
+/// </summary>
 internal sealed class XYPointSortField : SortField
 {
     internal readonly float x;

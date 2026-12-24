@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// A <see cref="MergePolicy"/> which never returns merges to execute. Use it if you want to prevent
+/// segment merges.
+/// </summary>
 public sealed class NoMergePolicy : MergePolicy
 {
     /// <summary>

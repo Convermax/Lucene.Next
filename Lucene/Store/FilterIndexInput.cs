@@ -2,6 +2,14 @@ using Lucene.Internal.Tests;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// IndexInput implementation that delegates calls to another IndexInput. This class can be used to
+/// add limitations on top of an existing <see cref="IndexInput"/> implementation or to add additional
+/// sanity checks for tests. However, if you plan to write your own <see cref="IndexInput"/>
+/// implementation, you should consider extending directly <see cref="IndexInput"/> or <see cref="DataInput"/>
+/// rather than try to reuse functionality of existing <see cref="IndexInput"/>s by extending this class.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class FilterIndexInput : IndexInput
 {
     internal static readonly CopyOnWriteArrayList<Type> TEST_FILTER_INPUTS = new CopyOnWriteArrayList<Type>();

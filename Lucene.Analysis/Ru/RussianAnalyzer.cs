@@ -6,6 +6,16 @@ using Snowball;
 
 namespace Lucene.Analysis.Ru;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Russian language.
+/// </para>
+/// <para>
+/// Supports an external list of stopwords (words that will not be indexed at all). A default set
+/// of stopwords is used unless an alternative list is specified.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class RussianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -63,12 +73,10 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, {@link
-    ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, and {@link SnowballFilter}</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <c>LowerCaseFilter</c>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is provided, and <see cref="SnowballFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

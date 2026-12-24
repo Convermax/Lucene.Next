@@ -3,6 +3,24 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// Factory for <see cref="ElisionFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_elsn" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.LowerCaseFilterFactory"/&gt;
+///     &lt;filter class="solr.ElisionFilterFactory"
+///       articles="stopwordarticles.txt" ignoreCase="true"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ElisionFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

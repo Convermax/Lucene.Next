@@ -3,13 +3,16 @@ using Lucene.Codecs;
 namespace Lucene.Index;
 
 /// <summary>
-/// Norms restricted to {@code [start, end)} rather than merely masked.
-///
-/// <p>Masking is enough for correctness but not for cost: merging a field's norms walks the column
-/// with {@link NumericDocValues#nextDoc()} and drops whatever the document map sends to {@code -1},
+/// <para>
+/// Norms restricted to <c>[start, end)</c> rather than merely masked.
+/// </para>
+/// <para>
+/// Masking is enough for correctness but not for cost: merging a field's norms walks the column
+/// with <c>NumericDocValues.NextDoc()</c> and drops whatever the document map sends to <c>-1</c>,
 /// having already read it. Each output of a partitioned merge would therefore read the whole column,
 /// and k outputs would read it k times. Seeking to the range instead makes the outputs together read
 /// it once.
+/// </para>
 /// </summary>
 internal sealed class DocRangeNormsProducer : NormsProducer
 {

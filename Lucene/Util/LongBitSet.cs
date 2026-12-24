@@ -1,5 +1,11 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// BitSet of fixed length (numBits), backed by accessible (<c>GetBits</c>) long[], accessed with a
+/// long index. Use it only if you intend to store more than 2.1B bits, otherwise you should use
+/// <see cref="FixedBitSet"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LongBitSet : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongBitSet));
@@ -10,12 +16,14 @@ public sealed class LongBitSet : Accountable
     // The exact number of longs needed to hold numBits (<= bits.length)
     private readonly int numWords;
     /// <summary>
-    /// If the given {@link LongBitSet} is large enough to hold {@code numBits+1}, returns the given
-    /// bits, otherwise returns a new {@link LongBitSet} which can hold the requested number of bits.
-    ///
-    /// <p><b>NOTE:</b> the returned bitset reuses the underlying {@code long[]} of the given {@code
-    /// bits} if possible. Also, calling {@link #length()} on the returned bits may return a value
-    /// greater than {@code numBits}.
+    /// <para>
+    /// If the given <see cref="LongBitSet"/> is large enough to hold <c>numBits+1</c>, returns the given
+    /// bits, otherwise returns a new <see cref="LongBitSet"/> which can hold the requested number of bits.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> the returned bitset reuses the underlying <c>long[]</c> of the given <c>bits</c> if possible. Also, calling <see cref="Length()"/> on the returned bits may return a value
+    /// greater than <c>numBits</c>.
+    /// </para>
     /// </summary>
     public static LongBitSet EnsureCapacity(LongBitSet bits, long numBits)
     {
@@ -39,7 +47,7 @@ public sealed class LongBitSet : Accountable
     }
 
     /// <summary>
-    /// The maximum {@code numBits} supported.
+    /// The maximum <c>numBits</c> supported.
     /// </summary>
     public static readonly long MAX_NUM_BITS = 64 * (long)ArrayUtil.MAX_ARRAY_LENGTH;
     /// <summary>

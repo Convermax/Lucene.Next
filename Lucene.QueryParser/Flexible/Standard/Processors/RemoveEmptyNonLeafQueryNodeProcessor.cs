@@ -15,6 +15,14 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor removes every <see cref="QueryNode"/> that is not a leaf and has not children. If after
+/// processing the entire tree the root node is not a leaf and has no children, a <see cref="MatchNoDocsQueryNode"/> object is returned. <br/>
+/// This processor is used at the end of a pipeline to avoid invalid query node tree structures like
+/// a <see cref="GroupQueryNode"/> or <see cref="ModifierQueryNode"/> with no children.
+/// </summary>
+/// <seealso cref="QueryNode"/>
+/// <seealso cref="MatchNoDocsQueryNode"/>
 public class RemoveEmptyNonLeafQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private readonly Collection<QueryNode> childrenBuffer = new List();

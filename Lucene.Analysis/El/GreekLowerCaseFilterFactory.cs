@@ -1,5 +1,21 @@
 namespace Lucene.Analysis.El;
 
+/// <summary>
+/// Factory for <see cref="GreekLowerCaseFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_glc" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.GreekLowerCaseFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class GreekLowerCaseFilterFactory : TokenFilterFactory
 {
     /// <summary>

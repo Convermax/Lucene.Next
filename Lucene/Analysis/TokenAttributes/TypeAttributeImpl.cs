@@ -2,18 +2,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="TypeAttribute"/>.
+/// </summary>
 public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 {
     private string type;
     /// <summary>
-    /// Initialize this attribute with {@link TypeAttribute#DEFAULT_TYPE}
+    /// Initialize this attribute with <see cref="TypeAttribute.DEFAULT_TYPE"/>
     /// </summary>
     public TypeAttributeImpl() : this(TypeAttribute.DEFAULT_TYPE)
     {
     }
 
     /// <summary>
-    /// Initialize this attribute with <code>type</code>
+    /// Initialize this attribute with <c>type</c>
     /// </summary>
     public TypeAttributeImpl(string type)
     {

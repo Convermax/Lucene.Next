@@ -2,6 +2,9 @@ using static Lucene.Analysis.Hunspell.Dictionary;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// An object representing the analysis result of a simple (non-compound) word
+/// </summary>
 public sealed class AffixedWord
 {
     private readonly string word;

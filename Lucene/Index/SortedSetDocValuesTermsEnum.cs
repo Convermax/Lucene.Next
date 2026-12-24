@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Implements a <see cref="TermsEnum"/> wrapping a provided <see cref="SortedSetDocValues"/>.
+/// </summary>
 internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
 {
     private readonly SortedSetDocValues values;

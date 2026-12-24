@@ -2,6 +2,21 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Class that Posting and PostingVector use to write interleaved byte streams into shared fixed-size
+/// byte[] arrays. The idea is to allocate slices of increasing lengths. For example, the first slice
+/// is 5 bytes, the next slice is 14, etc. We start by writing our bytes into the first 5 bytes. When
+/// we hit the end of the slice, we allocate the next slice and then write the address of the new
+/// slice into the last 4 bytes of the previous slice (the "forwarding address").
+/// </para>
+/// <para>
+/// Each slice is filled with 0's initially, and we mark the end with a non-zero byte. This way
+/// the methods that are writing into the slice don't need to record its length and instead allocate
+/// a new slice once they hit a non-zero byte.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ByteSlicePool
 {
     /// <summary>
@@ -27,12 +42,14 @@ public sealed class ByteSlicePool
         200
     };
     /// <summary>
-    /// An array holding indexes for the {@link #LEVEL_SIZE_ARRAY}, to quickly navigate to the next
+    /// <para>
+    /// An array holding indexes for the <see cref="LEVEL_SIZE_ARRAY"/>, to quickly navigate to the next
     /// slice level. These are encoded on 4 bits in the slice, so the values in this array should be
     /// less than 16.
-    ///
-    /// <p>{@code NEXT_LEVEL_ARRAY[x] == x + 1}, except for the last element, where {@code
-    /// NEXT_LEVEL_ARRAY[x] == x}, pointing at the maximum slice size.
+    /// </para>
+    /// <para>
+    /// <c>NEXT_LEVEL_ARRAY[x] == x + 1</c>, except for the last element, where <c>NEXT_LEVEL_ARRAY[x] == x</c>, pointing at the maximum slice size.
+    /// </para>
     /// </summary>
     public static readonly int[] NEXT_LEVEL_ARRAY = new[]
     {

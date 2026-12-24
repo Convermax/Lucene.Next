@@ -7,6 +7,23 @@ using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A <see cref="SnapshotDeletionPolicy"/> which adds a persistence layer so that snapshots can be
+/// maintained across the life of an application. The snapshots are persisted in a <see cref="Directory"/>
+/// and are committed as soon as <c>Snapshot()</c> or <c>Release(IndexCommit)</c> is called.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Sharing <see cref="PersistentSnapshotDeletionPolicy"/>s that write to the same
+/// directory across <see cref="IndexWriter"/>s will corrupt snapshots. You should make sure every <see cref="IndexWriter"/> has its own <see cref="PersistentSnapshotDeletionPolicy"/> and that they all write to a
+/// different <see cref="Directory"/>. It is OK to use the same Directory that holds the index.
+/// </para>
+/// <para>
+/// This class adds a <c>Release(long)</c> method to release commits from a previous snapshot's
+/// <see cref="IndexCommit.GetGeneration"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
 {
     /// <summary>
@@ -20,26 +37,24 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     private long nextWriteGen;
     private readonly Directory dir;
     /// <summary>
-    /// {@link PersistentSnapshotDeletionPolicy} wraps another {@link IndexDeletionPolicy} to enable
-    /// flexible snapshotting, passing {@link OpenMode#CREATE_OR_APPEND} by default.
+    /// <see cref="Lucene.Index.PersistentSnapshotDeletionPolicy"/> wraps another <see cref="IndexDeletionPolicy"/> to enable
+    /// flexible snapshotting, passing <c>OpenMode.CREATE_OR_APPEND</c> by default.
     /// </summary>
-    /// <param name = "primary">the {@link IndexDeletionPolicy} that is used on non-snapshotted commits.
-    ///     Snapshotted commits, by definition, are not deleted until explicitly released via {@link
-    ///     #release}.</param>
-    /// <param name = "dir">the {@link Directory} which will be used to persist the snapshots information.</param>
+    /// <param name="primary">the <see cref="IndexDeletionPolicy"/> that is used on non-snapshotted commits.
+    ///     Snapshotted commits, by definition, are not deleted until explicitly released via <see cref="Release(long)"/>.</param>
+    /// <param name="dir">the <see cref="Directory"/> which will be used to persist the snapshots information.</param>
     public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir) : this(primary, dir, OpenMode.CREATE_OR_APPEND)
     {
     }
 
     /// <summary>
-    /// {@link PersistentSnapshotDeletionPolicy} wraps another {@link IndexDeletionPolicy} to enable
+    /// <see cref="Lucene.Index.PersistentSnapshotDeletionPolicy"/> wraps another <see cref="IndexDeletionPolicy"/> to enable
     /// flexible snapshotting.
     /// </summary>
-    /// <param name = "primary">the {@link IndexDeletionPolicy} that is used on non-snapshotted commits.
-    ///     Snapshotted commits, by definition, are not deleted until explicitly released via {@link
-    ///     #release}.</param>
-    /// <param name = "dir">the {@link Directory} which will be used to persist the snapshots information.</param>
-    /// <param name = "mode">specifies whether a new index should be created, deleting all existing snapshots
+    /// <param name="primary">the <see cref="IndexDeletionPolicy"/> that is used on non-snapshotted commits.
+    ///     Snapshotted commits, by definition, are not deleted until explicitly released via <see cref="Release(long)"/>.</param>
+    /// <param name="dir">the <see cref="Directory"/> which will be used to persist the snapshots information.</param>
+    /// <param name="mode">specifies whether a new index should be created, deleting all existing snapshots
     ///     information (immediately), or open an existing index, initializing the class with the
     ///     snapshots information.</param>
     public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir, IndexWriterConfig.OpenMode mode) : base(primary)
@@ -61,7 +76,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// Snapshots the last commit. Once this method returns, the snapshot information is persisted in
     /// the directory.
     /// </summary>
-    /// <remarks>@seeSnapshotDeletionPolicy#snapshot</remarks>
+    /// <seealso cref="SnapshotDeletionPolicy.Snapshot"/>
     public override IndexCommit Snapshot()
     {
         lock (this)
@@ -93,7 +108,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// Deletes a snapshotted commit. Once this method returns, the snapshot information is persisted
     /// in the directory.
     /// </summary>
-    /// <remarks>@seeSnapshotDeletionPolicy#release</remarks>
+    /// <seealso cref="SnapshotDeletionPolicy.Release"/>
     public override void Release(IndexCommit commit)
     {
         lock (this)
@@ -123,10 +138,8 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// Deletes a snapshotted commit by generation. Once this method returns, the snapshot information
     /// is persisted in the directory.
     /// </summary>
-    /// <remarks>
-    /// @seeIndexCommit#getGeneration
-    /// @seeSnapshotDeletionPolicy#release
-    /// </remarks>
+    /// <seealso cref="IndexCommit.GetGeneration"/>
+    /// <seealso cref="SnapshotDeletionPolicy.Release"/>
     public virtual void Release(long gen)
     {
         lock (this)
@@ -204,7 +217,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     }
 
     /// <summary>
-    /// Reads the snapshots information from the given {@link Directory}. This method can be used if
+    /// Reads the snapshots information from the given <see cref="Directory"/>. This method can be used if
     /// the snapshots information is needed, however you cannot instantiate the deletion policy
     /// (because e.g., some other process keeps a lock on the snapshots directory).
     /// </summary>

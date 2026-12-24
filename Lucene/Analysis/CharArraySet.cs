@@ -2,10 +2,25 @@ using System.Text;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// A simple class that stores Strings as char[]'s in a hash table. Note that this is not a general
+/// purpose class. For example, it cannot remove items from the set, nor does it resize its hash
+/// table to be smaller, etc. It is designed to be quick to test if a char[] is in the set without
+/// the necessity of converting it to a String first.
+/// </para>
+/// <para>
+/// <i>Please note:</i> This class implements <see cref="ISet{T}">Set</see> but does not behave like
+/// it should in all cases. The generic type is <c>Set&lt;Object&gt;</c>, because you can add any object
+/// to it, that has a string representation. The add methods will use <c>object.ToString</c> and
+/// store the result using a <c>char[]</c> buffer. The same behavior have the <c>contains()</c>
+/// methods. The <c>GetEnumerator()</c> returns an <c>Iterator&lt;char[]&gt;</c>.
+/// </para>
+/// </summary>
 public class CharArraySet : AbstractSet<object>, IEnumerable<object>
 {
     /// <summary>
-    /// An empty {@code CharArraySet}.
+    /// An empty <c>CharArraySet</c>.
     /// </summary>
     public static readonly CharArraySet EMPTY_SET = new CharArraySet(CharArrayMap<object>.EmptyMap<object>());
     private static readonly object PLACEHOLDER = new object();
@@ -13,9 +28,9 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// <summary>
     /// Create set with enough capacity to hold startSize terms
     /// </summary>
-    /// <param name = "startSize">the initial capacity</param>
-    /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
-    ///     <code>true</code>.</param>
+    /// <param name="startSize">the initial capacity</param>
+    /// <param name="ignoreCase"><c>false</c> if and only if the set should be case sensitive otherwise
+    ///     <c>true</c>.</param>
     public CharArraySet(int startSize, bool ignoreCase) : this(new CharArrayMap<object>(startSize, ignoreCase))
     {
     }
@@ -23,9 +38,9 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// <summary>
     /// Creates a set from a Collection of objects.
     /// </summary>
-    /// <param name = "c">a collection whose elements to be placed into the set</param>
-    /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
-    ///     <code>true</code>.</param>
+    /// <param name="c">a collection whose elements to be placed into the set</param>
+    /// <param name="ignoreCase"><c>false</c> if and only if the set should be case sensitive otherwise
+    ///     <c>true</c>.</param>
     public CharArraySet(ISet<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         AddAll(c);
@@ -42,7 +57,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Create set from the specified map (internal only), used also by {@link CharArrayMap#keySet()}
+    /// Create set from the specified map (internal only), used also by <see cref="CharArrayMap{T}.KeySet()"/>
     /// </summary>
     internal CharArraySet(CharArrayMap<object> map)
     {
@@ -50,8 +65,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Clears all entries in this set. This method is supported for reusing, but not {@link
-    /// Set#remove}.
+    /// Clears all entries in this set. This method is supported for reusing, but not <c>ISet.Remove</c>.
     /// </summary>
     public override void Clear()
     {
@@ -59,7 +73,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// true if the <code>len</code> chars of <code>text</code> starting at <code>off</code> are in the
+    /// true if the <c>len</c> chars of <c>text</c> starting at <c>off</c> are in the
     /// set
     /// </summary>
     public virtual bool Contains(char[] text, int off, int len)
@@ -68,7 +82,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// true if the <code>CharSequence</code> is in the set
+    /// true if the <c>CharSequence</c> is in the set
     /// </summary>
     public virtual bool Contains(string cs)
     {
@@ -116,12 +130,12 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Returns an unmodifiable {@link CharArraySet}. This allows to provide unmodifiable views of
+    /// Returns an unmodifiable <see cref="Lucene.Analysis.CharArraySet"/>. This allows to provide unmodifiable views of
     /// internal sets for "read-only" use.
     /// </summary>
-    /// <param name = "set">a set for which the unmodifiable set is returned.</param>
-    /// <returns>an new unmodifiable {@link CharArraySet}.</returns>
-    /// <exception cref = "NullPointerException">if the given set is <code>null</code>.</exception>
+    /// <param name="set">a set for which the unmodifiable set is returned.</param>
+    /// <returns>an new unmodifiable <see cref="Lucene.Analysis.CharArraySet"/>.</returns>
+    /// <exception cref="NullReferenceException">if the given set is <c>null</c>.</exception>
     public static CharArraySet UnmodifiableSet(CharArraySet set)
     {
         if (set == null)
@@ -134,12 +148,10 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Returns a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
-    /// CharArraySet} the ignoreCase property will be preserved.
+    /// Returns a copy of the given set as a <see cref="Lucene.Analysis.CharArraySet"/>. If the given set is a <see cref="Lucene.Analysis.CharArraySet"/> the ignoreCase property will be preserved.
     /// </summary>
-    /// <param name = "en">a set to copy</param>
-    /// <returns>a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
-    ///     CharArraySet} the ignoreCase property as well as the matchVersion will be of the given set
+    /// <param name="en">a set to copy</param>
+    /// <returns>a copy of the given set as a <see cref="Lucene.Analysis.CharArraySet"/>. If the given set is a <see cref="Lucene.Analysis.CharArraySet"/> the ignoreCase property as well as the matchVersion will be of the given set
     ///     will be preserved.</returns>
     public static CharArraySet Copy(IEnumerable<object> en)
     {
@@ -159,7 +171,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Returns an {@link Iterator} for {@code char[]} instances in this set.
+    /// Returns an <see cref="IEnumerator{T}"/> for <c>char[]</c> instances in this set.
     /// </summary>
     public override IEnumerator<object> GetEnumerator()
     {
@@ -168,7 +180,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Returns {@code true} if this set matches entries case-insensitively.
+    /// Returns <c>true</c> if this set matches entries case-insensitively.
     /// </summary>
     public virtual bool IsIgnoreCase()
     {

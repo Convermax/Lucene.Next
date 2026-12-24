@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Wrapper around a <see cref="DocIdSetIterator"/>.
+/// </summary>
 public class FilterDocIdSetIterator : DocIdSetIterator
 {
     /// <summary>

@@ -3,6 +3,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// <para>
+/// Breaks text into sentences with a <see cref="BreakIterator"/> and allows subclasses to decompose these
+/// sentences into words.
+/// </para>
+/// <para>
+/// This can be used by subclasses that need sentence context for tokenization purposes, such as
+/// CJK segmenters.
+/// </para>
+/// <para>
+/// Additionally it can be used by subclasses that want to mark sentence boundaries (with a custom
+/// attribute, extra token, position increment, etc) for downstream processing.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class SegmentingTokenizerBase : Tokenizer
 {
     public static readonly int BUFFERMAX = 1024;
@@ -23,10 +38,13 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     private readonly CharArrayIterator wrapper = CharArrayIterator.NewSentenceInstance();
     private readonly OffsetAttribute offsetAtt;
     /// <summary>
+    /// <para>
     /// Construct a new SegmenterBase, using the provided BreakIterator for sentence segmentation.
-    ///
-    /// <p>Note that you should never share BreakIterators across different TokenStreams, instead a
+    /// </para>
+    /// <para>
+    /// Note that you should never share BreakIterators across different TokenStreams, instead a
     /// newly created or cloned one should always be provided to this constructor.
+    /// </para>
     /// </summary>
     public SegmentingTokenizerBase(BreakIterator iterator) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, iterator, BUFFERMAX)
     {

@@ -1,5 +1,14 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Debugging API for Lucene classes such as <see cref="Lucene.Index.IndexWriter"/> and <see cref="Lucene.Index.SegmentInfos"/>.
+/// </para>
+/// <para>
+/// NOTE: Enabling infostreams may cause performance degradation in some components.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class InfoStream : IDisposable
 {
     /// <summary>
@@ -29,14 +38,14 @@ public abstract class InfoStream : IDisposable
     /// </summary>
     public abstract void Message(string component, string message);
     /// <summary>
-    /// returns true if messages are enabled and should be posted to {@link #message}.
+    /// returns true if messages are enabled and should be posted to <see cref="Message"/>.
     /// </summary>
     public abstract bool IsEnabled(string component);
     private static InfoStream defaultInfoStream = NO_OUTPUT;
     /// <summary>
-    /// The default {@code InfoStream} used by a newly instantiated classes.
+    /// The default <c>InfoStream</c> used by a newly instantiated classes.
     /// </summary>
-    /// <remarks>@see#setDefault</remarks>
+    /// <seealso cref="SetDefault"/>
     public static InfoStream GetDefault()
     {
         lock (typeof(InfoStream))
@@ -46,10 +55,9 @@ public abstract class InfoStream : IDisposable
     }
 
     /// <summary>
-    /// Sets the default {@code InfoStream} used by a newly instantiated classes. It cannot be {@code
-    /// null}, to disable logging use {@link #NO_OUTPUT}.
+    /// Sets the default <c>InfoStream</c> used by a newly instantiated classes. It cannot be <c>null</c>, to disable logging use <see cref="NO_OUTPUT"/>.
     /// </summary>
-    /// <remarks>@see#getDefault</remarks>
+    /// <seealso cref="GetDefault"/>
     public static void SetDefault(InfoStream infoStream)
     {
         lock (typeof(InfoStream))

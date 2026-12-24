@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Just counts the total number of hits. This is the collector behind <see cref="IndexSearcher.Count"/>.
+/// When the <see cref="Weight"/> implements <see cref="Weight.Count"/>, this collector will skip collecting
+/// segments.
+/// </summary>
 public class TotalHitCountCollector : Collector
 {
     private Weight weight;

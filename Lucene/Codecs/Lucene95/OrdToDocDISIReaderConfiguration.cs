@@ -6,39 +6,44 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene95;
 
+/// <summary>
+/// Configuration for <see cref="DirectMonotonicReader"/> and <see cref="IndexedDISI"/> for reading sparse
+/// vectors. The format in the static writing methods adheres to the Lucene95HnswVectorsFormat
+/// </summary>
 public class OrdToDocDISIReaderConfiguration
 {
     /// <summary>
+    /// <para>
     /// Writes out the docsWithField and ordToDoc mapping to the outputMeta and vectorData
     /// respectively. This is in adherence to the Lucene95HnswVectorsFormat.
-    ///
-    /// <p>Within outputMeta the format is as follows:
-    ///
-    /// <ul>
-    ///   <li><b>[int8]</b> if equals to -2, empty - no vector values. If equals to -1, dense – all
+    /// </para>
+    /// <para>
+    /// Within outputMeta the format is as follows:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description><b>[int8]</b> if equals to -2, empty - no vector values. If equals to -1, dense – all
     ///       documents have values for a field. If equals to 0, sparse – some documents missing
-    ///       values.
-    ///   <li>DocIds were encoded by {@link IndexedDISI#writeBitSet(DocIdSetIterator, IndexOutput,
-    ///       byte)}
-    ///   <li>OrdToDoc was encoded by {@link lucene.util.packed.DirectMonotonicWriter}, note
-    ///       that only in sparse case
-    /// </ul>
-    ///
-    /// <p>Within the vectorData the format is as follows:
-    ///
-    /// <ul>
-    ///   <li>DocIds encoded by {@link IndexedDISI#writeBitSet(DocIdSetIterator, IndexOutput, byte)},
-    ///       note that only in sparse case
-    ///   <li>OrdToDoc was encoded by {@link lucene.util.packed.DirectMonotonicWriter}, note
-    ///       that only in sparse case
-    /// </ul>
+    ///       values.</description></item>
+    /// <item><description>DocIds were encoded by <c>IndexedDISI.WriteBitSet(DocIdSetIterator, IndexOutput, byte)</c></description></item>
+    /// <item><description>OrdToDoc was encoded by <c>lucene.util.packed.DirectMonotonicWriter</c>, note
+    ///       that only in sparse case</description></item>
+    /// </list>
+    /// <para>
+    /// Within the vectorData the format is as follows:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>DocIds encoded by <c>IndexedDISI.WriteBitSet(DocIdSetIterator, IndexOutput, byte)</c>,
+    ///       note that only in sparse case</description></item>
+    /// <item><description>OrdToDoc was encoded by <c>lucene.util.packed.DirectMonotonicWriter</c>, note
+    ///       that only in sparse case</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "outputMeta">the outputMeta</param>
-    /// <param name = "vectorData">the vectorData</param>
-    /// <param name = "count">the count of docs with vectors</param>
-    /// <param name = "maxDoc">the maxDoc for the index</param>
-    /// <param name = "docsWithField">the docs contaiting a vector field</param>
-    /// <exception cref = "IOException">thrown when writing data fails to either output</exception>
+    /// <param name="outputMeta">the outputMeta</param>
+    /// <param name="vectorData">the vectorData</param>
+    /// <param name="count">the count of docs with vectors</param>
+    /// <param name="maxDoc">the maxDoc for the index</param>
+    /// <param name="docsWithField">the docs contaiting a vector field</param>
+    /// <exception cref="IOException">thrown when writing data fails to either output</exception>
     public static void WriteStoredMeta(int directMonotonicBlockShift, IndexOutput outputMeta, IndexOutput vectorData, int count, int maxDoc, DocsWithFieldSet docsWithField)
     {
         if (count == 0)
@@ -91,14 +96,12 @@ public class OrdToDocDISIReaderConfiguration
     }
 
     /// <summary>
-    /// Reads in the necessary fields stored in the outputMeta to configure {@link
-    /// DirectMonotonicReader} and {@link IndexedDISI}.
+    /// Reads in the necessary fields stored in the outputMeta to configure <see cref="DirectMonotonicReader"/> and <see cref="IndexedDISI"/>.
     /// </summary>
-    /// <param name = "inputMeta">the inputMeta, previously written to via {@link #writeStoredMeta(int,
-    ///     IndexOutput, IndexOutput, int, int, DocsWithFieldSet)}</param>
-    /// <param name = "size">The number of vectors</param>
+    /// <param name="inputMeta">the inputMeta, previously written to via <see cref="WriteStoredMeta(int, IndexOutput, IndexOutput, int, int, DocsWithFieldSet)"/></param>
+    /// <param name="size">The number of vectors</param>
     /// <returns>the configuration required to read sparse vectors</returns>
-    /// <exception cref = "IOException">thrown when reading data fails</exception>
+    /// <exception cref="IOException">thrown when reading data fails</exception>
     public static OrdToDocDISIReaderConfiguration FromStoredMeta(IndexInput inputMeta, int size)
     {
         long docsWithFieldOffset = inputMeta.ReadLong();

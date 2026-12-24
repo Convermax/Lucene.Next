@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="TrimFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_trm" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.NGramTokenizerFactory"/&gt;
+///     &lt;filter class="solr.TrimFilterFactory" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
+/// <seealso cref="TrimFilter"/>
 public class TrimFilterFactory : TokenFilterFactory
 {
     /// <summary>

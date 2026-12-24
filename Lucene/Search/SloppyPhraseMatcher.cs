@@ -5,6 +5,22 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Find all slop-valid position-combinations (matches) encountered while traversing/hopping the
+/// PhrasePositions. <br/>
+/// The sloppy frequency contribution of a match depends on the distance: <br/>
+/// - highest freq for distance=0 (exact match). <br/>
+/// - freq gets lower as distance gets higher. <br/>
+/// Example: for query "a b"~2, a document "x a b a y" can be matched twice: once for "a b"
+/// (distance=0), and once for "b a" (distance=2). <br/>
+/// Possibly not all valid combinations are encountered, because for efficiency we always propagate
+/// the least PhrasePosition. This allows to base on PriorityQueue and move forward faster. As
+/// result, for example, document "a b c b a" would score differently for queries "a b c"~4 and "c b
+/// a"~4, although they really are equivalent. Similarly, for doc "a b c b a f g", query "c b"~2
+/// would get same score as "g f"~2, although "c b"~2 could be matched twice. We may want to fix this
+/// in the future (currently not, for performance reasons).
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class SloppyPhraseMatcher : PhraseMatcher
 {
     private readonly PhrasePositions[] phrasePositions;
@@ -406,18 +422,18 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// Initialize PhrasePositions in place. A one time initialization for this scorer (on first doc
     /// matching all terms):
     ///
-    /// <ul>
-    ///   <li>Check if there are repetitions
-    ///   <li>If there are, find groups of repetitions.
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>Check if there are repetitions</description></item>
+    /// <item><description>If there are, find groups of repetitions.</description></item>
+    /// </list>
     ///
     /// Examples:
     ///
-    /// <ol>
-    ///   <li>no repetitions: <b>"ho my"~2</b>
-    ///   <li>repetitions: <b>"ho my my"~2</b>
-    ///   <li>repetitions: <b>"my ho my"~2</b>
-    /// </ol>
+    /// <list type="number">
+    /// <item><description>no repetitions: <b>"ho my"~2</b></description></item>
+    /// <item><description>repetitions: <b>"ho my my"~2</b></description></item>
+    /// <item><description>repetitions: <b>"my ho my"~2</b></description></item>
+    /// </list>
     /// </summary>
     /// <returns>false if PPs are exhausted (and so current doc will not be a match)</returns>
     private bool InitPhrasePositions()
@@ -507,14 +523,18 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     }
 
     /// <summary>
+    /// <para>
     /// At initialization (each doc), each repetition group is sorted by (query) offset. This provides
     /// the start condition: no collisions.
-    ///
-    /// <p>Case 1: no multi-term repeats<br>
+    /// </para>
+    /// <para>
+    /// Case 1: no multi-term repeats<br/>
     /// It is sufficient to advance each pp in the group by one less than its group index. So lesser pp
     /// is not advanced, 2nd one advance once, 3rd one advanced twice, etc.
-    ///
-    /// <p>Case 2: multi-term repeats<br>
+    /// </para>
+    /// <para>
+    /// Case 2: multi-term repeats<br/>
+    /// </para>
     /// </summary>
     /// <returns>false if PPs are exhausted.</returns>
     private bool AdvanceRepeatGroups()
@@ -571,22 +591,27 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     }
 
     /// <summary>
+    /// <para>
     /// initialize with checking for repeats. Heavy work, but done only for the first candidate doc.
-    ///
-    /// <p>If there are repetitions, check if multi-term postings (MTP) are involved.
-    ///
-    /// <p>Without MTP, once PPs are placed in the first candidate doc, repeats (and groups) are
-    /// visible.<br>
-    /// With MTP, a more complex check is needed, up-front, as there may be "hidden collisions".<br>
+    /// </para>
+    /// <para>
+    /// If there are repetitions, check if multi-term postings (MTP) are involved.
+    /// </para>
+    /// <para>
+    /// Without MTP, once PPs are placed in the first candidate doc, repeats (and groups) are
+    /// visible.<br/>
+    /// With MTP, a more complex check is needed, up-front, as there may be "hidden collisions".<br/>
     /// For example P1 has {A,B}, P1 has {B,C}, and the first doc is: "A C B". At start, P1 would point
     /// to "A", p2 to "C", and it will not be identified that P1 and P2 are repetitions of each other.
-    ///
-    /// <p>The more complex initialization has two parts:<br>
-    /// (1) identification of repetition groups.<br>
-    /// (2) advancing repeat groups at the start of the doc.<br>
+    /// </para>
+    /// <para>
+    /// The more complex initialization has two parts:<br/>
+    /// (1) identification of repetition groups.<br/>
+    /// (2) advancing repeat groups at the start of the doc.<br/>
     /// For (1), a possible solution is to just create a single repetition group, made of all repeating
     /// pps. But this would slow down the check for collisions, as all pps would need to be checked.
     /// Instead, we compute "connected regions" on the bipartite graph of postings and terms.
+    /// </para>
     /// </summary>
     private bool InitFirstTime()
     {

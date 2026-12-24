@@ -22,6 +22,26 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// <para>
+/// This processor is used to apply the correct <see cref="ModifierQueryNode"/> to <see cref="BooleanQueryNode"/>s children. This is a variant of <see cref="BooleanModifiersQueryNodeProcessor"/>
+/// which ignores precedence.
+/// </para>
+/// <para>
+/// The <see cref="StandardSyntaxParser"/> knows the rules of precedence, but lucene does not. e.g.
+/// <c>(A AND B OR C AND D)</c> ist treated like <c>(+A +B +C +D)</c>.
+/// </para>
+/// <para>
+/// This processor walks through the query node tree looking for <see cref="BooleanQueryNode"/>s. If an
+/// <see cref="AndQueryNode"/> is found, every child, which is not a <see cref="ModifierQueryNode"/> or the
+/// <see cref="ModifierQueryNode"/> is <c>Modifier.MOD_NONE</c>, becomes a <c>Modifier.MOD_REQ</c>. For
+/// default <see cref="BooleanQueryNode"/>, it checks the default operator is <c>Operator.AND</c>, if it
+/// is, the same operation when an <see cref="AndQueryNode"/> is found is applied to it. Each <see cref="BooleanQueryNode"/> which direct parent is also a <see cref="BooleanQueryNode"/> is removed (to ignore
+/// the rules of precedence).
+/// </para>
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.DEFAULT_OPERATOR</c></remarks>
+/// <seealso cref="BooleanModifiersQueryNodeProcessor"/>
 public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
 {
     internal static readonly string TAG_REMOVE = "remove";

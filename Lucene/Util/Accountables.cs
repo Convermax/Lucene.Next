@@ -2,6 +2,19 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Helper methods for constructing nested resource descriptions and debugging RAM usage.
+/// </para>
+/// <para>
+/// <c>toString(Accountable</c>} can be used to quickly debug the nested structure of any
+/// Accountable.
+/// </para>
+/// <para>
+/// The <c>namedAccountable</c> and <c>namedAccountables</c> methods return type-safe,
+/// point-in-time snapshots of the provided resources.
+/// </para>
+/// </summary>
 public class Accountables
 {
     private Accountables()
@@ -44,12 +57,16 @@ public class Accountables
     }
 
     /// <summary>
+    /// <para>
     /// Augments an existing accountable with the provided description.
-    ///
-    /// <p>The resource description is constructed in this format: {@code description [toString()]}
-    ///
-    /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
+    /// </para>
+    /// <para>
+    /// The resource description is constructed in this format: <c>description [toString()]</c>
+    /// </para>
+    /// <para>
+    /// This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resource in any way.
+    /// </para>
     /// </summary>
     public static Accountable NamedAccountable(string description, Accountable @in)
     {
@@ -65,12 +82,16 @@ public class Accountables
     }
 
     /// <summary>
+    /// <para>
     /// Converts a map of resources to a collection.
-    ///
-    /// <p>The resource descriptions are constructed in this format: {@code prefix 'key' [toString()]}
-    ///
-    /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
+    /// </para>
+    /// <para>
+    /// The resource descriptions are constructed in this format: <c>prefix 'key' [toString()]</c>
+    /// </para>
+    /// <para>
+    /// This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resources in any way.
+    /// </para>
     /// </summary>
     public static ICollection<Accountable> NamedAccountables<T, TV>(string prefix, IReadOnlyDictionary<T, TV> @in)
         where TV : Accountable
@@ -86,13 +107,17 @@ public class Accountables
     }
 
     /// <summary>
+    /// <para>
     /// Returns an accountable with the provided description, children and bytes.
-    ///
-    /// <p>The resource descriptions are constructed in this format: {@code description [toString()]}
-    ///
-    /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
+    /// </para>
+    /// <para>
+    /// The resource descriptions are constructed in this format: <c>description [toString()]</c>
+    /// </para>
+    /// <para>
+    /// This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resources in any way, provided that the passed in children Accountables (and all their
     /// descendants) were created with one of the namedAccountable functions.
+    /// </para>
     /// </summary>
     public static Accountable NamedAccountable(string description, ICollection<Accountable> children, long bytes)
     {

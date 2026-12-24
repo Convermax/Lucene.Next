@@ -1,5 +1,27 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A native int hash-based set where one value is reserved to mean "EMPTY" internally. The space
+/// overhead is fairly low as there is only one power-of-two sized int[] to hold the values. The set
+/// is re-hashed when adding a value that would make it &gt;= 75% full. Consider extending and
+/// over-riding <c>Hash(int)</c> if the values might be poor hash keys; Lucene docids should be
+/// fine. The internal fields are exposed publicly to enable more efficient use at the expense of
+/// better O-O principles.
+/// </para>
+/// <para>
+/// To iterate over the integers held in this set, simply use code like this:
+/// </para>
+/// <code>
+/// SentinelIntSet set = ...
+/// for (int v : set.keys) {
+///   if (v == set.emptyVal)
+///     continue;
+///   //use v...
+/// }
+/// </code>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SentinelIntSet
 {
     /// <summary>
@@ -136,7 +158,7 @@ public class SentinelIntSet
     }
 
     /// <summary>
-    /// (internal) Rehashes by doubling {@code int[] key} and filling with the old values.
+    /// (internal) Rehashes by doubling <c>int[] key</c> and filling with the old values.
     /// </summary>
     public virtual void Rehash()
     {

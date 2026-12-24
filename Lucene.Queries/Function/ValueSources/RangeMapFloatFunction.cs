@@ -4,6 +4,11 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>RangeMapFloatFunction</c> implements a map function over another <see cref="Lucene.Queries.Function.ValueSource"/>
+/// whose values fall within min and max inclusive to target. <br/>
+/// Normally Used as an argument to a <c>Lucene.Queries.Function.FunctionQuery</c>
+/// </summary>
 public class RangeMapFloatFunction : ValueSource
 {
     protected readonly ValueSource source;

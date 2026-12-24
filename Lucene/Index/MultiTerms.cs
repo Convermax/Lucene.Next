@@ -3,6 +3,10 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Exposes flex API, merged from flex API of sub-segments.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class MultiTerms : Terms
 {
     private readonly Terms[] subs;
@@ -12,11 +16,11 @@ public sealed class MultiTerms : Terms
     private readonly bool hasPositions;
     private readonly bool hasPayloads;
     /// <summary>
-    /// Sole constructor. Use {@link #getTerms(IndexReader, String)} instead if possible.
+    /// Sole constructor. Use <see cref="GetTerms(IndexReader, string)"/> instead if possible.
     /// </summary>
-    /// <param name = "subs">The {@link Terms} instances of all sub-readers.</param>
-    /// <param name = "subSlices">A parallel array (matching {@code subs}) describing the sub-reader slices.</param>
-    /// <remarks>@lucene.internal</remarks>
+    /// <param name="subs">The <see cref="Terms"/> instances of all sub-readers.</param>
+    /// <param name="subSlices">A parallel array (matching <c>subs</c>) describing the sub-reader slices.</param>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public MultiTerms(Terms[] subs, ReaderSlice[] subSlices)
     {
         // TODO make private?
@@ -77,20 +81,20 @@ public sealed class MultiTerms : Terms
     }
 
     /// <summary>
-    /// Returns {@link PostingsEnum} for the specified field and term. This will return null if the
+    /// Returns <see cref="PostingsEnum"/> for the specified field and term. This will return null if the
     /// field or term does not exist or positions were not indexed.
     /// </summary>
-    /// <remarks>@see#getTermPostingsEnum(IndexReader, String, BytesRef, int)</remarks>
+    /// <seealso cref="GetTermPostingsEnum(IndexReader, string, BytesRef, int)"/>
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term)
     {
         return GetTermPostingsEnum(r, field, term, PostingsEnum.ALL);
     }
 
     /// <summary>
-    /// Returns {@link PostingsEnum} for the specified field and term, with control over whether freqs,
+    /// Returns <see cref="PostingsEnum"/> for the specified field and term, with control over whether freqs,
     /// positions, offsets or payloads are required. Some codecs may be able to optimize their
     /// implementation when offsets and/or payloads are not required. This will return null if the
-    /// field or term does not exist. See {@link TermsEnum#postings(PostingsEnum,int)}.
+    /// field or term does not exist. See <see cref="TermsEnum.Postings(PostingsEnum, int)"/>.
     /// </summary>
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term, int flags)
     {

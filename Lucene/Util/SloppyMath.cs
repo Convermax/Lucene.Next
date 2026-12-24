@@ -1,18 +1,24 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Math functions that trade off accuracy for speed.
+/// </summary>
 public class SloppyMath
 {
     /// <summary>
+    /// <para>
     /// Returns the Haversine distance in meters between two points specified in decimal degrees
     /// (latitude/longitude). This works correctly even if the dateline is between the two points.
-    ///
-    /// <p>Error is at most 4E-1 (40cm) from the actual haversine distance, but is typically much
+    /// </para>
+    /// <para>
+    /// Error is at most 4E-1 (40cm) from the actual haversine distance, but is typically much
     /// smaller for reasonable distances: around 1E-5 (0.01mm) for distances less than 1000km.
+    /// </para>
     /// </summary>
-    /// <param name = "lat1">Latitude of the first point.</param>
-    /// <param name = "lon1">Longitude of the first point.</param>
-    /// <param name = "lat2">Latitude of the second point.</param>
-    /// <param name = "lon2">Longitude of the second point.</param>
+    /// <param name="lat1">Latitude of the first point.</param>
+    /// <param name="lon1">Longitude of the first point.</param>
+    /// <param name="lat2">Latitude of the second point.</param>
+    /// <param name="lon2">Longitude of the second point.</param>
     /// <returns>distance in meters.</returns>
     public static double HaversinMeters(double lat1, double lon1, double lat2, double lon2)
     {
@@ -21,7 +27,7 @@ public class SloppyMath
 
     /// <summary>
     /// Returns the Haversine distance in meters between two points given the previous result from
-    /// {@link #haversinSortKey(double, double, double, double)}
+    /// <see cref="HaversinSortKey(double, double, double, double)"/>
     /// </summary>
     /// <returns>distance in meters.</returns>
     public static double HaversinMeters(double sortKey)
@@ -30,9 +36,8 @@ public class SloppyMath
     }
 
     /// <summary>
-    /// Returns a sort key for distance. This is less expensive to compute than {@link
-    /// #haversinMeters(double, double, double, double)}, but it always compares the same. This can be
-    /// converted into an actual distance with {@link #haversinMeters(double)}, which effectively does
+    /// Returns a sort key for distance. This is less expensive to compute than <see cref="HaversinMeters(double, double, double, double)"/>, but it always compares the same. This can be
+    /// converted into an actual distance with <see cref="HaversinMeters(double)"/>, which effectively does
     /// the second half of the computation.
     /// </summary>
     public static double HaversinSortKey(double lat1, double lon1, double lat2, double lon2)
@@ -47,19 +52,22 @@ public class SloppyMath
     }
 
     /// <summary>
+    /// <para>
     /// Returns the trigonometric cosine of an angle.
-    ///
-    /// <p>Error is around 1E-15.
-    ///
-    /// <p>Special cases:
-    ///
-    /// <ul>
-    ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// Error is around 1E-15.
+    /// </para>
+    /// <para>
+    /// Special cases:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>If the argument is <c>NaN</c> or an infinity, then the result is <c>NaN</c>.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "a">an angle, in radians.</param>
+    /// <param name="a">an angle, in radians.</param>
     /// <returns>the cosine of the argument.</returns>
-    /// <remarks>@seeMath#cos(double)</remarks>
+    /// <remarks>See <c>Math.Cos(double)</c></remarks>
     public static double Cos(double a)
     {
         if (a < 0.0)
@@ -85,25 +93,28 @@ public class SloppyMath
         return indexCos + delta * (-indexSin + delta * (-indexCos * ONE_DIV_F2 + delta * (indexSin * ONE_DIV_F3 + delta * indexCos * ONE_DIV_F4)));
     }
 
-    /// <summary>
-    /// Returns the arc sine of a value.
-    ///
-    /// <p>The returned angle is in the range <i>-pi</i>/2 through <i>pi</i>/2. Error is around 1E-7.
-    ///
-    /// <p>Special cases:
-    ///
-    /// <ul>
-    ///   <li>If the argument is {@code NaN} or its absolute value is greater than 1, then the result
-    ///       is {@code NaN}.
-    /// </ul>
-    /// </summary>
-    /// <param name = "a">the value whose arc sine is to be returned.</param>
-    /// <returns>arc sine of the argument</returns>
-    /// <remarks>@seeMath#asin(double)</remarks>
-     // because asin(-x) = -asin(x), asin(x) only needs to be computed on [0,1].
+    // because asin(-x) = -asin(x), asin(x) only needs to be computed on [0,1].
     // ---> we only have to compute asin(x) on [0,1].
     // For values not close to +-1, we use look-up tables;
     // for values near +-1, we use code derived from fdlibm.
+    /// <summary>
+    /// <para>
+    /// Returns the arc sine of a value.
+    /// </para>
+    /// <para>
+    /// The returned angle is in the range <i>-pi</i>/2 through <i>pi</i>/2. Error is around 1E-7.
+    /// </para>
+    /// <para>
+    /// Special cases:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>If the argument is <c>NaN</c> or its absolute value is greater than 1, then the result
+    ///       is <c>NaN</c>.</description></item>
+    /// </list>
+    /// </summary>
+    /// <param name="a">the value whose arc sine is to be returned.</param>
+    /// <returns>arc sine of the argument</returns>
+    /// <remarks>See <c>Math.Asin(double)</c></remarks>
     public static double Asin(double a)
     {
         bool negateResult;
@@ -158,21 +169,25 @@ public class SloppyMath
     // This is performance sensitive, check SloppySinBenchmark and RectangleBenchmark
     private static readonly double PIO2 = Math.PI / 2D;
     /// <summary>
+    /// <para>
     /// Returns the trigonometric sine of an angle converted as a cos operation.
-    ///
-    /// <p>Error is around 1E-12.
-    ///
-    /// <p>Note that this is not quite right... e.g. sin(0) != 0
-    ///
-    /// <p>Special cases:
-    ///
-    /// <ul>
-    ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// Error is around 1E-12.
+    /// </para>
+    /// <para>
+    /// Note that this is not quite right... e.g. sin(0) != 0
+    /// </para>
+    /// <para>
+    /// Special cases:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>If the argument is <c>NaN</c> or an infinity, then the result is <c>NaN</c>.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "a">an angle, in radians.</param>
+    /// <param name="a">an angle, in radians.</param>
     /// <returns>the sine of the argument.</returns>
-    /// <remarks>@seeMath#sin(double)</remarks>
+    /// <remarks>See <c>Math.Sin(double)</c></remarks>
     public static double Sin(double a)
     {
         return Cos(a - PIO2);

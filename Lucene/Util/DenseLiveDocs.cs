@@ -2,6 +2,37 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// <see cref="LiveDocs"/> implementation optimized for dense deletions.
+/// </para>
+/// <para>
+/// This implementation stores LIVE documents using <see cref="FixedBitSet"/>, which is the traditional
+/// approach used by Lucene. This provides:
+/// </para>
+/// <list type="bullet">
+/// <item><description>O(1) random access via <c>Get(int)</c></description></item>
+/// <item><description>Memory usage proportional to maxDoc</description></item>
+/// <item><description>Efficient iteration over live documents</description></item>
+/// </list>
+/// <para>
+/// This is most efficient when deletions are dense. For sparser deletions, <see cref="SparseLiveDocs"/>
+/// should be used instead.
+/// </para>
+/// <para>
+/// <b>Standard semantics:</b> Set bits represent LIVE documents, which is the traditional Lucene
+/// approach:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>Get(int)</c> returns <c>true</c> if doc is LIVE (bit IS set in liveDocs)</description></item>
+/// <item><description><c>DeletedDocsIterator()</c> iterates documents where bit is NOT set in liveDocs</description></item>
+/// </list>
+/// <para>
+/// <b>Immutability:</b> This class is immutable once constructed. Instances are typically created
+/// using the <c>Builder</c> via <c>Builder(FixedBitSet, int)</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class DenseLiveDocs : LiveDocs
 {
     private readonly FixedBitSet liveDocs;
@@ -49,7 +80,7 @@ public sealed class DenseLiveDocs : LiveDocs
         /// Builds the DenseLiveDocs instance.
         /// </summary>
         /// <returns>a new DenseLiveDocs instance</returns>
-        /// <exception cref = "IllegalArgumentException">if deletedCount is outside valid range [0, maxDoc]</exception>
+        /// <exception cref="ArgumentException">if deletedCount is outside valid range [0, maxDoc]</exception>
         public DenseLiveDocs Build()
         {
             int count = deletedCount ?? (maxDoc - liveDocs.Cardinality());
@@ -84,26 +115,30 @@ public sealed class DenseLiveDocs : LiveDocs
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>Live documents are stored in a {@link FixedBitSet}, so the mask is applied with a word-wise
-    /// AND through {@link FixedBitSet#andRange}, which auto-vectorizes. Writing {@code w} for the
-    /// number of bits of {@code bitSet} that this instance covers, this reads and writes {@code w/64}
-    /// words whatever {@code bitSet} contains. The default implementation walks {@code bitSet} with
-    /// {@link FixedBitSet#nextSetBit}, which reads the same {@code w/64} words one at a time, and
-    /// additionally calls {@link #get} once per set bit. One vectorized word AND is roughly an order
-    /// of magnitude cheaper than one {@code get}, so this implementation is the cheaper of the two
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// Live documents are stored in a <see cref="FixedBitSet"/>, so the mask is applied with a word-wise
+    /// AND through <see cref="FixedBitSet.AndRange"/>, which auto-vectorizes. Writing <c>w</c> for the
+    /// number of bits of <c>bitSet</c> that this instance covers, this reads and writes <c>w/64</c>
+    /// words whatever <c>bitSet</c> contains. The default implementation walks <c>bitSet</c> with
+    /// <see cref="FixedBitSet.NextSetBit(int)"/>, which reads the same <c>w/64</c> words one at a time, and
+    /// additionally calls <see cref="Get"/> once per set bit. One vectorized word AND is roughly an order
+    /// of magnitude cheaper than one <c>get</c>, so this implementation is the cheaper of the two
     /// from a handful of set bits per window upwards, and the gap grows linearly with the number of
-    /// set bits from there. Callers therefore do not need to measure the density of {@code bitSet}
+    /// set bits from there. Callers therefore do not need to measure the density of <c>bitSet</c>
     /// first, and most do not: below the crossover the two are within a few tens of nanoseconds per
-    /// window, and for a {@code w} of a few thousand bits {@link FixedBitSet#cardinality} costs about
+    /// window, and for a <c>w</c> of a few thousand bits <see cref="FixedBitSet.Cardinality()"/> costs about
     /// as much as the mask itself.
-    ///
-    /// <p>Same structure as {@link FixedBitSet#applyMask}, bounded on {@code maxDoc} rather than
-    /// {@code liveDocs.length()} when the backing bit set is padded.
+    /// </para>
+    /// <para>
+    /// Same structure as <see cref="FixedBitSet.ApplyMask"/>, bounded on <c>maxDoc</c> rather than
+    /// <c>liveDocs.length()</c> when the backing bit set is padded.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">unless every set bit of {@code bitSet} at index {@code i}
-    /// satisfies {@code offset + i < maxDoc}</exception>
+    /// <exception cref="ArgumentException">unless every set bit of <c>bitSet</c> at index <c>i</c>
+    /// satisfies <c>offset + i &lt; maxDoc</c></exception>
     public void ApplyMask(FixedBitSet bitSet, int offset)
     {
         // Note: Some scorers don't track maxDoc and may thus call this method with an offset that is

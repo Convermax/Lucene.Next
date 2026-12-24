@@ -4,11 +4,23 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// Seeks the block corresponding to a given term, read the block bytes, and scans the block terms.
+/// </para>
+/// <para>
+/// Reads fully the block in <c>BlockReadBuffer</c>. Then scans the block terms in memory. The
+/// details region is lazily decoded with <c>TermStatesReadBuffer</c> which shares the same byte
+/// array with <c>BlockReadBuffer</c>. See <see cref="BlockWriter"/> and <see cref="BlockLine"/> for the block
+/// format.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockReader : BaseTermsEnum, Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockReader)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(IndexInput)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteArrayDataInput)) * 2;
     /// <summary>
-    /// {@link IndexInput} on the {@link UniformSplitPostingsFormat#TERMS_BLOCKS_EXTENSION block file}.
+    /// <see cref="IndexInput"/> on the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>.
     /// </summary>
     protected IndexInput blockInput;
     protected readonly PostingsReaderBase postingsReader;
@@ -22,21 +34,20 @@ public class BlockReader : BaseTermsEnum, Accountable
     protected ByteArrayDataInput blockReadBuffer;
     /// <summary>
     /// In-memory read buffer for the details region of the current block. It shares the same byte
-    /// array as {@link #blockReadBuffer}, with a different position.
+    /// array as <c>BlockReadBuffer</c>, with a different position.
     /// </summary>
     protected ByteArrayDataInput termStatesReadBuffer;
     protected DeltaBaseTermStateSerializer termStateSerializer;
     /// <summary>
-    /// {@link IndexDictionary.Browser} supplier for lazy loading.
+    /// <c>IndexDictionary.Browser</c> supplier for lazy loading.
     /// </summary>
     protected readonly IndexDictionary.BrowserSupplier dictionaryBrowserSupplier;
     /// <summary>
-    /// Holds the {@link IndexDictionary.Browser} once loaded.
+    /// Holds the <c>IndexDictionary.Browser</c> once loaded.
     /// </summary>
     protected IndexDictionary.BrowserInterface dictionaryBrowser;
     /// <summary>
-    /// Current block start file pointer, absolute in the {@link
-    /// UniformSplitPostingsFormat#TERMS_BLOCKS_EXTENSION block file}.
+    /// Current block start file pointer, absolute in the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>.
     /// </summary>
     protected long blockStartFP;
     /// <summary>
@@ -61,29 +72,27 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// </summary>
     internal int lineIndexInBlock;
     /// <summary>
-    /// Whether the current {@link TermState} has been forced with a call to {@link
-    /// #seekExact(BytesRef, TermState)}.
+    /// Whether the current <see cref="Lucene.Index.TermState"/> has been forced with a call to <see cref="SeekExact(BytesRef, TermState)"/>.
     /// </summary>
-    /// <remarks>@see#forcedTerm</remarks>
+    /// <remarks>See <c>ForcedTerm</c></remarks>
     protected bool termStateForced;
     /// <summary>
-    /// Set when {@link #seekExact(BytesRef, TermState)} is called.
-    ///
-    /// <p>This optimizes the use-case when the caller calls first {@link #seekExact(BytesRef,
-    /// TermState)} and then {@link #postings(PostingsEnum, int)}. In this case we don't access the
+    /// <para>
+    /// Set when <see cref="SeekExact(BytesRef, TermState)"/> is called.
+    /// </para>
+    /// <para>
+    /// This optimizes the use-case when the caller calls first <see cref="SeekExact(BytesRef, TermState)"/> and then <see cref="Postings(PostingsEnum, int)"/>. In this case we don't access the
     /// terms block file (we don't seek) but directly the postings file because we already have the
-    /// {@link TermState} with the file pointers to the postings file.
+    /// <see cref="Lucene.Index.TermState"/> with the file pointers to the postings file.
+    /// </para>
     /// </summary>
     protected BytesRefBuilder forcedTerm;
     // Scratch objects to avoid object reallocation.
     protected BytesRef scratchBlockBytes;
     protected readonly BlockTermState scratchTermState;
     protected BlockLine scratchBlockLine;
-    /// <summary>
-    /// </summary>
-    /// <param name = "dictionaryBrowserSupplier">to load the {@link IndexDictionary.Browser} lazily in {@link
-    ///     #seekCeil(BytesRef)}.</param>
-    /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
+    /// <param name="dictionaryBrowserSupplier">to load the <c>IndexDictionary.Browser</c> lazily in <see cref="SeekCeil(BytesRef)"/>.</param>
+    /// <param name="blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
     public BlockReader(IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
     {
@@ -171,15 +180,20 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Seeks to the provided term in this block.
-    ///
-    /// <p>Does not exceed this block; {@link lucene.index.TermsEnum.SeekStatus#END} is
+    /// </para>
+    /// <para>
+    /// Does not exceed this block; <c>lucene.index.TermsEnum.SeekStatus.END</c> is
     /// returned if it follows the block.
-    ///
-    /// <p>Compares the line terms with the <code>searchedTerm</code>, taking advantage of the
+    /// </para>
+    /// <para>
+    /// Compares the line terms with the <c>searchedTerm</c>, taking advantage of the
     /// incremental encoding properties.
-    ///
-    /// <p>Scans linearly the terms. Updates the current block line with the current term.
+    /// </para>
+    /// <para>
+    /// Scans linearly the terms. Updates the current block line with the current term.
+    /// </para>
     /// </summary>
     internal virtual TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
     {
@@ -266,9 +280,9 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Reads the current block line. Sets {@link #blockLine} and increments {@link #lineIndexInBlock}.
+    /// Reads the current block line. Sets <c>BlockLine</c> and increments <c>LineIndexInBlock</c>.
     /// </summary>
-    /// <returns>The {@link BlockLine}; or null if there no more line in the block.</returns>
+    /// <returns>The <see cref="BlockLine"/>; or null if there no more line in the block.</returns>
     protected virtual BlockLine ReadLineInBlock()
     {
         if (lineIndexInBlock >= blockHeader.GetLinesCount())
@@ -282,11 +296,14 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Positions this {@link BlockReader} without re-seeking the term dictionary.
-    ///
-    /// <p>The block containing the term is not read by this method. It will be read lazily only if
-    /// needed, for example if {@link #next()} is called. Calling {@link #postings} after this method
+    /// <para>
+    /// Positions this <see cref="BlockReader"/> without re-seeking the term dictionary.
+    /// </para>
+    /// <para>
+    /// The block containing the term is not read by this method. It will be read lazily only if
+    /// needed, for example if <see cref="Next()"/> is called. Calling <see cref="Postings"/> after this method
     /// does require the block to be read.
+    /// </para>
     /// </summary>
     public override void SeekExact(BytesRef term, TermState state)
     {
@@ -334,7 +351,7 @@ public class BlockReader : BaseTermsEnum, Accountable
 
     /// <summary>
     /// Moves to the next term line and reads it, it may be in the next block. The term details are not
-    /// read yet. They will be read only when needed with {@link #readTermStateIfNotRead()}.
+    /// read yet. They will be read only when needed with <see cref="ReadTermStateIfNotRead()"/>.
     /// </summary>
     /// <returns>The read term bytes; or null if there is no more term for the field.</returns>
     protected virtual BytesRef NextTerm()
@@ -367,10 +384,10 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Reads and sets {@link #blockHeader}. Sets null if there is no block for the field anymore.
+    /// Reads and sets <c>BlockHeader</c>. Sets null if there is no block for the field anymore.
     /// </summary>
-    /// <param name = "searchedTerm">The searched term; or null if none.</param>
-    /// <param name = "targetBlockStartFP">The file pointer of the block to read.</param>
+    /// <param name="searchedTerm">The searched term; or null if none.</param>
+    /// <param name="targetBlockStartFP">The file pointer of the block to read.</param>
     protected virtual void InitializeHeader(BytesRef searchedTerm, long targetBlockStartFP)
     {
         InitializeBlockReadLazily();
@@ -434,7 +451,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Reads the block header. Sets {@link #blockHeader}.
+    /// Reads the block header. Sets <c>BlockHeader</c>.
     /// </summary>
     /// <returns>The block header; or null if there is no block for the field anymore.</returns>
     protected virtual BlockHeader ReadHeader()
@@ -466,7 +483,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Reads the {@link BlockTermState} if it is not already set. Sets {@link #termState}.
+    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> if it is not already set. Sets <see cref="TermState"/>.
     /// </summary>
     protected virtual BlockTermState ReadTermStateIfNotRead()
     {
@@ -484,12 +501,15 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Reads the {@link BlockTermState} on the current line. Sets {@link #termState}.
-    ///
-    /// <p>Overriding method may return null if there is no {@link BlockTermState} (in this case the
-    /// extending class must support a null {@link #termState}).
+    /// <para>
+    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> on the current line. Sets <see cref="TermState"/>.
+    /// </para>
+    /// <para>
+    /// Overriding method may return null if there is no <see cref="Lucene.Codecs.BlockTermState"/> (in this case the
+    /// extending class must support a null <see cref="TermState"/>).
+    /// </para>
     /// </summary>
-    /// <returns>The {@link BlockTermState}; or null if none.</returns>
+    /// <returns>The <see cref="Lucene.Codecs.BlockTermState"/>; or null if none.</returns>
     protected virtual BlockTermState ReadTermState()
     {
         // We reuse scratchTermState safely as the read TermState is cloned in the termState() method.
@@ -558,7 +578,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     }
 
     /// <summary>
-    /// Called by the primary {@link TermsEnum} methods to clear the previous {@link TermState}.
+    /// Called by the primary <see cref="TermsEnum"/> methods to clear the previous <see cref="Lucene.Index.TermState"/>.
     /// </summary>
     protected virtual void ClearTermState()
     {

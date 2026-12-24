@@ -2,6 +2,11 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// This <see cref="DocIdSet"/> encodes the negation of another <see cref="DocIdSet"/>. It is cacheable and
+/// supports random-access if the underlying set is cacheable and supports random-access.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class NotDocIdSet : DocIdSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(NotDocIdSet));

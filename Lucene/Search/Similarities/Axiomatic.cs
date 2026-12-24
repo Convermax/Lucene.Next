@@ -1,5 +1,20 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// <para>
+/// Axiomatic approaches for IR. From Hui Fang and Chengxiang Zhai 2005. An Exploration of Axiomatic
+/// Approaches to Information Retrieval. In Proceedings of the 28th annual international ACM SIGIR
+/// conference on Research and development in information retrieval (SIGIR '05). ACM, New York, NY,
+/// USA, 480-487.
+/// </para>
+/// <para>
+/// There are a family of models. All of them are based on BM25, Pivoted Document Length
+/// Normalization and Language model with Dirichlet prior. Some components (e.g. Term Frequency,
+/// Inverted Document Frequency) in the original models are modified so that they follow some
+/// axiomatic constraints.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class Axiomatic : SimilarityBase
 {
     /// <summary>

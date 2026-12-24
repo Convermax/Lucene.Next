@@ -14,6 +14,24 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// <para>
+/// Reads quantized vector values from the index input and returns float vector values after
+/// dequantizing them.
+/// </para>
+/// <para>
+/// This class provides functionality to read quantized vectors which are stored in the index, and
+/// then dequantize them back to float vectors with some precision loss. The implementation is based
+/// on <c>OffHeapScalarQuantizedVectorValues</c> with modifications to the <c>vectorValue()</c>
+/// method to return float vectors after dequantizing the vectors.
+/// </para>
+/// <para>
+/// Usage: This class is used for read-only indexes where full-precision float vectors have been
+/// dropped from the index to save storage space. Full-precision vectors can be removed from an index
+/// using a method as implemented in <c>TestLucene104ScalarQuantizedVectorsFormat.simulateEmptyRawVectors()</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorValues, HasIndexSlice
 {
     internal readonly int dimension;

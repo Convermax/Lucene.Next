@@ -1,5 +1,21 @@
 namespace Lucene.Analysis.NGram;
 
+/// <summary>
+/// Factory for <see cref="NGramTokenFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_ngrm" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.NGramFilterFactory" minGramSize="1" maxGramSize="2" preserveOriginal="true"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class NGramFilterFactory : TokenFilterFactory
 {
     /// <summary>

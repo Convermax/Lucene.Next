@@ -3,6 +3,31 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// <para>
+/// TokenFilterFactory that creates instances of <see cref="HunspellStemFilter"/>. Example config for
+/// British English:
+/// </para>
+/// <code>
+/// &lt;filter class=&quot;solr.HunspellStemFilterFactory&quot;
+///         dictionary=&quot;en_GB.dic,my_custom.dic&quot;
+///         affix=&quot;en_GB.aff&quot;
+///         ignoreCase=&quot;false&quot;
+///         longestOnly=&quot;false&quot; /&gt;
+/// </code>
+/// <para>
+/// Both parameters dictionary and affix are mandatory. Dictionaries for many languages are available
+/// through the OpenOffice project.
+/// </para>
+/// <para>
+/// See <see href="http://wiki.apache.org/solr/Hunspell">http://wiki.apache.org/solr/Hunspell</see>
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>Since: 3.5.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

@@ -6,6 +6,15 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// plain text compound format.
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextCompoundFormat : CompoundFormat
 {
     /// <summary>
@@ -201,6 +210,9 @@ public class SimpleTextCompoundFormat : CompoundFormat
     internal static readonly BytesRef TABLEEND = new BytesRef("    end: ");
     internal static readonly BytesRef TABLEPOS = new BytesRef("table of contents begins at offset: ");
     internal static readonly string OFFSETPATTERN;
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
     static SimpleTextCompoundFormat()
     {
         int numDigits = Convert.ToString(long.MaxValue, CultureInfo.InvariantCulture).Length;

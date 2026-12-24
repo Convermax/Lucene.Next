@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="TermFrequencyAttribute"/>.
+/// </summary>
 public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
 {
     private int termFrequency = 1;

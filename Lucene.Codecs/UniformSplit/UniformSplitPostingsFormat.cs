@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <see cref="Lucene.Codecs.PostingsFormat"/> based on the Uniform Split technique.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="UniformSplitTermsWriter"/>
 public class UniformSplitPostingsFormat : PostingsFormat
 {
     /// <summary>
@@ -24,36 +29,31 @@ public class UniformSplitPostingsFormat : PostingsFormat
     protected readonly BlockDecoder blockDecoder;
     protected readonly bool dictionaryOnHeap;
     /// <summary>
-    /// Creates a {@link UniformSplitPostingsFormat} with default settings.
+    /// Creates a <see cref="Lucene.Codecs.UniformSplit.UniformSplitPostingsFormat"/> with default settings.
     /// </summary>
     public UniformSplitPostingsFormat() : this(UniformSplitTermsWriter.DEFAULT_TARGET_NUM_BLOCK_LINES, UniformSplitTermsWriter.DEFAULT_DELTA_NUM_LINES, null, null, false)
     {
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.
-    ///     The parameters can be pre-validated with {@link
-    ///     UniformSplitTermsWriter#validateSettings(int, int)}. There is one term per block line, with
-    ///     its corresponding details ({@link lucene.index.TermState}).</param>
-    /// <param name = "deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
-    ///     greater than or equal to 0 and strictly less than {@code targetNumBlockLines}. The block
-    ///     size will be {@code targetNumBlockLines}+-{@code deltaNumLines}. The block size must always
-    ///     be less than or equal to {@link UniformSplitTermsWriter#MAX_NUM_BLOCK_LINES}.</param>
-    /// <param name = "blockEncoder">Optional block encoder, may be null if none. If present, it is used to
+    /// <param name="targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.
+    ///     The parameters can be pre-validated with <see cref="UniformSplitTermsWriter.ValidateSettings(int, int)"/>. There is one term per block line, with
+    ///     its corresponding details (<c>lucene.index.TermState</c>).</param>
+    /// <param name="deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
+    ///     greater than or equal to 0 and strictly less than <c>targetNumBlockLines</c>. The block
+    ///     size will be <c>targetNumBlockLines</c>+-<c>deltaNumLines</c>. The block size must always
+    ///     be less than or equal to <see cref="UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES"/>.</param>
+    /// <param name="blockEncoder">Optional block encoder, may be null if none. If present, it is used to
     ///     encode all terms blocks, as well as the FST dictionary and the fields metadata.</param>
-    /// <param name = "blockDecoder">Optional block decoder, may be null if none. If present, it is used to
+    /// <param name="blockDecoder">Optional block decoder, may be null if none. If present, it is used to
     ///     decode all terms blocks, as well as the FST dictionary and the fields metadata.</param>
-    /// <param name = "dictionaryOnHeap">Whether to force loading the terms dictionary on-heap. By default it is
+    /// <param name="dictionaryOnHeap">Whether to force loading the terms dictionary on-heap. By default it is
     ///     kept off-heap without impact on performance. If block encoding/decoding is used, then the
     ///     dictionary is always loaded on-heap whatever this parameter value is.</param>
     public UniformSplitPostingsFormat(int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(NAME, targetNumBlockLines, deltaNumLines, blockEncoder, blockDecoder, dictionaryOnHeap)
     {
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#UniformSplitPostingsFormat(int, int, BlockEncoder, BlockDecoder, boolean)</remarks>
+    /// <seealso cref="UniformSplitPostingsFormat(int, int, BlockEncoder, BlockDecoder, bool)"/>
     protected UniformSplitPostingsFormat(string name, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, BlockDecoder blockDecoder, bool dictionaryOnHeap) : base(name)
     {
         UniformSplitTermsWriter.ValidateSettings(targetNumBlockLines, deltaNumLines);

@@ -15,14 +15,17 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 namespace Lucene.Codecs.Lucene104;
 
 /// <summary>
+/// <para>
 /// Reads quantized vector values from the index input and returns float16 vector values after
 /// dequantizing them.
-///
-/// <p>Used for read-only indexes whose raw float16 vectors have been dropped to save storage: only
-/// the scalar-quantized bytes remain, so {@link #vectorValue(int)} reconstructs float16 values by
+/// </para>
+/// <para>
+/// Used for read-only indexes whose raw float16 vectors have been dropped to save storage: only
+/// the scalar-quantized bytes remain, so <c>VectorValue(int)</c> reconstructs float16 values by
 /// dequantizing them, with some precision loss relative to the original float16 vectors.
+/// </para>
 /// </summary>
-/// <remarks>@lucene.internal</remarks>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16VectorValues, HasIndexSlice
 {
     internal readonly int dimension;
@@ -90,8 +93,8 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
     }
 
     /// <summary>
-    /// Expands the quantized bytes in {@link #byteValue} to one byte per dimension. Encodings that
-    /// already store one byte per dimension return {@link #byteValue} itself.
+    /// Expands the quantized bytes in <c>ByteValue</c> to one byte per dimension. Encodings that
+    /// already store one byte per dimension return <c>ByteValue</c> itself.
     /// </summary>
     private byte[] UnpackStoredBytes()
     {

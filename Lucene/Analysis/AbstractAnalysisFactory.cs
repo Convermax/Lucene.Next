@@ -5,6 +5,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// Abstract parent class for analysis factories <see cref="TokenizerFactory"/>, <see cref="TokenFilterFactory"/>
+/// and <see cref="CharFilterFactory"/>.
+/// </para>
+/// <para>
+/// The typical lifecycle for a factory consumer is:
+/// </para>
+/// <list type="number">
+/// <item><description>Create factory via its constructor (or via XXXFactory.forName)</description></item>
+/// <item><description>(Optional) If the factory uses resources such as files, <c>ResourceLoaderAware.Inform(ResourceLoader)</c> is called to initialize those resources.</description></item>
+/// <item><description>Consumer calls create() to obtain instances.</description></item>
+/// </list>
+/// </summary>
 public abstract class AbstractAnalysisFactory
 {
     public static readonly string LUCENE_MATCH_VERSION_PARAM = "luceneMatchVersion";
@@ -21,28 +35,31 @@ public abstract class AbstractAnalysisFactory
     /// </summary>
     private bool isExplicitLuceneMatchVersion = false;
     /// <summary>
+    /// <para>
     /// This default ctor is required to be implemented by all subclasses because of service loader
     /// (SPI) specification, but it is never called by Lucene.
-    ///
-    /// <p>Subclass ctors should call: {@code throw defaultCtorException();}
+    /// </para>
+    /// <para>
+    /// Subclass ctors should call: <c>throw defaultCtorException();</c>
+    /// </para>
     /// </summary>
-    /// <exception cref = "UnsupportedOperationException">if invoked</exception>
-    /// <remarks>
-    /// @see#defaultCtorException()
-    /// @see#AbstractAnalysisFactory(Map)
-    /// </remarks>
+    /// <exception cref="NotSupportedException">if invoked</exception>
+    /// <seealso cref="DefaultCtorException()"/>
+    /// <remarks>See <c>AbstractAnalysisFactory(Dictionary)</c></remarks>
     protected AbstractAnalysisFactory()
     {
         throw DefaultCtorException();
     }
 
     /// <summary>
-    /// Helper method to be called from mandatory default constructor of all subclasses to make {@link
-    /// ServiceLoader} happy.
-    ///
-    /// <p>Should be used in subclass ctors like: {@code throw defaultCtorException();}
+    /// <para>
+    /// Helper method to be called from mandatory default constructor of all subclasses to make <see cref="ServiceLoader"/> happy.
+    /// </para>
+    /// <para>
+    /// Should be used in subclass ctors like: <c>throw defaultCtorException();</c>
+    /// </para>
     /// </summary>
-    /// <remarks>@see#AbstractAnalysisFactory()</remarks>
+    /// <remarks>See <c>AbstractAnalysisFactory()</c></remarks>
     protected static Exception DefaultCtorException()
     {
         return new NotSupportedException("Analysis factories cannot be instantiated without arguments. " + "Use applicable factory methods of TokenizerFactory, CharFilterFactory, or TokenFilterFactory.");
@@ -276,7 +293,7 @@ public abstract class AbstractAnalysisFactory
     }
 
     /// <summary>
-    /// Compiles a pattern for the value of the specified argument key <code>name</code>
+    /// Compiles a pattern for the value of the specified argument key <c>name</c>
     /// </summary>
     protected Regex GetPattern(Dictionary<string, string> args, string name)
     {
@@ -291,7 +308,7 @@ public abstract class AbstractAnalysisFactory
     }
 
     /// <summary>
-    /// Returns as {@link CharArraySet} from wordFiles, which can be a comma-separated list of
+    /// Returns as <see cref="CharArraySet"/> from wordFiles, which can be a comma-separated list of
     /// filenames
     /// </summary>
     protected CharArraySet GetWordSet(ResourceLoader loader, string wordFiles, bool ignoreCase)
@@ -322,7 +339,7 @@ public abstract class AbstractAnalysisFactory
     }
 
     /// <summary>
-    /// same as {@link #getWordSet(ResourceLoader, String, boolean)}, except the input is in snowball
+    /// same as <see cref="GetWordSet(ResourceLoader, string, bool)"/>, except the input is in snowball
     /// format.
     /// </summary>
     protected CharArraySet GetSnowballWordSet(ResourceLoader loader, string wordFiles, bool ignoreCase)
@@ -383,11 +400,8 @@ public abstract class AbstractAnalysisFactory
 
     private static readonly string CLASS_NAME = "class";
     private static readonly string SPI_NAME = "name";
-    /// <summary>
-    /// </summary>
     /// <returns>the string used to specify the concrete class name in a serialized representation: the
-    ///     class arg. If the concrete class name was not specified via a class arg, returns {@code
-    ///     getClass().getName()}.</returns>
+    ///     class arg. If the concrete class name was not specified via a class arg, returns <c>getClass().getName()</c>.</returns>
     public virtual string GetClassArg()
     {
         if (null != originalArgs)

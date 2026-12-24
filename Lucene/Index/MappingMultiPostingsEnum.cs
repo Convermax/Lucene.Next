@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Exposes flex API, merged from flex API of sub-segments, remapping docIDs (this is used for
+/// segment merging).
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class MappingMultiPostingsEnum : PostingsEnum
 {
     internal MultiPostingsEnum multiDocsAndPositionsEnum;

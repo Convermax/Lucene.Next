@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A pool for int blocks similar to <see cref="ByteBlockPool"/>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntBlockPool
 {
     public static readonly int INT_BLOCK_SHIFT = 13;
@@ -24,12 +28,12 @@ public class IntBlockPool
     }
 
     /// <summary>
-    /// A simple {@link Allocator} that never recycles.
+    /// A simple <see cref="Allocator"/> that never recycles.
     /// </summary>
     public sealed class DirectAllocator : Allocator
     {
         /// <summary>
-        /// Creates a new {@link DirectAllocator} with a default block size
+        /// Creates a new <see cref="DirectAllocator"/> with a default block size
         /// </summary>
         public DirectAllocator() : base(INT_BLOCK_SIZE)
         {
@@ -63,17 +67,17 @@ public class IntBlockPool
     public int intOffset = -INT_BLOCK_SIZE;
     private readonly Allocator allocator;
     /// <summary>
-    /// Creates a new {@link IntBlockPool} with a default {@link Allocator}.
+    /// Creates a new <see cref="Lucene.Util.IntBlockPool"/> with a default <see cref="Allocator"/>.
     /// </summary>
-    /// <remarks>@seeIntBlockPool#nextBuffer()</remarks>
+    /// <seealso cref="Lucene.Util.IntBlockPool.NextBuffer()"/>
     public IntBlockPool() : this(new DirectAllocator())
     {
     }
 
     /// <summary>
-    /// Creates a new {@link IntBlockPool} with the given {@link Allocator}.
+    /// Creates a new <see cref="Lucene.Util.IntBlockPool"/> with the given <see cref="Allocator"/>.
     /// </summary>
-    /// <remarks>@seeIntBlockPool#nextBuffer()</remarks>
+    /// <seealso cref="Lucene.Util.IntBlockPool.NextBuffer()"/>
     public IntBlockPool(Allocator allocator)
     {
         this.allocator = allocator;
@@ -81,15 +85,13 @@ public class IntBlockPool
 
     /// <summary>
     /// Expert: Resets the pool to its initial state, while optionally reusing the first buffer.
-    /// Buffers that are not reused are reclaimed by {@link
-    /// ByteBlockPool.Allocator#recycleByteBlocks(byte[][], int, int)}. Buffers can be filled with
+    /// Buffers that are not reused are reclaimed by <see cref="Lucene.Util.ByteBlockPool.Allocator.RecycleByteBlocks(byte[][], int, int)"/>. Buffers can be filled with
     /// zeros before recycling them. This is useful if a slice pool works on top of this int pool and
     /// relies on the buffers being filled with zeros to find the non-zero end of slices.
     /// </summary>
-    /// <param name = "zeroFillBuffers">if <code>true</code> the buffers are filled with <code>0</code>.</param>
-    /// <param name = "reuseFirst">if <code>true</code> the first buffer will be reused and calling {@link
-    ///     IntBlockPool#nextBuffer()} is not needed after reset iff the block pool was used before ie.
-    ///     {@link IntBlockPool#nextBuffer()} was called before.</param>
+    /// <param name="zeroFillBuffers">if <c>true</c> the buffers are filled with <c>0</c>.</param>
+    /// <param name="reuseFirst">if <c>true</c> the first buffer will be reused and calling <see cref="Lucene.Util.IntBlockPool.NextBuffer()"/> is not needed after reset iff the block pool was used before ie.
+    ///     <see cref="Lucene.Util.IntBlockPool.NextBuffer()"/> was called before.</param>
     public virtual void Reset(bool zeroFillBuffers, bool reuseFirst)
     {
         if (bufferUpto != -1)
@@ -134,8 +136,7 @@ public class IntBlockPool
 
     /// <summary>
     /// Advances the pool to its next buffer. This method should be called once after the constructor
-    /// to initialize the pool. In contrast to the constructor a {@link IntBlockPool#reset(boolean,
-    /// boolean)} call will advance the pool to its first buffer immediately.
+    /// to initialize the pool. In contrast to the constructor a <see cref="Lucene.Util.IntBlockPool.Reset(bool, bool)"/> call will advance the pool to its first buffer immediately.
     /// </summary>
     public virtual void NextBuffer()
     {

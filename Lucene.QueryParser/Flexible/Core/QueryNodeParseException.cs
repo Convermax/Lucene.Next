@@ -16,6 +16,13 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core;
 
+/// <summary>
+/// This should be thrown when an exception happens during the query parsing from string to the query
+/// node tree.
+/// </summary>
+/// <seealso cref="QueryNodeException"/>
+/// <seealso cref="SyntaxParser"/>
+/// <seealso cref="QueryNode"/>
 public class QueryNodeParseException : QueryNodeException
 {
     private ICharSequence query;

@@ -3,32 +3,36 @@ using Lucene.Util;
 namespace Lucene.Search.Similarities;
 
 /// <summary>
+/// <para>
 /// StableTfl Similarity. A similarity algorithm that estimates term rarity based on term length and
 /// document length, rather than relying on corpus-level statistics like document frequency.
-///
-/// <p>Inspired by BM25, this similarity model replaces IDF with a synthetic function that increases
+/// </para>
+/// <para>
+/// Inspired by BM25, this similarity model replaces IDF with a synthetic function that increases
 /// with term length (as a proxy for rarity) and adjusts based on document length.
-///
-/// <p>Scoring formula:
-///
-/// <pre>
+/// </para>
+/// <para>
+/// Scoring formula:
+/// </para>
+/// <code>
 /// tf = freq / (freq + k1)
 /// p  = 1 - (1 - m * 2 ^ (-c * |t|)) ^ |d|
 /// tr = log(1 + (1 - p + 0.05) / (p + 0.05))
 /// score = boost * tr * tf
-/// </pre>
-///
-/// <p>This similarity is parameterized by:
-///
-/// <ul>
-///   <li>{@code k1} - saturation parameter for term frequency
-///   <li>{@code c} - decay constant controlling how term length impacts rarity
-///   <li>{@code k3} - query-side saturation for repeated query terms (disabled by default)
-/// </ul>
-///
-/// <p>The constant {@code m} is fixed internally and controls the base term-match probability.
+/// </code>
+/// <para>
+/// This similarity is parameterized by:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>k1</c> - saturation parameter for term frequency</description></item>
+/// <item><description><c>c</c> - decay constant controlling how term length impacts rarity</description></item>
+/// <item><description><c>k3</c> - query-side saturation for repeated query terms (disabled by default)</description></item>
+/// </list>
+/// <para>
+/// The constant <c>m</c> is fixed internally and controls the base term-match probability.
+/// </para>
 /// </summary>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class StableTflSimilarity : Similarity
 {
     /// <summary>
@@ -56,6 +60,15 @@ public class StableTflSimilarity : Similarity
     /// Cache of decoded bytes.
     /// </summary>
     private static readonly float[] LENGTH_TABLE = new float[256];
+    /// <summary>
+    /// StableTFL with these default values:
+    ///
+    /// <list type="bullet">
+    /// <item><description><c>k1 = 1.2</c></description></item>
+    /// <item><description><c>c = 0.917</c></description></item>
+    /// <item><description><c>k3 = -1</c> (query-term frequency saturation disabled)</description></item>
+    /// </list>
+    /// </summary>
     static StableTflSimilarity()
     {
         for (int i = 0; i < 256; i++)
@@ -80,14 +93,14 @@ public class StableTflSimilarity : Similarity
     /// <summary>
     /// StableTFL with the supplied parameter values.
     /// </summary>
-    /// <param name = "k1">Controls non-linear term frequency normalization (saturation).</param>
-    /// <param name = "c">Controls how much term length affects term rarity (decay constant).</param>
-    /// <param name = "k3">Controls query-side term frequency saturation. When duplicate terms appear in a
+    /// <param name="k1">Controls non-linear term frequency normalization (saturation).</param>
+    /// <param name="c">Controls how much term length affects term rarity (decay constant).</param>
+    /// <param name="k3">Controls query-side term frequency saturation. When duplicate terms appear in a
     ///     query, their boost is computed as ((k3 + 1) * qtf) / (k3 + qtf) instead of linear summing.
     ///     A negative value disables saturation (linear behavior). Common values are 7 or 8.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative</exception>
-    /// <exception cref = "IllegalArgumentException">if {@code c} is infinite or negative</exception>
-    /// <exception cref = "IllegalArgumentException">if {@code k3} is infinite</exception>
+    /// <exception cref="ArgumentException">if <c>k1</c> is infinite or negative</exception>
+    /// <exception cref="ArgumentException">if <c>c</c> is infinite or negative</exception>
+    /// <exception cref="ArgumentException">if <c>k3</c> is infinite</exception>
     public StableTflSimilarity(float k1, float c, float k3)
     {
         if (float.IsFinite(k1) == false || k1 < 0)
@@ -113,10 +126,10 @@ public class StableTflSimilarity : Similarity
     /// <summary>
     /// StableTFL with the supplied parameter values and query-term frequency saturation disabled.
     /// </summary>
-    /// <param name = "k1">Controls non-linear term frequency normalization (saturation).</param>
-    /// <param name = "c">Controls how much term length affects term rarity (decay constant).</param>
-    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative</exception>
-    /// <exception cref = "IllegalArgumentException">if {@code c} is infinite or negative</exception>
+    /// <param name="k1">Controls non-linear term frequency normalization (saturation).</param>
+    /// <param name="c">Controls how much term length affects term rarity (decay constant).</param>
+    /// <exception cref="ArgumentException">if <c>k1</c> is infinite or negative</exception>
+    /// <exception cref="ArgumentException">if <c>c</c> is infinite or negative</exception>
     public StableTflSimilarity(float k1, float c) : this(k1, c, DEFAULT_K3)
     {
     }
@@ -124,11 +137,11 @@ public class StableTflSimilarity : Similarity
     /// <summary>
     /// StableTFL with these default values:
     ///
-    /// <ul>
-    ///   <li>{@code k1 = 1.2}
-    ///   <li>{@code c = 0.917}
-    ///   <li>{@code k3 = -1} (query-term frequency saturation disabled)
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description><c>k1 = 1.2</c></description></item>
+    /// <item><description><c>c = 0.917</c></description></item>
+    /// <item><description><c>k3 = -1</c> (query-term frequency saturation disabled)</description></item>
+    /// </list>
     /// </summary>
     public StableTflSimilarity() : this(DEFAULT_K1, DEFAULT_C, DEFAULT_K3)
     {
@@ -150,8 +163,7 @@ public class StableTflSimilarity : Similarity
     }
 
     /// <summary>
-    /// Implemented as <code>log(1 + (1 - p + 0.05)/(p + 0.05))</code>, where <code>
-    ///  p = 1 - (1 - m * 2 ^ (-c * termLength)) ^ docLength </code>
+    /// Implemented as <c>log(1 + (1 - p + 0.05)/(p + 0.05))</c>, where <c>p = 1 - (1 - m * 2 ^ (-c * termLength)) ^ docLength</c>
     /// </summary>
     private float Tr(float termLength, float docLength)
     {
@@ -327,25 +339,25 @@ public class StableTflSimilarity : Similarity
     }
 
     /// <summary>
-    /// Returns the <code>k1</code> parameter.
+    /// Returns the <c>k1</c> parameter.
     /// </summary>
-    /// <remarks>@see#StableTflSimilarity(float, float)</remarks>
+    /// <seealso cref="StableTflSimilarity(float, float)"/>
     public float GetK1()
     {
         return k1;
     }
 
     /// <summary>
-    /// Returns the <code>c</code> parameter.
+    /// Returns the <c>c</c> parameter.
     /// </summary>
-    /// <remarks>@see#StableTflSimilarity(float, float)</remarks>
+    /// <seealso cref="StableTflSimilarity(float, float)"/>
     public float GetC()
     {
         return c;
     }
 
     /// <summary>
-    /// Returns the <code>k3</code> parameter for query-side term frequency saturation. A negative
+    /// Returns the <c>k3</c> parameter for query-side term frequency saturation. A negative
     /// value means saturation is disabled.
     /// </summary>
     public float GetK3()

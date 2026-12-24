@@ -9,6 +9,11 @@ using static Lucene.Codecs.SimpleText.SimpleTextKnnVectorsWriter;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// Reads vector values from a simple text format. All vectors are read up front and cached in RAM in
+/// order to support random access. <b>FOR RECREATIONAL USE ONLY</b>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextKnnVectorsReader : KnnVectorsReader
 {
     private static readonly BytesRef EMPTY = new BytesRef("");

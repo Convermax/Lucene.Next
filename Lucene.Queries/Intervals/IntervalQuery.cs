@@ -3,6 +3,33 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// <para>
+/// A query that retrieves documents containing intervals returned from an <see cref="IntervalsSource"/>
+/// </para>
+/// <para>
+/// Static constructor functions for various different sources can be found in the <see cref="Intervals"/> class
+/// </para>
+/// <para>
+/// Scores for this query are computed as a function of the sloppy frequency of intervals
+/// appearing in a particular document. Sloppy frequency is calculated from the number of matching
+/// intervals, and their width, with wider intervals contributing lower values. The scores can be
+/// adjusted with two optional parameters:
+/// </para>
+/// <list type="bullet">
+/// <item><description>pivot - the sloppy frequency value at which the overall score of the document will equal
+///       0.5. The default value is 1</description></item>
+/// <item><description>exp - higher values of this parameter make the function grow more slowly below the pivot
+///       and faster higher than the pivot. The default value is 1</description></item>
+/// </list>
+/// <para>
+/// Optimal values for both pivot and exp depend on the type of queries and corpus of documents being
+/// queried.
+/// </para>
+/// <para>
+/// Scores are bounded to between 0 and 1. For higher contributions, wrap the query in a <c>Lucene.Search.BoostQuery</c>
+/// </para>
+/// </summary>
 public sealed class IntervalQuery : Query
 {
     private readonly string field;
@@ -11,8 +38,8 @@ public sealed class IntervalQuery : Query
     /// <summary>
     /// Create a new IntervalQuery
     /// </summary>
-    /// <param name = "field">the field to query</param>
-    /// <param name = "intervalsSource">an {@link IntervalsSource} to retrieve intervals from</param>
+    /// <param name="field">the field to query</param>
+    /// <param name="intervalsSource">an <see cref="IntervalsSource"/> to retrieve intervals from</param>
     public IntervalQuery(string field, IntervalsSource intervalsSource) : this(field, intervalsSource, IntervalScoreFunction.SaturationFunction(1))
     {
     }
@@ -20,9 +47,9 @@ public sealed class IntervalQuery : Query
     /// <summary>
     /// Create a new IntervalQuery with a scoring pivot
     /// </summary>
-    /// <param name = "field">the field to query</param>
-    /// <param name = "intervalsSource">an {@link IntervalsSource} to retrieve intervals from</param>
-    /// <param name = "pivot">the sloppy frequency value at which the score will be 0.5, must be within (0,
+    /// <param name="field">the field to query</param>
+    /// <param name="intervalsSource">an <see cref="IntervalsSource"/> to retrieve intervals from</param>
+    /// <param name="pivot">the sloppy frequency value at which the score will be 0.5, must be within (0,
     ///     +Infinity)</param>
     public IntervalQuery(string field, IntervalsSource intervalsSource, float pivot) : this(field, intervalsSource, IntervalScoreFunction.SaturationFunction(pivot))
     {
@@ -31,11 +58,11 @@ public sealed class IntervalQuery : Query
     /// <summary>
     /// Create a new IntervalQuery with a scoring pivot and exponent
     /// </summary>
-    /// <param name = "field">the field to query</param>
-    /// <param name = "intervalsSource">an {@link IntervalsSource} to retrieve intervals from</param>
-    /// <param name = "pivot">the sloppy frequency value at which the score will be 0.5, must be within (0,
+    /// <param name="field">the field to query</param>
+    /// <param name="intervalsSource">an <see cref="IntervalsSource"/> to retrieve intervals from</param>
+    /// <param name="pivot">the sloppy frequency value at which the score will be 0.5, must be within (0,
     ///     +Infinity)</param>
-    /// <param name = "exp">exponent, higher values make the function grow slower before 'pivot' and faster
+    /// <param name="exp">exponent, higher values make the function grow slower before 'pivot' and faster
     ///     after 'pivot', must be in (0, +Infinity)</param>
     public IntervalQuery(string field, IntervalsSource intervalsSource, float pivot, float exp) : this(field, intervalsSource, IntervalScoreFunction.SigmoidFunction(pivot, exp))
     {

@@ -2,6 +2,10 @@ using System.Collections;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Helper class for loading named SPIs from classpath (e.g. Codec, PostingsFormat).
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class NamedSPILoader<S> : IEnumerable<S>
     where S : class, NamedSPILoader<S>.NamedSPI
 {
@@ -30,14 +34,18 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     }
 
     /// <summary>
-    /// Reloads the internal SPI list from the given {@link ClassLoader}. Changes to the service list
-    /// are visible after the method ends, all iterators ({@link #iterator()},...) stay consistent.
-    ///
-    /// <p><b>NOTE:</b> Only new service providers are added, existing ones are never removed or
+    /// <para>
+    /// Reloads the internal SPI list from the given <see cref="ClassLoader"/>. Changes to the service list
+    /// are visible after the method ends, all iterators (<see cref="GetEnumerator()"/>,...) stay consistent.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new service providers are added, existing ones are never removed or
     /// replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new service
-    /// providers on the given classpath/classloader!</em>
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new service
+    /// providers on the given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public void Reload(ClassLoader classloader)
     {
@@ -60,7 +68,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     }
 
     /// <summary>
-    /// Validates that a service name meets the requirements of {@link NamedSPI}
+    /// Validates that a service name meets the requirements of <see cref="NamedSPI"/>
     /// </summary>
     public static void CheckServiceName(string name)
     {
@@ -106,9 +114,12 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     }
 
     /// <summary>
-    /// Interface to support {@link NamedSPILoader#lookup(String)} by name.
-    ///
-    /// <p>Names must be all ascii alphanumeric, and less than 128 characters in length.
+    /// <para>
+    /// Interface to support <see cref="Lucene.Util.NamedSPILoader{T}.Lookup(string)"/> by name.
+    /// </para>
+    /// <para>
+    /// Names must be all ascii alphanumeric, and less than 128 characters in length.
+    /// </para>
     /// </summary>
     public interface NamedSPI
     {

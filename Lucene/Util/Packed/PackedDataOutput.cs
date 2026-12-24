@@ -2,13 +2,18 @@ using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// A <see cref="DataOutput"/> wrapper to write unaligned, variable-length packed integers.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="PackedDataInput"/>
 public sealed class PackedDataOutput
 {
     internal readonly DataOutput @out;
     internal long current;
     internal int remainingBits;
     /// <summary>
-    /// Create a new instance that wraps <code>out</code>.
+    /// Create a new instance that wraps <c>out</c>.
     /// </summary>
     public PackedDataOutput(DataOutput @out)
     {
@@ -18,7 +23,7 @@ public sealed class PackedDataOutput
     }
 
     /// <summary>
-    /// Write a value using exactly <code>bitsPerValue</code> bits.
+    /// Write a value using exactly <c>bitsPerValue</c> bits.
     /// </summary>
     public void WriteLong(long value, int bitsPerValue)
     {
@@ -41,7 +46,7 @@ public sealed class PackedDataOutput
     }
 
     /// <summary>
-    /// Flush pending bits to the underlying {@link DataOutput}.
+    /// Flush pending bits to the underlying <see cref="DataOutput"/>.
     /// </summary>
     public void Flush()
     {

@@ -4,6 +4,16 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// 2D geo line implementation represented as a balanced interval tree of edges.
+/// </para>
+/// <para>
+/// Line <c>Line2D</c> Construction takes <c>O(n log n)</c> time for sorting and tree
+/// construction. relate() are <c>O(n)</c>, but for most practical lines are much
+/// faster than brute force.
+/// </para>
+/// </summary>
 internal sealed class Line2D : Component2D
 {
     /// <summary>

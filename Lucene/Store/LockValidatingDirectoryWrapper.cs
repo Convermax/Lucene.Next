@@ -1,5 +1,9 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// This class makes a best-effort check that a provided <see cref="Lock"/> is valid before any destructive
+/// filesystem operation.
+/// </summary>
 public sealed class LockValidatingDirectoryWrapper : FilterDirectory
 {
     private readonly Lock writeLock;

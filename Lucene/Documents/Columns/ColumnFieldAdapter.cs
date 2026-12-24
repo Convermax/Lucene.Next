@@ -6,6 +6,12 @@ using static Lucene.Documents.StoredValue.Type;
 
 namespace Lucene.Documents.Columns;
 
+/// <summary>
+/// Lightweight adapter that presents a <see cref="Column"/>'s current cursor value as an <see cref="IndexableField"/> so it can be fed through the row-oriented indexing pass (stored fields and term
+/// inversion). Holds a fresh tuple cursor over the underlying column; one instance is created per
+/// column per batch.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class ColumnFieldAdapter : Field
 {
     internal ColumnFieldAdapter(string name, IndexableFieldType fieldType) : base(name, fieldType)
@@ -161,8 +167,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
     }
 
     /// <summary>
-    /// Token-stream mode: the column yields a {@link TokenStream} per doc for inversion. A {@link
-    /// TokenStreamColumn} is validated to be inverted-only, so {@code tokenized}/{@code indexed} are
+    /// Token-stream mode: the column yields a <see cref="Lucene.Analysis.TokenStream"/> per doc for inversion. A <see cref="TokenStreamColumn"/> is validated to be inverted-only, so <c>tokenized</c>/<c>indexed</c> are
     /// always true.
     /// </summary>
     internal BinaryColumnAdapter(string name, IndexableFieldType fieldType, ObjectTupleCursor<TokenStream> tokenStreamCursor) : base(name, fieldType)

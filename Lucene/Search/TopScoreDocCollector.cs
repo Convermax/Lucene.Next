@@ -3,6 +3,18 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <c>Collector</c> implementation that collects the top-scoring hits, returning them as a <see cref="TopDocs"/>. This is used by <see cref="IndexSearcher"/> to implement <see cref="TopDocs"/>-based search. Hits
+/// are sorted by score descending and then (when the scores are tied) docID ascending. When you
+/// create an instance of this collector you should know in advance whether documents are going to be
+/// collected in doc Id order or not.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: The values <c>float.NaN</c> and <c>float.NEGATIVE_INFINITY</c> are not valid
+/// scores. This collector will not properly collect hits with such scores.
+/// </para>
+/// </summary>
 public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBase
 {
     private readonly ScoreDoc after;

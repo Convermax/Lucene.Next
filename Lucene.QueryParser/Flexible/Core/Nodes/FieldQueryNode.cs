@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="FieldQueryNode"/> represents a element that contains field/text tuple
+/// </summary>
 public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<ICharSequence>, TextableQueryNode
 {
     /// <summary>

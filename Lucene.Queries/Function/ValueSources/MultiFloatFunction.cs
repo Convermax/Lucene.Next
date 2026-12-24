@@ -5,6 +5,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.ValueSource"/> implementation which wraps multiple ValueSources and applies an
+/// extendable float function to their values.
+/// </summary>
 public abstract class MultiFloatFunction : ValueSource
 {
     protected readonly ValueSource[] sources;
@@ -16,15 +20,15 @@ public abstract class MultiFloatFunction : ValueSource
     protected abstract string Name();
     protected abstract float Func(int doc, FunctionValues[] valsArr);
     /// <summary>
-    /// Called by {@link FunctionValues#exists} for each document.
-    ///
-    /// <p>Default impl returns true if <em>all</em> of the specified <code>values</code> {@link
-    /// FunctionValues#exists} for the specified doc, else false.
+    /// <para>
+    /// Called by <see cref="Lucene.Queries.Function.FunctionValues.Exists"/> for each document.
+    /// </para>
+    /// <para>
+    /// Default impl returns true if <i>all</i> of the specified <c>values</c> <see cref="Lucene.Queries.Function.FunctionValues.Exists"/> for the specified doc, else false.
+    /// </para>
     /// </summary>
-    /// <remarks>
-    /// @seeFunctionValues#exists
-    /// @seeMultiFunction#allExists
-    /// </remarks>
+    /// <seealso cref="Lucene.Queries.Function.FunctionValues.Exists"/>
+    /// <seealso cref="MultiFunction.AllExists(int, FunctionValues[])"/>
     protected virtual bool Exists(int doc, FunctionValues[] valsArr)
     {
         return MultiFunction.AllExists(doc, valsArr);

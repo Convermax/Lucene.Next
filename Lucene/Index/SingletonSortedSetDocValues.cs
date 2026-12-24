@@ -2,6 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Exposes multi-valued iterator view over a single-valued iterator.
+/// </para>
+/// <para>
+/// This can be used if you want to have one multi-valued implementation that works for single or
+/// multi-valued types.
+/// </para>
+/// </summary>
 internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
 {
     private readonly SortedDocValues @in;
@@ -20,7 +29,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     }
 
     /// <summary>
-    /// Return the wrapped {@link SortedDocValues}
+    /// Return the wrapped <see cref="SortedDocValues"/>
     /// </summary>
     public SortedDocValues GetSortedDocValues()
     {

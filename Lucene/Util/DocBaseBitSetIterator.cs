@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// A <see cref="DocIdSetIterator"/> like <see cref="BitSetIterator"/> but has a doc base in order to avoid
+/// storing previous 0s.
+/// </summary>
 public class DocBaseBitSetIterator : AbstractDocIdSetIterator
 {
     private readonly FixedBitSet bits;
@@ -27,8 +31,8 @@ public class DocBaseBitSetIterator : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// Get the {@link FixedBitSet}. A docId will exist in this {@link DocIdSetIterator} if the bitset
-    /// contains the (docId - {@link #getDocBase})
+    /// Get the <see cref="FixedBitSet"/>. A docId will exist in this <see cref="DocIdSetIterator"/> if the bitset
+    /// contains the (docId - <see cref="GetDocBase"/>)
     /// </summary>
     /// <returns>the offset docId bitset</returns>
     public virtual FixedBitSet GetBitSet()

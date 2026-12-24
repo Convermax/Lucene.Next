@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Specialized <see cref="BytesRef"/> comparator that <see cref="StringSorter"/> has optimizations for.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class BytesRefComparator : IComparer<BytesRef>
 {
     /// <summary>
@@ -39,9 +43,8 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
     }
 
     /// <summary>
-    /// Return the unsigned byte to use for comparison at index {@code i}, or {@code -1} if all bytes
-    /// that are useful for comparisons are exhausted. This may only be called with a value of {@code
-    /// i} between {@code 0} included and {@code comparedBytesCount} excluded.
+    /// Return the unsigned byte to use for comparison at index <c>i</c>, or <c>-1</c> if all bytes
+    /// that are useful for comparisons are exhausted. This may only be called with a value of <c>i</c> between <c>0</c> included and <c>comparedBytesCount</c> excluded.
     /// </summary>
     internal abstract int ByteAt(BytesRef @ref, int i);
     public int Compare(BytesRef o1, BytesRef o2)

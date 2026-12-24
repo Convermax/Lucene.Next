@@ -3,16 +3,19 @@ using Lucene.Index;
 namespace Lucene.Search;
 
 /// <summary>
-/// A {@link SortField} that wraps another one and disables document skipping based on indexed data
-/// by always requesting a comparator with {@link Pruning#NONE}.
-///
-/// <p>Create instances with {@link SortField#withoutPruning(SortField)}.
-///
-/// <p>This is a search-time wrapper only: it cannot be used as an index sort, and {@link
-/// #getIndexSorter()} throws {@link UnsupportedOperationException}. Index-sort early termination
+/// <para>
+/// A <see cref="SortField"/> that wraps another one and disables document skipping based on indexed data
+/// by always requesting a comparator with <see cref="Pruning.NONE"/>.
+/// </para>
+/// <para>
+/// Create instances with <see cref="SortField.WithoutPruning(SortField)"/>.
+/// </para>
+/// <para>
+/// This is a search-time wrapper only: it cannot be used as an index sort, and <c>GetIndexSorter()</c> throws <see cref="NotSupportedException"/>. Index-sort early termination
 /// still applies when searching with it against an index sorted by the wrapped field.
+/// </para>
 /// </summary>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class NonPruningSortField : SortField
 {
     private readonly SortField @delegate;
@@ -47,10 +50,9 @@ public sealed class NonPruningSortField : SortField
     }
 
     /// <summary>
-    /// Not supported: this SortField is for searching only. Index with the wrapped {@link
-    /// #getDelegate() delegate} instead.
+    /// Not supported: this SortField is for searching only. Index with the wrapped <see cref="GetDelegate()">delegate</see> instead.
     /// </summary>
-    /// <exception cref = "UnsupportedOperationException">always</exception>
+    /// <exception cref="NotSupportedException">always</exception>
     public override IndexSorter GetIndexSorter()
     {
         throw new NotSupportedException("withoutPruning sort fields can only be used at search time, not as an index sort");

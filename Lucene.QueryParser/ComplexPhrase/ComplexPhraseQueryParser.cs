@@ -8,16 +8,35 @@ using static Lucene.Search.BooleanClause;
 
 namespace Lucene.QueryParsers.ComplexPhrase;
 
+/// <summary>
+/// <para>
+/// QueryParser which permits complex phrase query syntax eg "(john jon jonathan~) peters*".
+/// </para>
+/// <para>
+/// Performs potentially multiple passes over Query text to parse any nested logic in
+/// PhraseQueries. - First pass takes any PhraseQuery content between quotes and stores for
+/// subsequent pass. All other query content is parsed as normal - Second pass parses any stored
+/// PhraseQuery content, checking all embedded clauses are referring to the same field and therefore
+/// can be rewritten as Span queries. All PhraseQuery clauses are expressed as ComplexPhraseQuery
+/// objects
+/// </para>
+/// <para>
+/// This could arguably be done in one pass using a new QueryParser but here I am working within
+/// the constraints of the existing parser as a base class. This currently simply feeds all phrase
+/// content through an analyzer to select phrase terms - any "special" syntax such as * ~ * etc are
+/// not given special status
+/// </para>
+/// </summary>
 public class ComplexPhraseQueryParser : QueryParser
 {
     private List<ComplexPhraseQuery> complexPhrases = null;
     private bool isPass2ResolvingPhrases;
     private bool inOrder = true;
     /// <summary>
-    /// When <code>inOrder</code> is true, the search terms must exists in the documents as the same
+    /// When <c>inOrder</c> is true, the search terms must exists in the documents as the same
     /// order as in query.
     /// </summary>
-    /// <param name = "inOrder">parameter to choose between ordered or un-ordered proximity search</param>
+    /// <param name="inOrder">parameter to choose between ordered or un-ordered proximity search</param>
     public virtual void SetInOrder(bool inOrder)
     {
         this.inOrder = inOrder;

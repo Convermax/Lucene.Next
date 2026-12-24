@@ -5,6 +5,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Obtains long field values from <c>Lucene.Index.LeafReader.GetNumericDocValues</c> and
+/// makes those values available as other numeric types, casting as needed.
+/// </summary>
 public class LongFieldSource : FieldCacheSource
 {
     public LongFieldSource(string field) : base(field)

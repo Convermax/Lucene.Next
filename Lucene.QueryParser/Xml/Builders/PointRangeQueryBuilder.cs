@@ -17,6 +17,49 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// <para>
+/// Creates a range query across 1D <see cref="PointValues"/>. The table below specifies the required
+/// attributes and the defaults if optional attributes are omitted:
+///
+/// <para><b>supported attributes</b></para>
+/// </para>
+/// <list type="table">
+/// <listheader>
+/// <term>Attribute name</term>
+/// <description>Values</description>
+/// <description>Required</description>
+/// <description>Default</description>
+/// </listheader>
+/// <item>
+/// <term>fieldName</term>
+/// <description>String</description>
+/// <description>Yes</description>
+/// <description>N/A</description>
+/// </item>
+/// <item>
+/// <term>lowerTerm</term>
+/// <description>Specified by <c>type</c></description>
+/// <description>No</description>
+/// <description>Integer.MIN_VALUE Long.MIN_VALUE Float.NEGATIVE_INFINITY Double.NEGATIVE_INFINITY</description>
+/// </item>
+/// <item>
+/// <term>upperTerm</term>
+/// <description>Specified by <c>type</c></description>
+/// <description>No</description>
+/// <description>Integer.MAX_VALUE Long.MAX_VALUE Float.POSITIVE_INFINITY Double.POSITIVE_INFINITY</description>
+/// </item>
+/// <item>
+/// <term>type</term>
+/// <description>int, long, float, double</description>
+/// <description>No</description>
+/// <description>int</description>
+/// </item>
+/// </list>
+/// <para>
+/// A <see cref="ParserException"/> will be thrown if an error occurs parsing the supplied <c>lowerTerm</c> or <c>upperTerm</c> into the numeric type specified by <c>type</c>.
+/// </para>
+/// </summary>
 public class PointRangeQueryBuilder : QueryBuilder
 {
     public virtual Query GetQuery(Element e)

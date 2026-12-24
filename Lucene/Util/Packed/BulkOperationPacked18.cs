@@ -1,5 +1,8 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Efficient sequential read/write of packed integers.
+/// </summary>
 internal sealed class BulkOperationPacked18 : BulkOperationPacked
 {
     public BulkOperationPacked18() : base(18)

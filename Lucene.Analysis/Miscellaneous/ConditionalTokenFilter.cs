@@ -3,6 +3,16 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Allows skipping TokenFilters based on the current set of attributes.
+/// </para>
+/// <para>
+/// To use, implement the <c>ShouldFilter()</c> method. If it returns <c>true</c>, then calling
+/// <c>IncrementToken()</c> will use the wrapped TokenFilter(s) to make changes to the tokenstream.
+/// If it returns <c>false</c>, then the wrapped filter(s) will be skipped.
+/// </para>
+/// </summary>
 public abstract class ConditionalTokenFilter : TokenFilter
 {
     private enum TokenState

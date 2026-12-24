@@ -6,6 +6,15 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// plaintext field infos format
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextFieldInfosFormat : FieldInfosFormat
 {
     /// <summary>

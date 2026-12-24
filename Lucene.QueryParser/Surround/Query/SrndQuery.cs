@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Lowest level base class for surround queries
+/// </summary>
 public abstract class SrndQuery : ICloneable
 {
     public SrndQuery()
@@ -61,7 +64,7 @@ public abstract class SrndQuery : ICloneable
 
     public abstract Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf);
     /// <summary>
-    /// This method is used by {@link #hashCode()} and {@link #equals(Object)}, see LUCENE-2945.
+    /// This method is used by <see cref="GetHashCode()"/> and <see cref="Equals(object)"/>, see LUCENE-2945.
     /// </summary>
     public abstract override string ToString();
     public virtual bool IsFieldsSubQueryAcceptable()
@@ -82,20 +85,18 @@ public abstract class SrndQuery : ICloneable
     }
 
     /// <summary>
-    /// For subclasses of {@link SrndQuery} within the package {@link
-    /// org.apache.lucene.queryparser.surround.query} it is not necessary to override this method,
+    /// For subclasses of <see cref="SrndQuery"/> within the package <c>Lucene.QueryParsers.Surround.Query</c> it is not necessary to override this method,
     /// </summary>
-    /// <remarks>@see#toString()</remarks>
+    /// <seealso cref="ToString()"/>
     public override int GetHashCode()
     {
         return GetType().GetHashCode() ^ ToString().GetHashCode();
     }
 
     /// <summary>
-    /// For subclasses of {@link SrndQuery} within the package {@link
-    /// org.apache.lucene.queryparser.surround.query} it is not necessary to override this method,
+    /// For subclasses of <see cref="SrndQuery"/> within the package <c>Lucene.QueryParsers.Surround.Query</c> it is not necessary to override this method,
     /// </summary>
-    /// <remarks>@see#toString()</remarks>
+    /// <seealso cref="ToString()"/>
     public override bool Equals(object obj)
     {
         if (obj == null)

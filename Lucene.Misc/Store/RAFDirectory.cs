@@ -14,6 +14,19 @@ using System.Diagnostics;
 
 namespace Lucene.Misc.Store;
 
+/// <summary>
+/// <para>
+/// A straightforward implementation of <see cref="FSDirectory"/> using java.io.RandomAccessFile. However,
+/// this class has poor concurrent performance (multiple threads will bottleneck) as it synchronizes
+/// when multiple threads read from the same file. It's usually better to use <see cref="NIOFSDirectory"/>
+/// or <see cref="MMapDirectory"/> instead.
+/// </para>
+/// <para>
+/// NOTE: Because this uses RandomAccessFile, it will generally not work with non-default
+/// filesystem providers. It is only provided for applications that relied on the fact that
+/// RandomAccessFile's IO was not interruptible.
+/// </para>
+/// </summary>
 [SuppressForbidden(reason: "java.io.File: RAFDirectory is legacy API")]
 public class RAFDirectory : FSDirectory
 {
@@ -31,11 +44,11 @@ public class RAFDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Create a new RAFDirectory for the named location and {@link FSLockFactory#getDefault()}. The
+    /// Create a new RAFDirectory for the named location and <c>FSLockFactory.GetDefault()</c>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="path">the path of the directory</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public RAFDirectory(System.IO.DirectoryInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
@@ -53,14 +66,13 @@ public class RAFDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Reads bytes with {@link RandomAccessFile#seek(long)} followed by {@link
-    /// RandomAccessFile#read(byte[], int, int)}.
+    /// Reads bytes with <c>RandomAccessFile.Seek(long)</c> followed by <c>RandomAccessFile.Read(byte[], int, int)</c>.
     /// </summary>
     [SuppressForbidden(reason: "java.io.File: RAFDirectory is legacy API")]
     internal sealed class RAFIndexInput : BufferedIndexInput
     {
         /// <summary>
-        /// The maximum chunk size is 8192 bytes, because {@link RandomAccessFile} mallocs a native
+        /// The maximum chunk size is 8192 bytes, because <c>RandomAccessFile</c> mallocs a native
         /// buffer outside of stack if the read buffer size is larger.
         /// </summary>
         private static readonly int CHUNK_SIZE = 8192;

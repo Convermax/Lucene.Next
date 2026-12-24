@@ -21,6 +21,21 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor verifies if <c>ConfigurationKeys.ANALYZER</c> is defined in the <see cref="QueryConfigHandler"/>. If it is and the analyzer is not <c>null</c>, it looks for every
+/// <see cref="FieldQueryNode"/> that is not <see cref="WildcardQueryNode"/>, <see cref="FuzzyQueryNode"/> or <see cref="RangeQueryNode{T}"/> contained in the query node tree, then it applies the analyzer to that <see cref="FieldQueryNode"/> object. <br/>
+/// <br/>
+/// If the analyzer return only one term, the returned term is set to the <see cref="FieldQueryNode"/> and
+/// it's returned. <br/>
+/// <br/>
+/// If the analyzer return more than one term, a <see cref="TokenizedPhraseQueryNode"/> or <see cref="MultiPhraseQueryNode"/> is created, whether there is one or more terms at the same position, and
+/// it's returned. <br/>
+/// <br/>
+/// If no term is returned by the analyzer a <see cref="NoTokenFoundQueryNode"/> object is returned.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.ANALYZER</c></remarks>
+/// <seealso cref="Analyzer"/>
+/// <seealso cref="TokenStream"/>
 public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private Analyzer analyzer;

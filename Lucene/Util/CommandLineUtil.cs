@@ -3,6 +3,9 @@ using Lucene.Store;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Class containing some useful methods used by command line tools
+/// </summary>
 public sealed class CommandLineUtil
 {
     private CommandLineUtil()
@@ -94,13 +97,12 @@ public sealed class CommandLineUtil
     /// <summary>
     /// Creates a new specific FSDirectory instance
     /// </summary>
-    /// <param name = "clazz">The class of the object to be created</param>
-    /// <param name = "path">The file to be used as parameter constructor</param>
+    /// <param name="clazz">The class of the object to be created</param>
+    /// <param name="path">The file to be used as parameter constructor</param>
     /// <returns>The new FSDirectory instance</returns>
-    /// <exception cref = "NoSuchMethodException">If the Directory does not have a constructor that takes <code>
-    ///     Path</code>.</exception>
-    /// <exception cref = "InstantiationException">If the class is abstract or an interface.</exception>
-    /// <exception cref = "System.TargetInvocationException">If the constructor throws an exception</exception>
+    /// <exception cref="NoSuchMethodException">If the Directory does not have a constructor that takes <c>Path</c>.</exception>
+    /// <exception cref="Exception">If the class is abstract or an interface.</exception>
+    /// <exception cref="Exception">If the constructor throws an exception</exception>
     public static FSDirectory NewFSDirectory(Type clazz, FileSystemInfo path)
     {
         return NewFSDirectory(clazz, path, FSLockFactory.GetDefault());
@@ -109,14 +111,13 @@ public sealed class CommandLineUtil
     /// <summary>
     /// Creates a new specific FSDirectory instance
     /// </summary>
-    /// <param name = "clazz">The class of the object to be created</param>
-    /// <param name = "path">The file to be used as parameter constructor</param>
-    /// <param name = "lf">The lock factory to be used</param>
+    /// <param name="clazz">The class of the object to be created</param>
+    /// <param name="path">The file to be used as parameter constructor</param>
+    /// <param name="lf">The lock factory to be used</param>
     /// <returns>The new FSDirectory instance</returns>
-    /// <exception cref = "NoSuchMethodException">If the Directory does not have a constructor that takes <code>
-    ///     Path</code>.</exception>
-    /// <exception cref = "InstantiationException">If the class is abstract or an interface.</exception>
-    /// <exception cref = "System.TargetInvocationException">If the constructor throws an exception</exception>
+    /// <exception cref="NoSuchMethodException">If the Directory does not have a constructor that takes <c>Path</c>.</exception>
+    /// <exception cref="Exception">If the class is abstract or an interface.</exception>
+    /// <exception cref="Exception">If the constructor throws an exception</exception>
     public static FSDirectory NewFSDirectory(Type clazz, FileSystemInfo path, LockFactory lf)
     {
         // Assuming every FSDirectory has a ctor(Path):

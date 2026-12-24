@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// A <see cref="ConcurrentApproximatePriorityQueue{T}"/> of <c>Lock</c> objects.
+/// </summary>
 internal sealed class LockableConcurrentApproximatePriorityQueue<T>
     where T : class, IDummyLockLike
 {
@@ -17,7 +20,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
 
     /// <summary>
     /// Lock an entry, and poll it from the queue, in that order. If no entry can be found and locked,
-    /// {@code null} is returned.
+    /// <c>null</c> is returned.
     /// </summary>
     internal T LockAndPoll()
     {

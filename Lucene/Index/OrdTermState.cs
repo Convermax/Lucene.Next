@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// An ordinal based <see cref="TermState"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class OrdTermState : TermState
 {
     /// <summary>

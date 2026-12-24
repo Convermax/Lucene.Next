@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Ro;
 
+/// <summary>
+/// TokenFilter that normalizes cedilla forms to comma forms.
+/// </summary>
 public sealed class RomanianNormalizationFilter : TokenFilter
 {
     private readonly RomanianNormalizer normalizer = new RomanianNormalizer();

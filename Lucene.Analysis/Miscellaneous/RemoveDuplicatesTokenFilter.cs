@@ -2,6 +2,10 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// A TokenFilter which filters out Tokens at the same position and Term text as the previous token
+/// in the stream.
+/// </summary>
 public sealed class RemoveDuplicatesTokenFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute;

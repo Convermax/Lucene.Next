@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Reads/Writes a named SortField from a segment info file, used to record index sorts
+/// </summary>
 public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.NamedSPI
 {
     private class Holder
@@ -37,15 +40,19 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     }
 
     /// <summary>
-    /// Reloads the SortFieldProvider list from the given {@link ClassLoader}. Changes to the list are
-    /// visible after the method ends, all iterators ({@link #availableSortFieldProviders()} ()},...)
+    /// <para>
+    /// Reloads the SortFieldProvider list from the given <see cref="ClassLoader"/>. Changes to the list are
+    /// visible after the method ends, all iterators (<see cref="AvailableSortFieldProviders()"/> ()},...)
     /// stay consistent.
-    ///
-    /// <p><b>NOTE:</b> Only new SortFieldProviders are added, existing ones are never removed or
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new SortFieldProviders are added, existing ones are never removed or
     /// replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new
-    /// SortFieldProviders on the given classpath/classloader!</em>
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new
+    /// SortFieldProviders on the given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public static void ReloadSortFieldProviders(ClassLoader classLoader)
     {
@@ -72,13 +79,16 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// </summary>
     protected readonly string name;
     /// <summary>
+    /// <para>
     /// Creates a new SortFieldProvider.
-    ///
-    /// <p>The provided name will be written into the index segment: in order to for the segment to be
+    /// </para>
+    /// <para>
+    /// The provided name will be written into the index segment: in order to for the segment to be
     /// read this class should be registered with Java's SPI mechanism (registered in META-INF/ of your
     /// jar file, etc).
+    /// </para>
     /// </summary>
-    /// <param name = "name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
+    /// <param name="name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
     protected SortFieldProvider(string name)
     {
         this.name = name;
@@ -94,9 +104,12 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// </summary>
     public abstract SortField ReadSortField(DataInput @in);
     /// <summary>
+    /// <para>
     /// Writes a SortField to a DataOutput
-    ///
-    /// <p>This is used to record index sort information in segment headers
+    /// </para>
+    /// <para>
+    /// This is used to record index sort information in segment headers
+    /// </para>
     /// </summary>
     public abstract void WriteSortField(SortField sf, DataOutput @out);
 }

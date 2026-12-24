@@ -5,6 +5,15 @@ using static Lucene.Util.Hnsw.HnswGraphBuilder;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// A graph builder that manages multiple workers, it only supports adding the whole graph all at
+/// once. It will spawn a thread for each worker and the workers will pick the work in batches.
+/// </para>
+/// <para>
+/// When given graphs to join, the workers first join them into the graph the way <see cref="MergingHnswGraphBuilder"/> does, then add the remaining nodes.
+/// </para>
+/// </summary>
 public class HnswConcurrentMergeBuilder : HnswBuilder
 {
     // Number of vectors the worker handles sequentially at one batch.
@@ -40,18 +49,17 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
 
     /// <summary>
     /// Creates a builder that first repairs the pruned source graph if it had deletes, then joins
-    /// {@code graphs} into it, then inserts the remaining vectors.
+    /// <c>graphs</c> into it, then inserts the remaining vectors.
     /// </summary>
-    /// <param name = "initializedNodes">the nodes that must not be added to the graph as new nodes, either
-    /// because they are already in it or because they belong to one of {@code graphs}; must not be
-    /// null if {@code graphs} is not empty</param>
-    /// <param name = "prunedGraph">the deferred repair state, or null when the reused graph had no deletes</param>
-    /// <param name = "graphs">graphs without deletions whose nodes are not in {@code hnsw} yet; they are joined
-    /// into it with the join set approach of {@link MergingHnswGraphBuilder} before the nodes that
-    /// are not in {@code initializedNodes} are added. Each supplier must return a new instance on
+    /// <param name="initializedNodes">the nodes that must not be added to the graph as new nodes, either
+    /// because they are already in it or because they belong to one of <c>graphs</c>; must not be
+    /// null if <c>graphs</c> is not empty</param>
+    /// <param name="prunedGraph">the deferred repair state, or null when the reused graph had no deletes</param>
+    /// <param name="graphs">graphs without deletions whose nodes are not in <c>hnsw</c> yet; they are joined
+    /// into it with the join set approach of <see cref="MergingHnswGraphBuilder"/> before the nodes that
+    /// are not in <c>initializedNodes</c> are added. Each supplier must return a new instance on
     /// every call, since every worker reads a graph through its own instance.</param>
-    /// <param name = "ordMaps">for each of {@code graphs}, the mapping from its ordinals to ordinals of {@code
-    /// hnsw}</param>
+    /// <param name="ordMaps">for each of <c>graphs</c>, the mapping from its ordinals to ordinals of <c>hnsw</c></param>
     internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph, IList<IOSupplier<HnswGraph>> graphs, int[][] ordMaps)
     {
         if (graphs.Count != ordMaps.Length)
@@ -172,7 +180,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     }
 
     /// <summary>
-    /// Joins {@link #graphs} into the graph like {@link MergingHnswGraphBuilder} does, but with all
+    /// Joins <c>Graphs</c> into the graph like <see cref="MergingHnswGraphBuilder"/> does, but with all
     /// workers. Graphs are joined one after the other: adding the join sets of all graphs before the
     /// other nodes of any of them builds a noticeably worse graph.
     /// </summary>
@@ -220,7 +228,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     }
 
     /// <summary>
-    /// Whether none of the workers before {@code upTo} reads {@code graph} already.
+    /// Whether none of the workers before <c>upTo</c> reads <c>graph</c> already.
     /// </summary>
     private bool IsNewInstance(HnswGraph graph, int upTo)
     {
@@ -425,12 +433,12 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         internal int batchSize = DEFAULT_BATCH_SIZE;
 
         /// <summary>
-        /// The entry points of the search on level 0 for {@link #addJoinedNode}, reused
+        /// The entry points of the search on level 0 for <see cref="AddJoinedNode"/>, reused
         /// </summary>
         private readonly IntHashSet eps = new IntHashSet();
 
         /// <summary>
-        /// This worker's own instance of the graph being joined, for {@link #addJoinedNode}
+        /// This worker's own instance of the graph being joined, for <see cref="AddJoinedNode"/>
         /// </summary>
         internal HnswGraph joinedGraph;
 
@@ -441,8 +449,8 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
 
         /// <summary>
-        /// This method first try to "reserve" part of work by calling {@link #getStartPos(int)} and then
-        /// calling {@link #addVectors(int, int)} to actually add the nodes to the graph. By doing this
+        /// This method first try to "reserve" part of work by calling <see cref="GetStartPos(int)"/> and then
+        /// calling <c>AddVectors(int, int)</c> to actually add the nodes to the graph. By doing this
         /// we are able to dynamically allocate the work to multiple workers and try to make all of them
         /// finishing around the same time.
         /// </summary>
@@ -459,7 +467,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
 
         /// <summary>
-        /// Reserve the work by atomically increment the {@link #workProgress}
+        /// Reserve the work by atomically increment the <c>WorkProgress</c>
         /// </summary>
         private int GetStartPos(int maxOrd)
         {
@@ -496,13 +504,12 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
 
         /// <summary>
-        /// Adds a node of a graph being joined that is not in its join set. Like {@link
-        /// MergingHnswGraphBuilder}, the search on level 0 enters from the node's neighbors in that
+        /// Adds a node of a graph being joined that is not in its join set. Like <see cref="MergingHnswGraphBuilder"/>, the search on level 0 enters from the node's neighbors in that
         /// graph that are already inserted, which includes its join set neighbors, and from their
         /// neighbors in the merged graph.
         /// </summary>
-        /// <param name = "ordMap">maps ordinals of the graph being joined to ordinals of the merged graph</param>
-        /// <param name = "u">the node, as an ordinal of the graph being joined</param>
+        /// <param name="ordMap">maps ordinals of the graph being joined to ordinals of the merged graph</param>
+        /// <param name="u">the node, as an ordinal of the graph being joined</param>
         internal void AddJoinedNode(int[] ordMap, int u, InsertedNodes inserted)
         {
             eps.Clear();

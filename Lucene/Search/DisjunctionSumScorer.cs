@@ -2,13 +2,16 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Scorer for OR like queries, counterpart of <c>ConjunctionScorer</c>.
+/// </summary>
 internal sealed class DisjunctionSumScorer : DisjunctionScorer
 {
     private readonly IList<Scorer> scorers;
     /// <summary>
-    /// Construct a <code>DisjunctionScorer</code>.
+    /// Construct a <c>DisjunctionScorer</c>.
     /// </summary>
-    /// <param name = "subScorers">Array of at least two subscorers.</param>
+    /// <param name="subScorers">Array of at least two subscorers.</param>
     internal DisjunctionSumScorer(IList<Scorer> subScorers, ScoreMode scoreMode, long leadCost) : base(subScorers, scoreMode, leadCost)
     {
         this.scorers = subScorers;

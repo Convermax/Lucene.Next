@@ -6,12 +6,22 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A query that treats multiple terms as synonyms.
+/// </para>
+/// <para>
+/// For scoring purposes, this query tries to score the terms as if you had indexed them as one
+/// term: it will match any of the terms but only invoke the similarity a single time, scoring the
+/// sum of all term frequencies for the document.
+/// </para>
+/// </summary>
 public sealed class SynonymQuery : Query
 {
     private readonly TermAndBoost[] terms;
     private readonly string field;
     /// <summary>
-    /// A builder for {@link SynonymQuery}.
+    /// A builder for <see cref="SynonymQuery"/>.
     /// </summary>
     public class Builder
     {
@@ -27,7 +37,7 @@ public sealed class SynonymQuery : Query
         }
 
         /// <summary>
-        /// Adds the provided {@code term} as a synonym.
+        /// Adds the provided <c>term</c> as a synonym.
         /// </summary>
         public virtual Builder AddTerm(Term term)
         {
@@ -35,8 +45,8 @@ public sealed class SynonymQuery : Query
         }
 
         /// <summary>
-        /// Adds the provided {@code term} as a synonym, document frequencies of this term will be
-        /// boosted by {@code boost}.
+        /// Adds the provided <c>term</c> as a synonym, document frequencies of this term will be
+        /// boosted by <c>boost</c>.
         /// </summary>
         public virtual Builder AddTerm(Term term, float boost)
         {
@@ -49,8 +59,8 @@ public sealed class SynonymQuery : Query
         }
 
         /// <summary>
-        /// Adds the provided {@code term} as a synonym, document frequencies of this term will be
-        /// boosted by {@code boost}.
+        /// Adds the provided <c>term</c> as a synonym, document frequencies of this term will be
+        /// boosted by <c>boost</c>.
         /// </summary>
         public virtual Builder AddTerm(BytesRef term, float boost)
         {
@@ -69,7 +79,7 @@ public sealed class SynonymQuery : Query
         }
 
         /// <summary>
-        /// Builds the {@link SynonymQuery}.
+        /// Builds the <see cref="SynonymQuery"/>.
         /// </summary>
         public virtual SynonymQuery Build()
         {
@@ -79,9 +89,12 @@ public sealed class SynonymQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Creates a new SynonymQuery, matching any of the supplied terms.
-    ///
-    /// <p>The terms must all have the same field.
+    /// </para>
+    /// <para>
+    /// The terms must all have the same field.
+    /// </para>
     /// </summary>
     private SynonymQuery(TermAndBoost[] terms, string field)
     {
@@ -90,7 +103,7 @@ public sealed class SynonymQuery : Query
     }
 
     /// <summary>
-    /// Returns the terms of this {@link SynonymQuery}
+    /// Returns the terms of this <see cref="SynonymQuery"/>
     /// </summary>
     public IList<Term> GetTerms()
     {
@@ -98,7 +111,7 @@ public sealed class SynonymQuery : Query
     }
 
     /// <summary>
-    /// Returns the field name of this {@link SynonymQuery}
+    /// Returns the field name of this <see cref="SynonymQuery"/>
     /// </summary>
     public string GetField()
     {
@@ -486,7 +499,7 @@ public sealed class SynonymQuery : Query
         }
 
         /// <summary>
-        /// Return the minimum level whose impacts are valid up to {@code docIdUpTo}, or {@code -1}
+        /// Return the minimum level whose impacts are valid up to <c>docIdUpTo</c>, or <c>-1</c>
         /// if there is no such level.
         /// </summary>
         private int GetLevel(Impacts impacts, int docIdUpTo)

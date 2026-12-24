@@ -2,13 +2,16 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Trims leading and trailing whitespace from Tokens in the stream.
+/// </summary>
 public sealed class TrimFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
     /// <summary>
-    /// Create a new {@link TrimFilter}.
+    /// Create a new <see cref="Lucene.Analysis.Miscellaneous.TrimFilter"/>.
     /// </summary>
-    /// <param name = "in">the stream to consume</param>
+    /// <param name="in">the stream to consume</param>
     public TrimFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

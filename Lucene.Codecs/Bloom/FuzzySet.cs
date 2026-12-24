@@ -4,10 +4,31 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Bloom;
 
+/// <summary>
+/// <para>
+/// A class used to represent a set of many, potentially large, values (e.g. many long strings such
+/// as URLs), using a significantly smaller amount of memory.
+/// </para>
+/// <para>
+/// The set is "lossy" in that it cannot definitively state that is does contain a value but it
+/// <i>can</i> definitively say if a value is <i>not</i> in the set. It can therefore be used as
+/// a Bloom Filter. Another application of the set is that it can be used to perform fuzzy counting
+/// because it can estimate reasonably accurately how many unique values are contained in the set.
+/// </para>
+/// <para>
+/// This class is NOT threadsafe.
+/// </para>
+/// <para>
+/// Internally a Bitset is used to record values and once a client has finished recording a stream
+/// of values the <c>Downsize(float)</c> method can be used to create a suitably smaller set that
+/// is sized appropriately for the number of values recorded and desired saturation levels.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FuzzySet : Accountable
 {
     /// <summary>
-    /// Result from {@link FuzzySet#contains(BytesRef)}: can never return definitively YES (always
+    /// Result from <see cref="Lucene.Codecs.Bloom.FuzzySet.Contains(BytesRef)"/>: can never return definitively YES (always
     /// MAYBE), but can sometimes definitely return NO.
     /// </summary>
     public enum ContainsResult
@@ -64,13 +85,16 @@ public class FuzzySet : Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a set sized to hold maxNumUniqueValues at no worse than targetMaxFpp.
-    ///
-    /// <p>The target is best effort. A value count needing more bits than this class can address gets
+    /// </para>
+    /// <para>
+    /// The target is best effort. A value count needing more bits than this class can address gets
     /// the largest available set, and its false-positive rate degrades from there as the value count
     /// grows, far enough that most lookups can end up false positives. Such a set still occupies its
     /// full size while rejecting correspondingly fewer values, so callers sizing well beyond the
     /// addressable range may prefer to forgo a filter entirely.
+    /// </para>
     /// </summary>
     public static FuzzySet CreateOptimalSet(int maxNumUniqueValues, float targetMaxFpp)
     {
@@ -91,7 +115,7 @@ public class FuzzySet : Accountable
     /// <summary>
     /// The main method required for a Bloom filter which, given a value determines set membership.
     /// Unlike a conventional set, the fuzzy set returns NO or MAYBE rather than true or false. Hash
-    /// generation follows the same principles as {@link #addValue(BytesRef)}
+    /// generation follows the same principles as <see cref="AddValue(BytesRef)"/>
     /// </summary>
     /// <returns>NO or MAYBE</returns>
     public virtual ContainsResult Contains(BytesRef value)
@@ -115,19 +139,19 @@ public class FuzzySet : Accountable
     /// <summary>
     /// Serializes the data set to file using the following format:
     ///
-    /// <ul>
-    ///   <li>FuzzySet --&gt;hashCount,BloomSize, NumBitSetWords,BitSetWord<sup>NumBitSetWords</sup>
-    ///   <li>hashCount --&gt; {@link DataOutput#writeVInt Uint32} The number of hash functions (k).
-    ///   <li>BloomSize --&gt; {@link DataOutput#writeInt Uint32} The modulo value used to project
-    ///       hashes into the field's Bitset
-    ///   <li>NumBitSetWords --&gt; {@link DataOutput#writeInt Uint32} The number of longs (as returned
-    ///       from {@link FixedBitSet#getBits})
-    ///   <li>BitSetWord --&gt; {@link DataOutput#writeLong Long} A long from the array returned by
-    ///       {@link FixedBitSet#getBits}
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>FuzzySet --&gt;hashCount,BloomSize, NumBitSetWords,BitSetWord^NumBitSetWords</description></item>
+    /// <item><description>hashCount --&gt; Uint32 The number of hash functions (k).</description></item>
+    /// <item><description>BloomSize --&gt; Uint32 The modulo value used to project
+    ///       hashes into the field's Bitset</description></item>
+    /// <item><description>NumBitSetWords --&gt; Uint32 The number of longs (as returned
+    ///       from <c>FixedBitSet.GetBits</c>)</description></item>
+    /// <item><description>BitSetWord --&gt; Long A long from the array returned by
+    ///       <c>FixedBitSet.GetBits</c></description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "out">Data output stream</param>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+    /// <param name="out">Data output stream</param>
+    /// <exception cref="IOException">If there is a low-level I/O error</exception>
     public virtual void Serialize(DataOutput @out)
     {
         @out.WriteVInt(hashCount);

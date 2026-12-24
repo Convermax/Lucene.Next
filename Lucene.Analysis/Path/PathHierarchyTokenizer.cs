@@ -4,6 +4,25 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Path;
 
+/// <summary>
+/// <para>
+/// Tokenizer for path-like hierarchies.
+/// </para>
+/// <para>
+/// Take something like:
+/// </para>
+/// <code>
+///  /something/something/else
+/// </code>
+/// <para>
+/// and make:
+/// </para>
+/// <code>
+///  /something
+///  /something/something
+///  /something/something/else
+/// </code>
+/// </summary>
 [IgnoreRandomChains(reason: "broken offsets")]
 public class PathHierarchyTokenizer : Tokenizer
 {

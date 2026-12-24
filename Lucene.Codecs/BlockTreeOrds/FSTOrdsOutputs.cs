@@ -4,6 +4,10 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.BlockTreeOrds;
 
+/// <summary>
+/// A custom FST outputs implementation that stores block data (BytesRef), long ordStart, long
+/// numTerms.
+/// </summary>
 internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 {
     public static readonly FSTOrdsOutputs.Output NO_OUTPUT = new FSTOrdsOutputs.Output(new BytesRef(), 0, 0);

@@ -1,5 +1,19 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// An <see cref="IndexDeletionPolicy"/> that wraps any other <see cref="IndexDeletionPolicy"/> and adds the
+/// ability to hold and later release snapshots of an index. While a snapshot is held, the <see cref="IndexWriter"/> will not remove any files associated with it even if the index is otherwise being
+/// actively, arbitrarily changed. Because we wrap another arbitrary <see cref="IndexDeletionPolicy"/>,
+/// this gives you the freedom to continue using whatever <see cref="IndexDeletionPolicy"/> you would
+/// normally want to use with your index.
+/// </para>
+/// <para>
+/// This class maintains all snapshots in-memory, and so the information is not persisted and not
+/// protected against system failures. If persistence is important, you can use <see cref="PersistentSnapshotDeletionPolicy"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SnapshotDeletionPolicy : IndexDeletionPolicy
 {
     /// <summary>
@@ -11,11 +25,11 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// </summary>
     protected readonly Dictionary<long, IndexCommit> indexCommits = new Dictionary<long, IndexCommit>();
     /// <summary>
-    /// Wrapped {@link IndexDeletionPolicy}
+    /// Wrapped <see cref="IndexDeletionPolicy"/>
     /// </summary>
     private readonly IndexDeletionPolicy primary;
     /// <summary>
-    /// Most recently committed {@link IndexCommit}.
+    /// Most recently committed <see cref="IndexCommit"/>.
     /// </summary>
     protected IndexCommit lastCommit;
     /// <summary>
@@ -23,7 +37,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// </summary>
     private bool initCalled;
     /// <summary>
-    /// Sole constructor, taking the incoming {@link IndexDeletionPolicy} to wrap.
+    /// Sole constructor, taking the incoming <see cref="IndexDeletionPolicy"/> to wrap.
     /// </summary>
     public SnapshotDeletionPolicy(IndexDeletionPolicy primary)
     {
@@ -63,7 +77,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Release a snapshotted commit.
     /// </summary>
-    /// <param name = "commit">the commit previously returned by {@link #snapshot}</param>
+    /// <param name="commit">the commit previously returned by <see cref="Snapshot"/></param>
     public virtual void Release(IndexCommit commit)
     {
         lock (this)
@@ -105,7 +119,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     }
 
     /// <summary>
-    /// Increments the refCount for this {@link IndexCommit}.
+    /// Increments the refCount for this <see cref="IndexCommit"/>.
     /// </summary>
     protected virtual void IncRef(IndexCommit ic)
     {
@@ -129,18 +143,20 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     }
 
     /// <summary>
+    /// <para>
     /// Snapshots the last commit and returns it. Once a commit is 'snapshotted,' it is protected from
-    /// deletion (as long as this {@link IndexDeletionPolicy} is used). The snapshot can be removed by
-    /// calling {@link #release(IndexCommit)} followed by a call to {@link
-    /// IndexWriter#deleteUnusedFiles()}.
-    ///
-    /// <p><b>NOTE:</b> while the snapshot is held, the files it references will not be deleted, which
+    /// deletion (as long as this <see cref="IndexDeletionPolicy"/> is used). The snapshot can be removed by
+    /// calling <see cref="Release(IndexCommit)"/> followed by a call to <see cref="IndexWriter.DeleteUnusedFiles()"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> while the snapshot is held, the files it references will not be deleted, which
     /// will consume additional disk space in your index. If you take a snapshot at a particularly bad
     /// time (say just before you call forceMerge) then in the worst case this could consume an extra
     /// 1X of your total index size, until you release the snapshot.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalStateException">if this index does not have any commits yet</exception>
-    /// <returns>the {@link IndexCommit} that was snapshotted.</returns>
+    /// <exception cref="InvalidOperationException">if this index does not have any commits yet</exception>
+    /// <returns>the <see cref="IndexCommit"/> that was snapshotted.</returns>
     public virtual IndexCommit Snapshot()
     {
         lock (this)
@@ -190,7 +206,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     }
 
     /// <summary>
-    /// Retrieve an {@link IndexCommit} from its generation; returns null if this IndexCommit is not
+    /// Retrieve an <see cref="IndexCommit"/> from its generation; returns null if this IndexCommit is not
     /// currently snapshotted
     /// </summary>
     public virtual IndexCommit GetIndexCommit(long gen)
@@ -202,7 +218,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     }
 
     /// <summary>
-    /// Wraps each {@link IndexCommit} as a {@link SnapshotCommitPoint}.
+    /// Wraps each <see cref="IndexCommit"/> as a <see cref="SnapshotCommitPoint"/>.
     /// </summary>
     private IReadOnlyList<IndexCommit> WrapCommits(IReadOnlyList<IndexCommit> commits)
     {
@@ -216,16 +232,16 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     }
 
     /// <summary>
-    /// Wraps a provided {@link IndexCommit} and prevents it from being deleted.
+    /// Wraps a provided <see cref="IndexCommit"/> and prevents it from being deleted.
     /// </summary>
     private class SnapshotCommitPoint : IndexCommit
     {
         /// <summary>
-        /// The {@link IndexCommit} we are preventing from deletion.
+        /// The <see cref="IndexCommit"/> we are preventing from deletion.
         /// </summary>
         protected IndexCommit cp;
         /// <summary>
-        /// Creates a {@code SnapshotCommitPoint} wrapping the provided {@link IndexCommit}.
+        /// Creates a <c>SnapshotCommitPoint</c> wrapping the provided <see cref="IndexCommit"/>.
         /// </summary>
         internal SnapshotCommitPoint(SnapshotDeletionPolicy pclass, IndexCommit cp)
         {

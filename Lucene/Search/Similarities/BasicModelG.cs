@@ -2,6 +2,12 @@ using static Lucene.Search.Similarities.SimilarityBase;
 
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Geometric as limiting form of the Bose-Einstein model. The formula used in Lucene differs
+/// slightly from the one in the original paper: <c>F</c> is increased by <c>1</c> and <c>N</c> is
+/// increased by <c>F</c>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BasicModelG : BasicModel
 {
     /// <summary>

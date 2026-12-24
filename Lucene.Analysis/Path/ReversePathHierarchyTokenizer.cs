@@ -5,6 +5,26 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Path;
 
+/// <summary>
+/// <para>
+/// Tokenizer for domain-like hierarchies.
+/// </para>
+/// <para>
+/// Take something like:
+/// </para>
+/// <code>
+/// www.site.co.uk
+/// </code>
+/// <para>
+/// and make:
+/// </para>
+/// <code>
+/// www.site.co.uk
+/// site.co.uk
+/// co.uk
+/// uk
+/// </code>
+/// </summary>
 [IgnoreRandomChains(reason: "broken offsets")]
 public class ReversePathHierarchyTokenizer : Tokenizer
 {

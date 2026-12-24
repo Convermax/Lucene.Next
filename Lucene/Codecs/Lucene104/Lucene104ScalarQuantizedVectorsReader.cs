@@ -13,6 +13,10 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Reader for scalar quantized vectors in the Lucene 10.4 format.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, QuantizedVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsReader));
@@ -58,10 +62,9 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     }
 
     /// <summary>
-    /// Copy constructor for {@link #getMergeInstance()}: the copy shares {@code reader}'s open state
-    /// and reads raw vectors through {@code rawVectorsReader}, normally the original raw reader's
-    /// merge instance. It is used only by the merging thread and is never closed: {@link
-    /// #finishMerge()} releases the raw merge instance.
+    /// Copy constructor for <see cref="GetMergeInstance()"/>: the copy shares <c>reader</c>'s open state
+    /// and reads raw vectors through <c>rawVectorsReader</c>, normally the original raw reader's
+    /// merge instance. It is used only by the merging thread and is never closed: <see cref="FinishMerge()"/> releases the raw merge instance.
     /// </summary>
     protected Lucene104ScalarQuantizedVectorsReader(Lucene104ScalarQuantizedVectorsReader reader, FlatVectorsReader rawVectorsReader)
     {
@@ -73,10 +76,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     /// <summary>
     /// Returns a copy of this reader that reads raw vectors through the raw reader's merge instance. A
-    /// subclass must override this method and build its own copy through the {@link
-    /// #Lucene104ScalarQuantizedVectorsReader(Lucene104ScalarQuantizedVectorsReader,
-    /// FlatVectorsReader) copy constructor}, or its merge instance will be a plain {@code
-    /// Lucene104ScalarQuantizedVectorsReader}.
+    /// subclass must override this method and build its own copy through the copy constructor, or its merge instance will be a plain <c>Lucene104ScalarQuantizedVectorsReader</c>.
     /// </summary>
     public override FlatVectorsReader GetMergeInstance()
     {
@@ -168,7 +168,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     }
 
     /// <summary>
-    /// The raw vectors of {@code field} paired with its quantized vectors.
+    /// The raw vectors of <c>field</c> paired with its quantized vectors.
     /// </summary>
     private FloatVectorValues WithQuantized(string field, IOSupplier<FloatVectorValues> rawValues)
     {
@@ -255,8 +255,8 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     }
 
     /// <summary>
-    /// Scores every accepted vector with the given scorer, collecting into {@code knnCollector}.
-    /// Scoring happens in batches of {@link #EXHAUSTIVE_BULK_SCORE_ORDS} ordinals.
+    /// Scores every accepted vector with the given scorer, collecting into <c>knnCollector</c>.
+    /// Scoring happens in batches of <see cref="EXHAUSTIVE_BULK_SCORE_ORDS"/> ordinals.
     /// </summary>
     private static void ExhaustiveBulkScore(RandomVectorScorer scorer, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
@@ -473,12 +473,14 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     }
 
     /// <summary>
-    /// Builds a supplier that scores query-side records in {@code queryDataName} against the segment's
-    /// own {@code indexVectors}. The query records use the layout written by {@link
-    /// #writeBinarizedQueryData}.
-    ///
-    /// <p>This method takes ownership of the file. The returned supplier deletes it when closed, and
+    /// <para>
+    /// Builds a supplier that scores query-side records in <c>queryDataName</c> against the segment's
+    /// own <c>indexVectors</c>. The query records use the layout written by <see cref="WriteBinarizedQueryData"/>.
+    /// </para>
+    /// <para>
+    /// This method takes ownership of the file. The returned supplier deletes it when closed, and
     /// this method deletes it if supplier construction fails.
+    /// </para>
     /// </summary>
     internal static CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, QuantizedByteVectorValues indexVectors, Lucene104ScalarQuantizedVectorScorer vectorScorer, Directory directory, IOContext context, string queryDataName)
     {

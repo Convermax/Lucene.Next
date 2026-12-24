@@ -2,6 +2,10 @@ using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene95;
 
+/// <summary>
+/// Implementors can return the IndexInput from which their values are read. For use by vector
+/// quantizers.
+/// </summary>
 public interface HasIndexSlice
 {
     /// <summary>

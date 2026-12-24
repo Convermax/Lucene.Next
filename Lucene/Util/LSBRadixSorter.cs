@@ -2,6 +2,10 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// A LSB Radix sorter for unsigned int values.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LSBRadixSorter
 {
     private static readonly int INSERTION_SORT_THRESHOLD = 30;
@@ -73,7 +77,7 @@ public sealed class LSBRadixSorter
     }
 
     /// <summary>
-    /// Number of passes needed to sort values of {@code numBits} bits, 8 bits at a time.
+    /// Number of passes needed to sort values of <c>numBits</c> bits, 8 bits at a time.
     /// </summary>
     private static int NumPasses(int numBits)
     {
@@ -81,10 +85,10 @@ public sealed class LSBRadixSorter
     }
 
     /// <summary>
-    /// Sort {@code array[0:len]} in place.
+    /// Sort <c>array[0:len]</c> in place.
     /// </summary>
-    /// <param name = "numBits">how many bits are required to store any of the values in {@code array[0:len]}.
-    ///     Pass {@code 32} if unknown.</param>
+    /// <param name="numBits">how many bits are required to store any of the values in <c>array[0:len]</c>.
+    ///     Pass <c>32</c> if unknown.</param>
     public void Sort(int numBits, int[] array, int len)
     {
         if (len < INSERTION_SORT_THRESHOLD)

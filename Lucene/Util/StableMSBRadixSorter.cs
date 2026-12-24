@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Stable radix sorter for variable-length strings.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class StableMSBRadixSorter : MSBRadixSorter
 {
     private readonly int[] fixedStartOffsets;
@@ -67,9 +71,12 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     }
 
     /// <summary>
+    /// <para>
     /// Reorder elements in stable way, since Dutch sort does not guarantee ordering for same values.
-    ///
-    /// <p>When this method returns, startOffsets and endOffsets are equal.
+    /// </para>
+    /// <para>
+    /// When this method returns, startOffsets and endOffsets are equal.
+    /// </para>
     /// </summary>
     protected override void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
     {
@@ -124,7 +131,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
         protected abstract void Restore(int i, int j);
         /// <summary>
         /// We tried to expose this to implementations to get a bulk copy optimization. But it did not
-        /// bring a noticeable improvement in benchmark as {@code len} is usually small.
+        /// bring a noticeable improvement in benchmark as <c>len</c> is usually small.
         /// </summary>
         private void BulkSave(int from, int tmpFrom, int len)
         {

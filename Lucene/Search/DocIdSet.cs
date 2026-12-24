@@ -2,10 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A DocIdSet contains a set of doc ids. Implementing classes must only implement <c>GetEnumerator</c>
+/// to provide access to the set.
+/// </summary>
 public abstract class DocIdSet : Accountable
 {
     /// <summary>
-    /// An empty {@code DocIdSet} instance
+    /// An empty <c>DocIdSet</c> instance
     /// </summary>
     public static readonly DocIdSet EMPTY = new AnonymousDocIdSet();
     private sealed class AnonymousDocIdSet : DocIdSet
@@ -22,8 +26,7 @@ public abstract class DocIdSet : Accountable
     }
 
     /// <summary>
-    /// Provides a {@link DocIdSetIterator} to access the set. This implementation can return <code>
-    /// null</code> if there are no docs that match.
+    /// Provides a <see cref="DocIdSetIterator"/> to access the set. This implementation can return <c>null</c> if there are no docs that match.
     /// </summary>
     public abstract DocIdSetIterator GetEnumerator();
     public abstract long RamBytesUsed();

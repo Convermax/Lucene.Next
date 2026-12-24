@@ -13,6 +13,13 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core;
 
+/// <summary>
+/// Error class with NLS support
+/// </summary>
+/// <remarks>
+/// <para>See <c>Lucene.QueryParsers.Flexible.Messages.NLS</c></para>
+/// <para>See <c>Lucene.QueryParsers.Flexible.Messages.Message</c></para>
+/// </remarks>
 public class QueryNodeError : Exception, NLSException
 {
     private Message message;
@@ -26,7 +33,7 @@ public class QueryNodeError : Exception, NLSException
 
     /// <summary>
     /// </summary>
-    /// <param name = "throwable">- @see java.lang.Error</param>
+    /// <param name="throwable">see <see cref="Exception"/></param>
     public QueryNodeError(Exception throwable) : base(throwable)
     {
     }
@@ -34,7 +41,7 @@ public class QueryNodeError : Exception, NLSException
     /// <summary>
     /// </summary>
     /// <param name = "message">- NLS Message Object</param>
-    /// <param name = "throwable">- @see java.lang.Error</param>
+    /// <param name="throwable">see <see cref="Exception"/></param>
     public QueryNodeError(Message message, Exception throwable) : base(message.GetKey(), throwable)
     {
         this.message = message;

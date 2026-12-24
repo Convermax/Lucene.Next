@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="AndQueryNode"/> represents an AND boolean operation performed on a list of nodes.
+/// </summary>
 public class AndQueryNode : BooleanQueryNode
 {
     /// <summary>

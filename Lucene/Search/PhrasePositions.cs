@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Position of a term in a document that takes into account the term offset within the phrase.
+/// </summary>
 internal sealed class PhrasePositions
 {
     // position in doc
@@ -40,9 +43,8 @@ internal sealed class PhrasePositions
     }
 
     /// <summary>
-    /// Go to next location of this term current document, and set <code>position</code> as <code>
-    /// location - offset</code>, so that a matching exact phrase is easily identified when all
-    /// PhrasePositions have exactly the same <code>position</code>.
+    /// Go to next location of this term current document, and set <c>position</c> as <c>location - offset</c>, so that a matching exact phrase is easily identified when all
+    /// PhrasePositions have exactly the same <c>position</c>.
     /// </summary>
     internal bool NextPosition()
     {

@@ -4,6 +4,15 @@ using System.Xml;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 
+/// <summary>
+/// <para>
+/// A SAX document handler to read and parse hyphenation patterns from a XML file.
+/// </para>
+/// <para>
+/// This class has been taken from the Apache FOP project (http://xmlgraphics.apache.org/fop/).
+/// They have been slightly modified.
+/// </para>
+/// </summary>
 public class PatternParser
 {
     internal int currElement;

@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// A delegating Directory that records which files were written to and deleted.
+/// </summary>
 public sealed class TrackingDirectoryWrapper : FilterDirectory
 {
     private readonly ICollection<string> createdFileNames = Collections.SynchronizedSet(new HashSet<string>());

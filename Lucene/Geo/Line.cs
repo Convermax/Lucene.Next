@@ -2,6 +2,19 @@ using System.Text;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Represents a line on the earth's surface. You can construct the Line directly with <c>double[]</c> coordinates.
+/// </para>
+/// <para>
+/// NOTES:
+/// </para>
+/// <list type="number">
+/// <item><description>All latitude/longitude values must be in decimal degrees.</description></item>
+/// <item><description>For more advanced GeoSpatial indexing and query operations see the <c>spatial-extras</c>
+///       module</description></item>
+/// </list>
+/// </summary>
 public class Line : LatLonGeometry
 {
     /// <summary>

@@ -3,13 +3,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Cjk;
 
+/// <summary>
+/// An <see cref="Lucene.Analysis.Analyzer"/> that tokenizes text with <see cref="StandardTokenizer"/>, normalizes content with
+/// <see cref="CJKWidthFilter"/>, folds case with <c>LowerCaseFilter</c>, forms bigrams of CJK with <see cref="CJKBigramFilter"/>, and filters stopwords with <c>StopFilter</c>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class CJKAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
+    /// <para>
     /// File containing default CJK stopwords.
-    ///
-    /// <p>Currently it contains some common English words that are not usually useful for searching
+    /// </para>
+    /// <para>
+    /// Currently it contains some common English words that are not usually useful for searching
     /// and some double-byte interpunctions.
+    /// </para>
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Cjk.stopwords.txt";
     /// <summary>
@@ -40,7 +48,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer which removes words in {@link #getDefaultStopSet()}.
+    /// Builds an analyzer which removes words in <see cref="GetDefaultStopSet()"/>.
     /// </summary>
     public CJKAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {

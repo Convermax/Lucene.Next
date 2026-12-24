@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml;
 
+/// <summary>
+/// Factory for <see cref="QueryBuilder"/>
+/// </summary>
 public class QueryBuilderFactory : QueryBuilder
 {
     internal Dictionary<string, QueryBuilder> builders = new Dictionary();

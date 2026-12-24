@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="MatchAllDocsQuery"/> object from a <see cref="MatchAllDocsQueryNode"/> object.
+/// </summary>
 public class MatchAllDocsQueryNodeBuilder : StandardQueryBuilder
 {
     public MatchAllDocsQueryNodeBuilder()

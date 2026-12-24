@@ -3,6 +3,28 @@ using static Lucene.Analysis.Standard.StandardTokenizer;
 
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Factory for <see cref="KeywordTokenizer"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_keyword" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.KeywordTokenizerFactory" maxTokenLen="256"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+///
+/// Options:
+///
+/// <list type="bullet">
+/// <item><description>maxTokenLen: max token length, should be greater than 0 and less than
+///       MAX_TOKEN_LENGTH_LIMIT (1024*1024). It is rare to need to change this else <see cref="KeywordTokenizer"/>::DEFAULT_BUFFER_SIZE</description></item>
+/// </list>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class KeywordTokenizerFactory : TokenizerFactory
 {
     /// <summary>

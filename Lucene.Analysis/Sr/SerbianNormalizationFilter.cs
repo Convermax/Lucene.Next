@@ -2,6 +2,18 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Sr;
 
+/// <summary>
+/// <para>
+/// Normalizes Serbian Cyrillic and Latin characters to "bald" Latin.
+/// </para>
+/// <para>
+/// Cyrillic characters are first converted to Latin; then, Latin characters have their diacritics
+/// removed, with the exception of đ which is converted to dj.
+/// </para>
+/// <para>
+/// Note that it expects lowercased input.
+/// </para>
+/// </summary>
 public sealed class SerbianNormalizationFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

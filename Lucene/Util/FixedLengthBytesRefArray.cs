@@ -1,5 +1,17 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Just like <see cref="BytesRefArray"/> except all values have the same length.
+/// </para>
+/// <para>
+/// <b>Note: This class is not Thread-Safe!</b>
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
 {
     private readonly int valueLength;
@@ -15,7 +27,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     private int nextEntry;
     private byte[][] blocks;
     /// <summary>
-    /// Creates a new {@link BytesRefArray} with a counter to track allocated bytes
+    /// Creates a new <see cref="BytesRefArray"/> with a counter to track allocated bytes
     /// </summary>
     public FixedLengthBytesRefArray(int valueLength)
     {
@@ -27,7 +39,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Clears this {@link BytesRefArray}
+    /// Clears this <see cref="BytesRefArray"/>
     /// </summary>
     public void Clear()
     {
@@ -38,9 +50,9 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Appends a copy of the given {@link BytesRef} to this {@link BytesRefArray}.
+    /// Appends a copy of the given <see cref="BytesRef"/> to this <see cref="BytesRefArray"/>.
     /// </summary>
-    /// <param name = "bytes">the bytes to append</param>
+    /// <param name="bytes">the bytes to append</param>
     /// <returns>the index of the appended bytes</returns>
     public int Append(BytesRef bytes)
     {
@@ -70,12 +82,12 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns the <i>n'th</i> element of this {@link FixedLengthBytesRefArray}
+    /// Returns the <i>n'th</i> element of this <see cref="FixedLengthBytesRefArray"/>
     /// </summary>
-    /// <param name = "spare">a spare {@link BytesRef} instance. The length of this spare should be equal to the
+    /// <param name="spare">a spare <see cref="BytesRef"/> instance. The length of this spare should be equal to the
     ///     fixed length.</param>
-    /// <param name = "index">the elements index to retrieve</param>
-    /// <returns>the <i>n'th</i> element of this {@link FixedLengthBytesRefArray}</returns>
+    /// <param name="index">the elements index to retrieve</param>
+    /// <returns>the <i>n'th</i> element of this <see cref="FixedLengthBytesRefArray"/></returns>
     public BytesRef Get(BytesRef spare, int index)
     {
         Objects.CheckIndex(index, size);
@@ -89,9 +101,9 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns the current size of this {@link FixedLengthBytesRefArray}
+    /// Returns the current size of this <see cref="FixedLengthBytesRefArray"/>
     /// </summary>
-    /// <returns>the current size of this {@link FixedLengthBytesRefArray}</returns>
+    /// <returns>the current size of this <see cref="FixedLengthBytesRefArray"/></returns>
     public int Size()
     {
         return size;
@@ -138,12 +150,16 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns a {@link BytesRefIterator} with point in time semantics. The iterator provides access
-    /// to all so far appended {@link BytesRef} instances.
-    ///
-    /// <p>The iterator will iterate the byte values in the order specified by the comparator.
-    ///
-    /// <p>This is a non-destructive operation.
+    /// <para>
+    /// Returns a <see cref="BytesRefIterator"/> with point in time semantics. The iterator provides access
+    /// to all so far appended <see cref="BytesRef"/> instances.
+    /// </para>
+    /// <para>
+    /// The iterator will iterate the byte values in the order specified by the comparator.
+    /// </para>
+    /// <para>
+    /// This is a non-destructive operation.
+    /// </para>
     /// </summary>
     public BytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
     {

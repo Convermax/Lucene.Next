@@ -2,6 +2,15 @@ using Lucene.Analysis.Standard;
 
 namespace Lucene.Analysis.Shingle;
 
+/// <summary>
+/// <para>
+/// A ShingleAnalyzerWrapper wraps a <see cref="ShingleFilter"/> around another <see cref="Lucene.Analysis.Analyzer"/>.
+/// </para>
+/// <para>
+/// A shingle is another name for a token based n-gram.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;
@@ -64,14 +73,14 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
     }
 
     /// <summary>
-    /// Wraps {@link StandardAnalyzer}.
+    /// Wraps <see cref="StandardAnalyzer"/>.
     /// </summary>
     public ShingleAnalyzerWrapper() : this(ShingleFilter.DEFAULT_MIN_SHINGLE_SIZE, ShingleFilter.DEFAULT_MAX_SHINGLE_SIZE)
     {
     }
 
     /// <summary>
-    /// Wraps {@link StandardAnalyzer}.
+    /// Wraps <see cref="StandardAnalyzer"/>.
     /// </summary>
     public ShingleAnalyzerWrapper(int minShingleSize, int maxShingleSize) : this(new StandardAnalyzer(), minShingleSize, maxShingleSize)
     {

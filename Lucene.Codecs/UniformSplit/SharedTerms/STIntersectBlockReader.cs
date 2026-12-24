@@ -5,6 +5,11 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// The "intersect" <c>Lucene.Index.TermsEnum</c> response to <see cref="STUniformSplitTerms.Intersect(CompiledAutomaton, BytesRef)"/>, intersecting the terms with an
+/// automaton.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class STIntersectBlockReader : IntersectBlockReader
 {
     protected readonly FieldInfos fieldInfos;
@@ -42,7 +47,7 @@ public class STIntersectBlockReader : IntersectBlockReader
     }
 
     /// <summary>
-    /// Reads the {@link BlockTermState} on the current line for the specific field corresponding to
+    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> on the current line for the specific field corresponding to
     /// this reader. Returns null if the term does not occur for the field.
     /// </summary>
     protected override BlockTermState ReadTermState()

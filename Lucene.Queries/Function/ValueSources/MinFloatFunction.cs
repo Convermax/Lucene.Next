@@ -1,5 +1,8 @@
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>MinFloatFunction</c> returns the min of its components.
+/// </summary>
 public class MinFloatFunction : MultiFloatFunction
 {
     public MinFloatFunction(ValueSource[] sources) : base(sources)
@@ -33,10 +36,10 @@ public class MinFloatFunction : MultiFloatFunction
     }
 
     /// <summary>
-    /// True if <em>any</em> of the specified <code>values</code> {@link FunctionValues#exists} for the
+    /// True if <i>any</i> of the specified <c>values</c> <see cref="Lucene.Queries.Function.FunctionValues.Exists"/> for the
     /// specified doc, else false.
     /// </summary>
-    /// <remarks>@seeMultiFunction#anyExists</remarks>
+    /// <seealso cref="MultiFunction.AnyExists(int, FunctionValues[])"/>
     protected override bool Exists(int doc, FunctionValues[] valsArr)
     {
         return MultiFunction.AnyExists(doc, valsArr);

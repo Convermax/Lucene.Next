@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Th;
 
+/// <summary>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Thai language. It uses <c>java.text.BreakIterator</c> to break words.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class ThaiAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -60,12 +64,10 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     ThaiTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter}, {@link
-    ///     ThaiNormalizationFilter}, {@link ThaiRepeatFilter} and {@link StopFilter}</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="ThaiTokenizer"/> filtered with <see cref="LowerCaseFilter"/>, <see cref="DecimalDigitFilter"/>, <see cref="ThaiNormalizationFilter"/>, <see cref="ThaiRepeatFilter"/> and <see cref="StopFilter"/></returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new ThaiTokenizer();

@@ -4,6 +4,24 @@ using Lucene.Analysis.CharFilters;
 
 namespace Lucene.Analysis.Pattern;
 
+/// <summary>
+/// <para>
+/// CharFilter that uses a regular expression for the target of replace string. The pattern match
+/// will be done in each "block" in char stream.
+/// </para>
+/// <para>
+/// ex1) source="aa  bb aa bb", pattern="(aa)\\s+(bb)" replacement="$1#$2"<br/>
+/// output="aa#bb aa#bb" NOTE: If you produce a phrase that has different length to source
+/// string and the field is used for highlighting for a term of the phrase, you will face a trouble.
+/// </para>
+/// <para>
+/// ex2) source="aa123bb", pattern="(aa)\\d+(bb)" replacement="$1 $2"<br/>
+/// output="aa bb"<br/>
+/// and you want to search bb and highlight it, you will get<br/>
+/// highlight snippet="aa1&lt;em&gt;23bb&lt;/em&gt;"
+/// </para>
+/// </summary>
+/// <remarks>Since: Solr 1.5</remarks>
 public class PatternReplaceCharFilter : BaseCharFilter
 {
     private readonly Regex pattern;

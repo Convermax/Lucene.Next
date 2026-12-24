@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Maintains the maximum score and its corresponding document id concurrently
+/// </summary>
 internal sealed class MaxScoreAccumulator
 {
     // we use 2^10-1 to check the remainder with a bitwise operation

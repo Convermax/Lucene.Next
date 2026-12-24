@@ -5,6 +5,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds updates of a single DocValues field, for a set of documents within one segment.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal abstract class DocValuesFieldUpdates : Accountable
 {
     protected static readonly int PAGE_SIZE = 1024;
@@ -275,15 +279,14 @@ internal abstract class DocValuesFieldUpdates : Accountable
     internal abstract void Add(int doc, long value);
     internal abstract void Add(int doc, BytesRef value);
     /// <summary>
-    /// Adds the value for the given docID. This method prevents conditional calls to {@link
-    /// Iterator#longValue()} or {@link Iterator#binaryValue()} since the implementation knows if it's
+    /// Adds the value for the given docID. This method prevents conditional calls to <c>IEnumerator.LongValue()</c> or <c>IEnumerator.BinaryValue()</c> since the implementation knows if it's
     /// a long value iterator or binary value
     /// </summary>
     internal abstract void Add(int docId, Iterator iterator);
+    // TODO: also use this for merging, instead of having to write through to disk first
     /// <summary>
-    /// Returns an {@link Iterator} over the updated documents and their values.
+    /// Returns an <see cref="IEnumerator{T}"/> over the updated documents and their values.
     /// </summary>
-     // TODO: also use this for merging, instead of having to write through to disk first
     internal abstract Iterator GetEnumerator();
     /// <summary>
     /// Freezes internal data structures and sorts updates by docID for efficient iteration.

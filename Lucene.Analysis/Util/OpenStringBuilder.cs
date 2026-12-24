@@ -2,6 +2,9 @@ using System.Text;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// A StringBuilder that allows one to access the array.
+/// </summary>
 public class OpenStringBuilder : IAppendable, ICharSequence
 {
     protected char[] buf;

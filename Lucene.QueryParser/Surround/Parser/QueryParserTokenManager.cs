@@ -3,6 +3,9 @@ using Lucene.QueryParsers.CharStreams;
 
 namespace Lucene.QueryParsers.Surround.Parser;
 
+/// <summary>
+/// Token Manager.
+/// </summary>
 public class QueryParserTokenManager : QueryParserConstants
 {
     // Debug output.

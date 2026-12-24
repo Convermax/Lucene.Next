@@ -3,6 +3,12 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Contains functionality common to both <see cref="MultiTermQueryConstantScoreBlendedWrapper{T}"/> and
+/// <see cref="MultiTermQueryConstantScoreWrapper{T}"/>. Internal implementation detail only. Not meant as an
+/// extension point for users.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, Accountable
     where Q : MultiTermQuery
 {
@@ -109,13 +115,13 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         }
 
         /// <summary>
-        /// Rewrite the query as either a {@link Weight} or a {@link DocIdSetIterator} wrapped in a
-        /// {@link WeightOrDocIdSetIterator}. Before this is called, the weight will attempt to "collect"
+        /// Rewrite the query as either a <see cref="Weight"/> or a <see cref="DocIdSetIterator"/> wrapped in a
+        /// <c>Lucene.Search.AbstractMultiTermQueryConstantScoreWrapper.WeightOrDocIdSetIterator</c>. Before this is called, the weight will attempt to "collect"
         /// found terms up to a threshold. If fewer terms than the threshold are found, the query will
-        /// simply be rewritten into a {@link BooleanQuery} and this method will not be called. This will
+        /// simply be rewritten into a <see cref="BooleanQuery"/> and this method will not be called. This will
         /// only be called if it is determined there are more found terms. At the point this method is
-        /// invoked, {@code termsEnum} will be positioned on the next "uncollected" term. The terms that
-        /// were already collected will be in {@code collectedTerms}.
+        /// invoked, <c>termsEnum</c> will be positioned on the next "uncollected" term. The terms that
+        /// were already collected will be in <c>collectedTerms</c>.
         /// </summary>
         protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost);
         private WeightOrDocIdSetIterator RewriteAsBooleanQuery(LeafReaderContext context, IList<TermAndState> collectedTerms)

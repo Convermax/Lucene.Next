@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Controls how much information is stored in the postings lists.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public enum IndexOptions
 {
     // NOTE: order is important here; enum ordinals can be used to compare options.
@@ -15,7 +19,7 @@ public enum IndexOptions
     DOCS,
     /// <summary>
     /// Only documents and term frequencies are indexed: positions are omitted. This enables normal
-    /// scoring, except {@link PhraseQuery} and other positional queries will throw an exception.
+    /// scoring, except <see cref="Lucene.Search.PhraseQuery"/> and other positional queries will throw an exception.
     /// </summary>
     DOCS_AND_FREQS,
     /// <summary>

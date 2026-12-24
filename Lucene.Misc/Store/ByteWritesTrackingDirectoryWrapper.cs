@@ -2,6 +2,9 @@ using Lucene.Store;
 
 namespace Lucene.Misc.Store;
 
+/// <summary>
+/// <see cref="FilterDirectory"/> that tracks write amplification factor
+/// </summary>
 public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
 {
     private readonly AtomicInt64 flushedBytes = new AtomicInt64();

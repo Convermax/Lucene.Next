@@ -1,9 +1,23 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// <para>
+/// Bayesian smoothing using Dirichlet priors as implemented in the Indri Search engine
+/// (http://www.lemurproject.org/indri.php). Indri Dirichelet Smoothing!
+/// </para>
+/// <code>
+/// tf_E + mu*P(t|D) P(t|E)= documentLength + documentMu
+/// mu*P(t|C) + tf_D where P(t|D)= doclen + mu
+/// </code>
+/// <para>
+/// A larger value for mu, produces more smoothing. Smoothing is most important for short
+/// documents where the probabilities are more granular.
+/// </para>
+/// </summary>
 public class IndriDirichletSimilarity : LMSimilarity
 {
     /// <summary>
-    /// The &mu; parameter.
+    /// The μ parameter.
     /// </summary>
     private readonly float mu;
     /// <summary>
@@ -15,7 +29,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Instantiates the similarity with the provided &mu; parameter.
+    /// Instantiates the similarity with the provided μ parameter.
     /// </summary>
     public IndriDirichletSimilarity(CollectionModel collectionModel, float mu) : base(collectionModel)
     {
@@ -23,7 +37,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Instantiates the similarity with the provided &mu; parameter.
+    /// Instantiates the similarity with the provided μ parameter.
     /// </summary>
     public IndriDirichletSimilarity(float mu)
     {
@@ -31,14 +45,14 @@ public class IndriDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Instantiates the similarity with the default &mu; value of 2000.
+    /// Instantiates the similarity with the default μ value of 2000.
     /// </summary>
     public IndriDirichletSimilarity(CollectionModel collectionModel) : this(collectionModel, 2000)
     {
     }
 
     /// <summary>
-    /// Instantiates the similarity with the default &mu; value of 2000.
+    /// Instantiates the similarity with the default μ value of 2000.
     /// </summary>
     public IndriDirichletSimilarity() : this(new IndriCollectionModel(), 2000)
     {
@@ -67,7 +81,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Returns the &mu; parameter.
+    /// Returns the μ parameter.
     /// </summary>
     public virtual float GetMu()
     {
@@ -80,8 +94,8 @@ public class IndriDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Models {@code p(w|C)} as the number of occurrences of the term in the collection, divided by
-    /// the total number of tokens {@code + 1}.
+    /// Models <c>p(w|C)</c> as the number of occurrences of the term in the collection, divided by
+    /// the total number of tokens <c>+ 1</c>.
     /// </summary>
     public class IndriCollectionModel : CollectionModel
     {

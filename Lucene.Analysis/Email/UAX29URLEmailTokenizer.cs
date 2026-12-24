@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Email;
 
+/// <summary>
+/// This class implements Word Break rules from the Unicode Text Segmentation algorithm, as specified
+/// in <see href="http://unicode.org/reports/tr29/">Unicode Standard Annex #29</see> URLs and email
+/// addresses are also tokenized according to the relevant RFCs.
+/// </summary>
 public sealed class UAX29URLEmailTokenizer : Tokenizer
 {
     /// <summary>
@@ -75,11 +80,10 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
     /// <summary>
     /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
-    /// increase this max length, and then use {@code LengthFilter} to remove long tokens. The default
-    /// is {@link UAX29URLEmailAnalyzer#DEFAULT_MAX_TOKEN_LENGTH}.
+    /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
+    /// is <see cref="UAX29URLEmailAnalyzer.DEFAULT_MAX_TOKEN_LENGTH"/>.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the given length is outside of the range [1, {@value
-    ///     #MAX_TOKEN_LENGTH_LIMIT}].</exception>
+    /// <exception cref="ArgumentException">if the given length is outside of the range [1, <see cref="MAX_TOKEN_LENGTH_LIMIT"/>].</exception>
     public void SetMaxTokenLength(int length)
     {
         if (length < 1)
@@ -98,16 +102,14 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
         }
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setMaxTokenLength</remarks>
+    /// <seealso cref="SetMaxTokenLength"/>
     public int GetMaxTokenLength()
     {
         return maxTokenLength;
     }
 
     /// <summary>
-    /// Creates a new instance of the UAX29URLEmailTokenizer. Attaches the <code>input</code> to the
+    /// Creates a new instance of the UAX29URLEmailTokenizer. Attaches the <c>input</c> to the
     /// newly created JFlex scanner.
     /// </summary>
     public UAX29URLEmailTokenizer()
@@ -117,7 +119,7 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new UAX29URLEmailTokenizer with a given {@link AttributeFactory}
+    /// Creates a new UAX29URLEmailTokenizer with a given <see cref="AttributeFactory"/>
     /// </summary>
     public UAX29URLEmailTokenizer(AttributeFactory factory) : base(factory)
     {

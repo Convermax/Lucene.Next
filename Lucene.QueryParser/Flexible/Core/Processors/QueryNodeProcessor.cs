@@ -15,24 +15,45 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
+/// <summary>
+/// <para>
+/// A <see cref="QueryNodeProcessor"/> is an interface for classes that process a <see cref="QueryNode"/> tree.
+/// </para>
+/// <para>
+/// The implementor of this class should perform some operation on a query node tree and return
+/// the same or another query node tree.
+/// </para>
+/// <para>
+/// It also may carry a <see cref="QueryConfigHandler"/> object that contains configuration about the
+/// query represented by the query tree or the collection/index where it's intended to be executed.
+/// </para>
+/// <para>
+/// In case there is any <see cref="QueryConfigHandler"/> associated to the query tree to be processed,
+/// it should be set using <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>
+/// before <c>QueryNodeProcessor.Process(QueryNode)</c> is invoked.
+/// </para>
+/// </summary>
+/// <seealso cref="QueryNode"/>
+/// <seealso cref="QueryNodeProcessor"/>
+/// <seealso cref="QueryConfigHandler"/>
 public interface QueryNodeProcessor
 {
     /// <summary>
     /// Processes a query node tree. It may return the same or another query tree. I should never
-    /// return <code>null</code>.
+    /// return <c>null</c>.
     /// </summary>
-    /// <param name = "queryTree">tree root node</param>
+    /// <param name="queryTree">tree root node</param>
     /// <returns>the processed query tree</returns>
     QueryNode Process(QueryNode queryTree);
     /// <summary>
-    /// Sets the {@link QueryConfigHandler} associated to the query tree.
+    /// Sets the <see cref="QueryConfigHandler"/> associated to the query tree.
     /// </summary>
     void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler);
     /// <summary>
-    /// Returns the {@link QueryConfigHandler} associated to the query tree if any, otherwise it
-    /// returns <code>null</code>
+    /// Returns the <see cref="QueryConfigHandler"/> associated to the query tree if any, otherwise it
+    /// returns <c>null</c>
     /// </summary>
-    /// <returns>the {@link QueryConfigHandler} associated to the query tree if any, otherwise it
-    ///     returns <code>null</code></returns>
+    /// <returns>the <see cref="QueryConfigHandler"/> associated to the query tree if any, otherwise it
+    ///     returns <c>null</c></returns>
     QueryConfigHandler GetQueryConfigHandler();
 }

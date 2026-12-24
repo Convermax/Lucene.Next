@@ -3,6 +3,40 @@ using System.Text;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 
+/// <summary>
+/// <para>
+/// <para><b>Ternary Search Tree.</b></para>
+/// </para>
+/// <para>
+/// A ternary search tree is a hybrid between a binary tree and a digital search tree (trie). Keys
+/// are limited to strings. A data value of type char is stored in each leaf node. It can be used as
+/// an index (or pointer) to the data. Branches that only contain one key are compressed to one node
+/// by storing a pointer to the trailer substring of the key. This class is intended to serve as base
+/// class or helper class to implement Dictionary collections or the like. Ternary trees have some
+/// nice properties as the following: the tree can be traversed in sorted order, partial matches
+/// (wildcard) can be implemented, retrieval of all keys within a given distance from the target,
+/// etc. The storage requirements are higher than a binary tree but a lot less than a trie.
+/// Performance is comparable with a hash table, sometimes it outperforms a hash function (most of
+/// the time can determine a miss faster than a hash).
+/// </para>
+/// <para>
+/// The main purpose of this java port is to serve as a base for implementing TeX's hyphenation
+/// algorithm (see The TeXBook, appendix H). Each language requires from 5000 to 15000 hyphenation
+/// patterns which will be keys in this tree. The strings patterns are usually small (from 2 to 5
+/// characters), but each char in the tree is stored in a node. Thus memory usage is the main
+/// concern. We will sacrifice 'elegance' to keep memory requirements to the minimum. Using java's
+/// char type as pointer (yes, I know pointer it is a forbidden word in java) we can keep the size of
+/// the node to be just 8 bytes (3 pointers and the data char). This gives room for about 65000
+/// nodes. In my tests the english patterns took 7694 nodes and the german patterns 10055 nodes, so I
+/// think we are safe.
+/// </para>
+/// <para>
+/// All said, this is a map with strings as keys and char as value. Pretty limited!. It can be
+/// extended to a general map by using the string representation of an object and using the char
+/// value as an index to an array that contains the object values. This class has been taken from the
+/// Apache FOP project (http://xmlgraphics.apache.org/fop/). They have been slightly modified.
+/// </para>
+/// </summary>
 public class TernaryTree : ICloneable
 {
     /*
@@ -25,15 +59,17 @@ public class TernaryTree : ICloneable
     /// </summary>
     protected char[] eq;
     /// <summary>
+    /// <para>
     /// The character stored in this node: splitchar. Two special values are reserved:
-    ///
-    /// <ul>
-    ///   <li>0x0000 as string terminator
-    ///   <li>0xFFFF to indicate that the branch starting at this node is compressed
-    /// </ul>
-    ///
-    /// <p>This shouldn't be a problem if we give the usual semantics to strings since 0xFFFF is
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>0x0000 as string terminator</description></item>
+    /// <item><description>0xFFFF to indicate that the branch starting at this node is compressed</description></item>
+    /// </list>
+    /// <para>
+    /// This shouldn't be a problem if we give the usual semantics to strings since 0xFFFF is
     /// guaranteed not to be an Unicode character.
+    /// </para>
     /// </summary>
     protected char[] sc;
     /// <summary>
@@ -464,7 +500,7 @@ public class TernaryTree : ICloneable
     /// <summary>
     /// Enumeration over TST keys
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class Iterator : Enumeration<string>
     {
         /// <summary>

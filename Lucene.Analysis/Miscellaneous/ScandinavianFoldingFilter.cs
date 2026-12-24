@@ -3,6 +3,36 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// This filter folds Scandinavian characters åÅäæÄÆ-&gt;a and öÖøØ-&gt;o. It also discriminate
+/// against use of double vowels aa, ae, ao, oe and oo, leaving just the first one.
+/// </para>
+/// <para>
+/// It's a semantically more destructive solution than <see cref="ScandinavianNormalizationFilter"/> but
+/// can in addition help with matching raksmorgas as räksmörgås.
+/// </para>
+/// <para>
+/// blåbærsyltetøj == blåbärsyltetöj == blaabaarsyltetoej == blabarsyltetoj räksmörgås ==
+/// ræksmørgås == ræksmörgaos == raeksmoergaas == raksmorgas
+/// </para>
+/// <para>
+/// Background: Swedish åäö are in fact the same letters as Norwegian and Danish åæø and thus
+/// interchangeable when used between these languages. They are however folded differently when
+/// people type them on a keyboard lacking these characters.
+/// </para>
+/// <para>
+/// In that situation almost all Swedish people use a, a, o instead of å, ä, ö.
+/// </para>
+/// <para>
+/// Norwegians and Danes on the other hand usually type aa, ae and oe instead of å, æ and ø. Some
+/// do however use a, a, o, oo, ao and sometimes permutations of everything above.
+/// </para>
+/// <para>
+/// This filter solves that mismatch problem, but might also cause new.
+/// </para>
+/// </summary>
+/// <seealso cref="ScandinavianNormalizationFilter"/>
 public sealed class ScandinavianFoldingFilter : TokenFilter
 {
     public ScandinavianFoldingFilter(TokenStream input) : base(input)

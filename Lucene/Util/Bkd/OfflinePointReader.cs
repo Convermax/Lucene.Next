@@ -3,6 +3,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Reads points from disk in a fixed-with format, previously written with <see cref="OfflinePointWriter"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class OfflinePointReader : PointReader
 {
     internal long countLeft;

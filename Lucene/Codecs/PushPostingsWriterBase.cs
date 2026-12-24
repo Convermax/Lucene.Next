@@ -3,17 +3,24 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Extension of <see cref="PostingsWriterBase"/>, adding a push API for writing each element of the
+/// postings. This API is somewhat analogous to an XML SAX API, while <see cref="PostingsWriterBase"/> is
+/// more like an XML DOM API.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="PostingsReaderBase"/>
 public abstract class PushPostingsWriterBase : PostingsWriterBase
 {
     // Reused in writeTerm
     private PostingsEnum postingsEnum;
     private int enumFlags;
     /// <summary>
-    /// {@link FieldInfo} of current field being written.
+    /// <see cref="FieldInfo"/> of current field being written.
     /// </summary>
     protected FieldInfo fieldInfo;
     /// <summary>
-    /// {@link IndexOptions} of current field being written
+    /// <see cref="IndexOptions"/> of current field being written
     /// </summary>
     protected IndexOptions indexOptions;
     /// <summary>
@@ -44,12 +51,12 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
     /// </summary>
     public abstract BlockTermState NewTermState();
     /// <summary>
-    /// Start a new term. Note that a matching call to {@link #finishTerm(BlockTermState)} is done,
+    /// Start a new term. Note that a matching call to <see cref="FinishTerm(BlockTermState)"/> is done,
     /// only if the term has at least one document.
     /// </summary>
     public abstract void StartTerm(NumericDocValues norms);
     /// <summary>
-    /// Finishes the current term. The provided {@link BlockTermState} contains the term's summary
+    /// Finishes the current term. The provided <see cref="BlockTermState"/> contains the term's summary
     /// statistics, and will holds metadata from PBF when returned
     /// </summary>
     public abstract void FinishTerm(BlockTermState state);
@@ -178,15 +185,15 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
     }
 
     /// <summary>
-    /// Adds a new doc in this term. <code>freq</code> will be -1 when term frequencies are omitted for
+    /// Adds a new doc in this term. <c>freq</c> will be -1 when term frequencies are omitted for
     /// the field.
     /// </summary>
     public abstract void StartDoc(int docID, int freq);
     /// <summary>
     /// Add a new position and payload, and start/end offset. A null payload means no payload; a
-    /// non-null payload with zero length also means no payload. Caller may reuse the {@link BytesRef}
-    /// for the payload between calls (method must fully consume the payload). <code>startOffset</code>
-    /// and <code>endOffset</code> will be -1 when offsets are not indexed.
+    /// non-null payload with zero length also means no payload. Caller may reuse the <see cref="BytesRef"/>
+    /// for the payload between calls (method must fully consume the payload). <c>startOffset</c>
+    /// and <c>endOffset</c> will be -1 when offsets are not indexed.
     /// </summary>
     public abstract void AddPosition(int position, BytesRef payload, int startOffset, int endOffset);
     /// <summary>

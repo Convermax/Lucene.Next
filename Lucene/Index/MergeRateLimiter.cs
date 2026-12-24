@@ -3,6 +3,11 @@ using static Lucene.Index.MergePolicy.OneMergeProgress;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This is the <see cref="RateLimiter"/> that <see cref="IndexWriter"/> assigns to each running merge, to give
+/// <see cref="MergeScheduler"/>s ionice like control.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class MergeRateLimiter : RateLimiter
 {
     private static readonly int MIN_PAUSE_CHECK_MSEC = 25;
@@ -90,9 +95,8 @@ public class MergeRateLimiter : RateLimiter
     }
 
     /// <summary>
-    /// Returns the number of nanoseconds spent in a paused state or <code>-1</code> if no pause was
-    /// applied. If the thread needs pausing, this method delegates to the linked {@link
-    /// OneMergeProgress}.
+    /// Returns the number of nanoseconds spent in a paused state or <c>-1</c> if no pause was
+    /// applied. If the thread needs pausing, this method delegates to the linked <see cref="Lucene.Index.MergePolicy.OneMergeProgress"/>.
     /// </summary>
     private long MaybePause(long bytes)
     {

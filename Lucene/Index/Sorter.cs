@@ -4,11 +4,15 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Sorts documents of a given index by returning a permutation on the document IDs.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Sorter
 {
     internal readonly Sort sort;
     /// <summary>
-    /// Creates a new Sorter to sort the index with {@code sort}
+    /// Creates a new Sorter to sort the index with <c>sort</c>
     /// </summary>
     internal Sorter(Sort sort)
     {
@@ -21,8 +25,7 @@ public sealed class Sorter
     }
 
     /// <summary>
-    /// A permutation of doc IDs. For every document ID between <code>0</code> and {@link
-    /// IndexReader#maxDoc()}, <code>oldToNew(newToOld(docID))</code> must return <code>docID</code>.
+    /// A permutation of doc IDs. For every document ID between <c>0</c> and <see cref="IndexReader.MaxDoc()"/>, <c>oldToNew(newToOld(docID))</c> must return <c>docID</c>.
     /// </summary>
     public abstract class DocMap
     {
@@ -42,15 +45,13 @@ public sealed class Sorter
         /// </summary>
         public abstract int NewToOld(int docID);
         /// <summary>
-        /// Return the number of documents in this map. This must be equal to the {@link
-        /// lucene.index.LeafReader#maxDoc() number of documents} of the {@link
-        /// lucene.index.LeafReader} which is sorted.
+        /// Return the number of documents in this map. This must be equal to the number of documents of the <c>lucene.index.LeafReader</c> which is sorted.
         /// </summary>
         public abstract int Size();
     }
 
     /// <summary>
-    /// Check consistency of a {@link DocMap}, useful for assertions.
+    /// Check consistency of a <see cref="DocMap"/>, useful for assertions.
     /// </summary>
     internal static bool IsConsistent(DocMap docMap)
     {
@@ -170,15 +171,19 @@ public sealed class Sorter
     }
 
     /// <summary>
+    /// <para>
     /// Returns a mapping from the old document ID to its new location in the sorted index.
-    /// Implementations can use the auxiliary {@link #sort(int, IndexSorter.DocComparator)} to compute
+    /// Implementations can use the auxiliary <see cref="Sort(int, IndexSorter.DocComparator)"/> to compute
     /// the old-to-new permutation given a list of documents and their corresponding values.
-    ///
-    /// <p>A return value of <code>null</code> is allowed and means that <code>reader</code> is already
+    /// </para>
+    /// <para>
+    /// A return value of <c>null</c> is allowed and means that <c>reader</c> is already
     /// sorted.
-    ///
-    /// <p><b>NOTE:</b> deleted documents are expected to appear in the mapping as well, they will
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> deleted documents are expected to appear in the mapping as well, they will
     /// however be marked as deleted in the sorted view.
+    /// </para>
     /// </summary>
     internal DocMap Sort(LeafReader reader)
     {
@@ -238,11 +243,14 @@ public sealed class Sorter
     }
 
     /// <summary>
-    /// Returns the identifier of this {@link Sorter}.
-    ///
-    /// <p>This identifier is similar to {@link Object#hashCode()} and should be chosen so that two
+    /// <para>
+    /// Returns the identifier of this <c>Sorter</c>.
+    /// </para>
+    /// <para>
+    /// This identifier is similar to <c>object.GetHashCode()</c> and should be chosen so that two
     /// instances of this class that sort documents likewise will have the same identifier. On the
-    /// contrary, this identifier should be different on different {@link Sort sorts}.
+    /// contrary, this identifier should be different on different <see cref="Lucene.Search.Sort">sorts</see>.
+    /// </para>
     /// </summary>
     public string GetID()
     {
@@ -255,7 +263,7 @@ public sealed class Sorter
     }
 
     /// <summary>
-    /// A {@link DocMap} that can keep oldToNew in either packed or unpacked form.
+    /// A <see cref="DocMap"/> that can keep oldToNew in either packed or unpacked form.
     /// </summary>
     internal sealed class PackableDocMap : DocMap
     {

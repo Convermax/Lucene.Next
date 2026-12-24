@@ -8,6 +8,10 @@ using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Buffers up pending byte[] per doc, deref and sorting via int ord, then flushes when segment
+/// flushes.
+/// </summary>
 internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 {
     internal readonly BytesRefHash hash;
@@ -77,13 +81,16 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     }
 
     /// <summary>
-    /// Bulk-adds dictionary-encoded values from a tuple cursor. Each {@code (docID, ordinal)} pair is
+    /// <para>
+    /// Bulk-adds dictionary-encoded values from a tuple cursor. Each <c>(docID, ordinal)</c> pair is
     /// translated to the writer's internal hash term ID on first sight per distinct ordinal;
     /// subsequent docs that use the same ordinal pay only an array lookup. Doc-ids from the cursor are
-    /// batch-local and are offset by {@code baseDocID} to produce segment-level ids; they must be
+    /// batch-local and are offset by <c>baseDocID</c> to produce segment-level ids; they must be
     /// strictly increasing (at most one value per doc).
-    ///
-    /// <p>All ordinals must be in {@code [0, dictionary.length)}.
+    /// </para>
+    /// <para>
+    /// All ordinals must be in <c>[0, dictionary.length)</c>.
+    /// </para>
     /// </summary>
     internal virtual void AddOrdinalTuples(int baseDocID, IList<BytesRef> dictionary, OrdinalsTupleCursor cursor)
     {
@@ -110,12 +117,14 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     }
 
     /// <summary>
-    /// Bulk-adds one dictionary-encoded value per consecutive doc-id starting at {@code firstDocID}.
-    /// The cursor provides exactly one ordinal per doc; all ordinals must be in {@code [0,
-    /// dictionary.length)}.
-    ///
-    /// <p>This path performs one {@code BytesRefHash} lookup per distinct used dictionary entry rather
+    /// <para>
+    /// Bulk-adds one dictionary-encoded value per consecutive doc-id starting at <c>firstDocID</c>.
+    /// The cursor provides exactly one ordinal per doc; all ordinals must be in <c>[0, dictionary.length)</c>.
+    /// </para>
+    /// <para>
+    /// This path performs one <c>BytesRefHash</c> lookup per distinct used dictionary entry rather
     /// than one per document.
+    /// </para>
     /// </summary>
     internal virtual void AddDenseOrdinalValues(int firstDocID, IList<BytesRef> dictionary, OrdinalsCursor cursor)
     {

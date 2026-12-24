@@ -3,16 +3,28 @@ using Lucene.Util;
 
 namespace Lucene.Misc.Search;
 
+/// <summary>
+/// <para>
+/// CollectorManager for MemoryAccountingBitsetCollector that supports concurrent search.
+/// </para>
+/// <para>
+/// Creates multiple collectors for concurrent execution; each collector only allocates a bitset
+/// for the slices it processes, and <c>Reduce</c> merges them into a single <c>Result</c> sized
+/// to the highest matched document across all collectors.
+/// </para>
+/// </summary>
 public class MemoryAccountingBitsetCollectorManager : CollectorManager<MemoryAccountingBitsetCollector, MemoryAccountingBitsetCollectorManager.Result>
 {
     /// <summary>
+    /// <para>
     /// The result of a search, containing the matched document IDs and total memory used.
-    ///
-    /// <p>The returned {@link FixedBitSet} has length {@code highestMatchedDoc + 1} when any document
-    /// matched, or {@code 1} (an empty single-word bitset) otherwise, so that iteration via {@link
-    /// FixedBitSet#nextSetBit(int)} from index {@code 0} is always safe. It is not padded to the
+    /// </para>
+    /// <para>
+    /// The returned <see cref="FixedBitSet"/> has length <c>highestMatchedDoc + 1</c> when any document
+    /// matched, or <c>1</c> (an empty single-word bitset) otherwise, so that iteration via <c>FixedBitSet.NextSetBit(int)</c> from index <c>0</c> is always safe. It is not padded to the
     /// searched index range; callers probing document ids beyond the last match should first check
-    /// {@link FixedBitSet#length()} before calling {@link FixedBitSet#get(int)}.
+    /// <c>FixedBitSet.Length()</c> before calling <c>FixedBitSet.Get(int)</c>.
+    /// </para>
     /// </summary>
     public record Result(FixedBitSet bitSet, long totalBytesUsed)
     {

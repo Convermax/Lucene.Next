@@ -2,6 +2,9 @@ using Lucene.Store;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This exception is thrown when Lucene detects an inconsistency in the index.
+/// </summary>
 public class CorruptIndexException : IOException
 {
     private readonly string message;

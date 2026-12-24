@@ -5,6 +5,59 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// An Analyzer builds TokenStreams, which analyze text. It thus represents a policy for extracting
+/// index terms from text.
+/// </para>
+/// <para>
+/// In order to define what analysis is done, subclasses must define their <see cref="Lucene.Analysis.Analyzer.TokenStreamComponents">TokenStreamComponents</see> in <c>CreateComponents(string)</c>. The components
+/// are then reused in each call to <c>TokenStream(string, TextReader)</c>.
+/// </para>
+/// <para>
+/// Simple example:
+/// </para>
+/// <code>
+/// Analyzer analyzer = new Analyzer() {
+///  @Override
+///   protected TokenStreamComponents createComponents(String fieldName) {
+///     Tokenizer source = new FooTokenizer(reader);
+///     TokenStream filter = new FooFilter(source);
+///     filter = new BarFilter(filter);
+///     return new TokenStreamComponents(source, filter);
+///   }
+///   @Override
+///   protected TokenStream normalize(String fieldName, TokenStream in) {
+///     // Assuming FooFilter is about normalization and BarFilter is about
+///     // stemming, only FooFilter should be applied
+///     return new FooFilter(in);
+///   }
+/// };
+/// </code>
+/// <para>
+/// For more examples, see the Analysis package documentation.
+/// </para>
+/// <para>
+/// For some concrete implementations bundled with Lucene, look in the analysis modules:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Common: Analyzers for
+///       indexing content in different languages and domains.</description></item>
+/// <item><description>ICU: Exposes functionality
+///       from ICU to Apache Lucene.</description></item>
+/// <item><description>Kuromoji: Morphological
+///       analyzer for Japanese text.</description></item>
+/// <item><description>Morfologik:
+///       Dictionary-driven lemmatization for the Polish language.</description></item>
+/// <item><description>Phonetic: Analysis for
+///       indexing phonetic signatures (for sounds-alike search).</description></item>
+/// <item><description>Smart Chinese: Analyzer
+///       for Simplified Chinese, which indexes words.</description></item>
+/// <item><description>Stempel: Algorithmic
+///       Stemmer for the Polish Language.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public abstract class Analyzer : IDisposable
 {
     private readonly ReuseStrategy reuseStrategy;
@@ -12,20 +65,20 @@ public abstract class Analyzer : IDisposable
     // methods:
     internal CloseableThreadLocal<object> storedValue = new CloseableThreadLocal<object>();
     /// <summary>
-    /// Create a new Analyzer, reusing the same set of components per-thread across calls to {@link
-    /// #tokenStream(String, Reader)}.
+    /// Create a new Analyzer, reusing the same set of components per-thread across calls to <see cref="TokenStream(string, TextReader)"/>.
     /// </summary>
     protected Analyzer() : this(GLOBAL_REUSE_STRATEGY)
     {
     }
 
     /// <summary>
-    /// Expert: create a new Analyzer with a custom {@link ReuseStrategy}.
-    ///
-    /// <p>NOTE: if you just want to reuse on a per-field basis, it's easier to use a subclass of
-    /// {@link AnalyzerWrapper} such as <a
-    ///href="{@docRoot}/../analysis/common/org/apache/lucene/analysis/miscellaneous/PerFieldAnalyzerWrapper.html">
-    /// PerFieldAnalyzerWrapper</a> instead.
+    /// <para>
+    /// Expert: create a new Analyzer with a custom <see cref="ReuseStrategy"/>.
+    /// </para>
+    /// <para>
+    /// NOTE: if you just want to reuse on a per-field basis, it's easier to use a subclass of
+    /// <see cref="AnalyzerWrapper"/> such as PerFieldAnalyzerWrapper instead.
+    /// </para>
     /// </summary>
     protected Analyzer(ReuseStrategy reuseStrategy)
     {
@@ -33,16 +86,15 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Creates a new {@link TokenStreamComponents} instance for this analyzer.
+    /// Creates a new <see cref="TokenStreamComponents"/> instance for this analyzer.
     /// </summary>
-    /// <param name = "fieldName">the name of the fields content passed to the {@link TokenStreamComponents}
+    /// <param name="fieldName">the name of the fields content passed to the <see cref="TokenStreamComponents"/>
     ///     sink as a reader</param>
-    /// <returns>the {@link TokenStreamComponents} for this analyzer.</returns>
+    /// <returns>the <see cref="TokenStreamComponents"/> for this analyzer.</returns>
     public abstract TokenStreamComponents CreateComponents(string fieldName);
     /// <summary>
-    /// Wrap the given {@link TokenStream} in order to apply normalization filters. The default
-    /// implementation returns the {@link TokenStream} as-is. This is used by {@link #normalize(String,
-    /// String)}.
+    /// Wrap the given <see cref="Lucene.Analysis.TokenStream"/> in order to apply normalization filters. The default
+    /// implementation returns the <see cref="Lucene.Analysis.TokenStream"/> as-is. This is used by <see cref="Normalize(string, string)"/>.
     /// </summary>
     public virtual TokenStream Normalize(string fieldName, TokenStream @in)
     {
@@ -50,26 +102,27 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Returns a TokenStream suitable for <code>fieldName</code>, tokenizing the contents of <code>
-    /// reader</code>.
-    ///
-    /// <p>This method uses {@link #createComponents(String)} to obtain an instance of {@link
-    /// TokenStreamComponents}. It returns the sink of the components and stores the components
+    /// <para>
+    /// Returns a TokenStream suitable for <c>fieldName</c>, tokenizing the contents of <c>reader</c>.
+    /// </para>
+    /// <para>
+    /// This method uses <see cref="CreateComponents(string)"/> to obtain an instance of <see cref="TokenStreamComponents"/>. It returns the sink of the components and stores the components
     /// internally. Subsequent calls to this method will reuse the previously stored components after
-    /// resetting them through {@link TokenStreamComponents#setReader(Reader)}.
-    ///
-    /// <p><b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
-    /// {@link TokenStream} to properly consume its contents. See the {@link lucene.analysis
-    /// Analysis package documentation} for some examples demonstrating this.
-    ///
-    /// <p><b>NOTE:</b> If your data is available as a {@code String}, use {@link #tokenStream(String,
-    /// String)} which reuses a {@code StringReader}-like instance internally.
+    /// resetting them through <see cref="TokenStreamComponents.SetReader(TextReader)"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
+    /// <see cref="Lucene.Analysis.TokenStream"/> to properly consume its contents. See the Analysis package documentation for some examples demonstrating this.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> If your data is available as a <c>String</c>, use <see cref="TokenStream(string, string)"/> which reuses a <c>StringReader</c>-like instance internally.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldName">the name of the field the created TokenStream is used for</param>
-    /// <param name = "reader">the reader the streams source reads from</param>
-    /// <returns>TokenStream for iterating the analyzed content of <code>reader</code></returns>
-    /// <exception cref = "AlreadyClosedException">if the Analyzer is closed.</exception>
-    /// <remarks>@see#tokenStream(String, String)</remarks>
+    /// <param name="fieldName">the name of the field the created TokenStream is used for</param>
+    /// <param name="reader">the reader the streams source reads from</param>
+    /// <returns>TokenStream for iterating the analyzed content of <c>reader</c></returns>
+    /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
+    /// <seealso cref="TokenStream(string, string)"/>
     public TokenStream TokenStream(string fieldName, TextReader reader)
     {
         TokenStreamComponents components = reuseStrategy.GetReusableComponents(this, fieldName);
@@ -85,23 +138,24 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Returns a TokenStream suitable for <code>fieldName</code>, tokenizing the contents of <code>
-    /// text</code>.
-    ///
-    /// <p>This method uses {@link #createComponents(String)} to obtain an instance of {@link
-    /// TokenStreamComponents}. It returns the sink of the components and stores the components
+    /// <para>
+    /// Returns a TokenStream suitable for <c>fieldName</c>, tokenizing the contents of <c>text</c>.
+    /// </para>
+    /// <para>
+    /// This method uses <see cref="CreateComponents(string)"/> to obtain an instance of <see cref="TokenStreamComponents"/>. It returns the sink of the components and stores the components
     /// internally. Subsequent calls to this method will reuse the previously stored components after
-    /// resetting them through {@link TokenStreamComponents#setReader(Reader)}.
-    ///
-    /// <p><b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
-    /// {@link TokenStream} to properly consume its contents. See the {@link lucene.analysis
-    /// Analysis package documentation} for some examples demonstrating this.
+    /// resetting them through <see cref="TokenStreamComponents.SetReader(TextReader)"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
+    /// <see cref="Lucene.Analysis.TokenStream"/> to properly consume its contents. See the Analysis package documentation for some examples demonstrating this.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldName">the name of the field the created TokenStream is used for</param>
-    /// <param name = "text">the String the streams source reads from</param>
-    /// <returns>TokenStream for iterating the analyzed content of <code>reader</code></returns>
-    /// <exception cref = "AlreadyClosedException">if the Analyzer is closed.</exception>
-    /// <remarks>@see#tokenStream(String, Reader)</remarks>
+    /// <param name="fieldName">the name of the field the created TokenStream is used for</param>
+    /// <param name="text">the String the streams source reads from</param>
+    /// <returns>TokenStream for iterating the analyzed content of <c>reader</c></returns>
+    /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
+    /// <seealso cref="TokenStream(string, TextReader)"/>
     public TokenStream TokenStream(string fieldName, string text)
     {
         TokenStreamComponents components = reuseStrategy.GetReusableComponents(this, fieldName);
@@ -120,15 +174,19 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Normalize a string down to the representation that it would have in the index.
-    ///
-    /// <p>This is typically used by query parsers in order to generate a query on a given term,
+    /// </para>
+    /// <para>
+    /// This is typically used by query parsers in order to generate a query on a given term,
     /// without tokenizing or stemming, which are undesirable if the string to analyze is a partial
     /// word (eg. in case of a wildcard or fuzzy query).
-    ///
-    /// <p>This method uses {@link #initReaderForNormalization(String, Reader)} in order to apply
-    /// necessary character-level normalization and then {@link #normalize(String, TokenStream)} in
+    /// </para>
+    /// <para>
+    /// This method uses <see cref="InitReaderForNormalization(string, TextReader)"/> in order to apply
+    /// necessary character-level normalization and then <see cref="Normalize(string, TokenStream)"/> in
     /// order to apply the normalizing token filters.
+    /// </para>
     /// </summary>
     public BytesRef Normalize(string fieldName, string text)
     {
@@ -198,12 +256,15 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Override this if you want to add a CharFilter chain.
-    ///
-    /// <p>The default implementation returns <code>reader</code> unchanged.
+    /// </para>
+    /// <para>
+    /// The default implementation returns <c>reader</c> unchanged.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldName">IndexableField name being indexed</param>
-    /// <param name = "reader">original Reader</param>
+    /// <param name="fieldName">IndexableField name being indexed</param>
+    /// <param name="reader">original Reader</param>
     /// <returns>reader, optionally decorated with CharFilter(s)</returns>
     public virtual TextReader InitReader(string fieldName, TextReader reader)
     {
@@ -211,9 +272,8 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Wrap the given {@link Reader} with {@link CharFilter}s that make sense for normalization. This
-    /// is typically a subset of the {@link CharFilter}s that are applied in {@link #initReader(String,
-    /// Reader)}. This is used by {@link #normalize(String, String)}.
+    /// Wrap the given <see cref="TextReader"/> with <see cref="CharFilter"/>s that make sense for normalization. This
+    /// is typically a subset of the <see cref="CharFilter"/>s that are applied in <see cref="InitReader(string, TextReader)"/>. This is used by <see cref="Normalize(string, string)"/>.
     /// </summary>
     public virtual TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
@@ -221,9 +281,8 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Return the {@link AttributeFactory} to be used for {@link #tokenStream analysis} and {@link
-    /// #normalize(String, String) normalization} on the given {@code FieldName}. The default
-    /// implementation returns {@link TokenStream#DEFAULT_TOKEN_ATTRIBUTE_FACTORY}.
+    /// Return the <see cref="Lucene.Util.AttributeFactory"/> to be used for <see cref="TokenStream(string, string)">analysis</see> and <see cref="Normalize(string, string)">normalization</see> on the given <c>FieldName</c>. The default
+    /// implementation returns <see cref="Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY"/>.
     /// </summary>
     public virtual AttributeFactory AttributeFactory(string fieldName)
     {
@@ -238,28 +297,27 @@ public abstract class Analyzer : IDisposable
     /// terms in a field, including across IndexableField instances, are in successive positions,
     /// allowing exact PhraseQuery matches, for instance, across IndexableField instance boundaries.
     /// </summary>
-    /// <param name = "fieldName">IndexableField name being indexed.</param>
-    /// <returns>position increment gap, added to the next token emitted from {@link
-    ///     #tokenStream(String,Reader)}. This value must be {@code >= 0}.</returns>
+    /// <param name="fieldName">IndexableField name being indexed.</param>
+    /// <returns>position increment gap, added to the next token emitted from <see cref="TokenStream(string, TextReader)"/>. This value must be <c>&gt;= 0</c>.</returns>
     public virtual int GetPositionIncrementGap(string fieldName)
     {
         return 0;
     }
 
     /// <summary>
-    /// Just like {@link #getPositionIncrementGap}, except for Token offsets instead. By default this
+    /// Just like <see cref="GetPositionIncrementGap"/>, except for Token offsets instead. By default this
     /// returns 1. This method is only called if the field produced at least one token for indexing.
     /// </summary>
-    /// <param name = "fieldName">the field just indexed</param>
-    /// <returns>offset gap, added to the next token emitted from {@link #tokenStream(String,Reader)}.
-    ///     This value must be {@code >= 0}.</returns>
+    /// <param name="fieldName">the field just indexed</param>
+    /// <returns>offset gap, added to the next token emitted from <see cref="TokenStream(string, TextReader)"/>.
+    ///     This value must be <c>&gt;= 0</c>.</returns>
     public virtual int GetOffsetGap(string fieldName)
     {
         return 1;
     }
 
     /// <summary>
-    /// Returns the used {@link ReuseStrategy}.
+    /// Returns the used <see cref="ReuseStrategy"/>.
     /// </summary>
     public ReuseStrategy GetReuseStrategy()
     {
@@ -280,9 +338,7 @@ public abstract class Analyzer : IDisposable
 
     /// <summary>
     /// This class encapsulates the outer components of a token stream. It provides access to the
-    /// source (a {@link Reader} {@link Consumer} and the outer end (sink), an instance of {@link
-    /// TokenFilter} which also serves as the {@link TokenStream} returned by {@link
-    /// Analyzer#tokenStream(String, Reader)}.
+    /// source (a <see cref="TextReader"/> <see cref="Action{T}"/> and the outer end (sink), an instance of <see cref="TokenFilter"/> which also serves as the <see cref="Lucene.Analysis.TokenStream"/> returned by <see cref="Lucene.Analysis.Analyzer.TokenStream(string, TextReader)"/>.
     /// </summary>
     public sealed class TokenStreamComponents
     {
@@ -296,14 +352,14 @@ public abstract class Analyzer : IDisposable
         /// </summary>
         internal readonly TokenStream sink;
         /// <summary>
-        /// Internal cache only used by {@link Analyzer#tokenStream(String, String)}.
+        /// Internal cache only used by <see cref="Analyzer.TokenStream(string, string)"/>.
         /// </summary>
         internal ReusableStringReader reusableStringReader;
         /// <summary>
-        /// Creates a new {@link TokenStreamComponents} instance.
+        /// Creates a new <see cref="Lucene.Analysis.Analyzer.TokenStreamComponents"/> instance.
         /// </summary>
-        /// <param name = "source">the source to set the reader on</param>
-        /// <param name = "result">the analyzer's resulting token stream</param>
+        /// <param name="source">the source to set the reader on</param>
+        /// <param name="result">the analyzer's resulting token stream</param>
         public TokenStreamComponents(Action<TextReader> source, TokenStream result)
         {
             this.source = source;
@@ -311,16 +367,16 @@ public abstract class Analyzer : IDisposable
         }
 
         /// <summary>
-        /// Creates a new {@link TokenStreamComponents} instance
+        /// Creates a new <see cref="Lucene.Analysis.Analyzer.TokenStreamComponents"/> instance
         /// </summary>
-        /// <param name = "tokenizer">the analyzer's Tokenizer</param>
-        /// <param name = "result">the analyzer's resulting token stream</param>
+        /// <param name="tokenizer">the analyzer's Tokenizer</param>
+        /// <param name="result">the analyzer's resulting token stream</param>
         public TokenStreamComponents(Tokenizer tokenizer, TokenStream result) : this(tokenizer.SetReader, result)
         {
         }
 
         /// <summary>
-        /// Creates a new {@link TokenStreamComponents} from a Tokenizer
+        /// Creates a new <see cref="Lucene.Analysis.Analyzer.TokenStreamComponents"/> from a Tokenizer
         /// </summary>
         public TokenStreamComponents(Tokenizer tokenizer) : this(tokenizer.SetReader, tokenizer)
         {
@@ -337,9 +393,9 @@ public abstract class Analyzer : IDisposable
         }
 
         /// <summary>
-        /// Returns the sink {@link TokenStream}
+        /// Returns the sink <c>Lucene.Analysis.TokenStream</c>
         /// </summary>
-        /// <returns>the sink {@link TokenStream}</returns>
+        /// <returns>the sink <c>Lucene.Analysis.TokenStream</c></returns>
         public TokenStream GetTokenStream()
         {
             return sink;
@@ -355,15 +411,14 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Strategy defining how TokenStreamComponents are reused per call to {@link
-    /// Analyzer#tokenStream(String, java.io.Reader)}.
+    /// Strategy defining how TokenStreamComponents are reused per call to <see cref="Lucene.Analysis.Analyzer.TokenStream(string, TextReader)"/>.
     /// </summary>
     public abstract class ReuseStrategy
     {
+        // Explicitly declared so that we have non-empty javadoc
         /// <summary>
         /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
         /// </summary>
-         // Explicitly declared so that we have non-empty javadoc
         protected ReuseStrategy()
         {
         }
@@ -371,11 +426,10 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Gets the reusable TokenStreamComponents for the field with the given name.
         /// </summary>
-        /// <param name = "analyzer">Analyzer from which to get the reused components. Use {@link
-        ///     #getStoredValue(Analyzer)} and {@link #setStoredValue(Analyzer, Object)} to access the
+        /// <param name="analyzer">Analyzer from which to get the reused components. Use <see cref="GetStoredValue(Analyzer)"/> and <see cref="SetStoredValue(Analyzer, object)"/> to access the
         ///     data on the Analyzer.</param>
-        /// <param name = "fieldName">Name of the field whose reusable TokenStreamComponents are to be retrieved</param>
-        /// <returns>Reusable TokenStreamComponents for the field, or {@code null} if there was no
+        /// <param name="fieldName">Name of the field whose reusable TokenStreamComponents are to be retrieved</param>
+        /// <returns>Reusable TokenStreamComponents for the field, or <c>null</c> if there was no
         ///     previous components for the field</returns>
         public abstract TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName);
         /// <summary>
@@ -388,8 +442,8 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Returns the currently stored value.
         /// </summary>
-        /// <returns>Currently stored value or {@code null} if no value is stored</returns>
-        /// <exception cref = "AlreadyClosedException">if the Analyzer is closed.</exception>
+        /// <returns>Currently stored value or <c>null</c> if no value is stored</returns>
+        /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
         protected object GetStoredValue(Analyzer analyzer)
         {
             if (analyzer.storedValue == null)
@@ -403,8 +457,8 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Sets the stored value.
         /// </summary>
-        /// <param name = "storedValue">Value to store</param>
-        /// <exception cref = "AlreadyClosedException">if the Analyzer is closed.</exception>
+        /// <param name="storedValue">Value to store</param>
+        /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
         protected void SetStoredValue(Analyzer analyzer, object storedValue)
         {
             if (analyzer.storedValue == null)
@@ -417,7 +471,7 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// A predefined {@link ReuseStrategy} that reuses the same components for every field.
+    /// A predefined <see cref="ReuseStrategy"/> that reuses the same components for every field.
     /// </summary>
     public static readonly ReuseStrategy GLOBAL_REUSE_STRATEGY = new AnonymousReuseStrategy();
     private sealed class AnonymousReuseStrategy : ReuseStrategy
@@ -434,7 +488,7 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// A predefined {@link ReuseStrategy} that reuses components per-field by maintaining a Map of
+    /// A predefined <see cref="ReuseStrategy"/> that reuses components per-field by maintaining a Map of
     /// TokenStreamComponent per field name.
     /// </summary>
     public static readonly ReuseStrategy PER_FIELD_REUSE_STRATEGY = new AnonymousReuseStrategy1();

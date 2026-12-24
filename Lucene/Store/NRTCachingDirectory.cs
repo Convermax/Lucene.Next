@@ -2,6 +2,36 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Wraps a RAM-resident directory around any provided delegate directory, to be used during NRT
+/// search.
+/// </para>
+/// <para>
+/// This class is likely only useful in a near-real-time context, where indexing rate is lowish
+/// but reopen rate is highish, resulting in many tiny files being written. This directory keeps such
+/// segments (as well as the segments produced by merging them, as long as they are small enough), in
+/// RAM.
+/// </para>
+/// <para>
+/// This is safe to use: when your app calls {IndexWriter#commit}, all cached files will be
+/// flushed from the cached and sync'd.
+/// </para>
+/// <para>
+/// Here's a simple example usage:
+/// </para>
+/// <code>
+///   Directory fsDir = FSDirectory.open(new File("/path/to/index").toPath());
+///   NRTCachingDirectory cachedFSDir = new NRTCachingDirectory(fsDir, 5.0, 60.0);
+///   IndexWriterConfig conf = new IndexWriterConfig(analyzer);
+///   IndexWriter writer = new IndexWriter(cachedFSDir, conf);
+/// </code>
+/// <para>
+/// This will cache all newly flushed segments, all merges whose expected segment size is <c>&lt;= 5 MB</c>, unless the net cached bytes exceed 60 MB at which point all writes will not be cached
+/// (until the net bytes fall below 60 MB).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class NRTCachingDirectory : FilterDirectory, Accountable
 {
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
@@ -10,7 +40,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// </summary>
     private readonly AtomicInt64 cacheSize = new AtomicInt64();
     /// <summary>
-    /// RAM-resident directory that updates {@link #cacheSize} when files are successfully closed.
+    /// RAM-resident directory that updates <c>CacheSize</c> when files are successfully closed.
     /// </summary>
     private readonly ByteBuffersDirectory cacheDirectory;
     private readonly long maxMergeSizeBytes;
@@ -18,7 +48,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     private static readonly bool VERBOSE = false;
     /// <summary>
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
-    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }
+    /// the merged segment is <c>&lt;= maxMergeSizeMB</c>, and 2) the total cached bytes is <c>&lt;= maxCachedMB</c>
     /// </summary>
     public NRTCachingDirectory(Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
@@ -38,11 +68,6 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
         });
     }
-
-    /// <summary>
-    /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
-    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code    <  =  / / / maxCachedMB }
-    /// </summary>
 
     public override string ToString()
     {

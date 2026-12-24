@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="DoubleValuesSource"/> which computes the vector similarity scores between the query vector
+/// and the <c>Lucene.Documents.KnnByteVectorField</c> for documents.
+/// </summary>
 internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
 {
     private readonly byte[] queryVector;

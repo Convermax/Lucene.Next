@@ -5,6 +5,9 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// 2D circle implementation containing spatial logic.
+/// </summary>
 internal class Circle2D : Component2D
 {
     private readonly DistanceCalculator calculator;

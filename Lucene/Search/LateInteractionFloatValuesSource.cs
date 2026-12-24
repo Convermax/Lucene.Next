@@ -4,6 +4,18 @@ using static Lucene.Search.LateInteractionFloatValuesSource;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="DoubleValuesSource"/> that scores documents using similarity between a multi-vector query,
+/// and indexed document multi-vectors.
+/// </para>
+/// <para>
+/// This is useful re-ranking query results using late interaction models, where documents and
+/// queries are represented as multi-vectors of composing token vectors. Document vectors are indexed
+/// using <c>Lucene.Documents.LateInteractionField</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class LateInteractionFloatValuesSource : DoubleValuesSource
 {
     private readonly string fieldName;
@@ -121,9 +133,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     /// </summary>
     public enum ScoreFunction
     {
-        /// <summary>
-        /// Computes the sum of max similarity between query and document vectors
-        /// </summary>
+        // Computes the sum of max similarity between query and document vectors
          // /**
         //  * Computes the sum of max similarity between query and document vectors
         //  */
@@ -149,6 +159,9 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         //     }
         // }
         //
+        /// <summary>
+        /// Computes the sum of max similarity between query and document vectors
+        /// </summary>
         SUM_MAX_SIM
     }
 }

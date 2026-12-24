@@ -2,15 +2,29 @@ using System.Collections;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A priority queue maintains a partial ordering of its elements such that the least element can
+/// always be found in constant time. Put()'s and pop()'s require log(size) time.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class pre-allocates an array of length <c>maxSize+1</c> and pre-fills it
+/// with elements if instantiated via the <c>PriorityQueue(int, LessThan, Func)</c> constructor.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: Iteration order is not specified.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class PriorityQueue
 {
     /// <summary>
-    /// Represents a {@code < } operation , which  is  less  prescriptive  than { @ link  Comparator }
+    /// Represents a <c>&lt;</c> operation, which is less prescriptive than <see cref="IComparer{T}"/>
     /// </summary>
     public delegate bool LessThan<TQ>(TQ a, TQ b);
 
     /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code comparator}
+    /// Create a <c>PriorityQueue</c> that orders elements using the specified <c>comparator</c>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, IComparer<T> comparator)
     {
@@ -18,7 +32,7 @@ public class PriorityQueue
     }
 
     /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// Create a <c>PriorityQueue</c> that orders elements using the specified <c>lessThan</c>
     /// </summary>
     public static PriorityQueue<T> UsingLessThan<T>(int maxSize, LessThan<T> lessThan)
     {
@@ -26,10 +40,24 @@ public class PriorityQueue
     }
 }
 
+/// <summary>
+/// <para>
+/// A priority queue maintains a partial ordering of its elements such that the least element can
+/// always be found in constant time. Put()'s and pop()'s require log(size) time.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This class pre-allocates an array of length <c>maxSize+1</c> and pre-fills it
+/// with elements if instantiated via the <see cref="PriorityQueue"/> constructor.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: Iteration order is not specified.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class PriorityQueue<T> : IEnumerable<T>
 {
     /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// Create a <c>PriorityQueue</c> that orders elements using the specified <c>lessThan</c>
     /// </summary>
     public static PriorityQueue<TVal> UsingLessThan<TVal>(int maxSize, PriorityQueue.LessThan<TVal> lessThan)
     {
@@ -37,7 +65,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// Create a <c>PriorityQueue</c> that orders elements using the specified <c>lessThan</c>
     /// </summary>
     public static PriorityQueue<T> UsingLessThan<T>(int maxSize, Func<T> sentinelObjectSupplier, PriorityQueue.LessThan<T> lessThan)
     {
@@ -45,7 +73,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code comparator}
+    /// Create a <c>PriorityQueue</c> that orders elements using the specified <c>comparator</c>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, IComparer<T> comparator)
     {
@@ -53,7 +81,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code comparator}
+    /// Create a <c>PriorityQueue</c> that orders elements using the specified <c>comparator</c>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, Func<T> sentinelObjectSupplier, IComparer<T> comparator)
     {
@@ -65,27 +93,30 @@ public class PriorityQueue<T> : IEnumerable<T>
     private readonly T[] heap;
     private readonly PriorityQueue.LessThan<T> lessThan;
     /// <summary>
-    /// Create an empty priority queue of the configured size using the specified {@link LessThan}.
+    /// Create an empty priority queue of the configured size using the specified <c>LessThan{T}</c>.
     /// </summary>
     public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan) : this(maxSize, lessThan, null)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Create a priority queue that is pre-filled with sentinel objects, so that the code which uses
     /// that queue can always assume it's full and only change the top without attempting to insert any
     /// new object.
-    ///
-    /// <p>Those sentinel values should always compare worse than any non-sentinel value (i.e., {@link
-    /// #lessThan} should always favor the non-sentinel values).
-    ///
-    /// <p>By default, the supplier returns null, which means the queue will not be filled with
+    /// </para>
+    /// <para>
+    /// Those sentinel values should always compare worse than any non-sentinel value (i.e., <c>LessThan</c> should always favor the non-sentinel values).
+    /// </para>
+    /// <para>
+    /// By default, the supplier returns null, which means the queue will not be filled with
     /// sentinel values. Otherwise, the value returned will be used to pre-populate the queue.
-    ///
-    /// <p>If this method is extended to return a non-null value, then the following usage pattern is
+    /// </para>
+    /// <para>
+    /// If this method is extended to return a non-null value, then the following usage pattern is
     /// recommended:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <code>
     /// PriorityQueue&lt;MyObject&gt; pq = new PriorityQueue&lt;MyObject&gt;(numHits, lessThan);
     /// // save the 'top' element, which is guaranteed to not be null.
     /// MyObject pqTop = pq.top();
@@ -94,12 +125,13 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// // you've verified it is better), it is as simple as:
     /// pqTop.change().
     /// pqTop = pq.updateTop();
-    /// </code></pre>
-    ///
-    /// <b>NOTE:</b> the given supplier will be called {@code maxSize} times, relying on a new object
+    /// </code>
+    /// <para>
+    /// <b>NOTE:</b> the given supplier will be called <c>maxSize</c> times, relying on a new object
     /// to be returned and will not check if it's null again. Therefore you should ensure any call to
     /// this method creates a new instance and behaves consistently, e.g., it cannot return null if it
-    /// previously returned non-null and all returned instances must {@link LessThan compare equal}.
+    /// previously returned non-null and all returned instances must compare equal.
+    /// </para>
     /// </summary>
     public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan, Func<T>? sentinelObjectSupplier)
     {
@@ -147,15 +179,17 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
+    /// <para>
     /// Adds all elements of the collection into the queue. This method should be preferred over
-    /// calling {@link #add(Object)} in loop if all elements are known in advance as it builds queue
+    /// calling <see cref="Add(T)"/> in loop if all elements are known in advance as it builds queue
     /// faster.
-    ///
-    /// <p>If one tries to add more objects than the maxSize passed in the constructor, an {@link
-    /// ArrayIndexOutOfBoundsException} is thrown. Which may result in parts of elements added into the
+    /// </para>
+    /// <para>
+    /// If one tries to add more objects than the maxSize passed in the constructor, an <see cref="IndexOutOfRangeException"/> is thrown. Which may result in parts of elements added into the
     /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
-    /// {@link #updateTop(Object)} with remaining elements, it should skip(continue) consumed elements
+    /// <see cref="UpdateTop(T)"/> with remaining elements, it should skip(continue) consumed elements
     /// with the delta size of queue.
+    /// </para>
     /// </summary>
     public virtual void AddAll(ICollection<T> elements)
     {
@@ -180,19 +214,20 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
+    /// <para>
     /// Adds all elements of the stream into the queue. This method should be preferred over calling
-    /// {@link #add(Object)} in loop if all elements are known in advance as it builds queue faster.
-    ///
-    /// <p>If one needs to map or filter element in the iteration of elements in this method, call this
-    /// method with elements wrapped by {@link Stream#map(Function)} or {@link
-    /// Stream#filter(Predicate)}, etc. In these cases, this method should be preferred over calling
-    /// {@link #addAll(Collection)}.
-    ///
-    /// <p>If one tries to add more objects than the maxSize passed in the constructor, an {@link
-    /// ArrayIndexOutOfBoundsException} is thrown. Which may result in parts of elements added into the
+    /// <see cref="Add(T)"/> in loop if all elements are known in advance as it builds queue faster.
+    /// </para>
+    /// <para>
+    /// If one needs to map or filter element in the iteration of elements in this method, call this
+    /// method with elements wrapped by <c>Stream.Map(Func)</c> or <c>Stream.Filter(Predicate)</c>, etc. In these cases, this method should be preferred over calling
+    /// <see cref="AddAll(Stream{T})"/>.
+    /// </para>
+    /// <para>
+    /// If one tries to add more objects than the maxSize passed in the constructor, an <see cref="IndexOutOfRangeException"/> is thrown. Which may result in parts of elements added into the
     /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
-    /// {@link #updateTop(Object)} with remaining elements, it should use a new stream, and use {@link
-    /// Stream#skip(long)} to skip consumed elements with the delta size of queue.
+    /// <see cref="UpdateTop(T)"/> with remaining elements, it should use a new stream, and use <c>Stream.Skip(long)</c> to skip consumed elements with the delta size of queue.
+    /// </para>
     /// </summary>
     public virtual void AddAll(Stream<T> elements)
     {
@@ -218,7 +253,7 @@ public class PriorityQueue<T> : IEnumerable<T>
 
     /// <summary>
     /// Adds an Object to a PriorityQueue in log(size) time. If one tries to add more objects than
-    /// maxSize from initialize an {@link ArrayIndexOutOfBoundsException} is thrown.
+    /// maxSize from initialize an <see cref="IndexOutOfRangeException"/> is thrown.
     /// </summary>
     /// <returns>the new 'top' element in the queue.</returns>
     public T? Add(T element)
@@ -297,18 +332,18 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// Should be called when the Object at top changes values. Still log(n) worst case, but it's at
     /// least twice as fast to
     ///
-    /// <pre><code class="language-java">
+    /// <code>
     /// pq.top().change();
     /// pq.updateTop();
-    /// </code></pre>
+    /// </code>
     ///
     /// instead of
     ///
-    /// <pre><code class="language-java">
+    /// <code>
     /// o = pq.pop();
     /// o.change();
     /// pq.push(o);
-    /// </code></pre>
+    /// </code>
     /// </summary>
     /// <returns>the new 'top' element.</returns>
     public T? UpdateTop()
@@ -318,7 +353,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Replace the top of the pq with {@code newTop} and run {@link #updateTop()}.
+    /// Replace the top of the pq with <c>newTop</c> and run <see cref="UpdateTop()"/>.
     /// </summary>
     public T? UpdateTop(T newTop)
     {
@@ -344,7 +379,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Moves the contents of this queue into a new array created by {@code newArray}, lowest items
+    /// Moves the contents of this queue into a new array created by <c>newArray</c>, lowest items
     /// first
     /// </summary>
     public virtual T[] DrainToArrayLowestFirst(IntFunction<T[]> newArray)
@@ -359,7 +394,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Moves the contents of this queue into a new array created by {@code newArray}, highest items
+    /// Moves the contents of this queue into a new array created by <c>newArray</c>, highest items
     /// first
     /// </summary>
     public virtual T[] DrainToArrayHighestFirst(IntFunction<T[]> newArray)
@@ -424,7 +459,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <summary>
     /// This method returns the internal heap array as Object[].
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected internal T?[] GetHeapArray()
     {
         return heap;

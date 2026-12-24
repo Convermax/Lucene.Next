@@ -111,7 +111,7 @@ internal class StoredFieldsInts
     }
 
     /// <summary>
-    /// Read {@code count} integers into {@code values}.
+    /// Read <c>count</c> integers into <c>values</c>.
     /// </summary>
     internal static void ReadInts(IndexInput @in, int count, long[] values, int offset)
     {

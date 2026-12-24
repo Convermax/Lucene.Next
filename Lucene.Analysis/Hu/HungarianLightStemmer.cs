@@ -2,6 +2,15 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Hu;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Hungarian.
+/// </para>
+/// <para>
+/// This stemmer implements the "UniNE" algorithm in: <i>Light Stemming Approaches for the French,
+/// Portuguese, German and Hungarian Languages</i> Jacques Savoy
+/// </para>
+/// </summary>
 internal class HungarianLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

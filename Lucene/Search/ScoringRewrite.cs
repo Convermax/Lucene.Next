@@ -4,17 +4,24 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Base rewrite method that translates each term into a query, and keeps the scores as computed by
+/// the query.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 {
     /// <summary>
-    /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
+    /// <para>
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.BooleanClause.Occur.SHOULD"/> clause
     /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
     /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
-    /// always better to use {@link MultiTermQuery#CONSTANT_SCORE_BLENDED_REWRITE} or {@link
-    /// MultiTermQuery#CONSTANT_SCORE_REWRITE} instead.
-    ///
-    /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
-    /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
+    /// always better to use <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> or <see cref="MultiTermQuery.CONSTANT_SCORE_REWRITE"/> instead.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
+    /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
+    /// </para>
     /// </summary>
     public static readonly ScoringRewrite<BooleanQuery.Builder> SCORING_BOOLEAN_REWRITE = new AnonymousScoringRewrite();
     private sealed class AnonymousScoringRewrite : ScoringRewrite<BooleanQuery.Builder>
@@ -45,11 +52,14 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     }
 
     /// <summary>
-    /// Like {@link #SCORING_BOOLEAN_REWRITE} except scores are not computed. Instead, each matching
+    /// <para>
+    /// Like <see cref="SCORING_BOOLEAN_REWRITE"/> except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
-    ///
-    /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
-    /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
+    /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
+    /// </para>
     /// </summary>
     public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousRewriteMethod();
     private sealed class AnonymousRewriteMethod : MultiTermQuery.RewriteMethod
@@ -64,7 +74,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 
     /// <summary>
     /// This method is called after every new term to check if the number of max clauses (e.g. in
-    /// BooleanQuery) is not exceeded. Throws the corresponding {@link RuntimeException}.
+    /// BooleanQuery) is not exceeded. Throws the corresponding <see cref="Exception"/>.
     /// </summary>
     protected abstract void CheckMaxClauseCount(int count);
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)

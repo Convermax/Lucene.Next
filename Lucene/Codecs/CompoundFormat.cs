@@ -3,27 +3,31 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Encodes/decodes compound files
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class CompoundFormat
 {
+    // Explicitly declared so that we have non-empty javadoc
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
-     // Explicitly declared so that we have non-empty javadoc
     protected CompoundFormat()
     {
     }
 
     // TODO: this is very minimal. If we need more methods,
     // we can add 'producer' classes.
+    // docs
     /// <summary>
     /// Default document count threshold for using compound files with LogDocMergePolicy
     /// </summary>
-     // docs
     internal static readonly int DEFAULT_CFS_THRESHOLD_DOC_SIZE = 65536;
+    // 64MB
     /// <summary>
     /// Default byte size threshold for using compound files with other merge policies (64MB)
     /// </summary>
-     // 64MB
     internal static readonly long DEFAULT_CFS_THRESHOLD_BYTE_SIZE = 64L * 1024 * 1024;
     /// <summary>
     /// Default maximum segment size allowed for compound files (no limit)
@@ -119,8 +123,8 @@ public abstract class CompoundFormat
     /// enabled. Set this to double.PositiveInfinity (default) to always use CFS when other conditions
     /// are met.
     /// </summary>
-    /// <param name = "v">the maximum segment size in MB (must be >= 0)</param>
-    /// <exception cref = "IllegalArgumentException">if v is negative</exception>
+    /// <param name="v">the maximum segment size in MB (must be &gt;= 0)</param>
+    /// <exception cref="ArgumentException">if v is negative</exception>
     public virtual void SetMaxCFSSegmentSizeMB(double v)
     {
         if (v < 0.0)
@@ -134,23 +138,25 @@ public abstract class CompoundFormat
     }
 
     /// <summary>
+    /// <para>
     /// Determines whether a segment should use the compound file format based on its size and merge
     /// policy.
-    ///
-    /// <p>The decision logic is as follows:
-    ///
-    /// <ol>
-    ///   <li>If compound files are disabled globally, return false
-    ///   <li>If segment size exceeds the maximum CFS segment size, return false
-    ///   <li>For DOCS-based policies: use CFS if document count ≤ document threshold
-    ///   <li>For BYTES-based policies: use CFS if byte size ≤ byte threshold
-    /// </ol>
+    /// </para>
+    /// <para>
+    /// The decision logic is as follows:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>If compound files are disabled globally, return false</description></item>
+    /// <item><description>If segment size exceeds the maximum CFS segment size, return false</description></item>
+    /// <item><description>For DOCS-based policies: use CFS if document count ≤ document threshold</description></item>
+    /// <item><description>For BYTES-based policies: use CFS if byte size ≤ byte threshold</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "mergedInfoSize">the size of the segment (document count for DOCS-based policies, bytes
+    /// <param name="mergedInfoSize">the size of the segment (document count for DOCS-based policies, bytes
     ///     for BYTES-based policies)</param>
-    /// <param name = "mergePolicy">the merge policy being used</param>
+    /// <param name="mergePolicy">the merge policy being used</param>
     /// <returns>true if the segment should use compound file format, false otherwise</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public virtual bool UseCompoundFile(long mergedInfoSize, MergePolicy mergePolicy)
     {
         // Check if compound files are globally disabled
@@ -182,8 +188,7 @@ public abstract class CompoundFormat
     public abstract CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si);
     /// <summary>
     /// Packs the provided segment's files into a compound format. All files referenced by the provided
-    /// {@link SegmentInfo} must have {@link CodecUtil#writeIndexHeader} and {@link
-    /// CodecUtil#writeFooter}.
+    /// <see cref="SegmentInfo"/> must have <see cref="CodecUtil.WriteIndexHeader"/> and <see cref="CodecUtil.WriteFooter"/>.
     /// </summary>
     public abstract void Write(Directory dir, SegmentInfo si, IOContext context);
 }

@@ -6,6 +6,21 @@ using System.Text;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Documents are the unit of indexing and search.
+/// </para>
+/// <para>
+/// A Document is a set of fields. Each field has a name and a textual value. A field may be
+/// stored with the document, in which
+/// case it is returned with search hits on the document. Thus each document should typically contain
+/// one or more stored fields which uniquely identify it.
+/// </para>
+/// <para>
+/// Note that fields which are <i>not</i> stored are <i>not</i> available in documents
+/// retrieved from the index, e.g. with <c>ScoreDoc.Doc</c> or <c>StoredFields.Document(int)</c>.
+/// </para>
+/// </summary>
 public sealed class Document : IEnumerable<IndexableField>
 {
     private readonly List<IndexableField> fields = new List<IndexableField>();
@@ -22,13 +37,16 @@ public sealed class Document : IEnumerable<IndexableField>
     }
 
     /// <summary>
+    /// <para>
     /// Adds a field to a document. Several fields may be added with the same name. In this case, if
     /// the fields are indexed, their text is treated as though appended for the purposes of search.
-    ///
-    /// <p>Note that add like the removeField(s) methods only makes sense prior to adding a document to
+    /// </para>
+    /// <para>
+    /// Note that add like the removeField(s) methods only makes sense prior to adding a document to
     /// an index. These methods cannot be used to change the content of an existing index! In order to
     /// achieve this, a document has to be deleted from an index and a new changed version of that
     /// document has to be added.
+    /// </para>
     /// </summary>
     public void Add(IndexableField field)
     {
@@ -36,14 +54,17 @@ public sealed class Document : IEnumerable<IndexableField>
     }
 
     /// <summary>
+    /// <para>
     /// Removes field with the specified name from the document. If multiple fields exist with this
     /// name, this method removes the first field that has been added. If there is no field with the
     /// specified name, the document remains unchanged.
-    ///
-    /// <p>Note that the removeField(s) methods like the add method only make sense prior to adding a
+    /// </para>
+    /// <para>
+    /// Note that the removeField(s) methods like the add method only make sense prior to adding a
     /// document to an index. These methods cannot be used to change the content of an existing index!
     /// In order to achieve this, a document has to be deleted from an index and a new changed version
     /// of that document has to be added.
+    /// </para>
     /// </summary>
     public void RemoveField(string name)
     {
@@ -61,13 +82,16 @@ public sealed class Document : IEnumerable<IndexableField>
     }
 
     /// <summary>
+    /// <para>
     /// Removes all fields with the given name from the document. If there is no field with the
     /// specified name, the document remains unchanged.
-    ///
-    /// <p>Note that the removeField(s) methods like the add method only make sense prior to adding a
+    /// </para>
+    /// <para>
+    /// Note that the removeField(s) methods like the add method only make sense prior to adding a
     /// document to an index. These methods cannot be used to change the content of an existing index!
     /// In order to achieve this, a document has to be deleted from an index and a new changed version
     /// of that document has to be added.
+    /// </para>
     /// </summary>
     public void RemoveFields(string name)
     {
@@ -79,8 +103,8 @@ public sealed class Document : IEnumerable<IndexableField>
     /// parameter. This method returns an empty array when there are no matching fields. It never
     /// returns null.
     /// </summary>
-    /// <param name = "name">the name of the field</param>
-    /// <returns>a <code>BytesRef[]</code> of binary field values</returns>
+    /// <param name="name">the name of the field</param>
+    /// <returns>a <c>BytesRef[]</c> of binary field values</returns>
     public BytesRef[] GetBinaryValues(string name)
     {
         IList<BytesRef> result = new List<BytesRef>();
@@ -101,11 +125,11 @@ public sealed class Document : IEnumerable<IndexableField>
 
     /// <summary>
     /// Returns an array of bytes for the first (or only) field that has the name specified as the
-    /// method parameter. This method will return <code>null</code> if no binary fields with the
+    /// method parameter. This method will return <c>null</c> if no binary fields with the
     /// specified name are available. There may be non-binary fields with the same name.
     /// </summary>
-    /// <param name = "name">the name of the field.</param>
-    /// <returns>a <code>BytesRef</code> containing the binary field value or <code>null</code></returns>
+    /// <param name="name">the name of the field.</param>
+    /// <returns>a <c>BytesRef</c> containing the binary field value or <c>null</c></returns>
     public BytesRef GetBinaryValue(string name)
     {
         foreach (IndexableField field in fields)
@@ -141,11 +165,11 @@ public sealed class Document : IEnumerable<IndexableField>
     }
 
     /// <summary>
-    /// Returns an array of {@link IndexableField}s with the given name. This method returns an empty
+    /// Returns an array of <see cref="IndexableField"/>s with the given name. This method returns an empty
     /// array when there are no matching fields. It never returns null.
     /// </summary>
-    /// <param name = "name">the name of the field</param>
-    /// <returns>a <code>Field[]</code> array</returns>
+    /// <param name="name">the name of the field</param>
+    /// <returns>a <c>Field[]</c> array</returns>
     public IndexableField[] GetFields(string name)
     {
         IList<IndexableField> result = new List<IndexableField>();
@@ -161,12 +185,15 @@ public sealed class Document : IEnumerable<IndexableField>
     }
 
     /// <summary>
+    /// <para>
     /// Returns a List of all the fields in a document.
-    ///
-    /// <p>Note that fields which are <i>not</i> stored are <i>not</i> available in documents retrieved
-    /// from the index, e.g. {@link StoredFields#document(int)}.
+    /// </para>
+    /// <para>
+    /// Note that fields which are <i>not</i> stored are <i>not</i> available in documents retrieved
+    /// from the index, e.g. <c>StoredFields.Document(int)</c>.
+    /// </para>
     /// </summary>
-    /// <returns>an immutable <code>List&lt;Field&gt;</code></returns>
+    /// <returns>an immutable <c>List&lt;Field&gt;</c></returns>
     public IList<IndexableField> GetFields()
     {
         return Collections.UnmodifiableList(fields);
@@ -175,12 +202,11 @@ public sealed class Document : IEnumerable<IndexableField>
     private static readonly string[] NO_STRINGS = new string[0];
     /// <summary>
     /// Returns an array of values of the field specified as the method parameter. This method returns
-    /// an empty array when there are no matching fields. It never returns null. For a numeric {@link
-    /// StoredField} it returns the string value of the number. If you want the actual numeric field
-    /// instances back, use {@link #getFields}.
+    /// an empty array when there are no matching fields. It never returns null. For a numeric <see cref="StoredField"/> it returns the string value of the number. If you want the actual numeric field
+    /// instances back, use <see cref="GetFields()"/>.
     /// </summary>
-    /// <param name = "name">the name of the field</param>
-    /// <returns>a <code>String[]</code> of field values</returns>
+    /// <param name="name">the name of the field</param>
+    /// <returns>a <c>String[]</c> of field values</returns>
     public string[] GetValues(string name, StringComparison comparison = StringComparison.Ordinal)
     {
         IList<string> result = new List<string>();
@@ -203,9 +229,9 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <summary>
     /// Returns the string value of the field with the given name if any exist in this document, or
     /// null. If multiple fields exist with this name, this method returns the first value added. If
-    /// only binary fields with this name exist, returns null. For a numeric {@link StoredField} it
+    /// only binary fields with this name exist, returns null. For a numeric <see cref="StoredField"/> it
     /// returns the string value of the number. If you want the actual numeric field instance back, use
-    /// {@link #getField}.
+    /// <see cref="GetField"/>.
     /// </summary>
     public string Get(string name, StringComparison comparison = StringComparison.Ordinal)
     {

@@ -1,13 +1,32 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// <para>
+/// Language model based on the Jelinek-Mercer smoothing method. From Chengxiang Zhai and John
+/// Lafferty. 2001. A study of smoothing methods for language models applied to Ad Hoc information
+/// retrieval. In Proceedings of the 24th annual international ACM SIGIR conference on Research and
+/// development in information retrieval (SIGIR '01). ACM, New York, NY, USA, 334-342.
+/// </para>
+/// <para>
+/// The model has a single parameter, λ. According to said paper, the optimal value depends
+/// on both the collection and the query. The optimal value is around <c>0.1</c> for title queries
+/// and <c>0.7</c> for long queries.
+/// </para>
+/// <para>
+/// Values should be between 0 (exclusive) and 1 (inclusive). Values near zero act score more like
+/// a conjunction (coordinate level matching), whereas values near 1 behave the opposite (more like
+/// pure disjunction).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class LMJelinekMercerSimilarity : LMSimilarity
 {
     /// <summary>
-    /// The &lambda; parameter.
+    /// The λ parameter.
     /// </summary>
     private readonly float lambda;
     /// <summary>
-    /// Instantiates with the specified collectionModel and &lambda; parameter.
+    /// Instantiates with the specified collectionModel and λ parameter.
     /// </summary>
     public LMJelinekMercerSimilarity(CollectionModel collectionModel, float lambda) : this(collectionModel, true, lambda)
     {
@@ -27,7 +46,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Instantiates with the specified &lambda; parameter.
+    /// Instantiates with the specified λ parameter.
     /// </summary>
     public LMJelinekMercerSimilarity(float lambda)
     {
@@ -69,7 +88,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Returns the &lambda; parameter.
+    /// Returns the λ parameter.
     /// </summary>
     public virtual float GetLambda()
     {

@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// An <c>ExecutorService</c> that executes tasks immediately in the calling thread during submit.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class SameThreadExecutorService : AbstractExecutorService
 {
     private volatile bool shutdown;

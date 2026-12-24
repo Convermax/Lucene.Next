@@ -3,6 +3,9 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Delegates all methods to a wrapped <see cref="SortedDocValues"/>.
+/// </summary>
 public abstract class FilterSortedDocValues : SortedDocValues
 {
     /// <summary>

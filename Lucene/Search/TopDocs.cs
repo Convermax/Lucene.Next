@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Represents hits returned by <see cref="IndexSearcher.Search(Query, int)"/>.
+/// </summary>
 public class TopDocs
 {
     /// <summary>
@@ -182,37 +185,41 @@ public class TopDocs
 
     /// <summary>
     /// Returns a new TopDocs, containing topN results across the provided TopDocs, sorting by score.
-    /// Each {@link TopDocs} instance must be sorted.
+    /// Each <see cref="TopDocs"/> instance must be sorted.
     /// </summary>
-    /// <remarks>
-    /// @see#merge(int, int, TopDocs[])
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="Merge(int, int, TopDocs[])"/>
     public static TopDocs Merge(int topN, TopDocs[] shardHits)
     {
         return Merge(0, topN, shardHits);
     }
 
     /// <summary>
-    /// Same as {@link #merge(int, TopDocs[])} but also ignores the top {@code start} top docs. This is
+    /// <para>
+    /// Same as <see cref="Merge(int, TopDocs[])"/> but also ignores the top <c>start</c> top docs. This is
     /// typically useful for pagination.
-    ///
-    /// <p>docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
+    /// </para>
+    /// <para>
+    /// docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
     /// shardIndex set, or all have them as -1 (signifying that all hits belong to same searcher)
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static TopDocs Merge(int start, int topN, TopDocs[] shardHits)
     {
         return MergeAux(null, start, topN, shardHits, DEFAULT_TIE_BREAKER);
     }
 
     /// <summary>
+    /// <para>
     /// Same as above, but accepts the passed in tie breaker
-    ///
-    /// <p>docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
+    /// </para>
+    /// <para>
+    /// docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
     /// shardIndex set, or all have them as -1 (signifying that all hits belong to same searcher)
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static TopDocs Merge(int start, int topN, TopDocs[] shardHits, IComparer<ScoreDoc> tieBreaker)
     {
         return MergeAux(null, start, topN, shardHits, tieBreaker);
@@ -220,26 +227,27 @@ public class TopDocs
 
     /// <summary>
     /// Returns a new TopFieldDocs, containing topN results across the provided TopFieldDocs, sorting
-    /// by the specified {@link Sort}. Each of the TopDocs must have been sorted by the same Sort, and
+    /// by the specified <see cref="Sort"/>. Each of the TopDocs must have been sorted by the same Sort, and
     /// sort field values must have been filled.
     /// </summary>
-    /// <remarks>
-    /// @see#merge(Sort, int, int, TopFieldDocs[])
-    /// @lucene.experimental
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="Merge(Sort, int, int, TopFieldDocs[])"/>
     public static TopFieldDocs Merge(Sort sort, int topN, TopFieldDocs[] shardHits)
     {
         return Merge(sort, 0, topN, shardHits);
     }
 
     /// <summary>
-    /// Same as {@link #merge(Sort, int, TopFieldDocs[])} but also ignores the top {@code start} top
+    /// <para>
+    /// Same as <see cref="Merge(Sort, int, TopFieldDocs[])"/> but also ignores the top <c>start</c> top
     /// docs. This is typically useful for pagination.
-    ///
-    /// <p>docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
+    /// </para>
+    /// <para>
+    /// docIDs are expected to be in consistent pattern i.e. either all ScoreDocs have their
     /// shardIndex set, or all have them as -1 (signifying that all hits belong to same searcher)
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static TopFieldDocs Merge(Sort sort, int start, int topN, TopFieldDocs[] shardHits)
     {
         if (sort == null)
@@ -253,7 +261,7 @@ public class TopDocs
     /// <summary>
     /// Pass in a custom tie breaker for ordering results
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static TopFieldDocs Merge(Sort sort, int start, int topN, TopFieldDocs[] shardHits, IComparer<ScoreDoc> tieBreaker)
     {
         if (sort == null)
@@ -265,7 +273,7 @@ public class TopDocs
     }
 
     /// <summary>
-    /// Auxiliary method used by the {@link #merge} impls. A sort value of null is used to indicate
+    /// Auxiliary method used by the <see cref="Merge(int, TopDocs[])"/> impls. A sort value of null is used to indicate
     /// that docs should be sorted by score.
     /// </summary>
     private static TopDocs MergeAux(Sort sort, int start, int size, TopDocs[] shardHits, IComparer<ScoreDoc> tieBreaker)
@@ -367,17 +375,20 @@ public class TopDocs
     }
 
     /// <summary>
+    /// <para>
     /// Reciprocal Rank Fusion method.
-    ///
-    /// <p>This method combines different search results into a single ranked list by combining their
+    /// </para>
+    /// <para>
+    /// This method combines different search results into a single ranked list by combining their
     /// ranks. This is especially well suited when combining hits computed via different methods, whose
     /// score distributions are hardly comparable.
+    /// </para>
     /// </summary>
-    /// <param name = "topN">the top N results to be returned</param>
-    /// <param name = "k">a constant determines how much influence documents in individual rankings have on the
+    /// <param name="topN">the top N results to be returned</param>
+    /// <param name="k">a constant determines how much influence documents in individual rankings have on the
     ///     final result. A higher value gives lower rank documents more influence. k should be greater
     ///     than or equal to 1.</param>
-    /// <param name = "hits">a list of TopDocs to apply RRF on</param>
+    /// <param name="hits">a list of TopDocs to apply RRF on</param>
     /// <returns>a TopDocs contains the top N ranked results.</returns>
     public static TopDocs Rrf(int topN, int k, TopDocs[] hits)
     {

@@ -4,6 +4,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.FunctionValues"/> implementation which supports retrieving long values.
+/// Implementations can control how the long values are loaded through <c>LongVal(int)</c>}
+/// </summary>
 public abstract class LongDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

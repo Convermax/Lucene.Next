@@ -3,6 +3,103 @@ using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene94;
 
+/// <summary>
+/// <para>
+/// Lucene 9.0 Field Infos format.
+/// </para>
+/// <para>
+/// Field names are stored in the field info file, with suffix <c>.fnm</c>.
+/// </para>
+/// <para>
+/// FieldInfos (.fnm) --&gt; Header,FieldsCount, &lt;FieldName,FieldNumber,
+/// FieldBits,DocValuesBits,DocValuesGen,Attributes,DimensionCount,DimensionNumBytes&gt;
+/// ^FieldsCount,Footer
+/// </para>
+/// <para>
+/// Data types:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.CheckIndexHeader">IndexHeader</see></description></item>
+/// <item><description>FieldsCount --&gt; VInt</description></item>
+/// <item><description>FieldName --&gt; String</description></item>
+/// <item><description>FieldBits, IndexOptions, DocValuesBits --&gt; Byte</description></item>
+/// <item><description>FieldNumber, DimensionCount, DimensionNumBytes --&gt; VInt</description></item>
+/// <item><description>Attributes --&gt; Map&lt;String,String&gt;</description></item>
+/// <item><description>DocValuesGen --&gt; Int64</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// <para>
+/// Field Descriptions:
+/// </para>
+/// <list type="bullet">
+/// <item><description>FieldsCount: the number of fields in this file.</description></item>
+/// <item><description>FieldName: name of the field as a UTF-8 String.</description></item>
+/// <item><description>FieldNumber: the field's number. Note that unlike previous versions of Lucene, the fields
+///       are not numbered implicitly by their order in the file, instead explicitly.</description></item>
+/// <item><description>FieldBits: a byte containing field options.
+///       <list type="bullet">
+/// <item><description>The low order bit (0x1) is one for fields that have term vectors stored, and zero for
+///             fields without term vectors.</description></item>
+/// <item><description>If the second lowest order-bit is set (0x2), norms are omitted for the indexed field.</description></item>
+/// <item><description>If the third lowest-order bit is set (0x4), payloads are stored for the indexed
+///             field.</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// <item><description>IndexOptions: a byte containing index options.
+///
+/// <list type="bullet">
+/// <item><description>0: not indexed</description></item>
+/// <item><description>1: indexed as DOCS_ONLY</description></item>
+/// <item><description>2: indexed as DOCS_AND_FREQS</description></item>
+/// <item><description>3: indexed as DOCS_AND_FREQS_AND_POSITIONS</description></item>
+/// <item><description>4: indexed as DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// <item><description>DocValuesBits: a byte containing per-document value types. The type recorded as two
+///       four-bit integers, with the high-order bits representing <c>norms</c> options, and
+///       the low-order bits representing <c>DocValues</c> options. Each four-bit integer can be
+///       decoded as such:
+///
+/// <list type="bullet">
+/// <item><description>0: no DocValues for this field.</description></item>
+/// <item><description>1: NumericDocValues. (<c>DocValuesType.NUMERIC</c>)</description></item>
+/// <item><description>2: BinaryDocValues. (<c>DocValuesType#BINARY</c>)</description></item>
+/// <item><description>3: SortedDocValues. (<c>DocValuesType#SORTED</c>)</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// <item><description>DocValuesGen is the generation count of the field's DocValues. If this is -1, there are no
+///       DocValues updates to that field. Anything above zero means there are updates stored by
+///       <see cref="Lucene.Codecs.DocValuesFormat"/>.</description></item>
+/// <item><description>Attributes: a key-value map of codec-private attributes.</description></item>
+/// <item><description>PointDimensionCount, PointNumBytes: these are non-zero only if the field is indexed as
+///       points, e.g. using <c>Lucene.Documents.LongPoint</c></description></item>
+/// <item><description>VectorDimension: it is non-zero if the field is indexed as vectors.</description></item>
+/// <item><description>VectorEncoding: a byte containing the encoding of vector values:
+///
+/// <list type="bullet">
+/// <item><description>0: BYTE. Samples are stored as signed bytes</description></item>
+/// <item><description>1: FLOAT32. Samples are stored in IEEE 32-bit floating point format.</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// <item><description>VectorSimilarityFunction: a byte containing distance function used for similarity
+///       calculation.
+///
+/// <list type="bullet">
+/// <item><description>0: EUCLIDEAN distance. (<c>VectorSimilarityFunction.EUCLIDEAN</c>)</description></item>
+/// <item><description>1: DOT_PRODUCT similarity. (<c>VectorSimilarityFunction.DOT_PRODUCT</c>)</description></item>
+/// <item><description>2: COSINE similarity. (<c>VectorSimilarityFunction.COSINE</c>)</description></item>
+/// <item><description>3: MAXIMUM_INNER_PRODUCT similarity. (<c>VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT</c>)</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// </list>
+///
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 {
     /// <summary>
@@ -119,6 +216,9 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         }
     }
 
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
     static Lucene94FieldInfosFormat()
     {
         // We "mirror" DocValues enum values with the constants below; let's try to ensure if we add a

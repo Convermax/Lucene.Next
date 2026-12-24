@@ -5,9 +5,9 @@ namespace Lucene.Analysis;
 /// <summary>
 /// Normalizes token text by applying Unicode simple case folding.
 /// </summary>
-/// <remarks>@see <a href="https://www.unicode.org/Public/latest/ucd/CaseFolding.txt">Unicode Case Folding
-/// mappings</a></remarks>
-/// <remarks>@since 10.6.0</remarks>
+/// <seealso href="https://www.unicode.org/Public/latest/ucd/CaseFolding.txt">Unicode Case Folding
+/// mappings</seealso>
+/// <remarks>Since: 10.6.0</remarks>
 public class CaseFoldingFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

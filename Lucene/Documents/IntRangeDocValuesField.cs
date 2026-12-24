@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// DocValues field for IntRange. This is a single valued field per document due to being an
+/// extension of BinaryDocValuesField.
+/// </summary>
 public class IntRangeDocValuesField : BinaryRangeDocValuesField
 {
     internal new readonly string field;
@@ -54,7 +58,7 @@ public class IntRangeDocValuesField : BinaryRangeDocValuesField
     /// Create a new range query that finds all ranges that intersect using doc values. NOTE: This
     /// doesn't leverage indexing and may be slow.
     /// </summary>
-    /// <remarks>@seeIntRange#newIntersectsQuery</remarks>
+    /// <seealso cref="IntRange.NewIntersectsQuery"/>
     public static Query NewSlowIntersectsQuery(string field, int[] min, int[] max)
     {
         return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.INTERSECTS);

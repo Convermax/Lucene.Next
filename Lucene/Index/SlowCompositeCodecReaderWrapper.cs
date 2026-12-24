@@ -5,6 +5,10 @@ using static Lucene.Index.MultiDocValues;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// A merged <see cref="CodecReader"/> view of multiple <see cref="CodecReader"/>. This view is primarily
+/// targeted at merging, not searching.
+/// </summary>
 internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 {
     internal static CodecReader Wrap(IList<CodecReader> readers)

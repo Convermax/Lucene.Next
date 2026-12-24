@@ -1,13 +1,27 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// <para>
+/// Bayesian smoothing using Dirichlet priors. From Chengxiang Zhai and John Lafferty. 2001. A study
+/// of smoothing methods for language models applied to Ad Hoc information retrieval. In Proceedings
+/// of the 24th annual international ACM SIGIR conference on Research and development in information
+/// retrieval (SIGIR '01). ACM, New York, NY, USA, 334-342.
+/// </para>
+/// <para>
+/// The formula as defined the paper assigns a negative score to documents that contain the term,
+/// but with fewer occurrences than predicted by the collection language model. The Lucene
+/// implementation returns <c>0</c> for such documents.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class LMDirichletSimilarity : LMSimilarity
 {
     /// <summary>
-    /// The &mu; parameter.
+    /// The μ parameter.
     /// </summary>
     private readonly float mu;
     /// <summary>
-    /// Instantiates the similarity with the provided &mu; parameter.
+    /// Instantiates the similarity with the provided μ parameter.
     /// </summary>
     public LMDirichletSimilarity(CollectionModel collectionModel, float mu) : this(collectionModel, true, mu)
     {
@@ -27,7 +41,7 @@ public class LMDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Instantiates the similarity with the provided &mu; parameter.
+    /// Instantiates the similarity with the provided μ parameter.
     /// </summary>
     public LMDirichletSimilarity(float mu)
     {
@@ -40,14 +54,14 @@ public class LMDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Instantiates the similarity with the default &mu; value of 2000.
+    /// Instantiates the similarity with the default μ value of 2000.
     /// </summary>
     public LMDirichletSimilarity(CollectionModel collectionModel) : this(collectionModel, 2000)
     {
     }
 
     /// <summary>
-    /// Instantiates the similarity with the default &mu; value of 2000.
+    /// Instantiates the similarity with the default μ value of 2000.
     /// </summary>
     public LMDirichletSimilarity() : this(2000)
     {
@@ -85,7 +99,7 @@ public class LMDirichletSimilarity : LMSimilarity
     }
 
     /// <summary>
-    /// Returns the &mu; parameter.
+    /// Returns the μ parameter.
     /// </summary>
     public virtual float GetMu()
     {

@@ -8,6 +8,9 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Buffers up pending long[] per doc, sorts, then flushes when segment flushes.
+/// </summary>
 internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocValues>
 {
     // stream of all values

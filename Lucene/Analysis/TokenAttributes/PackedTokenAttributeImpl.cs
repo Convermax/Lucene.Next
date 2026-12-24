@@ -2,6 +2,18 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of the common attributes used by Lucene:
+///
+/// <list type="bullet">
+/// <item><description><see cref="CharTermAttribute"/></description></item>
+/// <item><description><see cref="TypeAttribute"/></description></item>
+/// <item><description><see cref="PositionIncrementAttribute"/></description></item>
+/// <item><description><see cref="PositionLengthAttribute"/></description></item>
+/// <item><description><see cref="OffsetAttribute"/></description></item>
+/// <item><description><see cref="TermFrequencyAttribute"/></description></item>
+/// </list>
+/// </summary>
 public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, PositionIncrementAttribute, PositionLengthAttribute, OffsetAttribute, TermFrequencyAttribute
 {
     private int startOffset, endOffset;
@@ -17,9 +29,9 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seePositionIncrementAttribute</remarks>
+    /// <seealso cref="PositionIncrementAttribute"/>
     public virtual void SetPositionIncrement(int positionIncrement)
     {
         if (positionIncrement < 0)
@@ -31,18 +43,18 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seePositionIncrementAttribute</remarks>
+    /// <seealso cref="PositionIncrementAttribute"/>
     public virtual int GetPositionIncrement()
     {
         return positionIncrement;
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seePositionLengthAttribute</remarks>
+    /// <seealso cref="PositionLengthAttribute"/>
     public virtual void SetPositionLength(int positionLength)
     {
         if (positionLength < 1)
@@ -54,36 +66,36 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seePositionLengthAttribute</remarks>
+    /// <seealso cref="PositionLengthAttribute"/>
     public virtual int GetPositionLength()
     {
         return positionLength;
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seeOffsetAttribute</remarks>
+    /// <seealso cref="OffsetAttribute"/>
     public virtual int StartOffset()
     {
         return startOffset;
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seeOffsetAttribute</remarks>
+    /// <seealso cref="OffsetAttribute"/>
     public virtual int EndOffset()
     {
         return endOffset;
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seeOffsetAttribute</remarks>
+    /// <seealso cref="OffsetAttribute"/>
     public virtual void SetOffset(int startOffset, int endOffset)
     {
         if (startOffset < 0 || endOffset < startOffset)
@@ -96,18 +108,18 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seeTypeAttribute</remarks>
+    /// <seealso cref="TypeAttribute"/>
     public virtual string Type()
     {
         return type;
     }
 
     /// <summary>
-    /// {@inheritDoc}
+    /// <inheritdoc/>
     /// </summary>
-    /// <remarks>@seeTypeAttribute</remarks>
+    /// <seealso cref="TypeAttribute"/>
     public virtual void SetType(string type)
     {
         this.type = type;

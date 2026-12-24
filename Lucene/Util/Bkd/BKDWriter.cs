@@ -6,6 +6,25 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// <para>
+/// Recursively builds a block KD-tree to assign all incoming points in N-dim space to smaller and
+/// smaller N-dim rectangles (cells) until the number of points in a given rectangle is &lt;= <c>config.maxPointsInLeafNode()</c>. The tree is partially balanced, which means the leaf nodes
+/// will have the requested <c>config.maxPointsInLeafNode()</c> except one that might have
+/// less. Leaf nodes may straddle the two bottom levels of the binary tree. Values that fall exactly
+/// on a cell boundary may be in either cell.
+/// </para>
+/// <para>
+/// The number of dimensions can be 1 to 8, but every byte[] value is fixed length.
+/// </para>
+/// <para>
+/// This consumes heap during writing: it allocates a <c>Long[numLeaves]</c>, a <c>byte[numLeaves*(1+config.bytesPerDim())]</c> and then uses up to the specified <c>maxMBSortInHeap</c> heap space for writing.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This can write at most Integer.MAX_VALUE * <c>config.maxPointsInLeafNode()</c> / config.bytesPerDim() total points.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BKDWriter : IDisposable
 {
     public static readonly string CODEC_NAME = "BKD";
@@ -345,7 +364,7 @@ public class BKDWriter : IDisposable
         int NumLeaves();
         /// <summary>
         /// pointer to the leaf node previously written. Leaves are order from left to right, so leaf at
-        /// {@code index} 0 is the leftmost leaf and the leaf at {@code numleaves()} -1 is the rightmost
+        /// <c>index</c> 0 is the leftmost leaf and the leaf at <c>numleaves()</c> -1 is the rightmost
         /// leaf
         /// </summary>
         long GetLeafLP(int index);
@@ -362,8 +381,8 @@ public class BKDWriter : IDisposable
     }
 
     /// <summary>
-    /// Write a field from a {@link MutablePointTree}. This way of writing points is faster than
-    /// regular writes with {@link BKDWriter#add} since there is opportunity for reordering points
+    /// Write a field from a <see cref="MutablePointTree"/>. This way of writing points is faster than
+    /// regular writes with <see cref="Lucene.Util.Bkd.BKDWriter.Add"/> since there is opportunity for reordering points
     /// before writing them to disk. This method does not use transient disk in order to reorder
     /// points.
     /// </summary>
@@ -505,7 +524,7 @@ public class BKDWriter : IDisposable
     }
 
     /// <summary>
-    /// More efficient bulk-add for incoming {@link PointValues}s. This does a merge sort of the
+    /// More efficient bulk-add for incoming <see cref="PointValues"/>s. This does a merge sort of the
     /// already sorted values and currently only works when numDims==1. This returns -1 if all
     /// documents containing dimensional values were deleted.
     /// </summary>
@@ -764,8 +783,8 @@ public class BKDWriter : IDisposable
     }
 
     /// <summary>
-    /// Writes the BKD tree to the provided {@link IndexOutput}s and returns a {@link Runnable} that
-    /// writes the index of the tree if at least one point has been added, or {@code null} otherwise.
+    /// Writes the BKD tree to the provided <see cref="IndexOutput"/>s and returns a <see cref="Runnable"/> that
+    /// writes the index of the tree if at least one point has been added, or <c>null</c> otherwise.
     /// </summary>
     public virtual IORunnable Finish(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut)
     {
@@ -1219,7 +1238,7 @@ public class BKDWriter : IDisposable
 
     /// <summary>
     /// Return an array that contains the min and max values for the [offset, offset+length] interval
-    /// of the given {@link BytesRef}s.
+    /// of the given <see cref="Lucene.Util.BytesRef"/>s.
     /// </summary>
     private static BytesRef[] ComputeMinMax(int count, IntFunction<BytesRef> packedValues, int offset, int length)
     {

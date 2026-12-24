@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Bn;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="BengaliStemmer"/> to stem Bengali words.
+/// </summary>
 public sealed class BengaliStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute;

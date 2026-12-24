@@ -3,6 +3,33 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A query that combines sub-query probability scores via log-odds fusion. Sub-queries are expected
+/// to produce scores in (0, 1) representing probabilities (e.g., from <see cref="BayesianScoreQuery"/>
+/// wrapping a BM25 query, or KNN cosine similarity).
+/// </para>
+/// <para>
+/// The combination formula resolves the shrinkage problem of naive probabilistic AND by:
+/// </para>
+/// <list type="number">
+/// <item><description>Converting each sub-score to log-odds: logit(p) = log(p / (1 - p))</description></item>
+/// <item><description>Computing the mean log-odds across all clauses (non-matching contribute 0 = neutral)</description></item>
+/// <item><description>Applying multiplicative confidence scaling: meanLogit * n^alpha</description></item>
+/// <item><description>Converting back to probability via sigmoid</description></item>
+/// </list>
+/// <para>
+/// The alpha parameter controls the confidence scaling exponent. The default alpha=0.5 implements
+/// the sqrt(n) scaling law from "From Bayesian Inference to Neural Computation".
+/// </para>
+/// <para>
+/// Optional per-signal weights enable weighted Log-OP (Logarithmic Opinion Pooling) where each
+/// signal's log-odds contribution is scaled by its reliability weight. Weights must be non-negative
+/// and sum to 1. When weights are provided, the scoring formula becomes: <c>sigmoid(n^alpha * sum(w_i * softplus(logit(p_i))))</c> instead of the uniform mean.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="LogOddsFusionScorer"/>
 public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 {
     private readonly Multiset<Query> clauses = new Multiset<Query>();
@@ -14,13 +41,13 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Creates a new LogOddsFusionQuery with per-signal weights and optional logit normalization.
     /// </summary>
-    /// <param name = "clauses">the sub-queries to combine</param>
-    /// <param name = "alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
-    /// <param name = "weights">per-signal weights (must be non-negative, finite, and sum to 1.0), or null for
+    /// <param name="clauses">the sub-queries to combine</param>
+    /// <param name="alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
+    /// <param name="weights">per-signal weights (must be non-negative, finite, and sum to 1.0), or null for
     ///     uniform weighting</param>
-    /// <param name = "logitMin">per-signal logit lower bounds for normalization, or null to use softplus gating</param>
-    /// <param name = "logitMax">per-signal logit upper bounds for normalization, or null to use softplus gating</param>
-    /// <exception cref = "IllegalArgumentException">if alpha is not in [0, 1], or weights/bounds are invalid</exception>
+    /// <param name="logitMin">per-signal logit lower bounds for normalization, or null to use softplus gating</param>
+    /// <param name="logitMax">per-signal logit upper bounds for normalization, or null to use softplus gating</param>
+    /// <exception cref="ArgumentException">if alpha is not in [0, 1], or weights/bounds are invalid</exception>
     public LogOddsFusionQuery(ICollection<Query> clauses, float alpha, float[] weights, float[] logitMin, float[] logitMax)
     {
         Objects.RequireNonNull(clauses, "Collection of Queries must not be null");
@@ -88,10 +115,10 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Creates a new LogOddsFusionQuery with per-signal weights (softplus gating, no normalization).
     /// </summary>
-    /// <param name = "clauses">the sub-queries to combine</param>
-    /// <param name = "alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
-    /// <param name = "weights">per-signal weights, or null for uniform weighting</param>
-    /// <exception cref = "IllegalArgumentException">if alpha is not in [0, 1], or weights are invalid</exception>
+    /// <param name="clauses">the sub-queries to combine</param>
+    /// <param name="alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
+    /// <param name="weights">per-signal weights, or null for uniform weighting</param>
+    /// <exception cref="ArgumentException">if alpha is not in [0, 1], or weights are invalid</exception>
     public LogOddsFusionQuery(ICollection<Query> clauses, float alpha, float[] weights) : this(clauses, alpha, weights, null, null)
     {
     }
@@ -99,9 +126,9 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Creates a new LogOddsFusionQuery with uniform weighting and softplus gating.
     /// </summary>
-    /// <param name = "clauses">the sub-queries to combine</param>
-    /// <param name = "alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
-    /// <exception cref = "IllegalArgumentException">if alpha is not in [0, 1]</exception>
+    /// <param name="clauses">the sub-queries to combine</param>
+    /// <param name="alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
+    /// <exception cref="ArgumentException">if alpha is not in [0, 1]</exception>
     public LogOddsFusionQuery(ICollection<Query> clauses, float alpha) : this(clauses, alpha, null, null, null)
     {
     }
@@ -137,10 +164,13 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     }
 
     /// <summary>
+    /// <para>
     /// Returns a copy of the per-signal weights, or null if uniform weighting is used.
-    ///
-    /// <p>When non-null, the i-th element is the weight for the i-th clause in the order returned by
-    /// {@link #getClauses()}.
+    /// </para>
+    /// <para>
+    /// When non-null, the i-th element is the weight for the i-th clause in the order returned by
+    /// <see cref="GetClauses()"/>.
+    /// </para>
     /// </summary>
     public float[] GetWeights()
     {

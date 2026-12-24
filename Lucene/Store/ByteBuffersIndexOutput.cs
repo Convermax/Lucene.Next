@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// An <see cref="IndexOutput"/> writing to a <see cref="ByteBuffersDataOutput"/>.
+/// </summary>
 public sealed class ByteBuffersIndexOutput : IndexOutput
 {
     private readonly Action<ByteBuffersDataOutput> onClose;

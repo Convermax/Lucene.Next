@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Wrapper used in <see cref="DisiPriorityQueue"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class DisiWrapper
 {
     public readonly DocIdSetIterator iterator;

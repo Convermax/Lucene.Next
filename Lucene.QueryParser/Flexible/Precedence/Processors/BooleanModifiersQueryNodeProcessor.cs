@@ -19,6 +19,21 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Precedence.Processors;
 
+/// <summary>
+/// <para>
+/// This processor is used to apply the correct <see cref="ModifierQueryNode"/> to <see cref="BooleanQueryNode"/>s children.
+/// </para>
+/// <para>
+/// It walks through the query node tree looking for <see cref="BooleanQueryNode"/>s. If an <see cref="AndQueryNode"/> is found, every child, which is not a <see cref="ModifierQueryNode"/> or the <see cref="ModifierQueryNode"/> is <c>Modifier.MOD_NONE</c>, becomes a <c>Modifier.MOD_REQ</c>. For any
+/// other <see cref="BooleanQueryNode"/> which is not an <see cref="OrQueryNode"/>, it checks the default
+/// operator is <c>Operator.AND</c>, if it is, the same operation when an <see cref="AndQueryNode"/> is
+/// found is applied to it.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>See <c>ConfigurationKeys.DEFAULT_OPERATOR</c></para>
+/// <para>See <c>PrecedenceQueryParser.SetDefaultOperator</c></para>
+/// </remarks>
 public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private List<QueryNode> childrenBuffer = new List();

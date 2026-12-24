@@ -5,6 +5,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.ValueSource"/> implementation which wraps multiple ValueSources and applies an
+/// extendable boolean function to their values.
+/// </summary>
 public abstract class MultiBoolFunction : BoolFunction
 {
     protected readonly IList<ValueSource> sources;

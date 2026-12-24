@@ -13,25 +13,29 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// This interface should be implemented by <see cref="QueryNode"/> that holds an arbitrary value.
+/// </summary>
 public interface ValueQueryNode<T> : QueryNode
 {
     void SetValue(T value);
     T GetValue();
     /// <summary>
-    /// This method is used to get the value converted to {@link String} and escaped using the given
-    /// {@link EscapeQuerySyntax}. For example:
-    ///
-    /// <pre>
+    /// <para>
+    /// This method is used to get the value converted to <see cref="string"/> and escaped using the given
+    /// <see cref="EscapeQuerySyntax"/>. For example:
+    /// </para>
+    /// <code>
     /// new FieldQueryNode("FIELD", "(literal parens)", 0, 0).getTermEscaped(escaper);
-    /// </pre>
-    ///
-    /// <p>returns
-    ///
-    /// <pre>
+    /// </code>
+    /// <para>
+    /// returns
+    /// </para>
+    /// <code>
     /// \(literal\ parens\)
-    /// </pre>
+    /// </code>
     /// </summary>
-    /// <param name = "escaper">the {@link EscapeQuerySyntax} used to escape the value {@link String}</param>
-    /// <returns>the value converted to {@link String} and escaped</returns>
+    /// <param name="escaper">the <see cref="EscapeQuerySyntax"/> used to escape the value <see cref="string"/></param>
+    /// <returns>the value converted to <see cref="string"/> and escaped</returns>
     CharSequence GetTermEscaped(EscapeQuerySyntax escaper);
 }

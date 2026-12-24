@@ -11,6 +11,9 @@ using static Lucene.Index.TermsEnum;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// reader for <see cref="Lucene90DocValuesFormat"/>
+/// </summary>
 internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 {
     private readonly IntObjectHashMap<NumericEntry> numerics;
@@ -167,11 +170,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
-    /// Builds a sparse field's {@link IndexedDISI}.
-    ///
-    /// <p>Since {@link Lucene90DocValuesFormat#VERSION_DISI_SEPARATE_FILE} the bytes live in the
-    /// {@code .dvp} file; for older segments they are inline in {@code .dvd}. The offset, length and
+    /// <para>
+    /// Builds a sparse field's <see cref="IndexedDISI"/>.
+    /// </para>
+    /// <para>
+    /// Since <see cref="Lucene90DocValuesFormat.VERSION_DISI_SEPARATE_FILE"/> the bytes live in the
+    /// <c>.dvp</c> file; for older segments they are inline in <c>.dvd</c>. The offset, length and
     /// shape are read from the metadata in both cases.
+    /// </para>
     /// </summary>
     private IndexedDISI NewIndexedDISI(long docsWithFieldOffset, long docsWithFieldLength, short jumpTableEntryCount, byte denseRankPower, long numValues)
     {
@@ -481,9 +487,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
-    /// Transforms query bounds {@code [minValue, maxValue]} into the encoded domain where stored
-    /// values satisfy {@code stored = raw * mul + delta}. Returns {@code {encodedMin, encodedMax}} or
-    /// {@code null} if the range is empty (no raw value can match).
+    /// Transforms query bounds <c>[minValue, maxValue]</c> into the encoded domain where stored
+    /// values satisfy <c>stored = raw * mul + delta</c>. Returns <c>{encodedMin, encodedMax}</c> or
+    /// <c>null</c> if the range is empty (no raw value can match).
     /// </summary>
     internal static long[] TransformGcdBounds(long minValue, long maxValue, long mul, long delta, int bitsPerValue)
     {
@@ -523,7 +529,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
-    /// Maps the raw query bounds {@code [minValue, maxValue]} into the encoded domain and runs the
+    /// Maps the raw query bounds <c>[minValue, maxValue]</c> into the encoded domain and runs the
     /// SIMD range scan directly on packed values.
     /// </summary>
     private static void RangeGcdDeltaIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, long mul, long delta, int bitsPerValue, FixedBitSet bitSet, int offset)
@@ -850,7 +856,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         /// <summary>
-        /// Positions the skipper on the interval that contains {@code target}.
+        /// Positions the skipper on the interval that contains <c>target</c>.
         /// </summary>
         private void PositionSkipper(int target)
         {
@@ -2922,13 +2928,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
+    // Note: The order requirement could be removed as the jump-tables allow for backwards iteration
+    // Note 2: The rankSlice is only used if an advance of > 1 block is called. Its construction could
+    // be lazy
     /// <summary>
     /// Reader for longs split into blocks of different bits per values. The longs are requested by
     /// index and must be accessed in monotonically increasing order.
     /// </summary>
-     // Note: The order requirement could be removed as the jump-tables allow for backwards iteration
-    // Note 2: The rankSlice is only used if an advance of > 1 block is called. Its construction could
-    // be lazy
     private class VaryingBPVReader
     {
         // 2 slices to avoid cache thrashing when using rank

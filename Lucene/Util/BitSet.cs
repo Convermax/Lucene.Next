@@ -2,11 +2,15 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Base implementation for a bit set.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class BitSet : Bits, Accountable
 {
     /// <summary>
-    /// Build a {@link BitSet} from the content of the provided {@link DocIdSetIterator}. NOTE: this
-    /// will fully consume the {@link DocIdSetIterator}.
+    /// Build a <see cref="BitSet"/> from the content of the provided <see cref="DocIdSetIterator"/>. NOTE: this
+    /// will fully consume the <see cref="DocIdSetIterator"/>.
     /// </summary>
     public static BitSet Of(DocIdSetIterator it, int maxDoc)
     {
@@ -27,9 +31,12 @@ public abstract class BitSet : Bits, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Clear all the bits of the set.
-    ///
-    /// <p>Depending on the implementation, this may be significantly faster than clear(0, length).
+    /// </para>
+    /// <para>
+    /// Depending on the implementation, this may be significantly faster than clear(0, length).
+    /// </para>
     /// </summary>
     public virtual void Clear()
     {
@@ -38,15 +45,15 @@ public abstract class BitSet : Bits, Accountable
     }
 
     /// <summary>
-    /// Set the bit at <code>i</code>.
+    /// Set the bit at <c>i</c>.
     /// </summary>
     public abstract void Set(int i);
     /// <summary>
-    /// Set the bit at <code>i</code>, returning <code>true</code> if it was previously set.
+    /// Set the bit at <c>i</c>, returning <c>true</c> if it was previously set.
     /// </summary>
     public abstract bool GetAndSet(int i);
     /// <summary>
-    /// Clear the bit at <code>i</code>.
+    /// Clear the bit at <c>i</c>.
     /// </summary>
     public abstract void Clear(int i);
     /// <summary>
@@ -62,7 +69,7 @@ public abstract class BitSet : Bits, Accountable
     /// <summary>
     /// Return an approximation of the cardinality of this set. Some implementations may trade accuracy
     /// for speed if they have the ability to estimate the cardinality of the set without iterating
-    /// over all the data. The default implementation returns {@link #cardinality()}.
+    /// over all the data. The default implementation returns <see cref="Cardinality()"/>.
     /// </summary>
     public abstract int ApproximateCardinality();
     /// <summary>
@@ -71,8 +78,7 @@ public abstract class BitSet : Bits, Accountable
     /// </summary>
     public abstract int PrevSetBit(int index);
     /// <summary>
-    /// Returns the index of the first set bit starting at the index specified. {@link
-    /// DocIdSetIterator#NO_MORE_DOCS} is returned if there are no more set bits.
+    /// Returns the index of the first set bit starting at the index specified. <c>DocIdSetIterator.NO_MORE_DOCS</c> is returned if there are no more set bits.
     /// </summary>
     public virtual int NextSetBit(int index)
     {
@@ -82,13 +88,11 @@ public abstract class BitSet : Bits, Accountable
     }
 
     /// <summary>
-    /// Returns the index of the first set bit from start (inclusive) until end (exclusive). {@link
-    /// DocIdSetIterator#NO_MORE_DOCS} is returned if there are no more set bits.
+    /// Returns the index of the first set bit from start (inclusive) until end (exclusive). <c>DocIdSetIterator.NO_MORE_DOCS</c> is returned if there are no more set bits.
     /// </summary>
     public abstract int NextSetBit(int start, int end);
     /// <summary>
-    /// Returns the index of the first unset (clear) bit at or after {@code index}, or {@link
-    /// DocIdSetIterator#NO_MORE_DOCS} if every bit in {@code [index, length())} is set.
+    /// Returns the index of the first unset (clear) bit at or after <c>index</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if every bit in <c>[index, length())</c> is set.
     /// </summary>
     public virtual int NextClearBit(int index)
     {
@@ -96,8 +100,7 @@ public abstract class BitSet : Bits, Accountable
     }
 
     /// <summary>
-    /// Returns the first unset bit in {@code [start, upperBound)}, or {@link
-    /// DocIdSetIterator#NO_MORE_DOCS} if none.
+    /// Returns the first unset bit in <c>[start, upperBound)</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if none.
     /// </summary>
     public abstract int NextClearBit(int start, int upperBound);
     /// <summary>

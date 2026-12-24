@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Utility class to encode/decode postings block.
+/// </summary>
 internal sealed class PostingsUtil
 {
     /// <summary>

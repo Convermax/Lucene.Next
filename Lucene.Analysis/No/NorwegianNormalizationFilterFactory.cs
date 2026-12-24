@@ -1,5 +1,9 @@
 namespace Lucene.Analysis.No;
 
+/// <summary>
+/// Factory for <see cref="NorwegianNormalizationFilter"/>.
+/// </summary>
+/// <remarks>@lucene.spi <c>NAME</c></remarks>
 public class NorwegianNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

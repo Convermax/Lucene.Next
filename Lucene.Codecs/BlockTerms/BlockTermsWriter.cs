@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// Writes terms dict, block-encoding (column stride) each term's metadata for each set of terms
+/// between two index terms.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BlockTermsWriter : FieldsConsumer
 {
     internal static readonly string CODEC_NAME = "BlockTermsWriter";

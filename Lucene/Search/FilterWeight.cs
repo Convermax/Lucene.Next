@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <c>FilterWeight</c> contains another <c>Weight</c> and implements all abstract methods by
+/// calling the contained weight's method.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class FilterWeight : Weight
 {
     protected readonly Weight @in;
@@ -13,9 +18,8 @@ public abstract class FilterWeight : Weight
     }
 
     /// <summary>
-    /// Alternative constructor. Use this variant only if the <code>weight</code> was not obtained via
-    /// the {@link Query#createWeight(IndexSearcher, ScoreMode, float)} method of the <code>query
-    /// </code> object.
+    /// Alternative constructor. Use this variant only if the <c>weight</c> was not obtained via
+    /// the <see cref="Query.CreateWeight(IndexSearcher, ScoreMode, float)"/> method of the <c>query</c> object.
     /// </summary>
     protected FilterWeight(Query query, Weight weight) : base(query)
     {

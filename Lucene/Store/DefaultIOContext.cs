@@ -12,7 +12,7 @@ record DefaultIOContext : IOContext
     }
 
     /// <summary>
-    /// Returns an immutable copy of {@code hints}, rejecting any type given more than once.
+    /// Returns an immutable copy of <c>hints</c>, rejecting any type given more than once.
     /// </summary>
     internal static ISet<object> CheckOneHintPerType(ISet<object> hints)
     {

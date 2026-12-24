@@ -2,43 +2,49 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Interface for Bitset-like structures.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface Bits
 {
     /// <summary>
-    /// Returns the value of the bit with the specified <code>index</code>.
+    /// Returns the value of the bit with the specified <c>index</c>.
     /// </summary>
-    /// <param name = "index">index, should be non-negative and &lt; {@link #length()}. The result of passing
+    /// <param name="index">index, should be non-negative and &lt; <c>Length()</c>. The result of passing
     ///     negative or out of bounds values is undefined by this interface, <b>just don't do it!</b></param>
-    /// <returns><code>true</code> if the bit is set, <code>false</code> otherwise.</returns>
+    /// <returns><c>true</c> if the bit is set, <c>false</c> otherwise.</returns>
     bool Get(int index);
     /// <summary>
     /// Returns the number of bits in this set
     /// </summary>
     int Length();
     /// <summary>
-    /// Apply this {@code Bits} instance to the given {@link FixedBitSet}, which starts at the given
-    /// {@code offset}.
-    ///
-    /// <p>{@code offset} must be non-negative. For each index {@code i} into {@code bitSet}, if {@code
-    /// bitSet.get(i)} is set then {@code offset + i} must be less than {@link #length()}: bits of
-    /// {@code bitSet} whose corresponding index into this instance is out of range are not covered.
-    /// Implementations that can detect such a bit cheaply -- {@link FixedBitSet#applyMask} and the
-    /// {@link LiveDocs} implementations do -- throw {@link IllegalArgumentException}; the default
-    /// implementation below reads {@link #get(int)} out of bounds instead, which is undefined per
-    /// {@link #get}.
-    ///
-    /// <p>Apart from that, this should behave the same way as the default implementation, which does
+    /// <para>
+    /// Apply this <c>Bits</c> instance to the given <see cref="FixedBitSet"/>, which starts at the given
+    /// <c>offset</c>.
+    /// </para>
+    /// <para>
+    /// <c>offset</c> must be non-negative. For each index <c>i</c> into <c>bitSet</c>, if <c>bitSet.get(i)</c> is set then <c>offset + i</c> must be less than <c>Length()</c>: bits of
+    /// <c>bitSet</c> whose corresponding index into this instance is out of range are not covered.
+    /// Implementations that can detect such a bit cheaply -- <see cref="FixedBitSet.ApplyMask"/> and the
+    /// <see cref="LiveDocs"/> implementations do -- throw <see cref="ArgumentException"/>; the default
+    /// implementation below reads <c>Get(int)</c> out of bounds instead, which is undefined per
+    /// <c>Get</c>.
+    /// </para>
+    /// <para>
+    /// Apart from that, this should behave the same way as the default implementation, which does
     /// the following:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <code>
     /// for (int i = bitSet.nextSetBit(0);
     ///     i != DocIdSetIterator.NO_MORE_DOCS;
-    ///     i = i + 1 >= bitSet.length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.nextSetBit(i + 1)) {
+    ///     i = i + 1 &gt;= bitSet.length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.nextSetBit(i + 1)) {
     ///   if (get(offset + i) == false) {
     ///     bitSet.clear(i);
     ///   }
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
     void ApplyMask(FixedBitSet bitSet, int offset)
     {

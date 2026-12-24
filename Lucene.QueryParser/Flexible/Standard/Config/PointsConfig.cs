@@ -13,16 +13,22 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// This class holds the configuration used to parse numeric queries and create <see cref="PointValues"/>
+/// queries.
+/// </summary>
+/// <seealso cref="PointValues"/>
+/// <seealso cref="NumberFormat"/>
 public class PointsConfig
 {
     private NumberFormat format;
     private Type type;
     /// <summary>
-    /// Constructs a {@link PointsConfig} object.
+    /// Constructs a <see cref="PointsConfig"/> object.
     /// </summary>
-    /// <param name = "format">the {@link NumberFormat} used to parse a {@link String} to {@link Number}</param>
-    /// <param name = "type">the numeric type used to index the numeric values</param>
-    /// <remarks>@seePointsConfig#setNumberFormat(NumberFormat)</remarks>
+    /// <param name="format">the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/></param>
+    /// <param name="type">the numeric type used to index the numeric values</param>
+    /// <seealso cref="PointsConfig.SetNumberFormat(NumberFormat)"/>
     public PointsConfig(NumberFormat format, Type type)
     {
         SetNumberFormat(format);
@@ -30,9 +36,9 @@ public class PointsConfig
     }
 
     /// <summary>
-    /// Returns the {@link NumberFormat} used to parse a {@link String} to {@link Number}
+    /// Returns the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>
     /// </summary>
-    /// <returns>the {@link NumberFormat} used to parse a {@link String} to {@link Number}</returns>
+    /// <returns>the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/></returns>
     public virtual NumberFormat GetNumberFormat()
     {
         return format;
@@ -67,10 +73,10 @@ public class PointsConfig
     }
 
     /// <summary>
-    /// Sets the {@link NumberFormat} used to parse a {@link String} to {@link Number}
+    /// Sets the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>
     /// </summary>
-    /// <param name = "format">the {@link NumberFormat} used to parse a {@link String} to {@link Number}, must
-    ///     not be <code>null</code></param>
+    /// <param name="format">the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>, must
+    ///     not be <c>null</c></param>
     public virtual void SetNumberFormat(NumberFormat format)
     {
         if (format == null)

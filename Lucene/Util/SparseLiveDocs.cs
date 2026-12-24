@@ -2,6 +2,36 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// <see cref="LiveDocs"/> implementation optimized for sparse deletions.
+/// </para>
+/// <para>
+/// This implementation stores DELETED documents using <see cref="SparseFixedBitSet"/>, which provides:
+/// </para>
+/// <list type="bullet">
+/// <item><description>O(1) random access via <c>Get(int)</c></description></item>
+/// <item><description>O(deletedDocs) iteration via <c>DeletedDocsIterator()</c></description></item>
+/// <item><description>Memory usage proportional to number of deleted documents, not total documents</description></item>
+/// </list>
+/// <para>
+/// This is most efficient when deletions are sparse. For denser deletions, <see cref="DenseLiveDocs"/>
+/// should be used instead.
+/// </para>
+/// <para>
+/// <b>Inverted semantics:</b> Unlike typical live docs that store which documents are live, this
+/// stores which documents are DELETED. Therefore:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>Get(int)</c> returns <c>true</c> if doc is LIVE (bit is NOT set in deletedDocs)</description></item>
+/// <item><description><c>DeletedDocsIterator()</c> iterates documents where bit IS set in deletedDocs</description></item>
+/// </list>
+/// <para>
+/// <b>Immutability:</b> This class is immutable once constructed. Instances are typically created
+/// using the <c>Builder</c> via <c>Builder(SparseFixedBitSet, int)</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SparseLiveDocs : LiveDocs
 {
     private readonly SparseFixedBitSet deletedDocs;
@@ -49,7 +79,7 @@ public sealed class SparseLiveDocs : LiveDocs
         /// Builds the SparseLiveDocs instance.
         /// </summary>
         /// <returns>a new SparseLiveDocs instance</returns>
-        /// <exception cref = "IllegalArgumentException">if deletedCount is outside valid range [0, maxDoc]</exception>
+        /// <exception cref="ArgumentException">if deletedCount is outside valid range [0, maxDoc]</exception>
         public SparseLiveDocs Build()
         {
             int count = deletedCount ?? deletedDocs.Cardinality();
@@ -84,17 +114,20 @@ public sealed class SparseLiveDocs : LiveDocs
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>Applying a mask may only ever clear bits, and the only bits it may clear are the deleted
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// Applying a mask may only ever clear bits, and the only bits it may clear are the deleted
     /// documents, so this is a word-level and-not of the deleted documents into the destination rather
     /// than the per-bit loop of the default implementation. It runs one word operation per non-zero
     /// word of the deleted documents in the window, that is at most one per 64 documents of the
     /// window, so its cost is bounded by the size of the window and does not depend on how many bits
     /// are set in the destination.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">unless every set bit of {@code bitSet} at index {@code i}
-    /// satisfies {@code offset + i < maxDoc}</exception>
+    /// <exception cref="ArgumentException">unless every set bit of <c>bitSet</c> at index <c>i</c>
+    /// satisfies <c>offset + i &lt; maxDoc</c></exception>
     public void ApplyMask(FixedBitSet bitSet, int offset)
     {
         // Note: Some scorers don't track maxDoc and may thus call this method with an offset that is

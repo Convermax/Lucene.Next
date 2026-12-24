@@ -3,6 +3,10 @@ using Lucene.Analysis.Standard;
 
 namespace Lucene.Analysis.En;
 
+/// <summary>
+/// <see cref="Lucene.Analysis.Analyzer"/> for English.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class EnglishAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -10,6 +14,9 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     /// searching.
     /// </summary>
     public static readonly CharArraySet ENGLISH_STOP_WORDS_SET;
+    /// <summary>
+    /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet"/>.
+    /// </summary>
     static EnglishAnalyzer()
     {
         List<string> stopWords = Arrays.AsList("a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then", "there", "these", "they", "this", "to", "was", "will", "with");
@@ -28,7 +35,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #getDefaultStopSet}.
+    /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet"/>.
     /// </summary>
     public EnglishAnalyzer() : this(ENGLISH_STOP_WORDS_SET)
     {
@@ -44,23 +51,22 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
 
     /// <summary>
     /// Builds an analyzer with the given stop words. If a non-empty stem exclusion set is provided
-    /// this analyzer will add a {@link SetKeywordMarkerFilter} before stemming.
+    /// this analyzer will add a <see cref="SetKeywordMarkerFilter"/> before stemming.
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclusionSet">a set of terms not to be stemmed</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclusionSet">a set of terms not to be stemmed</param>
     public EnglishAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
     {
         this.stemExclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));
     }
 
     /// <summary>
-    /// Creates a {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} which tokenizes all
-    /// the text in the provided {@link Reader}.
+    /// Creates a <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> which tokenizes all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>A {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from an
-    ///     {@link StandardTokenizer} filtered with {@link EnglishPossessiveFilter}, {@link
-    ///     LowerCaseFilter}, {@link StopFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion
-    ///     set is provided and {@link PorterStemFilter}.</returns>
+    /// <returns>A <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from an
+    ///     <see cref="StandardTokenizer"/> filtered with <see cref="EnglishPossessiveFilter"/>, <c>LowerCaseFilter</c>, <c>StopFilter</c>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion
+    ///     set is provided and <see cref="PorterStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

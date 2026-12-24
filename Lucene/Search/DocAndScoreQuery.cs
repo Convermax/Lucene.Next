@@ -3,6 +3,9 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A query that wraps precomputed documents and scores
+/// </summary>
 public class DocAndScoreQuery : Query
 {
     /// <summary>
@@ -51,31 +54,33 @@ public class DocAndScoreQuery : Query
     }
 
     /// <summary>
-    /// Create a query that matches exactly the documents in {@code topK} with precomputed scores.
+    /// Create a query that matches exactly the documents in <c>topK</c> with precomputed scores.
     /// </summary>
-    /// <remarks>@see #createDocAndScoreQuery(IndexReader, TopDocs, int, NoMatchExplainer)</remarks>
+    /// <seealso cref="CreateDocAndScoreQuery(IndexReader, TopDocs, int, NoMatchExplainer)"/>
     public static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount)
     {
         return CreateDocAndScoreQuery(reader, topK, reentryCount, null);
     }
 
     /// <summary>
-    /// Create a query that matches exactly the documents in {@code topK} with precomputed scores. The
-    /// docids in {@code topK} must be global docids with respect to {@code reader}, and the query may
-    /// only be executed against that reader; {@link Query#createWeight(IndexSearcher, ScoreMode,
-    /// float)} throws {@link IllegalStateException} otherwise.
-    ///
-    /// <p>The entries of {@code topK} are expected in descending score order, as produced by a
-    /// nearest-neighbors search. Note that the {@link TopDocs#scoreDocs} array is sorted by docid in
+    /// <para>
+    /// Create a query that matches exactly the documents in <c>topK</c> with precomputed scores. The
+    /// docids in <c>topK</c> must be global docids with respect to <c>reader</c>, and the query may
+    /// only be executed against that reader; <see cref="Query.CreateWeight(IndexSearcher, ScoreMode, float)"/> throws <see cref="InvalidOperationException"/> otherwise.
+    /// </para>
+    /// <para>
+    /// The entries of <c>topK</c> are expected in descending score order, as produced by a
+    /// nearest-neighbors search. Note that the <c>TopDocs.ScoreDocs</c> array is sorted by docid in
     /// place, and the max score is captured from its first entry before that happens.
+    /// </para>
     /// </summary>
-    /// <param name = "reader">the reader the {@code topK} docids were collected against</param>
-    /// <param name = "topK">the documents to match and their scores; must be non-empty and is modified in place
+    /// <param name="reader">the reader the <c>topK</c> docids were collected against</param>
+    /// <param name="topK">the documents to match and their scores; must be non-empty and is modified in place
     /// as described above</param>
-    /// <param name = "reentryCount">the number of leaves that were re-entered by the search that produced
-    /// {@code topK}, purely informational</param>
-    /// <param name = "noMatchExplainer">optional hook producing a richer explanation for documents not in
-    /// {@code topK}; may be null</param>
+    /// <param name="reentryCount">the number of leaves that were re-entered by the search that produced
+    /// <c>topK</c>, purely informational</param>
+    /// <param name="noMatchExplainer">optional hook producing a richer explanation for documents not in
+    /// <c>topK</c>; may be null</param>
     public static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount, NoMatchExplainer noMatchExplainer)
     {
         int len = topK.scoreDocs.Length;

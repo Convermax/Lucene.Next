@@ -1,5 +1,9 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Computes lambda as <c>docFreq+1 / numberOfDocuments+1</c>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class LambdaDF : Lambda
 {
     /// <summary>

@@ -19,15 +19,94 @@ using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// An <c>IndexWriter</c> creates and maintains an index.
+/// </para>
+/// <para>
+/// The <see cref="OpenMode"/> option on <see cref="IndexWriterConfig.SetOpenMode(IndexWriterConfig.OpenMode)"/> determines
+/// whether a new index is created, or whether an existing index is opened. Note that you can open an
+/// index with <c>OpenMode.CREATE</c> even while readers are using the index. The old readers will
+/// continue to search the "point in time" snapshot they had opened, and won't see the newly created
+/// index until they re-open. If <c>OpenMode.CREATE_OR_APPEND</c> is used IndexWriter will create a
+/// new index if there is not already an index at the provided path and otherwise open the existing
+/// index.
+/// </para>
+/// <para>
+/// In either case, documents are added with addDocument and
+/// removed with <c>DeleteDocuments(Term[])</c> or <c>DeleteDocuments(Query[])</c>. A document
+/// can be updated with updateDocument (which just deletes
+/// and then adds the entire document). When finished adding, deleting and updating documents, close should be called. 
+/// </para>
+/// <para>
+/// Each method that changes the index returns a <c>long</c> sequence number, which expresses the
+/// effective order in which each change was applied. <c>Commit</c> also returns a sequence number,
+/// describing which changes are in the commit point and which are not. Sequence numbers are
+/// transient (not saved into the index in any way) and only valid within a single <c>IndexWriter</c> instance. 
+/// </para>
+/// <para>
+/// These changes are buffered in memory and periodically flushed to the <see cref="Directory"/> (during
+/// the above method calls). A flush is triggered when there are enough added documents since the
+/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/>) or the number of added documents (see <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB"/> MB. For best indexing speed you should flush by RAM
+/// usage with a large RAM buffer. In contrast to the other flush options <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/> and <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>,
+/// deleted terms won't trigger a segment flush. Note that flushing just moves the internal buffered
+/// state in IndexWriter into the index, but these changes are not visible to IndexReader until
+/// either <c>Commit()</c> or <c>Dispose</c> is called. A flush may also trigger one or more
+/// segment merges, which by default run within a background thread so as not to block the
+/// addDocument calls (see below for changing the <see cref="MergeScheduler"/>).
+/// </para>
+/// <para>
+/// Opening an <c>IndexWriter</c> creates a lock file for the directory in use. Trying to
+/// open another <c>IndexWriter</c> on the same directory will lead to a <see cref="LockObtainFailedException"/>. 
+/// </para>
+/// <para>
+/// Expert: <c>IndexWriter</c> allows an optional <see cref="IndexDeletionPolicy"/> implementation
+/// to be specified. You can use this to control when prior commits are deleted from the index. The
+/// default policy is <see cref="KeepOnlyLastCommitDeletionPolicy"/> which removes all prior commits as
+/// soon as a new commit is done. Creating your own policy can allow you to explicitly keep previous
+/// "point in time" commits alive in the index for some time, either because this is useful for your
+/// application, or to give readers enough time to refresh to the new commit without having the old
+/// commit deleted out from under them. The latter is necessary when multiple computers take turns
+/// opening their own <c>IndexWriter</c> and <c>IndexReader</c>s against a single shared index
+/// mounted via remote filesystems like NFS which do not support "delete on last close" semantics. A
+/// single computer accessing an index via NFS is fine with the default deletion policy since NFS
+/// clients emulate "delete on last close" locally. That said, accessing an index via NFS will likely
+/// result in poor performance compared to a local IO device. 
+/// </para>
+/// <para>
+/// Expert: <c>IndexWriter</c> allows you to separately change the <see cref="MergePolicy"/> and
+/// the <see cref="MergeScheduler"/>. The <see cref="MergePolicy"/> is invoked whenever there are changes to the
+/// segments in the index. Its role is to select which merges to do, if any, and return a <see cref="MergePolicy.MergeSpecification"/> describing the merges. The default is <see cref="LogByteSizeMergePolicy"/>. Then, the <see cref="MergeScheduler"/> is invoked with the requested merges
+/// and it decides when and how to run the merges. The default is <see cref="ConcurrentMergeScheduler"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: if you hit an Error, or disaster strikes during a checkpoint then IndexWriter
+/// will close itself. This is a defensive measure in case any internal state (buffered documents,
+/// deletions, reference counts) were corrupted. Any subsequent calls will throw an
+/// AlreadyClosedException. 
+/// </para>
+/// <para>
+/// <b>NOTE</b>: <see cref="IndexWriter"/> instances are completely thread safe, meaning multiple
+/// threads can call any of its methods, concurrently. If your application requires external
+/// synchronization, you should <b>not</b> synchronize on the <c>IndexWriter</c> instance as
+/// this may cause deadlock; use your own (non-Lucene) objects instead.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: If you call <c>Thread.interrupt()</c> on a thread that's within
+/// IndexWriter, IndexWriter will try to catch this (eg, if it's in a wait() or Thread.sleep()), and
+/// will then throw the unchecked exception <see cref="ThreadInterruptedException"/> and <b>clear</b> the
+/// interrupt status on the thread.
+/// </para>
+/// </summary>
 public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
 {
-    /// <summary>
-    /// Hard limit on the maximum number of documents that may be added to the index. If you try to add
-    /// more than this you'll hit {@code IllegalArgumentException}.
-    /// </summary>
-     // We defensively subtract 128 to be well below the lowest
+    // We defensively subtract 128 to be well below the lowest
     // ArrayUtil.MAX_ARRAY_LENGTH on "typical" JVMs.  We don't just use
     // ArrayUtil.MAX_ARRAY_LENGTH here because this can vary across JVMs:
+    /// <summary>
+    /// Hard limit on the maximum number of documents that may be added to the index. If you try to add
+    /// more than this you'll hit <c>IllegalArgumentException</c>.
+    /// </summary>
     public static readonly int MAX_DOCS = int.MaxValue - 128;
     /// <summary>
     /// Maximum value of the token position in an indexed field.
@@ -65,7 +144,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     public static readonly string WRITE_LOCK_NAME = "write.lock";
     /// <summary>
-    /// Key for the source of a segment in the {@link SegmentInfo#getDiagnostics() diagnostics}.
+    /// Key for the source of a segment in the <see cref="SegmentInfo.GetDiagnostics()">diagnostics</see>.
     /// </summary>
     public static readonly string SOURCE = "source";
     /// <summary>
@@ -77,14 +156,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     public const string SOURCE_FLUSH = "flush";
     /// <summary>
-    /// Source of a segment which results from a call to {@link #addIndexes(CodecReader...)}.
+    /// Source of a segment which results from a call to <see cref="AddIndexes(CodecReader[])"/>.
     /// </summary>
     public static readonly string SOURCE_ADDINDEXES_READERS = "addIndexes(CodecReader...)";
     /// <summary>
     /// Absolute hard maximum length for a term, in bytes once encoded as UTF8. If a term arrives from
-    /// the analyzer longer than this length, an <code>IllegalArgumentException</code> is thrown and a
-    /// message is printed to infoStream, if set (see {@link
-    /// IndexWriterConfig#setInfoStream(InfoStream)}).
+    /// the analyzer longer than this length, an <c>IllegalArgumentException</c> is thrown and a
+    /// message is printed to infoStream, if set (see <see cref="IndexWriterConfig.SetInfoStream(InfoStream)"/>).
     /// </summary>
     public static readonly int MAX_TERM_LENGTH = BYTE_BLOCK_SIZE - 2;
     /// <summary>
@@ -123,10 +201,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly System.Threading.Lock writeDocValuesLock = new System.Threading.Lock();
 
     /// <summary>
-    /// Queue for internal atomic events. See {@link DocumentsWriter} for details. Events are executed
+    /// Queue for internal atomic events. See <see cref="DocumentsWriter"/> for details. Events are executed
     /// concurrently and no order is guaranteed. Each event should only rely on the serializability
     /// within its process method. All actions that must happen before or after a certain action must
-    /// be encoded inside the {@link IOConsumer#accept} implementation.
+    /// be encoded inside the <c>IOConsumer.Accept</c> implementation.
     /// </summary>
     internal sealed class EventQueue : IDisposable
     {
@@ -258,8 +336,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly BufferedUpdatesStream bufferedUpdatesStream;
     private readonly IndexWriterEventListener eventListener;
     /// <summary>
-    /// Counts how many merges have completed; this is used by {@link
-    /// #forceApply(FrozenBufferedUpdates)} to handle concurrently apply deletes/updates with merges
+    /// Counts how many merges have completed; this is used by <see cref="ForceApply(FrozenBufferedUpdates)"/> to handle concurrently apply deletes/updates with merges
     /// completing.
     /// </summary>
     private readonly AtomicInt64 mergeFinishedGen = new AtomicInt64();
@@ -330,45 +407,53 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: returns a readonly reader, covering all committed as well as un-committed changes to
     /// the index. This provides "near real-time" searching, in that changes made during an IndexWriter
     /// session can be quickly made available for searching without closing the writer nor calling
-    /// {@link #commit}.
-    ///
-    /// <p>Note that this is functionally equivalent to calling {@link #commit} and then opening a new
+    /// <see cref="Commit"/>.
+    /// </para>
+    /// <para>
+    /// Note that this is functionally equivalent to calling <see cref="Commit"/> and then opening a new
     /// reader. But the turnaround time of this method should be faster since it avoids the potentially
-    /// costly {@link #commit}.
-    ///
-    /// <p>You must close the {@link IndexReader} returned by this method once you are done using it.
-    ///
-    /// <p>It's <i>near</i> real-time because there is no hard guarantee on how quickly you can get a
+    /// costly <see cref="Commit"/>.
+    /// </para>
+    /// <para>
+    /// You must close the <see cref="IndexReader"/> returned by this method once you are done using it.
+    /// </para>
+    /// <para>
+    /// It's <i>near</i> real-time because there is no hard guarantee on how quickly you can get a
     /// new reader after making changes with IndexWriter. You'll have to experiment in your situation
     /// to determine if it's fast enough. As this is a new and experimental feature, please report back
     /// on your findings so we can learn, improve and iterate.
-    ///
-    /// <p>The resulting reader supports {@link DirectoryReader#openIfChanged}, but that call will
+    /// </para>
+    /// <para>
+    /// The resulting reader supports <see cref="DirectoryReader.OpenIfChanged(DirectoryReader)"/>, but that call will
     /// simply forward back to this method (though this may change in the future).
-    ///
-    /// <p>The very first time this method is called, this writer instance will make every effort to
+    /// </para>
+    /// <para>
+    /// The very first time this method is called, this writer instance will make every effort to
     /// pool the readers that it opens for doing merges, applying deletes, etc. This means additional
     /// resources (RAM, file descriptors, CPU time) will be consumed.
-    ///
-    /// <p>For lower latency on reopening a reader, you should call {@link
-    /// IndexWriterConfig#setMergedSegmentWarmer} to pre-warm a newly merged segment before it's
+    /// </para>
+    /// <para>
+    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.SetMergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
-    ///
-    /// <p>If an addIndexes* call is running in another thread, then this reader will only search those
+    /// </para>
+    /// <para>
+    /// If an addIndexes* call is running in another thread, then this reader will only search those
     /// segments from the foreign index that have been successfully copied over, so far.
-    ///
-    /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
-    /// However, if you attempt to reopen any of those readers, you'll hit an {@link
-    /// AlreadyClosedException}.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
+    /// However, if you attempt to reopen any of those readers, you'll hit an <see cref="ObjectDisposedException"/>.
+    /// </para>
     /// </summary>
     /// <returns>IndexReader that covers the entire index plus all changes made so far by this
     ///     IndexWriter instance</returns>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <exception cref="IOException">If there is a low-level I/O error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     internal virtual DirectoryReader GetReader(bool applyAllDeletes, bool writeAllDeletes)
     {
         EnsureOpen();
@@ -777,12 +862,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Used internally to throw an {@link AlreadyClosedException} if this IndexWriter has been closed
+    /// Used internally to throw an <see cref="ObjectDisposedException"/> if this IndexWriter has been closed
     /// or is in the process of closing.
     /// </summary>
-    /// <param name = "failIfClosing">if true, also fail when {@code IndexWriter} is in the process of closing
-    ///     ({@code closing=true}) but not yet done closing ( {@code closed=false})</param>
-    /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed or in the process of closing</exception>
+    /// <param name="failIfClosing">if true, also fail when <c>IndexWriter</c> is in the process of closing
+    ///     (<c>closing=true</c>) but not yet done closing ( <c>closed=false</c>)</param>
+    /// <exception cref="ObjectDisposedException">if this IndexWriter is closed or in the process of closing</exception>
     internal void EnsureOpen(bool failIfClosing)
     {
         if (closed || (failIfClosing && closing))
@@ -792,29 +877,34 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Used internally to throw an {@link AlreadyClosedException} if this IndexWriter has been closed
-    /// ({@code closed=true}) or is in the process of closing ({@code closing=true}).
-    ///
-    /// <p>Calls {@link #ensureOpen(boolean) ensureOpen(true)}.
+    /// <para>
+    /// Used internally to throw an <see cref="ObjectDisposedException"/> if this IndexWriter has been closed
+    /// (<c>closed=true</c>) or is in the process of closing (<c>closing=true</c>).
+    /// </para>
+    /// <para>
+    /// Calls <see cref="EnsureOpen(bool)">ensureOpen(true)</see>.
+    /// </para>
     /// </summary>
-    /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed</exception>
+    /// <exception cref="ObjectDisposedException">if this IndexWriter is closed</exception>
     internal void EnsureOpen()
     {
         EnsureOpen(true);
     }
 
     /// <summary>
-    /// Constructs a new IndexWriter per the settings given in <code>conf</code>. If you want to make
-    /// "live" changes to this writer instance, use {@link #getConfig()}.
-    ///
-    /// <p><b>NOTE:</b> after ths writer is created, the given configuration instance cannot be passed
+    /// <para>
+    /// Constructs a new IndexWriter per the settings given in <c>conf</c>. If you want to make
+    /// "live" changes to this writer instance, use <see cref="GetConfig()"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> after ths writer is created, the given configuration instance cannot be passed
     /// to another writer.
+    /// </para>
     /// </summary>
-    /// <param name = "d">the index directory. The index is either created or appended according <code>
-    ///     conf.getOpenMode()</code>.</param>
-    /// <param name = "conf">the configuration settings according to which IndexWriter should be initialized.</param>
-    /// <exception cref = "IOException">if the directory cannot be read/written to, or if it does not exist and
-    ///     <code>conf.getOpenMode()</code> is <code>OpenMode.APPEND</code> or if there is any other
+    /// <param name="d">the index directory. The index is either created or appended according <c>conf.getOpenMode()</c>.</param>
+    /// <param name="conf">the configuration settings according to which IndexWriter should be initialized.</param>
+    /// <exception cref="IOException">if the directory cannot be read/written to, or if it does not exist and
+    ///     <c>conf.getOpenMode()</c> is <c>OpenMode.APPEND</c> or if there is any other
     ///     low-level IO error</exception>
     public IndexWriter(Directory d, IndexWriterConfig conf)
     {
@@ -1115,7 +1205,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns true if <code>indexSort</code> is a prefix of <code>otherSort</code>.
+    /// Returns true if <c>indexSort</c> is a prefix of <c>otherSort</c>.
     /// </summary>
     internal static bool IsCongruentSort(Sort indexSort, Sort otherSort)
     {
@@ -1158,8 +1248,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Loads or returns the already loaded global field number map for this {@link SegmentInfos}. If
-    /// this {@link SegmentInfos} has no global field number map, the returned instance is empty.
+    /// Loads or returns the already loaded global field number map for this <see cref="SegmentInfos"/>. If
+    /// this <see cref="SegmentInfos"/> has no global field number map, the returned instance is empty.
     /// </summary>
     private FieldInfos.FieldNumbers GetFieldNumberMap()
     {
@@ -1177,7 +1267,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns a {@link LiveIndexWriterConfig}, which can be used to query the IndexWriter current
+    /// Returns a <see cref="LiveIndexWriterConfig"/>, which can be used to query the IndexWriter current
     /// settings, as well as modify "live" ones.
     /// </summary>
     public virtual LiveIndexWriterConfig GetConfig()
@@ -1197,8 +1287,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Gracefully closes (commits, waits for merges), but calls rollback if there's an exc so the
-    /// IndexWriter is always closed. This is called from {@link #close} when {@link
-    /// IndexWriterConfig#commitOnClose} is {@code true}.
+    /// IndexWriter is always closed. This is called from <see cref="Dispose"/> when <c>IndexWriterConfig.CommitOnClose</c> is <c>true</c>.
     /// </summary>
     private void Shutdown()
     {
@@ -1243,25 +1332,28 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Closes all open resources and releases the write lock.
-    ///
-    /// <p>If {@link IndexWriterConfig#commitOnClose} is <code>true</code>, this will attempt to
+    /// </para>
+    /// <para>
+    /// If <c>IndexWriterConfig.CommitOnClose</c> is <c>true</c>, this will attempt to
     /// gracefully shut down by writing any changes, waiting for any running merges, committing, and
     /// closing. In this case, note that:
-    ///
-    /// <ul>
-    ///   <li>If you called prepareCommit but failed to call commit, this method will throw {@code
-    ///       IllegalStateException} and the {@code IndexWriter} will not be closed.
-    ///   <li>If this method throws any other exception, the {@code IndexWriter} will be closed, but
-    ///       changes may have been lost.
-    /// </ul>
-    ///
-    /// <p>Note that this may be a costly operation, so, try to re-use a single writer instead of
-    /// closing and opening a new one. See {@link #commit()} for caveats about write caching done by
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>If you called prepareCommit but failed to call commit, this method will throw <c>IllegalStateException</c> and the <c>IndexWriter</c> will not be closed.</description></item>
+    /// <item><description>If this method throws any other exception, the <c>IndexWriter</c> will be closed, but
+    ///       changes may have been lost.</description></item>
+    /// </list>
+    /// <para>
+    /// Note that this may be a costly operation, so, try to re-use a single writer instead of
+    /// closing and opening a new one. See <see cref="Commit()"/> for caveats about write caching done by
     /// some IO devices.
-    ///
-    /// <p><b>NOTE</b>: You must ensure no other threads are still making changes at the same time that
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: You must ensure no other threads are still making changes at the same time that
     /// this method is invoked.
+    /// </para>
     /// </summary>
     public virtual void Dispose()
     {
@@ -1336,9 +1428,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// If {@link SegmentInfos#getVersion} is below {@code newVersion} then update it to this value.
+    /// If <see cref="SegmentInfos.GetVersion"/> is below <c>newVersion</c> then update it to this value.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void AdvanceSegmentInfosVersion(long newVersion)
     {
         lock (this)
@@ -1354,9 +1446,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// If {@link SegmentInfos#counter} is below {@code newCounter} then update it to this value.
+    /// If <c>SegmentInfos.Counter</c> is below <c>newCounter</c> then update it to this value.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void AdvanceSegmentInfosCounter(long newCounter)
     {
         lock (this)
@@ -1372,7 +1464,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns the {@link SegmentInfos#counter}.
+    /// Returns the <c>SegmentInfos.Counter</c>.
     /// </summary>
     public virtual long GetSegmentInfosCounter()
     {
@@ -1408,65 +1500,77 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Adds a document to this index.
-    ///
-    /// <p>Note that if an Exception is hit (for example disk full) then the index will be consistent,
+    /// </para>
+    /// <para>
+    /// Note that if an Exception is hit (for example disk full) then the index will be consistent,
     /// but this document may not have been added. Furthermore, it's possible the index will have one
     /// segment in non-compound format even when using compound files (when a merge has partially
     /// succeeded).
-    ///
-    /// <p>This method periodically flushes pending documents to the Directory (see <a
-    ///href="#flush">above</a>), and also periodically triggers segment merges in the index according
-    /// to the {@link MergePolicy} in use.
-    ///
-    /// <p>Merges temporarily consume space in the directory. The amount of space required is up to 1X
+    /// </para>
+    /// <para>
+    /// This method periodically flushes pending documents to the Directory (see above), and also periodically triggers segment merges in the index according
+    /// to the <see cref="MergePolicy"/> in use.
+    /// </para>
+    /// <para>
+    /// Merges temporarily consume space in the directory. The amount of space required is up to 1X
     /// the size of all segments being merged, when no readers/searchers are open against the index,
     /// and up to 2X the size of all segments being merged when readers/searchers are open against the
-    /// index (see {@link #forceMerge(int)} for details). The sequence of primitive merge operations
+    /// index (see <see cref="ForceMerge(int)"/> for details). The sequence of primitive merge operations
     /// performed is governed by the merge policy.
-    ///
-    /// <p>Note that each term in the document can be no longer than {@link #MAX_TERM_LENGTH} in bytes,
+    /// </para>
+    /// <para>
+    /// Note that each term in the document can be no longer than <see cref="MAX_TERM_LENGTH"/> in bytes,
     /// otherwise an IllegalArgumentException will be thrown.
-    ///
-    /// <p>Note that it's possible to create an invalid Unicode string in java if a UTF16 surrogate
+    /// </para>
+    /// <para>
+    /// Note that it's possible to create an invalid Unicode string in java if a UTF16 surrogate
     /// pair is malformed. In this case, the invalid characters are silently replaced with the Unicode
-    /// replacement character {@code U+FFFD}.
+    /// replacement character <c>U+FFFD</c>.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long AddDocument(IEnumerable<IndexableField> doc)
     {
         return UpdateDocument(null, doc);
     }
 
     /// <summary>
+    /// <para>
     /// Atomically adds a block of documents with sequentially assigned document IDs, such that an
     /// external reader will see all or none of the documents.
-    ///
-    /// <p><b>WARNING</b>: the index does not currently record which documents were added as a block.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: the index does not currently record which documents were added as a block.
     /// Today this is fine, because merging will preserve a block. The order of documents within a
     /// segment will be preserved, even when child documents within a block are deleted. Most search
     /// features (like result grouping and block joining) require you to mark documents; when these
     /// documents are deleted these search features will not work as expected. Obviously adding
     /// documents to an existing block will require you to reindex the entire block.
-    ///
-    /// <p>However it's possible that in the future Lucene may merge more aggressively re-order
+    /// </para>
+    /// <para>
+    /// However it's possible that in the future Lucene may merge more aggressively re-order
     /// documents (for example, perhaps to obtain better index compression), in which case you may need
     /// to fully re-index your documents at that time.
-    ///
-    /// <p>See {@link #addDocument(Iterable)} for details on index and IndexWriter state after an
+    /// </para>
+    /// <para>
+    /// See <see cref="AddDocument(IEnumerable{IndexableField})"/> for details on index and IndexWriter state after an
     /// Exception, and flushing/merging temporary free space requirements.
-    ///
-    /// <p><b>NOTE</b>: tools that do offline splitting of an index (for example, IndexSplitter in
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: tools that do offline splitting of an index (for example, IndexSplitter in
     /// contrib) or re-sorting of documents (for example, IndexSorter in contrib) are not aware of
     /// these atomically added documents and will likely break them up. Use such tools at your own
     /// risk!
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long AddDocuments(IEnumerable<IEnumerable<IndexableField>> docs)
     {
         return UpdateDocuments((DocumentsWriterDeleteQueue.Node<object>)null, docs);
@@ -1476,42 +1580,45 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Adds a batch of documents in column-oriented format. The batch's columns are processed
     /// field-by-field rather than document-by-document.
     /// </summary>
-    /// <param name = "columnBatch">the column-oriented batch of documents to add</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="columnBatch">the column-oriented batch of documents to add</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long AddBatch(ColumnBatch columnBatch)
     {
         return UpdateBatch(null, columnBatch);
     }
 
     /// <summary>
+    /// <para>
     /// Atomically deletes documents matching the provided term and adds a batch of documents in
     /// column-oriented format.
-    ///
-    /// <p>See {@link #addBatch(ColumnBatch)}.
+    /// </para>
+    /// <para>
+    /// See <see cref="AddBatch(ColumnBatch)"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "delTerm">the term to identify the documents to be deleted, or null if no deletion should
+    /// <param name="delTerm">the term to identify the documents to be deleted, or null if no deletion should
     ///     occur</param>
-    /// <param name = "columnBatch">the column-oriented batch of documents to add</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="columnBatch">the column-oriented batch of documents to add</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long UpdateDocuments(Term delTerm, ColumnBatch columnBatch)
     {
         return UpdateBatch(delTerm == null ? null : DocumentsWriterDeleteQueue.NewNode(delTerm), columnBatch);
     }
 
     /// <summary>
-    /// Similar to {@link #updateDocuments(Term, ColumnBatch)}, but takes a query instead of a term to
+    /// Similar to <see cref="UpdateDocuments(Term, ColumnBatch)"/>, but takes a query instead of a term to
     /// identify the documents to be deleted.
     /// </summary>
-    /// <param name = "delQuery">the query to identify the documents to be deleted, or null if no deletion
+    /// <param name="delQuery">the query to identify the documents to be deleted, or null if no deletion
     ///     should occur</param>
-    /// <param name = "columnBatch">the column-oriented batch of documents to add</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="columnBatch">the column-oriented batch of documents to add</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long UpdateDocuments(Query delQuery, ColumnBatch columnBatch)
     {
         return UpdateBatch(delQuery == null ? null : DocumentsWriterDeleteQueue.NewNode(delQuery), columnBatch);
@@ -1542,26 +1649,29 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Atomically deletes documents matching the provided delTerm and adds a block of documents with
     /// sequentially assigned document IDs, such that an external reader will see all or none of the
     /// documents.
-    ///
-    /// <p>See {@link #addDocuments(Iterable)}.
+    /// </para>
+    /// <para>
+    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/>.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long UpdateDocuments(Term delTerm, IEnumerable<IEnumerable<IndexableField>> docs)
     {
         return UpdateDocuments(delTerm == null ? null : DocumentsWriterDeleteQueue.NewNode(delTerm), docs);
     }
 
     /// <summary>
-    /// Similar to {@link #updateDocuments(Term, Iterable)}, but take a query instead of a term to
+    /// Similar to <see cref="UpdateDocuments(Term, ColumnBatch)"/>, but take a query instead of a term to
     /// identify the documents to be updated
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long UpdateDocuments(Query delQuery, IEnumerable<IEnumerable<IndexableField>> docs)
     {
         return UpdateDocuments(delQuery == null ? null : DocumentsWriterDeleteQueue.NewNode(delQuery), docs);
@@ -1592,24 +1702,29 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: Atomically updates documents matching the provided term with the given doc-values
     /// fields and adds a block of documents with sequentially assigned document IDs, such that an
     /// external reader will see all or none of the documents.
-    ///
-    /// <p>One use of this API is to retain older versions of documents instead of replacing them. The
+    /// </para>
+    /// <para>
+    /// One use of this API is to retain older versions of documents instead of replacing them. The
     /// existing documents can be updated to reflect they are no longer current while atomically adding
     /// new documents at the same time.
-    ///
-    /// <p>In contrast to {@link #updateDocuments(Term, Iterable)} this method will not delete
+    /// </para>
+    /// <para>
+    /// In contrast to <see cref="UpdateDocuments(Term, ColumnBatch)"/> this method will not delete
     /// documents in the index matching the given term but instead update them with the given
     /// doc-values fields which can be used as a soft-delete mechanism.
-    ///
-    /// <p>See {@link #addDocuments(Iterable)} and {@link #updateDocuments(Term, Iterable)}.
+    /// </para>
+    /// <para>
+    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/> and <see cref="UpdateDocuments(Term, ColumnBatch)"/>.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Field[] softDeletes)
     {
         if (term == null)
@@ -1626,15 +1741,17 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: attempts to delete by document ID, as long as the provided reader is a near-real-time
-    /// reader (from {@link DirectoryReader#open(IndexWriter)}). If the provided reader is an NRT
+    /// reader (from <see cref="DirectoryReader.Open(IndexWriter)"/>). If the provided reader is an NRT
     /// reader obtained from this writer, and its segment has not been merged away, then the delete
     /// succeeds and this method returns a valid (&gt; 0) sequence number; else, it returns -1 and the
     /// caller must then separately delete by Term or Query.
-    ///
-    /// <p><b>NOTE</b>: this method can only delete documents visible to the currently open NRT reader.
-    /// If you need to delete documents indexed after opening the NRT reader you must use {@link
-    /// #deleteDocuments(Term...)}).
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: this method can only delete documents visible to the currently open NRT reader.
+    /// If you need to delete documents indexed after opening the NRT reader you must use <see cref="DeleteDocuments(Term[])"/>).
+    /// </para>
     /// </summary>
     public virtual long TryDeleteDocument(IndexReader readerIn, int docID)
     {
@@ -1660,18 +1777,20 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: attempts to update doc values by document ID, as long as the provided reader is a
-    /// near-real-time reader (from {@link DirectoryReader#open(IndexWriter)}). If the provided reader
+    /// near-real-time reader (from <see cref="DirectoryReader.Open(IndexWriter)"/>). If the provided reader
     /// is an NRT reader obtained from this writer, and its segment has not been merged away, then the
     /// update succeeds and this method returns a valid (&gt; 0) sequence number; else, it returns -1
     /// and the caller must then either retry the update and resolve the document again. If a doc
-    /// values fields data is <code>null</code> the existing value is removed from all documents
+    /// values fields data is <c>null</c> the existing value is removed from all documents
     /// matching the term. This can be used to un-delete a soft-deleted document since this method will
     /// apply the field update even if the document is marked as deleted.
-    ///
-    /// <p><b>NOTE</b>: this method can only update documents visible to the currently open NRT reader.
-    /// If you need to update documents indexed after opening the NRT reader you must use {@link
-    /// #updateDocValues(Term, Field...)}.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: this method can only update documents visible to the currently open NRT reader.
+    /// If you need to update documents indexed after opening the NRT reader you must use <see cref="UpdateDocValues(Term, Field[])"/>.
+    /// </para>
     /// </summary>
     public virtual long TryUpdateDocValue(IndexReader readerIn, int docID, params Field[] fields)
     {
@@ -1832,10 +1951,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Deletes the document(s) containing any of the terms. All given deletes are applied and flushed
     /// atomically at the same time.
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <param name = "terms">array of terms to identify the documents to be deleted</param>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <returns>The sequence number for this operation</returns>
+    /// <param name="terms">array of terms to identify the documents to be deleted</param>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long DeleteDocuments(params Term[] terms)
     {
         EnsureOpen();
@@ -1854,10 +1973,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Deletes the document(s) matching any of the provided queries. All given deletes are applied and
     /// flushed atomically at the same time.
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <param name = "queries">array of queries to identify the documents to be deleted</param>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <returns>The sequence number for this operation</returns>
+    /// <param name="queries">array of queries to identify the documents to be deleted</param>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long DeleteDocuments(params Query[] queries)
     {
         EnsureOpen();
@@ -1882,40 +2001,45 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Updates a document by first deleting the document(s) containing <code>term</code> and then
+    /// Updates a document by first deleting the document(s) containing <c>term</c> and then
     /// adding the new document. The delete and then add are atomic as seen by a reader on the same
     /// index (flush may happen only after the add).
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <param name = "term">the term to identify the document(s) to be deleted</param>
-    /// <param name = "doc">the document to be added</param>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <returns>The sequence number for this operation</returns>
+    /// <param name="term">the term to identify the document(s) to be deleted</param>
+    /// <param name="doc">the document to be added</param>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long UpdateDocument(Term term, IEnumerable<IndexableField> doc)
     {
         return UpdateDocuments(term == null ? null : DocumentsWriterDeleteQueue.NewNode(term), ListUtils.Of(doc));
     }
 
     /// <summary>
-    /// Expert: Updates a document by first updating the document(s) containing <code>term</code> with
+    /// <para>
+    /// Expert: Updates a document by first updating the document(s) containing <c>term</c> with
     /// the given doc-values fields and then adding the new document. The doc-values update and the
     /// subsequent addition are atomic, as seen by a reader on the same index (a flush may happen only
     /// after the addition).
-    ///
-    /// <p>One use of this API is to retain older versions of documents instead of replacing them. The
+    /// </para>
+    /// <para>
+    /// One use of this API is to retain older versions of documents instead of replacing them. The
     /// existing documents can be updated to reflect they are no longer current, while atomically
     /// adding new documents at the same time.
-    ///
-    /// <p>In contrast to {@link #updateDocument(Term, Iterable)} this method will not delete documents
+    /// </para>
+    /// <para>
+    /// In contrast to <see cref="UpdateDocument(Term, IEnumerable{IndexableField})"/> this method will not delete documents
     /// in the index matching the given term but instead update them with the given doc-values fields
     /// which can be used as a soft-delete mechanism.
-    ///
-    /// <p>See {@link #addDocuments(Iterable)} and {@link #updateDocuments(Term, Iterable)}.
+    /// </para>
+    /// <para>
+    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/> and <see cref="UpdateDocuments(Term, ColumnBatch)"/>.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Field[] softDeletes)
     {
         if (term == null)
@@ -1932,16 +2056,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Updates a document's {@link NumericDocValues} for <code>field</code> to the given <code>value
-    /// </code>. You can only update fields that already exist in the index, not add new fields through
+    /// Updates a document's <see cref="NumericDocValues"/> for <c>field</c> to the given <c>value</c>. You can only update fields that already exist in the index, not add new fields through
     /// this method. You can only update fields that were indexed with doc values only.
     /// </summary>
-    /// <param name = "term">the term to identify the document(s) to be updated</param>
-    /// <param name = "field">field name of the {@link NumericDocValues} field</param>
-    /// <param name = "value">new value for the field</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="term">the term to identify the document(s) to be updated</param>
+    /// <param name="field">field name of the <see cref="NumericDocValues"/> field</param>
+    /// <param name="value">new value for the field</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long UpdateNumericDocValue(Term term, string field, long value)
     {
         EnsureOpen();
@@ -1960,19 +2083,21 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Updates a document's {@link BinaryDocValues} for <code>field</code> to the given <code>value
-    /// </code>. You can only update fields that already exist in the index, not add new fields through
+    /// <para>
+    /// Updates a document's <see cref="BinaryDocValues"/> for <c>field</c> to the given <c>value</c>. You can only update fields that already exist in the index, not add new fields through
     /// this method. You can only update fields that were indexed only with doc values.
-    ///
-    /// <p><b>NOTE:</b> this method currently replaces the existing value of all affected documents
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> this method currently replaces the existing value of all affected documents
     /// with the new value.
+    /// </para>
     /// </summary>
-    /// <param name = "term">the term to identify the document(s) to be updated</param>
-    /// <param name = "field">field name of the {@link BinaryDocValues} field</param>
-    /// <param name = "value">new value for the field</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="term">the term to identify the document(s) to be updated</param>
+    /// <param name="field">field name of the <see cref="BinaryDocValues"/> field</param>
+    /// <param name="value">new value for the field</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long UpdateBinaryDocValue(Term term, string field, BytesRef value)
     {
         EnsureOpen();
@@ -1997,21 +2122,23 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Updates a document's {@link org.apache.lucene.index.SortedNumericDocValues} for <code>field
-    /// </code> to the given <code>value</code>. You can only update fields that already exist in the
+    /// <para>
+    /// Updates a document's <c>Lucene.Index.SortedNumericDocValues</c> for <c>field</c> to the given <c>value</c>. You can only update fields that already exist in the
     /// index, not add new fields through this method. You can only update fields that were indexed
     /// only with doc values.
-    ///
-    /// <p><b>NOTE:</b> the update sets a single value per matched document, replacing all values that
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> the update sets a single value per matched document, replacing all values that
     /// document previously had. The field itself may be single- or multi-valued; documents not matched
-    /// by <code>term</code> keep their existing (possibly multiple) values.
+    /// by <c>term</c> keep their existing (possibly multiple) values.
+    /// </para>
     /// </summary>
-    /// <param name = "term">the term to identify the document(s) to be updated</param>
-    /// <param name = "field">field name of the {@link org.apache.lucene.index.SortedNumericDocValues} field</param>
-    /// <param name = "value">new value for the field</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="term">the term to identify the document(s) to be updated</param>
+    /// <param name="field">field name of the <c>Lucene.Index.SortedNumericDocValues</c> field</param>
+    /// <param name="value">new value for the field</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long UpdateSortedNumericDocValue(Term term, string field, long value)
     {
         EnsureOpen();
@@ -2033,14 +2160,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Updates documents' DocValues fields to the given values. Each field update is applied to the
-    /// set of documents that are associated with the {@link Term} to the same value. All updates are
-    /// atomically applied and flushed together. If a doc values fields data is <code>null</code> the
+    /// set of documents that are associated with the <see cref="Term"/> to the same value. All updates are
+    /// atomically applied and flushed together. If a doc values fields data is <c>null</c> the
     /// existing value is removed from all documents matching the term.
     /// </summary>
-    /// <param name = "updates">the updates to apply</param>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="updates">the updates to apply</param>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual long UpdateDocValues(Term term, params Field[] updates)
     {
         EnsureOpen();
@@ -2099,7 +2226,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Return an unmodifiable set of all field names as visible from this IndexWriter, across all
     /// segments of the index.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual ISet<string> GetFieldNames()
     {
         // FieldNumbers#getFieldNames() returns an unmodifiableSet
@@ -2174,52 +2301,60 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private readonly InfoStream infoStream;
     /// <summary>
-    /// Forces merge policy to merge segments until there are {@code <  =  maxNumSegments } . The  actual / / / merges  to  be  executed  are  determined  by  the { @ link  MergePolicy } .
-    ///
-    /// <p>This is a horribly costly operation, especially when you pass a small {@code
-    /// maxNumSegments}; usually you should only call this if the index is static (will no longer be
+    /// <para>
+    /// Forces merge policy to merge segments until there are <c>&lt;= maxNumSegments</c>. The actual
+    /// merges to be executed are determined by the <see cref="MergePolicy"/>.
+    /// </para>
+    /// <para>
+    /// This is a horribly costly operation, especially when you pass a small <c>maxNumSegments</c>; usually you should only call this if the index is static (will no longer be
     /// changed).
-    ///
-    /// <p>Note that this requires free space that is proportional to the size of the index in your
+    /// </para>
+    /// <para>
+    /// Note that this requires free space that is proportional to the size of the index in your
     /// Directory: 2X if you are not using compound file format, and 3X if you are. For example, if
     /// your index size is 10 MB then you need an additional 20 MB free for this to complete (30 MB if
-    /// you're using compound file format). This is also affected by the {@link Codec} that is used to
-    /// execute the merge, and may result in even a bigger index. Also, it's best to call {@link
-    /// #commit()} afterwards, to allow IndexWriter to free up disk space.
-    ///
-    /// <p>If some but not all readers re-open while merging is underway, this will cause {@code > 2X}
+    /// you're using compound file format). This is also affected by the <see cref="Codec"/> that is used to
+    /// execute the merge, and may result in even a bigger index. Also, it's best to call <see cref="Commit()"/> afterwards, to allow IndexWriter to free up disk space.
+    /// </para>
+    /// <para>
+    /// If some but not all readers re-open while merging is underway, this will cause <c>&gt; 2X</c>
     /// temporary space to be consumed as those new readers will then hold open the temporary segments
     /// at that time. It is best not to re-open readers while merging is running.
-    ///
-    /// <p>The actual temporary usage could be much less than these figures (it depends on many
+    /// </para>
+    /// <para>
+    /// The actual temporary usage could be much less than these figures (it depends on many
     /// factors).
-    ///
-    /// <p>In general, once this completes, the total size of the index will be less than the size of
+    /// </para>
+    /// <para>
+    /// In general, once this completes, the total size of the index will be less than the size of
     /// the starting index. It could be quite a bit smaller (if there were many pending deletes) or
     /// just slightly smaller.
-    ///
-    /// <p>If an Exception is hit, for example due to disk full, the index will not be corrupted and no
+    /// </para>
+    /// <para>
+    /// If an Exception is hit, for example due to disk full, the index will not be corrupted and no
     /// documents will be lost. However, it may have been partially merged (some segments were merged
     /// but not all), and it's possible that one of the segments in the index will be in non-compound
     /// format even when using compound file format. This will occur when the Exception is hit during
     /// conversion of the segment into compound format.
-    ///
-    /// <p>This call will merge those segments present in the index when the call started. If other
+    /// </para>
+    /// <para>
+    /// This call will merge those segments present in the index when the call started. If other
     /// threads are still adding documents and flushing segments, those newly created segments will not
     /// be merged unless you call forceMerge again.
+    /// </para>
     /// </summary>
-    /// <param name = "maxNumSegments">maximum number of segments left in the index after merging finishes</param>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <remarks>@seeMergePolicy#findMerges</remarks>
+    /// <param name="maxNumSegments">maximum number of segments left in the index after merging finishes</param>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <seealso cref="MergePolicy.FindMerges(CodecReader[])"/>
     public virtual void ForceMerge(int maxNumSegments)
     {
         ForceMerge(maxNumSegments, true);
     }
 
     /// <summary>
-    /// Just like {@link #forceMerge(int)}, except you can specify whether the call should block until
-    /// all merging completes. This is only meaningful with a {@link MergeScheduler} that is able to
+    /// Just like <see cref="ForceMerge(int)"/>, except you can specify whether the call should block until
+    /// all merging completes. This is only meaningful with a <see cref="MergeScheduler"/> that is able to
     /// run merges in background threads.
     /// </summary>
     public virtual void ForceMerge(int maxNumSegments, bool doWait)
@@ -2349,11 +2484,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Just like {@link #forceMergeDeletes()}, except you can specify whether the call should block
-    /// until the operation completes. This is only meaningful with a {@link MergeScheduler} that is
+    /// Just like <see cref="ForceMergeDeletes()"/>, except you can specify whether the call should block
+    /// until the operation completes. This is only meaningful with a <see cref="MergeScheduler"/> that is
     /// able to run merges in background threads.
     /// </summary>
-    /// <returns>a {@link MergePolicy.MergeObserver} to monitor merge progress and wait for completion</returns>
+    /// <returns>a <see cref="MergePolicy.MergeObserver"/> to monitor merge progress and wait for completion</returns>
     public virtual MergePolicy.MergeObserver ForceMergeDeletes(bool doWait)
     {
         EnsureOpen();
@@ -2426,19 +2561,23 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Forces merging of all segments that have deleted documents. The actual merges to be executed
-    /// are determined by the {@link MergePolicy}. For example, the default {@link TieredMergePolicy}
+    /// are determined by the <see cref="MergePolicy"/>. For example, the default <see cref="TieredMergePolicy"/>
     /// will only pick a segment if the percentage of deleted docs is over 10%.
-    ///
-    /// <p>This is often a horribly costly operation; rarely is it warranted.
-    ///
-    /// <p>To see how many deletions you have pending in your index, call {@link
-    /// IndexReader#numDeletedDocs}.
-    ///
-    /// <p><b>NOTE</b>: this method first flushes a new segment (if there are indexed documents), and
+    /// </para>
+    /// <para>
+    /// This is often a horribly costly operation; rarely is it warranted.
+    /// </para>
+    /// <para>
+    /// To see how many deletions you have pending in your index, call <see cref="IndexReader.NumDeletedDocs"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: this method first flushes a new segment (if there are indexed documents), and
     /// applies all buffered deletes.
+    /// </para>
     /// </summary>
-    /// <returns>a {@link MergePolicy.MergeObserver} to monitor merge progress. Since this method blocks
+    /// <returns>a <see cref="MergePolicy.MergeObserver"/> to monitor merge progress. Since this method blocks
     ///     until completion, merges will already be complete when it returns.</returns>
     public virtual MergePolicy.MergeObserver ForceMergeDeletes()
     {
@@ -2446,14 +2585,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: asks the mergePolicy whether any merges are necessary now and if so, runs the requested
     /// merges and then iterate (test again if merges are needed) until no more merges are returned by
     /// the mergePolicy.
-    ///
-    /// <p>Explicit calls to maybeMerge() are usually not necessary. The most common case is when merge
+    /// </para>
+    /// <para>
+    /// Explicit calls to maybeMerge() are usually not necessary. The most common case is when merge
     /// policy parameters have changed.
-    ///
-    /// <p>This method will call the {@link MergePolicy} with {@link MergeTrigger#EXPLICIT}.
+    /// </para>
+    /// <para>
+    /// This method will call the <see cref="MergePolicy"/> with <see cref="MergeTrigger.EXPLICIT"/>.
+    /// </para>
     /// </summary>
     public void MaybeMerge()
     {
@@ -2546,11 +2689,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Expert: to be used by a {@link MergePolicy} to avoid selecting merges for segments already
+    /// <para>
+    /// Expert: to be used by a <see cref="MergePolicy"/> to avoid selecting merges for segments already
     /// being merged. The returned collection is not cloned, and thus is only safe to access if you
     /// hold IndexWriter's lock (which you do when IndexWriter invokes the MergePolicy).
-    ///
-    /// <p>The Set is unmodifiable.
+    /// </para>
+    /// <para>
+    /// The Set is unmodifiable.
+    /// </para>
     /// </summary>
     public virtual ISet<SegmentCommitInfo> GetMergingSegments()
     {
@@ -2561,10 +2707,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Expert: the {@link MergeScheduler} calls this method to retrieve the next merge requested by
+    /// Expert: the <see cref="MergeScheduler"/> calls this method to retrieve the next merge requested by
     /// the MergePolicy
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     private MergePolicy.OneMerge GetNextMerge()
     {
         lock (this)
@@ -2591,7 +2737,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Expert: returns true if there are merges waiting to be scheduled.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual bool HasPendingMerges()
     {
         lock (this)
@@ -2606,13 +2752,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Close the <code>IndexWriter</code> without committing any changes that have occurred since the
+    /// Close the <c>IndexWriter</c> without committing any changes that have occurred since the
     /// last commit (or since it was opened, if commit hasn't been called). This removes any temporary
     /// files that had been created, after which the state of the index will be the same as it was when
     /// commit() was last called or when this writer was first opened. This also clears a previous call
-    /// to {@link #prepareCommit}.
+    /// to <see cref="PrepareCommit"/>.
     /// </summary>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual void Rollback()
     {
         // don't call ensureOpen here: this acts like "close()" in closeable.
@@ -2796,25 +2942,29 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Delete all documents in the index.
-    ///
-    /// <p>This method will drop all buffered documents and will remove all segments from the index.
-    /// This change will not be visible until a {@link #commit()} has been called. This method can be
-    /// rolled back using {@link #rollback()}.
-    ///
-    /// <p>NOTE: this method is much faster than using {@code
-    /// deleteDocuments(MatchAllDocsQuery.INSTANCE)}. Yet, this method also has different semantics
-    /// compared to {@link #deleteDocuments(Query...)} since internal data structures are cleared as
+    /// </para>
+    /// <para>
+    /// This method will drop all buffered documents and will remove all segments from the index.
+    /// This change will not be visible until a <see cref="Commit()"/> has been called. This method can be
+    /// rolled back using <see cref="Rollback()"/>.
+    /// </para>
+    /// <para>
+    /// NOTE: this method is much faster than using <c>deleteDocuments(MatchAllDocsQuery.INSTANCE)</c>. Yet, this method also has different semantics
+    /// compared to <see cref="DeleteDocuments(Query[])"/> since internal data structures are cleared as
     /// well as all segment information is forcefully dropped, anti-viral semantics like omitting norms
-    /// are reset, or doc value types are cleared. Essentially a call to {@link #deleteAll()} is
-    /// equivalent to creating a new {@link IndexWriter} with {@link OpenMode#CREATE}, while a delete
+    /// are reset, or doc value types are cleared. Essentially a call to <see cref="DeleteAll()"/> is
+    /// equivalent to creating a new <see cref="IndexWriter"/> with <c>OpenMode.CREATE</c>, while a delete
     /// query only marks documents as deleted.
-    ///
-    /// <p>NOTE: this method will forcefully abort all merges in progress. If other threads are running
-    /// {@link #forceMerge}, {@link #addIndexes(CodecReader[])} or {@link #forceMergeDeletes} methods,
-    /// they may receive {@link MergePolicy.MergeAbortedException}s.
+    /// </para>
+    /// <para>
+    /// NOTE: this method will forcefully abort all merges in progress. If other threads are running
+    /// <see cref="ForceMerge(int)"/>, <see cref="AddIndexes(CodecReader[])"/> or <see cref="ForceMergeDeletes()"/> methods,
+    /// they may receive <see cref="MergePolicy.MergeAbortedException"/>s.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <returns>The sequence number for this operation</returns>
     public virtual long DeleteAll()
     {
         EnsureOpen();
@@ -2964,10 +3114,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Wait for any currently outstanding merges to finish.
-    ///
-    /// <p>It is guaranteed that any merges started prior to calling this method will have completed
+    /// </para>
+    /// <para>
+    /// It is guaranteed that any merges started prior to calling this method will have completed
     /// once this method completes.
+    /// </para>
     /// </summary>
     internal virtual void WaitForMerges()
     {
@@ -3188,8 +3341,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Acquires write locks on all the directories; be sure to match with a call to {@link
-    /// IOUtils#close} in a finally clause.
+    /// Acquires write locks on all the directories; be sure to match with a call to <c>IOUtils.Dispose</c> in a finally clause.
     /// </summary>
     private IList<Lucene.Store.Lock> AcquireWriteLocks(params Directory[] dirs)
     {
@@ -3212,34 +3364,40 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Adds all segments from an array of indexes into this index.
-    ///
-    /// <p>This may be used to parallelize batch indexing. A large document collection can be broken
+    /// </para>
+    /// <para>
+    /// This may be used to parallelize batch indexing. A large document collection can be broken
     /// into sub-collections. Each sub-collection can be indexed in parallel, on a different thread,
     /// process or machine. The complete index can then be created by merging sub-collection indexes
     /// with this method.
-    ///
-    /// <p><b>NOTE:</b> this method acquires the write lock in each directory, to ensure that no {@code
-    /// IndexWriter} is currently open or tries to open while this is running.
-    ///
-    /// <p>This method is transactional in how Exceptions are handled: it does not commit a new
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> this method acquires the write lock in each directory, to ensure that no <c>IndexWriter</c> is currently open or tries to open while this is running.
+    /// </para>
+    /// <para>
+    /// This method is transactional in how Exceptions are handled: it does not commit a new
     /// segments_N file until all indexes are added. This means if an Exception occurs (for example
     /// disk full), then either no indexes will have been added or they all will have been.
-    ///
-    /// <p>Note that this requires temporary free space in the {@link Directory} up to 2X the sum of
+    /// </para>
+    /// <para>
+    /// Note that this requires temporary free space in the <see cref="Directory"/> up to 2X the sum of
     /// all input indexes (including the starting index). If readers/searchers are open against the
     /// starting index, then temporary free space required will be higher by the size of the starting
-    /// index (see {@link #forceMerge(int)} for details).
-    ///
-    /// <p>This requires this index not be among those to be added.
-    ///
-    /// <p>All added indexes must have been created by the same Lucene version as this index.
+    /// index (see <see cref="ForceMerge(int)"/> for details).
+    /// </para>
+    /// <para>
+    /// This requires this index not be among those to be added.
+    /// </para>
+    /// <para>
+    /// All added indexes must have been created by the same Lucene version as this index.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <exception cref = "IllegalArgumentException">if addIndexes would cause the index to exceed {@link
-    ///     #MAX_DOCS}, or if the incoming index sort does not match this index's index sort</exception>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <exception cref="ArgumentException">if addIndexes would cause the index to exceed <see cref="MAX_DOCS"/>, or if the incoming index sort does not match this index's index sort</exception>
     public virtual long AddIndexes(params Directory[] dirs)
     {
         EnsureOpen();
@@ -3395,25 +3553,29 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Merges the provided indexes into this index.
-    ///
-    /// <p>The provided IndexReaders are not closed.
-    ///
-    /// <p>See {@link #addIndexes} for details on transactional semantics, temporary free space
+    /// </para>
+    /// <para>
+    /// The provided IndexReaders are not closed.
+    /// </para>
+    /// <para>
+    /// See <see cref="AddIndexes(Directory[])"/> for details on transactional semantics, temporary free space
     /// required in the Directory, and non-CFS segments on an Exception.
-    ///
-    /// <p><b>NOTE:</b> empty segments are dropped by this method and not added to this index.
-    ///
-    /// <p><b>NOTE:</b> provided {@link LeafReader}s are merged as specified by the {@link
-    /// MergePolicy#findMerges(CodecReader...)} API. Default behavior is to merge all provided readers
-    /// into a single segment. You can modify this by overriding the <code>findMerge</code> API in your
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> empty segments are dropped by this method and not added to this index.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> provided <see cref="LeafReader"/>s are merged as specified by the <see cref="MergePolicy.FindMerges(CodecReader[])"/> API. Default behavior is to merge all provided readers
+    /// into a single segment. You can modify this by overriding the <c>findMerge</c> API in your
     /// custom merge policy.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
-    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    /// <exception cref = "IllegalArgumentException">if addIndexes would cause the index to exceed {@link
-    ///     #MAX_DOCS}</exception>
+    /// <returns>The sequence number for this operation</returns>
+    /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
+    /// <exception cref="ArgumentException">if addIndexes would cause the index to exceed <see cref="MAX_DOCS"/></exception>
     public virtual long AddIndexes(params CodecReader[] readers)
     {
         EnsureOpen();
@@ -3700,12 +3862,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Runs a single merge operation for {@link IndexWriter#addIndexes(CodecReader...)}.
-    ///
-    /// <p>Merges and creates a SegmentInfo, for the readers grouped together in provided OneMerge.
+    /// <para>
+    /// Runs a single merge operation for <see cref="IndexWriter.AddIndexes(CodecReader[])"/>.
+    /// </para>
+    /// <para>
+    /// Merges and creates a SegmentInfo, for the readers grouped together in provided OneMerge.
+    /// </para>
     /// </summary>
-    /// <param name = "merge">OneMerge object initialized from readers.</param>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="merge">OneMerge object initialized from readers.</param>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public virtual void AddIndexesReaderMerge(MergePolicy.OneMerge merge)
     {
         merge.MergeInit();
@@ -3891,16 +4056,19 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: prepare for commit. This does the first phase of 2-phase commit. This method does all
     /// steps necessary to commit changes since this writer was opened: flushes pending added and
     /// deleted docs, syncs the index files, writes most of next segments_N file. After calling this
-    /// you must call either {@link #commit()} to finish the commit, or {@link #rollback()} to revert
+    /// you must call either <see cref="Commit()"/> to finish the commit, or <see cref="Rollback()"/> to revert
     /// the commit and undo all changes done since the writer was opened.
-    ///
-    /// <p>You can also just call {@link #commit()} directly without prepareCommit first in which case
+    /// </para>
+    /// <para>
+    /// You can also just call <see cref="Commit()"/> directly without prepareCommit first in which case
     /// that method will internally call prepareCommit.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> of the last operation in the commit.
+    /// <returns>The sequence number of the last operation in the commit.
     ///     All sequence numbers &lt;= this value will be reflected in the commit, and all others will
     ///     not.</returns>
     public long PrepareCommit()
@@ -3917,17 +4085,20 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: Flushes the next pending writer per thread buffer if available or the largest active
     /// non-pending writer per thread buffer in the calling thread. This can be used to flush documents
-    /// to disk outside of an indexing thread. In contrast to {@link #flush()} this won't mark all
+    /// to disk outside of an indexing thread. In contrast to <see cref="Flush()"/> this won't mark all
     /// currently active indexing buffers as flush-pending.
-    ///
-    /// <p>Note: this method is best-effort and might not flush any segments to disk. If there is a
+    /// </para>
+    /// <para>
+    /// Note: this method is best-effort and might not flush any segments to disk. If there is a
     /// full flush happening concurrently multiple segments might have been flushed. Users of this API
-    /// can access the IndexWriters current memory consumption via {@link #ramBytesUsed()}
+    /// can access the IndexWriters current memory consumption via <see cref="RamBytesUsed()"/>
+    /// </para>
     /// </summary>
-    /// <returns><code>true</code> iff this method flushed at least on segment to disk.</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <returns><c>true</c> iff this method flushed at least on segment to disk.</returns>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public bool FlushNextBuffer()
     {
         try
@@ -4158,14 +4329,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// This optimization allows a commit/getReader to wait for merges on smallish segments to reduce
-    /// the eventual number of tiny segments in the commit point / NRT Reader. We wrap a {@code
-    /// OneMerge} to update the {@code mergingSegmentInfos} once the merge has finished. We replace the
+    /// the eventual number of tiny segments in the commit point / NRT Reader. We wrap a <c>OneMerge</c> to update the <c>mergingSegmentInfos</c> once the merge has finished. We replace the
     /// source segments in the SIS that we are going to commit / open the reader on with the freshly
     /// merged segment, but ignore all deletions and updates that are made to documents in the merged
     /// segment while it was merging. The updates that are made do not belong to the point-in-time
-    /// commit point / NRT READER and should therefore not be included. See the clone call in {@code
-    /// onMergeComplete} below. We also ensure that we pull the merge readers while holding {@code
-    /// IndexWriter}'s lock. Otherwise we could see concurrent deletions/updates applied that do not
+    /// commit point / NRT READER and should therefore not be included. See the clone call in <c>onMergeComplete</c> below. We also ensure that we pull the merge readers while holding <c>IndexWriter</c>'s lock. Otherwise we could see concurrent deletions/updates applied that do not
     /// belong to the segment.
     /// </summary>
     private MergePolicy.MergeSpecification PreparePointInTimeMerge(SegmentInfos mergingSegmentInfos, Func<bool> stopCollectingMergeResults, MergeTrigger trigger, IOConsumer<SegmentCommitInfo> mergeFinished)
@@ -4389,7 +4557,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Ensures that all changes in the reader-pool are written to disk.
     /// </summary>
-    /// <param name = "writeDeletes">if <code>true</code> if deletes should be written to disk too.</param>
+    /// <param name="writeDeletes">if <c>true</c> if deletes should be written to disk too.</param>
     private void WriteReaderPool(bool writeDeletes)
     {
         if (Asserts.Enabled && !ThreadingUtils.HoldsLock(this))
@@ -4437,13 +4605,16 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Sets the iterator to provide the commit user data map at commit time. Calling this method is
-    /// considered a committable change and will be {@link #commit() committed} even if there are no
-    /// other changes this writer. Note that you must call this method before {@link #prepareCommit()}.
-    /// Otherwise it won't be included in the follow-on {@link #commit()}.
-    ///
-    /// <p><b>NOTE:</b> the iterator is late-binding: it is only visited once all documents for the
+    /// considered a committable change and will be <see cref="Commit()">committed</see> even if there are no
+    /// other changes this writer. Note that you must call this method before <see cref="PrepareCommit()"/>.
+    /// Otherwise it won't be included in the follow-on <see cref="Commit()"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> the iterator is late-binding: it is only visited once all documents for the
     /// commit have been written to their segments, before the next segments_N file is written
+    /// </para>
     /// </summary>
     public void SetLiveCommitData(IEnumerable<KeyValuePair<string, string>> commitUserData)
     {
@@ -4454,13 +4625,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Sets the commit user data iterator, controlling whether to advance the {@link
-    /// SegmentInfos#getVersion}.
+    /// Sets the commit user data iterator, controlling whether to advance the <see cref="SegmentInfos.GetVersion"/>.
     /// </summary>
-    /// <remarks>
-    /// @see#setLiveCommitData(Iterable)
-    /// @lucene.internal
-    /// </remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="SetLiveCommitData(IEnumerable{KeyValuePair{string, string}})"/>
     public void SetLiveCommitData(IEnumerable<KeyValuePair<string, string>> commitUserData, bool doIncrementVersion)
     {
         lock (this)
@@ -4476,7 +4644,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns the commit user data iterable previously set with {@link #setLiveCommitData(Iterable)},
+    /// Returns the commit user data iterable previously set with <see cref="SetLiveCommitData(IEnumerable{KeyValuePair{string, string}})"/>,
     /// or null if nothing has been set yet.
     /// </summary>
     public IEnumerable<KeyValuePair<string, string>> GetLiveCommitData()
@@ -4491,28 +4659,32 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     // order is commitLock -> IW
     private readonly object commitLock = new object();
     /// <summary>
+    /// <para>
     /// Commits all pending changes (added and deleted documents, segment merges, added indexes, etc.)
     /// to the index, and syncs all referenced index files, such that a reader will see the changes and
     /// the index updates will survive an OS or machine crash or power loss. Note that this does not
     /// wait for any running background merges to finish. This may be a costly operation, so you should
     /// test the cost in your application and do it only when really necessary.
-    ///
-    /// <p>Note that this operation calls {@link Directory#sync} on the index files. That call should
+    /// </para>
+    /// <para>
+    /// Note that this operation calls <c>Directory.Sync</c> on the index files. That call should
     /// not return until the file contents and metadata are on stable storage. For FSDirectory, this
     /// calls the OS's fsync. But, beware: some hardware devices may in fact cache writes even during
     /// fsync, and return before the bits are actually on stable storage, to give the appearance of
     /// faster performance. If you have such a device, and it does not have a battery backup (for
     /// example) then on power loss it may still lose data. Lucene cannot guarantee consistency on such
     /// devices.
-    ///
-    /// <p>If nothing was committed, because there were no pending changes, this returns -1. Otherwise,
+    /// </para>
+    /// <para>
+    /// If nothing was committed, because there were no pending changes, this returns -1. Otherwise,
     /// it returns the sequence number such that all indexing operations prior to this sequence will be
     /// included in the commit point, and all other operations will not.
+    /// </para>
     /// </summary>
-    /// <returns>The <a href="#sequence_number">sequence number</a> of the last operation in the commit.
+    /// <returns>The sequence number of the last operation in the commit.
     ///     All sequence numbers &lt;= this value will be reflected in the commit, and all others will
     ///     not.</returns>
-    /// <remarks>@see#prepareCommit</remarks>
+    /// <seealso cref="PrepareCommit"/>
     public long Commit()
     {
         EnsureOpen();
@@ -4523,8 +4695,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Returns true if there may be changes that have not been committed. There are cases where this
     /// may return true when there are no actual "real" changes to the index, for example if you've
     /// deleted by Term or Query but that Term or Query does not match any documents. Also, if a merge
-    /// kicked off as a result of flushing a new segment during {@link #commit}, or a concurrent merge
-    /// finished, this method may return true right after you had just called {@link #commit}.
+    /// kicked off as a result of flushing a new segment during <see cref="Commit"/>, or a concurrent merge
+    /// finished, this method may return true right after you had just called <see cref="Commit"/>.
     /// </summary>
     public bool HasUncommittedChanges()
     {
@@ -4681,8 +4853,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     // at a time:
     private readonly object fullFlushLock = new object();
     /// <summary>
-    /// Moves all in-memory segments to the {@link Directory}, but does not commit (fsync) them (call
-    /// {@link #commit} for that).
+    /// Moves all in-memory segments to the <see cref="Directory"/>, but does not commit (fsync) them (call
+    /// <see cref="Commit"/> for that).
     /// </summary>
     public void Flush()
     {
@@ -4832,17 +5004,21 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Carry deletes and doc-values updates that arrived while merging into {@code target}.
-    ///
-    /// <p>This is tricky because, although merging clears all deletes and compacts the updates, new
+    /// <para>
+    /// Carry deletes and doc-values updates that arrived while merging into <c>target</c>.
+    /// </para>
+    /// <para>
+    /// This is tricky because, although merging clears all deletes and compacts the updates, new
     /// deletes and updates may have been flushed to the source segments since the merge started. They
     /// are carried over onto the merged segment here, incrementing its delete and doc-values
     /// generations; if nothing was flushed, no new file is written.
-    ///
-    /// <p>For a partitioned merge this is called once per output with that output's doc maps.
-    /// Documents belonging to another output map to {@code -1}, and {@link #carryOverHardDeletes}
+    /// </para>
+    /// <para>
+    /// For a partitioned merge this is called once per output with that output's doc maps.
+    /// Documents belonging to another output map to <c>-1</c>, and <see cref="CarryOverHardDeletes"/>
     /// already skips those, so each concurrently-arriving delete lands on exactly the one output that
     /// owns the document.
+    /// </para>
     /// </summary>
     private ReadersAndUpdates CommitMergedDeletesAndUpdates(MergePolicy.OneMerge merge, SegmentCommitInfo target, MergeState.DocMap[] docMaps)
     {
@@ -4918,16 +5094,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Builds the doc-values-update merge carry-over from the source segments' on-disk state plus
     /// their residual (resolved but not-yet-written) pending updates, remapping to merged docIDs.
-    /// Returns {@code field -> delGen -> updates} for the merged {@link ReadersAndUpdates} to apply.
-    ///
-    /// <p>Per source segment and updated field, the written changes are read back from disk
+    /// Returns <c>field -&gt; delGen -&gt; updates</c> for the merged <see cref="ReadersAndUpdates"/> to apply.
+    /// </para>
+    /// <para>
+    /// Per source segment and updated field, the written changes are read back from disk
     /// (current-vs-baseline diff) and collapsed into one packet, while the residual updates keep their
-    /// real delGens. Flushing advances {@code completedDelGen} as a prefix, so every residual delGen
-    /// is greater than any written one; the collapsed packet therefore uses {@code minResidualDelGen -
-    /// 1} (or {@code completedDelGen} when there is no residual), a gen below all residual and
+    /// real delGens. Flushing advances <c>completedDelGen</c> as a prefix, so every residual delGen
+    /// is greater than any written one; the collapsed packet therefore uses <c>minResidualDelGen - 1</c> (or <c>completedDelGen</c> when there is no residual), a gen below all residual and
     /// still-running ones so newest-wins ordering holds on the merged segment.
+    /// </para>
     /// </summary>
     private Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> BuildMappedDVUpdatesFromDisk(MergePolicy.OneMerge merge, SegmentCommitInfo target, MergeState.DocMap[] docMaps, long minGen)
     {
@@ -5073,7 +5251,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Emits, into a single {@code diskDelGen} packet, each merged doc of {@code fi} whose current
+    /// Emits, into a single <c>diskDelGen</c> packet, each merged doc of <c>fi</c> whose current
     /// on-disk value differs from the merge-reader baseline (i.e. an update flushed during the merge),
     /// remapping source docIDs to merged docIDs.
     /// </summary>
@@ -5499,7 +5677,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Merges the indicated segments, replacing them in the stack with a single segment.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected virtual void Merge(MergePolicy.OneMerge merge)
     {
         bool success = false;
@@ -5593,7 +5771,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Compute {@code estimatedMergeBytes} and {@code totalMergeBytes} for a merge.
+    /// Compute <c>estimatedMergeBytes</c> and <c>totalMergeBytes</c> for a merge.
     /// </summary>
     internal virtual void AddEstimatedBytesToMerge(MergePolicy.OneMerge merge)
     {
@@ -5955,13 +6133,16 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Turns one finished merge output into a segment on disk: packs its files into a compound file if
     /// the codec asks for one, writes its segment info, and warms it.
-    ///
-    /// <p>Shared by the single-output and the partitioned merge paths, which differ in how many
+    /// </para>
+    /// <para>
+    /// Shared by the single-output and the partitioned merge paths, which differ in how many
     /// outputs they produce and not in what packaging one of them means. The delete-on-failure and
     /// abort handling here is the delicate part, and is the reason this is one method rather than two
     /// similar ones.
+    /// </para>
     /// </summary>
     /// <returns>false if the merge was aborted while this ran, in which case the caller must abandon it</returns>
     private bool PackageMergedSegment(MergePolicy.OneMerge merge, MergePolicy mergePolicy, SegmentCommitInfo info, IOContext context)
@@ -6098,7 +6279,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Fresh {@link SegmentCommitInfo} for one output of a merge.
+    /// Fresh <see cref="SegmentCommitInfo"/> for one output of a merge.
     /// </summary>
     private SegmentCommitInfo NewMergeSegmentInfo(MergePolicy.OneMerge merge)
     {
@@ -6122,7 +6303,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Checks a partitioning against the merge it came from. {@link DocRangePartitions} has already
+    /// Checks a partitioning against the merge it came from. <see cref="DocRangePartitions"/> has already
     /// checked the shape, so what is left is what needs the inputs: one entry per input segment,
     /// ending at that input's maxDoc, and no boundary inside a document block. Given that, the two
     /// properties the merge depends on, disjointness and full coverage, hold by construction rather
@@ -6145,19 +6326,23 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Refuses a boundary that falls inside a document block.
-    ///
-    /// <p>A block is a run of documents ending at its parent, and queries over it find the children by
+    /// </para>
+    /// <para>
+    /// A block is a run of documents ending at its parent, and queries over it find the children by
     /// counting back from the parent. An index sort keeps a block contiguous, but says nothing about
     /// where a partition may cut, so a boundary landing between a child and its parent would put them
     /// in different segments and leave both halves quietly wrong.
-    ///
-    /// <p>Carrying the same partitioning value on the children is not sufficient on its own: the
+    /// </para>
+    /// <para>
+    /// Carrying the same partitioning value on the children is not sufficient on its own: the
     /// boundary is a document offset, and whether the offset a caller derives from that value lands
     /// before the children or between them and their parent depends on whether the children carry the
     /// value at all. So the invariant is enforced here, on the offsets themselves. A policy that wants
     /// to partition a block index has the readers when it chooses its boundaries, and can align them
     /// by reading the same parent field this does.
+    /// </para>
     /// </summary>
     private static void CheckBoundariesRespectBlocks(CodecReader reader, DocRangePartitions partitions, int input)
     {
@@ -6196,7 +6381,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Merge producing several output segments, each holding a contiguous doc range of every input.
-    /// Kept separate from {@link #mergeMiddle} so the single-output path stays untouched.
+    /// Kept separate from <see cref="MergeMiddle"/> so the single-output path stays untouched.
     /// </summary>
     private int MultiOutputMergeMiddle(MergePolicy.OneMerge merge, MergePolicy mergePolicy)
     {
@@ -6687,7 +6872,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Returns a string description of all segments, for debugging.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal virtual string SegString()
     {
         lock (this)
@@ -6707,7 +6892,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Returns a string description of the specified segment, for debugging.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     private string SegString(SegmentCommitInfo info)
     {
         lock (this)
@@ -6938,31 +7123,36 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// If {@link DirectoryReader#open(IndexWriter)} has been called (ie, this writer is in near
+    /// If <see cref="DirectoryReader.Open(IndexWriter)"/> has been called (ie, this writer is in near
     /// real-time mode), then after a merge completes, this class can be invoked to warm the reader on
     /// the newly merged segment, before the merge commits. This is not required for near real-time
     /// search, but will reduce search latency on opening a new near real-time reader after a merge
     /// completes.
     /// </summary>
-    /// <remarks>
-    /// @lucene.experimental
-    ///     <p><b>NOTE</b>: {@link #warm(LeafReader)} is called before any deletes have been carried
+    /// <remarks><para>
+    /// This API is experimental and might change in incompatible ways in the next release.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: <c>Warm(LeafReader)</c> is called before any deletes have been carried
     ///     over to the merged segment.
-    /// </remarks>
+    /// </para></remarks>
     /// <summary>
-    /// Invoked on the {@link LeafReader} for the newly merged segment, before that segment is made
+    /// Invoked on the <see cref="LeafReader"/> for the newly merged segment, before that segment is made
     /// visible to near-real-time readers.
     /// </summary>
     public delegate void IndexReaderWarmer(LeafReader reader);
 
     /// <summary>
+    /// <para>
     /// This method should be called on a tragic event ie. if a downstream class of the writer hits an
     /// unrecoverable exception. This method does not rethrow the tragic event exception.
-    ///
-    /// <p>Note: This method will not close the writer but can be called from any location without
+    /// </para>
+    /// <para>
+    /// Note: This method will not close the writer but can be called from any location without
     /// respecting any lock order
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void OnTragicEvent(Exception tragedy, string location)
     {
         // This is not supposed to be tragic: IW is supposed to catch this and
@@ -7019,7 +7209,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// If this {@code IndexWriter} was closed as a side-effect of a tragic exception, e.g. disk full
+    /// If this <c>IndexWriter</c> was closed as a side-effect of a tragic exception, e.g. disk full
     /// while flushing a new segment, this returns the root cause exception. Otherwise (no tragic
     /// exception has occurred) it returns null.
     /// </summary>
@@ -7029,7 +7219,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns {@code true} if this {@code IndexWriter} is still open.
+    /// Returns <c>true</c> if this <c>IndexWriter</c> is still open.
     /// </summary>
     public virtual bool IsOpen()
     {
@@ -7090,21 +7280,26 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Expert: remove any index files that are no longer used.
-    ///
-    /// <p>IndexWriter normally deletes unused files itself, during indexing. However, on Windows,
+    /// </para>
+    /// <para>
+    /// IndexWriter normally deletes unused files itself, during indexing. However, on Windows,
     /// which disallows deletion of open files, if there is a reader open on the index then those files
     /// cannot be deleted. This is fine, because IndexWriter will periodically retry the deletion.
-    ///
-    /// <p>However, IndexWriter doesn't try that often: only on open, close, flushing a new segment,
+    /// </para>
+    /// <para>
+    /// However, IndexWriter doesn't try that often: only on open, close, flushing a new segment,
     /// and finishing a merge. If you don't do any of these actions with your IndexWriter, you'll see
     /// the unused files linger. If that's a problem, call this method to delete them (once you've
     /// closed the open readers that were preventing their deletion).
-    ///
-    /// <p>In addition, you can call this method to delete unreferenced index commits. This might be
-    /// useful if you are using an {@link IndexDeletionPolicy} which holds onto index commits until
+    /// </para>
+    /// <para>
+    /// In addition, you can call this method to delete unreferenced index commits. This might be
+    /// useful if you are using an <see cref="IndexDeletionPolicy"/> which holds onto index commits until
     /// some criteria are met, but those commits are no longer needed. Otherwise, those commits will be
     /// deleted the next time commit() is called.
+    /// </para>
     /// </summary>
     public virtual void DeleteUnusedFiles()
     {
@@ -7156,9 +7351,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Tries to delete the given files if unreferenced
     /// </summary>
-    /// <param name = "files">the files to delete</param>
-    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
-    /// <remarks>@seeIndexFileDeleter#deleteNewFiles(Collection)</remarks>
+    /// <param name="files">the files to delete</param>
+    /// <exception cref="IOException">if an <see cref="IOException"/> occurs</exception>
+    /// <seealso cref="IndexFileDeleter.DeleteNewFiles(ICollection{string})"/>
     private void DeleteNewFiles(ICollection<string> files)
     {
         lock (this)
@@ -7195,12 +7390,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Publishes the flushed segment, segment-private deletes (if any) and its associated global
-    /// delete (if present) to IndexWriter. The actual publishing operation is synced on {@code IW ->
-    /// BDS} so that the {@link SegmentInfo}'s delete generation is always
+    /// delete (if present) to IndexWriter. The actual publishing operation is synced on <c>IW -&gt; BDS</c> so that the <see cref="SegmentInfo"/>'s delete generation is always
     /// GlobalPacket_deleteGeneration + 1
     /// </summary>
-    /// <param name = "forced">if <code>true</code> this call will block on the ticket queue if the lock is held
-    ///     by another thread. if <code>false</code> the call will try to acquire the queue lock and
+    /// <param name="forced">if <c>true</c> this call will block on the ticket queue if the lock is held
+    ///     by another thread. if <c>false</c> the call will try to acquire the queue lock and
     ///     exits if it's held by another thread.</param>
     private void PublishFlushedSegments(bool forced)
     {
@@ -7243,9 +7437,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Record that the files referenced by this {@link SegmentInfos} are still in use.
+    /// Record that the files referenced by this <see cref="SegmentInfos"/> are still in use.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void IncRefDeleter(SegmentInfos segmentInfos)
     {
         lock (this)
@@ -7260,10 +7454,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Record that the files referenced by this {@link SegmentInfos} are no longer in use. Only call
-    /// this if you are sure you previously called {@link #incRefDeleter}.
+    /// Record that the files referenced by this <see cref="SegmentInfos"/> are no longer in use. Only call
+    /// this if you are sure you previously called <see cref="IncRefDeleter"/>.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void DecRefDeleter(SegmentInfos segmentInfos)
     {
         lock (this)
@@ -7309,7 +7503,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     /// <summary>
     /// Anything that will add N docs to the index should reserve first to make sure it's allowed. This
-    /// will throw {@code IllegalArgumentException} if it's not allowed.
+    /// will throw <c>IllegalArgumentException</c> if it's not allowed.
     /// </summary>
     private void ReserveDocs(long addedNumDocs)
     {
@@ -7327,7 +7521,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Does a best-effort check, that the current index would accept this many additional docs, but
     /// does not actually reserve them.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if there would be too many docs</exception>
+    /// <exception cref="ArgumentException">if there would be too many docs</exception>
     private void TestReserveDocs(long addedNumDocs)
     {
         if (Asserts.Enabled && !(addedNumDocs >= 0))
@@ -7349,18 +7543,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Returns the number of documents in the index including documents are being added (i.e.,
     /// reserved).
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long GetPendingNumDocs()
     {
         return pendingNumDocs.Get();
     }
 
     /// <summary>
-    /// Returns the highest <a href="#sequence_number">sequence number</a> across all completed
+    /// Returns the highest sequence number across all completed
     /// operations, or 0 if no operations have finished yet. Still in-flight operations (in other
     /// threads) are not counted until they finish.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual long GetMaxCompletedSequenceNumber()
     {
         EnsureOpen();
@@ -7390,11 +7584,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Returns the number of deletes a merge would claim back if the given segment is merged.
     /// </summary>
-    /// <param name = "info">the segment to get the number of deletes for</param>
-    /// <remarks>
-    /// @seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, lucene.util.IOSupplier)
-    /// @lucene.experimental
-    /// </remarks>
+    /// <param name="info">the segment to get the number of deletes for</param>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="MergePolicy.NumDeletesToMerge(SegmentCommitInfo, int, IOSupplier{CodecReader})"/>
     public int NumDeletesToMerge(SegmentCommitInfo info)
     {
         EnsureOpen(false);
@@ -7448,7 +7640,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// docIDs in the index, and applies the change. This is a heavy operation and is done concurrently
     /// by incoming indexing threads. This method will return immediately without blocking if another
     /// thread is currently applying the package. In order to ensure the packet has been applied,
-    /// {@link IndexWriter#forceApply(FrozenBufferedUpdates)} must be called.
+    /// <see cref="IndexWriter.ForceApply(FrozenBufferedUpdates)"/> must be called.
     /// </summary>
     internal bool TryApply(FrozenBufferedUpdates updates)
     {
@@ -7632,7 +7824,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns the {@link SegmentCommitInfo} that this packet is supposed to apply its deletes to, or
+    /// Returns the <see cref="SegmentCommitInfo"/> that this packet is supposed to apply its deletes to, or
     /// null if the private segment was already merged away.
     /// </summary>
     private IList<SegmentCommitInfo> GetInfosToApply(FrozenBufferedUpdates updates)
@@ -7782,7 +7974,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Tests should override this to enable test points. Default is <code>false</code>.
+    /// Tests should override this to enable test points. Default is <c>false</c>.
     /// </summary>
     protected virtual bool IsEnableTestPoints()
     {
@@ -7809,7 +8001,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     }
 
     /// <summary>
-    /// Returns accurate {@link DocStats} for this writer. The numDoc for instance can change after
+    /// Returns accurate <see cref="DocStats"/> for this writer. The numDoc for instance can change after
     /// maxDoc is fetched that causes numDocs to be greater than maxDoc which makes it hard to get
     /// accurate document stats from IndexWriter.
     /// </summary>
@@ -7840,7 +8032,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         /// <summary>
         /// The total number of docs in this index, counting docs not yet flushed (still in the RAM
         /// buffer), and also counting deleted docs. <b>NOTE:</b> buffered deletions are not counted. If
-        /// you really need these to be counted you should call {@link IndexWriter#commit()} first.
+        /// you really need these to be counted you should call <see cref="IndexWriter.Commit()"/> first.
         /// </summary>
         public readonly int maxDoc;
         /// <summary>

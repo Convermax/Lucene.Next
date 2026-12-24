@@ -5,18 +5,54 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="Query"/> that treats multiple fields as a single stream and scores terms as if they had
+/// been indexed in a single field whose values would be the union of the values of the provided
+/// fields.
+/// </para>
+/// <para>
+/// The query works as follows:
+/// </para>
+/// <list type="number">
+/// <item><description>Given a list of fields and weights, it pretends there is a synthetic combined field where
+///       all terms have been indexed. It computes new term and field statistics for this combined
+///       field.</description></item>
+/// <item><description>It uses a disjunction iterator and <see cref="IndexSearcher.GetSimilarity"/> to score documents.</description></item>
+/// </list>
+/// <para>
+/// In order for a similarity to be compatible, <c>Similarity.ComputeNorm</c> must be additive:
+/// the norm of the combined field is the sum of norms for each individual field. The norms must also
+/// be encoded using <c>SmallFloat.IntToByte4</c>. These requirements hold for all similarities that
+/// don't customize <c>Similarity.ComputeNorm</c>, which includes <see cref="BM25Similarity"/> and <see cref="DFRSimilarity"/>. Per-field similarities are not supported.
+/// </para>
+/// <para>
+/// The query also requires that either all fields or no fields have norms enabled. Having only
+/// some fields with norms enabled can result in errors.
+/// </para>
+/// <para>
+/// This query assumes that all fields share the same analyzer. Scores may not make much sense if
+/// all fields don't have the same analyzer.
+/// </para>
+/// <para>
+/// The scoring is based on BM25F's simple formula described in:
+/// http://www.staff.city.ac.uk/~sb317/papers/foundations_bm25_review.pdf. This query implements the
+/// same approach but allows other similarities besides <c>Lucene.Search.Similarities.BM25Similarity</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class CombinedFieldQuery : Query, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CombinedFieldQuery));
     /// <summary>
-    /// A builder for {@link CombinedFieldQuery}.
+    /// A builder for <see cref="CombinedFieldQuery"/>.
     /// </summary>
     public class Builder
     {
         private readonly Dictionary<string, FieldAndWeight> fieldAndWeights = new Dictionary<string, FieldAndWeight>();
         private readonly BytesRef term;
         /// <summary>
-        /// Create a builder for the given term {@link String}.
+        /// Create a builder for the given term <see cref="string"/>.
         /// </summary>
         public Builder(string term)
         {
@@ -57,7 +93,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         }
 
         /// <summary>
-        /// Builds the {@link CombinedFieldQuery}.
+        /// Builds the <see cref="CombinedFieldQuery"/>.
         /// </summary>
         public virtual CombinedFieldQuery Build()
         {

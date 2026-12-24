@@ -1,5 +1,12 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// This class acts as the base class for the specific <i>basic model</i> implementations in the
+/// DFR framework. Basic models compute the <i>informative content Inf_1 =
+/// -log_2Prob_1 </i>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="DFRSimilarity"/>
 public abstract class BasicModel
 {
     /// <summary>
@@ -10,9 +17,8 @@ public abstract class BasicModel
     }
 
     /// <summary>
-    /// Returns the informative content score combined with the after effect, more specifically {@code
-    /// informationContentScore * aeTimes1pTfn / (1 + tfn)}. This function must be non-decreasing with
-    /// {@code tfn}.
+    /// Returns the informative content score combined with the after effect, more specifically <c>informationContentScore * aeTimes1pTfn / (1 + tfn)</c>. This function must be non-decreasing with
+    /// <c>tfn</c>.
     /// </summary>
     public abstract double Score(BasicStats stats, double tfn, double aeTimes1pTfn);
     /// <summary>

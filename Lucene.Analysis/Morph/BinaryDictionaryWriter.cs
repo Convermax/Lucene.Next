@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Abstract base dictionary writer class.
+/// </summary>
 public abstract class BinaryDictionaryWriter<T>
 {
     private readonly Type implClazz;

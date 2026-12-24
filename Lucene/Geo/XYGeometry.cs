@@ -1,5 +1,8 @@
 namespace Lucene.Geo;
 
+/// <summary>
+/// Cartesian Geometry object.
+/// </summary>
 public abstract class XYGeometry : Geometry
 {
     /// <summary>

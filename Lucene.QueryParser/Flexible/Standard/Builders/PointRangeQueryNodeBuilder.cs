@@ -22,10 +22,14 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds <see cref="PointValues"/> range queries out of <see cref="PointRangeQueryNode"/>s.
+/// </summary>
+/// <seealso cref="PointRangeQueryNode"/>
 public class PointRangeQueryNodeBuilder : StandardQueryBuilder
 {
     /// <summary>
-    /// Constructs a {@link PointRangeQueryNodeBuilder} object.
+    /// Constructs a <see cref="PointRangeQueryNodeBuilder"/> object.
     /// </summary>
     public PointRangeQueryNodeBuilder()
     {

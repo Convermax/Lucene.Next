@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Compound;
 
+/// <summary>
+/// Base class for decomposition token filters.
+/// </summary>
 public abstract class CompoundWordTokenFilterBase : TokenFilter
 {
     /// <summary>
@@ -109,8 +112,8 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     }
 
     /// <summary>
-    /// Decomposes the current {@link #termAtt} and places {@link CompoundToken} instances in the
-    /// {@link #tokens} list. The original token may not be placed in the list, as it is automatically
+    /// Decomposes the current <c>TermAtt</c> and places <see cref="CompoundToken"/> instances in the
+    /// <c>Tokens</c> list. The original token may not be placed in the list, as it is automatically
     /// passed through this filter.
     /// </summary>
     protected abstract void Decompose();
@@ -129,8 +132,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         public readonly ICharSequence txt;
         public readonly int startOffset, endOffset;
         /// <summary>
-        /// Construct the compound token based on a slice of the current {@link
-        /// CompoundWordTokenFilterBase#termAtt}.
+        /// Construct the compound token based on a slice of the current <c>CompoundWordTokenFilterBase.TermAtt</c>.
         /// </summary>
         public CompoundToken(CompoundWordTokenFilterBase pclass, int offset, int length)
         {

@@ -6,6 +6,301 @@ using static Lucene.Util.Automaton.RegExp.Kind;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// <para>
+/// Regular Expression extension to <c>Automaton</c>.
+/// </para>
+/// <para>
+/// Regular expressions are built from the following abstract syntax:
+///
+/// <para><b>description of regular expression grammar</b></para>
+/// </para>
+/// <list type="table">
+/// <item>
+/// <term><i>regexp</i></term>
+/// <description>::=</description>
+/// <description><i>unionexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>unionexp</i></term>
+/// <description>::=</description>
+/// <description><i>interexp</i> <c>&lt;b&gt;|&lt;/b&gt;</c> <i>unionexp</i></description>
+/// <description>(union)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>interexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>interexp</i></term>
+/// <description>::=</description>
+/// <description><i>concatexp</i> <c>&lt;b&gt;&amp;&lt;/b&gt;</c> <i>interexp</i></description>
+/// <description>(intersection)</description>
+/// <description>&lt;small&gt;[OPTIONAL]&lt;/small&gt;</description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>concatexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>concatexp</i></term>
+/// <description>::=</description>
+/// <description><i>repeatexp</i> <i>concatexp</i></description>
+/// <description>(concatenation)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>repeatexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>repeatexp</i></term>
+/// <description>::=</description>
+/// <description><i>repeatexp</i> <c>&lt;b&gt;?&lt;/b&gt;</c></description>
+/// <description>(zero or one occurrence)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>repeatexp</i> <c>&lt;b&gt;*&lt;/b&gt;</c></description>
+/// <description>(zero or more occurrences)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>repeatexp</i> <c>&lt;b&gt;+&lt;/b&gt;</c></description>
+/// <description>(one or more occurrences)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>repeatexp</i> <c>&lt;b&gt;{&lt;/b&gt;&lt;i&gt;n&lt;/i&gt;&lt;b&gt;}&lt;/b&gt;</c></description>
+/// <description>(<c>&lt;i&gt;n&lt;/i&gt;</c> occurrences)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>repeatexp</i> <c>&lt;b&gt;{&lt;/b&gt;&lt;i&gt;n&lt;/i&gt;&lt;b&gt;,}&lt;/b&gt;</c></description>
+/// <description>(<c>&lt;i&gt;n&lt;/i&gt;</c> or more occurrences)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>repeatexp</i> <c>&lt;b&gt;{&lt;/b&gt;&lt;i&gt;n&lt;/i&gt;&lt;b&gt;,&lt;/b&gt;&lt;i&gt;m&lt;/i&gt;&lt;b&gt;}&lt;/b&gt;</c></description>
+/// <description>(<c>&lt;i&gt;n&lt;/i&gt;</c> to <c>&lt;i&gt;m&lt;/i&gt;</c> occurrences, including both)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>complexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>charclassexp</i></term>
+/// <description>::=</description>
+/// <description><c>&lt;b&gt;[&lt;/b&gt;</c> <i>charclasses</i> <c>&lt;b&gt;]&lt;/b&gt;</c></description>
+/// <description>(character class)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;[^&lt;/b&gt;</c> <i>charclasses</i> <c>&lt;b&gt;]&lt;/b&gt;</c></description>
+/// <description>(negated character class)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>simpleexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>charclasses</i></term>
+/// <description>::=</description>
+/// <description><i>charclass</i> <i>charclasses</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>charclass</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>charclass</i></term>
+/// <description>::=</description>
+/// <description><i>charexp</i> <c>&lt;b&gt;-&lt;/b&gt;</c> <i>charexp</i></description>
+/// <description>(character range, including end-points)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><i>charexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term><i>simpleexp</i></term>
+/// <description>::=</description>
+/// <description><i>charexp</i></description>
+/// <description></description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;.&lt;/b&gt;</c></description>
+/// <description>(any single character)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;#&lt;/b&gt;</c></description>
+/// <description>(the empty language)</description>
+/// <description>&lt;small&gt;[OPTIONAL]&lt;/small&gt;</description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;@&lt;/b&gt;</c></description>
+/// <description>(any string)</description>
+/// <description>&lt;small&gt;[OPTIONAL]&lt;/small&gt;</description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;"&lt;/b&gt;</c> &lt;Unicode string without double-quotes&gt;  <c>&lt;b&gt;"&lt;/b&gt;</c></description>
+/// <description>(a string)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;(&lt;/b&gt;</c> <c>&lt;b&gt;)&lt;/b&gt;</c></description>
+/// <description>(the empty string)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;(&lt;/b&gt;</c> <i>unionexp</i> <c>&lt;b&gt;)&lt;/b&gt;</c></description>
+/// <description>(precedence override)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;&lt;&lt;/b&gt;</c> &lt;identifier&gt; <c>&lt;b&gt;&gt;&lt;/b&gt;</c></description>
+/// <description>(named automaton)</description>
+/// <description>&lt;small&gt;[OPTIONAL]&lt;/small&gt;</description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;&lt;&lt;/b&gt;&lt;i&gt;n&lt;/i&gt;-&lt;i&gt;m&lt;/i&gt;&lt;b&gt;&gt;&lt;/b&gt;</c></description>
+/// <description>(numerical interval)</description>
+/// <description>&lt;small&gt;[OPTIONAL]&lt;/small&gt;</description>
+/// </item>
+/// <item>
+/// <term><i>charexp</i></term>
+/// <description>::=</description>
+/// <description>&lt;Unicode character&gt;</description>
+/// <description>(a single non-reserved character)</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\d&lt;/b&gt;</c></description>
+/// <description>(a digit [0-9])</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\D&lt;/b&gt;</c></description>
+/// <description>(a non-digit [^0-9])</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\s&lt;/b&gt;</c></description>
+/// <description>(whitespace [ \t\n\r])</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\S&lt;/b&gt;</c></description>
+/// <description>(non whitespace [^\s])</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\w&lt;/b&gt;</c></description>
+/// <description>(a word character [a-zA-Z_0-9])</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\W&lt;/b&gt;</c></description>
+/// <description>(a non word character [^\w])</description>
+/// <description></description>
+/// </item>
+/// <item>
+/// <term></term>
+/// <description>|</description>
+/// <description><c>&lt;b&gt;\&lt;/b&gt;</c> &lt;Unicode character&gt;</description>
+/// <description>(a single character)</description>
+/// <description></description>
+/// </item>
+/// </list>
+/// <para>
+/// The productions marked &lt;small&gt;[OPTIONAL]&lt;/small&gt; are only allowed if specified by the syntax
+/// flags passed to the <c>RegExp</c> constructor. The reserved characters used in the
+/// (enabled) syntax must be escaped with backslash (<c>&lt;b&gt;\&lt;/b&gt;</c>) or double-quotes (<c>&lt;b&gt;"..."&lt;/b&gt;</c>). (In contrast to other regexp syntaxes, this is required also in character
+/// classes.) Be aware that dash (<c>&lt;b&gt;-&lt;/b&gt;</c>) has a special meaning in <i>charclass</i>
+/// expressions. An identifier is a string not containing right angle bracket (<c>&lt;b&gt;&gt;&lt;/b&gt;</c>) or dash (<c>&lt;b&gt;-&lt;/b&gt;</c>). Numerical intervals are specified by non-negative
+/// decimal integers and include both end points, and if <c>&lt;i&gt;n&lt;/i&gt;</c> and <c>&lt;i&gt;m&lt;/i&gt;</c> have the same number of digits, then the conforming strings must have that length (i.e.
+/// prefixed by 0's).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 [DebuggerDisplay("{ToDebugString()}")]
 public class RegExp
 {
@@ -86,23 +381,23 @@ public class RegExp
 
     // -----  Syntax flags ( <= 0xff )  ------
     /// <summary>
-    /// Syntax flag, enables intersection (<code>&amp;</code>).
+    /// Syntax flag, enables intersection (<c>&amp;</c>).
     /// </summary>
     public static readonly int INTERSECTION = 0x0001;
     /// <summary>
-    /// Syntax flag, enables empty language (<code>#</code>).
+    /// Syntax flag, enables empty language (<c>#</c>).
     /// </summary>
     public static readonly int EMPTY = 0x0004;
     /// <summary>
-    /// Syntax flag, enables anystring (<code>@</code>).
+    /// Syntax flag, enables anystring (<c>@</c>).
     /// </summary>
     public static readonly int ANYSTRING = 0x0008;
     /// <summary>
-    /// Syntax flag, enables named automata (<code>&lt;</code>identifier<code>&gt;</code>).
+    /// Syntax flag, enables named automata (<c>&lt;</c>identifier<c>&gt;</c>).
     /// </summary>
     public static readonly int AUTOMATON = 0x0010;
     /// <summary>
-    /// Syntax flag, enables numerical intervals ( <code>&lt;<i>n</i>-<i>m</i>&gt;</code>).
+    /// Syntax flag, enables numerical intervals ( <c>&lt;&lt;i&gt;n&lt;/i&gt;-&lt;i&gt;m&lt;/i&gt;&gt;</c>).
     /// </summary>
     public static readonly int INTERVAL = 0x0020;
     /// <summary>
@@ -115,61 +410,68 @@ public class RegExp
     public static readonly int NONE = 0x0000;
     // -----  Matching flags ( > 0xff <= 0xffff )  ------
     /// <summary>
-    /// Bit of the removed {@code ASCII_CASE_INSENSITIVE} flag. It is not usable any more but stays
+    /// Bit of the removed <c>ASCII_CASE_INSENSITIVE</c> flag. It is not usable any more but stays
     /// reserved so that passing it as a raw value fails loudly instead of being silently ignored.
     /// </summary>
     private static readonly int REMOVED_ASCII_CASE_INSENSITIVE = 0x0100;
     /// <summary>
+    /// <para>
     /// Allows case-insensitive matching of most Unicode characters.
-    ///
-    /// <p>In general the attempt is to reach parity with {@link java.util.regex.Pattern}
+    /// </para>
+    /// <para>
+    /// In general the attempt is to reach parity with <c>java.util.regex.Pattern</c>
     /// Pattern.CASE_INSENSITIVE and Pattern.UNICODE_CASE flags when doing a case-insensitive match. We
     /// support common case folding in addition to simple case folding as defined by the common (C) and
     /// simple (S) mappings in https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt. This is in
-    /// line with {@link java.util.regex.Pattern} and means characters like those representing the
+    /// line with <c>java.util.regex.Pattern</c> and means characters like those representing the
     /// Greek symbol sigma (Σ, σ, ς) will all match one another despite σ and ς both being lowercase
     /// characters as detailed here: https://www.unicode.org/Public/UCD/latest/ucd/SpecialCasing.txt.
-    ///
-    /// <p>Some Unicode characters are difficult to correctly decode casing. In some cases Java's
-    /// String class correctly handles decoding these but Java's {@link java.util.regex.Pattern} class
-    /// does not. We make only a best effort to maintaining consistency with {@link
-    /// java.util.regex.Pattern} and there may be differences.
-    ///
-    /// <p>There are three known special classes of these characters:
-    ///
-    /// <ul>
-    ///   <li>1. the set of characters whose casing matches across multiple characters such as the
+    /// </para>
+    /// <para>
+    /// Some Unicode characters are difficult to correctly decode casing. In some cases Java's
+    /// String class correctly handles decoding these but Java's <c>java.util.regex.Pattern</c> class
+    /// does not. We make only a best effort to maintaining consistency with <c>java.util.regex.Pattern</c> and there may be differences.
+    /// </para>
+    /// <para>
+    /// There are three known special classes of these characters:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>1. the set of characters whose casing matches across multiple characters such as the
     ///       Greek sigma character mentioned above (Σ, σ, ς); we support these; notably some of these
     ///       characters fall into the ASCII range and so will behave differently when this flag is
-    ///       enabled
-    ///   <li>2. the set of characters that are neither in an upper nor lower case stable state and can
+    ///       enabled</description></item>
+    /// <item><description>2. the set of characters that are neither in an upper nor lower case stable state and can
     ///       be both uppercased and lowercased from their current code point such as ǅ which when
-    ///       uppercased produces Ǆ and when lowercased produces ǆ; we support these
-    ///   <li>3. the set of characters that when uppercased produce more than 1 character. For
-    ///       performance reasons we ignore characters for now, which is consistent with {@link
-    ///       java.util.regex.Pattern}
-    /// </ul>
-    ///
-    /// <p>Sometimes these classes of character will overlap; if a character is in both class 3 and any
-    /// other case listed above it is ignored; this is consistent with {@link java.util.regex.Pattern}
+    ///       uppercased produces Ǆ and when lowercased produces ǆ; we support these</description></item>
+    /// <item><description>3. the set of characters that when uppercased produce more than 1 character. For
+    ///       performance reasons we ignore characters for now, which is consistent with <c>java.util.regex.Pattern</c></description></item>
+    /// </list>
+    /// <para>
+    /// Sometimes these classes of character will overlap; if a character is in both class 3 and any
+    /// other case listed above it is ignored; this is consistent with <c>java.util.regex.Pattern</c>
     /// and C,S,T mappings in https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt. Support for
     /// class 3 is only available with full (F) mappings, which is not supported. For instance: this
     /// character ῼ will match it's lowercase form ῳ but not it's uppercase form: ΩΙ
-    ///
-    /// <p>Class 3 characters that when uppercased generate multiple characters such as ﬗ (0xFB17)
+    /// </para>
+    /// <para>
+    /// Class 3 characters that when uppercased generate multiple characters such as ﬗ (0xFB17)
     /// which when uppercased produces ՄԽ (code points: 0x0544 0x053D) and are therefore ignored;
     /// however, lowercase matching on these values is supported: 0x00DF, 0x0130, 0x0149, 0x01F0,
     /// 0x0390, 0x03B0, 0x0587, 0x1E96-0x1E9A, 0x1F50, 0x1F52, 0x1F54, 0x1F56, 0x1F80-0x1FAF,
     /// 0x1FB2-0x1FB4, 0x1FB6, 0x1FB7, 0x1FBC, 0x1FC2-0x1FC4, 0x1FC6, 0x1FC7, 0x1FCC, 0x1FD2, 0x1FD3,
     /// 0x1FD6, 0x1FD7, 0x1FE2-0x1FE4, 0x1FE6, 0x1FE7, 0x1FF2-0x1FF4, 0x1FF6, 0x1FF7, 0x1FFC,
     /// 0xFB00-0xFB06, 0xFB13-0xFB17
+    /// </para>
     /// </summary>
     public static readonly int CASE_INSENSITIVE = 0x0200;
     /// <summary>
-    /// Similar to {@link #CASE_INSENSITIVE} but for character class ranges.
-    ///
-    /// <p>This flag allows ranges such as {@code [a-z]} to match {@code A}, but may result in
+    /// <para>
+    /// Similar to <see cref="CASE_INSENSITIVE"/> but for character class ranges.
+    /// </para>
+    /// <para>
+    /// This flag allows ranges such as <c>[a-z]</c> to match <c>A</c>, but may result in
     /// performance costs during parsing.
+    /// </para>
     /// </summary>
     public static readonly int CASE_INSENSITIVE_RANGE = 0x0400;
     // Immutable parsed state
@@ -202,31 +504,31 @@ public class RegExp
     internal readonly int flags;
     internal int pos;
     /// <summary>
-    /// Constructs new <code>RegExp</code> from a string. Same as <code>RegExp(s, ALL)</code>.
+    /// Constructs new <c>RegExp</c> from a string. Same as <c>RegExp(s, ALL)</c>.
     /// </summary>
-    /// <param name = "s">regexp string</param>
-    /// <exception cref = "IllegalArgumentException">if an error occurred while parsing the regular expression</exception>
+    /// <param name="s">regexp string</param>
+    /// <exception cref="ArgumentException">if an error occurred while parsing the regular expression</exception>
     public RegExp(string s) : this(s, ALL)
     {
     }
 
     /// <summary>
-    /// Constructs new <code>RegExp</code> from a string.
+    /// Constructs new <c>RegExp</c> from a string.
     /// </summary>
-    /// <param name = "s">regexp string</param>
-    /// <param name = "syntax_flags">boolean 'or' of optional syntax constructs to be enabled</param>
-    /// <exception cref = "IllegalArgumentException">if an error occurred while parsing the regular expression</exception>
+    /// <param name="s">regexp string</param>
+    /// <param name="syntax_flags">boolean 'or' of optional syntax constructs to be enabled</param>
+    /// <exception cref="ArgumentException">if an error occurred while parsing the regular expression</exception>
     public RegExp(string s, int syntax_flags) : this(s, syntax_flags, 0)
     {
     }
 
     /// <summary>
-    /// Constructs new <code>RegExp</code> from a string.
+    /// Constructs new <c>RegExp</c> from a string.
     /// </summary>
-    /// <param name = "s">regexp string</param>
-    /// <param name = "syntax_flags">boolean 'or' of optional syntax constructs to be enabled</param>
-    /// <param name = "match_flags">boolean 'or' of match behavior options such as case insensitivity</param>
-    /// <exception cref = "IllegalArgumentException">if an error occurred while parsing the regular expression</exception>
+    /// <param name="s">regexp string</param>
+    /// <param name="syntax_flags">boolean 'or' of optional syntax constructs to be enabled</param>
+    /// <param name="match_flags">boolean 'or' of match behavior options such as case insensitivity</param>
+    /// <exception cref="ArgumentException">if an error occurred while parsing the regular expression</exception>
     public RegExp(string s, int syntax_flags, int match_flags)
     {
         if (syntax_flags > ALL)
@@ -303,8 +605,7 @@ public class RegExp
     }
 
     /// <summary>
-    /// Constructs new <code>Automaton</code> from this <code>RegExp</code>. Same as <code>
-    /// toAutomaton(null)</code> (empty automaton map).
+    /// Constructs new <c>Automaton</c> from this <c>RegExp</c>. Same as <c>toAutomaton(null)</c> (empty automaton map).
     /// </summary>
     public virtual Automaton ToAutomaton()
     {
@@ -312,10 +613,10 @@ public class RegExp
     }
 
     /// <summary>
-    /// Constructs new <code>Automaton</code> from this <code>RegExp</code>.
+    /// Constructs new <c>Automaton</c> from this <c>RegExp</c>.
     /// </summary>
-    /// <param name = "automaton_provider">provider of automata for named identifiers</param>
-    /// <exception cref = "IllegalArgumentException">if this regular expression uses a named identifier that is
+    /// <param name="automaton_provider">provider of automata for named identifiers</param>
+    /// <exception cref="ArgumentException">if this regular expression uses a named identifier that is
     ///     not available from the automaton provider</exception>
     public virtual Automaton ToAutomaton(AutomatonProvider automaton_provider)
     {
@@ -323,10 +624,10 @@ public class RegExp
     }
 
     /// <summary>
-    /// Constructs new <code>Automaton</code> from this <code>RegExp</code>.
+    /// Constructs new <c>Automaton</c> from this <c>RegExp</c>.
     /// </summary>
-    /// <param name = "automata">a map from automaton identifiers to automata (of type <code>Automaton</code>).</param>
-    /// <exception cref = "IllegalArgumentException">if this regular expression uses a named identifier that
+    /// <param name="automata">a map from automaton identifiers to automata (of type <c>Automaton</c>).</param>
+    /// <exception cref="ArgumentException">if this regular expression uses a named identifier that
     ///     does not occur in the automaton map</exception>
     public virtual Automaton ToAutomaton(Dictionary<string, Automaton> automata)
     {
@@ -446,11 +747,14 @@ public class RegExp
     }
 
     /// <summary>
+    /// <para>
     /// This function handles uses the Unicode spec for generating case-insensitive alternates.
-    ///
-    /// <p>See the {@link #CASE_INSENSITIVE} flag for details on case folding within the Unicode spec.
+    /// </para>
+    /// <para>
+    /// See the <see cref="CASE_INSENSITIVE"/> flag for details on case folding within the Unicode spec.
+    /// </para>
     /// </summary>
-    /// <param name = "codepoint">the Character code point to encode as an Automaton</param>
+    /// <param name="codepoint">the Character code point to encode as an Automaton</param>
     /// <returns>the original codepoint and the set of alternates</returns>
     private int[] ToCaseInsensitiveChar(int codepoint)
     {
@@ -464,11 +768,14 @@ public class RegExp
     }
 
     /// <summary>
+    /// <para>
     /// Expands range to include case-insensitive matches.
-    ///
-    /// <p>This is expensive: case-insensitive range involves iterating over the range space, adding
+    /// </para>
+    /// <para>
+    /// This is expensive: case-insensitive range involves iterating over the range space, adding
     /// alternatives. Jump on the grenade here, contain CPU and memory explosion just to this method
     /// activated by optional flag.
+    /// </para>
     /// </summary>
     private void ExpandCaseInsensitiveRange(int start, int end, IntArrayList rangeStarts, IntArrayList rangeEnds)
     {
@@ -768,7 +1075,7 @@ public class RegExp
     }
 
     /// <summary>
-    /// prints like <code>[U+002A U+FD72 U+1FFFF]</code>
+    /// prints like <c>[U+002A U+FD72 U+1FFFF]</c>
     /// </summary>
     private StringBuilder ToHexString(int[] range)
     {

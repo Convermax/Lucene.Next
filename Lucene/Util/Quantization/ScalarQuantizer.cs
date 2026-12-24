@@ -4,6 +4,46 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Quantization;
 
+/// <summary>
+/// <para>
+/// Will scalar quantize float vectors into `int8` byte values. This is a lossy transformation.
+/// Scalar quantization works by first calculating the quantiles of the float vector values. The
+/// quantiles are calculated using the configured confidence interval. The [minQuantile, maxQuantile]
+/// are then used to scale the values into the range [0, 127] and bucketed into the nearest byte
+/// values.
+///
+/// <para><b>How Scalar Quantization Works</b></para>
+/// </para>
+/// <para>
+/// The basic mathematical equations behind this are fairly straight forward and based on min/max
+/// normalization. Given a float vector `v` and a confidenceInterval `q` we can calculate the
+/// quantiles of the vector values [minQuantile, maxQuantile].
+/// </para>
+/// <code>
+///   byte = (float - minQuantile) * 127/(maxQuantile - minQuantile)
+///   float = (maxQuantile - minQuantile)/127 * byte + minQuantile
+/// </code>
+/// <para>
+/// This then means to multiply two float values together (e.g. dot_product) we can do the
+/// following:
+/// </para>
+/// <code>
+///   float1 * float2 ~= (byte1 * (maxQuantile - minQuantile)/127 + minQuantile) * (byte2 * (maxQuantile - minQuantile)/127 + minQuantile)
+///   float1 * float2 ~= (byte1 * byte2 * (maxQuantile - minQuantile)^2)/(127^2) + (byte1 * minQuantile * (maxQuantile - minQuantile)/127) + (byte2 * minQuantile * (maxQuantile - minQuantile)/127) + minQuantile^2
+///   let alpha = (maxQuantile - minQuantile)/127
+///   float1 * float2 ~= (byte1 * byte2 * alpha^2) + (byte1 * minQuantile * alpha) + (byte2 * minQuantile * alpha) + minQuantile^2
+/// </code>
+/// <para>
+/// The expansion for square distance is much simpler:
+/// </para>
+/// <code>
+///  square_distance = (float1 - float2)^2
+///  (float1 - float2)^2 ~= (byte1 * alpha + minQuantile - byte2 * alpha - minQuantile)^2
+///  = (alpha*byte1 + minQuantile)^2 + (alpha*byte2 + minQuantile)^2 - 2*(alpha*byte1 + minQuantile)(alpha*byte2 + minQuantile)
+///  this can be simplified to:
+///  = alpha^2 (byte1 - byte2)^2
+/// </code>
+/// </summary>
 public class ScalarQuantizer
 {
     public static readonly int SCALAR_QUANTIZATION_SAMPLE_SIZE = 25000;
@@ -146,18 +186,16 @@ public class ScalarQuantizer
 
     /// <summary>
     /// This will read the float vector values and calculate the quantiles. If the number of float
-    /// vectors is less than {@link #SCALAR_QUANTIZATION_SAMPLE_SIZE} then all the values will be read
-    /// and the quantiles calculated. If the number of float vectors is greater than {@link
-    /// #SCALAR_QUANTIZATION_SAMPLE_SIZE} then a random sample of {@link
-    /// #SCALAR_QUANTIZATION_SAMPLE_SIZE} will be read and the quantiles calculated.
+    /// vectors is less than <see cref="SCALAR_QUANTIZATION_SAMPLE_SIZE"/> then all the values will be read
+    /// and the quantiles calculated. If the number of float vectors is greater than <see cref="SCALAR_QUANTIZATION_SAMPLE_SIZE"/> then a random sample of <see cref="SCALAR_QUANTIZATION_SAMPLE_SIZE"/> will be read and the quantiles calculated.
     /// </summary>
-    /// <param name = "floatVectorValues">the float vector values from which to calculate the quantiles</param>
-    /// <param name = "confidenceInterval">the confidence interval used to calculate the quantiles</param>
-    /// <param name = "totalVectorCount">the total number of live float vectors in the index. This is vital for
+    /// <param name="floatVectorValues">the float vector values from which to calculate the quantiles</param>
+    /// <param name="confidenceInterval">the confidence interval used to calculate the quantiles</param>
+    /// <param name="totalVectorCount">the total number of live float vectors in the index. This is vital for
     ///     accounting for deleted documents when calculating the quantiles.</param>
-    /// <param name = "bits">the number of bits to use for quantization</param>
-    /// <returns>A new {@link ScalarQuantizer} instance</returns>
-    /// <exception cref = "IOException">if there is an error reading the float vector values</exception>
+    /// <param name="bits">the number of bits to use for quantization</param>
+    /// <returns>A new <see cref="ScalarQuantizer"/> instance</returns>
+    /// <exception cref="IOException">if there is an error reading the float vector values</exception>
     public static ScalarQuantizer FromVectors(FloatVectorValues floatVectorValues, float confidenceInterval, int totalVectorCount, byte bits)
     {
         return FromVectors(floatVectorValues, confidenceInterval, totalVectorCount, bits, SCALAR_QUANTIZATION_SAMPLE_SIZE);

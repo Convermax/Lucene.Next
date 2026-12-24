@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Shared constants for implementations that take advantage of the Panama Vector API.
+/// </summary>
 internal sealed class PanamaVectorConstants
 {
     /// <summary>

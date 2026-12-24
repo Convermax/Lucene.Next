@@ -1,7 +1,7 @@
 namespace Lucene.Search;
 
 /// <summary>
-/// A {@link LeafFieldComparator} for segments whose index sort starts with the search sort, so docs
+/// A <see cref="LeafFieldComparator"/> for segments whose index sort starts with the search sort, so docs
 /// are visited in sort order. Once the hits threshold is reached and a doc is not competitive
 /// against the bottom of the queue, no later doc can be either, and collection of the segment is
 /// terminated.
@@ -20,9 +20,9 @@ internal sealed class IndexSortedLeafFieldComparator : LeafFieldComparator
     // and this saves a doc values read and comparison for each of them.
     private bool exhausted;
 
-    /// <param name = "delegate">the comparator for this segment</param>
-    /// <param name = "reverseMul">the multiplier that the collector applies to {@code delegate}'s comparisons</param>
-    /// <param name = "paging">whether a top value is set, in which case {@link #setHitsThresholdReached()} and
+    /// <param name="delegate">the comparator for this segment</param>
+    /// <param name="reverseMul">the multiplier that the collector applies to <c>delegate</c>'s comparisons</param>
+    /// <param name="paging">whether a top value is set, in which case <see cref="SetHitsThresholdReached()"/> and
     /// the delegate's competitive iterator are passed through</param>
     internal IndexSortedLeafFieldComparator(LeafFieldComparator @delegate, int reverseMul, bool paging)
     {

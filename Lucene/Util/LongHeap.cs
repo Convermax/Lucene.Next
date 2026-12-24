@@ -1,5 +1,12 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A min heap that stores longs; a primitive priority queue that like all priority queues maintains
+/// a partial ordering of its elements such that the least element can always be found in constant
+/// time. Put()'s and pop()'s require log(size). This heap provides unbounded growth via <c>Push(long)</c>, and bounded-size insertion based on its initial capacity via <c>InsertWithOverflow(long)</c>. The heap is a min heap, meaning that the top element is the lowest
+/// value of the heap. LongHeap implements 2-ary heap.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LongHeap
 {
     private readonly int initialCapacity;
@@ -88,7 +95,7 @@ public sealed class LongHeap
     /// <summary>
     /// Removes and returns the least element of the PriorityQueue in log(size) time.
     /// </summary>
-    /// <exception cref = "IllegalStateException">if the LongHeap is empty.</exception>
+    /// <exception cref="InvalidOperationException">if the LongHeap is empty.</exception>
     public long Pop()
     {
         if (size > 0)
@@ -109,23 +116,23 @@ public sealed class LongHeap
     }
 
     /// <summary>
-    /// Replace the top of the pq with {@code newTop}. Should be called when the top value changes.
+    /// Replace the top of the pq with <c>newTop</c>. Should be called when the top value changes.
     /// Still log(n) worst case, but it's at least twice as fast to
     ///
-    /// <pre><code class="language-java">
+    /// <code>
     /// pq.updateTop(value);
-    /// </code></pre>
+    /// </code>
     ///
     /// instead of
     ///
-    /// <pre><code class="language-java">
+    /// <code>
     /// pq.pop();
     /// pq.push(value);
-    /// </code></pre>
+    /// </code>
     ///
     /// Calling this method on an empty LongHeap has no visible effect.
     /// </summary>
-    /// <param name = "value">the new element that is less than the current top.</param>
+    /// <param name="value">the new element that is less than the current top.</param>
     /// <returns>the new 'top' element after shuffling the heap.</returns>
     public long UpdateTop(long value)
     {
@@ -214,11 +221,11 @@ public sealed class LongHeap
         return heap[i];
     }
 
+    // pkg-private for testing
     /// <summary>
     /// This method returns the internal heap array.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
-     // pkg-private for testing
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal long[] GetHeapArray()
     {
         return heap;

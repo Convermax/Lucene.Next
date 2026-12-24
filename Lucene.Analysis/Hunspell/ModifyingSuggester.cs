@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A class that modifies the given misspelled word in various ways to get correct suggestions
+/// </summary>
 internal class ModifyingSuggester
 {
     private static readonly int MAX_CHAR_DISTANCE = 4;

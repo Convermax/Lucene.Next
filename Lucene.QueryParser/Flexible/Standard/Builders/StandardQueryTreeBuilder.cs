@@ -18,6 +18,13 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// This query tree builder only defines the necessary map to build a <see cref="Query"/> tree object. It
+/// should be used to generate a <see cref="Query"/> tree object from a query node tree processed by a
+/// <see cref="StandardQueryNodeProcessorPipeline"/>.
+/// </summary>
+/// <seealso cref="QueryTreeBuilder"/>
+/// <seealso cref="StandardQueryNodeProcessorPipeline"/>
 public class StandardQueryTreeBuilder : QueryTreeBuilder, StandardQueryBuilder
 {
     public StandardQueryTreeBuilder()

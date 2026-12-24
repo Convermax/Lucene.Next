@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Exposes <see cref="TermsEnum"/> API, merged from <see cref="TermsEnum"/> API of sub-segments. This does a
+/// merge sort, by term text, of the sub-readers.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class MultiTermsEnum : BaseTermsEnum
 {
     private readonly TermMergeQueue queue;
@@ -18,7 +23,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     private int numSubs;
     private BytesRef current;
     /// <summary>
-    /// Returns how many sub-reader slices contain the current term. @see #getMatchArray
+    /// Returns how many sub-reader slices contain the current term. See <c>GetMatchArray</c>.
     /// </summary>
     public int GetMatchCount()
     {
@@ -59,7 +64,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     }
 
     /// <summary>
-    /// The terms array must be newly created TermsEnum, ie {@link TermsEnum#next} has not yet been
+    /// The terms array must be newly created TermsEnum, ie <see cref="TermsEnum.Next"/> has not yet been
     /// called.
     /// </summary>
     public TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
@@ -419,8 +424,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         }
 
         /// <summary>
-        /// Add the {@link #top()} slice as well as all slices that are positioned on the same term to
-        /// {@code tops} and return how many of them there are.
+        /// Add the <c>Top()</c> slice as well as all slices that are positioned on the same term to
+        /// <c>tops</c> and return how many of them there are.
         /// </summary>
         internal int FillTop(TermsEnumWithSlice[] tops)
         {

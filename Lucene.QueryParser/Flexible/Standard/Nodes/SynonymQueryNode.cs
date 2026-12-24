@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// <see cref="QueryNode"/> for clauses that are synonym of each other.
+/// </summary>
 public class SynonymQueryNode : BooleanQueryNode
 {
     /// <summary>

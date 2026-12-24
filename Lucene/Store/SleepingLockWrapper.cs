@@ -2,6 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Directory that wraps another, and that sleeps and retries if obtaining the lock fails.
+/// </para>
+/// <para>
+/// This is not a good idea.
+/// </para>
+/// </summary>
 public sealed class SleepingLockWrapper : FilterDirectory
 {
     /// <summary>
@@ -9,7 +17,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// </summary>
     public static readonly long LOCK_OBTAIN_WAIT_FOREVER = -1;
     /// <summary>
-    /// How long {@link #obtainLock} waits, in milliseconds, in between attempts to acquire the lock.
+    /// How long <see cref="ObtainLock"/> waits, in milliseconds, in between attempts to acquire the lock.
     /// </summary>
     public static readonly long DEFAULT_POLL_INTERVAL = 1000;
     private readonly long lockWaitTimeout;
@@ -17,9 +25,8 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// <summary>
     /// Create a new SleepingLockFactory
     /// </summary>
-    /// <param name = "delegate">underlying directory to wrap</param>
-    /// <param name = "lockWaitTimeout">length of time to wait in milliseconds or {@link
-    ///     #LOCK_OBTAIN_WAIT_FOREVER} to retry forever.</param>
+    /// <param name="delegate">underlying directory to wrap</param>
+    /// <param name="lockWaitTimeout">length of time to wait in milliseconds or <see cref="LOCK_OBTAIN_WAIT_FOREVER"/> to retry forever.</param>
     public SleepingLockWrapper(Directory @delegate, long lockWaitTimeout) : this(@delegate, lockWaitTimeout, DEFAULT_POLL_INTERVAL)
     {
     }
@@ -27,10 +34,9 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// <summary>
     /// Create a new SleepingLockFactory
     /// </summary>
-    /// <param name = "delegate">underlying directory to wrap</param>
-    /// <param name = "lockWaitTimeout">length of time to wait in milliseconds or {@link
-    ///     #LOCK_OBTAIN_WAIT_FOREVER} to retry forever.</param>
-    /// <param name = "pollInterval">poll once per this interval in milliseconds until {@code lockWaitTimeout}
+    /// <param name="delegate">underlying directory to wrap</param>
+    /// <param name="lockWaitTimeout">length of time to wait in milliseconds or <see cref="LOCK_OBTAIN_WAIT_FOREVER"/> to retry forever.</param>
+    /// <param name="pollInterval">poll once per this interval in milliseconds until <c>lockWaitTimeout</c>
     ///     is exceeded.</param>
     public SleepingLockWrapper(Directory @delegate, long lockWaitTimeout, long pollInterval) : base(@delegate)
     {

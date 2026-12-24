@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A builder for <see cref="IntsRef"/> instances.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntsRefBuilder
 {
     private readonly IntsRef @ref;
@@ -69,11 +73,14 @@ public class IntsRefBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Used to grow the reference array.
-    ///
-    /// <p>In general this should not be used as it does not take the offset into account.
+    /// </para>
+    /// <para>
+    /// In general this should not be used as it does not take the offset into account.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void Grow(int newLength)
     {
         @ref.ints = ArrayUtil.Grow(@ref.ints, newLength);
@@ -116,8 +123,8 @@ public class IntsRefBuilder
     }
 
     /// <summary>
-    /// Return a {@link IntsRef} that points to the internal content of this builder. Any update to the
-    /// content of this builder might invalidate the provided <code>ref</code> and vice-versa.
+    /// Return a <see cref="IntsRef"/> that points to the internal content of this builder. Any update to the
+    /// content of this builder might invalidate the provided <c>ref</c> and vice-versa.
     /// </summary>
     public virtual IntsRef Get()
     {
@@ -127,7 +134,7 @@ public class IntsRefBuilder
     }
 
     /// <summary>
-    /// Build a new {@link CharsRef} that has the same content as this builder.
+    /// Build a new <see cref="CharsRef"/> that has the same content as this builder.
     /// </summary>
     public virtual IntsRef ToIntsRef()
     {

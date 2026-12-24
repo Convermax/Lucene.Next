@@ -1,5 +1,9 @@
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// BufferAllocationException forked from HPPC.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BufferAllocationException : Exception
 {
     public BufferAllocationException(string message) : base(message)

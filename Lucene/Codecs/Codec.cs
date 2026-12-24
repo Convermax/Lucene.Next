@@ -2,6 +2,21 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// <para>
+/// Encodes/decodes an inverted index segment.
+/// </para>
+/// <para>
+/// Note, when extending this class, the name (<c>GetName</c>) is written into the index. In
+/// order for the segment to be read, the name must resolve to your implementation via <c>ForName(string)</c>. This method uses Java's <see cref="ServiceLoader">Service Provider Interface</see> (SPI)
+/// to resolve codec names.
+/// </para>
+/// <para>
+/// If you implement your own codec, make sure that it has a no-arg constructor so SPI can load
+/// it.
+/// </para>
+/// </summary>
+/// <seealso cref="ServiceLoader"/>
 public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
 {
     /// <summary>
@@ -30,13 +45,16 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
 
     private readonly string name;
     /// <summary>
+    /// <para>
     /// Creates a new codec.
-    ///
-    /// <p>The provided name will be written into the index segment: in order to for the segment to be
+    /// </para>
+    /// <para>
+    /// The provided name will be written into the index segment: in order to for the segment to be
     /// read this class should be registered with Java's SPI mechanism (registered in META-INF/ of your
     /// jar file, etc).
+    /// </para>
     /// </summary>
-    /// <param name = "name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
+    /// <param name="name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
     protected Codec(string name)
     {
         NamedSPILoader<Codec>.CheckServiceName(name);
@@ -112,13 +130,17 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     }
 
     /// <summary>
-    /// Reloads the codec list from the given {@link ClassLoader}. Changes to the codecs are visible
-    /// after the method ends, all iterators ({@link #availableCodecs()},...) stay consistent.
-    ///
-    /// <p><b>NOTE:</b> Only new codecs are added, existing ones are never removed or replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new codecs on the
-    /// given classpath/classloader!</em>
+    /// <para>
+    /// Reloads the codec list from the given <see cref="ClassLoader"/>. Changes to the codecs are visible
+    /// after the method ends, all iterators (<see cref="AvailableCodecs()"/>,...) stay consistent.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new codecs are added, existing ones are never removed or replaced.
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new codecs on the
+    /// given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public static void ReloadCodecs(ClassLoader classloader)
     {
@@ -126,7 +148,7 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     }
 
     /// <summary>
-    /// expert: returns the default codec used for newly created {@link IndexWriterConfig}s.
+    /// expert: returns the default codec used for newly created <see cref="Lucene.Index.IndexWriterConfig"/>s.
     /// </summary>
     public static Codec GetDefault()
     {
@@ -139,7 +161,7 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     }
 
     /// <summary>
-    /// expert: sets the default codec used for newly created {@link IndexWriterConfig}s.
+    /// expert: sets the default codec used for newly created <see cref="Lucene.Index.IndexWriterConfig"/>s.
     /// </summary>
     public static void SetDefault(Codec codec)
     {

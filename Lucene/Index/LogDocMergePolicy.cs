@@ -1,9 +1,13 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// This is a <see cref="LogMergePolicy"/> that measures size of a segment as the number of documents (not
+/// taking deletions into account).
+/// </summary>
 public class LogDocMergePolicy : LogMergePolicy
 {
     /// <summary>
-    /// Default minimum segment size. @see setMinMergeDocs
+    /// Default minimum segment size. See <c>SetMinMergeDocs</c>.
     /// </summary>
     public static readonly int DEFAULT_MIN_MERGE_DOCS = 1000;
     /// <summary>
@@ -42,7 +46,7 @@ public class LogDocMergePolicy : LogMergePolicy
     /// <summary>
     /// Get the minimum size for a segment to remain un-merged.
     /// </summary>
-    /// <remarks>@see#setMinMergeDocs *</remarks>
+    /// <seealso cref="SetMinMergeDocs">*</seealso>
     public virtual int GetMinMergeDocs()
     {
         return (int)minMergeSize;

@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// An object representing *.dic file entry with its word, flags and morphological data.
+/// </summary>
 public abstract class DictEntry
 {
     private readonly string stem;
@@ -53,15 +56,11 @@ public abstract class DictEntry
     /// <returns>the flags associated with the dictionary entry, encoded in the same format as in the
     ///     *.dic file, but possibly in a different order</returns>
     public abstract string GetFlags();
-    /// <summary>
-    /// </summary>
-    /// <returns>morphological fields (of {@code kk:vvvvvv} form, sorted, space-separated, excluding
-    ///     {@code ph:}) associated with the homonym at the given entry index, or an empty string</returns>
+    /// <returns>morphological fields (of <c>kk:vvvvvv</c> form, sorted, space-separated, excluding
+    ///     <c>ph:</c>) associated with the homonym at the given entry index, or an empty string</returns>
     public abstract string GetMorphologicalData();
-    /// <summary>
-    /// </summary>
-    /// <param name = "key">the key in the form {@code kk:} by which to filter the morphological fields</param>
-    /// <returns>the values (of {@code vvvvvv} form) of morphological fields with the given key
+    /// <param name="key">the key in the form <c>kk:</c> by which to filter the morphological fields</param>
+    /// <returns>the values (of <c>vvvvvv</c> form) of morphological fields with the given key
     ///     associated with the homonym at the given entry index</returns>
     public virtual IList<string> GetMorphologicalValues(string key)
     {

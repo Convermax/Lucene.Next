@@ -4,6 +4,28 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <para>
+/// <c>ReciprocalFloatFunction</c> implements a reciprocal function f(x) = a/(mx+b), based on
+/// the float value of a field or function as exported by <c>Lucene.Queries.Function.ValueSource</c>. <br/>
+/// When a and b are equal, and x&gt;=0, this function has a maximum value of 1 that drops as x
+/// increases. Increasing the value of a and b together results in a movement of the entire function
+/// to a flatter part of the curve.
+/// </para>
+/// <para>
+/// These properties make this an idea function for boosting more recent documents.
+/// </para>
+/// <para>
+/// Example:<c>recip(ms(NOW,mydatefield),3.16e-11,1,1)</c>
+/// </para>
+/// <para>
+/// A multiplier of 3.16e-11 changes the units from milliseconds to years (since there are about
+/// 3.16e10 milliseconds per year). Thus, a very recent date will yield a value close to 1/(0+1) or
+/// 1, a date a year in the past will get a multiplier of about 1/(1+1) or 1/2, and date two years
+/// old will yield 1/(2+1) or 1/3.
+/// </para>
+/// </summary>
+/// <remarks>See <c>Lucene.Queries.Function.FunctionQuery</c></remarks>
 public class ReciprocalFloatFunction : ValueSource
 {
     protected readonly ValueSource source;

@@ -1,5 +1,8 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Non-specialized <see cref="BulkOperation"/> for <see cref="Lucene.Util.Packed.PackedInts.Format.PACKED"/>.
+/// </summary>
 internal class BulkOperationPacked : BulkOperation
 {
     private readonly int bitsPerValue;

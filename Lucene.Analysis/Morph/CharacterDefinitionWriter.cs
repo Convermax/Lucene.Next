@@ -3,6 +3,9 @@ using Lucene.Store;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Writes character definition file
+/// </summary>
 public sealed class CharacterDefinitionWriter<T>
 {
     private readonly Type implClazz;

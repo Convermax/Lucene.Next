@@ -3,6 +3,18 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Maps per-segment ordinals to/from global ordinal space, using a compact packed-ints
+/// representation.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: this is a costly operation, as it must merge sort all terms, and may require
+/// non-trivial RAM once done. It's better to operate in segment-private ordinal space instead when
+/// possible.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class OrdinalMap : Accountable
 {
     private class SegmentMap : Accountable
@@ -87,10 +99,10 @@ public class OrdinalMap : Accountable
     }
 
     /// <summary>
-    /// Create an ordinal map that uses the number of unique values of each {@link SortedDocValues}
+    /// Create an ordinal map that uses the number of unique values of each <see cref="SortedDocValues"/>
     /// instance as a weight.
     /// </summary>
-    /// <remarks>@see#build(IndexReader.CacheKey, TermsEnum[], long[], float)</remarks>
+    /// <seealso cref="Build(IndexReader.CacheKey, TermsEnum[], long[], float)"/>
     public static OrdinalMap Build(IndexReader.CacheKey owner, SortedDocValues[] values, float acceptableOverheadRatio)
     {
         TermsEnum[] subs = new TermsEnum[values.Length];
@@ -105,10 +117,10 @@ public class OrdinalMap : Accountable
     }
 
     /// <summary>
-    /// Create an ordinal map that uses the number of unique values of each {@link SortedSetDocValues}
+    /// Create an ordinal map that uses the number of unique values of each <see cref="SortedSetDocValues"/>
     /// instance as a weight.
     /// </summary>
-    /// <remarks>@see#build(IndexReader.CacheKey, TermsEnum[], long[], float)</remarks>
+    /// <seealso cref="Build(IndexReader.CacheKey, TermsEnum[], long[], float)"/>
     public static OrdinalMap Build(IndexReader.CacheKey owner, SortedSetDocValues[] values, float acceptableOverheadRatio)
     {
         TermsEnum[] subs = new TermsEnum[values.Length];
@@ -123,14 +135,14 @@ public class OrdinalMap : Accountable
     }
 
     /// <summary>
-    /// Creates an ordinal map that allows mapping ords to/from a merged space from <code>subs</code>.
+    /// Creates an ordinal map that allows mapping ords to/from a merged space from <c>subs</c>.
     /// </summary>
-    /// <param name = "owner">a cache key</param>
-    /// <param name = "subs">TermsEnums that support {@link TermsEnum#ord()}. They need not be dense (e.g. can
+    /// <param name="owner">a cache key</param>
+    /// <param name="subs">TermsEnums that support <see cref="TermsEnum.Ord()"/>. They need not be dense (e.g. can
     ///     be FilteredTermsEnums}.</param>
-    /// <param name = "weights">a weight for each sub. This is ideally correlated with the number of unique
+    /// <param name="weights">a weight for each sub. This is ideally correlated with the number of unique
     ///     terms that each sub introduces compared to the other subs</param>
-    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    /// <exception cref="IOException">if an I/O error occurred.</exception>
     public static OrdinalMap Build(IndexReader.CacheKey owner, TermsEnum[] subs, long[] weights, float acceptableOverheadRatio)
     {
         if (subs.Length != weights.Length)
@@ -162,48 +174,55 @@ public class OrdinalMap : Accountable
     // ram usage
     internal readonly long ramBytesUsed;
     /// <summary>
+    /// <para>
     /// Here is how the OrdinalMap encodes the mapping from global ords to local segment ords. Assume
-    /// we have the following global mapping for a doc values field: <br>
-    /// bar -&gt; 0, cat -&gt; 1, dog -&gt; 2, foo -&gt; 3 <br>
+    /// we have the following global mapping for a doc values field: <br/>
+    /// bar -&gt; 0, cat -&gt; 1, dog -&gt; 2, foo -&gt; 3 <br/>
     /// And our index is split into 2 segments with the following local mappings for that same doc
-    /// values field: <br>
-    /// Segment 0: bar -&gt; 0, foo -&gt; 1 <br>
-    /// Segment 1: cat -&gt; 0, dog -&gt; 1 <br>
+    /// values field: <br/>
+    /// Segment 0: bar -&gt; 0, foo -&gt; 1 <br/>
+    /// Segment 1: cat -&gt; 0, dog -&gt; 1 <br/>
     /// We will then encode delta between the local and global mapping in a packed 2d array keyed by
-    /// (segmentIndex, segmentOrd). So the following 2d array will be created by OrdinalMap: <br>
+    /// (segmentIndex, segmentOrd). So the following 2d array will be created by OrdinalMap: <br/>
     /// [[0, 2], [1, 1]]
-    ///
-    /// <p>The general algorithm for creating an OrdinalMap (skipping over some implementation details
+    /// </para>
+    /// <para>
+    /// The general algorithm for creating an OrdinalMap (skipping over some implementation details
     /// and optimizations) is as follows:
-    ///
-    /// <p>[1] Create and populate a PQ with ({@link TermsEnum}, index) tuples where index is the
+    /// </para>
+    /// <para>
+    /// [1] Create and populate a PQ with (<see cref="TermsEnum"/>, index) tuples where index is the
     /// position of the termEnum in an array of termEnum's sorted by descending size. The PQ itself
-    /// will be ordered by {@link TermsEnum#term()}
-    ///
-    /// <p>[2] We will iterate through every term in the index now. In order to do so, we will start
+    /// will be ordered by <see cref="TermsEnum.Term()"/>
+    /// </para>
+    /// <para>
+    /// [2] We will iterate through every term in the index now. In order to do so, we will start
     /// with the first term at the top of the PQ . We keep track of a global ord, and track the
-    /// difference between the global ord and {@link TermsEnum#ord()} in ordDeltas, which maps: <br>
-    /// (segmentIndex, {@link TermsEnum#ord()}) -> globalTermOrdinal - {@link TermsEnum#ord()} <br>
-    /// We then call {@link TermsEnum#next()} then update the PQ to iterate (remember the PQ maintains
-    /// and order based on {@link TermsEnum#term()} which changes on the next() calls). If the current
+    /// difference between the global ord and <see cref="TermsEnum.Ord()"/> in ordDeltas, which maps: <br/>
+    /// (segmentIndex, <see cref="TermsEnum.Ord()"/>) -&gt; globalTermOrdinal - <see cref="TermsEnum.Ord()"/> <br/>
+    /// We then call <see cref="TermsEnum.Next()"/> then update the PQ to iterate (remember the PQ maintains
+    /// and order based on <see cref="TermsEnum.Term()"/> which changes on the next() calls). If the current
     /// term exists in some other segment, the top of the queue will contain that segment. If not, the
     /// top of the queue will contain a segment with the next term in the index and the global ord will
     /// also be incremented.
-    ///
-    /// <p>[3] We use some information gathered in the previous step to perform optimizations on memory
+    /// </para>
+    /// <para>
+    /// [3] We use some information gathered in the previous step to perform optimizations on memory
     /// usage and building time in the following steps, for more detail on those, look at the code.
-    ///
-    /// <p>[4] We will then populate segmentToGlobalOrds, which maps (segmentIndex, segmentOrd) -&gt;
+    /// </para>
+    /// <para>
+    /// [4] We will then populate segmentToGlobalOrds, which maps (segmentIndex, segmentOrd) -&gt;
     /// globalOrd. Using the information we tracked in ordDeltas, we can construct this information
     /// relatively easily.
+    /// </para>
     /// </summary>
-    /// <param name = "owner">For caching purposes</param>
-    /// <param name = "subs">A TermsEnum[], where each index corresponds to a segment</param>
-    /// <param name = "segmentMap">Provides two maps, newToOld which lists segments in descending 'weight' order
-    ///     (see {@link SegmentMap} for more details) and a oldToNew map which maps each original
+    /// <param name="owner">For caching purposes</param>
+    /// <param name="subs">A TermsEnum[], where each index corresponds to a segment</param>
+    /// <param name="segmentMap">Provides two maps, newToOld which lists segments in descending 'weight' order
+    ///     (see <see cref="SegmentMap"/> for more details) and a oldToNew map which maps each original
     ///     segment index to their position in newToOld</param>
-    /// <param name = "acceptableOverheadRatio">Acceptable overhead memory usage for some packed data structures</param>
-    /// <exception cref = "IOException">throws IOException</exception>
+    /// <param name="acceptableOverheadRatio">Acceptable overhead memory usage for some packed data structures</param>
+    /// <exception cref="IOException">throws IOException</exception>
     private OrdinalMap(IndexReader.CacheKey owner, TermsEnum[] subs, SegmentMap segmentMap, float acceptableOverheadRatio)
     {
         // create the ordinal mappings by pulling a termsenum over each sub's
@@ -393,7 +412,7 @@ public class OrdinalMap : Accountable
     }
 
     /// <summary>
-    /// Given a segment number, return a {@link LongValues} instance that maps segment ordinals to
+    /// Given a segment number, return a <see cref="LongValues"/> instance that maps segment ordinals to
     /// global ordinals.
     /// </summary>
     public virtual LongValues GetGlobalOrds(int segmentIndex)
@@ -403,7 +422,7 @@ public class OrdinalMap : Accountable
 
     /// <summary>
     /// Given global ordinal, returns the ordinal of the first segment which contains this ordinal (the
-    /// corresponding to the segment return {@link #getFirstSegmentNumber}).
+    /// corresponding to the segment return <see cref="GetFirstSegmentNumber"/>).
     /// </summary>
     public virtual long GetFirstSegmentOrd(long globalOrd)
     {

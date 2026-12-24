@@ -8,6 +8,36 @@ using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed location field.
+/// </para>
+/// <para>
+/// Finding all documents within a range at search time is efficient. Multiple values for the same
+/// field in one document is allowed.
+/// </para>
+/// <para>
+/// This field defines static factory methods for common operations:
+/// </para>
+/// <list type="bullet">
+/// <item><description>newBoxQuery() for matching points within a bounding box.</description></item>
+/// <item><description>newDistanceQuery() for matching points within a specified
+///       distance.</description></item>
+/// <item><description>newPolygonQuery() for matching points within an arbitrary polygon.</description></item>
+/// <item><description>newGeometryQuery() for matching points within an arbitrary
+///       geometry collection.</description></item>
+/// </list>
+/// <para>
+/// If you also need per-document operations such as sort by distance, add a separate <see cref="LatLonDocValuesField"/> instance. If you also need to store the value, you should add a separate
+/// <see cref="StoredField"/> instance.
+/// </para>
+/// <para>
+/// <b>WARNING</b>: Values are indexed with some loss of precision from the original <c>double</c> values (4.190951585769653E-8 for the latitude component and 8.381903171539307E-8 for
+/// longitude).
+/// </para>
+/// </summary>
+/// <seealso cref="PointValues"/>
+/// <seealso cref="LatLonDocValuesField"/>
 public class LatLonPoint : Field
 {
     /// <summary>
@@ -15,9 +45,12 @@ public class LatLonPoint : Field
     /// </summary>
     public static readonly int BYTES = sizeof(int);
     /// <summary>
+    /// <para>
     /// Type for an indexed LatLonPoint
-    ///
-    /// <p>Each point stores two dimensions with 4 bytes per dimension.
+    /// </para>
+    /// <para>
+    /// Each point stores two dimensions with 4 bytes per dimension.
+    /// </para>
     /// </summary>
     public static readonly FieldType TYPE = new FieldType();
     static LatLonPoint()
@@ -29,9 +62,9 @@ public class LatLonPoint : Field
     /// <summary>
     /// Change the values of this field
     /// </summary>
-    /// <param name = "latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
-    /// <param name = "longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
-    /// <exception cref = "IllegalArgumentException">if latitude or longitude are out of bounds</exception>
+    /// <param name="latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name="longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
+    /// <exception cref="ArgumentException">if latitude or longitude are out of bounds</exception>
     public virtual void SetLocationValue(double latitude, double longitude)
     {
         byte[] bytes;
@@ -54,10 +87,10 @@ public class LatLonPoint : Field
     /// <summary>
     /// Creates a new LatLonPoint with the specified latitude and longitude
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
-    /// <param name = "longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
-    /// <exception cref = "IllegalArgumentException">if the field name is null or latitude or longitude are out of
+    /// <param name="name">field name</param>
+    /// <param name="latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name="longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
+    /// <exception cref="ArgumentException">if the field name is null or latitude or longitude are out of
     ///     bounds</exception>
     public LatLonPoint(string name, double latitude, double longitude) : base(name, TYPE)
     {
@@ -121,17 +154,20 @@ public class LatLonPoint : Field
 
     // static methods for generating queries
     /// <summary>
+    /// <para>
     /// Create a query for matching a bounding box.
-    ///
-    /// <p>The box may cross over the dateline.
+    /// </para>
+    /// <para>
+    /// The box may cross over the dateline.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "minLatitude">latitude lower bound: must be within standard +/-90 coordinate bounds.</param>
-    /// <param name = "maxLatitude">latitude upper bound: must be within standard +/-90 coordinate bounds.</param>
-    /// <param name = "minLongitude">longitude lower bound: must be within standard +/-180 coordinate bounds.</param>
-    /// <param name = "maxLongitude">longitude upper bound: must be within standard +/-180 coordinate bounds.</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="minLatitude">latitude lower bound: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name="maxLatitude">latitude upper bound: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name="minLongitude">longitude lower bound: must be within standard +/-180 coordinate bounds.</param>
+    /// <param name="maxLongitude">longitude upper bound: must be within standard +/-180 coordinate bounds.</param>
     /// <returns>query matching points within this box</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, or the box has invalid coordinates.</exception>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, or the box has invalid coordinates.</exception>
     public static Query NewBoxQuery(string field, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
         // exact double values of lat=90.0D and lon=180.0D must be treated special as they are not
@@ -216,13 +252,13 @@ public class LatLonPoint : Field
     /// <summary>
     /// Create a query for matching points within the specified distance of the supplied location.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "latitude">latitude at the center: must be within standard +/-90 coordinate bounds.</param>
-    /// <param name = "longitude">longitude at the center: must be within standard +/-180 coordinate bounds.</param>
-    /// <param name = "radiusMeters">maximum distance from the center in meters: must be non-negative and
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="latitude">latitude at the center: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name="longitude">longitude at the center: must be within standard +/-180 coordinate bounds.</param>
+    /// <param name="radiusMeters">maximum distance from the center in meters: must be non-negative and
     ///     finite.</param>
     /// <returns>query matching points within this distance</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, location has invalid coordinates, or
+    /// <exception cref="ArgumentException">if <c>field</c> is null, location has invalid coordinates, or
     ///     radius is invalid.</exception>
     public static Query NewDistanceQuery(string field, double latitude, double longitude, double radiusMeters)
     {
@@ -232,28 +268,27 @@ public class LatLonPoint : Field
     /// <summary>
     /// Create a query for matching one or more polygons.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "polygons">array of polygons. must not be null or empty</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="polygons">array of polygons. must not be null or empty</param>
     /// <returns>query matching points within this polygon</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code polygons} is null or empty</exception>
-    /// <remarks>@seePolygon</remarks>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>polygons</c> is null or empty</exception>
+    /// <seealso cref="Polygon"/>
     public static Query NewPolygonQuery(string field, params Polygon[] polygons)
     {
         return NewGeometryQuery(field, ShapeField.QueryRelation.INTERSECTS, polygons);
     }
 
     /// <summary>
-    /// Create a query for matching one or more geometries against the provided {@link
-    /// ShapeField.QueryRelation}. Line geometries are not supported for WITHIN relationship.
+    /// Create a query for matching one or more geometries against the provided <see cref="Lucene.Documents.ShapeField.QueryRelation"/>. Line geometries are not supported for WITHIN relationship.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "queryRelation">The relation the points needs to satisfy with the provided geometries,
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="queryRelation">The relation the points needs to satisfy with the provided geometries,
     ///     must not be null.</param>
-    /// <param name = "latLonGeometries">array of LatLonGeometries. must not be null or empty.</param>
+    /// <param name="latLonGeometries">array of LatLonGeometries. must not be null or empty.</param>
     /// <returns>query matching points within at least one geometry.</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code queryRelation} is null,
-    ///     {@code latLonGeometries} is null, empty or contain a null.</exception>
-    /// <remarks>@seeLatLonGeometry</remarks>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>queryRelation</c> is null,
+    ///     <c>latLonGeometries</c> is null, empty or contain a null.</exception>
+    /// <seealso cref="LatLonGeometry"/>
     public static Query NewGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] latLonGeometries)
     {
         if (queryRelation == ShapeField.QueryRelation.INTERSECTS && latLonGeometries.Length == 1)
@@ -294,16 +329,11 @@ public class LatLonPoint : Field
     }
 
     /// <summary>
-    /// Given a field that indexes point values into a {@link LatLonPoint} and doc values into {@link
-    /// LatLonDocValuesField}, this returns a query that scores documents based on their haversine
-    /// distance in meters to {@code (originLat, originLon)}: {@code score = weight *
-    /// pivotDistanceMeters / (pivotDistanceMeters + distance)}, ie. score is in the {@code [0,
-    /// weight]} range, is equal to {@code weight} when the document's value is equal to {@code
-    /// (originLat, originLon)} and is equal to {@code weight/2} when the document's value is distant
-    /// of {@code pivotDistanceMeters} from {@code (originLat, originLon)}. In case of multi-valued
-    /// fields, only the closest point to {@code (originLat, originLon)} will be considered. This query
-    /// is typically useful to boost results based on distance by adding this query to a {@link
-    /// Occur#SHOULD} clause of a {@link BooleanQuery}.
+    /// Given a field that indexes point values into a <see cref="Lucene.Documents.LatLonPoint"/> and doc values into <see cref="LatLonDocValuesField"/>, this returns a query that scores documents based on their haversine
+    /// distance in meters to <c>(originLat, originLon)</c>: <c>score = weight * pivotDistanceMeters / (pivotDistanceMeters + distance)</c>, ie. score is in the <c>[0, weight]</c> range, is equal to <c>weight</c> when the document's value is equal to <c>(originLat, originLon)</c> and is equal to <c>weight/2</c> when the document's value is distant
+    /// of <c>pivotDistanceMeters</c> from <c>(originLat, originLon)</c>. In case of multi-valued
+    /// fields, only the closest point to <c>(originLat, originLon)</c> will be considered. This query
+    /// is typically useful to boost results based on distance by adding this query to a <see cref="Lucene.Search.BooleanClause.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
     /// </summary>
     public static Query NewDistanceFeatureQuery(string field, float weight, double originLat, double originLon, double pivotDistanceMeters)
     {
@@ -316,30 +346,31 @@ public class LatLonPoint : Field
         return query;
     }
 
+    // TODO: what about multi-valued documents? what happens?
     /// <summary>
-    /// Finds the {@code n} nearest indexed points to the provided point, according to Haversine
+    /// <para>
+    /// Finds the <c>n</c> nearest indexed points to the provided point, according to Haversine
     /// distance.
-    ///
-    /// <p>This is functionally equivalent to running {@link MatchAllDocsQuery} with a {@link
-    /// LatLonDocValuesField#newDistanceSort}, but is far more efficient since it takes advantage of
+    /// </para>
+    /// <para>
+    /// This is functionally equivalent to running <see cref="MatchAllDocsQuery"/> with a <see cref="LatLonDocValuesField.NewDistanceSort"/>, but is far more efficient since it takes advantage of
     /// properties the indexed BKD tree. Multi-valued fields are currently not de-duplicated, so if a
     /// document had multiple instances of the specified field that make it into the top n, that
     /// document will appear more than once.
-    ///
-    /// <p>Documents are ordered by ascending distance from the location. The value returned in {@link
-    /// FieldDoc} for the hits contains a Double instance with the distance in meters.
+    /// </para>
+    /// <para>
+    /// Documents are ordered by ascending distance from the location. The value returned in <see cref="FieldDoc"/> for the hits contains a Double instance with the distance in meters.
+    /// </para>
     /// </summary>
-    /// <param name = "searcher">IndexSearcher to find nearest points from.</param>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "latitude">latitude at the center: must be within standard +/-90 coordinate bounds.</param>
-    /// <param name = "longitude">longitude at the center: must be within standard +/-180 coordinate bounds.</param>
-    /// <param name = "n">the number of nearest neighbors to retrieve.</param>
+    /// <param name="searcher">IndexSearcher to find nearest points from.</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="latitude">latitude at the center: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name="longitude">longitude at the center: must be within standard +/-180 coordinate bounds.</param>
+    /// <param name="n">the number of nearest neighbors to retrieve.</param>
     /// <returns>TopFieldDocs containing documents ordered by distance, where the field value for each
-    ///     {@link FieldDoc} is the distance in meters</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} or {@code searcher} is null, or if {@code
-    ///     latitude}, {@code longitude} or {@code n} are out-of-bounds</exception>
-    /// <exception cref = "IOException">if an IOException occurs while finding the points.</exception>
-     // TODO: what about multi-valued documents? what happens?
+    ///     <see cref="FieldDoc"/> is the distance in meters</returns>
+    /// <exception cref="ArgumentException">if <c>field</c> or <c>searcher</c> is null, or if <c>latitude</c>, <c>longitude</c> or <c>n</c> are out-of-bounds</exception>
+    /// <exception cref="IOException">if an IOException occurs while finding the points.</exception>
     public static TopFieldDocs Nearest(IndexSearcher searcher, string field, double latitude, double longitude, int n)
     {
         GeoUtils.CheckLatitude(latitude);

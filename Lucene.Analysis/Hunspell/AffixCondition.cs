@@ -5,6 +5,13 @@ using static Lucene.Analysis.Hunspell.AffixKind;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// Checks the "condition" part of affix definition, as in
+///
+/// <code>
+/// PFX flag stripping prefix [condition [morphological_fields...]]
+/// </code>
+/// </summary>
 public interface AffixCondition
 {
     public static string ALWAYS_TRUE_KEY = ".*";
@@ -45,10 +52,8 @@ public interface AffixCondition
     /// <returns>whether the given word matches this condition as a stem with both "strip" and "affix"
     ///     removed</returns>
     bool AcceptsStem(char[] word, int offset, int length);
-    /// <summary>
-    /// </summary>
     /// <returns>a key used to deduplicate same condition+strip+kind triples. For trivial conditions
-    ///     that need no check, {@link #ALWAYS_TRUE_KEY} is returned.</returns>
+    ///     that need no check, <see cref="ALWAYS_TRUE_KEY"/> is returned.</returns>
     static string UniqueKey(AffixKind kind, string strip, string condition)
     {
         if (".".Equals(condition) || kind == PREFIX && strip.StartsWith(condition, StringComparison.Ordinal) || kind == SUFFIX && strip.EndsWith(condition, StringComparison.Ordinal) && !IsRegexp(condition))

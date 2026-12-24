@@ -4,6 +4,10 @@ using static Lucene.Analysis.Hunspell.Dictionary;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A class that traverses the entire dictionary and applies affix rules to check if those yield
+/// correct suggestions similar enough to the given misspelled word
+/// </summary>
 internal class GeneratingSuggester
 {
     private static readonly int MAX_ROOTS = 100;

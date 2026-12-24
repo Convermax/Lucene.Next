@@ -2,11 +2,14 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="Query"/> that matches documents that contain either a <see cref="Lucene.Documents.KnnFloatVectorField"/>, <c>Lucene.Documents.KnnByteVectorField</c> or a field that indexes norms or doc values.
+/// </summary>
 public class FieldExistsQuery : Query
 {
     private readonly string field;
     /// <summary>
-    /// Create a query that will match that have a value for the given {@code field}.
+    /// Create a query that will match that have a value for the given <c>field</c>.
     /// </summary>
     public FieldExistsQuery(string field)
     {
@@ -14,7 +17,7 @@ public class FieldExistsQuery : Query
     }
 
     /// <summary>
-    /// Returns a {@link DocIdSetIterator} from the given field or null if the field doesn't exist in
+    /// Returns a <see cref="DocIdSetIterator"/> from the given field or null if the field doesn't exist in
     /// the reader or if the reader has no doc values for the field.
     /// </summary>
     public static DocIdSetIterator GetDocValuesDocIdSetIterator(string field, LeafReader reader)

@@ -1,5 +1,10 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// This <see cref="IndexDeletionPolicy"/> implementation that keeps only the most recent commit and
+/// immediately removes all prior commits after a new commit is done. This is the default deletion
+/// policy.
+/// </summary>
 public sealed class KeepOnlyLastCommitDeletionPolicy : IndexDeletionPolicy
 {
     /// <summary>

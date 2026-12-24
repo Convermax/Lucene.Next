@@ -4,6 +4,39 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Pattern;
 
+/// <summary>
+/// <para>
+/// CaptureGroup uses Java regexes to emit multiple tokens - one for each capture group in one or
+/// more patterns.
+/// </para>
+/// <para>
+/// For example, a pattern like:
+/// </para>
+/// <para>
+/// <c>"(https?://([a-zA-Z\-_0-9.]+))"</c>
+/// </para>
+/// <para>
+/// when matched against the string "http://www.foo.com/index" would return the tokens
+/// "https://www.foo.com" and "www.foo.com".
+/// </para>
+/// <para>
+/// If none of the patterns match, or if preserveOriginal is true, the original token will be
+/// preserved.
+/// </para>
+/// <para>
+/// Each pattern is matched as often as it can be, so the pattern <c>"(...)"</c>, when
+/// matched against <c>"abcdefghi"</c> would produce <c>["abc","def","ghi"]</c>
+/// </para>
+/// <para>
+/// A camelCaseFilter could be written as:
+/// </para>
+/// <para>
+/// <c>"([A-Z]{2,})", "(?&lt;![A-Z])([A-Z][a-z]+)", "(?:^|\\b|(?&lt;=[0-9_])|(?&lt;=[A-Z]{2}))([a-z]+)", "([0-9]+)"</c>
+/// </para>
+/// <para>
+/// plus if <c>PreserveOriginal</c> is true, it would also return <c>"camelCaseFilter"</c>
+/// </para>
+/// </summary>
 public sealed class PatternCaptureGroupTokenFilter : TokenFilter
 {
     private readonly CharTermAttribute charTermAttr;
@@ -15,12 +48,10 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
     private readonly bool preserveOriginal;
     private int[] currentGroup;
     private int currentMatcher;
-    /// <summary>
-    /// </summary>
-    /// <param name = "input">the input {@link TokenStream}</param>
-    /// <param name = "preserveOriginal">set to true to return the original token even if one of the patterns
+    /// <param name="input">the input <see cref="Lucene.Analysis.TokenStream"/></param>
+    /// <param name="preserveOriginal">set to true to return the original token even if one of the patterns
     ///     matches</param>
-    /// <param name = "patterns">an array of {@link Pattern} objects to match against each token</param>
+    /// <param name="patterns">an array of <c>Pattern</c> objects to match against each token</param>
     public PatternCaptureGroupTokenFilter(TokenStream input, bool preserveOriginal, params Regex[] patterns) : base(input)
     {
         charTermAttr = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

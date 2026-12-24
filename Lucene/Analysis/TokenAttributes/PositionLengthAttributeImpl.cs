@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="PositionLengthAttribute"/>.
+/// </summary>
 public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribute
 {
     private int positionLength = 1;

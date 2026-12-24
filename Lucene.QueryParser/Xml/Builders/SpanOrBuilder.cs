@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="SpanOrQuery"/>
+/// </summary>
 public class SpanOrBuilder : SpanBuilderBase
 {
     private readonly SpanQueryBuilder factory;

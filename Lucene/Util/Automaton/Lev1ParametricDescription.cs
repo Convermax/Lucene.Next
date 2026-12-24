@@ -1,5 +1,8 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Parametric description for generating a Levenshtein automaton of degree 1.
+/// </summary>
 internal class Lev1ParametricDescription : LevenshteinAutomata.ParametricDescription
 {
     internal override int Transition(int absState, int position, int vector)

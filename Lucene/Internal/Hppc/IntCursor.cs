@@ -1,5 +1,9 @@
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// Forked from HPPC, holding int index and int value.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IntCursor
 {
     /// <summary>

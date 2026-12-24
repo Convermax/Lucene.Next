@@ -3,6 +3,10 @@ using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// Represents a line in cartesian space. You can construct the Line directly with <c>float[]</c>,
+/// <c>float[]</c> x, y arrays coordinates.
+/// </summary>
 public class XYLine : XYGeometry
 {
     /// <summary>

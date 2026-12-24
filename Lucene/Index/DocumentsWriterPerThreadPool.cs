@@ -2,6 +2,19 @@ using System.Collections;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// <see cref="DocumentsWriterPerThreadPool"/> controls <see cref="DocumentsWriterPerThread"/> instances and
+/// their thread assignments during indexing. Each <see cref="DocumentsWriterPerThread"/> is, once obtained
+/// from the pool, exclusively used for indexing a single document or list of documents by the
+/// obtaining thread. Each indexing thread must obtain such a <see cref="DocumentsWriterPerThread"/> to
+/// make progress. Depending on the <see cref="DocumentsWriterPerThreadPool"/> implementation <see cref="DocumentsWriterPerThread"/> assignments might differ from document to document.
+/// </para>
+/// <para>
+/// Once a <see cref="DocumentsWriterPerThread"/> is selected for flush, the <see cref="DocumentsWriterPerThread"/> will be checked out of the thread pool and won't be reused for
+/// indexing. See <c>Checkout(DocumentsWriterPerThread)</c>.
+/// </para>
+/// </summary>
 internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriterPerThread>, IDisposable
 {
     private readonly HashSet<DocumentsWriterPerThread> dwpts = Collections.NewSetFromMap(new IdentityHashMap<DocumentsWriterPerThread, DocumentsWriterPerThread>());
@@ -15,7 +28,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     }
 
     /// <summary>
-    /// Returns the active number of {@link DocumentsWriterPerThread} instances.
+    /// Returns the active number of <see cref="DocumentsWriterPerThread"/> instances.
     /// </summary>
     internal int Size()
     {
@@ -55,9 +68,9 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     }
 
     /// <summary>
-    /// Returns a new already locked {@link DocumentsWriterPerThread}
+    /// Returns a new already locked <see cref="DocumentsWriterPerThread"/>
     /// </summary>
-    /// <returns>a new {@link DocumentsWriterPerThread}</returns>
+    /// <returns>a new <see cref="DocumentsWriterPerThread"/></returns>
     private DocumentsWriterPerThread NewWriter()
     {
         lock (this)
@@ -151,8 +164,8 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
 
     /// <summary>
     /// Filters all DWPTs the given predicate applies to and that can be checked out of the pool via
-    /// {@link #checkout(DocumentsWriterPerThread)}. All DWPTs returned from this method are already
-    /// locked and {@link #isRegistered(DocumentsWriterPerThread)} will return <code>true</code> for
+    /// <see cref="Checkout(DocumentsWriterPerThread)"/>. All DWPTs returned from this method are already
+    /// locked and <see cref="IsRegistered(DocumentsWriterPerThread)"/> will return <c>true</c> for
     /// all returned DWPTs
     /// </summary>
     internal IList<DocumentsWriterPerThread> FilterAndLock(Predicate<DocumentsWriterPerThread> predicate)
@@ -182,7 +195,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     /// <summary>
     /// Removes the given DWPT from the pool unless it's already been removed before.
     /// </summary>
-    /// <returns><code>true</code> iff the given DWPT has been removed. Otherwise <code>false</code></returns>
+    /// <returns><c>true</c> iff the given DWPT has been removed. Otherwise <c>false</c></returns>
     internal bool Checkout(DocumentsWriterPerThread perThread)
     {
         lock (this)
@@ -208,7 +221,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     }
 
     /// <summary>
-    /// Returns <code>true</code> if this DWPT is still part of the pool
+    /// Returns <c>true</c> if this DWPT is still part of the pool
     /// </summary>
     internal bool IsRegistered(DocumentsWriterPerThread perThread)
     {

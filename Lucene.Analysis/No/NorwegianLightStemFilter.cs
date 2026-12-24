@@ -2,14 +2,22 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.No;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="NorwegianLightStemmer"/> to stem Norwegian words.
+/// </para>
+/// <para>
+/// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// </summary>
 public sealed class NorwegianLightStemFilter : TokenFilter
 {
     private readonly NorwegianLightStemmer stemmer;
     private readonly CharTermAttribute termAtt;
     private readonly KeywordAttribute keywordAttr;
     /// <summary>
-    /// Calls {@link #NorwegianLightStemFilter(TokenStream, int) NorwegianLightStemFilter(input,
-    /// BOKMAAL)}
+    /// Calls <see cref="NorwegianLightStemFilter(TokenStream, int)">NorwegianLightStemFilter(input, BOKMAAL)</see>
     /// </summary>
     public NorwegianLightStemFilter(TokenStream input) : this(input, NorwegianLightStemmer.BOKMAAL)
     {
@@ -18,8 +26,7 @@ public sealed class NorwegianLightStemFilter : TokenFilter
     /// <summary>
     /// Creates a new NorwegianLightStemFilter
     /// </summary>
-    /// <param name = "flags">set to {@link NorwegianLightStemmer#BOKMAAL}, {@link
-    ///     NorwegianLightStemmer#NYNORSK}, or both.</param>
+    /// <param name="flags">set to <see cref="NorwegianLightStemmer.BOKMAAL"/>, <see cref="NorwegianLightStemmer.NYNORSK"/>, or both.</param>
     public NorwegianLightStemFilter(TokenStream input, int flags) : base(input)
     {
         stemmer = new NorwegianLightStemmer(flags);

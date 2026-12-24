@@ -3,7 +3,7 @@ using Lucene.Index;
 namespace Lucene.Queries.Function.ValueSources;
 
 /// <summary>
-/// <code>Float16VectorSimilarityFunction</code> returns a similarity function between two knn
+/// <c>Float16VectorSimilarityFunction</c> returns a similarity function between two knn
 /// vectors with float16 elements.
 /// </summary>
 public class Float16VectorSimilarityFunction : VectorSimilarityFunction

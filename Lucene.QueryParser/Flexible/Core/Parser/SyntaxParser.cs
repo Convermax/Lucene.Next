@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Parser;
 
+/// <summary>
+/// A parser needs to implement <see cref="SyntaxParser"/> interface
+/// </summary>
 public interface SyntaxParser
 {
     /// <summary>

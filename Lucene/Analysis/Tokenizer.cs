@@ -2,6 +2,17 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// A Tokenizer is a TokenStream whose input is a Reader.
+/// </para>
+/// <para>
+/// This is an abstract class; subclasses must override <c>IncrementToken()</c>
+/// </para>
+/// <para>
+/// NOTE: Subclasses overriding <c>IncrementToken()</c> must call <c>AttributeSource.ClearAttributes()</c> before setting attributes.
+/// </para>
+/// </summary>
 public abstract class Tokenizer : TokenStream
 {
     /// <summary>
@@ -13,7 +24,7 @@ public abstract class Tokenizer : TokenStream
     /// </summary>
     private TextReader inputPending = ILLEGAL_STATE_READER;
     /// <summary>
-    /// Construct a tokenizer with no input, awaiting a call to {@link #setReader(java.io.Reader)} to
+    /// Construct a tokenizer with no input, awaiting a call to <see cref="SetReader(TextReader)"/> to
     /// provide input.
     /// </summary>
     protected Tokenizer()
@@ -21,19 +32,21 @@ public abstract class Tokenizer : TokenStream
     }
 
     /// <summary>
-    /// Construct a tokenizer with no input, awaiting a call to {@link #setReader(java.io.Reader)} to
+    /// Construct a tokenizer with no input, awaiting a call to <see cref="SetReader(TextReader)"/> to
     /// provide input.
     /// </summary>
-    /// <param name = "factory">attribute factory.</param>
+    /// <param name="factory">attribute factory.</param>
     protected Tokenizer(AttributeFactory factory) : base(factory)
     {
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p><b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <code>
-    /// super.close()</code> when overriding this method.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <c>super.close()</c> when overriding this method.
+    /// </para>
     /// </summary>
     public override void Dispose()
     {
@@ -44,12 +57,12 @@ public abstract class Tokenizer : TokenStream
     }
 
     /// <summary>
-    /// Return the corrected offset. If {@link #input} is a {@link CharFilter} subclass this method
-    /// calls {@link CharFilter#correctOffset}, else returns <code>currentOff</code>.
+    /// Return the corrected offset. If <c>Input</c> is a <see cref="CharFilter"/> subclass this method
+    /// calls <see cref="CharFilter.CorrectOffset"/>, else returns <c>currentOff</c>.
     /// </summary>
-    /// <param name = "currentOff">offset as seen in the output</param>
+    /// <param name="currentOff">offset as seen in the output</param>
     /// <returns>corrected offset based on the input</returns>
-    /// <remarks>@seeCharFilter#correctOffset</remarks>
+    /// <seealso cref="CharFilter.CorrectOffset"/>
     protected int CorrectOffset(int currentOff)
     {
         return (input is CharFilter charFilter) ? charFilter.CorrectOffset(currentOff) : currentOff;
@@ -83,7 +96,7 @@ public abstract class Tokenizer : TokenStream
 
     /// <summary>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected virtual void SetReaderTestPoint()
     {
     }

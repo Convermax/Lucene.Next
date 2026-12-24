@@ -4,6 +4,29 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Cjk;
 
+/// <summary>
+/// <para>
+/// Forms bigrams of CJK terms that are generated from StandardTokenizer or ICUTokenizer.
+/// </para>
+/// <para>
+/// CJK types are set by these tokenizers, but you can also use <c>CJKBigramFilter(TokenStream, int)</c> to explicitly control which of the CJK scripts are turned
+/// into bigrams.
+/// </para>
+/// <para>
+/// By default, when a CJK character has no adjacent characters to form a bigram, it is output in
+/// unigram form. If you want to always output both unigrams and bigrams, set the <c>outputUnigrams</c> flag in <see cref="CJKBigramFilter.CJKBigramFilter(TokenStream, int, bool)"/>.
+/// This can be used for a combined unigram+bigram approach.
+/// </para>
+/// <para>
+/// Unlike ICUTokenizer, StandardTokenizer does not split at script boundaries. Korean Hangul
+/// characters are treated the same as many other scripts' letters, and as a result,
+/// StandardTokenizer can produce tokens that mix Hangul and non-Hangul characters, e.g. "한국abc".
+/// Such mixed-script tokens are typed as <c>&lt;ALPHANUM&gt;</c> rather than <c>&lt;HANGUL&gt;</c>, and as a result, will not be converted to bigrams by CJKBigramFilter.
+/// </para>
+/// <para>
+/// In all cases, all non-CJK input is passed thru unmodified.
+/// </para>
+/// </summary>
 [IgnoreRandomChains(reason: "LUCENE-8092: doesn't handle graph inputs")]
 public sealed class CJKBigramFilter : TokenFilter
 {
@@ -65,16 +88,14 @@ public sealed class CJKBigramFilter : TokenFilter
     internal int lastEndOffset;
     private bool exhausted;
     /// <summary>
-    /// Calls {@link CJKBigramFilter#CJKBigramFilter(TokenStream, int) CJKBigramFilter(in, HAN |
-    /// HIRAGANA | KATAKANA | HANGUL)}
+    /// Calls <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.CJKBigramFilter(TokenStream, int)">CJKBigramFilter(in, HAN | HIRAGANA | KATAKANA | HANGUL)</see>
     /// </summary>
     public CJKBigramFilter(TokenStream @in) : this(@in, HAN | HIRAGANA | KATAKANA | HANGUL)
     {
     }
 
     /// <summary>
-    /// Calls {@link CJKBigramFilter#CJKBigramFilter(TokenStream, int, boolean) CJKBigramFilter(in,
-    /// flags, false)}
+    /// Calls <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.CJKBigramFilter(TokenStream, int, bool)">CJKBigramFilter(in, flags, false)</see>
     /// </summary>
     public CJKBigramFilter(TokenStream @in, int flags) : this(@in, flags, false)
     {
@@ -84,9 +105,9 @@ public sealed class CJKBigramFilter : TokenFilter
     /// Create a new CJKBigramFilter, specifying which writing systems should be bigrammed, and whether
     /// or not unigrams should also be output.
     /// </summary>
-    /// <param name = "flags">OR'ed set from {@link CJKBigramFilter#HAN}, {@link CJKBigramFilter#HIRAGANA},
-    ///     {@link CJKBigramFilter#KATAKANA}, {@link CJKBigramFilter#HANGUL}</param>
-    /// <param name = "outputUnigrams">true if unigrams for the selected writing systems should also be output.
+    /// <param name="flags">OR'ed set from <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.HAN"/>, <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.HIRAGANA"/>,
+    ///     <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.KATAKANA"/>, <see cref="Lucene.Analysis.Cjk.CJKBigramFilter.HANGUL"/></param>
+    /// <param name="outputUnigrams">true if unigrams for the selected writing systems should also be output.
     ///     when this is false, this is only done when there are no adjacent characters to form a
     ///     bigram.</param>
     public CJKBigramFilter(TokenStream @in, int flags, bool outputUnigrams) : base(@in)

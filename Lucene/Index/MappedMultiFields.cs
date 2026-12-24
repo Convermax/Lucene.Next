@@ -1,5 +1,10 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// A <see cref="Fields"/> implementation that merges multiple Fields into one, and maps around deleted
+/// documents. This is used for merging.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class MappedMultiFields : FilterLeafReader.FilterFields
 {
     internal readonly MergeState mergeState;

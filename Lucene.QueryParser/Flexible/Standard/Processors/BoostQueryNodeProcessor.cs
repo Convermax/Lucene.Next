@@ -18,6 +18,13 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor iterates the query node tree looking for every <see cref="FieldableNode"/> that has
+/// <c>ConfigurationKeys.BOOST</c> in its config. If there is, the boost is applied to that <see cref="FieldableNode"/>.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.BOOST</c></remarks>
+/// <seealso cref="QueryConfigHandler"/>
+/// <seealso cref="FieldableNode"/>
 public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override QueryNode PostProcessNode(QueryNode node)

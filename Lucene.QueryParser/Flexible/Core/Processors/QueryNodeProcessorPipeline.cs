@@ -15,6 +15,21 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
+/// <summary>
+/// <para>
+/// A <see cref="QueryNodeProcessorPipeline"/> class should be used to build a query node processor
+/// pipeline.
+/// </para>
+/// <para>
+/// When a query node tree is processed using this class, it passes the query node tree to each
+/// processor on the pipeline and the result from each processor is passed to the next one, always
+/// following the order the processors were on the pipeline.
+/// </para>
+/// <para>
+/// When a <see cref="QueryConfigHandler"/> object is set on a <see cref="QueryNodeProcessorPipeline"/>, it
+/// also takes care of setting this <see cref="QueryConfigHandler"/> on all processor on pipeline.
+/// </para>
+/// </summary>
 public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodeProcessor>
 {
     private IList<QueryNodeProcessor> processors = new List();
@@ -27,7 +42,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <summary>
-    /// Constructs with a {@link QueryConfigHandler} object.
+    /// Constructs with a <see cref="QueryConfigHandler"/> object.
     /// </summary>
     public QueryNodeProcessorPipeline(QueryConfigHandler queryConfigHandler)
     {
@@ -35,24 +50,22 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <summary>
-    /// For reference about this method check: {@link QueryNodeProcessor#getQueryConfigHandler()}.
+    /// For reference about this method check: <c>QueryNodeProcessor.GetQueryConfigHandler()</c>.
     /// </summary>
     /// <returns>QueryConfigHandler the query configuration handler to be set.</returns>
-    /// <remarks>
-    /// @seeQueryNodeProcessor#setQueryConfigHandler(QueryConfigHandler)
-    /// @seeQueryConfigHandler
-    /// </remarks>
+    /// <remarks>See <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c></remarks>
+    /// <seealso cref="QueryConfigHandler"/>
     public virtual QueryConfigHandler GetQueryConfigHandler()
     {
         return this.queryConfig;
     }
 
     /// <summary>
-    /// For reference about this method check: {@link QueryNodeProcessor#process(QueryNode)}.
+    /// For reference about this method check: <c>QueryNodeProcessor.Process(QueryNode)</c>.
     /// </summary>
-    /// <param name = "queryTree">the query node tree to be processed</param>
-    /// <exception cref = "QueryNodeException">if something goes wrong during the query node processing</exception>
-    /// <remarks>@seeQueryNode</remarks>
+    /// <param name="queryTree">the query node tree to be processed</param>
+    /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
+    /// <seealso cref="QueryNode"/>
     public virtual QueryNode Process(QueryNode queryTree)
     {
         foreach (QueryNodeProcessor processor in this.processors)
@@ -64,14 +77,11 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <summary>
-    /// For reference about this method check: {@link
-    /// QueryNodeProcessor#setQueryConfigHandler(QueryConfigHandler)}.
+    /// For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.
     /// </summary>
-    /// <param name = "queryConfigHandler">the query configuration handler to be set.</param>
-    /// <remarks>
-    /// @seeQueryNodeProcessor#getQueryConfigHandler()
-    /// @seeQueryConfigHandler
-    /// </remarks>
+    /// <param name="queryConfigHandler">the query configuration handler to be set.</param>
+    /// <remarks>See <c>QueryNodeProcessor.GetQueryConfigHandler()</c></remarks>
+    /// <seealso cref="QueryConfigHandler"/>
     public virtual void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler)
     {
         this.queryConfig = queryConfigHandler;
@@ -81,9 +91,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#add(Object)</remarks>
+    /// <remarks>See <c>IList.Add(object)</c></remarks>
     public virtual bool Add(QueryNodeProcessor processor)
     {
         bool added = this.processors.Add(processor);
@@ -95,18 +103,14 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         return added;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#add(int, Object)</remarks>
+    /// <remarks>See <c>IList.Add(int, object)</c></remarks>
     public virtual void Add(int index, QueryNodeProcessor processor)
     {
         this.processors.Add(index, processor);
         processor.SetQueryConfigHandler(this.queryConfig);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#addAll(Collection)</remarks>
+    /// <remarks>See <c>IList.AddAll(ICollection)</c></remarks>
     public virtual bool AddAll(Collection<QueryNodeProcessor> c)
     {
         bool anyAdded = this.processors.AddAll(c);
@@ -118,9 +122,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         return anyAdded;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#addAll(int, Collection)</remarks>
+    /// <remarks>See <c>IList.AddAll(int, ICollection)</c></remarks>
     public virtual bool AddAll(int index, Collection<QueryNodeProcessor> c)
     {
         bool anyAdded = this.processors.AddAll(index, c);
@@ -132,65 +134,49 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         return anyAdded;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#clear()</remarks>
+    /// <remarks>See <c>IList.Clear()</c></remarks>
     public virtual void Clear()
     {
         this.processors.Clear();
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#contains(Object)</remarks>
+    /// <remarks>See <c>IList.Contains(object)</c></remarks>
     public virtual bool Contains(object o)
     {
         return this.processors.Contains(o);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#containsAll(Collection)</remarks>
+    /// <remarks>See <c>IList.ContainsAll(ICollection)</c></remarks>
     public virtual bool ContainsAll(Collection<object> c)
     {
         return this.processors.ContainsAll(c);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#get(int)</remarks>
+    /// <remarks>See <c>IList.Get(int)</c></remarks>
     public virtual QueryNodeProcessor Get(int index)
     {
         return this.processors[index];
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#indexOf(Object)</remarks>
+    /// <remarks>See <c>IList.IndexOf(object)</c></remarks>
     public virtual int IndexOf(object o)
     {
         return this.processors.IndexOf(o);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#isEmpty()</remarks>
+    /// <remarks>See <c>IList.IsEmpty()</c></remarks>
     public virtual bool IsEmpty()
     {
         return this.processors.IsEmpty();
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#iterator()</remarks>
+    /// <remarks>See <c>IList.GetEnumerator()</c></remarks>
     public virtual IEnumerator<QueryNodeProcessor> GetEnumerator()
     {
         return this.processors.GetEnumerator();
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#lastIndexOf(Object)</remarks>
+    /// <remarks>See <c>IList.LastIndexOf(object)</c></remarks>
     public virtual int LastIndexOf(object o)
     {
         return this.processors.LastIndexOf(o);
@@ -212,41 +198,31 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     //    return this.processors.ListIterator(index);
     //}
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#remove(Object)</remarks>
+    /// <remarks>See <c>IList.Remove(object)</c></remarks>
     public virtual bool Remove(object o)
     {
         return this.processors.Remove(o);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#remove(int)</remarks>
+    /// <remarks>See <c>IList.Remove(int)</c></remarks>
     public virtual QueryNodeProcessor Remove(int index)
     {
         return this.processors.Remove(index);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#removeAll(Collection)</remarks>
+    /// <remarks>See <c>IList.RemoveAll(ICollection)</c></remarks>
     public virtual bool RemoveAll(Collection<object> c)
     {
         return this.processors.RemoveAll(c);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#retainAll(Collection)</remarks>
+    /// <remarks>See <c>IList.RetainAll(ICollection)</c></remarks>
     public virtual bool RetainAll(Collection<object> c)
     {
         return this.processors.RetainAll(c);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#set(int, Object)</remarks>
+    /// <remarks>See <c>IList.Set(int, object)</c></remarks>
     public virtual QueryNodeProcessor Set(int index, QueryNodeProcessor processor)
     {
         QueryNodeProcessor oldProcessor = this.processors[index] = processor;
@@ -258,38 +234,31 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         return oldProcessor;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#size()</remarks>
+    /// <remarks>See <c>IList.Size()</c></remarks>
     public virtual int Size()
     {
         return this.processors.Count;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#subList(int, int)</remarks>
+    /// <remarks>See <c>IList.SubList(int, int)</c></remarks>
     public virtual IList<QueryNodeProcessor> SubList(int fromIndex, int toIndex)
     {
         return this.processors.SubList(fromIndex, toIndex);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#toArray(Object[])</remarks>
+    /// <remarks>See <c>IList.ToArray(object[])</c></remarks>
     public virtual T[] ToArray<T>(T[] array)
     {
         return this.processors.ToArray(array);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#toArray()</remarks>
+    /// <remarks>See <c>IList.ToArray()</c></remarks>
     public virtual object[] ToArray()
     {
         return this.processors.ToArray();
     }
 
+    /// <remarks>See <c>IList.IndexOf(object)</c></remarks>
     public int IndexOf(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         throw new NotImplementedException();
@@ -317,6 +286,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
+    /// <remarks>See <c>IList.Contains(object)</c></remarks>
     public bool Contains(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         throw new NotImplementedException();
@@ -348,11 +318,13 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
+    /// <remarks>See <c>IList.Add(object)</c></remarks>
     void System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.Add(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         return Add(item);
     }
 
+    /// <remarks>See <c>IList.GetEnumerator()</c></remarks>
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
     {
         return GetEnumerator();

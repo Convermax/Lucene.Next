@@ -5,6 +5,16 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// The "intersect" <see cref="TermsEnum"/> response to <see cref="UniformSplitTerms.Intersect(CompiledAutomaton, BytesRef)"/>, intersecting the terms with an
+/// automaton.
+/// </para>
+/// <para>
+/// By design of the UniformSplit block keys, it is less efficient than <c>org.apache.lucene.backward_codecs.lucene40.blocktree.IntersectTermsEnum</c> for <c>Lucene.Search.FuzzyQuery</c> (-37%). It is slightly slower for <c>Lucene.Search.WildcardQuery</c> (-5%) and slightly faster for <c>Lucene.Search.PrefixQuery</c> (+5%).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class IntersectBlockReader : BlockReader
 {
     /// <summary>
@@ -18,18 +28,21 @@ public class IntersectBlockReader : BlockReader
     }
 
     /// <summary>
+    /// <para>
     /// Threshold that controls when to attempt to jump to a block away.
-    ///
-    /// <p>This counter is 0 when entering a block. It is incremented each time a term is rejected by
+    /// </para>
+    /// <para>
+    /// This counter is 0 when entering a block. It is incremented each time a term is rejected by
     /// the automaton. When the counter is greater than or equal to this threshold, then we compute the
-    /// next term accepted by the automaton, with {@link AutomatonNextTermCalculator}, and we jump to a
+    /// next term accepted by the automaton, with <see cref="AutomatonNextTermCalculator"/>, and we jump to a
     /// block away if the next term accepted is greater than the immediate next term in the block.
-    ///
-    /// <p>A low value, for example 1, improves the performance of automatons requiring many jumps, for
-    /// example {@link lucene.search.FuzzyQuery} and most {@link
-    /// lucene.search.WildcardQuery}. A higher value improves the performance of automatons
-    /// with less or no jump, for example {@link lucene.search.PrefixQuery}. A threshold of
+    /// </para>
+    /// <para>
+    /// A low value, for example 1, improves the performance of automatons requiring many jumps, for
+    /// example <c>lucene.search.FuzzyQuery</c> and most <c>lucene.search.WildcardQuery</c>. A higher value improves the performance of automatons
+    /// with less or no jump, for example <c>lucene.search.PrefixQuery</c>. A threshold of
     /// 4 seems to be a good balance.
+    /// </para>
     /// </summary>
     protected readonly int NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD = 4;
     protected readonly TransitionAccessor transitionAccessor;
@@ -48,7 +61,7 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected int numMatchedBytes;
     /// <summary>
-    /// Automaton states reached when validating the current term, from 0 to {@link #numMatchedBytes} -
+    /// Automaton states reached when validating the current term, from 0 to <c>NumMatchedBytes</c> -
     /// 1.
     /// </summary>
     protected int[] states;
@@ -57,8 +70,7 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected BlockIteration blockIteration;
     /// <summary>
-    /// Counter of the number of consecutively rejected terms. Depending on {@link
-    /// #NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD}, this may trigger a jump to a block away.
+    /// Counter of the number of consecutively rejected terms. Depending on <see cref="NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD"/>, this may trigger a jump to a block away.
     /// </summary>
     protected int numConsecutivelyRejectedTerms;
     public IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
@@ -327,8 +339,8 @@ public class IntersectBlockReader : BlockReader
     }
 
     /// <summary>
-    /// Opens the next block. Depending on the {@link #blockIteration} order, it may be the very next
-    /// block, or a block away that may contain {@link #seekTerm}.
+    /// Opens the next block. Depending on the <see cref="BlockIteration"/> order, it may be the very next
+    /// block, or a block away that may contain <c>SeekTerm</c>.
     /// </summary>
     /// <returns>true if the next block is opened; false if there is no blocks anymore and the iteration
     ///     is over.</returns>
@@ -525,11 +537,14 @@ public class IntersectBlockReader : BlockReader
         }
 
         /// <summary>
+        /// <para>
         /// Increments the byte buffer to the next String in binary order after s that will not put the
         /// machine into a reject state. If such a string does not exist, returns false.
-        ///
-        /// <p>The correctness of this method depends upon the automaton being deterministic, and having
+        /// </para>
+        /// <para>
+        /// The correctness of this method depends upon the automaton being deterministic, and having
         /// no transitions to dead states.
+        /// </para>
         /// </summary>
         /// <returns>true if more possible solutions exist for the DFA</returns>
         protected virtual bool NextString()
@@ -591,20 +606,25 @@ public class IntersectBlockReader : BlockReader
         }
 
         /// <summary>
+        /// <para>
         /// Returns the next String in lexicographic order that will not put the machine into a reject
         /// state.
-        ///
-        /// <p>This method traverses the DFA from the given position in the String, starting at the given
+        /// </para>
+        /// <para>
+        /// This method traverses the DFA from the given position in the String, starting at the given
         /// state.
-        ///
-        /// <p>If this cannot satisfy the machine, returns false. This method will walk the minimal path,
+        /// </para>
+        /// <para>
+        /// If this cannot satisfy the machine, returns false. This method will walk the minimal path,
         /// in lexicographic order, as long as possible.
-        ///
-        /// <p>If this method returns false, then there might still be more solutions, it is necessary to
+        /// </para>
+        /// <para>
+        /// If this method returns false, then there might still be more solutions, it is necessary to
         /// backtrack to find out.
+        /// </para>
         /// </summary>
-        /// <param name = "state">current non-reject state</param>
-        /// <param name = "position">useful portion of the string</param>
+        /// <param name="state">current non-reject state</param>
+        /// <param name="position">useful portion of the string</param>
         /// <returns>true if more possible solutions exist for the DFA from this position</returns>
         protected virtual bool NextString(int state, int position)
         {
@@ -671,8 +691,8 @@ public class IntersectBlockReader : BlockReader
         /// Attempts to backtrack thru the string after encountering a dead end at some given position.
         /// Returns false if no more possible strings can match.
         /// </summary>
-        /// <param name = "position">current position in the input String</param>
-        /// <returns>{@code position >= 0} if more possible solutions exist for the DFA</returns>
+        /// <param name="position">current position in the input String</param>
+        /// <returns><c>position &gt;= 0</c> if more possible solutions exist for the DFA</returns>
         protected virtual int Backtrack(int position)
         {
             while (position-- > 0)

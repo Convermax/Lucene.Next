@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A cache allowing for CPU-cache-friendlier iteration over <see cref="WordStorage"/> entries that can be
+/// used for suggestions. The words and the form data are stored in plain contiguous arrays with no
+/// compression.
+/// </summary>
 public class SuggestibleEntryCache
 {
     private static readonly short LOWER_CASE = (short)WordCase.LOWER.Ordinal();

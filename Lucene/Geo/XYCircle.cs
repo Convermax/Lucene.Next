@@ -3,6 +3,19 @@ using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Represents a circle on the XY plane.
+/// </para>
+/// <para>
+/// NOTES:
+/// </para>
+/// <list type="number">
+/// <item><description>X/Y precision is float.</description></item>
+/// <item><description>Radius precision is float.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class XYCircle : XYGeometry
 {
     /// <summary>

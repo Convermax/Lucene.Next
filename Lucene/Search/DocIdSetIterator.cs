@@ -2,10 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// This abstract class defines methods to iterate over a set of non-decreasing doc ids. Note that
+/// this class assumes it iterates on doc Ids, and therefore <c>NO_MORE_DOCS</c> is set to <c>NO_MORE_DOCS</c> in order to be used as a sentinel object. Implementations of this class are
+/// expected to consider <c>int.MAX_VALUE</c> as an invalid value.
+/// </summary>
 public abstract class DocIdSetIterator
 {
     /// <summary>
-    /// An empty {@code DocIdSetIterator} instance
+    /// An empty <c>DocIdSetIterator</c> instance
     /// </summary>
     public static DocIdSetIterator Empty()
     {
@@ -13,7 +18,7 @@ public abstract class DocIdSetIterator
     }
 
     /// <summary>
-    /// A {@link DocIdSetIterator} that matches all documents up to {@code maxDoc - 1}.
+    /// A <see cref="DocIdSetIterator"/> that matches all documents up to <c>maxDoc - 1</c>.
     /// </summary>
     public static DocIdSetIterator All(int maxDoc)
     {
@@ -26,7 +31,7 @@ public abstract class DocIdSetIterator
     }
 
     /// <summary>
-    /// A {@link DocIdSetIterator} that matches a range documents from minDocID (inclusive) to maxDocID
+    /// A <see cref="DocIdSetIterator"/> that matches a range documents from minDocID (inclusive) to maxDocID
     /// (exclusive).
     /// </summary>
     public static DocIdSetIterator Range(int minDoc, int maxDoc)
@@ -103,58 +108,60 @@ public abstract class DocIdSetIterator
     }
 
     /// <summary>
-    /// When returned by {@link #nextDoc()}, {@link #advance(int)} and {@link #docID()} it means there
+    /// When returned by <see cref="NextDoc()"/>, <see cref="Advance(int)"/> and <see cref="DocID()"/> it means there
     /// are no more docs in the iterator.
     /// </summary>
     public const int NO_MORE_DOCS = int.MaxValue;
     /// <summary>
     /// Returns the following:
     ///
-    /// <ul>
-    ///   <li><code>-1</code> if {@link #nextDoc()} or {@link #advance(int)} were not called yet.
-    ///   <li>{@link #NO_MORE_DOCS} if the iterator has exhausted.
-    ///   <li>Otherwise it should return the doc ID it is currently on.
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description><c>-1</c> if <see cref="NextDoc()"/> or <see cref="Advance(int)"/> were not called yet.</description></item>
+    /// <item><description><see cref="NO_MORE_DOCS"/> if the iterator has exhausted.</description></item>
+    /// <item><description>Otherwise it should return the doc ID it is currently on.</description></item>
+    /// </list>
     /// </summary>
-    /// <remarks>@since2.9</remarks>
+    /// <remarks>Since: 2.9</remarks>
     public abstract int DocID();
     /// <summary>
-    /// Advances to the next document in the set and returns the doc it is currently on, or {@link
-    /// #NO_MORE_DOCS} if there are no more docs in the set.<br>
+    /// Advances to the next document in the set and returns the doc it is currently on, or <see cref="NO_MORE_DOCS"/> if there are no more docs in the set.<br/>
     /// <b>NOTE:</b> after the iterator has exhausted you should not call this method, as it may result
     /// in unpredicted behavior.
     /// </summary>
-    /// <remarks>@since2.9</remarks>
+    /// <remarks>Since: 2.9</remarks>
     public abstract int NextDoc();
     /// <summary>
+    /// <para>
     /// Advances to the first beyond the current whose document number is greater than or equal to
-    /// <i>target</i>, and returns the document number itself. Exhausts the iterator and returns {@link
-    /// #NO_MORE_DOCS} if <i>target</i> is greater than the highest document number in the set.
-    ///
-    /// <p>The behavior of this method is <b>undefined</b> when called with <code> target &le; current
-    /// </code>, or after the iterator has exhausted. Both cases may result in unpredicted behavior.
-    ///
-    /// <p>When <code> target &gt; current</code> it behaves as if written:
-    ///
-    /// <pre><code class="language-java">
+    /// <i>target</i>, and returns the document number itself. Exhausts the iterator and returns <see cref="NO_MORE_DOCS"/> if <i>target</i> is greater than the highest document number in the set.
+    /// </para>
+    /// <para>
+    /// The behavior of this method is <b>undefined</b> when called with <c>target ≤ current</c>, or after the iterator has exhausted. Both cases may result in unpredicted behavior.
+    /// </para>
+    /// <para>
+    /// When <c>target &gt; current</c> it behaves as if written:
+    /// </para>
+    /// <code>
     /// int advance(int target) {
     ///   int doc;
     ///   while ((doc = nextDoc()) &lt; target) {
     ///   }
     ///   return doc;
     /// }
-    /// </code></pre>
-    ///
+    /// </code>
+    /// <para>
     /// Some implementations are considerably more efficient than that.
-    ///
-    /// <p><b>NOTE:</b> this method may be called with {@link #NO_MORE_DOCS} for efficiency by some
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> this method may be called with <see cref="NO_MORE_DOCS"/> for efficiency by some
     /// Scorers. If your implementation cannot efficiently determine that it should exhaust, it is
     /// recommended that you check for that value in each call to this method.
+    /// </para>
     /// </summary>
-    /// <remarks>@since2.9</remarks>
+    /// <remarks>Since: 2.9</remarks>
     public abstract int Advance(int target);
     /// <summary>
-    /// Slow (linear) implementation of {@link #advance} relying on {@link #nextDoc()} to advance
+    /// Slow (linear) implementation of <see cref="Advance"/> relying on <see cref="NextDoc()"/> to advance
     /// beyond the target position.
     /// </summary>
     protected int SlowAdvance(int target)
@@ -171,30 +178,36 @@ public abstract class DocIdSetIterator
     }
 
     /// <summary>
-    /// Returns the estimated cost of this {@link DocIdSetIterator}.
-    ///
-    /// <p>This is generally an upper bound of the number of documents this iterator might match, but
+    /// <para>
+    /// Returns the estimated cost of this <see cref="DocIdSetIterator"/>.
+    /// </para>
+    /// <para>
+    /// This is generally an upper bound of the number of documents this iterator might match, but
     /// may be a rough heuristic, hardcoded value, or otherwise completely inaccurate.
+    /// </para>
     /// </summary>
     public abstract long Cost();
     /// <summary>
-    /// Load doc IDs into a {@link FixedBitSet}. This should behave exactly as if implemented as below,
+    /// <para>
+    /// Load doc IDs into a <see cref="FixedBitSet"/>. This should behave exactly as if implemented as below,
     /// which is the default implementation:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <code>
     /// for (int doc = docID(); doc &lt; upTo; doc = nextDoc()) {
     ///   bitSet.set(doc - offset);
     /// }
-    /// </code></pre>
-    ///
-    /// <p><b>Note</b>: {@code offset} must be less than or equal to the {@link #docID() current doc
-    /// ID}. Behaviour is undefined if this iterator is unpositioned.
-    ///
-    /// <p><b>Note</b>: It is important not to clear bits from {@code bitSet} that may be already set.
-    ///
-    /// <p><b>Note</b>: {@code offset} may be negative.
+    /// </code>
+    /// <para>
+    /// <b>Note</b>: <c>offset</c> must be less than or equal to the <see cref="DocID()">current doc ID</see>. Behaviour is undefined if this iterator is unpositioned.
+    /// </para>
+    /// <para>
+    /// <b>Note</b>: It is important not to clear bits from <c>bitSet</c> that may be already set.
+    /// </para>
+    /// <para>
+    /// <b>Note</b>: <c>offset</c> may be negative.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
         if (Asserts.Enabled && !(offset <= DocID()))
@@ -206,29 +219,32 @@ public abstract class DocIdSetIterator
     }
 
     /// <summary>
-    /// Copy doc IDs of this iterator into the given array, starting at the current {@link #docID()}
-    /// and stopping before {@code upTo}, and return the number of copied doc IDs. At most {@code
-    /// docs.length} doc IDs are copied, so callers must call this method repeatedly in order to
-    /// consume all doc IDs below {@code upTo}. Upon return, this iterator is positioned on the first
+    /// <para>
+    /// Copy doc IDs of this iterator into the given array, starting at the current <see cref="DocID()"/>
+    /// and stopping before <c>upTo</c>, and return the number of copied doc IDs. At most <c>docs.length</c> doc IDs are copied, so callers must call this method repeatedly in order to
+    /// consume all doc IDs below <c>upTo</c>. Upon return, this iterator is positioned on the first
     /// doc ID that has not been copied.
-    ///
-    /// <p>A return value of {@code 0} means that this iterator has no doc ID left below {@code upTo}.
-    /// Implementations must never return {@code 0} while doc IDs below {@code upTo} remain.
-    ///
-    /// <p>This should behave exactly as if implemented as below, which is the default implementation:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// A return value of <c>0</c> means that this iterator has no doc ID left below <c>upTo</c>.
+    /// Implementations must never return <c>0</c> while doc IDs below <c>upTo</c> remain.
+    /// </para>
+    /// <para>
+    /// This should behave exactly as if implemented as below, which is the default implementation:
+    /// </para>
+    /// <code>
     /// int size = 0;
     /// for (int doc = docID(); doc &lt; upTo &amp;&amp; size &lt; docs.length; doc = nextDoc()) {
     ///   docs[size++] = doc;
     /// }
     /// return size;
-    /// </code></pre>
-    ///
-    /// <p><b>Note</b>: The given array must not be empty. Behaviour is undefined if this iterator is
+    /// </code>
+    /// <para>
+    /// <b>Note</b>: The given array must not be empty. Behaviour is undefined if this iterator is
     /// unpositioned.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual int IntoArray(int upTo, int[] docs)
     {
         int size = 0;
@@ -241,20 +257,23 @@ public abstract class DocIdSetIterator
     }
 
     /// <summary>
-    /// Returns the end of the run of consecutive doc IDs that match this {@link DocIdSetIterator} and
-    /// that contains the current {@link #docID()}, that is: one plus the last doc ID of the run.
-    ///
-    /// <ol>
-    ///   <li>The returned doc is greater than {@link #docID()}.
-    ///   <li>All docs in range {@code [docID(), docIDRunEnd())} match this iterator.
-    ///   <li>The current position of this iterator is not affected by calling {@link #docIDRunEnd()}.
-    /// </ol>
-    ///
-    /// <p><b>Note</b>: It is illegal to call this method when the iterator is exhausted or not
+    /// <para>
+    /// Returns the end of the run of consecutive doc IDs that match this <see cref="DocIdSetIterator"/> and
+    /// that contains the current <see cref="DocID()"/>, that is: one plus the last doc ID of the run.
+    /// </para>
+    /// <list type="number">
+    /// <item><description>The returned doc is greater than <see cref="DocID()"/>.</description></item>
+    /// <item><description>All docs in range <c>[docID(), docIDRunEnd())</c> match this iterator.</description></item>
+    /// <item><description>The current position of this iterator is not affected by calling <see cref="DocIDRunEnd()"/>.</description></item>
+    /// </list>
+    /// <para>
+    /// <b>Note</b>: It is illegal to call this method when the iterator is exhausted or not
     /// positioned.
-    ///
-    /// <p>The default implementation assumes runs of a single doc ID and returns {@link #docID()}) +
+    /// </para>
+    /// <para>
+    /// The default implementation assumes runs of a single doc ID and returns <see cref="DocID()"/>) +
     /// 1.
+    /// </para>
     /// </summary>
     public virtual int DocIDRunEnd()
     {

@@ -2,6 +2,15 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Fr;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="FrenchLightStemmer"/> to stem French words.
+/// </para>
+/// <para>
+/// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// </summary>
 public sealed class FrenchLightStemFilter : TokenFilter
 {
     private readonly FrenchLightStemmer stemmer = new FrenchLightStemmer();

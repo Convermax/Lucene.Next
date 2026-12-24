@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// A score supplier of vectors whose element size is byte.
+/// </summary>
 public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVectorScorerSupplier
 {
     internal readonly int vectorByteSize;

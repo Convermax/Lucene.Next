@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// A <see cref="DataInput"/> implementing <see cref="RandomAccessInput"/> and reading data from a list of <see cref="ByteBuffer"/>s.
+/// </summary>
 public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessInput
 {
     private readonly ByteBuffer[] blocks;
@@ -84,10 +87,13 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
     }
 
     /// <summary>
-    /// Reads exactly {@code len} bytes into the given buffer. The buffer must have enough remaining
+    /// <para>
+    /// Reads exactly <c>len</c> bytes into the given buffer. The buffer must have enough remaining
     /// limit.
-    ///
-    /// <p>If there are fewer than {@code len} bytes in the input, {@link EOFException} is thrown.
+    /// </para>
+    /// <para>
+    /// If there are fewer than <c>len</c> bytes in the input, <see cref="EndOfStreamException"/> is thrown.
+    /// </para>
     /// </summary>
     public void ReadBytes(ByteBuffer buffer, int len)
     {

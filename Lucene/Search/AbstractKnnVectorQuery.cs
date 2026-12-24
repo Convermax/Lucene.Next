@@ -5,6 +5,20 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Uses <see cref="Lucene.Codecs.KnnVectorsReader.Search(string, byte[], KnnCollector, AcceptDocs)"/> to perform nearest neighbour search.
+/// </para>
+/// <para>
+/// This query also allows for performing a kNN search subject to a filter. In this case, it first
+/// executes the filter for each leaf, then chooses a strategy dynamically:
+/// </para>
+/// <list type="bullet">
+/// <item><description>If the filter cost is less than k, just execute an exact search</description></item>
+/// <item><description>Otherwise run a kNN search subject to the filter</description></item>
+/// <item><description>If the kNN search visits too many vectors without completing, stop and run an exact search</description></item>
+/// </list>
+/// </summary>
 public abstract class AbstractKnnVectorQuery : Query
 {
     private static readonly TopDocs NO_RESULTS = TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
@@ -389,16 +403,20 @@ public abstract class AbstractKnnVectorQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Merges all segment-level kNN results to get the index-level kNN results.
-    ///
-    /// <p>The default implementation delegates to {@link TopDocs#merge(int, TopDocs[])} to find the
-    /// overall top {@link #k}, which requires input results to be sorted.
-    ///
-    /// <p>This method is useful for reading and / or modifying the final results as needed.
+    /// </para>
+    /// <para>
+    /// The default implementation delegates to <see cref="TopDocs.Merge(int, TopDocs[])"/> to find the
+    /// overall top <c>K</c>, which requires input results to be sorted.
+    /// </para>
+    /// <para>
+    /// This method is useful for reading and / or modifying the final results as needed.
+    /// </para>
     /// </summary>
-    /// <param name = "perLeafResults">array of segment-level kNN results.</param>
+    /// <param name="perLeafResults">array of segment-level kNN results.</param>
     /// <returns>index-level kNN results (no constraint on their ordering).</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual TopDocs MergeLeafResults(TopDocs[] perLeafResults)
     {
         return TopDocs.Merge(k, perLeafResults);

@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// DataOutput backed by a byte array. <b>WARNING:</b> This class omits most low-level checks, so be
+/// sure to test heavily with assertions enabled.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class ByteArrayDataOutput : DataOutput
 {
     private byte[] bytes;

@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Misc;
 
+/// <summary>
+/// Holder for a term along with its statistics (<c>DocFreq</c> and <c>TotalTermFreq</c>).
+/// </summary>
 public sealed class TermStats
 {
     public BytesRef termtext;

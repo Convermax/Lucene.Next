@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.Es;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Spanish
+/// </para>
+/// <para>
+/// This stemmer implements the algorithm described in: <i>Report on CLEF-2001 Experiments</i>
+/// Jacques Savoy
+/// </para>
+/// </summary>
 internal class SpanishLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

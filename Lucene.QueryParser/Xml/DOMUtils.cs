@@ -13,6 +13,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml;
 
+/// <summary>
+/// Helper methods for parsing XML.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class DOMUtils
 {
     private DOMUtils()

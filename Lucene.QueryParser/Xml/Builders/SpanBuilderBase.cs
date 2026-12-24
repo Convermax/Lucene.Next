@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Base class for building <see cref="SpanQuery"/>s
+/// </summary>
 public abstract class SpanBuilderBase : SpanQueryBuilder
 {
     public virtual Query GetQuery(Element e)

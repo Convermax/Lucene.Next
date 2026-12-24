@@ -2,6 +2,17 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// <para>
+/// A RunAutomaton that does not require DFA. It will lazily determinize on-demand, memorizing the
+/// generated DFA states that has been explored. This implementation is thread-safe: multiple threads
+/// may concurrently step through different (or the same) DFA states.
+/// </para>
+/// <para>
+/// implemented based on: https://swtch.com/~rsc/regexp/regexp1.html
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 {
     /// <summary>
@@ -22,7 +33,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <summary>
     /// Constructor, assuming alphabet size is the whole Unicode code point space
     /// </summary>
-    /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} for
+    /// <param name="automaton">incoming automaton, should be NFA, for DFA please use <see cref="RunAutomaton"/> for
     ///     better efficiency</param>
     public NFARunAutomaton(Automaton automaton) : this(automaton, Character.MaxCodePoint + 1)
     {
@@ -31,9 +42,9 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} *
+    /// <param name="automaton">incoming automaton, should be NFA, for DFA please use <see cref="RunAutomaton"/> *
     ///     for better efficiency</param>
-    /// <param name = "alphabetSize">alphabet size</param>
+    /// <param name="alphabetSize">alphabet size</param>
     public NFARunAutomaton(Automaton automaton, int alphabetSize)
     {
         this.automaton = automaton;
@@ -68,10 +79,10 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <summary>
     /// For a given state and an incoming character (codepoint), return the next state
     /// </summary>
-    /// <param name = "state">incoming state, should either be 0 or some state that is returned previously by
+    /// <param name="state">incoming state, should either be 0 or some state that is returned previously by
     ///     this function</param>
-    /// <param name = "c">codepoint</param>
-    /// <returns>the next state or {@link #MISSING} if the transition doesn't exist</returns>
+    /// <param name="c">codepoint</param>
+    /// <returns>the next state or <see cref="MISSING"/> if the transition doesn't exist</returns>
     public virtual int Step(int state, int c)
     {
         DState dState = GetDState(state);
@@ -122,7 +133,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <summary>
     /// From an existing DFA state, step to next DFA state given character c if the transition is
     /// previously tried then this operation will just use the cached result, otherwise it will call
-    /// {@link DState#step(int)} to get the next state and cache the result
+    /// <see cref="DState.Step(int)"/> to get the next state and cache the result
     /// </summary>
     private int Step(DState dState, int c)
     {

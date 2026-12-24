@@ -3,8 +3,8 @@ using Lucene.Index;
 namespace Lucene.Search;
 
 /// <summary>
-/// A {@link DoubleValuesSource} which computes the vector similarity scores between the query vector
-/// and the {@link org.apache.lucene.document.KnnFloat16VectorField} for documents.
+/// A <see cref="DoubleValuesSource"/> which computes the vector similarity scores between the query vector
+/// and the <c>Lucene.Documents.KnnFloat16VectorField</c> for documents.
 /// </summary>
 internal class Float16VectorSimilarityValuesSource : VectorSimilarityValuesSource
 {

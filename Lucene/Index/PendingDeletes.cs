@@ -5,6 +5,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class handles accounting and applying pending deletes for live segment readers
+/// </summary>
 public class PendingDeletes
 {
     internal readonly SegmentCommitInfo info;
@@ -169,7 +172,7 @@ public class PendingDeletes
     }
 
     /// <summary>
-    /// Writes the live docs to disk and returns <code>true</code> if any new docs were written.
+    /// Writes the live docs to disk and returns <c>true</c> if any new docs were written.
     /// </summary>
     internal virtual bool WriteLiveDocs(Directory dir)
     {
@@ -220,7 +223,7 @@ public class PendingDeletes
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff the segment represented by this {@link PendingDeletes} is fully
+    /// Returns <c>true</c> iff the segment represented by this <see cref="Lucene.Index.PendingDeletes"/> is fully
     /// deleted
     /// </summary>
     internal virtual bool IsFullyDeleted(IOSupplier<CodecReader> readerIOSupplier)
@@ -297,9 +300,9 @@ public class PendingDeletes
     }
 
     /// <summary>
-    /// Returns {@code true} if we have to initialize this PendingDeletes before {@link #delete(int)};
+    /// Returns <c>true</c> if we have to initialize this PendingDeletes before <see cref="Delete(int)"/>;
     /// otherwise this PendingDeletes is ready to accept deletes. A PendingDeletes can be initialized
-    /// by providing it a reader via {@link #onNewReader(CodecReader, SegmentCommitInfo)}.
+    /// by providing it a reader via <see cref="OnNewReader(CodecReader, SegmentCommitInfo)"/>.
     /// </summary>
     internal virtual bool MustInitOnDelete()
     {

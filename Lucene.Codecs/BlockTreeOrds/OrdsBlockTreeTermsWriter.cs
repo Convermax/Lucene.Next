@@ -8,18 +8,24 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.BlockTreeOrds;
 
+/// <summary>
+/// This is just like <see cref="Lucene103BlockTreeTermsWriter"/>, except it also stores a version per
+/// term, and adds a method to its TermsEnum implementation to seekExact only if the version is &gt;=
+/// the specified version. The version is added to the terms index to avoid seeking if no term in the
+/// block has a high enough version. The term blocks file is .tiv and the terms index extension is
+/// .tipv.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 {
     internal static readonly FSTOrdsOutputs FST_OUTPUTS = new FSTOrdsOutputs();
     internal static readonly FSTOrdsOutputs.Output NO_OUTPUT = FST_OUTPUTS.GetNoOutput();
     /// <summary>
-    /// Suggested default value for the {@code minItemsInBlock} parameter to {@link
-    /// #OrdsBlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
+    /// Suggested default value for the <c>minItemsInBlock</c> parameter to <c>OrdsBlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)</c>.
     /// </summary>
     public static readonly int DEFAULT_MIN_BLOCK_SIZE = 25;
     /// <summary>
-    /// Suggested default value for the {@code maxItemsInBlock} parameter to {@link
-    /// #OrdsBlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
+    /// Suggested default value for the <c>maxItemsInBlock</c> parameter to <c>OrdsBlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)</c>.
     /// </summary>
     public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
     internal static readonly int OUTPUT_FLAGS_NUM_BITS = 2;

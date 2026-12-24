@@ -1,5 +1,8 @@
 namespace Lucene.QueryParsers.Surround.Parser;
 
+/// <summary>
+/// Describes the input token stream.
+/// </summary>
 public class Token /*: java.io.Serializable*/
 {
     /// <summary>
@@ -91,15 +94,19 @@ public class Token /*: java.io.Serializable*/
     }
 
     /// <summary>
+    /// <para>
     /// Returns a new Token object, by default. However, if you want, you can create and return
     /// subclass objects based on the value of ofKind. Simply add the cases to the switch for all those
     /// special cases. For example, if you have a subclass of Token called IDToken that you want to
     /// create if ofKind is ID, simply add something like :
-    ///
-    /// <p>case MyParserConstants.ID : return new IDToken(ofKind, image);
-    ///
-    /// <p>to the following switch statement. Then you can cast matchedToken variable to the
+    /// </para>
+    /// <para>
+    /// case MyParserConstants.ID : return new IDToken(ofKind, image);
+    /// </para>
+    /// <para>
+    /// to the following switch statement. Then you can cast matchedToken variable to the
     /// appropriate type and use sit in your lexical actions.
+    /// </para>
     /// </summary>
     public static Token NewToken(int ofKind, string image)
     {

@@ -2,6 +2,10 @@ using static Lucene.Search.Similarities.SimilarityBase;
 
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// An approximation of the <i>I(n_e)</i> model.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BasicModelIF : BasicModel
 {
     /// <summary>

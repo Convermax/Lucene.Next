@@ -2,10 +2,14 @@ using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Retrieves an instance previously written by <see cref="DirectMonotonicWriter"/>.
+/// </summary>
+/// <seealso cref="DirectMonotonicWriter"/>
 public sealed class DirectMonotonicReader : LongValues
 {
     /// <summary>
-    /// In-memory metadata that needs to be kept around for {@link DirectMonotonicReader} to read data
+    /// In-memory metadata that needs to be kept around for <see cref="DirectMonotonicReader"/> to read data
     /// from disk.
     /// </summary>
     public class Meta
@@ -36,9 +40,9 @@ public sealed class DirectMonotonicReader : LongValues
     }
 
     /// <summary>
-    /// Load metadata from the given {@link IndexInput}.
+    /// Load metadata from the given <see cref="IndexInput"/>.
     /// </summary>
-    /// <remarks>@seeDirectMonotonicReader#getInstance(Meta, RandomAccessInput)</remarks>
+    /// <seealso cref="DirectMonotonicReader.GetInstance(Meta, RandomAccessInput)"/>
     public static Meta LoadMeta(IndexInput metaIn, long numValues, int blockShift)
     {
         bool allValuesZero = true;
@@ -149,10 +153,9 @@ public sealed class DirectMonotonicReader : LongValues
     }
 
     /// <summary>
-    /// Return the index of a key if it exists, or its insertion point otherwise like {@link
-    /// Arrays#binarySearch(long[], int, int, long)}.
+    /// Return the index of a key if it exists, or its insertion point otherwise like <c>Arrays.BinarySearch(long[], int, int, long)</c>.
     /// </summary>
-    /// <remarks>@seeArrays#binarySearch(long[], int, int, long)</remarks>
+    /// <remarks>See <c>Arrays.BinarySearch(long[], int, int, long)</c></remarks>
     public long BinarySearch(long fromIndex, long toIndex, long key)
     {
         if (fromIndex < 0 || fromIndex > toIndex)

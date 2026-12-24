@@ -44,7 +44,7 @@ namespace Lucene.Documents.Extensions
         }
 
         /// <summary>
-        /// Returns an array of <see cref="IIndexableField"/>s with the given name, cast to type <typeparamref name="T"/>.
+        /// Returns an array of <c>IIndexableField</c>s with the given name, cast to type <typeparamref name="T"/>.
         /// This method returns an empty array when there are no
         /// matching fields. It never returns <c>null</c>.
         /// </summary>
@@ -89,7 +89,7 @@ namespace Lucene.Documents.Extensions
         /// via <see cref="BitConverter.DoubleToInt64Bits(double)"/>.
         /// <para/>
         /// Per-document double values can be retrieved via
-        /// <see cref="Search.IFieldCache.GetDoubles(Lucene.Net.Index.AtomicReader, string, bool)"/>.
+        /// <c>Search.IFieldCache.GetDoubles(Lucene.Net.Index.AtomicReader, string, bool)</c>.
         /// <para/>
         /// <b>NOTE</b>: In most all cases this will be rather inefficient,
         /// requiring eight bytes per document. Consider encoding double
@@ -113,7 +113,7 @@ namespace Lucene.Documents.Extensions
         /// <summary>
         /// Adds a stored or un-stored <see cref="DoubleField"/> with the provided value
         /// and default <c>precisionStep</c>
-        /// <see cref="Util.NumericUtils.PRECISION_STEP_DEFAULT"/> (4).
+        /// <c>Util.NumericUtils.PRECISION_STEP_DEFAULT</c> (4).
         /// </summary>
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
@@ -131,19 +131,17 @@ namespace Lucene.Documents.Extensions
             return field;
         }
 
-        /// <summary>
-        /// Adds a stored or un-stored <see cref="DoubleField"/> with the provided value.
-        /// <para/>
-        /// Expert: allows you to customize the <see cref="FieldType"/>.
-        /// </summary>
-        /// <param name="document">This <see cref="Document"/>.</param>
-        /// <param name="name"> field name </param>
-        /// <param name="value"> 64-bit double value </param>
-        /// <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
-        ///         of <see cref="NumericType.DOUBLE"/>. </param>
-        /// <returns>The field that was added to this <see cref="Document"/>.</returns>
-        /// <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>, or
-        ///          if the field type does not have a <see cref="NumericType.DOUBLE"/> <see cref="FieldType.NumericType"/> </exception>
+        // Adds a stored or un-stored <see cref="DoubleField"/> with the provided value.
+        // <para/>
+        // Expert: allows you to customize the <see cref="FieldType"/>.
+        // <param name="document">This <see cref="Document"/>.</param>
+        // <param name="name"> field name </param>
+        // <param name="value"> 64-bit double value </param>
+        // <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
+        //         of <see cref="NumericType.DOUBLE"/>. </param>
+        // <returns>The field that was added to this <see cref="Document"/>.</returns>
+        // <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>, or
+        //          if the field type does not have a <see cref="NumericType.DOUBLE"/> <see cref="FieldType.NumericType"/> </exception>
         //public static DoubleField AddDoubleField(this Document document, string name, double value, FieldType type)
         //{
         //    if (document is null)
@@ -173,7 +171,7 @@ namespace Lucene.Documents.Extensions
 
         /// <summary>
         /// Adds a stored or un-stored <see cref="FloatField"/> with the provided value
-        /// and default <c>precisionStep</c> <see cref="Util.NumericUtils.PRECISION_STEP_DEFAULT"/>
+        /// and default <c>precisionStep</c> <c>Util.NumericUtils.PRECISION_STEP_DEFAULT</c>
         /// (4).
         /// </summary>
         /// <param name="document">This <see cref="Document"/>.</param>
@@ -192,19 +190,17 @@ namespace Lucene.Documents.Extensions
             return field;
         }
 
-        /// <summary>
-        /// Adds a stored or un-stored <see cref="FloatField"/> with the provided value.
-        /// <para/>
-        /// Expert: allows you to customize the <see cref="FieldType"/>.
-        /// </summary>
-        /// <param name="document">This <see cref="Document"/>.</param>
-        /// <param name="name"> field name </param>
-        /// <param name="value"> 32-bit <see cref="float"/> value </param>
-        /// <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
-        ///         of <see cref="NumericType.SINGLE"/>. </param>
-        /// <returns>The field that was added to this <see cref="Document"/>.</returns>
-        /// <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>. </exception>
-        /// <exception cref="ArgumentException">if the field type does not have a <see cref="NumericType.SINGLE"/> <see cref="FieldType.NumericType"/></exception>
+        // Adds a stored or un-stored <see cref="FloatField"/> with the provided value.
+        // <para/>
+        // Expert: allows you to customize the <see cref="FieldType"/>.
+        // <param name="document">This <see cref="Document"/>.</param>
+        // <param name="name"> field name </param>
+        // <param name="value"> 32-bit <see cref="float"/> value </param>
+        // <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
+        //         of <see cref="NumericType.SINGLE"/>. </param>
+        // <returns>The field that was added to this <see cref="Document"/>.</returns>
+        // <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>. </exception>
+        // <exception cref="ArgumentException">if the field type does not have a <see cref="NumericType.SINGLE"/> <see cref="FieldType.NumericType"/></exception>
         //public static FloatField AddFloatField(this Document document, string name, float value, FieldType type)
         //{
         //    if (document is null)
@@ -218,7 +214,7 @@ namespace Lucene.Documents.Extensions
         /// <summary>
         /// Adds a stored or un-stored <see cref="IntField"/> with the provided value
         /// and default <c>precisionStep</c>
-        /// <see cref="Util.NumericUtils.PRECISION_STEP_DEFAULT"/> (4).
+        /// <c>Util.NumericUtils.PRECISION_STEP_DEFAULT</c> (4).
         /// </summary>
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
@@ -236,21 +232,19 @@ namespace Lucene.Documents.Extensions
             return field;
         }
 
-        /// <summary>
-        /// Adds a stored or un-stored <see cref="IntField"/> with the provided value.
-        /// <para/>
-        /// Expert: allows you to customize the
-        /// <see cref="FieldType"/>.
-        /// </summary>
-        /// <param name="document">This <see cref="Document"/>.</param>
-        /// <param name="name"> field name </param>
-        /// <param name="value"> 32-bit <see cref="int"/> value </param>
-        /// <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
-        ///         of <see cref="NumericType.INT32"/>. </param>
-        /// <returns>The field that was added to this <see cref="Document"/>.</returns>
-        /// <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>. </exception>
-        /// <exception cref="ArgumentException">if the field type does not have a
-        ///         <see cref="FieldType.NumericType"/> of <see cref="NumericType.INT32"/> </exception>
+        // Adds a stored or un-stored <see cref="IntField"/> with the provided value.
+        // <para/>
+        // Expert: allows you to customize the
+        // <see cref="FieldType"/>.
+        // <param name="document">This <see cref="Document"/>.</param>
+        // <param name="name"> field name </param>
+        // <param name="value"> 32-bit <see cref="int"/> value </param>
+        // <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
+        //         of <see cref="NumericType.INT32"/>. </param>
+        // <returns>The field that was added to this <see cref="Document"/>.</returns>
+        // <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>. </exception>
+        // <exception cref="ArgumentException">if the field type does not have a
+        //         <see cref="FieldType.NumericType"/> of <see cref="NumericType.INT32"/> </exception>
         //public static IntField AddIntField(this Document document, string name, int value, FieldType type)
         //{
         //    if (document is null)
@@ -264,7 +258,7 @@ namespace Lucene.Documents.Extensions
         /// <summary>
         /// Adds a stored or un-stored <see cref="LongField"/> with the provided value
         /// and default <c>precisionStep</c>
-        /// <see cref="Util.NumericUtils.PRECISION_STEP_DEFAULT"/> (4).
+        /// <c>Util.NumericUtils.PRECISION_STEP_DEFAULT</c> (4).
         /// </summary>
         /// <param name="document">This <see cref="Document"/>.</param>
         /// <param name="name"> field name </param>
@@ -282,20 +276,18 @@ namespace Lucene.Documents.Extensions
             return field;
         }
 
-        /// <summary>
-        /// Adds a stored or un-stored <see cref="LongField"/> with the provided value.
-        /// <para/>
-        /// Expert: allows you to customize the <see cref="FieldType"/>.
-        /// </summary>
-        /// <param name="document">This <see cref="Document"/>.</param>
-        /// <param name="name"> field name </param>
-        /// <param name="value"> 64-bit <see cref="long"/> value </param>
-        /// <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
-        ///         of <see cref="NumericType.INT64"/>. </param>
-        /// <returns>The field that was added to this <see cref="Document"/>.</returns>
-        /// <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>. </exception>
-        /// <exception cref="ArgumentException"> if the field type does not have a
-        /// <see cref="FieldType.NumericType"/> of <see cref="NumericType.INT64"/> </exception>
+        // Adds a stored or un-stored <see cref="LongField"/> with the provided value.
+        // <para/>
+        // Expert: allows you to customize the <see cref="FieldType"/>.
+        // <param name="document">This <see cref="Document"/>.</param>
+        // <param name="name"> field name </param>
+        // <param name="value"> 64-bit <see cref="long"/> value </param>
+        // <param name="type"> customized field type: must have <see cref="FieldType.NumericType"/>
+        //         of <see cref="NumericType.INT64"/>. </param>
+        // <returns>The field that was added to this <see cref="Document"/>.</returns>
+        // <exception cref="ArgumentNullException"> if this <paramref name="document"/>, the field <paramref name="name"/> or <paramref name="type"/> is <c>null</c>. </exception>
+        // <exception cref="ArgumentException"> if the field type does not have a
+        // <see cref="FieldType.NumericType"/> of <see cref="NumericType.INT64"/> </exception>
         //public static LongField AddLongField(this Document document, string name, long value, FieldType type)
         //{
         //    if (document is null)

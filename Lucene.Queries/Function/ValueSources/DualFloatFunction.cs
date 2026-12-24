@@ -4,6 +4,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.ValueSource"/> implementation which wraps two ValueSources and applies an
+/// extendable float function to their values.
+/// </summary>
 public abstract class DualFloatFunction : ValueSource
 {
     protected readonly ValueSource a;
@@ -40,7 +44,7 @@ public abstract class DualFloatFunction : ValueSource
         }
 
         /// <summary>
-        /// True if and only if <em>all</em> of the wrapped {@link FunctionValues} <code>exists</code>
+        /// True if and only if <i>all</i> of the wrapped <see cref="Lucene.Queries.Function.FunctionValues"/> <c>exists</c>
         /// for the specified doc
         /// </summary>
         public override bool Exists(int doc)

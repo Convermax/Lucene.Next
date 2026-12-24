@@ -2,16 +2,20 @@ using System.Collections.Concurrent;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// InfoStream implementation that logs every message using Java Utils Logging (JUL) with the
+/// supplied log level.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class JavaLoggingInfoStream : InfoStream
 {
     private readonly ConcurrentDictionary<string, Logger> cache = new ConcurrentDictionary<string, Logger>();
     private readonly Func<string, string> componentToLoggerName;
     private readonly Level level;
     /// <summary>
-    /// Gets an implementation using the given log level with a default prefix {@code
-    /// "lucene."}.
+    /// Gets an implementation using the given log level with a default prefix <c>"lucene."</c>.
     /// </summary>
-    /// <param name = "level">Requested log level to be used while logging</param>
+    /// <param name="level">Requested log level to be used while logging</param>
     public JavaLoggingInfoStream(Level level) : this("lucene.", level)
     {
     }

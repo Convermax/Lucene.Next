@@ -5,6 +5,9 @@ using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// 2D rectangle implementation containing cartesian spatial logic.
+/// </summary>
 internal sealed class Rectangle2D : Component2D
 {
     private readonly double minX;

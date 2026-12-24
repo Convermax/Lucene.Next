@@ -4,6 +4,18 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// <para>
+/// Generates an iterator that spans repeating instances of a sub-iterator, avoiding minimization.
+/// This is useful for repeated terms within an unordered interval, for example, ensuring that
+/// multiple iterators do not match on a single term.
+/// </para>
+/// <para>
+/// The generated iterators have a specialized <see cref="IntervalIterator.Width()"/> implementation
+/// that sums up the widths of the individual sub-iterators, rather than just returning the full span
+/// of the iterator.
+/// </para>
+/// </summary>
 internal class RepeatingIntervalsSource : IntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource @in, int childCount)

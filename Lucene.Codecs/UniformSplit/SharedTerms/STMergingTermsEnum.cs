@@ -3,13 +3,18 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// Combines <see cref="PostingsEnum"/> for the same term for a given field from multiple segments. It is
+/// used during segment merging.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class STMergingTermsEnum : BaseTermsEnum
 {
     protected readonly string fieldName;
     protected readonly MultiSegmentsPostingsEnum multiPostingsEnum;
     protected BytesRef term;
     /// <summary>
-    /// Constructs a {@link STMergingTermsEnum} for a given field.
+    /// Constructs a <see cref="STMergingTermsEnum"/> for a given field.
     /// </summary>
     internal STMergingTermsEnum(string fieldName, int numSegments)
     {
@@ -18,10 +23,9 @@ internal class STMergingTermsEnum : BaseTermsEnum
     }
 
     /// <summary>
-    /// Resets this {@link STMergingTermsEnum} with a new term and its list of {@link
-    /// STUniformSplitTermsWriter.SegmentPostings} to combine.
+    /// Resets this <see cref="STMergingTermsEnum"/> with a new term and its list of <see cref="Lucene.Codecs.UniformSplit.SharedTerms.STUniformSplitTermsWriter.SegmentPostings"/> to combine.
     /// </summary>
-    /// <param name = "segmentPostings">List sorted by segment index.</param>
+    /// <param name="segmentPostings">List sorted by segment index.</param>
     internal virtual void Reset(BytesRef term, IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostings)
     {
         this.term = term;
@@ -90,12 +94,14 @@ internal class STMergingTermsEnum : BaseTermsEnum
     }
 
     /// <summary>
-    /// Combines multiple segments {@link PostingsEnum} as a single {@link PostingsEnum}, for one field
+    /// <para>
+    /// Combines multiple segments <see cref="PostingsEnum"/> as a single <see cref="PostingsEnum"/>, for one field
     /// and one term.
-    ///
-    /// <p>This {@link PostingsEnum} does not extend {@link
-    /// lucene.index.FilterLeafReader.FilterPostingsEnum} because it updates the delegate
+    /// </para>
+    /// <para>
+    /// This <see cref="PostingsEnum"/> does not extend <c>lucene.index.FilterLeafReader.FilterPostingsEnum</c> because it updates the delegate
     /// for each segment.
+    /// </para>
     /// </summary>
     protected class MultiSegmentsPostingsEnum : PostingsEnum
     {
@@ -114,9 +120,9 @@ internal class STMergingTermsEnum : BaseTermsEnum
         }
 
         /// <summary>
-        /// Resets/reuse this {@link PostingsEnum}.
+        /// Resets/reuse this <see cref="PostingsEnum"/>.
         /// </summary>
-        /// <param name = "segmentPostingsList">List of segment postings ordered by segment index.</param>
+        /// <param name="segmentPostingsList">List of segment postings ordered by segment index.</param>
         internal virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
         {
             if (Asserts.Enabled && !(segmentPostingsList is List<STUniformSplitTermsWriter.SegmentPostings>))

@@ -1,19 +1,23 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Dirichlet Priors normalization
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class NormalizationH3 : Normalization
 {
     private readonly float mu;
     /// <summary>
-    /// Calls {@link #NormalizationH3(float) NormalizationH3(800)}
+    /// Calls <see cref="NormalizationH3">NormalizationH3(800)</see>
     /// </summary>
     public NormalizationH3() : this(800F)
     {
     }
 
     /// <summary>
-    /// Creates NormalizationH3 with the supplied parameter <code>&mu;</code>.
+    /// Creates NormalizationH3 with the supplied parameter <c>μ</c>.
     /// </summary>
-    /// <param name = "mu">smoothing parameter <code>&mu;</code></param>
+    /// <param name="mu">smoothing parameter <c>μ</c></param>
     public NormalizationH3(float mu)
     {
         if (float.IsFinite(mu) == false || mu < 0)
@@ -40,9 +44,9 @@ public class NormalizationH3 : Normalization
     }
 
     /// <summary>
-    /// Returns the parameter <code>&mu;</code>
+    /// Returns the parameter <c>μ</c>
     /// </summary>
-    /// <remarks>@see#NormalizationH3(float)</remarks>
+    /// <seealso cref="NormalizationH3"/>
     public virtual float GetMu()
     {
         return mu;

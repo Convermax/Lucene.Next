@@ -4,6 +4,9 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Factory for creating basic term queries
+/// </summary>
 public class BasicQueryFactory
 {
     public BasicQueryFactory(int maxBasicQueries)

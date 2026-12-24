@@ -8,6 +8,9 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Distance query for <see cref="LatLonPoint"/>.
+/// </summary>
 internal sealed class LatLonPointDistanceQuery : Query
 {
     internal readonly string field;

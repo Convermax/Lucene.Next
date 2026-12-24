@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Base class for span-based queries.
+/// </summary>
 public abstract class SpanQuery : Query
 {
     /// <summary>
@@ -11,9 +14,9 @@ public abstract class SpanQuery : Query
     public abstract string GetField();
     public abstract override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost);
     /// <summary>
-    /// Build a map of terms to {@link TermStates}, for use in constructing SpanWeights
+    /// Build a map of terms to <see cref="TermStates"/>, for use in constructing SpanWeights
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static IDictionary<Term, TermStates> GetTermStates(params SpanWeight[] weights)
     {
         IDictionary<Term, TermStates> terms = new TreeMap<Term, TermStates>();
@@ -26,9 +29,9 @@ public abstract class SpanQuery : Query
     }
 
     /// <summary>
-    /// Build a map of terms to {@link TermStates}, for use in constructing SpanWeights
+    /// Build a map of terms to <see cref="TermStates"/>, for use in constructing SpanWeights
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static IDictionary<Term, TermStates> GetTermStates(ICollection<SpanWeight> weights)
     {
         IDictionary<Term, TermStates> terms = new TreeMap<Term, TermStates>();

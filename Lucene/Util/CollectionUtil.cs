@@ -1,5 +1,11 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Methods for manipulating (sorting) and creating collections. Sort methods work directly on the
+/// supplied lists and don't copy to/from arrays before/after. For medium size collections as used in
+/// the Lucene indexer that is much more efficient.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class CollectionUtil
 {
     // no instance
@@ -95,12 +101,12 @@ public sealed class CollectionUtil
     }
 
     /// <summary>
-    /// Sorts the given random access {@link List} using the {@link Comparator}. The list must
-    /// implement {@link RandomAccess}. This method uses the intro sort algorithm, but falls back to
+    /// Sorts the given random access <see cref="IList{T}"/> using the <see cref="IComparer{T}"/>. The list must
+    /// implement <c>RandomAccess</c>. This method uses the intro sort algorithm, but falls back to
     /// insertion sort for small lists.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if list is e.g. a linked list without random access.</exception>
-    /// <remarks>@seeIntroSorter</remarks>
+    /// <exception cref="ArgumentException">if list is e.g. a linked list without random access.</exception>
+    /// <seealso cref="IntroSorter"/>
     public static void IntroSort<T>(IList<T> list, IComparer<T> comp)
     {
         int size = list.Count;
@@ -110,12 +116,11 @@ public sealed class CollectionUtil
     }
 
     /// <summary>
-    /// Sorts the given random access {@link List} in natural order. The list must implement {@link
-    /// RandomAccess}. This method uses the intro sort algorithm, but falls back to insertion sort for
+    /// Sorts the given random access <see cref="IList{T}"/> in natural order. The list must implement <c>RandomAccess</c>. This method uses the intro sort algorithm, but falls back to insertion sort for
     /// small lists.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if list is e.g. a linked list without random access.</exception>
-    /// <remarks>@seeIntroSorter</remarks>
+    /// <exception cref="ArgumentException">if list is e.g. a linked list without random access.</exception>
+    /// <seealso cref="IntroSorter"/>
     public static void IntroSort<T>(IList<T> list)
         where T : IComparable<T>
     {
@@ -127,12 +132,12 @@ public sealed class CollectionUtil
 
     // Tim sorts:
     /// <summary>
-    /// Sorts the given random access {@link List} using the {@link Comparator}. The list must
-    /// implement {@link RandomAccess}. This method uses the Tim sort algorithm, but falls back to
+    /// Sorts the given random access <see cref="IList{T}"/> using the <see cref="IComparer{T}"/>. The list must
+    /// implement <c>RandomAccess</c>. This method uses the Tim sort algorithm, but falls back to
     /// binary sort for small lists.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if list is e.g. a linked list without random access.</exception>
-    /// <remarks>@seeTimSorter</remarks>
+    /// <exception cref="ArgumentException">if list is e.g. a linked list without random access.</exception>
+    /// <seealso cref="TimSorter"/>
     public static void TimSort<T>(IList<T> list, IComparer<T> comp)
     {
         int size = list.Count;
@@ -142,12 +147,11 @@ public sealed class CollectionUtil
     }
 
     /// <summary>
-    /// Sorts the given random access {@link List} in natural order. The list must implement {@link
-    /// RandomAccess}. This method uses the Tim sort algorithm, but falls back to binary sort for small
+    /// Sorts the given random access <see cref="IList{T}"/> in natural order. The list must implement <c>RandomAccess</c>. This method uses the Tim sort algorithm, but falls back to binary sort for small
     /// lists.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if list is e.g. a linked list without random access.</exception>
-    /// <remarks>@seeTimSorter</remarks>
+    /// <exception cref="ArgumentException">if list is e.g. a linked list without random access.</exception>
+    /// <seealso cref="TimSorter"/>
     public static void TimSort<T>(IList<T> list)
         where T : IComparable<T>
     {

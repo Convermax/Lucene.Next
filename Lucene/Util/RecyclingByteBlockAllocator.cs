@@ -1,5 +1,15 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Util.ByteBlockPool.Allocator"/> implementation that recycles unused byte blocks in a buffer and
+/// reuses them in subsequent calls to <c>GetByteBlock()</c>.
+/// </para>
+/// <para>
+/// Note: This class is not thread-safe
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
 {
     private byte[][] freeByteBlocks;
@@ -8,10 +18,10 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     private readonly Counter bytesUsed;
     public static readonly int DEFAULT_BUFFERED_BLOCKS = 64;
     /// <summary>
-    /// Creates a new {@link RecyclingByteBlockAllocator}
+    /// Creates a new <see cref="Lucene.Util.RecyclingByteBlockAllocator"/>
     /// </summary>
-    /// <param name = "maxBufferedBlocks">maximum number of buffered byte block</param>
-    /// <param name = "bytesUsed">{@link Counter} reference counting internally allocated bytes</param>
+    /// <param name="maxBufferedBlocks">maximum number of buffered byte block</param>
+    /// <param name="bytesUsed"><see cref="Counter"/> reference counting internally allocated bytes</param>
     public RecyclingByteBlockAllocator(int maxBufferedBlocks, Counter bytesUsed) : base(ByteBlockPool.BYTE_BLOCK_SIZE)
     {
         freeByteBlocks = new byte[maxBufferedBlocks][];
@@ -20,17 +30,16 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     }
 
     /// <summary>
-    /// Creates a new {@link RecyclingByteBlockAllocator}.
+    /// Creates a new <see cref="Lucene.Util.RecyclingByteBlockAllocator"/>.
     /// </summary>
-    /// <param name = "maxBufferedBlocks">maximum number of buffered byte block</param>
+    /// <param name="maxBufferedBlocks">maximum number of buffered byte block</param>
     public RecyclingByteBlockAllocator(int maxBufferedBlocks) : this(maxBufferedBlocks, Counter.NewCounter(false))
     {
     }
 
     /// <summary>
-    /// Creates a new {@link RecyclingByteBlockAllocator} with a block size of {@link
-    /// ByteBlockPool#BYTE_BLOCK_SIZE}, upper buffered docs limit of {@link #DEFAULT_BUFFERED_BLOCKS}
-    /// ({@value #DEFAULT_BUFFERED_BLOCKS}).
+    /// Creates a new <see cref="Lucene.Util.RecyclingByteBlockAllocator"/> with a block size of <see cref="ByteBlockPool.BYTE_BLOCK_SIZE"/>, upper buffered docs limit of <see cref="DEFAULT_BUFFERED_BLOCKS"/>
+    /// (<see cref="DEFAULT_BUFFERED_BLOCKS"/>).
     /// </summary>
     public RecyclingByteBlockAllocator() : this(DEFAULT_BUFFERED_BLOCKS, Counter.NewCounter(false))
     {
@@ -85,9 +94,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
         return freeBlocks;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>the number of bytes currently allocated by this {@link Allocator}</returns>
+    /// <returns>the number of bytes currently allocated by this <c>Allocator</c></returns>
     public long BytesUsed()
     {
         return bytesUsed.Get();

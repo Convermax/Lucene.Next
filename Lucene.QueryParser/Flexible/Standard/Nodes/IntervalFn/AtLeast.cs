@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.AtLeast(int, IntervalsSource[])</c>.
+/// </summary>
 public class AtLeast : IntervalFunction
 {
     private readonly int minShouldMatch;

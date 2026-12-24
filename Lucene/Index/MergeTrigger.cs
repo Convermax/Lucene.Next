@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// MergeTrigger is passed to <c>MergePolicy.FindMerges(MergeTrigger, SegmentInfos, MergeContext)</c> to indicate the event that triggered the merge.
+/// </summary>
 public enum MergeTrigger
 {
     /// <summary>
@@ -32,7 +35,7 @@ public enum MergeTrigger
     /// </summary>
     GET_READER,
     /// <summary>
-    /// Merge was triggered by an {@link IndexWriter#addIndexes(CodecReader...)} operation
+    /// Merge was triggered by an <see cref="IndexWriter.AddIndexes(CodecReader[])"/> operation
     /// </summary>
     ADD_INDEXES
 }

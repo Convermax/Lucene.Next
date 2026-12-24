@@ -3,6 +3,9 @@ using Lucene.Queries.Function.DocValues;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Function that returns a constant double value for every document.
+/// </summary>
 public class DoubleConstValueSource : ConstNumberSource
 {
     internal readonly double constant;

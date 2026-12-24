@@ -131,7 +131,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     }
 
     /// <summary>
-    /// A visitor that copies every field it sees in the provided {@link StoredFieldsWriter}.
+    /// A visitor that copies every field it sees in the provided <see cref="StoredFieldsWriter"/>.
     /// </summary>
     private class CopyVisitor : StoredFieldVisitor
     {

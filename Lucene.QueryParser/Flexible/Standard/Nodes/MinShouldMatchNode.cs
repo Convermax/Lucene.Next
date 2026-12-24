@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// Node that represents a minimum-should-match restriction on a <see cref="GroupQueryNode"/>.
+/// </summary>
 public class MinShouldMatchNode : QueryNodeImpl
 {
     public readonly int minShouldMatch;

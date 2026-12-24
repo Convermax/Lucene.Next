@@ -5,10 +5,27 @@ using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="Query"/> that blends index statistics across multiple terms. This is particularly useful
+/// when several terms should produce identical scores, regardless of their index statistics.
+/// </para>
+/// <para>
+/// For instance imagine that you are resolving synonyms at search time, all terms should produce
+/// identical scores instead of the default behavior, which tends to give higher scores to rare
+/// terms.
+/// </para>
+/// <para>
+/// An other useful use-case is cross-field search: imagine that you would like to search for
+/// <c>john</c> on two fields: <c>first_name</c> and <c>last_name</c>. You might not want to give
+/// a higher weight to matches on the field where <c>john</c> is rarer, in which case <see cref="BlendedTermQuery"/> would help as well.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class BlendedTermQuery : Query
 {
     /// <summary>
-    /// A Builder for {@link BlendedTermQuery}.
+    /// A Builder for <see cref="BlendedTermQuery"/>.
     /// </summary>
     public class Builder
     {
@@ -25,10 +42,9 @@ public sealed class BlendedTermQuery : Query
         }
 
         /// <summary>
-        /// Set the {@link RewriteMethod}. Default is to use {@link
-        /// BlendedTermQuery#DISJUNCTION_MAX_REWRITE}.
+        /// Set the <c>RewriteMethod</c>. Default is to use <see cref="BlendedTermQuery.DISJUNCTION_MAX_REWRITE"/>.
         /// </summary>
-        /// <remarks>@seeRewriteMethod</remarks>
+        /// <remarks>See <c>RewriteMethod</c></remarks>
         public virtual Builder SetRewriteMethod(RewriteMethod rewriteMethod)
         {
             this.rewriteMethod = rewriteMethod;
@@ -36,17 +52,17 @@ public sealed class BlendedTermQuery : Query
         }
 
         /// <summary>
-        /// Add a new {@link Term} to this builder, with a default boost of {@code 1}.
+        /// Add a new <see cref="Term"/> to this builder, with a default boost of <c>1</c>.
         /// </summary>
-        /// <remarks>@see#add(Term, float)</remarks>
+        /// <seealso cref="Add(Term, float)"/>
         public virtual Builder Add(Term term)
         {
             return Add(term, 1F);
         }
 
         /// <summary>
-        /// Add a {@link Term} with the provided boost. The higher the boost, the more this term will
-        /// contribute to the overall score of the {@link BlendedTermQuery}.
+        /// Add a <see cref="Term"/> with the provided boost. The higher the boost, the more this term will
+        /// contribute to the overall score of the <see cref="BlendedTermQuery"/>.
         /// </summary>
         public virtual Builder Add(Term term, float boost)
         {
@@ -54,8 +70,8 @@ public sealed class BlendedTermQuery : Query
         }
 
         /// <summary>
-        /// Expert: Add a {@link Term} with the provided boost and context. This method is useful if you
-        /// already have a {@link TermStates} object constructed for the given term.
+        /// Expert: Add a <see cref="Term"/> with the provided boost and context. This method is useful if you
+        /// already have a <see cref="TermStates"/> object constructed for the given term.
         /// </summary>
         public virtual Builder Add(Term term, float boost, TermStates context)
         {
@@ -75,7 +91,7 @@ public sealed class BlendedTermQuery : Query
         }
 
         /// <summary>
-        /// Build the {@link BlendedTermQuery}.
+        /// Build the <see cref="BlendedTermQuery"/>.
         /// </summary>
         public virtual BlendedTermQuery Build()
         {
@@ -84,13 +100,11 @@ public sealed class BlendedTermQuery : Query
     }
 
     /// <summary>
-    /// A {@link RewriteMethod} defines how queries for individual terms should be merged.
+    /// A <see cref="RewriteMethod"/> defines how queries for individual terms should be merged.
     /// </summary>
-    /// <remarks>
-    /// @lucene.experimental
-    /// @seeBlendedTermQuery#BOOLEAN_REWRITE
-    /// @seeBlendedTermQuery.DisjunctionMaxRewrite
-    /// </remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="BlendedTermQuery.BOOLEAN_REWRITE"/>
+    /// <seealso cref="Lucene.Search.BlendedTermQuery.DisjunctionMaxRewrite"/>
     public abstract class RewriteMethod
     {
         /// <summary>
@@ -101,14 +115,13 @@ public sealed class BlendedTermQuery : Query
         }
 
         /// <summary>
-        /// Merge the provided sub queries into a single {@link Query} object.
+        /// Merge the provided sub queries into a single <see cref="Query"/> object.
         /// </summary>
         public abstract Query Rewrite(Query[] subQueries);
     }
 
     /// <summary>
-    /// A {@link RewriteMethod} that adds all sub queries to a {@link BooleanQuery}. This {@link
-    /// RewriteMethod} is useful when matching on several fields is considered better than having a
+    /// A <see cref="RewriteMethod"/> that adds all sub queries to a <see cref="BooleanQuery"/>. This <see cref="RewriteMethod"/> is useful when matching on several fields is considered better than having a
     /// good match on a single field.
     /// </summary>
     public static readonly RewriteMethod BOOLEAN_REWRITE = new AnonymousRewriteMethod();
@@ -127,18 +140,18 @@ public sealed class BlendedTermQuery : Query
     }
 
     /// <summary>
-    /// A {@link RewriteMethod} that creates a {@link DisjunctionMaxQuery} out of the sub queries. This
-    /// {@link RewriteMethod} is useful when having a good match on a single field is considered better
+    /// A <see cref="RewriteMethod"/> that creates a <see cref="DisjunctionMaxQuery"/> out of the sub queries. This
+    /// <see cref="RewriteMethod"/> is useful when having a good match on a single field is considered better
     /// than having average matches on several fields.
     /// </summary>
     public class DisjunctionMaxRewrite : RewriteMethod
     {
         private readonly float tieBreakerMultiplier;
         /// <summary>
-        /// This {@link RewriteMethod} will create {@link DisjunctionMaxQuery} instances that have the
+        /// This <c>RewriteMethod</c> will create <see cref="DisjunctionMaxQuery"/> instances that have the
         /// provided tie breaker.
         /// </summary>
-        /// <remarks>@seeDisjunctionMaxQuery</remarks>
+        /// <seealso cref="DisjunctionMaxQuery"/>
         public DisjunctionMaxRewrite(float tieBreakerMultiplier)
         {
             this.tieBreakerMultiplier = tieBreakerMultiplier;
@@ -167,7 +180,7 @@ public sealed class BlendedTermQuery : Query
     }
 
     /// <summary>
-    /// {@link DisjunctionMaxRewrite} instance with a tie-breaker of {@code 0.01}.
+    /// <see cref="DisjunctionMaxRewrite"/> instance with a tie-breaker of <c>0.01</c>.
     /// </summary>
     public static readonly RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewrite(0.01F);
     private readonly Term[] terms;

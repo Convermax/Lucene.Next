@@ -7,14 +7,11 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// KNN search on top of 2D lat/lon indexed points.
+/// </summary>
 internal class NearestNeighbor
 {
-    /// <summary>
-    /// </summary>
-    /// <param name = "distanceSortKey">The closest distance from a point in this cell to the query point,
-    ///     computed as a sort key through {@link SloppyMath#haversinSortKey}. Note that this is an
-    ///     approximation to the closest distance, and there could be a point in the cell that is
-    ///     closer.</param>
     record Cell : IComparable<Cell>
     {
         public PointValues.PointTree index;
@@ -22,6 +19,10 @@ internal class NearestNeighbor
         public byte[] minPacked;
         public byte[] maxPacked;
         public double distanceSortKey;
+        /// <param name="distanceSortKey">The closest distance from a point in this cell to the query point,
+        ///     computed as a sort key through <c>SloppyMath.HaversinSortKey</c>. Note that this is an
+        ///     approximation to the closest distance, and there could be a point in the cell that is
+        ///     closer.</param>
         public Cell(PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
         {
             this.index = index;
@@ -187,14 +188,13 @@ internal class NearestNeighbor
     }
 
     /// <summary>
-    /// Holds one hit from {@link NearestNeighbor#nearest}
+    /// Holds one hit from <see cref="NearestNeighbor.Nearest"/>
     /// </summary>
     internal class NearestHit
     {
         public int docID;
         /// <summary>
-        /// The distance from the hit to the query point, computed as a sort key through {@link
-        /// SloppyMath#haversinSortKey}.
+        /// The distance from the hit to the query point, computed as a sort key through <c>SloppyMath.HaversinSortKey</c>.
         /// </summary>
         public double distanceSortKey;
         public override string ToString()

@@ -5,10 +5,36 @@ using static Lucene.Documents.RangeFieldQuery;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed InetAddress Range Field
+/// </para>
+/// <para>
+/// This field indexes an <c>InetAddress</c> range defined as a min/max pairs. It is single
+/// dimension only (indexed as two 16 byte paired values).
+/// </para>
+/// <para>
+/// Multiple values are supported.
+/// </para>
+/// <para>
+/// This field defines the following static factory methods for common search operations over Ip
+/// Ranges
+/// </para>
+/// <list type="bullet">
+/// <item><description>newIntersectsQuery() matches ip ranges that intersect the
+///       defined search range.</description></item>
+/// <item><description>newWithinQuery() matches ip ranges that are within the defined
+///       search range.</description></item>
+/// <item><description>newContainsQuery() matches ip ranges that contain the defined
+///       search range.</description></item>
+/// <item><description>newCrossesQuery() matches ip ranges that cross the defined search
+///       range</description></item>
+/// </list>
+/// </summary>
 public class InetAddressRange : Field
 {
     /// <summary>
-    /// The number of bytes per dimension : sync w/ {@code InetAddressPoint}
+    /// The number of bytes per dimension : sync w/ <c>InetAddressPoint</c>
     /// </summary>
     public static readonly int BYTES = InetAddressPoint.BYTES;
     private static readonly FieldType TYPE;
@@ -22,9 +48,9 @@ public class InetAddressRange : Field
     /// <summary>
     /// Create a new InetAddressRange from min/max value
     /// </summary>
-    /// <param name = "name">field name. must not be null.</param>
-    /// <param name = "min">range min value; defined as an {@code InetAddress}</param>
-    /// <param name = "max">range max value; defined as an {@code InetAddress}</param>
+    /// <param name="name">field name. must not be null.</param>
+    /// <param name="min">range min value; defined as an <c>InetAddress</c></param>
+    /// <param name="max">range max value; defined as an <c>InetAddress</c></param>
     public InetAddressRange(string name, IPAddress min, IPAddress max) : base(name, TYPE)
     {
         SetRangeValues(min, max);
@@ -33,8 +59,8 @@ public class InetAddressRange : Field
     /// <summary>
     /// Change (or set) the min/max values of the field.
     /// </summary>
-    /// <param name = "min">range min value; defined as an {@code InetAddress}</param>
-    /// <param name = "max">range max value; defined as an {@code InetAddress}</param>
+    /// <param name="min">range min value; defined as an <c>InetAddress</c></param>
+    /// <param name="max">range max value; defined as an <c>InetAddress</c></param>
     public virtual void SetRangeValues(IPAddress min, IPAddress max)
     {
         byte[] bytes;
@@ -80,13 +106,13 @@ public class InetAddressRange : Field
     }
 
     /// <summary>
-    /// Create a query for matching indexed ip ranges that {@code INTERSECT} the defined range.
+    /// Create a query for matching indexed ip ranges that <c>INTERSECT</c> the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">range min value; provided as an {@code InetAddress}</param>
-    /// <param name = "max">range max value; provided as an {@code InetAddress}</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">range min value; provided as an <c>InetAddress</c></param>
+    /// <param name="max">range max value; provided as an <c>InetAddress</c></param>
     /// <returns>query for matching intersecting ranges (overlap, within, crosses, or contains)</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewIntersectsQuery(string field, IPAddress min, IPAddress max)
     {
@@ -94,13 +120,13 @@ public class InetAddressRange : Field
     }
 
     /// <summary>
-    /// Create a query for matching indexed ip ranges that {@code CONTAINS} the defined range.
+    /// Create a query for matching indexed ip ranges that <c>CONTAINS</c> the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">range min value; provided as an {@code InetAddress}</param>
-    /// <param name = "max">range max value; provided as an {@code InetAddress}</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">range min value; provided as an <c>InetAddress</c></param>
+    /// <param name="max">range max value; provided as an <c>InetAddress</c></param>
     /// <returns>query for matching intersecting ranges (overlap, within, crosses, or contains)</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewContainsQuery(string field, IPAddress min, IPAddress max)
     {
@@ -108,13 +134,13 @@ public class InetAddressRange : Field
     }
 
     /// <summary>
-    /// Create a query for matching indexed ip ranges that are {@code WITHIN} the defined range.
+    /// Create a query for matching indexed ip ranges that are <c>WITHIN</c> the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">range min value; provided as an {@code InetAddress}</param>
-    /// <param name = "max">range max value; provided as an {@code InetAddress}</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">range min value; provided as an <c>InetAddress</c></param>
+    /// <param name="max">range max value; provided as an <c>InetAddress</c></param>
     /// <returns>query for matching intersecting ranges (overlap, within, crosses, or contains)</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewWithinQuery(string field, IPAddress min, IPAddress max)
     {
@@ -122,13 +148,13 @@ public class InetAddressRange : Field
     }
 
     /// <summary>
-    /// Create a query for matching indexed ip ranges that {@code CROSS} the defined range.
+    /// Create a query for matching indexed ip ranges that <c>CROSS</c> the defined range.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">range min value; provided as an {@code InetAddress}</param>
-    /// <param name = "max">range max value; provided as an {@code InetAddress}</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="min">range min value; provided as an <c>InetAddress</c></param>
+    /// <param name="max">range max value; provided as an <c>InetAddress</c></param>
     /// <returns>query for matching intersecting ranges (overlap, within, crosses, or contains)</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>min</c> or <c>max</c> is
     ///     invalid</exception>
     public static Query NewCrossesQuery(string field, IPAddress min, IPAddress max)
     {

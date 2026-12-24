@@ -2,6 +2,9 @@ using System.Globalization;
 
 namespace Lucene.Analysis.Br;
 
+/// <summary>
+/// A stemmer for Brazilian Portuguese words.
+/// </summary>
 internal class BrazilianStemmer
 {
     private static readonly CultureInfo locale = CultureInfo.GetCultureInfo("pt-BR");
@@ -18,10 +21,10 @@ internal class BrazilianStemmer
     }
 
     /// <summary>
-    /// Stems the given term to an unique <code>discriminator</code>.
+    /// Stems the given term to an unique <c>discriminator</c>.
     /// </summary>
-    /// <param name = "term">The term that should be stemmed.</param>
-    /// <returns>Discriminator for <code>term</code></returns>
+    /// <param name="term">The term that should be stemmed.</param>
+    /// <returns>Discriminator for <c>term</c></returns>
     public virtual string Stem(string term)
     {
         // altered the term
@@ -98,10 +101,13 @@ internal class BrazilianStemmer
     }
 
     /// <summary>
+    /// <para>
     /// Gets R1
-    ///
-    /// <p>R1 - is the region after the first non-vowel following a vowel, or is the null region at the
+    /// </para>
+    /// <para>
+    /// R1 - is the region after the first non-vowel following a vowel, or is the null region at the
     /// end of the word if there is no such non-vowel.
+    /// </para>
     /// </summary>
     /// <returns>null or a string representing R1</returns>
     private string GetR1(string value)
@@ -147,15 +153,21 @@ internal class BrazilianStemmer
     }
 
     /// <summary>
+    /// <para>
     /// Gets RV
-    ///
-    /// <p>RV - IF the second letter is a consonant, RV is the region after the next following vowel,
-    ///
-    /// <p>OR if the first two letters are vowels, RV is the region after the next consonant,
-    ///
-    /// <p>AND otherwise (consonant-vowel case) RV is the region after the third letter.
-    ///
-    /// <p>BUT RV is the end of the word if this positions cannot be found.
+    /// </para>
+    /// <para>
+    /// RV - IF the second letter is a consonant, RV is the region after the next following vowel,
+    /// </para>
+    /// <para>
+    /// OR if the first two letters are vowels, RV is the region after the next consonant,
+    /// </para>
+    /// <para>
+    /// AND otherwise (consonant-vowel case) RV is the region after the third letter.
+    /// </para>
+    /// <para>
+    /// BUT RV is the end of the word if this positions cannot be found.
+    /// </para>
     /// </summary>
     /// <returns>null or a string representing RV</returns>
     private string GetRV(string value)
@@ -662,9 +674,12 @@ internal class BrazilianStemmer
     }
 
     /// <summary>
+    /// <para>
     /// Verb suffixes.
-    ///
-    /// <p>Search for the longest among the following suffixes in RV, and if found, delete.
+    /// </para>
+    /// <para>
+    /// Search for the longest among the following suffixes in RV, and if found, delete.
+    /// </para>
     /// </summary>
     /// <returns>false if no ending was removed</returns>
     private bool Step2()
@@ -1397,9 +1412,12 @@ internal class BrazilianStemmer
     }
 
     /// <summary>
+    /// <para>
     /// Residual suffix
-    ///
-    /// <p>If the word ends with one of the suffixes (os a i o á í ó) in RV, delete it
+    /// </para>
+    /// <para>
+    /// If the word ends with one of the suffixes (os a i o á í ó) in RV, delete it
+    /// </para>
     /// </summary>
     private void Step4()
     {
@@ -1431,10 +1449,13 @@ internal class BrazilianStemmer
     }
 
     /// <summary>
+    /// <para>
     /// If the word ends with one of ( e é ê) in RV,delete it, and if preceded by 'gu' (or 'ci') with
     /// the 'u' (or 'i') in RV, delete the 'u' (or 'i')
-    ///
-    /// <p>Or if the word ends ç remove the cedilha
+    /// </para>
+    /// <para>
+    /// Or if the word ends ç remove the cedilha
+    /// </para>
     /// </summary>
     private void Step5()
     {

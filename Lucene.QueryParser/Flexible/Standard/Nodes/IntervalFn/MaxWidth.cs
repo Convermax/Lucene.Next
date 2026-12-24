@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.Maxwidth(int, IntervalsSource)</c>.
+/// </summary>
 public class MaxWidth : IntervalFunction
 {
     private readonly int width;

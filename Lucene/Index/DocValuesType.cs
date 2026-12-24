@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// DocValues types. Note that DocValues is strongly typed, so a field cannot have different types
+/// across different documents.
+/// </summary>
 public enum DocValuesType
 {
     /// <summary>
@@ -18,18 +22,18 @@ public enum DocValuesType
     /// <summary>
     /// A pre-sorted byte[]. Fields with this type only store distinct byte values and store an
     /// additional offset pointer per document to dereference the shared byte[]. The stored byte[] is
-    /// presorted and allows access via document id, ordinal and by-value. Values must be {@code <  =  ///3 2 7 6 6 } bytes.
+    /// presorted and allows access via document id, ordinal and by-value. Values must be <c>&lt;= 32766</c> bytes.
     /// </summary>
     SORTED,
     /// <summary>
     /// A pre-sorted Number[]. Fields with this type store numeric values in sorted order according to
-    /// {@link Long#compare(long, long)}.
+    /// <c>long.Compare(long, long)</c>.
     /// </summary>
     SORTED_NUMERIC,
     /// <summary>
     /// A pre-sorted Set&lt;byte[]&gt;. Fields with this type only store distinct byte values and store
     /// additional offset pointers per document to dereference the shared byte[]s. The stored byte[] is
-    /// presorted and allows access via document id, ordinal and by-value. Values must be {@code <  =  ///3 2 7 6 6 } bytes.
+    /// presorted and allows access via document id, ordinal and by-value. Values must be <c>&lt;= 32766</c> bytes.
     /// </summary>
     SORTED_SET
     // --------------------

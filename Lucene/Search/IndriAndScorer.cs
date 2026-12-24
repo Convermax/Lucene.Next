@@ -1,5 +1,9 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Combines scores of subscorers. If a subscorer does not contain the docId, a smoothing score is
+/// calculated for that document/subscorer combination.
+/// </summary>
 public class IndriAndScorer : IndriDisjunctionScorer
 {
     internal IndriAndScorer(IList<Scorer> subScorers, ScoreMode scoreMode, float boost) : base(subScorers, scoreMode, boost)

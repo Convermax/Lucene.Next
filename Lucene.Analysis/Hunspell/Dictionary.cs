@@ -8,6 +8,9 @@ using static Lucene.Analysis.Hunspell.SortingStrategy;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// In-memory structure for the dictionary (.dic) and affix (.aff) data of a hunspell dictionary.
+/// </summary>
 public class Dictionary
 {
     // Derived from woorm/LibreOffice dictionaries.
@@ -60,7 +63,7 @@ public class Dictionary
     // empty data at 0
     internal readonly IList<string> morphData = new List<string>(Collections.SingletonList(""));
     /// <summary>
-    /// we set this during sorting, so we know to add an extra int (index in {@link #morphData}) to FST
+    /// we set this during sorting, so we know to add an extra int (index in <c>MorphData</c>) to FST
     /// output
     /// </summary>
     internal bool hasCustomMorphData;
@@ -111,12 +114,12 @@ public class Dictionary
     /// Creates a new Dictionary containing the information read from the provided InputStreams to
     /// hunspell affix and dictionary files. You have to close the provided InputStreams yourself.
     /// </summary>
-    /// <param name = "tempDir">Directory to use for offline sorting</param>
-    /// <param name = "tempFileNamePrefix">prefix to use to generate temp file names</param>
-    /// <param name = "affix">InputStream for reading the hunspell affix file (won't be closed).</param>
-    /// <param name = "dictionary">InputStream for reading the hunspell dictionary file (won't be closed).</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the InputStreams</exception>
-    /// <exception cref = "ParseException">Can be thrown if the content of the files does not meet expected formats</exception>
+    /// <param name="tempDir">Directory to use for offline sorting</param>
+    /// <param name="tempFileNamePrefix">prefix to use to generate temp file names</param>
+    /// <param name="affix">InputStream for reading the hunspell affix file (won't be closed).</param>
+    /// <param name="dictionary">InputStream for reading the hunspell dictionary file (won't be closed).</param>
+    /// <exception cref="IOException">Can be thrown while reading from the InputStreams</exception>
+    /// <exception cref="FormatException">Can be thrown if the content of the files does not meet expected formats</exception>
     public Dictionary(Directory tempDir, string tempFileNamePrefix, Stream affix, Stream dictionary) : this(tempDir, tempFileNamePrefix, affix, Collections.SingletonList(dictionary), false)
     {
     }
@@ -125,12 +128,12 @@ public class Dictionary
     /// Creates a new Dictionary containing the information read from the provided InputStreams to
     /// hunspell affix and dictionary files. You have to close the provided InputStreams yourself.
     /// </summary>
-    /// <param name = "tempDir">Directory to use for offline sorting</param>
-    /// <param name = "tempFileNamePrefix">prefix to use to generate temp file names</param>
-    /// <param name = "affix">InputStream for reading the hunspell affix file (won't be closed).</param>
-    /// <param name = "dictionaries">InputStream for reading the hunspell dictionary files (won't be closed).</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the InputStreams</exception>
-    /// <exception cref = "ParseException">Can be thrown if the content of the files does not meet expected formats</exception>
+    /// <param name="tempDir">Directory to use for offline sorting</param>
+    /// <param name="tempFileNamePrefix">prefix to use to generate temp file names</param>
+    /// <param name="affix">InputStream for reading the hunspell affix file (won't be closed).</param>
+    /// <param name="dictionaries">InputStream for reading the hunspell dictionary files (won't be closed).</param>
+    /// <exception cref="IOException">Can be thrown while reading from the InputStreams</exception>
+    /// <exception cref="FormatException">Can be thrown if the content of the files does not meet expected formats</exception>
     public Dictionary(Directory tempDir, string tempFileNamePrefix, Stream affix, IList<Stream> dictionaries, bool ignoreCase) : this(affix, dictionaries, ignoreCase, SortingStrategy.Offline(tempDir, tempFileNamePrefix))
     {
     }
@@ -139,11 +142,11 @@ public class Dictionary
     /// Creates a new Dictionary containing the information read from the provided InputStreams to
     /// hunspell affix and dictionary files. You have to close the provided InputStreams yourself.
     /// </summary>
-    /// <param name = "affix">InputStream for reading the hunspell affix file (won't be closed).</param>
-    /// <param name = "dictionaries">InputStream for reading the hunspell dictionary files (won't be closed).</param>
-    /// <param name = "sortingStrategy">the entry strategy for the dictionary loading</param>
-    /// <exception cref = "IOException">Can be thrown while reading from the InputStreams</exception>
-    /// <exception cref = "ParseException">Can be thrown if the content of the files does not meet expected formats</exception>
+    /// <param name="affix">InputStream for reading the hunspell affix file (won't be closed).</param>
+    /// <param name="dictionaries">InputStream for reading the hunspell dictionary files (won't be closed).</param>
+    /// <param name="sortingStrategy">the entry strategy for the dictionary loading</param>
+    /// <exception cref="IOException">Can be thrown while reading from the InputStreams</exception>
+    /// <exception cref="FormatException">Can be thrown if the content of the files does not meet expected formats</exception>
     public Dictionary(Stream affix, IList<Stream> dictionaries, bool ignoreCase, SortingStrategy sortingStrategy)
     {
         this.ignoreCase = ignoreCase;
@@ -581,12 +584,9 @@ public class Dictionary
         return false;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "root">a string to look up in the dictionary. No case conversion or affix removal is
-    ///     performed. To get the possible roots of any word, you may call {@link
-    ///     Hunspell#getRoots(String)}</param>
-    /// <returns>the dictionary entries for the given root, or {@code null} if there's none</returns>
+    /// <param name="root">a string to look up in the dictionary. No case conversion or affix removal is
+    ///     performed. To get the possible roots of any word, you may call <see cref="Hunspell.GetRoots(string)"/></param>
+    /// <returns>the dictionary entries for the given root, or <c>null</c> if there's none</returns>
     public virtual DictEntries LookupEntries(string root)
     {
         IntsRef forms = LookupWord(root.ToCharArray(), 0, root.Length);
@@ -983,7 +983,7 @@ public class Dictionary
     /// Consume the provided byte sequence in full, if present. Otherwise leave the input stream
     /// intact.
     /// </summary>
-    /// <returns>{@code true} if the sequence matched and has been consumed.</returns>
+    /// <returns><c>true</c> if the sequence matched and has been consumed.</returns>
     private static bool MaybeConsume(Stream stream, byte[] bytes)
     {
         var currPos = stream.Position;
@@ -1031,10 +1031,10 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Determines the appropriate {@link FlagParsingStrategy} based on the FLAG definition line taken
+    /// Determines the appropriate <see cref="FlagParsingStrategy"/> based on the FLAG definition line taken
     /// from the affix file
     /// </summary>
-    /// <param name = "flagLine">Line containing the flag information</param>
+    /// <param name="flagLine">Line containing the flag information</param>
     /// <returns>FlagParsingStrategy that handles parsing flags in the way specified in the FLAG
     ///     definition</returns>
     internal static FlagParsingStrategy GetFlagParsingStrategy(string flagLine, Encoding charset)
@@ -1333,7 +1333,7 @@ public class Dictionary
 
     /// <summary>
     /// The factor determining the size of the internal hash table used for storing the entries. The
-    /// table size is {@code entry_count * hashFactor}. The default factor is 1.0. If there are too
+    /// table size is <c>entry_count * hashFactor</c>. The default factor is 1.0. If there are too
     /// many hash collisions, the factor can be increased, resulting in faster access, but more memory
     /// usage.
     /// </summary>
@@ -1343,8 +1343,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Whether incorrect PFX/SFX rule counts should be silently ignored. False by default: a {@link
-    /// ParseException} will happen.
+    /// Whether incorrect PFX/SFX rule counts should be silently ignored. False by default: a <see cref="ParseException"/> will happen.
     /// </summary>
     protected virtual bool TolerateAffixRuleCountMismatches()
     {
@@ -1352,8 +1351,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Whether incorrect REP rule counts will be silently ignored. False by default: a {@link
-    /// ParseException} will happen.
+    /// Whether incorrect REP rule counts will be silently ignored. False by default: a <see cref="ParseException"/> will happen.
     /// </summary>
     protected virtual bool TolerateRepRuleCountMismatches()
     {
@@ -1361,8 +1359,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Whether duplicate ICONV/OCONV lines should be silently ignored. False by default: an {@link
-    /// IllegalStateException} will happen.
+    /// Whether duplicate ICONV/OCONV lines should be silently ignored. False by default: an <see cref="InvalidOperationException"/> will happen.
     /// </summary>
     protected virtual bool TolerateDuplicateConversionMappings()
     {
@@ -1616,13 +1613,9 @@ public class Dictionary
         /// <param name = "rawFlags">String to parse into flags</param>
         /// <returns>Parsed flags</returns>
         internal abstract char[] ParseFlags(string rawFlags);
-        /// <summary>
-        /// </summary>
-        /// <returns>the original string representation of the given flag encoded by {@link #parseFlags}.</returns>
+        /// <returns>the original string representation of the given flag encoded by <see cref="ParseFlags"/>.</returns>
         internal abstract string PrintFlag(char flag);
-        /// <summary>
-        /// </summary>
-        /// <returns>a presentable sorted concatenation of {@link #printFlag} results</returns>
+        /// <returns>a presentable sorted concatenation of <see cref="PrintFlag"/> results</returns>
         internal virtual string PrintFlags(char[] encodedFlags)
         {
             IList<string> printed = new List<string>();
@@ -1638,7 +1631,7 @@ public class Dictionary
         }
 
         /// <summary>
-        /// Parse flags from a string resulting from {@link #printFlags}
+        /// Parse flags from a string resulting from <see cref="PrintFlags"/>
         /// </summary>
         internal virtual char[] ParseUtfFlags(string flagsInUtf)
         {
@@ -1647,7 +1640,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Simple implementation of {@link FlagParsingStrategy} that treats the chars in each String as a
+    /// Simple implementation of <see cref="FlagParsingStrategy"/> that treats the chars in each String as a
     /// individual flags. Can be used with both the ASCII and UTF-8 flag types.
     /// </summary>
     private class SimpleFlagParsingStrategy : FlagParsingStrategy
@@ -1685,7 +1678,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Implementation of {@link FlagParsingStrategy} that assumes each flag is encoded in its
+    /// Implementation of <see cref="FlagParsingStrategy"/> that assumes each flag is encoded in its
     /// numerical form. In the case of multiple flags, each number is separated by a comma.
     /// </summary>
     private class NumFlagParsingStrategy : FlagParsingStrategy
@@ -1728,7 +1721,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Implementation of {@link FlagParsingStrategy} that assumes each flag is encoded as two ASCII
+    /// Implementation of <see cref="FlagParsingStrategy"/> that assumes each flag is encoded as two ASCII
     /// characters whose codes must be combined into a single character.
     /// </summary>
     private class DoubleASCIIFlagParsingStrategy : FlagParsingStrategy
@@ -1868,7 +1861,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Returns true if this dictionary was constructed with the {@code ignoreCase} option
+    /// Returns true if this dictionary was constructed with the <c>ignoreCase</c> option
     /// </summary>
     public virtual bool GetIgnoreCase()
     {
@@ -1876,7 +1869,7 @@ public class Dictionary
     }
 
     /// <summary>
-    /// Returns the default temporary directory pointed to by {@code java.io.tmpdir}. If not accessible
+    /// Returns the default temporary directory pointed to by <c>java.io.tmpdir</c>. If not accessible
     /// or not available, an IOException is thrown.
     /// </summary>
     internal static DirectoryInfo GetDefaultTempDir()

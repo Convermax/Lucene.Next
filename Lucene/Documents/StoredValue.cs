@@ -3,10 +3,14 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Abstraction around a stored value.
+/// </summary>
+/// <seealso cref="IndexableField"/>
 public sealed class StoredValue
 {
     /// <summary>
-    /// Type of a {@link StoredValue}.
+    /// Type of a <see cref="StoredValue"/>.
     /// </summary>
     public enum Type
     {

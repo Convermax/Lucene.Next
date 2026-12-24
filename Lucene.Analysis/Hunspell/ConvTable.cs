@@ -4,6 +4,9 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// ICONV or OCONV replacement table
+/// </summary>
 internal class ConvTable
 {
     private readonly FST<CharsRef> fst;
@@ -102,6 +105,11 @@ internal class ConvTable
         return firstCharHashes[c % mod];
     }
 
+    /// <summary>
+    /// Text changed by <see cref="ApplyMappings"/> contains a whole key, so it contains a char for which
+    /// this returns true. Keys often start with a common letter (e.g. a letter followed by a combining
+    /// accent), so their last char is a much more selective filter than <see cref="MightReplaceChar"/>.
+    /// </summary>
     internal virtual bool MightEndKey(char c)
     {
         return lastCharHashes[c % mod];

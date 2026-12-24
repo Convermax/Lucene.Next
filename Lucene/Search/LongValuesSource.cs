@@ -4,13 +4,32 @@ using Lucene.Search.Comparators;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Base class for producing <see cref="LongValues"/>
+/// </para>
+/// <para>
+/// To obtain a <see cref="LongValues"/> object for a leaf reader, clients should call <c>Rewrite(IndexSearcher)</c> against the top-level searcher, and then <c>GetValues(LeafReaderContext, DoubleValues)</c>.
+/// </para>
+/// <para>
+/// LongValuesSource objects for long and int-valued NumericDocValues fields can be obtained by
+/// calling <c>FromLongField(string)</c> and <c>FromIntField(string)</c>.
+/// </para>
+/// <para>
+/// To obtain a LongValuesSource from a float or double-valued NumericDocValues field, use <see cref="DoubleValuesSource.FromFloatField(string)"/> or <see cref="DoubleValuesSource.FromDoubleField(string)"/>
+/// and then call <see cref="DoubleValuesSource.ToLongValuesSource()"/>.
+/// </para>
+/// </summary>
 public abstract class LongValuesSource /*: SegmentCacheable*/
 {
     /// <summary>
-    /// Returns a {@link LongValues} instance for the passed-in LeafReaderContext and scores
-    ///
-    /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
-    /// callers may safely pass {@code null} for the {@code scores} parameter.
+    /// <para>
+    /// Returns a <see cref="LongValues"/> instance for the passed-in LeafReaderContext and scores
+    /// </para>
+    /// <para>
+    /// If scores are not needed to calculate the values (ie <see cref="NeedsScores()">returns false</see>,
+    /// callers may safely pass <c>null</c> for the <c>scores</c> parameter.
+    /// </para>
     /// </summary>
     public abstract LongValues GetValues(LeafReaderContext ctx, DoubleValues scores);
     /// <summary>
@@ -21,10 +40,13 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     public abstract override bool Equals(object obj);
     public abstract override string ToString();
     /// <summary>
+    /// <para>
     /// Return a LongValuesSource specialised for the given IndexSearcher
-    ///
-    /// <p>Implementations should assume that this will only be called once. IndexSearcher-independent
-    /// implementations can just return {@code this}
+    /// </para>
+    /// <para>
+    /// Implementations should assume that this will only be called once. IndexSearcher-independent
+    /// implementations can just return <c>this</c>
+    /// </para>
     /// </summary>
     public abstract LongValuesSource Rewrite(IndexSearcher searcher);
     /// <summary>
@@ -150,7 +172,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     /// <summary>
     /// A ConstantLongValuesSource that always returns a constant value
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class ConstantLongValuesSource : LongValuesSource
     {
         private readonly long value;

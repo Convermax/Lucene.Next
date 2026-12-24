@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Implementation class for <see cref="BytesTermAttribute"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BytesTermAttributeImpl : AttributeImpl, BytesTermAttribute, TermToBytesRefAttribute
 {
     /*required*/

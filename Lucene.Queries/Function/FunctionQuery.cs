@@ -3,6 +3,12 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// Returns a score for each document based on a ValueSource, often some function of the value of a
+/// field.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="ValueSourceScorer"/>
 public class FunctionQuery : Query
 {
     internal readonly ValueSource func;
@@ -25,7 +31,7 @@ public class FunctionQuery : Query
     /// <summary>
     /// Creates FunctionQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected class FunctionWeight : Weight
     {
         protected readonly IndexSearcher searcher;
@@ -67,7 +73,7 @@ public class FunctionQuery : Query
     /// <summary>
     /// Scores all documents, applying the function to each document
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected class AllScorer : Scorer
     {
         internal readonly IndexReader reader;
@@ -148,7 +154,7 @@ public class FunctionQuery : Query
     }
 
     /// <summary>
-    /// Returns true if <code>o</code> is equal to this.
+    /// Returns true if <c>o</c> is equal to this.
     /// </summary>
     public override bool Equals(Query other)
     {

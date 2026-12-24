@@ -3,6 +3,34 @@ using static Lucene.Util.Packed.MonotonicBlockPackedReader;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// <para>
+/// A writer for large monotonically increasing sequences of positive longs.
+/// </para>
+/// <para>
+/// The sequence is divided into fixed-size blocks and for each block, values are modeled after a
+/// linear function f: x → A × x + B. The block encodes deltas from the expected values
+/// computed from this function using as few bits as possible.
+/// </para>
+/// <para>
+/// Format:
+/// </para>
+/// <list type="bullet">
+/// <item><description>&lt;BLock&gt;^BlockCount</description></item>
+/// <item><description>BlockCount: ⌈ ValueCount / BlockSize ⌉</description></item>
+/// <item><description>Block: &lt;Header, (Ints)&gt;</description></item>
+/// <item><description>Header: &lt;B, A, BitsPerValue&gt;</description></item>
+/// <item><description>B: the B from f: x → A × x + B using a <see cref="Lucene.Util.BitUtil.ZigZagEncode(long)">zig-zag encoded</see> vLong</description></item>
+/// <item><description>A: the A from f: x → A × x + B encoded using <c>float.FloatToIntBits(float)</c>
+///       on 4 bytes</description></item>
+/// <item><description>BitsPerValue: a variable-length int</description></item>
+/// <item><description>Ints: if BitsPerValue is <c>0</c>, then there is nothing to read and all values
+///       perfectly match the result of the function. Otherwise, these are the <see cref="PackedInts">packed</see> deltas from the expected value (computed from the function) using exactly
+///       BitsPerValue bits per value.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="MonotonicBlockPackedReader"/>
 public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
 {
     /// <summary>

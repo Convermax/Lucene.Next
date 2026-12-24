@@ -1,5 +1,9 @@
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Utility class to read buffered points from in-heap arrays.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class HeapPointReader : PointReader
 {
     private int curRead;

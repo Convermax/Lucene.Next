@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// High-level dictionary interface for morphological analyzers.
+/// </summary>
 public interface Dictionary<T>
     where T : MorphData
 {

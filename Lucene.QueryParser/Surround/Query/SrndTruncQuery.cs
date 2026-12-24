@@ -5,6 +5,9 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Query that matches wildcards
+/// </summary>
 public class SrndTruncQuery : SimpleTerm
 {
     public SrndTruncQuery(string truncated) : base(false)

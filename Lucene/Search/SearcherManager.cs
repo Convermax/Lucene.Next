@@ -2,6 +2,35 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Utility class to safely share <see cref="IndexSearcher"/> instances across multiple threads, while
+/// periodically reopening. This class ensures each searcher is closed only once all threads have
+/// finished using it.
+/// </para>
+/// <para>
+/// Use <c>Acquire</c> to obtain the current searcher, and <c>Release</c> to release it, like
+/// this:
+/// </para>
+/// <code>
+/// IndexSearcher s = manager.acquire();
+/// try {
+///   // Do searching, doc retrieval, etc. with s
+/// } finally {
+///   manager.release(s);
+/// }
+/// // Do not use s after this!
+/// s = null;
+/// </code>
+/// <para>
+/// In addition you should periodically call <c>MaybeRefresh</c>. While it's possible to call
+/// this just before running each query, this is discouraged since it penalizes the unlucky queries
+/// that need to refresh. It's better to use a separate background thread, that periodically calls
+/// <c>MaybeRefresh</c>. Finally, be sure to call <c>Dispose</c> once you are done.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="SearcherFactory"/>
 public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 {
     private readonly SearcherFactory searcherFactory;
@@ -12,53 +41,51 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     }
 
     /// <summary>
-    /// Creates and returns a new SearcherManager from the given {@link IndexWriter}.
+    /// Creates and returns a new SearcherManager from the given <see cref="IndexWriter"/>.
     /// </summary>
-    /// <param name = "writer">the IndexWriter to open the IndexReader from.</param>
-    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    /// <param name="writer">the IndexWriter to open the IndexReader from.</param>
+    /// <param name="searcherFactory">An optional <see cref="SearcherFactory"/>. Pass <c>null</c> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public SearcherManager(IndexWriter writer, SearcherFactory searcherFactory) : this(writer, true, false, searcherFactory)
     {
     }
 
     /// <summary>
-    /// Expert: creates and returns a new SearcherManager from the given {@link IndexWriter},
+    /// Expert: creates and returns a new SearcherManager from the given <see cref="IndexWriter"/>,
     /// controlling whether past deletions should be applied.
     /// </summary>
-    /// <param name = "writer">the IndexWriter to open the IndexReader from.</param>
-    /// <param name = "applyAllDeletes">If <code>true</code>, all buffered deletes will be applied (made
-    ///     visible) in the {@link IndexSearcher} / {@link DirectoryReader}. If <code>false</code>, the
+    /// <param name="writer">the IndexWriter to open the IndexReader from.</param>
+    /// <param name="applyAllDeletes">If <c>true</c>, all buffered deletes will be applied (made
+    ///     visible) in the <see cref="IndexSearcher"/> / <see cref="DirectoryReader"/>. If <c>false</c>, the
     ///     deletes may or may not be applied, but remain buffered (in IndexWriter) so that they will
     ///     be applied in the future. Applying deletes can be costly, so if your app can tolerate
-    ///     deleted documents being returned you might gain some performance by passing <code>false
-    ///     </code>. See {@link DirectoryReader#openIfChanged(DirectoryReader, IndexWriter, boolean)}.</param>
-    /// <param name = "writeAllDeletes">If <code>true</code>, new deletes will be forcefully written to index
+    ///     deleted documents being returned you might gain some performance by passing <c>false</c>. See <c>DirectoryReader.OpenIfChanged(DirectoryReader, IndexWriter, bool)</c>.</param>
+    /// <param name="writeAllDeletes">If <c>true</c>, new deletes will be forcefully written to index
     ///     files.</param>
-    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    /// <param name="searcherFactory">An optional <see cref="SearcherFactory"/>. Pass <c>null</c> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public SearcherManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory) : this(writer, applyAllDeletes, writeAllDeletes, searcherFactory, null)
     {
     }
 
     /// <summary>
-    /// Expert: creates and returns a new SearcherManager from the given {@link IndexWriter},
+    /// Expert: creates and returns a new SearcherManager from the given <see cref="IndexWriter"/>,
     /// controlling whether past deletions should be applied.
     /// </summary>
-    /// <param name = "writer">the IndexWriter to open the IndexReader from.</param>
-    /// <param name = "applyAllDeletes">If <code>true</code>, all buffered deletes will be applied (made
-    ///     visible) in the {@link IndexSearcher} / {@link DirectoryReader}. If <code>false</code>, the
+    /// <param name="writer">the IndexWriter to open the IndexReader from.</param>
+    /// <param name="applyAllDeletes">If <c>true</c>, all buffered deletes will be applied (made
+    ///     visible) in the <see cref="IndexSearcher"/> / <see cref="DirectoryReader"/>. If <c>false</c>, the
     ///     deletes may or may not be applied, but remain buffered (in IndexWriter) so that they will
     ///     be applied in the future. Applying deletes can be costly, so if your app can tolerate
-    ///     deleted documents being returned you might gain some performance by passing <code>false
-    ///     </code>. See {@link DirectoryReader#openIfChanged(DirectoryReader, IndexWriter, boolean)}.</param>
-    /// <param name = "writeAllDeletes">If <code>true</code>, new deletes will be forcefully written to index
+    ///     deleted documents being returned you might gain some performance by passing <c>false</c>. See <c>DirectoryReader.OpenIfChanged(DirectoryReader, IndexWriter, bool)</c>.</param>
+    /// <param name="writeAllDeletes">If <c>true</c>, new deletes will be forcefully written to index
     ///     files.</param>
-    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    /// <param name="searcherFactory">An optional <see cref="SearcherFactory"/>. Pass <c>null</c> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
-    /// <param name = "refreshCommitSupplier">supplier for providing the commit to refresh on</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="refreshCommitSupplier">supplier for providing the commit to refresh on</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public SearcherManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
@@ -75,12 +102,12 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     }
 
     /// <summary>
-    /// Creates and returns a new SearcherManager from the given {@link Directory}.
+    /// Creates and returns a new SearcherManager from the given <see cref="Lucene.Store.Directory"/>.
     /// </summary>
-    /// <param name = "dir">the directory to open the DirectoryReader on.</param>
-    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    /// <param name="dir">the directory to open the DirectoryReader on.</param>
+    /// <param name="searcherFactory">An optional <see cref="SearcherFactory"/>. Pass <c>null</c> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public SearcherManager(Directory dir, SearcherFactory searcherFactory)
     {
         if (searcherFactory == null)
@@ -93,26 +120,26 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     }
 
     /// <summary>
-    /// Creates and returns a new SearcherManager from an existing {@link DirectoryReader}. Note that
+    /// Creates and returns a new SearcherManager from an existing <see cref="DirectoryReader"/>. Note that
     /// this steals the incoming reference.
     /// </summary>
-    /// <param name = "reader">the DirectoryReader.</param>
-    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    /// <param name="reader">the DirectoryReader.</param>
+    /// <param name="searcherFactory">An optional <see cref="SearcherFactory"/>. Pass <c>null</c> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public SearcherManager(DirectoryReader reader, SearcherFactory searcherFactory) : this(reader, searcherFactory, null)
     {
     }
 
     /// <summary>
-    /// Creates and returns a new SearcherManager from an existing {@link DirectoryReader}. Note that
+    /// Creates and returns a new SearcherManager from an existing <see cref="DirectoryReader"/>. Note that
     /// this steals the incoming reference.
     /// </summary>
-    /// <param name = "reader">the DirectoryReader.</param>
-    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    /// <param name="reader">the DirectoryReader.</param>
+    /// <param name="searcherFactory">An optional <see cref="SearcherFactory"/>. Pass <c>null</c> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
-    /// <param name = "refreshCommitSupplier">supplier for providing the commit to refresh on</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="refreshCommitSupplier">supplier for providing the commit to refresh on</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public SearcherManager(DirectoryReader reader, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
@@ -173,10 +200,10 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     }
 
     /// <summary>
-    /// Returns <code>true</code> if no changes have occurred since this searcher ie. reader was
-    /// opened, otherwise <code>false</code>. pkg-private for testing
+    /// Returns <c>true</c> if no changes have occurred since this searcher ie. reader was
+    /// opened, otherwise <c>false</c>. pkg-private for testing
     /// </summary>
-    /// <remarks>@seeDirectoryReader#isCurrent()</remarks>
+    /// <remarks>See <c>DirectoryReader.IsCurrent()</c></remarks>
     internal bool IsSearcherCurrent()
     {
         IndexSearcher searcher = Acquire();
@@ -194,8 +221,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     }
 
     /// <summary>
-    /// Expert: creates a searcher from the provided {@link IndexReader} using the provided {@link
-    /// SearcherFactory}. NOTE: this decRefs incoming reader on throwing an exception.
+    /// Expert: creates a searcher from the provided <see cref="IndexReader"/> using the provided <see cref="SearcherFactory"/>. NOTE: this decRefs incoming reader on throwing an exception.
     /// </summary>
     public static IndexSearcher GetSearcher(SearcherFactory searcherFactory, IndexReader reader, IndexReader previousReader)
     {

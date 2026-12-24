@@ -5,6 +5,19 @@ using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// <see cref="TermState"/> serializer which encodes each file pointer as a delta relative to a base file
+/// pointer. It differs from <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsWriter.EncodeTerm"/> which encodes each file
+/// pointer as a delta relative to the previous file pointer.
+/// </para>
+/// <para>
+/// It automatically sets the base file pointer to the first valid file pointer for doc start FP,
+/// pos start FP, pay start FP. These base file pointers have to be reset
+/// by the caller before starting to write a new block.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class DeltaBaseTermStateSerializer : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
@@ -28,38 +41,32 @@ public class DeltaBaseTermStateSerializer : Accountable
         this.basePayStartFP = 0;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>The base doc start file pointer. It is the file pointer of the first {@link TermState}
-    ///     written after {@link #resetBaseStartFP()} is called.</returns>
+    /// <returns>The base doc start file pointer. It is the file pointer of the first <see cref="TermState"/>
+    ///     written after <see cref="ResetBaseStartFP()"/> is called.</returns>
     public virtual long GetBaseDocStartFP()
     {
         return baseDocStartFP;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>The base position start file pointer. It is the file pointer of the first {@link
-    ///     TermState} written after {@link #resetBaseStartFP()} is called.</returns>
+    /// <returns>The base position start file pointer. It is the file pointer of the first <see cref="TermState"/> written after <see cref="ResetBaseStartFP()"/> is called.</returns>
     public virtual long GetBasePosStartFP()
     {
         return basePosStartFP;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>The base payload start file pointer. It is the file pointer of the first {@link
-    ///     TermState} written after {@link #resetBaseStartFP()} is called.</returns>
+    /// <returns>The base payload start file pointer. It is the file pointer of the first <see cref="TermState"/> written after <see cref="ResetBaseStartFP()"/> is called.</returns>
     public virtual long GetBasePayStartFP()
     {
         return basePayStartFP;
     }
 
     /// <summary>
-    /// Writes a {@link BlockTermState} to the provided {@link DataOutput}.
-    ///
-    /// <p>Simpler variant of {@link Lucene104PostingsWriter#encodeTerm(DataOutput, FieldInfo,
-    /// BlockTermState, boolean)}.
+    /// <para>
+    /// Writes a <see cref="Lucene.Codecs.BlockTermState"/> to the provided <see cref="DataOutput"/>.
+    /// </para>
+    /// <para>
+    /// Simpler variant of <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsWriter.EncodeTerm(DataOutput, FieldInfo, BlockTermState, bool)"/>.
+    /// </para>
     /// </summary>
     public virtual void WriteTermState(DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
     {
@@ -117,12 +124,14 @@ public class DeltaBaseTermStateSerializer : Accountable
     }
 
     /// <summary>
-    /// Reads a {@link BlockTermState} from the provided {@link DataInput}.
-    ///
-    /// <p>Simpler variant of {@link Lucene104PostingsReader#decodeTerm(DataInput, FieldInfo,
-    /// BlockTermState, boolean)}.
+    /// <para>
+    /// Reads a <see cref="Lucene.Codecs.BlockTermState"/> from the provided <see cref="DataInput"/>.
+    /// </para>
+    /// <para>
+    /// Simpler variant of <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.DecodeTerm(DataInput, FieldInfo, BlockTermState, bool)"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "reuse">{@link BlockTermState} to reuse; or null to create a new one.</param>
+    /// <param name="reuse"><see cref="Lucene.Codecs.BlockTermState"/> to reuse; or null to create a new one.</param>
     public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
@@ -183,9 +192,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         return RAM_USAGE;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>The estimated RAM usage of the given {@link TermState}.</returns>
+    /// <returns>The estimated RAM usage of the given <see cref="TermState"/>.</returns>
     public static long RamBytesUsed(TermState termState)
     {
         return termState is IntBlockTermState ? INT_BLOCK_TERM_STATE_RAM_USAGE : RamUsageEstimator.ShallowSizeOf(termState);

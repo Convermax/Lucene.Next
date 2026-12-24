@@ -13,6 +13,11 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="BooleanQueryNode"/> represents a list of elements which do not have an explicit boolean
+/// operator defined between them. It can be used to express a boolean query that intends to use the
+/// default boolean operator.
+/// </summary>
 public class BooleanQueryNode : QueryNodeImpl
 {
     /// <summary>

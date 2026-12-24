@@ -5,6 +5,11 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// Extends <see cref="Lucene.Codecs.UniformSplit.UniformSplitTerms"/> for a shared-terms dictionary, with all the fields of a term in
+/// the same block line.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class STUniformSplitTerms : UniformSplitTerms
 {
     protected readonly FieldMetadata unionFieldMetadata;

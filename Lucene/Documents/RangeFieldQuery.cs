@@ -8,6 +8,10 @@ using static Lucene.Util.ArrayUtil;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Query class for searching <c>RangeField</c> types by a defined <see cref="Relation"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class RangeFieldQuery : Query
 {
     /// <summary>
@@ -15,8 +19,8 @@ public abstract class RangeFieldQuery : Query
     /// </summary>
     internal readonly string field;
     /// <summary>
-    /// query relation intersects: {@code CELL_CROSSES_QUERY}, contains: {@code CELL_CONTAINS_QUERY},
-    /// within: {@code CELL_WITHIN_QUERY}
+    /// query relation intersects: <c>CELL_CROSSES_QUERY</c>, contains: <c>CELL_CONTAINS_QUERY</c>,
+    /// within: <c>CELL_WITHIN_QUERY</c>
     /// </summary>
     internal readonly RangeFieldQuery.QueryType queryType;
     /// <summary>
@@ -36,14 +40,11 @@ public abstract class RangeFieldQuery : Query
     /// </summary>
     internal readonly ArrayUtil.ByteArrayComparator comparator;
     /// <summary>
-    /// Used by {@code RangeFieldQuery} to check how each internal or leaf node relates to the query.
+    /// Used by <c>RangeFieldQuery</c> to check how each internal or leaf node relates to the query.
     /// </summary>
     public enum QueryType
     {
-        /// <summary>
-        /// Use this for intersects queries.
-        /// </summary>
-         // /**
+        // /**
         //  * Use this for intersects queries.
         //  */
         // INTERSECTS {
@@ -70,11 +71,11 @@ public abstract class RangeFieldQuery : Query
         //     }
         // }
         //
-        INTERSECTS,
         /// <summary>
-        /// Use this for within queries.
+        /// Use this for intersects queries.
         /// </summary>
-         // /**
+        INTERSECTS,
+        // /**
         //  * Use this for within queries.
         //  */
         // WITHIN {
@@ -101,11 +102,11 @@ public abstract class RangeFieldQuery : Query
         //     }
         // }
         //
-        WITHIN,
         /// <summary>
-        /// Use this for contains
+        /// Use this for within queries.
         /// </summary>
-         // /**
+        WITHIN,
+        // /**
         //  * Use this for contains
         //  */
         // CONTAINS {
@@ -132,10 +133,11 @@ public abstract class RangeFieldQuery : Query
         //     }
         // }
         //
-        CONTAINS,
         /// <summary>
-        /// Use this for crosses queries
+        /// Use this for contains
         /// </summary>
+        CONTAINS,
+        // Use this for crosses queries
          // /**
         //  * Use this for crosses queries
         //  */
@@ -173,6 +175,9 @@ public abstract class RangeFieldQuery : Query
         //     }
         // }
         //
+        /// <summary>
+        /// Use this for crosses queries
+        /// </summary>
         CROSSES
         // --------------------
         // TODO enum body members
@@ -208,9 +213,9 @@ public abstract class RangeFieldQuery : Query
     /// <summary>
     /// Create a query for searching indexed ranges that match the provided relation.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "ranges">encoded range values; this is done by the {@code RangeField} implementation</param>
-    /// <param name = "queryType">the query relation</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="ranges">encoded range values; this is done by the <c>RangeField</c> implementation</param>
+    /// <param name="queryType">the query relation</param>
     protected RangeFieldQuery(string field, byte[] ranges, int numDims, RangeFieldQuery.QueryType queryType)
     {
         CheckArgs(field, ranges, numDims);
@@ -485,10 +490,10 @@ public abstract class RangeFieldQuery : Query
 
     /// <summary>
     /// Returns a string of a single value in a human-readable format for debugging. This is used by
-    /// {@link #toString()}.
+    /// <c>ToString()</c>.
     /// </summary>
-    /// <param name = "dimension">dimension of the particular value</param>
-    /// <param name = "ranges">encoded ranges, never null</param>
+    /// <param name="dimension">dimension of the particular value</param>
+    /// <param name="ranges">encoded ranges, never null</param>
     /// <returns>human readable value for debugging</returns>
     protected abstract string ToString(byte[] ranges, int dimension);
 }

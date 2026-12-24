@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A clause in a BooleanQuery.
+/// </summary>
 public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedRecord
 {
     /// <summary>
@@ -7,9 +10,7 @@ public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedR
     /// </summary>
     public enum Occur
     {
-        /// <summary>
-        /// Use this operator for clauses that <i>must</i> appear in the matching documents.
-        /// </summary>
+        // Use this operator for clauses that <i>must</i> appear in the matching documents.
          // /**
         //  * Use this operator for clauses that <i>must</i> appear in the matching documents.
         //  */
@@ -21,10 +22,11 @@ public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedR
         //     }
         // }
         //
-        MUST,
         /// <summary>
-        /// Like {@link #MUST} except that these clauses do not participate in scoring.
+        /// Use this operator for clauses that <i>must</i> appear in the matching documents.
         /// </summary>
+        MUST,
+        // Like {@link #MUST} except that these clauses do not participate in scoring.
          // /**
         //  * Like {@link #MUST} except that these clauses do not participate in scoring.
         //  */
@@ -36,13 +38,14 @@ public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedR
         //     }
         // }
         //
-        FILTER,
         /// <summary>
-        /// Use this operator for clauses that <i>should</i> appear in the matching documents. For a
-        /// BooleanQuery with no <code>MUST</code> clauses one or more <code>SHOULD</code> clauses must
-        /// match a document for the BooleanQuery to match.
+        /// Like <see cref="MUST"/> except that these clauses do not participate in scoring.
         /// </summary>
-        /// <remarks>@seeBooleanQuery.Builder#setMinimumNumberShouldMatch</remarks>
+        FILTER,
+        // Use this operator for clauses that <i>should</i> appear in the matching documents. For a
+        // BooleanQuery with no <code>MUST</code> clauses one or more <code>SHOULD</code> clauses must
+        // match a document for the BooleanQuery to match.
+        // <remarks>@seeBooleanQuery.Builder#setMinimumNumberShouldMatch</remarks>
          // /**
         //  * Use this operator for clauses that <i>should</i> appear in the matching documents. For a
         //  * BooleanQuery with no <code>MUST</code> clauses one or more <code>SHOULD</code> clauses must
@@ -58,12 +61,16 @@ public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedR
         //     }
         // }
         //
-        SHOULD,
         /// <summary>
-        /// Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
-        /// that it is not possible to search for queries that only consist of a <code>MUST_NOT</code>
-        /// clause. These clauses do not contribute to the score of documents.
+        /// Use this operator for clauses that <i>should</i> appear in the matching documents. For a
+        /// BooleanQuery with no <c>MUST</c> clauses one or more <c>SHOULD</c> clauses must
+        /// match a document for the BooleanQuery to match.
         /// </summary>
+        /// <seealso cref="Lucene.Search.BooleanQuery.Builder.SetMinimumNumberShouldMatch"/>
+        SHOULD,
+        // Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
+        // that it is not possible to search for queries that only consist of a <code>MUST_NOT</code>
+        // clause. These clauses do not contribute to the score of documents.
          // /**
         //  * Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
         //  * that it is not possible to search for queries that only consist of a <code>MUST_NOT</code>
@@ -77,6 +84,11 @@ public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedR
         //     }
         // }
         //
+        /// <summary>
+        /// Use this operator for clauses that <i>must not</i> appear in the matching documents. Note
+        /// that it is not possible to search for queries that only consist of a <c>MUST_NOT</c>
+        /// clause. These clauses do not contribute to the score of documents.
+        /// </summary>
         MUST_NOT
     }
 

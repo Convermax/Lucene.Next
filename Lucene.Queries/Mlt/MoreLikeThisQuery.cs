@@ -3,6 +3,11 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Mlt;
 
+/// <summary>
+/// A simple wrapper for MoreLikeThis for use in scenarios where a Query object is required eg in
+/// custom QueryParser extensions. At query.rewrite() time the reader is used to construct the actual
+/// MoreLikeThis object and obtain the real Query object.
+/// </summary>
 public class MoreLikeThisQuery : Query
 {
     private string likeText;

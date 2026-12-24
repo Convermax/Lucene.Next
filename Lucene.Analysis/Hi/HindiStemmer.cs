@@ -2,6 +2,16 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Hi;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Hindi.
+/// </para>
+/// <para>
+/// Implements the algorithm specified in: <i>A Lightweight Stemmer for Hindi</i> Ananthakrishnan
+/// Ramanathan and Durgesh D Rao.
+/// http://computing.open.ac.uk/Sites/EACLSouthAsia/Papers/p6-Ramanathan.pdf
+/// </para>
+/// </summary>
 internal class HindiStemmer
 {
     internal virtual int Stem(char[] buffer, int len)

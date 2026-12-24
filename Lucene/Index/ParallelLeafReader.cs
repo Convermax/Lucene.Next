@@ -4,6 +4,26 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// An <see cref="LeafReader"/> which reads multiple, parallel indexes. Each index added must have the same
+/// number of documents, but typically each contains different fields. Deletions are taken from the
+/// first reader. Each document contains the union of the fields of all documents with the same
+/// document number. When searching, matches for a query term are from the first index added that has
+/// the field.
+/// </para>
+/// <para>
+/// This is useful, e.g., with collections that have large fields which change rarely and small
+/// fields that change more frequently. The smaller fields may be re-indexed in a new index and both
+/// indexes may be searched together.
+/// </para>
+/// <para>
+/// <b>Warning:</b> It is up to you to make sure all indexes are created and modified
+/// the same way. For example, if you add documents to one index, you need to add the same documents
+/// in the same order to the other indexes. <i>Failure to do so will result in undefined
+/// behavior</i>.
+/// </para>
+/// </summary>
 public class ParallelLeafReader : LeafReader
 {
     private readonly FieldInfos fieldInfos;
@@ -19,7 +39,7 @@ public class ParallelLeafReader : LeafReader
     private readonly Dictionary<string, LeafReader> termsFieldToReader = new Dictionary<string, LeafReader>();
     /// <summary>
     /// Create a ParallelLeafReader based on the provided readers; auto-closes the given readers on
-    /// {@link #close()}.
+    /// <c>Dispose()</c>.
     /// </summary>
     public ParallelLeafReader(params LeafReader[] readers) : this(true, readers)
     {
@@ -201,11 +221,14 @@ public class ParallelLeafReader : LeafReader
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>NOTE: the returned field numbers will likely not correspond to the actual field numbers in
-    /// the underlying readers, and codec metadata ({@link FieldInfo#getAttribute(String)} will be
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// NOTE: the returned field numbers will likely not correspond to the actual field numbers in
+    /// the underlying readers, and codec metadata (<see cref="FieldInfo.GetAttribute(string)"/> will be
     /// unavailable.
+    /// </para>
     /// </summary>
     public override FieldInfos GetFieldInfos()
     {
@@ -514,7 +537,7 @@ public class ParallelLeafReader : LeafReader
     }
 
     /// <summary>
-    /// Returns the {@link LeafReader}s that were passed on init.
+    /// Returns the <see cref="Lucene.Index.LeafReader"/>s that were passed on init.
     /// </summary>
     public virtual LeafReader[] GetParallelReaders()
     {

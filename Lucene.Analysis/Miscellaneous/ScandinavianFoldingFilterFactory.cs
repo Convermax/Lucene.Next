@@ -1,5 +1,21 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="ScandinavianFoldingFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_scandfold" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ScandinavianFoldingFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.4.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ScandinavianFoldingFilterFactory : TokenFilterFactory
 {
     /// <summary>

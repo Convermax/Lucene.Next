@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Loader for text files that represent a list of stopwords.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="IOUtils">to obtain Reader instances</seealso>
 public class WordlistLoader
 {
     private static readonly int INITIAL_CAPACITY = 16;
@@ -20,9 +25,9 @@ public class WordlistLoader
     /// words need to be in lowercase if you make use of an Analyzer which uses LowerCaseFilter (like
     /// StandardAnalyzer).
     /// </summary>
-    /// <param name = "reader">Reader containing the wordlist</param>
-    /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
-    /// <returns>the given {@link CharArraySet} with the reader's words</returns>
+    /// <param name="reader">Reader containing the wordlist</param>
+    /// <param name="result">the <see cref="CharArraySet"/> to fill with the readers words</param>
+    /// <returns>the given <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetWordSet(TextReader reader, CharArraySet result)
     {
         using (TextReader br = GetBufferedReader(reader))
@@ -47,8 +52,8 @@ public class WordlistLoader
     /// to be in lowercase if you make use of an Analyzer which uses LowerCaseFilter (like
     /// StandardAnalyzer).
     /// </summary>
-    /// <param name = "reader">Reader containing the wordlist</param>
-    /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
+    /// <param name="reader">Reader containing the wordlist</param>
+    /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetWordSet(TextReader reader)
     {
         return CharArraySet.UnmodifiableSet(GetWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
@@ -60,8 +65,8 @@ public class WordlistLoader
     /// contain only one word. The words need to be in lowercase if you make use of an Analyzer which
     /// uses LowerCaseFilter (like StandardAnalyzer).
     /// </summary>
-    /// <param name = "stream">InputStream containing the wordlist</param>
-    /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
+    /// <param name="stream">InputStream containing the wordlist</param>
+    /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetWordSet(Stream stream)
     {
         return GetWordSet(stream, Encoding.UTF8);
@@ -73,9 +78,9 @@ public class WordlistLoader
     /// contain only one word. The words need to be in lowercase if you make use of an Analyzer which
     /// uses LowerCaseFilter (like StandardAnalyzer).
     /// </summary>
-    /// <param name = "stream">InputStream containing the wordlist</param>
-    /// <param name = "charset">Charset of the wordlist</param>
-    /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
+    /// <param name="stream">InputStream containing the wordlist</param>
+    /// <param name="charset">Charset of the wordlist</param>
+    /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetWordSet(Stream stream, Encoding charset)
     {
         return GetWordSet(IOUtils.GetDecodingReader(stream, charset));
@@ -87,10 +92,10 @@ public class WordlistLoader
     /// contain only one word. The words need to be in lowercase if you make use of an Analyzer which
     /// uses LowerCaseFilter (like StandardAnalyzer).
     /// </summary>
-    /// <param name = "reader">Reader containing the wordlist</param>
-    /// <param name = "comment">The string representing a comment.</param>
-    /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
-    /// <returns>the given {@link CharArraySet} with the reader's words</returns>
+    /// <param name="reader">Reader containing the wordlist</param>
+    /// <param name="comment">The string representing a comment.</param>
+    /// <param name="result">the <see cref="CharArraySet"/> to fill with the readers words</param>
+    /// <returns>the given <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetWordSet(TextReader reader, string comment, CharArraySet result)
     {
         using (TextReader br = GetBufferedReader(reader))
@@ -157,19 +162,21 @@ public class WordlistLoader
 
     private static Regex SplitRegex = new Regex("\\s+", RegexOptions.Compiled);
     /// <summary>
+    /// <para>
     /// Reads stopwords from a stopword list in Snowball format.
-    ///
-    /// <p>The snowball format is the following:
-    ///
-    /// <ul>
-    ///   <li>Lines may contain multiple words separated by whitespace.
-    ///   <li>The comment character is the vertical line (&#124;).
-    ///   <li>Lines may contain trailing comments.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// The snowball format is the following:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Lines may contain multiple words separated by whitespace.</description></item>
+    /// <item><description>The comment character is the vertical line (&#124;).</description></item>
+    /// <item><description>Lines may contain trailing comments.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "reader">Reader containing a Snowball stopword list</param>
-    /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
-    /// <returns>the given {@link CharArraySet} with the reader's words</returns>
+    /// <param name="reader">Reader containing a Snowball stopword list</param>
+    /// <param name="result">the <see cref="CharArraySet"/> to fill with the readers words</param>
+    /// <returns>the given <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetSnowballWordSet(TextReader reader, CharArraySet result)
     {
         using (TextReader br = GetBufferedReader(reader))
@@ -193,55 +200,61 @@ public class WordlistLoader
     }
 
     /// <summary>
+    /// <para>
     /// Reads stopwords from a stopword list in Snowball format.
-    ///
-    /// <p>The snowball format is the following:
-    ///
-    /// <ul>
-    ///   <li>Lines may contain multiple words separated by whitespace.
-    ///   <li>The comment character is the vertical line (&#124;).
-    ///   <li>Lines may contain trailing comments.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// The snowball format is the following:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Lines may contain multiple words separated by whitespace.</description></item>
+    /// <item><description>The comment character is the vertical line (&#124;).</description></item>
+    /// <item><description>Lines may contain trailing comments.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "reader">Reader containing a Snowball stopword list</param>
-    /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
+    /// <param name="reader">Reader containing a Snowball stopword list</param>
+    /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetSnowballWordSet(TextReader reader)
     {
         return CharArraySet.UnmodifiableSet(GetSnowballWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
     }
 
     /// <summary>
+    /// <para>
     /// Reads stopwords from a stopword list in Snowball format.
-    ///
-    /// <p>The snowball format is the following:
-    ///
-    /// <ul>
-    ///   <li>Lines may contain multiple words separated by whitespace.
-    ///   <li>The comment character is the vertical line (&#124;).
-    ///   <li>Lines may contain trailing comments.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// The snowball format is the following:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Lines may contain multiple words separated by whitespace.</description></item>
+    /// <item><description>The comment character is the vertical line (&#124;).</description></item>
+    /// <item><description>Lines may contain trailing comments.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "stream">InputStream in UTF-8 encoding containing a Snowball stopword list</param>
-    /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
+    /// <param name="stream">InputStream in UTF-8 encoding containing a Snowball stopword list</param>
+    /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetSnowballWordSet(Stream stream)
     {
         return GetSnowballWordSet(stream, Encoding.UTF8);
     }
 
     /// <summary>
+    /// <para>
     /// Reads stopwords from a stopword list in Snowball format.
-    ///
-    /// <p>The snowball format is the following:
-    ///
-    /// <ul>
-    ///   <li>Lines may contain multiple words separated by whitespace.
-    ///   <li>The comment character is the vertical line (&#124;).
-    ///   <li>Lines may contain trailing comments.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// The snowball format is the following:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Lines may contain multiple words separated by whitespace.</description></item>
+    /// <item><description>The comment character is the vertical line (&#124;).</description></item>
+    /// <item><description>Lines may contain trailing comments.</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "stream">InputStream containing a Snowball stopword list</param>
-    /// <param name = "charset">Charset of the stopword list</param>
-    /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
+    /// <param name="stream">InputStream containing a Snowball stopword list</param>
+    /// <param name="charset">Charset of the stopword list</param>
+    /// <returns>An unmodifiable <see cref="CharArraySet"/> with the reader's words</returns>
     public static CharArraySet GetSnowballWordSet(Stream stream, Encoding charset)
     {
         return GetSnowballWordSet(IOUtils.GetDecodingReader(stream, charset));
@@ -250,12 +263,14 @@ public class WordlistLoader
     /// <summary>
     /// Reads a stem dictionary. Each line contains:
     ///
-    /// <pre>word<b>\t</b>stem</pre>
+    /// <code>
+    /// word&lt;b&gt;\t&lt;/b&gt;stem
+    /// </code>
     ///
     /// (i.e. two tab separated words)
     /// </summary>
     /// <returns>stem dictionary that overrules the stemming algorithm</returns>
-    /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
     public static CharArrayMap<string> GetStemDict(TextReader reader, CharArrayMap<string> result)
     {
         using (TextReader br = GetBufferedReader(reader))
@@ -272,13 +287,16 @@ public class WordlistLoader
     }
 
     /// <summary>
+    /// <para>
     /// Accesses a resource by name and returns the (non comment) lines containing data using the given
     /// character encoding.
-    ///
-    /// <p>A comment line is any line that starts with the character "#"
+    /// </para>
+    /// <para>
+    /// A comment line is any line that starts with the character "#"
+    /// </para>
     /// </summary>
     /// <returns>a list of non-blank non-comment lines with whitespace trimmed</returns>
-    /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
     public static IList<string> GetLines(Stream stream, Encoding charset)
     {
         List<string> lines;

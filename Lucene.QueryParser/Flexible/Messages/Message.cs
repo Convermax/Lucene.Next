@@ -12,6 +12,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Messages;
 
+/// <summary>
+/// Message Interface for a lazy loading. For Native Language Support (NLS), system of software
+/// internationalization.
+/// </summary>
 public interface Message
 {
     string GetKey();

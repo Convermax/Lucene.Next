@@ -1,5 +1,9 @@
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// Some commonly-used stemming functions
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class StemmerUtil
 {
     /// <summary>
@@ -12,10 +16,10 @@ public class StemmerUtil
     /// <summary>
     /// Returns true if the character array starts with the prefix.
     /// </summary>
-    /// <param name = "s">Input Buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <param name = "prefix">Prefix string to test</param>
-    /// <returns>true if <code>s</code> starts with <code>prefix</code></returns>
+    /// <param name="s">Input Buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <param name="prefix">Prefix string to test</param>
+    /// <returns>true if <c>s</c> starts with <c>prefix</c></returns>
     public static bool StartsWith(char[] s, int len, string prefix)
     {
         int prefixLen = prefix.Length;
@@ -30,10 +34,10 @@ public class StemmerUtil
     /// <summary>
     /// Returns true if the character array ends with the suffix.
     /// </summary>
-    /// <param name = "s">Input Buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <param name = "suffix">Suffix string to test</param>
-    /// <returns>true if <code>s</code> ends with <code>suffix</code></returns>
+    /// <param name="s">Input Buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <param name="suffix">Suffix string to test</param>
+    /// <returns>true if <c>s</c> ends with <c>suffix</c></returns>
     public static bool EndsWith(char[] s, int len, string suffix)
     {
         int suffixLen = suffix.Length;
@@ -48,10 +52,10 @@ public class StemmerUtil
     /// <summary>
     /// Returns true if the character array ends with the suffix.
     /// </summary>
-    /// <param name = "s">Input Buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <param name = "suffix">Suffix string to test</param>
-    /// <returns>true if <code>s</code> ends with <code>suffix</code></returns>
+    /// <param name="s">Input Buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <param name="suffix">Suffix string to test</param>
+    /// <returns>true if <c>s</c> ends with <c>suffix</c></returns>
     public static bool EndsWith(char[] s, int len, char[] suffix)
     {
         int suffixLen = suffix.Length;

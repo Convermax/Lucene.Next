@@ -1,9 +1,13 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Specialization of <see cref="ScorerSupplier"/> for queries that produce constant scores.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class ConstantScoreScorerSupplier : ScorerSupplier
 {
     /// <summary>
-    /// Create a {@link ConstantScoreScorerSupplier} that matches all docs in [0, maxDoc).
+    /// Create a <see cref="ConstantScoreScorerSupplier"/> that matches all docs in [0, maxDoc).
     /// </summary>
     public static ConstantScoreScorerSupplier MatchAll(float score, ScoreMode scoreMode, int maxDoc)
     {
@@ -11,7 +15,7 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
     }
 
     /// <summary>
-    /// Create a {@link ConstantScoreScorerSupplier} for the given iterator.
+    /// Create a <see cref="ConstantScoreScorerSupplier"/> for the given iterator.
     /// </summary>
     public static ConstantScoreScorerSupplier FromIterator(DocIdSetIterator iterator, float score, ScoreMode scoreMode, int maxDoc)
     {

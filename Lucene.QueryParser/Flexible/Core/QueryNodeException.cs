@@ -15,6 +15,18 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core;
 
+/// <summary>
+/// <para>
+/// This exception should be thrown if something wrong happens when dealing with <see cref="QueryNode"/>s.
+/// </para>
+/// <para>
+/// It also supports NLS messages.
+/// </para>
+/// </summary>
+/// <seealso cref="Message"/>
+/// <seealso cref="NLS"/>
+/// <seealso cref="NLSException"/>
+/// <seealso cref="QueryNode"/>
 public class QueryNodeException : Exception, NLSException
 {
     protected Message message = new MessageImpl(QueryParserMessages.EMPTY_MESSAGE);

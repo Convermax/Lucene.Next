@@ -3,8 +3,7 @@ using Lucene.Analysis.TokenAttributes;
 namespace Lucene.Analysis.Sq;
 
 /// <summary>
-/// A <see cref="TokenFilter"/> that applies <see cref="AlbanianNormalizer"/> to normalize Albanian text: <code>
-/// ë</code>/<code>ç</code> are folded to <code>e</code>/<code>c</code> and in-word apostrophes are
+/// A <see cref="TokenFilter"/> that applies <see cref="AlbanianNormalizer"/> to normalize Albanian text: <c>ë</c>/<c>ç</c> are folded to <c>e</c>/<c>c</c> and in-word apostrophes are
 /// removed.
 /// </summary>
 public sealed class AlbanianNormalizationFilter : TokenFilter

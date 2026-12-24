@@ -2,6 +2,20 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.De;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that stems German words.
+/// </para>
+/// <para>
+/// It supports a table of words that should not be stemmed at all. The stemmer used can be
+/// changed at runtime after the filter object is created (as long as it is a <see cref="GermanStemmer"/>).
+/// </para>
+/// <para>
+/// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// </summary>
+/// <seealso cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/>
 public sealed class GermanStemFilter : TokenFilter
 {
     /// <summary>
@@ -11,9 +25,9 @@ public sealed class GermanStemFilter : TokenFilter
     private readonly CharTermAttribute termAtt;
     private readonly KeywordAttribute keywordAttr;
     /// <summary>
-    /// Creates a {@link GermanStemFilter} instance
+    /// Creates a <see cref="Lucene.Analysis.De.GermanStemFilter"/> instance
     /// </summary>
-    /// <param name = "in">the source {@link TokenStream}</param>
+    /// <param name="in">the source <see cref="Lucene.Analysis.TokenStream"/></param>
     public GermanStemFilter(TokenStream @in) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
@@ -45,7 +59,7 @@ public sealed class GermanStemFilter : TokenFilter
     }
 
     /// <summary>
-    /// Set a alternative/custom {@link GermanStemmer} for this filter.
+    /// Set a alternative/custom <see cref="GermanStemmer"/> for this filter.
     /// </summary>
     public void SetStemmer(GermanStemmer stemmer)
     {

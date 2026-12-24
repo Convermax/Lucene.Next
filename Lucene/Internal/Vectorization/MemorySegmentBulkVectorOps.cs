@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Implementations of bulk vector comparison operations. Currently only supports float32.
+/// </summary>
 public sealed class MemorySegmentBulkVectorOps
 {
     internal static readonly VectorSpecies<float> FLOAT_SPECIES = VectorSpecies.Of(typeof(float), VectorShape.ForBitSize(PREFERRED_VECTOR_BITSIZE));

@@ -1,53 +1,94 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// An iterator over match positions (and optionally offsets) for a single document and field
+/// </para>
+/// <para>
+/// To iterate over the matches, call <c>Next()</c> until it returns <c>false</c>, retrieving
+/// positions and/or offsets after each call. You should not call the position or offset methods
+/// before <c>Next()</c> has been called, or after <c>Next()</c> has returned <c>false</c>.
+/// </para>
+/// <para>
+/// Matches from some queries may span multiple positions. You can retrieve the positions of
+/// individual matching terms on the current match by calling <c>GetSubMatches()</c>.
+/// </para>
+/// <para>
+/// Matches are ordered by start position, and then by end position. Match intervals may overlap.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>See <c>Weight.Matches(LeafReaderContext, int)</c></para>
+/// </remarks>
 public interface MatchesIterator
 {
     /// <summary>
     /// Advance the iterator to the next match position
     /// </summary>
-    /// <returns>{@code true} if matches have not been exhausted</returns>
+    /// <returns><c>true</c> if matches have not been exhausted</returns>
     bool Next();
     /// <summary>
-    /// The start position of the current match, or {@code -1} if positions are not available
-    ///
-    /// <p>Should only be called after {@link #next()} has returned {@code true}
+    /// <para>
+    /// The start position of the current match, or <c>-1</c> if positions are not available
+    /// </para>
+    /// <para>
+    /// Should only be called after <c>Next()</c> has returned <c>true</c>
+    /// </para>
     /// </summary>
     int StartPosition();
     /// <summary>
-    /// The end position of the current match, or {@code -1} if positions are not available
-    ///
-    /// <p>Should only be called after {@link #next()} has returned {@code true}
+    /// <para>
+    /// The end position of the current match, or <c>-1</c> if positions are not available
+    /// </para>
+    /// <para>
+    /// Should only be called after <c>Next()</c> has returned <c>true</c>
+    /// </para>
     /// </summary>
     int EndPosition();
     /// <summary>
-    /// The starting offset of the current match, or {@code -1} if offsets are not available
-    ///
-    /// <p>Should only be called after {@link #next()} has returned {@code true}
+    /// <para>
+    /// The starting offset of the current match, or <c>-1</c> if offsets are not available
+    /// </para>
+    /// <para>
+    /// Should only be called after <c>Next()</c> has returned <c>true</c>
+    /// </para>
     /// </summary>
     int StartOffset();
     /// <summary>
-    /// The ending offset of the current match, or {@code -1} if offsets are not available
-    ///
-    /// <p>Should only be called after {@link #next()} has returned {@code true}
+    /// <para>
+    /// The ending offset of the current match, or <c>-1</c> if offsets are not available
+    /// </para>
+    /// <para>
+    /// Should only be called after <c>Next()</c> has returned <c>true</c>
+    /// </para>
     /// </summary>
     int EndOffset();
     /// <summary>
+    /// <para>
     /// Returns a MatchesIterator that iterates over the positions and offsets of individual terms
     /// within the current match
-    ///
-    /// <p>Returns {@code null} if there are no submatches (ie the current iterator is at the leaf
+    /// </para>
+    /// <para>
+    /// Returns <c>null</c> if there are no submatches (ie the current iterator is at the leaf
     /// level)
-    ///
-    /// <p>Should only be called after {@link #next()} has returned {@code true}
+    /// </para>
+    /// <para>
+    /// Should only be called after <c>Next()</c> has returned <c>true</c>
+    /// </para>
     /// </summary>
     MatchesIterator GetSubMatches();
     /// <summary>
+    /// <para>
     /// Returns the Query causing the current match
-    ///
-    /// <p>If this {@link MatchesIterator} has been returned from a {@link #getSubMatches()} call, then
-    /// returns a {@link TermQuery} equivalent to the current match
-    ///
-    /// <p>Should only be called after {@link #next()} has returned {@code true}
+    /// </para>
+    /// <para>
+    /// If this <see cref="MatchesIterator"/> has been returned from a <c>GetSubMatches()</c> call, then
+    /// returns a <see cref="TermQuery"/> equivalent to the current match
+    /// </para>
+    /// <para>
+    /// Should only be called after <c>Next()</c> has returned <c>true</c>
+    /// </para>
     /// </summary>
     Query GetQuery();
 }

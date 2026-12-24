@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// A <see cref="RegexpQueryNode"/> represents <see cref="RegexpQuery"/> query Examples: /[a-z]|[0-9]/
+/// </summary>
 public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
 {
     private ICharSequence text;

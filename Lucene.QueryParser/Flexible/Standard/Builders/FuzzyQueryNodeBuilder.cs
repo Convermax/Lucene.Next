@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="FuzzyQuery"/> object from a <see cref="FuzzyQueryNode"/> object.
+/// </summary>
 public class FuzzyQueryNodeBuilder : StandardQueryBuilder
 {
     public FuzzyQueryNodeBuilder()

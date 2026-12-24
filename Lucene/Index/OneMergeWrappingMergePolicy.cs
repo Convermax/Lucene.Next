@@ -1,5 +1,10 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// A wrapping merge policy that wraps the <c>Lucene.Index.MergePolicy.OneMerge</c>
+/// objects returned by the wrapped merge policy.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class OneMergeWrappingMergePolicy : FilterMergePolicy
 {
     private readonly UnaryOperator<MergePolicy.OneMerge> wrapOneMerge;
@@ -34,9 +39,9 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
     }
 
     /// <summary>
-    /// Wrapping creates a new {@link MergePolicy.OneMerge}, so any behaviour not forwarded is lost.
+    /// Wrapping creates a new <see cref="Lucene.Index.MergePolicy.OneMerge"/>, so any behaviour not forwarded is lost.
     /// Losing partitioning would silently produce a single output instead of several, so it is checked
-    /// rather than left to be discovered as missing data. Extend {@link MergePolicy.FilterOneMerge} to
+    /// rather than left to be discovered as missing data. Extend <see cref="Lucene.Index.MergePolicy.FilterOneMerge"/> to
     /// forward automatically.
     /// </summary>
     private static void CheckPreserved(MergePolicy.OneMerge original, MergePolicy.OneMerge wrapped)

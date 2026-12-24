@@ -3,6 +3,25 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A FilteredTermsEnum that enumerates terms based upon what is accepted by a DFA.
+/// </para>
+/// <para>
+/// The algorithm is such:
+/// </para>
+/// <list type="number">
+/// <item><description>As long as matches are successful, keep reading sequentially.</description></item>
+/// <item><description>When a match fails, skip to the next string in lexicographic order that does not enter a
+///       reject state.</description></item>
+/// </list>
+/// <para>
+/// The algorithm does not attempt to actually skip to the next string that is completely
+/// accepted. This is not possible when the language accepted by the FSM is not finite (i.e. *
+/// operator).
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class AutomatonTermsEnum : FilteredTermsEnum
 {
     // a tableized array-based form of the DFA
@@ -32,7 +51,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// supplied TermsEnum
     /// </summary>
     /// <param name = "compiled">CompiledAutomaton</param>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public AutomatonTermsEnum(TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
@@ -169,11 +188,14 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     }
 
     /// <summary>
+    /// <para>
     /// Increments the byte buffer to the next String in binary order after s that will not put the
     /// machine into a reject state. If such a string does not exist, returns false.
-    ///
-    /// <p>The correctness of this method depends upon the automaton being deterministic, and having no
+    /// </para>
+    /// <para>
+    /// The correctness of this method depends upon the automaton being deterministic, and having no
     /// transitions to dead states.
+    /// </para>
     /// </summary>
     /// <returns>true if more possible solutions exist for the DFA</returns>
     private bool NextString()
@@ -241,20 +263,25 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     }
 
     /// <summary>
+    /// <para>
     /// Returns the next String in lexicographic order that will not put the machine into a reject
     /// state.
-    ///
-    /// <p>This method traverses the DFA from the given position in the String, starting at the given
+    /// </para>
+    /// <para>
+    /// This method traverses the DFA from the given position in the String, starting at the given
     /// state.
-    ///
-    /// <p>If this cannot satisfy the machine, returns false. This method will walk the minimal path,
+    /// </para>
+    /// <para>
+    /// If this cannot satisfy the machine, returns false. This method will walk the minimal path,
     /// in lexicographic order, as long as possible.
-    ///
-    /// <p>If this method returns false, then there might still be more solutions, it is necessary to
+    /// </para>
+    /// <para>
+    /// If this method returns false, then there might still be more solutions, it is necessary to
     /// backtrack to find out.
+    /// </para>
     /// </summary>
-    /// <param name = "state">current non-reject state</param>
-    /// <param name = "position">useful portion of the string</param>
+    /// <param name="state">current non-reject state</param>
+    /// <param name="position">useful portion of the string</param>
     /// <returns>true if more possible solutions exist for the DFA from this position</returns>
     private bool NextString(int state, int position)
     {
@@ -321,8 +348,8 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// Attempts to backtrack thru the string after encountering a dead end at some given position.
     /// Returns false if no more possible strings can match.
     /// </summary>
-    /// <param name = "position">current position in the input String</param>
-    /// <returns>{@code position >= 0} if more possible solutions exist for the DFA</returns>
+    /// <param name="position">current position in the input String</param>
+    /// <returns><c>position &gt;= 0</c> if more possible solutions exist for the DFA</returns>
     private int Backtrack(int position)
     {
         while (position-- > 0)

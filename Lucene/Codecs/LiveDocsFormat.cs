@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Format for live/deleted documents
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class LiveDocsFormat
 {
     /// <summary>
@@ -18,12 +22,12 @@ public abstract class LiveDocsFormat
     /// </summary>
     public abstract Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context);
     /// <summary>
-    /// Persist live docs bits. Use {@link SegmentCommitInfo#getNextDelGen} to determine the generation
+    /// Persist live docs bits. Use <c>SegmentCommitInfo.GetNextDelGen</c> to determine the generation
     /// of the deletes file you should write to.
     /// </summary>
     public abstract void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context);
     /// <summary>
-    /// Records all files in use by this {@link SegmentCommitInfo} into the files argument.
+    /// Records all files in use by this <see cref="SegmentCommitInfo"/> into the files argument.
     /// </summary>
     public abstract void Files(SegmentCommitInfo info, ICollection<string> files);
 }

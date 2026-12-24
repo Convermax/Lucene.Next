@@ -1,17 +1,20 @@
 namespace Lucene.Search;
 
 /// <summary>
-/// A {@link CollectorManager} that wraps a delegate {@link CollectorManager} and caches all
+/// <para>
+/// A <see cref="CollectorManager{T1, T2}"/> that wraps a delegate <see cref="CollectorManager{T1, T2}"/> and caches all
 /// collected documents (and optionally scores) per slice, so they can be replayed to a second-pass
-/// {@link CollectorManager} without re-running the query.
-///
-/// <p>One {@link CachingCollector} is created per slice. During {@link #replay}, each cached slice
+/// <see cref="CollectorManager{T1, T2}"/> without re-running the query.
+/// </para>
+/// <para>
+/// One <see cref="CachingCollector"/> is created per slice. During <c>Replay</c>, each cached slice
 /// is replayed into a fresh second-pass collector, and all second-pass collectors are reduced
 /// together. This works correctly with both sequential and concurrent search.
-///
-/// <p>Example usage:
-///
-/// <pre class="prettyprint">
+/// </para>
+/// <para>
+/// Example usage:
+/// </para>
+/// <code>
 /// CachingCollectorManager&lt;C1, R1&gt; caching = new CachingCollectorManager&lt;&gt;(
 ///     firstPassManager, cacheScores, maxRAMMB, null);
 /// R1 firstResult = searcher.search(query, caching);
@@ -22,9 +25,9 @@ namespace Lucene.Search;
 ///   // cache overflowed — re-run the query
 ///   R2 secondResult = searcher.search(query, secondPassManager);
 /// }
-/// </pre>
+/// </code>
 /// </summary>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, R> where C : Collector
 {
     private readonly CollectorManager<C, R> @delegate;
@@ -35,10 +38,10 @@ public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, 
     // One CachingCollector per slice
     private readonly IList<CachingCollector> cachingCollectors = new List<CachingCollector>();
 
-    /// <param name = "delegate">the first-pass {@link CollectorManager}</param>
-    /// <param name = "cacheScores">whether to cache scores in addition to document IDs</param>
-    /// <param name = "maxRAMMB">the maximum RAM in MB to use per slice cache, or null if using maxDocsToCache</param>
-    /// <param name = "maxDocsToCache">the maximum number of documents to cache per slice, or null if using
+    /// <param name="delegate">the first-pass <see cref="CollectorManager{T1, T2}"/></param>
+    /// <param name="cacheScores">whether to cache scores in addition to document IDs</param>
+    /// <param name="maxRAMMB">the maximum RAM in MB to use per slice cache, or null if using maxDocsToCache</param>
+    /// <param name="maxDocsToCache">the maximum number of documents to cache per slice, or null if using
     /// maxRAMMB</param>
     public CachingCollectorManager(CollectorManager<C, R> @delegate, bool cacheScores, double? maxRAMMB, int? maxDocsToCache)
     {
@@ -73,8 +76,8 @@ public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, 
     }
 
     /// <summary>
-    /// Returns {@code true} if the search has been run and all per-slice caches are intact (none
-    /// overflowed their RAM/doc budget). Returns {@code false} if the search has not yet been run or
+    /// Returns <c>true</c> if the search has been run and all per-slice caches are intact (none
+    /// overflowed their RAM/doc budget). Returns <c>false</c> if the search has not yet been run or
     /// any cache overflowed.
     /// </summary>
     public virtual bool IsCached()
@@ -85,7 +88,7 @@ public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, 
     /// <summary>
     /// Replays each per-slice cache into a fresh second-pass collector, then reduces all results.
     /// </summary>
-    /// <exception cref = "IllegalStateException">if {@link #isCached()} returns {@code false}</exception>
+    /// <exception cref="InvalidOperationException">if <see cref="IsCached()"/> returns <c>false</c></exception>
     public virtual R2 Replay<C2, R2>(CollectorManager<C2, R2> secondPassManager) where C2 : Collector
     {
         if (!IsCached())

@@ -3,6 +3,10 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Encodes/decodes <see cref="FieldInfos"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class FieldInfosFormat
 {
     /// <summary>
@@ -13,11 +17,11 @@ public abstract class FieldInfosFormat
     }
 
     /// <summary>
-    /// Read the {@link FieldInfos} previously written with {@link #write}.
+    /// Read the <see cref="FieldInfos"/> previously written with <see cref="Write"/>.
     /// </summary>
     public abstract FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext iocontext);
     /// <summary>
-    /// Writes the provided {@link FieldInfos} to the directory.
+    /// Writes the provided <see cref="FieldInfos"/> to the directory.
     /// </summary>
     public abstract void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context);
 }

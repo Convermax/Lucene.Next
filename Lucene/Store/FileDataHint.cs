@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Hints on the type of data stored in the file
+/// </summary>
 public enum FileDataHint
 {
     /// <summary>

@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// <see cref="DisiPriorityQueue"/> of two entries or less.
+/// </summary>
 internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
 {
     private DisiWrapper top, top2;

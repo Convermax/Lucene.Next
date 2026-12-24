@@ -3,6 +3,42 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// A graph builder that is used during segments' merging.
+/// </para>
+/// <para>
+/// This builder uses a smart algorithm to merge multiple graphs into a single graph. The
+/// algorithm is based on the idea that if we know where we want to insert a node, we have a good
+/// idea of where we want to insert its neighbors.
+/// </para>
+/// <para>
+/// The algorithm is based on the following steps:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Get all graphs that don't have deletions and sort them by size desc.</description></item>
+/// <item><description>Copy the largest graph to the new graph (gL).</description></item>
+/// <item><description>For each remaining small graph (gS):
+///       <list type="bullet">
+/// <item><description>Find the nodes that best cover gS: join set `j`. These nodes will be inserted into gL
+///             as usual: by searching gL to find the best candidates `w` to which connect the nodes.</description></item>
+/// <item><description>For each remaining node in gS:
+///             <list type="bullet">
+/// <item><description>We provide eps to search in gL. We form `eps` by the union of the node's
+///                   neighbors in gS and the node's neighbors' neighbors in gL. We also limit
+///                   beamWidth (efConstruction to M*3)</description></item>
+/// </list>
+/// <para>
+/// </para></description></item>
+/// </list></description></item>
+/// </list>
+///
+/// <para>
+/// We expect the size of join set `j` to be small, around 1/5 to 1/2 of the size of gS. For the
+/// rest of the nodes in gS, we expect savings by performing lighter searches in gL.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 {
     private readonly HnswGraph[] graphs;
@@ -18,20 +54,20 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
     /// <summary>
     /// Create a new HnswGraphBuilder that is initialized with the provided HnswGraph.
     /// </summary>
-    /// <param name = "scorerSupplier">the scorer to use for vectors</param>
-    /// <param name = "beamWidth">the number of nodes to explore in the search</param>
-    /// <param name = "seed">the seed for the random number generator</param>
-    /// <param name = "graphs">the graphs to merge</param>
-    /// <param name = "ordMaps">the ordinal maps for the graphs</param>
-    /// <param name = "totalNumberOfVectors">the total number of vectors in the new graph, this should include
+    /// <param name="scorerSupplier">the scorer to use for vectors</param>
+    /// <param name="beamWidth">the number of nodes to explore in the search</param>
+    /// <param name="seed">the seed for the random number generator</param>
+    /// <param name="graphs">the graphs to merge</param>
+    /// <param name="ordMaps">the ordinal maps for the graphs</param>
+    /// <param name="totalNumberOfVectors">the total number of vectors in the new graph, this should include
     ///     all vectors expected to be added to the graph in the future</param>
-    /// <param name = "initializedNodes">the nodes will be initialized through the merging, if null, all nodes
-    ///     should be already initialized after {@link #updateGraph(HnswGraph, int[])} being called</param>
-    /// <param name = "abortCheck">optional check invoked during the graph-join initialization/repair of the
-    /// base graph; may throw {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to
+    /// <param name="initializedNodes">the nodes will be initialized through the merging, if null, all nodes
+    ///     should be already initialized after <see cref="UpdateGraph(HnswGraph, int[])"/> being called</param>
+    /// <param name="abortCheck">optional check invoked during the graph-join initialization/repair of the
+    /// base graph; may throw <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to
     /// abort a cancelled merge promptly rather than only during subsequent node insertion, or null</param>
     /// <returns>a new HnswGraphBuilder that is initialized with the provided HnswGraph</returns>
-    /// <exception cref = "IOException">when reading the graph fails</exception>
+    /// <exception cref="IOException">when reading the graph fails</exception>
     public static MergingHnswGraphBuilder FromGraphs(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph[] graphs, int[][] ordMaps, int totalNumberOfVectors, BitSet initializedNodes, IORunnable abortCheck)
     {
         OnHeapHnswGraph graph = InitializedHnswGraphBuilder.InitGraph(graphs[0], ordMaps[0], totalNumberOfVectors, beamWidth, scorerSupplier, abortCheck);
@@ -39,13 +75,15 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
-    /// Same as {@link #fromGraphs(RandomVectorScorerSupplier, int, long, HnswGraph[], int[][], int,
-    /// BitSet, IORunnable)} but without an abort check.
-    ///
-    /// <p>This parameter-less overload is kept deliberately so the abort-check change stays purely
+    /// <para>
+    /// Same as <see cref="FromGraphs(RandomVectorScorerSupplier, int, long, HnswGraph[], int[][], int, BitSet, IORunnable)"/> but without an abort check.
+    /// </para>
+    /// <para>
+    /// This parameter-less overload is kept deliberately so the abort-check change stays purely
     /// additive: existing call sites keep compiling unchanged, which keeps the backport to 10.5
-    /// minimal. New callers should prefer the {@code abortCheck} overload so a cancelled merge can be
+    /// minimal. New callers should prefer the <c>abortCheck</c> overload so a cancelled merge can be
     /// aborted during the graph-join initialization/repair phase.
+    /// </para>
     /// </summary>
     public static MergingHnswGraphBuilder FromGraphs(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph[] graphs, int[][] ordMaps, int totalNumberOfVectors, BitSet initializedNodes)
     {

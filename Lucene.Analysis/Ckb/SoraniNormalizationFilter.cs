@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Ckb;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="SoraniNormalizer"/> to normalize the orthography.
+/// </summary>
 public sealed class SoraniNormalizationFilter : TokenFilter
 {
     private readonly SoraniNormalizer normalizer = new SoraniNormalizer();

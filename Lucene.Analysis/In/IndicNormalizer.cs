@@ -5,6 +5,15 @@ namespace Lucene.Analysis.In;
 
 using static System.Text.Unicode.UnicodeRanges;
 
+/// <summary>
+/// <para>
+/// Normalizes the Unicode representation of text in Indian languages.
+/// </para>
+/// <para>
+/// Follows guidelines from Unicode 5.2, chapter 6, South Asian Scripts I and graphical
+/// decompositions from http://ldc.upenn.edu/myl/IndianScriptsUnicode.html
+/// </para>
+/// </summary>
 internal class IndicNormalizer
 {
     private class ScriptData
@@ -51,15 +60,20 @@ internal class IndicNormalizer
     }
 
     /// <summary>
+    /// <para>
     /// Decompositions according to Unicode 5.2, and http://ldc.upenn.edu/myl/IndianScriptsUnicode.html
-    ///
-    /// <p>Most of these are not handled by unicode normalization anyway.
-    ///
-    /// <p>The numbers here represent offsets into the respective codepages, with -1 representing null
+    /// </para>
+    /// <para>
+    /// Most of these are not handled by unicode normalization anyway.
+    /// </para>
+    /// <para>
+    /// The numbers here represent offsets into the respective codepages, with -1 representing null
     /// and 0xFF representing zero-width joiner.
-    ///
-    /// <p>the columns are: ch1, ch2, ch3, res, flags ch1, ch2, and ch3 are the decomposition res is
+    /// </para>
+    /// <para>
+    /// the columns are: ch1, ch2, ch3, res, flags ch1, ch2, and ch3 are the decomposition res is
     /// the composition, and flags are the scripts to which it applies.
+    /// </para>
     /// </summary>
     private static readonly int[][] decompositions;
     private static int[][] BuildDecompositions() => new[]

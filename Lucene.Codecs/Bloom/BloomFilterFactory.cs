@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.Bloom;
 
+/// <summary>
+/// Class used to create index-time <see cref="FuzzySet"/> appropriately configured for each field. Also
+/// called to right-size bitsets for serialization.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class BloomFilterFactory
 {
     /// <summary>

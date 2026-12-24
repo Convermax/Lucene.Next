@@ -6,6 +6,11 @@ using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// A compression mode that compromises on the compression ratio to provide fast compression and
+/// decompression.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks

@@ -2,6 +2,15 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// plain-text norms format.
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextNormsFormat : NormsFormat
 {
     private static readonly string NORMS_SEG_EXTENSION = "len";
@@ -16,11 +25,14 @@ public class SimpleTextNormsFormat : NormsFormat
     }
 
     /// <summary>
+    /// <para>
     /// Reads plain-text norms.
-    ///
-    /// <p><b>FOR RECREATIONAL USE ONLY</b>
+    /// </para>
+    /// <para>
+    /// <b>FOR RECREATIONAL USE ONLY</b>
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class SimpleTextNormsProducer : NormsProducer
     {
         private readonly SimpleTextDocValuesReader impl;
@@ -53,11 +65,14 @@ public class SimpleTextNormsFormat : NormsFormat
     }
 
     /// <summary>
+    /// <para>
     /// Writes plain-text norms.
-    ///
-    /// <p><b>FOR RECREATIONAL USE ONLY</b>
+    /// </para>
+    /// <para>
+    /// <b>FOR RECREATIONAL USE ONLY</b>
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class SimpleTextNormsConsumer : NormsConsumer
     {
         private readonly SimpleTextDocValuesWriter impl;

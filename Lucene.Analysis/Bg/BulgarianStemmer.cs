@@ -2,6 +2,15 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Bg;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Bulgarian.
+/// </para>
+/// <para>
+/// Implements the algorithm described in: <i> Searching Strategies for the Bulgarian Language
+/// </i> http://members.unine.ch/jacques.savoy/Papers/BUIR.pdf
+/// </para>
+/// </summary>
 internal class BulgarianStemmer
 {
     /// <summary>

@@ -5,6 +5,14 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// 2D multi-component geometry implementation represented as an interval tree of components.
+/// </para>
+/// <para>
+/// Construction takes <c>O(n log n)</c> time for sorting and tree construction.
+/// </para>
+/// </summary>
 internal sealed class ComponentTree : Component2D
 {
     private static readonly IComparer<Component2D> X_COMPARATOR = Comparator.ComparingDouble<Component2D>(v => v.GetMinX()).ThenComparingDouble<Component2D>(v => v.GetMaxX());

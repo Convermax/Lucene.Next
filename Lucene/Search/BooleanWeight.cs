@@ -4,6 +4,9 @@ using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: the Weight for BooleanQuery, used to normalize, score and explain these queries.
+/// </summary>
 internal sealed class BooleanWeight : Weight
 {
     /// <summary>

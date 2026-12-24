@@ -5,6 +5,62 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Pt;
 
+/// <summary>
+/// <para>
+/// Base class for stemmers that use a set of RSLP-like stemming steps.
+/// </para>
+/// <para>
+/// RSLP (Removedor de Sufixos da Lingua Portuguesa) is an algorithm designed originally for
+/// stemming the Portuguese language, described in the paper <i>A Stemming Algorithm for the
+/// Portuguese Language</i>, Orengo et. al.
+/// </para>
+/// <para>
+/// Since this time a plural-only modification (RSLP-S) as well as a modification for the Galician
+/// language have been implemented. This class parses a configuration file that describes <see cref="Lucene.Analysis.Pt.RSLPStemmerBase.Step"/>s, where each Step contains a set of <see cref="Lucene.Analysis.Pt.RSLPStemmerBase.Rule"/>s.
+/// </para>
+/// <para>
+/// The general rule format is:
+///
+/// &lt;blockquote&gt;
+/// { "suffix", N, "replacement", { "exception1", "exception2", ...}}
+/// &lt;/blockquote&gt;
+///
+/// where:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>suffix</c> is the suffix to be removed (such as "inho").</description></item>
+/// <item><description><c>N</c> is the min stem size, where stem is defined as the candidate stem after
+///       removing the suffix (but before appending the replacement!)</description></item>
+/// <item><description><c>replacement</c> is an optimal string to append after removing the suffix. This can
+///       be the empty string.</description></item>
+/// <item><description><c>exceptions</c> is an optional list of exceptions, patterns that should not be
+///       stemmed. These patterns can be specified as whole word or suffix (ends-with) patterns,
+///       depending upon the exceptions format flag in the step header.</description></item>
+/// </list>
+/// <para>
+/// A step is an ordered list of rules, with a structure in this format:
+///
+/// &lt;blockquote&gt;
+/// { "name", N, B, { "cond1", "cond2", ... } ... rules ... };
+/// &lt;/blockquote&gt;
+///
+/// where:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>name</c> is a name for the step (such as "Plural").</description></item>
+/// <item><description><c>N</c> is the min word size. Words that are less than this length bypass the step
+///       completely, as an optimization. Note: N can be zero, in this case this implementation will
+///       automatically calculate the appropriate value from the underlying rules.</description></item>
+/// <item><description><c>B</c> is a "boolean" flag specifying how exceptions in the rules are matched. A
+///       value of 1 indicates whole-word pattern matching, a value of 0 indicates that exceptions
+///       are actually suffixes and should be matched with ends-with.</description></item>
+/// <item><description><c>conds</c> are an optional list of conditions to enter the step at all. If the list
+///       is non-empty, then a word must end with one of these conditions or it will bypass the step
+///       completely as an optimization.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso href="http://www.inf.ufrgs.br/~viviane/rslp/index.htm">RSLP description</seealso>
 public abstract class RSLPStemmerBase
 {
     /// <summary>

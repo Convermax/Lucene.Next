@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="OffsetAttribute"/>.
+/// </summary>
 public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
 {
     private int startOffset;

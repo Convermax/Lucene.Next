@@ -6,6 +6,15 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Memory;
 
+/// <summary>
+/// <para>
+/// FST-based terms dictionary reader.
+/// </para>
+/// <para>
+/// The FST directly maps each term and its metadata, it is memory resident.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FSTTermsReader : FieldsProducer
 {
     private readonly TreeMap<string, TermsReader> fields = new TreeMap<string, TermsReader>();

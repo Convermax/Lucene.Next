@@ -5,6 +5,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// The SegmentMerger class combines two or more Segments, represented by an IndexReader, into a
+/// single Segment. Call the merge method to combine the segments.
+/// </summary>
+/// <remarks>See <c>Merge</c></remarks>
 internal sealed class SegmentMerger
 {
     private readonly Directory directory;
@@ -339,13 +344,14 @@ internal sealed class SegmentMerger
     }
 
     /// <summary>
+    /// <para>
     /// Finishes each merge instance exactly once, skipping any the caller has already finished.
-    ///
-    /// <p>A partitioned merge builds one merger per output over the same input readers, and {@link
-    /// KnnVectorsReader#getMergeInstance()} may return {@code this} -- {@code
-    /// Lucene99FlatVectorsReader} does, having only flipped the read advice on an input it keeps.
+    /// </para>
+    /// <para>
+    /// A partitioned merge builds one merger per output over the same input readers, and <c>KnnVectorsReader.GetMergeInstance()</c> may return <c>this</c> -- <c>Lucene99FlatVectorsReader</c> does, having only flipped the read advice on an input it keeps.
     /// Finishing once per output would then touch that input again after the first call reverted it,
     /// so the outputs share the set of readers they have finished.
+    /// </para>
     /// </summary>
     internal void CleanupMerge(HashSet<KnnVectorsReader> finished)
     {

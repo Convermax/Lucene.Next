@@ -2,6 +2,18 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// <see cref="DocIdSet"/> implementation inspired from http://roaringbitmap.org/
+/// </para>
+/// <para>
+/// The space is divided into blocks of 2^16 bits and each block is encoded independently. In each
+/// block, if less than 2^12 bits are set, then documents are simply stored in a short[]. If more
+/// than 2^16-2^12 bits are set, then the inverse of the set is encoded in a simple short[].
+/// Otherwise a <see cref="FixedBitSet"/> is used.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class RoaringDocIdSet : DocIdSet
 {
     // Number of documents in a block
@@ -10,7 +22,7 @@ public class RoaringDocIdSet : DocIdSet
     private static readonly int MAX_ARRAY_LENGTH = 1 << 12;
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(RoaringDocIdSet));
     /// <summary>
-    /// A builder of {@link RoaringDocIdSet}s.
+    /// A builder of <see cref="RoaringDocIdSet"/>s.
     /// </summary>
     public class Builder
     {
@@ -123,14 +135,15 @@ public class RoaringDocIdSet : DocIdSet
         }
 
         /// <summary>
-        /// Add a contiguous half-open range {@code [min, max)} of doc ids. Doc ids must remain in
-        /// non-decreasing order relative to prior {@link #add(int)} calls; {@code min} must be strictly
-        /// greater than the last document added (if any). Equivalent to calling {@link #add(int)} for
-        /// each {@code min <  =  doc   <max } , but  uses  a  more  efficient  implementation  for  dense  ranges.
+        /// Add a contiguous half-open range <c>[min, max)</c> of doc ids. Doc ids must remain in
+        /// non-decreasing order relative to prior <see cref="Add(int)"/> calls; <c>min</c> must be strictly
+        /// greater than the last document added (if any). Equivalent to calling <see cref="Add(int)"/> for
+        /// each <c>min &lt;= doc &lt; max</c>, but uses a more efficient implementation for dense ranges.
         /// </summary>
-        /// <param name = "min">inclusive lower bound (must be {@code >= 0})</param>
-        /// <param name = "max">exclusive upper bound</param>
-        /// <exception cref = "IllegalArgumentException">if {@code min > max}, if {@code min <  =  lastDocId } , or  if / / / { @ code  max } exceeds { @ link # Builder ( int ) maxDoc }  </exception>
+        /// <param name="min">inclusive lower bound (must be <c>&gt;= 0</c>)</param>
+        /// <param name="max">exclusive upper bound</param>
+        /// <exception cref="ArgumentException">if <c>min &gt; max</c>, if <c>min &lt;= lastDocId</c>, or if
+        ///     <c>max</c> exceeds maxDoc</exception>
         public virtual Builder Add(int min, int max)
         {
             if (min > max)
@@ -240,7 +253,7 @@ public class RoaringDocIdSet : DocIdSet
         }
 
         /// <summary>
-        /// Add the content of the provided {@link DocIdSetIterator}.
+        /// Add the content of the provided <see cref="DocIdSetIterator"/>.
         /// </summary>
         public virtual Builder Add(DocIdSetIterator disi)
         {
@@ -304,7 +317,7 @@ public class RoaringDocIdSet : DocIdSet
     }
 
     /// <summary>
-    /// {@link DocIdSet} implementation that can store documents up to 2^16-1 in a short[].
+    /// <see cref="DocIdSet"/> implementation that can store documents up to 2^16-1 in a short[].
     /// </summary>
     private class ShortArrayDocIdSet : DocIdSet
     {

@@ -7,6 +7,10 @@ using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc;
 
+/// <summary>
+/// Merges indices specified on the command line into the index specified as the first command line
+/// argument.
+/// </summary>
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class IndexMergeTool
 {

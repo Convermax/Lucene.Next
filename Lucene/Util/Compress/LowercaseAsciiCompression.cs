@@ -2,6 +2,11 @@ using Lucene.Store;
 
 namespace Lucene.Util.Compress;
 
+/// <summary>
+/// Utility class that can efficiently compress arrays that mostly contain characters in the
+/// [0x1F,0x3F) or [0x5F,0x7F) ranges, which notably include all digits, lowercase characters, '.',
+/// '-' and '_'.
+/// </summary>
 public sealed class LowercaseAsciiCompression
 {
     private static bool IsCompressible(int b)
@@ -15,8 +20,8 @@ public sealed class LowercaseAsciiCompression
     }
 
     /// <summary>
-    /// Compress {@code in[0:len]} into {@code out}. This returns {@code false} if the content cannot
-    /// be compressed. The number of bytes written is guaranteed to be less than {@code len} otherwise.
+    /// Compress <c>in[0:len]</c> into <c>out</c>. This returns <c>false</c> if the content cannot
+    /// be compressed. The number of bytes written is guaranteed to be less than <c>len</c> otherwise.
     /// </summary>
     public static bool Compress(byte[] @in, int len, byte[] tmp, DataOutput @out)
     {
@@ -125,8 +130,7 @@ public sealed class LowercaseAsciiCompression
     }
 
     /// <summary>
-    /// Decompress data that has been compressed with {@link #compress(byte[], int, byte[],
-    /// DataOutput)}. {@code len} must be the original length, not the compressed length.
+    /// Decompress data that has been compressed with <see cref="Compress(byte[], int, byte[], DataOutput)"/>. <c>len</c> must be the original length, not the compressed length.
     /// </summary>
     public static void Decompress(DataInput @in, byte[] @out, int len)
     {

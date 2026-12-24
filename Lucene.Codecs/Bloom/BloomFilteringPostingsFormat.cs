@@ -6,6 +6,36 @@ using static Lucene.Codecs.Bloom.FuzzySet;
 
 namespace Lucene.Codecs.Bloom;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Codecs.PostingsFormat"/> useful for low doc-frequency fields such as primary keys. Bloom filters
+/// are maintained in a ".blm" file which offers "fast-fail" for reads in segments known to have no
+/// record of the key. A choice of delegate PostingsFormat is used to record all other Postings data.
+/// </para>
+/// <para>
+/// A choice of <see cref="BloomFilterFactory"/> can be passed to tailor Bloom Filter settings on a
+/// per-field basis. The default configuration is <see cref="DefaultBloomFilterFactory"/> which allocates a
+/// ~8mb bitset and hashes values using <c>Lucene.Util.StringHelper.Murmurhash3_x64_128(BytesRef)</c>. This should be suitable for
+/// most purposes.
+/// </para>
+/// <para>
+/// The format of the blm file is as follows:
+/// </para>
+/// <list type="bullet">
+/// <item><description>BloomFilter (.blm) --&gt; Header, DelegatePostingsFormatName, NumFilteredFields,
+///       Filter^NumFilteredFields, Footer</description></item>
+/// <item><description>Filter --&gt; FieldNumber, FuzzySet</description></item>
+/// <item><description>FuzzySet --&gt;See <see cref="FuzzySet.Serialize(DataOutput)"/></description></item>
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteIndexHeader">IndexHeader</see></description></item>
+/// <item><description>DelegatePostingsFormatName --&gt; String The name of
+///       a ServiceProvider registered <see cref="Lucene.Codecs.PostingsFormat"/></description></item>
+/// <item><description>NumFilteredFields --&gt; Uint32</description></item>
+/// <item><description>FieldNumber --&gt; Uint32 The number of the field in this
+///       segment</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class BloomFilteringPostingsFormat : PostingsFormat
 {
     public static readonly string BLOOM_CODEC_NAME = "BloomFilter";
@@ -22,9 +52,9 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     /// of Bitsets held as a segment summary in an additional "blm" file. This PostingsFormat delegates
     /// to a choice of delegate PostingsFormat for encoding all other postings data.
     /// </summary>
-    /// <param name = "delegatePostingsFormat">The PostingsFormat that records all the non-bloom filter data
+    /// <param name="delegatePostingsFormat">The PostingsFormat that records all the non-bloom filter data
     ///     i.e. postings info.</param>
-    /// <param name = "bloomFilterFactory">The {@link BloomFilterFactory} responsible for sizing BloomFilters
+    /// <param name="bloomFilterFactory">The <see cref="BloomFilterFactory"/> responsible for sizing BloomFilters
     ///     appropriately</param>
     public BloomFilteringPostingsFormat(PostingsFormat delegatePostingsFormat, BloomFilterFactory bloomFilterFactory) : base(BLOOM_CODEC_NAME)
     {
@@ -36,10 +66,10 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     /// Creates Bloom filters for a selection of fields created in the index. This is recorded as a set
     /// of Bitsets held as a segment summary in an additional "blm" file. This PostingsFormat delegates
     /// to a choice of delegate PostingsFormat for encoding all other postings data. This choice of
-    /// constructor defaults to the {@link DefaultBloomFilterFactory} for configuring per-field
+    /// constructor defaults to the <see cref="DefaultBloomFilterFactory"/> for configuring per-field
     /// BloomFilters.
     /// </summary>
-    /// <param name = "delegatePostingsFormat">The PostingsFormat that records all the non-bloom filter data
+    /// <param name="delegatePostingsFormat">The PostingsFormat that records all the non-bloom filter data
     ///     i.e. postings info.</param>
     public BloomFilteringPostingsFormat(PostingsFormat delegatePostingsFormat) : this(delegatePostingsFormat, new DefaultBloomFilterFactory())
     {

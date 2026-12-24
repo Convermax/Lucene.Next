@@ -12,7 +12,8 @@ namespace Lucene.Codecs.UniformSplit;
 public delegate WritableBytes BlockEncoder(DataInput blockBytes, long length);
 /// <summary>
 /// Writable byte buffer.
-/// </summary
+/// &lt;/summary
+/// </summary>
 
 public interface WritableBytes
 {
@@ -21,7 +22,7 @@ public interface WritableBytes
     /// </summary>
     long Size();
     /// <summary>
-    /// Writes the bytes to the provided {@link DataOutput}.
+    /// Writes the bytes to the provided <see cref="DataOutput"/>.
     /// </summary>
     void WriteTo(DataOutput dataOutput);
 }

@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Depending on the boolean value of the <c>ifSource</c> function, returns the value of the
+/// <c>trueSource</c> or <c>falseSource</c> function.
+/// </summary>
 public class IfFunction : BoolFunction
 {
     private readonly ValueSource ifSource;

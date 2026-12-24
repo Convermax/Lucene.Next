@@ -5,6 +5,18 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Boost;
 
+/// <summary>
+/// <para>
+/// Characters before the delimiter are the "token", those after are the boost.
+/// </para>
+/// <para>
+/// For example, if the delimiter is '|', then for the string "foo|0.7", foo is the token and 0.7
+/// is the boost.
+/// </para>
+/// <para>
+/// Note make sure your Tokenizer doesn't split on the delimiter, or this won't work
+/// </para>
+/// </summary>
 [IgnoreRandomChains(reason: "requires a special encoded token value, so it may fail with random data")]
 public sealed class DelimitedBoostTokenFilter : TokenFilter
 {

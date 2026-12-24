@@ -17,6 +17,12 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor removes every <see cref="BooleanQueryNode"/> that contains only one child and returns
+/// this child. If this child is <see cref="ModifierQueryNode"/> that was defined by the user. A modifier
+/// is not defined by the user when it's a <see cref="BooleanModifierNode"/>
+/// </summary>
+/// <seealso cref="ModifierQueryNode"/>
 public class BooleanSingleChildOptimizationQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public BooleanSingleChildOptimizationQueryNodeProcessor()

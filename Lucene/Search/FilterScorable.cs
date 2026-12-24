@@ -1,5 +1,14 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Filter a <see cref="Scorable"/>, intercepting methods and optionally changing their return values
+/// </para>
+/// <para>
+/// The default implementation simply passes all calls to its delegate, with the exception of
+/// <c>SetMinCompetitiveScore(float)</c> which defaults to a no-op.
+/// </para>
+/// </summary>
 public class FilterScorable : Scorable
 {
     internal readonly Scorable @in;

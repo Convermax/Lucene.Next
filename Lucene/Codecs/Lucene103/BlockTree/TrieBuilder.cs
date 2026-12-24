@@ -4,6 +4,20 @@ using static Lucene.Codecs.Lucene103.BlockTree.TrieBuilder;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// <para>
+/// A builder to build prefix tree (trie) as the index of block tree, and can be saved to disk.
+/// </para>
+/// <para>
+/// Entries are stored in a compact prefix-coded byte buffer during building. The first non-empty
+/// key (minKey) is stored separately so that <c>Append</c> can re-encode only that one entry and
+/// bulk-copy the remaining bytes. At <c>Save</c> time the trie structure is reconstructed
+/// on-the-fly using a frontier array and serialized to disk in a single pass.
+/// </para>
+/// <para>
+/// Memory usage is O(total encoded bytes) during building and O(max key depth) during save.
+/// </para>
+/// </summary>
 public class TrieBuilder
 {
     internal static readonly int SIGN_NO_CHILDREN = 0x00;
@@ -145,14 +159,16 @@ public class TrieBuilder
 
     // ====== Entry iteration (shared by visit and saveNodes) ======
     /// <summary>
+    /// <para>
     /// Iterates over all non-empty-key entries: first the separately-stored minKey, then the
     /// prefix-coded buffer entries. Maintains a reusable key buffer and exposes the prefix length from
     /// the encoding, which equals the common prefix length with the preceding key.
-    ///
-    /// <p>Supports two-phase iteration via {@link #readHeader()} and {@link #readBody()}: after
-    /// readHeader(), {@link #key} still holds the previous key's bytes (the new suffix has not been
-    /// written yet), and {@link #prefixLen} gives the boundary for freezing. After readBody(), {@link
-    /// #key} is updated to the current key.
+    /// </para>
+    /// <para>
+    /// Supports two-phase iteration via <c>ReadHeader()</c> and <c>ReadBody()</c>: after
+    /// readHeader(), <c>Key</c> still holds the previous key's bytes (the new suffix has not been
+    /// written yet), and <c>PrefixLen</c> gives the boundary for freezing. After readBody(), <c>Key</c> is updated to the current key.
+    /// </para>
     /// </summary>
     internal class EntryIterator
     {
@@ -186,11 +202,14 @@ public class TrieBuilder
         }
 
         /// <summary>
+        /// <para>
         /// Phase 1: Read only the header (prefixLen and suffixLen).
-        ///
-        /// <p>After this call, {@link #key}[0..keyLen) still contains the <em>previous</em> key's bytes
+        /// </para>
+        /// <para>
+        /// After this call, <c>Key</c>[0..keyLen) still contains the <i>previous</i> key's bytes
         /// because the new suffix has not been written yet. This allows the caller to use key[] safely
         /// for freezing nodes between depth keyLen and prefixLen.
+        /// </para>
         /// </summary>
         internal virtual void ReadHeader()
         {
@@ -209,10 +228,12 @@ public class TrieBuilder
         }
 
         /// <summary>
+        /// <para>
         /// Phase 2: Read the suffix bytes (overwriting key[prefixLen..]) and the output.
-        ///
-        /// <p>After this call, {@link #key}[0..keyLen) holds the <em>current</em> key and {@link
-        /// #output} holds the current entry's output.
+        /// </para>
+        /// <para>
+        /// After this call, <c>Key</c>[0..keyLen) holds the <i>current</i> key and <c>Output</c> holds the current entry's output.
+        /// </para>
         /// </summary>
         internal virtual void ReadBody()
         {
@@ -287,12 +308,15 @@ public class TrieBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Reconstruct the trie from the prefix-coded entries and serialize it to disk.
-    ///
-    /// <p>Uses a two-phase iteration: readHeader() exposes the prefixLen (which is the common prefix
+    /// </para>
+    /// <para>
+    /// Uses a two-phase iteration: readHeader() exposes the prefixLen (which is the common prefix
     /// length with the previous key, already encoded in the buffer at append time) while key[] still
     /// holds the previous key's content — this allows freezeFrom() to read the correct labels without
     /// maintaining a separate prevKey copy. readBody() then overwrites key[] with the current entry.
+    /// </para>
     /// </summary>
     internal virtual long SaveNodes(IndexOutput index)
     {
@@ -324,7 +348,7 @@ public class TrieBuilder
     }
 
     /// <summary>
-    /// Freeze frontier nodes from depth {@code keyLen} down to depth {@code toDepth + 1}. Each frozen
+    /// Freeze frontier nodes from depth <c>keyLen</c> down to depth <c>toDepth + 1</c>. Each frozen
     /// node's fp is registered as a child of its parent (one level up).
     /// </summary>
     private void FreezeFrom(byte[] key, int keyLen, int toDepth, FrontierNode[] frontier, long startFP, IndexOutput index)
@@ -449,10 +473,13 @@ public class TrieBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Write the first (LSB order) n bytes of the given long v into the DataOutput.
-    ///
-    /// <p>This differs from writeVLong because it can write more bytes than would be needed for vLong
+    /// </para>
+    /// <para>
+    /// This differs from writeVLong because it can write more bytes than would be needed for vLong
     /// when the incoming int n is larger.
+    /// </para>
     /// </summary>
     private static void WriteLongNBytes(long v, int n, DataOutput @out)
     {
@@ -468,39 +495,45 @@ public class TrieBuilder
 
     public enum ChildSaveStrategy
     {
+        // /**
+        //  * Store children labels in a bitset, this is likely the most efficient storage as we can
+        //  * compute position with bitCount instruction, so we give it the highest priority.
+        //  */
         /// <summary>
         /// Store children labels in a bitset, this is likely the most efficient storage as we can
         /// compute position with bitCount instruction, so we give it the highest priority.
         /// </summary>
-         // /**
-        //  * Store children labels in a bitset, this is likely the most efficient storage as we can
-        //  * compute position with bitCount instruction, so we give it the highest priority.
-        //  */
         BITS = 2,
-        /// <summary>
-        /// Store labels in an array and lookup with binary search.
-        ///
-        /// <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
-        /// </summary>
-         // /**
+        // /**
         //  * Store labels in an array and lookup with binary search.
         //  *
         //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
         //  */
         //
-        ARRAY = 1,
         /// <summary>
-        /// Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
-        /// label) for [1, 2, 4, 6, 7, 8, 9, 10].
-        ///
-        /// <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        /// <para>
+        /// Store labels in an array and lookup with binary search.
+        /// </para>
+        /// <para>
+        /// TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        /// </para>
         /// </summary>
-         // /**
+        ARRAY = 1,
+        // /**
         //  * Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
         //  * label) for [1, 2, 4, 6, 7, 8, 9, 10].
         //  *
         //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
         //  */
+        /// <summary>
+        /// <para>
+        /// Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
+        /// label) for [1, 2, 4, 6, 7, 8, 9, 10].
+        /// </para>
+        /// <para>
+        /// TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        /// </para>
+        /// </summary>
         REVERSE_ARRAY = 0
         // --------------------
         // TODO enum body members

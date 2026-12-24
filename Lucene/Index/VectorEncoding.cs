@@ -1,9 +1,9 @@
 namespace Lucene.Index;
 
+// The numbers are Java's ordinals, the index files hold them. Java's field byteSize is a method, see below.
 /// <summary>
 /// The numeric datatype of the vector values.
 /// </summary>
-// The numbers are Java's ordinals, the index files hold them. Java's field byteSize is a method, see below.
 public enum VectorEncoding
 {
     /// <summary>
@@ -43,7 +43,7 @@ public static class VectorEncodingUtils
     }
 
     /// <summary>
-    /// Returns true if this is a floating-point encoding ({@link #FLOAT32} or {@link #FLOAT16}).
+    /// Returns true if this is a floating-point encoding (<c>FLOAT32</c> or <c>FLOAT16</c>).
     /// </summary>
     public static bool IsFloatingPoint(this VectorEncoding encoding)
     {

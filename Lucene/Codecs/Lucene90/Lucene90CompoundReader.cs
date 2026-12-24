@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// Class for accessing a compound stream. This class implements a directory, but is limited to only
+/// read operations. Directory methods that would normally modify data throw an exception.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class Lucene90CompoundReader : CompoundDirectory
 {
     /// <summary>
@@ -32,11 +37,11 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     {
     }
 
+    // TODO: we should just pre-strip "entries" and append segment name up-front like simpletext?
+    // this need not be a "general purpose" directory anymore (it only writes index files)
     /// <summary>
     /// Create a new CompoundFileDirectory.
     /// </summary>
-     // TODO: we should just pre-strip "entries" and append segment name up-front like simpletext?
-    // this need not be a "general purpose" directory anymore (it only writes index files)
     public Lucene90CompoundReader(Directory directory, SegmentInfo si)
     {
         this.directory = directory;

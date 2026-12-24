@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.Maxgaps(int, IntervalsSource)</c>.
+/// </summary>
 public class MaxGaps : IntervalFunction
 {
     private readonly int maxGaps;

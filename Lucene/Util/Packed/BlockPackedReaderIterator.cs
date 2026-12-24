@@ -5,6 +5,11 @@ using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Reader for sequences of longs written with <see cref="BlockPackedWriter"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="BlockPackedWriter"/>
 public sealed class BlockPackedReaderIterator
 {
     // same as DataInput.readVLong but supports negative values
@@ -36,8 +41,7 @@ public sealed class BlockPackedReaderIterator
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "blockSize">the number of values of a block, must be equal to the block size of the {@link
-    ///     BlockPackedWriter} which has been used to write the stream</param>
+    /// <param name="blockSize">the number of values of a block, must be equal to the block size of the <see cref="BlockPackedWriter"/> which has been used to write the stream</param>
     public BlockPackedReaderIterator(DataInput @in, int packedIntsVersion, int blockSize, long valueCount)
     {
         CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
@@ -49,8 +53,7 @@ public sealed class BlockPackedReaderIterator
     }
 
     /// <summary>
-    /// Reset the current reader to wrap a stream of <code>valueCount</code> values contained in <code>
-    /// in</code>. The block size remains unchanged.
+    /// Reset the current reader to wrap a stream of <c>valueCount</c> values contained in <c>in</c>. The block size remains unchanged.
     /// </summary>
     public void Reset(DataInput @in, long valueCount)
     {
@@ -63,7 +66,7 @@ public sealed class BlockPackedReaderIterator
     }
 
     /// <summary>
-    /// Skip exactly <code>count</code> values.
+    /// Skip exactly <c>count</c> values.
     /// </summary>
     public void Skip(long count)
     {
@@ -164,7 +167,7 @@ public sealed class BlockPackedReaderIterator
     }
 
     /// <summary>
-    /// Read between <code>1</code> and <code>count</code> values.
+    /// Read between <c>1</c> and <c>count</c> values.
     /// </summary>
     public LongsRef Next(int count)
     {

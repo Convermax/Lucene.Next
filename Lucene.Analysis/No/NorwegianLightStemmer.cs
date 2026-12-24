@@ -2,6 +2,16 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.No;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Norwegian.
+/// </para>
+/// <para>
+/// Parts of this stemmer is adapted from SwedishLightStemFilter, except that while the Swedish
+/// one has a pre-defined rule set and a corresponding corpus to validate against whereas the
+/// Norwegian one is hand crafted.
+/// </para>
+/// </summary>
 internal class NorwegianLightStemmer
 {
     /// <summary>
@@ -17,7 +27,7 @@ internal class NorwegianLightStemmer
     /// <summary>
     /// Creates a new NorwegianLightStemmer
     /// </summary>
-    /// <param name = "flags">set to {@link #BOKMAAL}, {@link #NYNORSK}, or both.</param>
+    /// <param name="flags">set to <see cref="BOKMAAL"/>, <see cref="NYNORSK"/>, or both.</param>
     internal NorwegianLightStemmer(int flags)
     {
         if (flags <= 0 || flags > BOKMAAL + NYNORSK)

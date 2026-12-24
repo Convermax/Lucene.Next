@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A bulk scorer used when <c>ScoreMode.NeedsScores()</c> is true and <see cref="Scorer.NextDocsAndScores"/> has optimizations to run faster than one-by-one iteration.
+/// </summary>
 internal class BatchScoreBulkScorer : BulkScorer
 {
     private readonly SimpleScorable scorable = new SimpleScorable();

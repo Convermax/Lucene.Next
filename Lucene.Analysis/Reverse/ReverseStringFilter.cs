@@ -2,6 +2,16 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Reverse;
 
+/// <summary>
+/// <para>
+/// Reverse token string, for example "country" =&gt; "yrtnuoc".
+/// </para>
+/// <para>
+/// If <c>marker</c> is supplied, then tokens will be also prepended by that character. For
+/// example, with a marker of &#x5C;u0001, "country" =&gt; "&#x5C;u0001yrtnuoc". This is useful when
+/// implementing efficient leading wildcards search.
+/// </para>
+/// </summary>
 public sealed class ReverseStringFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
@@ -24,23 +34,28 @@ public sealed class ReverseStringFilter : TokenFilter
     /// </summary>
     public static readonly char RTL_DIRECTION_MARKER = '‏';
     /// <summary>
-    /// Create a new ReverseStringFilter that reverses all tokens in the supplied {@link TokenStream}.
-    ///
-    /// <p>The reversed tokens will not be marked.
+    /// <para>
+    /// Create a new ReverseStringFilter that reverses all tokens in the supplied <see cref="Lucene.Analysis.TokenStream"/>.
+    /// </para>
+    /// <para>
+    /// The reversed tokens will not be marked.
+    /// </para>
     /// </summary>
-    /// <param name = "in">{@link TokenStream} to filter</param>
+    /// <param name="in"><see cref="Lucene.Analysis.TokenStream"/> to filter</param>
     public ReverseStringFilter(TokenStream @in) : this(@in, NOMARKER)
     {
     }
 
     /// <summary>
-    /// Create a new ReverseStringFilter that reverses and marks all tokens in the supplied {@link
-    /// TokenStream}.
-    ///
-    /// <p>The reversed tokens will be prepended (marked) by the <code>marker</code> character.
+    /// <para>
+    /// Create a new ReverseStringFilter that reverses and marks all tokens in the supplied <see cref="Lucene.Analysis.TokenStream"/>.
+    /// </para>
+    /// <para>
+    /// The reversed tokens will be prepended (marked) by the <c>marker</c> character.
+    /// </para>
     /// </summary>
-    /// <param name = "in">{@link TokenStream} to filter</param>
-    /// <param name = "marker">A character used to mark reversed tokens</param>
+    /// <param name="in"><see cref="Lucene.Analysis.TokenStream"/> to filter</param>
+    /// <param name="marker">A character used to mark reversed tokens</param>
     public ReverseStringFilter(TokenStream @in, char marker) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

@@ -5,6 +5,29 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// SortField for <see cref="BinaryDocValues"/>, usable as an <b>index sort</b>.
+/// </para>
+/// <para>
+/// Unlike a <see cref="Lucene.Search.SortField.Type.STRING"/> sort (backed by SortedDocValues), values are compared directly rather
+/// than through a term dictionary, making this a good fit for high-cardinality fields where a
+/// dictionary would be pure overhead. Documents are ordered by the unsigned byte order of their sort
+/// key (<c>BytesRef.CompareTo</c>), optionally reversed, with missing values sorted first or last
+/// via <see cref="SortField.STRING_FIRST"/> / <see cref="SortField.STRING_LAST"/> (first by default).
+/// </para>
+/// <para>
+/// By default the sort key is the stored value. A subclass may override <c>GetSortKeyDocValues(LeafReader)</c> to derive an order-preserving key from the stored bytes and/or
+/// other doc-values fields of the segment (for example to select the minimum of a multi-valued
+/// field). Such a subclass must register a <see cref="SortFieldProvider"/> via SPI so the sort can be read
+/// back and used on merge.
+/// </para>
+/// <para>
+/// This field can also sort search results, comparing values with a linear scan of the binary doc
+/// values (without the skipping optimizations available to numeric or <c>SORTED</c> fields).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BinarySortField : SortField
 {
     private readonly string providerName;
@@ -21,26 +44,27 @@ public class BinarySortField : SortField
     /// Creates a sort, possibly in reverse, by the unsigned byte order of the field's value, with the
     /// given handling of missing values.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
-    /// <param name = "missingValue">{@link SortField#STRING_FIRST}, {@link SortField#STRING_LAST}, or {@code
-    ///     null} (missing first).</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
+    /// <param name="missingValue"><see cref="Lucene.Search.SortField.STRING_FIRST"/>, <see cref="Lucene.Search.SortField.STRING_LAST"/>, or <c>null</c> (missing first).</param>
     public BinarySortField(string field, bool reverse, object missingValue) : this(field, reverse, missingValue, Provider.NAME)
     {
     }
 
     /// <summary>
-    /// Creates a sort for a subclass that overrides {@link #getSortKeyDocValues(LeafReader)}.
-    ///
-    /// <p>The subclass must supply the name of a dedicated {@link SortFieldProvider} (registered via
-    /// SPI) whose {@link SortFieldProvider#readSortField} reconstructs the subclass, so that the same
+    /// <para>
+    /// Creates a sort for a subclass that overrides <see cref="GetSortKeyDocValues(LeafReader)"/>.
+    /// </para>
+    /// <para>
+    /// The subclass must supply the name of a dedicated <see cref="SortFieldProvider"/> (registered via
+    /// SPI) whose <c>SortFieldProvider.ReadSortField</c> reconstructs the subclass, so that the same
     /// sort-key derivation is used when the index sort is read back and on merge.
+    /// </para>
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
-    /// <param name = "missingValue">{@link SortField#STRING_FIRST}, {@link SortField#STRING_LAST}, or {@code
-    ///     null}.</param>
-    /// <param name = "providerName">the SPI name of the companion {@link SortFieldProvider}.</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
+    /// <param name="missingValue"><see cref="Lucene.Search.SortField.STRING_FIRST"/>, <see cref="Lucene.Search.SortField.STRING_LAST"/>, or <c>null</c>.</param>
+    /// <param name="providerName">the SPI name of the companion <see cref="SortFieldProvider"/>.</param>
     protected BinarySortField(string field, bool reverse, object missingValue, string providerName) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
     {
         if (missingValue != null && missingValue != STRING_FIRST && missingValue != STRING_LAST)
@@ -116,15 +140,15 @@ public class BinarySortField : SortField
     }
 
     /// <summary>
-    /// Returns the per-document sort key, as a {@link BinaryDocValues} whose {@link
-    /// BinaryDocValues#binaryValue()} is the bytes to sort on. The default returns the field's values
+    /// <para>
+    /// Returns the per-document sort key, as a <see cref="BinaryDocValues"/> whose <c>BinaryDocValues.BinaryValue()</c> is the bytes to sort on. The default returns the field's values
     /// unchanged; override to derive a key from the stored bytes and/or other doc-values fields of the
     /// segment.
-    ///
-    /// <p>Values are read in increasing docID order; advance any underlying doc values with {@link
-    /// DocIdSetIterator#nextDoc()} only, since at flush time the in-memory doc values do not support
-    /// {@code advanceExact}. The returned key has the same lifetime as {@link
-    /// BinaryDocValues#binaryValue()} (valid until the next call) and need not be a copy.
+    /// </para>
+    /// <para>
+    /// Values are read in increasing docID order; advance any underlying doc values with <see cref="DocIdSetIterator.NextDoc()"/> only, since at flush time the in-memory doc values do not support
+    /// <c>advanceExact</c>. The returned key has the same lifetime as <c>BinaryDocValues.BinaryValue()</c> (valid until the next call) and need not be a copy.
+    /// </para>
     /// </summary>
     protected virtual BinaryDocValues GetSortKeyDocValues(LeafReader reader)
     {
@@ -132,7 +156,7 @@ public class BinarySortField : SortField
     }
 
     /// <summary>
-    /// Unsigned byte order comparator that treats a {@code null} argument as a missing value.
+    /// Unsigned byte order comparator that treats a <c>null</c> argument as a missing value.
     /// </summary>
     private IComparer<BytesRef> Comparator()
     {

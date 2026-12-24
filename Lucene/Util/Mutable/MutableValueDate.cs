@@ -1,5 +1,9 @@
 namespace Lucene.Util.Mutable;
 
+/// <summary>
+/// <see cref="MutableValue"/> implementation of type <c>Date</c>.
+/// </summary>
+/// <seealso cref="MutableValueLong"/>
 public class MutableValueDate : MutableValueLong
 {
     public override object ToObject()

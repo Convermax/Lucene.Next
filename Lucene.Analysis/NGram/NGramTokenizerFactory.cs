@@ -2,6 +2,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.NGram;
 
+/// <summary>
+/// Factory for <see cref="NGramTokenizer"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_ngrm" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.NGramTokenizerFactory" minGramSize="1" maxGramSize="2"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class NGramTokenizerFactory : TokenizerFactory
 {
     /// <summary>
@@ -32,8 +47,7 @@ public class NGramTokenizerFactory : TokenizerFactory
     }
 
     /// <summary>
-    /// Creates the {@link TokenStream} of n-grams from the given {@link Reader} and {@link
-    /// AttributeFactory}.
+    /// Creates the <see cref="Lucene.Analysis.TokenStream"/> of n-grams from the given <see cref="TextReader"/> and <see cref="AttributeFactory"/>.
     /// </summary>
     public override Tokenizer Create(AttributeFactory factory)
     {

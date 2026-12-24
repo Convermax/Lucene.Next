@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// DocValues field for FloatRange. This is a single valued field per document due to being an
+/// extension of BinaryDocValuesField.
+/// </summary>
 public class FloatRangeDocValuesField : BinaryRangeDocValuesField
 {
     internal new readonly string field;
@@ -54,7 +58,7 @@ public class FloatRangeDocValuesField : BinaryRangeDocValuesField
     /// Create a new range query that finds all ranges that intersect using doc values. NOTE: This
     /// doesn't leverage indexing and may be slow.
     /// </summary>
-    /// <remarks>@seeFloatRange#newIntersectsQuery</remarks>
+    /// <seealso cref="FloatRange.NewIntersectsQuery"/>
     public static Query NewSlowIntersectsQuery(string field, float[] min, float[] max)
     {
         return NewSlowRangeQuery(field, min, max, RangeFieldQuery.QueryType.INTERSECTS);

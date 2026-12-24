@@ -14,6 +14,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// This listener listens for every field configuration request and assign a <c>ConfigurationKeys.BOOST</c> to the equivalent <see cref="FieldConfig"/> based on a defined map: fieldName
+/// -&gt; boostValue stored in <c>ConfigurationKeys.FIELD_BOOST_MAP</c>.
+/// </summary>
+/// <remarks>
+/// <para>See <c>ConfigurationKeys.FIELD_BOOST_MAP</c></para>
+/// <para>See <c>ConfigurationKeys.BOOST</c></para>
+/// </remarks>
+/// <seealso cref="FieldConfig"/>
+/// <seealso cref="FieldConfigListener"/>
 public class FieldBoostMapFCListener : FieldConfigListener
 {
     private readonly QueryConfigHandler config;

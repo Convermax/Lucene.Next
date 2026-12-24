@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Simplest implementation of <see cref="Scorable"/>, implemented via simple getters and setters.
+/// </summary>
 internal sealed class SimpleScorable : Scorable
 {
     internal float score;

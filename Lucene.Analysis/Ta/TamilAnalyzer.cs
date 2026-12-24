@@ -8,13 +8,20 @@ using Snowball;
 
 namespace Lucene.Analysis.Ta;
 
+/// <summary>
+/// Analyzer for Tamil.
+/// </summary>
+/// <remarks>Since: 9.0</remarks>
 public sealed class TamilAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
+    /// <para>
     /// File containing default Tamil stopwords.
-    ///
-    /// <p>Default stopword list is from https://github.com/AshokR/TamilNLP (Apache 2 License)
+    /// </para>
+    /// <para>
+    /// Default stopword list is from https://github.com/AshokR/TamilNLP (Apache 2 License)
+    /// </para>
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ta.stopwords.txt";
     private static readonly string STOPWORDS_COMMENT = "#";
@@ -68,20 +75,19 @@ public sealed class TamilAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #DEFAULT_STOPWORD_FILE}.
+    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
     /// </summary>
     public TamilAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter},
-    ///     {@link IndicNormalizationFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion set is
-    ///     provided, {@link SnowballFilter}, and Tamil Stop words</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <see cref="LowerCaseFilter"/>, <see cref="DecimalDigitFilter"/>,
+    ///     <see cref="IndicNormalizationFilter"/>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is
+    ///     provided, <see cref="SnowballFilter"/>, and Tamil Stop words</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();

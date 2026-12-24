@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// Configuration parameters for <see cref="FuzzyQuery"/>s
+/// </summary>
 public class FuzzyConfig
 {
     private int prefixLength = FuzzyQuery.defaultPrefixLength;

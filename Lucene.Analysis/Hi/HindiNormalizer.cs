@@ -2,6 +2,27 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Hi;
 
+/// <summary>
+/// <para>
+/// Normalizer for Hindi.
+/// </para>
+/// <para>
+/// Normalizes text to remove some differences in spelling variations.
+/// </para>
+/// <para>
+/// Implements the Hindi-language specific algorithm specified in: <i>Word normalization in Indian
+/// languages</i> Prasad Pingali and Vasudeva Varma.
+/// http://web2py.iiit.ac.in/publications/default/download/inproceedings.pdf.3fe5b38c-02ee-41ce-9a8f-3e745670be32.pdf
+/// </para>
+/// <para>
+/// with the following additions from <i>Hindi CLIR in Thirty Days</i> Leah S. Larkey, Margaret E.
+/// Connell, and Nasreen AbdulJaleel. http://maroo.cs.umass.edu/pub/web/getpdf.php?id=454:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Internal Zero-width joiner and Zero-width non-joiners are removed</description></item>
+/// <item><description>In addition to chandrabindu, NA+halant is normalized to anusvara</description></item>
+/// </list>
+/// </summary>
 internal class HindiNormalizer
 {
     /// <summary>

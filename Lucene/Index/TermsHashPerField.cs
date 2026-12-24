@@ -2,6 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class stores streams of information per term without knowing the size of the stream ahead of
+/// time. Each stream typically encodes one level of information like term frequency per document or
+/// term proximity. Internally this class allocates a linked list of slices that can be read by a
+/// <see cref="ByteSliceReader"/> for each term. Terms are first deduplicated in a <see cref="BytesRefHash"/>
+/// once this is done internal data-structures point to the current offset of each stream that can be
+/// written to.
+/// </summary>
 internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 {
     private static readonly int HASH_INIT_SIZE = 4;
@@ -69,7 +77,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     private int[] sortedTermIDs;
     /// <summary>
     /// Collapse the hash table and sort in-place; also sets this.sortedTermIDs to the results This
-    /// method must not be called twice unless {@link #reset()} or {@link #reinitHash()} was called.
+    /// method must not be called twice unless <see cref="Reset()"/> or <see cref="ReinitHash()"/> was called.
     /// </summary>
     internal void SortTerms()
     {
@@ -79,7 +87,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     }
 
     /// <summary>
-    /// Returns the sorted term IDs. {@link #sortTerms()} must be called before
+    /// Returns the sorted term IDs. <see cref="SortTerms()"/> must be called before
     /// </summary>
     internal int[] GetSortedTermIDs()
     {
@@ -117,7 +125,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 
     /// <summary>
     /// Called when we first encounter a new term. We must allocate slices to store the postings (vInt
-    /// compressed doc/freq/prox), and also the int pointers to where (in our {@link ByteBlockPool}
+    /// compressed doc/freq/prox), and also the int pointers to where (in our <see cref="ByteBlockPool"/>
     /// storage) the postings for this term begin.
     /// </summary>
     private void InitStreamSlices(int termID, int docID)

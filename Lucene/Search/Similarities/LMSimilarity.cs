@@ -1,5 +1,19 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Abstract superclass for language modeling Similarities. The following inner types are introduced:
+///
+/// <list type="bullet">
+/// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.LMStats"/>, which defines a new statistic, the probability that the collection
+///       language model generates the current term;</description></item>
+/// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.CollectionModel"/>, which is a strategy interface for object that compute the
+///       collection language model <c>p(w|C)</c>;</description></item>
+/// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.DefaultCollectionModel"/>, an implementation of the former, that computes the term
+///       probability as the number of occurrences of the term in the collection, divided by the
+///       total number of tokens.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class LMSimilarity : SimilarityBase
 {
     /// <summary>
@@ -49,20 +63,21 @@ public abstract class LMSimilarity : SimilarityBase
     }
 
     /// <summary>
+    /// <para>
     /// Returns the name of the LM method. The values of the parameters should be included as well.
-    ///
-    /// <p>Used in {@link #toString()}.
+    /// </para>
+    /// <para>
+    /// Used in <see cref="ToString()"/>.
+    /// </para>
     /// </summary>
     public abstract string GetName();
     /// <summary>
     /// Returns the name of the LM method. If a custom collection model strategy is used, its name is
     /// included as well.
     /// </summary>
-    /// <remarks>
-    /// @see#getName()
-    /// @seeCollectionModel#getName()
-    /// @seeDefaultCollectionModel
-    /// </remarks>
+    /// <seealso cref="GetName()"/>
+    /// <remarks>See <c>CollectionModel.GetName()</c></remarks>
+    /// <seealso cref="DefaultCollectionModel"/>
     public override string ToString()
     {
         string coll = collectionModel.GetName();
@@ -115,7 +130,7 @@ public abstract class LMSimilarity : SimilarityBase
     public interface CollectionModel
     {
         /// <summary>
-        /// Computes the probability {@code p(w|C)} according to the language model strategy for the
+        /// Computes the probability <c>p(w|C)</c> according to the language model strategy for the
         /// current term.
         /// </summary>
         double ComputeProbability(BasicStats stats);
@@ -126,8 +141,8 @@ public abstract class LMSimilarity : SimilarityBase
     }
 
     /// <summary>
-    /// Models {@code p(w|C)} as the number of occurrences of the term in the collection, divided by
-    /// the total number of tokens {@code + 1}.
+    /// Models <c>p(w|C)</c> as the number of occurrences of the term in the collection, divided by
+    /// the total number of tokens <c>+ 1</c>.
     /// </summary>
     public class DefaultCollectionModel : CollectionModel
     {

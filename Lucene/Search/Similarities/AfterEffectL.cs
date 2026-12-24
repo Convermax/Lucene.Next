@@ -1,5 +1,9 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Model of the information gain based on Laplace's law of succession.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AfterEffectL : AfterEffect
 {
     /// <summary>

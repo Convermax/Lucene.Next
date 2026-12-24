@@ -1,5 +1,11 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Implements <see cref="LockFactory"/> for a single in-process instance, meaning all locking will take
+/// place through this one instance. Only use this <see cref="LockFactory"/> when you are certain all
+/// IndexWriters for a given index are running against a single shared in-process Directory instance.
+/// </summary>
+/// <seealso cref="LockFactory"/>
 public sealed class SingleInstanceLockFactory : LockFactory
 {
     internal readonly HashSet<string> locks = new HashSet<string>();

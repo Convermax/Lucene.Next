@@ -1,13 +1,18 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// This <see cref="IndexDeletionPolicy"/> implementation keeps the last N commits and removes all prior
+/// commits after a new commit is done. This policy can be useful for maintaining a history of recent
+/// commits while still managing index size.
+/// </summary>
 public class KeepLastNCommitsDeletionPolicy : IndexDeletionPolicy
 {
     private readonly int numCommitsToKeep;
     /// <summary>
     /// Constructor that sets the number of commits to keep.
     /// </summary>
-    /// <param name = "numCommitsToKeep">the number of most recent commits to retain</param>
-    /// <exception cref = "IllegalArgumentException">if numCommitsToKeep is not positive</exception>
+    /// <param name="numCommitsToKeep">the number of most recent commits to retain</param>
+    /// <exception cref="ArgumentException">if numCommitsToKeep is not positive</exception>
     public KeepLastNCommitsDeletionPolicy(int numCommitsToKeep)
     {
         if (numCommitsToKeep <= 0)

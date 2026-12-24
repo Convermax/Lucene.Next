@@ -1,14 +1,18 @@
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// Static helper methods for <see cref="Lucene.Util.Fst.FST.Arc{T}.BitTable"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class BitTableUtil
 {
     /// <summary>
-    /// Returns whether the bit at given zero-based index is set. <br>
+    /// Returns whether the bit at given zero-based index is set. <br/>
     /// Example: bitIndex 10 means the third bit on the right of the second byte.
     /// </summary>
-    /// <param name = "bitIndex">The bit zero-based index. It must be greater than or equal to 0, and strictly
-    ///     less than {@code number of bit-table bytes * (sizeof(byte) * 8)}.</param>
-    /// <param name = "reader">The {@link FST.BytesReader} to read. It must be positioned at the beginning of
+    /// <param name="bitIndex">The bit zero-based index. It must be greater than or equal to 0, and strictly
+    ///     less than <c>number of bit-table bytes * (sizeof(byte) * 8)</c>.</param>
+    /// <param name="reader">The <see cref="Lucene.Util.Fst.FST.BytesReader"/> to read. It must be positioned at the beginning of
     ///     the bit-table.</param>
     internal static bool IsBitSet(int bitIndex, FST.BytesReader reader)
     {
@@ -21,8 +25,8 @@ internal class BitTableUtil
     /// <summary>
     /// Counts all bits set in the bit-table.
     /// </summary>
-    /// <param name = "bitTableBytes">The number of bytes in the bit-table.</param>
-    /// <param name = "reader">The {@link FST.BytesReader} to read. It must be positioned at the beginning of
+    /// <param name="bitTableBytes">The number of bytes in the bit-table.</param>
+    /// <param name="reader">The <see cref="Lucene.Util.Fst.FST.BytesReader"/> to read. It must be positioned at the beginning of
     ///     the bit-table.</param>
     internal static int CountBits(int bitTableBytes, FST.BytesReader reader)
     {
@@ -45,13 +49,13 @@ internal class BitTableUtil
     }
 
     /// <summary>
-    /// Counts the bits set up to the given bit zero-based index, exclusive. <br>
-    /// In other words, how many 1s there are up to the bit at the given index excluded. <br>
+    /// Counts the bits set up to the given bit zero-based index, exclusive. <br/>
+    /// In other words, how many 1s there are up to the bit at the given index excluded. <br/>
     /// Example: bitIndex 10 means the third bit on the right of the second byte.
     /// </summary>
-    /// <param name = "bitIndex">The bit zero-based index, exclusive. It must be greater than or equal to 0, and
-    ///     less than or equal to {@code number of bit-table bytes * (sizeof(byte) * 8)}.</param>
-    /// <param name = "reader">The {@link FST.BytesReader} to read. It must be positioned at the beginning of
+    /// <param name="bitIndex">The bit zero-based index, exclusive. It must be greater than or equal to 0, and
+    ///     less than or equal to <c>number of bit-table bytes * (sizeof(byte) * 8)</c>.</param>
+    /// <param name="reader">The <see cref="Lucene.Util.Fst.FST.BytesReader"/> to read. It must be positioned at the beginning of
     ///     the bit-table.</param>
     internal static int CountBitsUpTo(int bitIndex, FST.BytesReader reader)
     {
@@ -79,17 +83,17 @@ internal class BitTableUtil
     }
 
     /// <summary>
-    /// Returns the index of the next bit set following the given bit zero-based index. <br>
+    /// Returns the index of the next bit set following the given bit zero-based index. <br/>
     /// For example with bits 100011: the next bit set after index=-1 is at index=0; the next bit set
     /// after index=0 is at index=1; the next bit set after index=1 is at index=5; there is no next bit
     /// set after index=5.
     /// </summary>
-    /// <param name = "bitIndex">The bit zero-based index. It must be greater than or equal to -1, and strictly
-    ///     less than {@code number of bit-table bytes * (sizeof(byte) * 8)}.</param>
-    /// <param name = "bitTableBytes">The number of bytes in the bit-table.</param>
-    /// <param name = "reader">The {@link FST.BytesReader} to read. It must be positioned at the beginning of
+    /// <param name="bitIndex">The bit zero-based index. It must be greater than or equal to -1, and strictly
+    ///     less than <c>number of bit-table bytes * (sizeof(byte) * 8)</c>.</param>
+    /// <param name="bitTableBytes">The number of bytes in the bit-table.</param>
+    /// <param name="reader">The <see cref="Lucene.Util.Fst.FST.BytesReader"/> to read. It must be positioned at the beginning of
     ///     the bit-table.</param>
-    /// <returns>The zero-based index of the next bit set after the provided {@code bitIndex}; or -1 if
+    /// <returns>The zero-based index of the next bit set after the provided <c>bitIndex</c>; or -1 if
     ///     none.</returns>
     internal static int NextBitSet(int bitIndex, int bitTableBytes, FST.BytesReader reader)
     {
@@ -123,16 +127,16 @@ internal class BitTableUtil
     }
 
     /// <summary>
-    /// Returns the index of the previous bit set preceding the given bit zero-based index. <br>
+    /// Returns the index of the previous bit set preceding the given bit zero-based index. <br/>
     /// For example with bits 100011: there is no previous bit set before index=0. the previous bit set
     /// before index=1 is at index=0; the previous bit set before index=5 is at index=1; the previous
     /// bit set before index=64 is at index=5;
     /// </summary>
-    /// <param name = "bitIndex">The bit zero-based index. It must be greater than or equal to 0, and less than
-    ///     or equal to {@code number of bit-table bytes * (sizeof(byte) * 8)}.</param>
-    /// <param name = "reader">The {@link FST.BytesReader} to read. It must be positioned at the beginning of
+    /// <param name="bitIndex">The bit zero-based index. It must be greater than or equal to 0, and less than
+    ///     or equal to <c>number of bit-table bytes * (sizeof(byte) * 8)</c>.</param>
+    /// <param name="reader">The <see cref="Lucene.Util.Fst.FST.BytesReader"/> to read. It must be positioned at the beginning of
     ///     the bit-table.</param>
-    /// <returns>The zero-based index of the previous bit set before the provided {@code bitIndex}; or
+    /// <returns>The zero-based index of the previous bit set before the provided <c>bitIndex</c>; or
     ///     -1 if none.</returns>
     internal static int PreviousBitSet(int bitIndex, FST.BytesReader reader)
     {

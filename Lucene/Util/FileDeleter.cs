@@ -2,6 +2,16 @@ using Lucene.Index;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// This class provides ability to track the reference counts of a set of index files and delete them
+/// when their counts decreased to 0.
+/// </para>
+/// <para>
+/// This class is NOT thread-safe, the user should make sure the thread-safety themselves
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FileDeleter
 {
     private readonly Dictionary<string, RefCount> refCounts = new Dictionary<string, RefCount>();
@@ -18,8 +28,8 @@ public sealed class FileDeleter
     /// <summary>
     /// Create a new FileDeleter with a messenger consumes various verbose messages
     /// </summary>
-    /// <param name = "directory">the index directory</param>
-    /// <param name = "messenger">two arguments will be passed in, {@link MsgType} and the actual message in
+    /// <param name="directory">the index directory</param>
+    /// <param name="messenger">two arguments will be passed in, <see cref="MsgType"/> and the actual message in
     ///     String. Can be null if the user do not want debug infos</param>
     public FileDeleter(Directory directory, Action<MsgType, string> messenger)
     {

@@ -2,6 +2,25 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// <para>
+/// This is essentially a LRU cache to maintain and lookup node suffix. Un-compiled node can be added
+/// into the cache and if a similar node exists we will return its address in the FST. A node is
+/// defined as similar if it has the same label, arcs, outputs &amp; other properties that identify a
+/// node.
+/// </para>
+/// <para>
+/// The total size of the cache is controlled through the constructor parameter <c>ramLimitMB</c> Implementation-wise, we maintain two lookup tables, a primary table where node can be
+/// looked up from, and a fallback lookup table in case the lookup in the primary table fails. Nodes
+/// from the fallback table can also be promoted to the primary table when that happens. When the
+/// primary table is full, we swap it with the fallback table and clear out the primary table.
+/// </para>
+/// <para>
+/// To lookup the node address, we build a special hash table which maps from the Node hash value
+/// to the Node address in the FST, called <c>PagedGrowableHash</c>. Internally it uses <see cref="PagedGrowableWriter"/> to store the mapping, which allows efficient packing the hash &amp; address long
+/// values, and uses <see cref="Lucene.Util.ByteBlockPool"/> to store the actual node content (arcs &amp; outputs).
+/// </para>
+/// </summary>
 internal sealed class FSTSuffixNodeCache<T> : Accountable
     where T : class
 {
@@ -392,11 +411,14 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
         }
 
         /// <summary>
+        /// <para>
         /// Compares an unfrozen node (UnCompiledNode) with a frozen node at byte location address
         /// (long), returning the node length if the two nodes are equals, or -1 otherwise
-        ///
-        /// <p>The node length will be used to promote the node from the fallback table to the primary
+        /// </para>
+        /// <para>
+        /// The node length will be used to promote the node from the fallback table to the primary
         /// table
+        /// </para>
         /// </summary>
         internal int NodesEqual(FSTCompiler<T>.UnCompiledNode<T> node, long address, long hashSlot)
         {

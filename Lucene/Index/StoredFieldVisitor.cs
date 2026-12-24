@@ -1,5 +1,20 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Expert: provides a low-level means of accessing the stored field values in an index. See <see cref="StoredFields.Document(int, StoredFieldVisitor)"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: a <c>StoredFieldVisitor</c> implementation should not try to load or visit other
+/// stored documents in the same reader because the implementation of stored fields for most codecs
+/// is not reentrant and you will see strange exceptions as a result.
+/// </para>
+/// <para>
+/// See <see cref="Lucene.Documents.DocumentStoredFieldVisitor"/>, which is a <c>StoredFieldVisitor</c> that builds
+/// the <see cref="Lucene.Documents.Document"/> containing all stored fields. This is used by <see cref="StoredFields.Document(int)"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class StoredFieldVisitor
 {
     /// <summary>
@@ -10,12 +25,11 @@ public abstract class StoredFieldVisitor
     }
 
     /// <summary>
-    /// Expert: Process a binary field directly from the {@link StoredFieldDataInput}. Implementors of
-    /// this method must read {@code StoredFieldDataInput#length} bytes from the given {@link
-    /// StoredFieldDataInput}. The default implementation reads all bytes in a newly created byte array
-    /// and calls {@link #binaryField(FieldInfo, byte[])}.
+    /// Expert: Process a binary field directly from the <see cref="StoredFieldDataInput"/>. Implementors of
+    /// this method must read <c>StoredFieldDataInput#length</c> bytes from the given <see cref="StoredFieldDataInput"/>. The default implementation reads all bytes in a newly created byte array
+    /// and calls <see cref="BinaryField(FieldInfo, byte[])"/>.
     /// </summary>
-    /// <param name = "value">the stored field data input.</param>
+    /// <param name="value">the stored field data input.</param>
     public virtual void BinaryField(FieldInfo fieldInfo, StoredFieldDataInput value)
     {
         int length = value.length;
@@ -69,12 +83,12 @@ public abstract class StoredFieldVisitor
 
     /// <summary>
     /// Hook before processing a field. Before a field is processed, this method is invoked so that
-    /// subclasses can return a {@link Status} representing whether they need that particular field or
+    /// subclasses can return a <see cref="Status"/> representing whether they need that particular field or
     /// not, or to stop processing entirely.
     /// </summary>
     public abstract Status NeedsField(FieldInfo fieldInfo);
     /// <summary>
-    /// Enumeration of possible return values for {@link #needsField}.
+    /// Enumeration of possible return values for <see cref="NeedsField"/>.
     /// </summary>
     public enum Status
     {

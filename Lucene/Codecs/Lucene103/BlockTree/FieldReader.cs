@@ -5,6 +5,10 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// BlockTree's implementation of <see cref="Terms"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FieldReader : Terms
 {
     internal readonly long numTerms;

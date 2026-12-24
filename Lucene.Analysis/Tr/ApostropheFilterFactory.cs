@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Tr;
 
+/// <summary>
+/// Factory for <see cref="ApostropheFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_tr_lower_apostrophes" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ApostropheFilterFactory"/&gt;
+///     &lt;filter class="solr.TurkishLowerCaseFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.8.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ApostropheFilterFactory : TokenFilterFactory
 {
     /// <summary>

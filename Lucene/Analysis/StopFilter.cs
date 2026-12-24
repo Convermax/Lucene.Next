@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Removes stop words from a token stream.
+/// </summary>
 public class StopFilter : FilteringTokenFilter
 {
     private readonly CharArraySet stopWords;
@@ -9,9 +12,9 @@ public class StopFilter : FilteringTokenFilter
     /// <summary>
     /// Constructs a filter which removes words from the input TokenStream that are named in the Set.
     /// </summary>
-    /// <param name = "in">Input stream</param>
-    /// <param name = "stopWords">A {@link CharArraySet} representing the stopwords.</param>
-    /// <remarks>@see#makeStopSet(java.lang.String...)</remarks>
+    /// <param name="in">Input stream</param>
+    /// <param name="stopWords">A <see cref="CharArraySet"/> representing the stopwords.</param>
+    /// <seealso cref="MakeStopSet(string[])"/>
     public StopFilter(TokenStream @in, CharArraySet stopWords) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
@@ -23,8 +26,8 @@ public class StopFilter : FilteringTokenFilter
     /// constructor. This permits this stopWords construction to be cached once when an Analyzer is
     /// constructed.
     /// </summary>
-    /// <param name = "stopWords">An array of stopwords</param>
-    /// <remarks>@see#makeStopSet(java.lang.String[], boolean) passing false to ignoreCase</remarks>
+    /// <param name="stopWords">An array of stopwords</param>
+    /// <seealso cref="MakeStopSet(string[], bool)">passing false to ignoreCase</seealso>
     public static CharArraySet MakeStopSet(params string[] stopWords)
     {
         return MakeStopSet(stopWords, false);
@@ -35,10 +38,10 @@ public class StopFilter : FilteringTokenFilter
     /// constructor. This permits this stopWords construction to be cached once when an Analyzer is
     /// constructed.
     /// </summary>
-    /// <param name = "stopWords">A List of Strings or char[] or any other toString()-able list representing the
+    /// <param name="stopWords">A List of Strings or char[] or any other toString()-able list representing the
     ///     stopwords</param>
-    /// <returns>A Set ({@link CharArraySet}) containing the words</returns>
-    /// <remarks>@see#makeStopSet(java.lang.String[], boolean) passing false to ignoreCase</remarks>
+    /// <returns>A Set (<see cref="CharArraySet"/>) containing the words</returns>
+    /// <seealso cref="MakeStopSet(string[], bool)">passing false to ignoreCase</seealso>
     public static CharArraySet MakeStopSet(IList<string> stopWords)
     {
         return MakeStopSet(stopWords, false);
@@ -58,10 +61,10 @@ public class StopFilter : FilteringTokenFilter
     /// <summary>
     /// Creates a stopword set from the given stopword list.
     /// </summary>
-    /// <param name = "stopWords">A List of Strings or char[] or any other toString()-able list representing the
+    /// <param name="stopWords">A List of Strings or char[] or any other toString()-able list representing the
     ///     stopwords</param>
-    /// <param name = "ignoreCase">if true, all words are lower cased first</param>
-    /// <returns>A Set ({@link CharArraySet}) containing the words</returns>
+    /// <param name="ignoreCase">if true, all words are lower cased first</param>
+    /// <returns>A Set (<see cref="CharArraySet"/>) containing the words</returns>
     public static CharArraySet MakeStopSet(IList<string> stopWords, bool ignoreCase)
     {
         Objects.RequireNonNull(stopWords, "stopWords");

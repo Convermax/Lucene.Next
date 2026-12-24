@@ -15,6 +15,10 @@ using static Lucene.Util.Hnsw.HnswGraphSearcher;
 
 namespace Lucene.Codecs.Lucene99;
 
+/// <summary>
+/// Writes vector values and knn graphs to index segments.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsWriter));
@@ -33,7 +37,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     private readonly IList<FieldWriter> fields = new List<FieldWriter>();
 
     /// <summary>
-    /// Tracks prepared merge-scorer data so {@link #close()} can release handles that are never
+    /// Tracks prepared merge-scorer data so <see cref="Dispose()"/> can release handles that are never
     /// consumed. Closing a consumed handle is a no-op.
     /// </summary>
     private readonly IList<MergeScorerData> preparedMergeScorers = new List<MergeScorerData>();
@@ -160,16 +164,19 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     }
 
     /// <summary>
+    /// <para>
     /// Reconstructs the graph given the old and new node ids.
-    ///
-    /// <p>Additionally, the graph node connections are written to the vectorIndex.
+    /// </para>
+    /// <para>
+    /// Additionally, the graph node connections are written to the vectorIndex.
+    /// </para>
     /// </summary>
-    /// <param name = "graph">The current on heap graph</param>
-    /// <param name = "newToOldMap">the new node ids indexed to the old node ids</param>
-    /// <param name = "oldToNewMap">the old node ids indexed to the new node ids</param>
-    /// <param name = "levelNodeOffsets">where to place the new offsets for the nodes in the vector index.</param>
+    /// <param name="graph">The current on heap graph</param>
+    /// <param name="newToOldMap">the new node ids indexed to the old node ids</param>
+    /// <param name="oldToNewMap">the old node ids indexed to the new node ids</param>
+    /// <param name="levelNodeOffsets">where to place the new offsets for the nodes in the vector index.</param>
     /// <returns>The graph</returns>
-    /// <exception cref = "IOException">if writing to vectorIndex fails</exception>
+    /// <exception cref="IOException">if writing to vectorIndex fails</exception>
     private HnswGraph ReconstructAndWriteGraph(OnHeapHnswGraph graph, int[] newToOldMap, int[] oldToNewMap, int[][] levelNodeOffsets)
     {
         if (graph == null)
@@ -373,7 +380,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     /// <summary>
     /// Returns the merge scorer the flat writer prepared, or the one the reader builds from the merged
-    /// vectors. Returns {@code null} if neither path supports the field.
+    /// vectors. Returns <c>null</c> if neither path supports the field.
     /// </summary>
     private CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, MergeScorerData prepared)
     {
@@ -712,7 +719,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         /// <summary>
         /// Adds the batch to the flat writer, then to the graph. If the batch takes the field past the
         /// tiny-segment threshold, the graph is created and every buffered vector is replayed, in the
-        /// same order as {@link #addValue} would insert them.
+        /// same order as <see cref="AddValue"/> would insert them.
         /// </summary>
         public override void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)
         {

@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// CharFilter that replaces instances of Zero-width non-joiner with an ordinary space.
+/// </summary>
 public class PersianCharFilter : CharFilter
 {
     public PersianCharFilter(TextReader @in) : base(@in)

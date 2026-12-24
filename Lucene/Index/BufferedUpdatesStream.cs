@@ -4,6 +4,20 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Tracks the stream of <see cref="FrozenBufferedUpdates"/>. When DocumentsWriterPerThread flushes, its
+/// buffered deletes and updates are appended to this stream and immediately resolved (to actual
+/// docIDs, per segment) using the indexing thread that triggered the flush for concurrency. When a
+/// merge kicks off, we sync to ensure all resolving packets complete. We also apply to all segments
+/// when NRT reader is pulled, commit/close is called, or when too many deletes or updates are
+/// buffered and must be flushed (by RAM usage or by count).
+/// </para>
+/// <para>
+/// Each packet is assigned a generation, and each flushed or merged segment is also assigned a
+/// generation, so we can track which BufferedDeletes packets to apply to any given segment.
+/// </para>
+/// </summary>
 internal sealed class BufferedUpdatesStream : Accountable
 {
     private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet<FrozenBufferedUpdates>();

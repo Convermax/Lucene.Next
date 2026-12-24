@@ -2,17 +2,29 @@ using Lucene.Util;
 
 namespace Lucene.Documents.Columns;
 
+/// <summary>
+/// <para>
+/// A values cursor over a dense <see cref="LongColumn"/>. The cursor produces exactly <c>Size()</c>
+/// values for consecutive batch-local doc-ids starting at 0, one per call to <c>NextLong()</c>.
+/// </para>
+/// <para>
+/// Implementations must throw an exception if <c>NextLong()</c> is called more than <c>Size()</c> times.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class LongValuesCursor
 {
     private readonly int size;
     /// <summary>
-    /// Creates a cursor that will produce exactly {@code size} values, one per batch-local doc-id in
-    /// {@code [0, size)}. {@code size} is fixed for the cursor's lifetime and must equal the dense
-    /// column's {@code numDocs}.
-    ///
-    /// <p>Lucene's internal indexing paths will not consume past {@code size} across {@link
-    /// #nextLong()}, {@link #fillDocValues}, and the {@code fillPoints} variants. Defensive throws on
+    /// <para>
+    /// Creates a cursor that will produce exactly <c>size</c> values, one per batch-local doc-id in
+    /// <c>[0, size)</c>. <c>size</c> is fixed for the cursor's lifetime and must equal the dense
+    /// column's <c>numDocs</c>.
+    /// </para>
+    /// <para>
+    /// Lucene's internal indexing paths will not consume past <c>size</c> across <see cref="NextLong()"/>, <see cref="FillDocValues"/>, and the <c>fillPoints</c> variants. Defensive throws on
     /// overrun are still encouraged to catch misuse from external callers.
+    /// </para>
     /// </summary>
     protected LongValuesCursor(int size)
     {
@@ -28,16 +40,19 @@ public abstract class LongValuesCursor
     }
 
     /// <summary>
-    /// Returns the next long value. Must not be called more than {@link #size()} times.
+    /// Returns the next long value. Must not be called more than <see cref="Size()"/> times.
     /// </summary>
     public abstract long NextLong();
     /// <summary>
-    /// Bulk-fill {@code length} values into {@code dst} starting at {@code offset}, advancing the
-    /// cursor by {@code length}. Combined {@link #nextLong()} and {@code fill} calls must not consume
-    /// more than {@link #size()} values; implementations must throw if they do.
-    ///
-    /// <p>The default implementation calls {@link #nextLong()} in a loop. Override to provide a more
-    /// efficient bulk fill (for example a {@link System#arraycopy} from a backing array).
+    /// <para>
+    /// Bulk-fill <c>length</c> values into <c>dst</c> starting at <c>offset</c>, advancing the
+    /// cursor by <c>length</c>. Combined <see cref="NextLong()"/> and <c>fill</c> calls must not consume
+    /// more than <see cref="Size()"/> values; implementations must throw if they do.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="NextLong()"/> in a loop. Override to provide a more
+    /// efficient bulk fill (for example a <c>System.Arraycopy</c> from a backing array).
+    /// </para>
     /// </summary>
     public virtual void FillDocValues(long[] dst, int offset, int length)
     {
@@ -48,19 +63,20 @@ public abstract class LongValuesCursor
     }
 
     /// <summary>
-    /// Bulk-encode {@code length} values as 8-byte big-endian sortable long points (sign-flipped so
-    /// negatives sort before positives) into {@code dst} starting at byte {@code offset}, advancing
-    /// the cursor by {@code length}. Combined consumption across {@link #nextLong()}, {@link
-    /// #fillDocValues}, and the {@code fillPoints} variants must not exceed {@link #size()}.
-    ///
-    /// <p>Values are read in doc-values orientation: callers using this for {@link
-    /// Lucene.document.column.LongColumn.NumericKind#DOUBLE DOUBLE} columns are responsible
-    /// for ensuring the cursor's longs are already {@link
-    /// Lucene.util.NumericUtils#doubleToSortableLong sortable-long} encoded, which is the
-    /// documented {@link LongColumn} contract.
-    ///
-    /// <p>The default implementation calls {@link #nextLong()} per value. Override for a tight
+    /// <para>
+    /// Bulk-encode <c>length</c> values as 8-byte big-endian sortable long points (sign-flipped so
+    /// negatives sort before positives) into <c>dst</c> starting at byte <c>offset</c>, advancing
+    /// the cursor by <c>length</c>. Combined consumption across <see cref="NextLong()"/>, <see cref="FillDocValues"/>, and the <c>fillPoints</c> variants must not exceed <see cref="Size()"/>.
+    /// </para>
+    /// <para>
+    /// Values are read in doc-values orientation: callers using this for DOUBLE columns are responsible
+    /// for ensuring the cursor's longs are already sortable-long encoded, which is the
+    /// documented <see cref="LongColumn"/> contract.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="NextLong()"/> per value. Override for a tight
     /// indexable loop over a backing array.
+    /// </para>
     /// </summary>
     public virtual void FillLongPoints(byte[] dst, int offset, int length)
     {
@@ -71,20 +87,22 @@ public abstract class LongValuesCursor
     }
 
     /// <summary>
-    /// Bulk-encode {@code length} values as 4-byte big-endian sortable int points (sign-flipped so
-    /// negatives sort before positives) into {@code dst} starting at byte {@code offset}, advancing
-    /// the cursor by {@code length}. Each value is narrowed via {@code (int) nextLong()}. Combined
-    /// consumption across {@link #nextLong()}, {@link #fillDocValues}, and the {@code fillPoints}
-    /// variants must not exceed {@link #size()}.
-    ///
-    /// <p>Values are read in doc-values orientation: callers using this for {@link
-    /// Lucene.document.column.LongColumn.NumericKind#FLOAT FLOAT} columns are responsible
-    /// for ensuring the cursor's longs are already {@link
-    /// Lucene.util.NumericUtils#floatToSortableInt sortable-int} encoded (in the low 32
-    /// bits), which is the documented {@link LongColumn} contract.
-    ///
-    /// <p>The default implementation calls {@link #nextLong()} per value. Override for a tight
+    /// <para>
+    /// Bulk-encode <c>length</c> values as 4-byte big-endian sortable int points (sign-flipped so
+    /// negatives sort before positives) into <c>dst</c> starting at byte <c>offset</c>, advancing
+    /// the cursor by <c>length</c>. Each value is narrowed via <c>(int) nextLong()</c>. Combined
+    /// consumption across <see cref="NextLong()"/>, <see cref="FillDocValues"/>, and the <c>fillPoints</c>
+    /// variants must not exceed <see cref="Size()"/>.
+    /// </para>
+    /// <para>
+    /// Values are read in doc-values orientation: callers using this for FLOAT columns are responsible
+    /// for ensuring the cursor's longs are already sortable-int encoded (in the low 32
+    /// bits), which is the documented <see cref="LongColumn"/> contract.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="NextLong()"/> per value. Override for a tight
     /// indexable loop over a backing array.
+    /// </para>
     /// </summary>
     public virtual void FillIntPoints(byte[] dst, int offset, int length)
     {

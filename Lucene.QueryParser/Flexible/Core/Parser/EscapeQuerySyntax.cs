@@ -12,6 +12,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Parser;
 
+/// <summary>
+/// A parser needs to implement <see cref="EscapeQuerySyntax"/> to allow the QueryNode to escape the
+/// queries, when the toQueryString method is called.
+/// </summary>
 public interface EscapeQuerySyntax
 {
     /// <summary>

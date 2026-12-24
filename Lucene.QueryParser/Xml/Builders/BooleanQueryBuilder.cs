@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="BooleanQuery"/>
+/// </summary>
 public class BooleanQueryBuilder : QueryBuilder
 {
     private readonly QueryBuilder factory;

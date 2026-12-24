@@ -2,6 +2,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// An FST <see cref="Outputs{T}"/> implementation where each output is a non-negative long value.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class PositiveIntOutputs : Outputs<Long>
 {
     private static readonly long NO_OUTPUT = 0L;

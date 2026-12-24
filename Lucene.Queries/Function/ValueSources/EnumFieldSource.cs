@@ -4,6 +4,11 @@ using Lucene.Queries.Function.DocValues;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Obtains int field values from <c>Lucene.Index.LeafReader.GetNumericDocValues</c> and
+/// makes those values available as other numeric types, casting as needed. strVal of the value is
+/// not the int value, but its string (displayed) value
+/// </summary>
 public class EnumFieldSource : FieldCacheSource
 {
     internal static readonly int DEFAULT_VALUE = -1;

@@ -4,16 +4,20 @@ using static Lucene.Util.VectorUtil;
 
 namespace Lucene.Util.Quantization;
 
+/// <summary>
+/// Calculates and adjust the scores correctly for quantized vectors given the scalar quantization
+/// parameters
+/// </summary>
 public interface ScalarQuantizedVectorSimilarity
 {
     /// <summary>
-    /// Creates a {@link ScalarQuantizedVectorSimilarity} from a {@link VectorSimilarityFunction} and
+    /// Creates a <see cref="ScalarQuantizedVectorSimilarity"/> from a <see cref="VectorSimilarityFunction"/> and
     /// the constant multiplier used for quantization.
     /// </summary>
-    /// <param name = "sim">similarity function</param>
-    /// <param name = "constMultiplier">constant multiplier used for quantization</param>
-    /// <param name = "bits">number of bits used for quantization</param>
-    /// <returns>a {@link ScalarQuantizedVectorSimilarity} that applies the appropriate corrections</returns>
+    /// <param name="sim">similarity function</param>
+    /// <param name="constMultiplier">constant multiplier used for quantization</param>
+    /// <param name="bits">number of bits used for quantization</param>
+    /// <returns>a <see cref="ScalarQuantizedVectorSimilarity"/> that applies the appropriate corrections</returns>
     static ScalarQuantizedVectorSimilarity FromVectorSimilarity(VectorSimilarityFunction sim, float constMultiplier, byte bits)
     {
         return sim switch

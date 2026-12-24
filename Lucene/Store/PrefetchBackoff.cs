@@ -1,18 +1,22 @@
 namespace Lucene.Store;
 
 /// <summary>
-/// Decides whether {@link MemorySegmentIndexInput#prefetch} should check the page cache before
+/// <para>
+/// Decides whether <see cref="MemorySegmentIndexInput.Prefetch"/> should check the page cache before
 /// calling madvise. One instance is shared by all clones and slices of an input.
-///
-/// <p>Probe on every call until {@link #N} consecutive hits, then every {@link #SKIP}th call; a miss
-/// goes back to probing on every call. Files start one hit short of sampling ({@code N - 1}), so the
+/// </para>
+/// <para>
+/// Probe on every call until <c>N</c> consecutive hits, then every <c>SKIP</c>th call; a miss
+/// goes back to probing on every call. Files start one hit short of sampling (<c>N - 1</c>), so the
 /// first prefetch always probes: a hit on a warm file switches to sampling immediately, while a miss
 /// resets the count to zero and the file has to earn N hits. While sampling, an eviction on a
 /// long-lived input goes unnoticed for at most SKIP - 1 reads.
-///
-/// <p>Each input counts its own calls. New inputs start at successive points in a low-discrepancy
-/// sequence spanning [0, {@code SKIP}), so adjacent clones have well-separated probe phases. This
+/// </para>
+/// <para>
+/// Each input counts its own calls. New inputs start at successive points in a low-discrepancy
+/// sequence spanning [0, <c>SKIP</c>), so adjacent clones have well-separated probe phases. This
 /// avoids clustered probes when similarly short-lived clones perform calls in creation order.
+/// </para>
 /// </summary>
 internal sealed class PrefetchBackoff
 {
@@ -34,7 +38,7 @@ internal sealed class PrefetchBackoff
     private readonly AtomicInt32 inputs;
 
     /// <summary>
-    /// Starts at {@code N - 1} so that the first call probes and decides.
+    /// Starts at <c>N - 1</c> so that the first call probes and decides.
     /// </summary>
     internal PrefetchBackoff()
     {
@@ -43,7 +47,7 @@ internal sealed class PrefetchBackoff
     }
 
     /// <summary>
-    /// Initial value for a new input's call counter, see {@link #shouldProbe}. Once per input.
+    /// Initial value for a new input's call counter, see <see cref="ShouldProbe"/>. Once per input.
     /// </summary>
     internal int NextCounterStart()
     {
@@ -53,7 +57,7 @@ internal sealed class PrefetchBackoff
     }
 
     /// <summary>
-    /// {@code calls} is the input's own call count, starting from {@link #nextCounterStart()}.
+    /// <c>calls</c> is the input's own call count, starting from <see cref="NextCounterStart()"/>.
     /// </summary>
     internal bool ShouldProbe(int calls)
     {

@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <see cref="IndexReaderContext"/> for <see cref="CompositeReader"/> instance.
+/// </summary>
 public sealed class CompositeReaderContext : IndexReaderContext
 {
     private readonly IList<IndexReaderContext> children;
@@ -11,7 +14,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     }
 
     /// <summary>
-    /// Creates a {@link CompositeReaderContext} for intermediate readers that aren't top-level readers
+    /// Creates a <see cref="Lucene.Index.CompositeReaderContext"/> for intermediate readers that aren't top-level readers
     /// in the current context
     /// </summary>
     internal CompositeReaderContext(CompositeReaderContext parent, CompositeReader reader, int ordInParent, int docbaseInParent, List<IndexReaderContext> children) : this(parent, reader, ordInParent, docbaseInParent, children, null)
@@ -19,8 +22,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     }
 
     /// <summary>
-    /// Creates a {@link CompositeReaderContext} for top-level readers with parent set to <code>null
-    /// </code>
+    /// Creates a <see cref="Lucene.Index.CompositeReaderContext"/> for top-level readers with parent set to <c>null</c>
     /// </summary>
     internal CompositeReaderContext(CompositeReader reader, List<IndexReaderContext> children, List<LeafReaderContext> leaves) : this(null, reader, 0, 0, children, leaves)
     {

@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Per-segment, per-document double values, which can be calculated at search-time
+/// </summary>
 public abstract class DoubleValues
 {
     /// <summary>
@@ -14,7 +17,7 @@ public abstract class DoubleValues
 
     /// <summary>
     /// Advance this instance to the given target document id to compute block-level upper bounds.
-    /// Default implementation returns {@link DocIdSetIterator#NO_MORE_DOCS}.
+    /// Default implementation returns <see cref="DocIdSetIterator.NO_MORE_DOCS"/>.
     /// </summary>
     public virtual int AdvanceShallow(int target)
     {
@@ -25,18 +28,18 @@ public abstract class DoubleValues
     /// Optionally start loading whatever is needed to compute the value of the given document, without
     /// waiting for it to become available. This lets a caller that knows several upcoming documents
     /// keep more than one load in flight, which matters when the values live on slow storage. Callers
-    /// must still call {@link #advanceExact} before {@link #doubleValue()}; documents must be
+    /// must still call <see cref="AdvanceExact"/> before <see cref="DoubleValue()"/>; documents must be
     /// prefetched in the same order in which they are later advanced to. The default is a no-op.
     /// </summary>
-    /// <param name = "doc">the document whose value will be needed later</param>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="doc">the document whose value will be needed later</param>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual void Prefetch(int doc)
     {
     }
 
     /// <summary>
-    /// Return the maximum score that documents between the current position and {@code upTo} can
-    /// produce. Default implementation returns {@link Float#POSITIVE_INFINITY}.
+    /// Return the maximum score that documents between the current position and <c>upTo</c> can
+    /// produce. Default implementation returns <c>float.POSITIVE_INFINITY</c>.
     /// </summary>
     public virtual float GetMaxScore(int upTo)
     {
@@ -44,8 +47,8 @@ public abstract class DoubleValues
     }
 
     /// <summary>
-    /// Return the minimum score that documents between the current position and {@code upTo} can
-    /// produce. Default implementation returns {@link Float#NEGATIVE_INFINITY}.
+    /// Return the minimum score that documents between the current position and <c>upTo</c> can
+    /// produce. Default implementation returns <c>float.NEGATIVE_INFINITY</c>.
     /// </summary>
     public virtual float GetMinScore(int upTo)
     {
@@ -102,8 +105,7 @@ public abstract class DoubleValues
     }
 
     /// <summary>
-    /// An empty DoubleValues instance that always returns {@code false} from {@link
-    /// #advanceExact(int)}
+    /// An empty DoubleValues instance that always returns <c>false</c> from <see cref="AdvanceExact(int)"/>
     /// </summary>
     public static readonly DoubleValues EMPTY = new AnonymousDoubleValues1();
     private sealed class AnonymousDoubleValues1 : DoubleValues

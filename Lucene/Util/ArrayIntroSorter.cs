@@ -1,12 +1,16 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// An <see cref="IntroSorter"/> for object arrays.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class ArrayIntroSorter<T> : IntroSorter
 {
     private readonly T[] arr;
     private readonly IComparer<T> comparator;
     private T pivot;
     /// <summary>
-    /// Create a new {@link ArrayIntroSorter}.
+    /// Create a new <see cref="ArrayIntroSorter{T}"/>.
     /// </summary>
     public ArrayIntroSorter(T[] arr, IComparer<T> comparator)
     {

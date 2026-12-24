@@ -2,6 +2,10 @@ using System.Text;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Finite-state automaton with fast run operation. The initial state is always 0.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class RunAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));
@@ -19,20 +23,20 @@ public abstract class RunAutomaton : Accountable
     // map from char number to class
     internal readonly int[] classmap;
     /// <summary>
-    /// Constructs a new <code>RunAutomaton</code> from a deterministic <code>Automaton</code>.
+    /// Constructs a new <c>RunAutomaton</c> from a deterministic <c>Automaton</c>.
     /// </summary>
-    /// <param name = "a">an automaton</param>
-    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    /// <param name="a">an automaton</param>
+    /// <exception cref="ArgumentException">if the automaton is not deterministic</exception>
     protected RunAutomaton(Automaton a, int alphabetSize) : this(a, alphabetSize, false)
     {
     }
 
     /// <summary>
-    /// Constructs a new <code>RunAutomaton</code> from a deterministic <code>Automaton</code>.
+    /// Constructs a new <c>RunAutomaton</c> from a deterministic <c>Automaton</c>.
     /// </summary>
-    /// <param name = "a">an automaton</param>
-    /// <param name = "computeMatchAllSuffix">whether to compute states that can accept all remaining suffixes</param>
-    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    /// <param name="a">an automaton</param>
+    /// <param name="computeMatchAllSuffix">whether to compute states that can accept all remaining suffixes</param>
+    /// <exception cref="ArgumentException">if the automaton is not deterministic</exception>
     protected RunAutomaton(Automaton a, int alphabetSize, bool computeMatchAllSuffix)
     {
         this.alphabetSize = alphabetSize;
@@ -174,12 +178,14 @@ public abstract class RunAutomaton : Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if this state can accept all remaining suffixes from now on.
-    ///
-    /// <p>NOTE: This method must only be called when {@link #hasMatchAllSuffixStates()} returns {@code
-    /// true}.
+    /// </para>
+    /// <para>
+    /// NOTE: This method must only be called when <see cref="HasMatchAllSuffixStates()"/> returns <c>true</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "state">the state</param>
+    /// <param name="state">the state</param>
     /// <returns>whether this state can accept all remaining suffixes.</returns>
     public bool IsMatchAllSuffix(int state)
     {
@@ -229,7 +235,7 @@ public abstract class RunAutomaton : Accountable
 
     /// <summary>
     /// Returns the state obtained by reading the given char from the given state. Returns -1 if not
-    /// obtaining any such state. (If the original <code>Automaton</code> had no dead states, -1 is
+    /// obtaining any such state. (If the original <c>Automaton</c> had no dead states, -1 is
     /// returned here if and only if a dead state is entered in an equivalent automaton with a total
     /// transition function.)
     /// </summary>

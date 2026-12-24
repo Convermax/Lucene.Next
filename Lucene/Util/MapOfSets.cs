@@ -1,5 +1,10 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Helper class for keeping Lists of Objects associated with keys. <b>WARNING: THIS CLASS IS NOT
+/// THREAD SAFE</b>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class MapOfSets<K, V>
 {
     private readonly Dictionary<K, HashSet<V>> theMap;

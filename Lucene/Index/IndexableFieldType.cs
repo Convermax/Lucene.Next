@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Describes the properties of a field.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface IndexableFieldType
 {
     /// <summary>
@@ -7,62 +11,78 @@ public interface IndexableFieldType
     /// </summary>
     bool IsStored { get; }
 
-    /// <summary>
-    /// True if this field's value should be analyzed by the {@link Analyzer}.
-    ///
-    /// <p>This has no effect if {@link #indexOptions()} returns IndexOptions.NONE.
-    /// </summary>
     // TODO: shouldn't we remove this?  Whether/how a field is
     // tokenized is an impl detail under Field?
+    /// <summary>
+    /// <para>
+    /// True if this field's value should be analyzed by the <see cref="Lucene.Analysis.Analyzer"/>.
+    /// </para>
+    /// <para>
+    /// This has no effect if <c>IndexOptions()</c> returns IndexOptions.NONE.
+    /// </para>
+    /// </summary>
     bool IsTokenized { get; }
 
     /// <summary>
+    /// <para>
     /// True if this field's indexed form should be also stored into term vectors.
-    ///
-    /// <p>This builds a miniature inverted-index for this field which can be accessed in a
-    /// document-oriented way from {@link TermVectors#get(int,String)}.
-    ///
-    /// <p>This option is illegal if {@link #indexOptions()} returns IndexOptions.NONE.
+    /// </para>
+    /// <para>
+    /// This builds a miniature inverted-index for this field which can be accessed in a
+    /// document-oriented way from <see cref="TermVectors.Get(int, string)"/>.
+    /// </para>
+    /// <para>
+    /// This option is illegal if <c>IndexOptions()</c> returns IndexOptions.NONE.
+    /// </para>
     /// </summary>
     bool StoreTermVectors { get; }
 
     /// <summary>
+    /// <para>
     /// True if this field's token character offsets should also be stored into term vectors.
-    ///
-    /// <p>This option is illegal if term vectors are not enabled for the field ({@link
-    /// #storeTermVectors()} is false)
+    /// </para>
+    /// <para>
+    /// This option is illegal if term vectors are not enabled for the field (<c>StoreTermVectors()</c> is false)
+    /// </para>
     /// </summary>
     bool StoreTermVectorOffsets();
     /// <summary>
+    /// <para>
     /// True if this field's token positions should also be stored into the term vectors.
-    ///
-    /// <p>This option is illegal if term vectors are not enabled for the field ({@link
-    /// #storeTermVectors()} is false).
+    /// </para>
+    /// <para>
+    /// This option is illegal if term vectors are not enabled for the field (<c>StoreTermVectors()</c> is false).
+    /// </para>
     /// </summary>
     bool StoreTermVectorPositions { get; }
 
     /// <summary>
+    /// <para>
     /// True if this field's token payloads should also be stored into the term vectors.
-    ///
-    /// <p>This option is illegal if term vector positions are not enabled for the field ({@link
-    /// #storeTermVectors()} is false).
+    /// </para>
+    /// <para>
+    /// This option is illegal if term vector positions are not enabled for the field (<c>StoreTermVectors()</c> is false).
+    /// </para>
     /// </summary>
     bool StoreTermVectorPayloads();
     /// <summary>
+    /// <para>
     /// True if normalization values should be omitted for the field.
-    ///
-    /// <p>This saves memory, but at the expense of scoring quality (length normalization will be
+    /// </para>
+    /// <para>
+    /// This saves memory, but at the expense of scoring quality (length normalization will be
     /// disabled), and if you omit norms, you cannot use index-time boosts.
+    /// </para>
     /// </summary>
     bool OmitNorms { get; }
 
     /// <summary>
-    /// {@link IndexOptions}, describing what should be recorded into the inverted index
+    /// <see cref="IndexOptions"/>, describing what should be recorded into the inverted index
     /// </summary>
     IndexOptions IndexOptions { get; }
 
     /// <summary>
-    /// DocValues {@link DocValuesType}: how the field's value will be indexed into docValues.
+    /// DocValues <see cref="DocValuesType"/>: how the field's value will be indexed into docValues.
     /// </summary>
     DocValuesType DocValuesType();
     /// <summary>
@@ -87,18 +107,21 @@ public interface IndexableFieldType
     /// </summary>
     int VectorDimension();
     /// <summary>
-    /// The {@link VectorEncoding} of the field's vector value
+    /// The <see cref="VectorEncoding"/> of the field's vector value
     /// </summary>
     VectorEncoding VectorEncoding();
     /// <summary>
-    /// The {@link VectorSimilarityFunction} of the field's vector value
+    /// The <see cref="VectorSimilarityFunction"/> of the field's vector value
     /// </summary>
     VectorSimilarityFunction VectorSimilarityFunction();
     /// <summary>
+    /// <para>
     /// Attributes for the field type.
-    ///
-    /// <p>Attributes are not thread-safe, user must not add attributes while other threads are
+    /// </para>
+    /// <para>
+    /// Attributes are not thread-safe, user must not add attributes while other threads are
     /// indexing documents with this field type.
+    /// </para>
     /// </summary>
     /// <returns>Map</returns>
     Dictionary<string, string> GetAttributes();

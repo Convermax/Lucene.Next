@@ -17,6 +17,11 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor converts every <see cref="WildcardQueryNode"/> that is "*:*" to <see cref="MatchAllDocsQueryNode"/>.
+/// </summary>
+/// <seealso cref="MatchAllDocsQueryNode"/>
+/// <seealso cref="MatchAllDocsQuery"/>
 public class MatchAllDocsQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public MatchAllDocsQueryNodeProcessor()

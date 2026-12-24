@@ -3,6 +3,11 @@ using System.Text;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// Does minimal parsing of a GeoJSON object, to extract either Polygon or MultiPolygon, either
+/// directly as the top-level type, or if the top-level type is Feature, as the geometry of that
+/// feature.
+/// </summary>
 internal class SimpleGeoJSONPolygonParser
 {
     internal readonly string input;
@@ -465,7 +470,7 @@ internal class SimpleGeoJSONPolygonParser
     }
 
     /// <summary>
-    /// Scans across whitespace and consumes the expected character, or throws {@code ParseException}
+    /// Scans across whitespace and consumes the expected character, or throws <c>ParseException</c>
     /// if the character is wrong
     /// </summary>
     private void Scan(char expected)
@@ -506,7 +511,7 @@ internal class SimpleGeoJSONPolygonParser
     }
 
     /// <summary>
-    /// Scans the expected string, or throws {@code ParseException}
+    /// Scans the expected string, or throws <c>ParseException</c>
     /// </summary>
     private void Scan(string expected)
     {

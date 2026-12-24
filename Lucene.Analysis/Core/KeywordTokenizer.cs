@@ -4,6 +4,9 @@ using static Lucene.Analysis.Standard.StandardTokenizer;
 
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Emits the entire input as a single token.
+/// </summary>
 public sealed class KeywordTokenizer : Tokenizer
 {
     /// <summary>

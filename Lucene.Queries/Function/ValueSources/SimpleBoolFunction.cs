@@ -4,6 +4,16 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <para>
+/// <see cref="BoolFunction"/> implementation which applies an extendable boolean function to the values of
+/// a single wrapped <see cref="Lucene.Queries.Function.ValueSource"/>.
+/// </para>
+/// <para>
+/// Functions this can be used for include whether a field has a value or not, or inverting the
+/// boolean value of the wrapped ValueSource.
+/// </para>
+/// </summary>
 public abstract class SimpleBoolFunction : BoolFunction
 {
     protected readonly ValueSource source;

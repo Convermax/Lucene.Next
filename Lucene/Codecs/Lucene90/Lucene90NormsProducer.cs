@@ -6,6 +6,9 @@ using static Lucene.Codecs.Lucene90.Lucene90NormsFormat;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// Reader for <see cref="Lucene90NormsFormat"/>
+/// </summary>
 internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 {
     // metadata maps (just file pointers and minimal stuff)

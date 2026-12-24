@@ -2,6 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// <para>
+/// Similar to <see cref="NearSpansOrdered"/>, but for the unordered case.
+/// </para>
+/// <para>
+/// Expert: Only public for subclassing. Most implementations should not need this class
+/// </para>
+/// </summary>
 public class NearSpansUnordered : ConjunctionSpans
 {
     private readonly int allowedSlop;

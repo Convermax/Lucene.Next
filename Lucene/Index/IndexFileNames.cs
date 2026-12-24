@@ -3,6 +3,17 @@ using System.Text.RegularExpressions;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// This class contains useful constants representing filenames and extensions used by lucene, as
+/// well as convenience methods for querying whether a file name matches an extension (matchesExtension), as well as generating file names from a
+/// segment name, generation and extension ( fileNameFromGeneration, segmentFileName).
+/// </para>
+/// <para>
+/// <b>NOTE</b>: extensions used by codecs are not listed here. You must interact with the <see cref="Lucene.Codecs.Codec"/> directly.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IndexFileNames
 {
     /// <summary>
@@ -23,12 +34,12 @@ public sealed class IndexFileNames
     /// <summary>
     /// Computes the full file name from base, extension and generation. If the generation is -1, the
     /// file name is null. If it's 0, the file name is &lt;base&gt;.&lt;ext&gt;. If it's &gt; 0, the
-    /// file name is &lt;base&gt;_&lt;gen&gt;.&lt;ext&gt;.<br>
-    /// <b>NOTE:</b> .&lt;ext&gt; is added to the name only if <code>ext</code> is not an empty string.
+    /// file name is &lt;base&gt;_&lt;gen&gt;.&lt;ext&gt;.<br/>
+    /// <b>NOTE:</b> .&lt;ext&gt; is added to the name only if <c>ext</c> is not an empty string.
     /// </summary>
-    /// <param name = "base">main part of the file name</param>
-    /// <param name = "ext">extension of the filename</param>
-    /// <param name = "gen">generation</param>
+    /// <param name="base">main part of the file name</param>
+    /// <param name="ext">extension of the filename</param>
+    /// <param name="gen">generation</param>
     public static string FileNameFromGeneration(string @base, string ext, long gen)
     {
         if (gen == -1)
@@ -57,17 +68,22 @@ public sealed class IndexFileNames
     }
 
     /// <summary>
+    /// <para>
     /// Returns a file name that includes the given segment name, your own custom name and extension.
     /// The format of the filename is: &lt;segmentName&gt;(_&lt;name&gt;)(.&lt;ext&gt;).
-    ///
-    /// <p><b>NOTE:</b> .&lt;ext&gt; is added to the result file name only if <code>ext</code> is not
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> .&lt;ext&gt; is added to the result file name only if <c>ext</c> is not
     /// empty.
-    ///
-    /// <p><b>NOTE:</b> _&lt;segmentSuffix&gt; is added to the result file name only if it's not the
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> _&lt;segmentSuffix&gt; is added to the result file name only if it's not the
     /// empty string
-    ///
-    /// <p><b>NOTE:</b> all custom files should be named using this method, or otherwise some
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> all custom files should be named using this method, or otherwise some
     /// structures may fail to handle them properly (such as if they are added to compound files).
+    /// </para>
     /// </summary>
     public static string SegmentFileName(string segmentName, string segmentSuffix, string ext)
     {
@@ -123,8 +139,8 @@ public sealed class IndexFileNames
     }
 
     /// <summary>
-    /// Strips the segment name out of the given file name. If you used {@link #segmentFileName} or
-    /// {@link #fileNameFromGeneration} to create your files, then this method simply removes whatever
+    /// Strips the segment name out of the given file name. If you used <see cref="SegmentFileName"/> or
+    /// <see cref="FileNameFromGeneration"/> to create your files, then this method simply removes whatever
     /// comes before the first '.', or the second '_' (excluding both).
     /// </summary>
     /// <returns>the filename with the segment name removed, or the given filename if it does not

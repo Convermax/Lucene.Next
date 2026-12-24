@@ -3,6 +3,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// Instantiates <see cref="FunctionValues"/> for a particular reader. <br/>
+/// Often used when creating a <see cref="FunctionQuery"/>.
+/// </summary>
 public abstract class ValueSource : IEquatable<object>
 {
     /// <summary>
@@ -375,13 +379,15 @@ public abstract class ValueSource : IEquatable<object>
     // Sorting by function
     //
     /// <summary>
+    /// <para>
     /// EXPERIMENTAL: This method is subject to change.
-    ///
-    /// <p>Get the SortField for this ValueSource. Uses the {@link #getValues(java.util.Map,
-    /// org.apache.lucene.index.LeafReaderContext)} to populate the SortField.
+    /// </para>
+    /// <para>
+    /// Get the SortField for this ValueSource. Uses the <see cref="GetValues(IDictionary{object, object}, LeafReaderContext)"/> to populate the SortField.
+    /// </para>
     /// </summary>
-    /// <param name = "reverse">true if this is a reverse sort.</param>
-    /// <returns>The {@link org.apache.lucene.search.SortField} for the ValueSource</returns>
+    /// <param name="reverse">true if this is a reverse sort.</param>
+    /// <returns>The <c>Lucene.Search.SortField</c> for the ValueSource</returns>
     public virtual SortField GetSortField(bool reverse)
     {
         return new ValueSourceSortField(this, reverse);
@@ -422,8 +428,7 @@ public abstract class ValueSource : IEquatable<object>
     }
 
     /// <summary>
-    /// Implement a {@link org.apache.lucene.search.FieldComparator} that works off of the {@link
-    /// FunctionValues} for a ValueSource instead of the normal Lucene FieldComparator that works off
+    /// Implement a <c>Lucene.Search.FieldComparator</c> that works off of the <see cref="FunctionValues"/> for a ValueSource instead of the normal Lucene FieldComparator that works off
     /// of a FieldCache.
     /// </summary>
     internal class ValueSourceComparator : SimpleFieldComparator<double>

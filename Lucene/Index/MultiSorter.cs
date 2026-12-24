@@ -7,7 +7,7 @@ namespace Lucene.Index;
 internal sealed class MultiSorter
 {
     /// <summary>
-    /// Does a merge sort of the leaves of the incoming reader, returning {@link DocMap} to map each
+    /// Does a merge sort of the leaves of the incoming reader, returning <c>DocMap</c> to map each
     /// leaf's documents into the merged segment. The documents for each incoming leaf reader must
     /// already be sorted by the same sort! Returns null if the merge sort is not needed (segments are
     /// already in index sort order).
@@ -150,7 +150,7 @@ internal sealed class MultiSorter
     /// <summary>
     /// Caches, for every sort field, the value of the given document of the given segment so that the
     /// priority queue can compare it. When the segment uses document blocks, the value of the parent
-    /// (last) document of {@code docID}'s block is used instead.
+    /// (last) document of <c>docID</c>'s block is used instead.
     /// </summary>
     private static void SetComparableValues(IndexSorter.ComparableValues[] comparables, BitSet parents, int readerIndex, int docID)
     {
@@ -162,7 +162,7 @@ internal sealed class MultiSorter
     }
 
     /// <summary>
-    /// Advances {@code leaf} past deleted documents, giving each a doc-map slot so that the builder
+    /// Advances <c>leaf</c> past deleted documents, giving each a doc-map slot so that the builder
     /// stays dense and monotonic. Deleted documents are mapped to -1 by the returned doc maps, so the
     /// value recorded here is never read.
     /// </summary>

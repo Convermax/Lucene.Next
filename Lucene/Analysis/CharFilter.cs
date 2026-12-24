@@ -1,5 +1,22 @@
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// Subclasses of CharFilter can be chained to filter a Reader They can be used as <see cref="TextReader"/> with additional offset correction. <see cref="Tokenizer"/>s will automatically use
+/// <c>CorrectOffset</c> if a CharFilter subclass is used.
+/// </para>
+/// <para>
+/// This class is abstract: at a minimum you must implement <c>Read(char[], int, int)</c>,
+/// transforming the input in some way from <c>Input</c>, and <c>Correct(int)</c> to adjust the
+/// offsets to match the originals.
+/// </para>
+/// <para>
+/// You can optionally provide more efficient implementations of additional methods like <c>Read()</c>, <c>Read(char[])</c>, <c>Read(java.nio.CharBuffer)</c>, but this is not required.
+/// </para>
+/// <para>
+/// For examples and integration with <see cref="Analyzer"/>, see the Analysis package documentation.
+/// </para>
+/// </summary>
 public abstract class CharFilter : TextReader
 {
     /// <summary>
@@ -16,10 +33,12 @@ public abstract class CharFilter : TextReader
     }
 
     /// <summary>
+    /// <para>
     /// Closes the underlying input stream.
-    ///
-    /// <p><b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <code>
-    /// super.close()</code> when overriding this method.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <c>super.close()</c> when overriding this method.
+    /// </para>
     /// </summary>
     protected override void Dispose(bool disposing)
     {

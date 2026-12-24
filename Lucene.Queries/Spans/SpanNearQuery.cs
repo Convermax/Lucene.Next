@@ -4,6 +4,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Matches spans which are near one another. One can specify <i>slop</i>, the maximum number of
+/// intervening unmatched positions, as well as whether matches are required to be in-order.
+/// </summary>
 public class SpanNearQuery : SpanQuery, ICloneable
 {
     /// <summary>
@@ -67,7 +71,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     }
 
     /// <summary>
-    /// Returns a {@link Builder} for an ordered query on a particular field
+    /// Returns a <see cref="Builder"/> for an ordered query on a particular field
     /// </summary>
     public static Builder NewOrderedNearQuery(string field)
     {
@@ -75,7 +79,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     }
 
     /// <summary>
-    /// Returns a {@link Builder} for an unordered query on a particular field
+    /// Returns a <see cref="Builder"/> for an unordered query on a particular field
     /// </summary>
     public static Builder NewUnorderedNearQuery(string field)
     {
@@ -87,16 +91,15 @@ public class SpanNearQuery : SpanQuery, ICloneable
     protected bool inOrder;
     protected string field;
     /// <summary>
-    /// Construct a SpanNearQuery. Matches spans matching a span from each clause, with up to <code>
-    /// slop</code> total unmatched positions between them. <br>
-    /// When <code>inOrder</code> is true, the spans from each clause must be in the same order as in
-    /// <code>clauses</code> and must be non-overlapping. <br>
-    /// When <code>inOrder</code> is false, the spans from each clause need not be ordered and may
+    /// Construct a SpanNearQuery. Matches spans matching a span from each clause, with up to <c>slop</c> total unmatched positions between them. <br/>
+    /// When <c>inOrder</c> is true, the spans from each clause must be in the same order as in
+    /// <c>clauses</c> and must be non-overlapping. <br/>
+    /// When <c>inOrder</c> is false, the spans from each clause need not be ordered and may
     /// overlap.
     /// </summary>
-    /// <param name = "clausesIn">the clauses to find near each other, in the same field, at least 2.</param>
-    /// <param name = "slop">The slop value</param>
-    /// <param name = "inOrder">true if order is important</param>
+    /// <param name="clausesIn">the clauses to find near each other, in the same field, at least 2.</param>
+    /// <param name="slop">The slop value</param>
+    /// <param name="inOrder">true if order is important</param>
     public SpanNearQuery(SpanQuery[] clausesIn, int slop, bool inOrder)
     {
         this.clauses = new List<SpanQuery>(clausesIn.Length);
@@ -185,7 +188,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     /// <summary>
     /// Creates SpanNearQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanNearWeight : SpanWeight
     {
         internal readonly IList<SpanWeight> subWeights;

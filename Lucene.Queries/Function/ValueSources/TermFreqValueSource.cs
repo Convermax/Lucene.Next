@@ -5,6 +5,15 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <para>
+/// Function that returns <c>Lucene.Index.PostingsEnum.Freq()</c> for the supplied term
+/// in every document.
+/// </para>
+/// <para>
+/// If the term does not exist in the document, returns 0. If frequencies are omitted, returns 1.
+/// </para>
+/// </summary>
 public class TermFreqValueSource : DocFreqValueSource
 {
     public TermFreqValueSource(string field, string val, string indexedField, BytesRef indexedBytes) : base(field, val, indexedField, indexedBytes)

@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// Base class for docid-reorderers implemented using binary partitioning (BP).
+/// </summary>
 public abstract class AbstractBPReorderer : IndexReorderer
 {
     /// <summary>
@@ -53,7 +56,7 @@ public abstract class AbstractBPReorderer : IndexReorderer
 
     /// <summary>
     /// Set the amount of RAM that graph partitioning is allowed to use. More RAM allows running
-    /// faster. If not enough RAM is provided, a {@link NotEnoughRAMException} will be thrown. This is
+    /// faster. If not enough RAM is provided, a <see cref="NotEnoughRAMException"/> will be thrown. This is
     /// 10% of the total heap size by default.
     /// </summary>
     public virtual void SetRAMBudgetMB(double ramBudgetMB)

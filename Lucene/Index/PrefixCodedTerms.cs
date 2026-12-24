@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Prefix codes term instances (prefixes are shared). This is expected to be faster to build than a
+/// FST and might also be more compact if there are no common suffixes.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class PrefixCodedTerms : Accountable
 {
     private readonly IList<ByteBuffer> content;
@@ -44,7 +49,7 @@ public class PrefixCodedTerms : Accountable
         }
 
         /// <summary>
-        /// add a term. This fully consumes in the incoming {@link BytesRef}.
+        /// add a term. This fully consumes in the incoming <see cref="BytesRef"/>.
         /// </summary>
         public virtual void Add(string field, BytesRef bytes)
         {
@@ -91,7 +96,7 @@ public class PrefixCodedTerms : Accountable
     }
 
     /// <summary>
-    /// An iterator over the list of terms stored in a {@link PrefixCodedTerms}.
+    /// An iterator over the list of terms stored in a <see cref="PrefixCodedTerms"/>.
     /// </summary>
     public class TermIterator : FieldTermIterator
     {
@@ -157,7 +162,7 @@ public class PrefixCodedTerms : Accountable
     }
 
     /// <summary>
-    /// Return an iterator over the terms stored in this {@link PrefixCodedTerms}.
+    /// Return an iterator over the terms stored in this <see cref="PrefixCodedTerms"/>.
     /// </summary>
     public virtual PrefixCodedTerms.TermIterator GetEnumerator()
     {
@@ -165,7 +170,7 @@ public class PrefixCodedTerms : Accountable
     }
 
     /// <summary>
-    /// Return the number of terms stored in this {@link PrefixCodedTerms}.
+    /// Return the number of terms stored in this <see cref="PrefixCodedTerms"/>.
     /// </summary>
     public virtual long Size()
     {

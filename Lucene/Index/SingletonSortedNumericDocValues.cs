@@ -2,6 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Exposes multi-valued view over a single-valued instance.
+/// </para>
+/// <para>
+/// This can be used if you want to have one multi-valued implementation that works for single or
+/// multi-valued types.
+/// </para>
+/// </summary>
 internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
 {
     private readonly NumericDocValues @in;
@@ -16,7 +25,7 @@ internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
     }
 
     /// <summary>
-    /// Return the wrapped {@link NumericDocValues}
+    /// Return the wrapped <see cref="NumericDocValues"/>
     /// </summary>
     public NumericDocValues GetNumericDocValues()
     {

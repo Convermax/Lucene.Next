@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.De;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for German.
+/// </para>
+/// <para>
+/// This stemmer implements the "UniNE" algorithm in: <i>Light Stemming Approaches for the French,
+/// Portuguese, German and Hungarian Languages</i> Jacques Savoy
+/// </para>
+/// </summary>
 internal class GermanLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

@@ -1,5 +1,18 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Adaptive selection algorithm based on the introspective quick select algorithm. The quick select
+/// algorithm uses an interpolation variant of Tukey's ninther median-of-medians for pivot, and
+/// Bentley-McIlroy 3-way partitioning. For the introspective protection, it shuffles the sub-range
+/// if the max recursive depth is exceeded.
+/// </para>
+/// <para>
+/// This selection algorithm is fast on most data shapes, especially on nearly sorted data, or
+/// when k is close to the boundaries. It runs in linear time on average.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class IntroSelector : Selector
 {
     private SplittableRandom random;
@@ -172,7 +185,7 @@ public abstract class IntroSelector : Selector
     }
 
     /// <summary>
-    /// Copy of {@code IntroSorter#median}.
+    /// Copy of <c>IntroSorter#median</c>.
     /// </summary>
     private int Median(int i, int j, int k)
     {
@@ -196,7 +209,7 @@ public abstract class IntroSelector : Selector
 
     /// <summary>
     /// Sorts 3 entries starting at from (inclusive). This specialized method is more efficient than
-    /// calling {@link Sorter#insertionSort(int, int)}.
+    /// calling <see cref="Sorter.InsertionSort(int, int)"/>.
     /// </summary>
     private void Sort3(int from)
     {
@@ -245,18 +258,16 @@ public abstract class IntroSelector : Selector
     }
 
     /// <summary>
-    /// Save the value at slot <code>i</code> so that it can later be used as a pivot, see {@link
-    /// #comparePivot(int)}.
+    /// Save the value at slot <c>i</c> so that it can later be used as a pivot, see <see cref="ComparePivot(int)"/>.
     /// </summary>
     public abstract void SetPivot(int i);
     /// <summary>
-    /// Compare the pivot with the slot at <code>j</code>, similarly to {@link #compare(int, int)
-    /// compare(i, j)}.
+    /// Compare the pivot with the slot at <c>j</c>, similarly to <see cref="Compare(int, int)">compare(i, j)</see>.
     /// </summary>
     public abstract int ComparePivot(int j);
     /// <summary>
-    /// Compare entries found in slots <code>i</code> and <code>j</code>. The contract for the returned
-    /// value is the same as {@link Comparator#compare(Object, Object)}.
+    /// Compare entries found in slots <c>i</c> and <c>j</c>. The contract for the returned
+    /// value is the same as <c>IComparer.Compare(object, object)</c>.
     /// </summary>
     protected virtual int Compare(int i, int j)
     {

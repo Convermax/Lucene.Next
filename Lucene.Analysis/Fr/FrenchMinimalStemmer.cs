@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.Fr;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for French.
+/// </para>
+/// <para>
+/// This stemmer implements the following algorithm: <i>A Stemming procedure and stopword list for
+/// general French corpora.</i> Jacques Savoy.
+/// </para>
+/// </summary>
 internal class FrenchMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)

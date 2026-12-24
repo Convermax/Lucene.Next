@@ -1,5 +1,10 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Represents char[], as a slice (offset + length) into an existing char[]. The <c>Chars</c>
+/// member should never be null; use <c>EMPTY_CHARS</c> if necessary.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 {
     /// <summary>
@@ -7,7 +12,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public static readonly char[] EMPTY_CHARS = new char[0];
     /// <summary>
-    /// The contents of the CharsRef. Should never be {@code null}.
+    /// The contents of the CharsRef. Should never be <c>null</c>.
     /// </summary>
     public char[] chars;
     /// <summary>
@@ -19,14 +24,14 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Creates a new {@link CharsRef} initialized an empty array zero-length
+    /// Creates a new <see cref="Lucene.Util.CharsRef"/> initialized an empty array zero-length
     /// </summary>
     public CharsRef() : this(EMPTY_CHARS, 0, 0)
     {
     }
 
     /// <summary>
-    /// Creates a new {@link CharsRef} initialized with an array of the given capacity
+    /// Creates a new <see cref="Lucene.Util.CharsRef"/> initialized with an array of the given capacity
     /// </summary>
     public CharsRef(int capacity)
     {
@@ -34,7 +39,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     }
 
     /// <summary>
-    /// Creates a new {@link CharsRef} initialized with the given array, offset and length
+    /// Creates a new <see cref="Lucene.Util.CharsRef"/> initialized with the given array, offset and length
     /// </summary>
     public CharsRef(char[] chars, int offset, int length)
     {
@@ -46,7 +51,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     }
 
     /// <summary>
-    /// Creates a new {@link CharsRef} initialized with the given Strings character array
+    /// Creates a new <see cref="Lucene.Util.CharsRef"/> initialized with the given Strings character array
     /// </summary>
     public CharsRef(string @string)
     {
@@ -59,7 +64,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// Returns a shallow clone of this instance (the underlying characters are <b>not</b> copied and
     /// will be shared by both the returned object and this object.
     /// </summary>
-    /// <remarks>@see#deepCopyOf</remarks>
+    /// <seealso cref="DeepCopyOf"/>
     public CharsRef Clone()
     {
         return new CharsRef(chars, offset, length);
@@ -70,9 +75,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         return StringHashCode(chars, offset, length);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>the hash code of the given char sub-array, calculated by {@link String#hashCode()}
+    /// <returns>the hash code of the given char sub-array, calculated by <c>string.GetHashCode()</c>
     ///     specification</returns>
     public static int StringHashCode(char[] chars, int offset, int length)
     {
@@ -143,9 +146,12 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     public char this[int index] => CharAt(index);
 
     /// <summary>
-    /// Creates a new CharsRef that points to a copy of the chars from <code>other</code>
-    ///
-    /// <p>The returned CharsRef will have a length of other.length and an offset of zero.
+    /// <para>
+    /// Creates a new CharsRef that points to a copy of the chars from <c>other</c>
+    /// </para>
+    /// <para>
+    /// The returned CharsRef will have a length of other.length and an offset of zero.
+    /// </para>
     /// </summary>
     public static CharsRef DeepCopyOf(CharsRef other)
     {
@@ -195,6 +201,11 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         return true;
     }
 
+    /// <summary>
+    /// Returns a shallow clone of this instance (the underlying characters are <b>not</b> copied and
+    /// will be shared by both the returned object and this object.
+    /// </summary>
+    /// <seealso cref="DeepCopyOf"/>
     object ICloneable.Clone()
     {
         return Clone();

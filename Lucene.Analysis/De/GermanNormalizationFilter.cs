@@ -3,6 +3,20 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.De;
 
+/// <summary>
+/// Normalizes German characters according to the heuristics of the <see href="https://snowballstem.org/algorithms/german/stemmer.html">German snowball algorithm</see>. It
+/// allows for the fact that ä, ö and ü are sometimes written as ae, oe and ue.
+///
+/// <list type="bullet">
+/// <item><description>'ß' is replaced by 'ss'</description></item>
+/// <item><description>'ä', 'ö', 'ü' are replaced by 'a', 'o', 'u', respectively.</description></item>
+/// <item><description>'ae' and 'oe' are replaced by 'a', and 'o', respectively.</description></item>
+/// <item><description>'ue' is replaced by 'u', when not following a vowel or q.</description></item>
+/// </list>
+///
+/// This is useful if you want this normalization without using the German stemmer, or perhaps no
+/// stemming at all.
+/// </summary>
 public sealed class GermanNormalizationFilter : TokenFilter
 {
     // FSM with 3 states:

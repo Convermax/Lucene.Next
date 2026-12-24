@@ -1,5 +1,8 @@
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Function to divide "a" by "b"
+/// </summary>
 public class DivFloatFunction : DualFloatFunction
 {
     /// <summary>

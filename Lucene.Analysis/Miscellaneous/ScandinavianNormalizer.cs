@@ -2,6 +2,15 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// This Normalizer does the heavy lifting for a set of Scandinavian normalization filters,
+/// normalizing use of the interchangeable Scandinavian characters æÆäÄöÖøØ and folded variants (aa,
+/// ao, ae, oe and oo) by transforming them to åÅæÆøØ.
+/// </summary>
+/// <remarks>
+/// <para>Since: 9.0</para>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public sealed class ScandinavianNormalizer
 {
     /// <summary>

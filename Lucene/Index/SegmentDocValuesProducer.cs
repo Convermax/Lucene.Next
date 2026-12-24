@@ -3,6 +3,9 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Encapsulates multiple producers when there are docvalues updates as one producer
+/// </summary>
 internal class SegmentDocValuesProducer : DocValuesProducer
 {
     // one entry per field: the producers for that field, newest generation first, authoritative base
@@ -98,8 +101,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     /// <summary>
     /// Builds the ordered producer stack (newest delta first, base last) for an overlay field from its
-    /// {@code {baseGen, deltaGenNewestFirst...}} generations (see {@link
-    /// SegmentCommitInfo#getDocValuesOverlay}).
+    /// <c>{baseGen, deltaGenNewestFirst...}</c> generations (see <see cref="SegmentCommitInfo.GetDocValuesOverlay"/>).
     /// </summary>
     private DocValuesProducer[] OpenOverlay(FieldInfo fi, long[] overlay)
     {
@@ -130,7 +132,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
-    /// A copy of {@code fi} with its doc-values generation set to {@code gen}, so the codec reads the
+    /// A copy of <c>fi</c> with its doc-values generation set to <c>gen</c>, so the codec reads the
     /// right gen files.
     /// </summary>
     internal static FieldInfo WithGen(FieldInfo fi, long gen)

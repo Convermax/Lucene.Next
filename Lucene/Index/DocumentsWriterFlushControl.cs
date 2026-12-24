@@ -2,6 +2,17 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// This class controls <see cref="DocumentsWriterPerThread"/> flushing during indexing. It tracks the
+/// memory consumption per <see cref="DocumentsWriterPerThread"/> and uses a configured <see cref="FlushPolicy"/>
+/// to decide if a <see cref="DocumentsWriterPerThread"/> must flush.
+/// </para>
+/// <para>
+/// In addition to the <see cref="FlushPolicy"/> the flush control might set certain <see cref="DocumentsWriterPerThread"/> as flush pending iff a <see cref="DocumentsWriterPerThread"/> exceeds the
+/// <see cref="IndexWriterConfig.GetRAMPerThreadHardLimitMB()"/> to prevent address space exhaustion.
+/// </para>
+/// </summary>
 public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 {
     /// <summary>
@@ -366,8 +377,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Sets flush pending state on the given {@link DocumentsWriterPerThread}. The {@link
-    /// DocumentsWriterPerThread} must have indexed at least on Document and must not be already
+    /// Sets flush pending state on the given <see cref="DocumentsWriterPerThread"/>. The <see cref="DocumentsWriterPerThread"/> must have indexed at least on Document and must not be already
     /// pending.
     /// </summary>
     public void SetFlushPending(DocumentsWriterPerThread perThread)
@@ -545,8 +555,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Returns an iterator that provides access to all currently active {@link
-    /// DocumentsWriterPerThread}s
+    /// Returns an iterator that provides access to all currently active <see cref="DocumentsWriterPerThread"/>s
     /// </summary>
     public IEnumerator<DocumentsWriterPerThread> AllActiveWriters()
     {
@@ -594,7 +603,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 
     /// <summary>
     /// Check whether deletes need to be applied. This can be used as a pre-flight check before calling
-    /// {@link #getAndResetApplyAllDeletes()} to make sure that a single thread applies deletes.
+    /// <see cref="GetAndResetApplyAllDeletes()"/> to make sure that a single thread applies deletes.
     /// </summary>
     public bool GetApplyAllDeletes()
     {
@@ -872,7 +881,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Returns <code>true</code> if a full flush is currently running
+    /// Returns <c>true</c> if a full flush is currently running
     /// </summary>
     internal bool IsFullFlush()
     {
@@ -916,7 +925,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff stalled
+    /// Returns <c>true</c> iff stalled
     /// </summary>
     internal bool AnyStalledThreads()
     {
@@ -924,7 +933,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Returns the {@link IndexWriter} {@link InfoStream}
+    /// Returns the <see cref="IndexWriter"/> <see cref="InfoStream"/>
     /// </summary>
     public InfoStream GetInfoStream()
     {
@@ -969,7 +978,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     }
 
     /// <summary>
-    /// Returns the largest non-pending flushable DWPT or <code>null</code> if there is none.
+    /// Returns the largest non-pending flushable DWPT or <c>null</c> if there is none.
     /// </summary>
     internal DocumentsWriterPerThread CheckoutLargestNonPendingWriter()
     {

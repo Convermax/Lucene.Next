@@ -3,6 +3,23 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A wrapper for CompositeIndexReader providing access to DocValues.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: for multi readers, you'll get better performance by gathering the sub readers
+/// using <see cref="IndexReader.GetContext()"/> to get the atomic leaves and then operate per-LeafReader,
+/// instead of using this class.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This is very costly.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public class MultiDocValues
 {
     /// <summary>
@@ -13,10 +30,13 @@ public class MultiDocValues
     }
 
     /// <summary>
+    /// <para>
     /// Returns a NumericDocValues for a reader's norms (potentially merging on-the-fly).
-    ///
-    /// <p>This is a slow way to access normalization values. Instead, access them per-segment with
-    /// {@link LeafReader#getNormValues(String)}
+    /// </para>
+    /// <para>
+    /// This is a slow way to access normalization values. Instead, access them per-segment with
+    /// <see cref="LeafReader.GetNormValues(string)"/>
+    /// </para>
     /// </summary>
     public static NumericDocValues GetNormValues(IndexReader r, string field)
     {
@@ -520,10 +540,13 @@ public class MultiDocValues
     }
 
     /// <summary>
+    /// <para>
     /// Returns a SortedNumericDocValues for a reader's docvalues (potentially merging on-the-fly)
-    ///
-    /// <p>This is a slow way to access sorted numeric values. Instead, access them per-segment with
-    /// {@link LeafReader#getSortedNumericDocValues(String)}
+    /// </para>
+    /// <para>
+    /// This is a slow way to access sorted numeric values. Instead, access them per-segment with
+    /// <see cref="LeafReader.GetSortedNumericDocValues(string)"/>
+    /// </para>
     /// </summary>
     public static SortedNumericDocValues GetSortedNumericValues(IndexReader r, string field)
     {
@@ -699,10 +722,13 @@ public class MultiDocValues
     }
 
     /// <summary>
+    /// <para>
     /// Returns a SortedDocValues for a reader's docvalues (potentially doing extremely slow things).
-    ///
-    /// <p>This is an extremely slow way to access sorted values. Instead, access them per-segment with
-    /// {@link LeafReader#getSortedDocValues(String)}
+    /// </para>
+    /// <para>
+    /// This is an extremely slow way to access sorted values. Instead, access them per-segment with
+    /// <see cref="LeafReader.GetSortedDocValues(string)"/>
+    /// </para>
     /// </summary>
     public static SortedDocValues GetSortedValues(IndexReader r, string field)
     {
@@ -754,11 +780,14 @@ public class MultiDocValues
     }
 
     /// <summary>
+    /// <para>
     /// Returns a SortedSetDocValues for a reader's docvalues (potentially doing extremely slow
     /// things).
-    ///
-    /// <p>This is an extremely slow way to access sorted values. Instead, access them per-segment with
-    /// {@link LeafReader#getSortedSetDocValues(String)}
+    /// </para>
+    /// <para>
+    /// This is an extremely slow way to access sorted values. Instead, access them per-segment with
+    /// <see cref="LeafReader.GetSortedSetDocValues(string)"/>
+    /// </para>
     /// </summary>
     public static SortedSetDocValues GetSortedSetValues(IndexReader r, string field)
     {
@@ -812,11 +841,11 @@ public class MultiDocValues
     /// <summary>
     /// Implements SortedDocValues over n subs, using an OrdinalMap
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class MultiSortedDocValues : SortedDocValues
     {
         /// <summary>
-        /// docbase for each leaf: parallel with {@link #values}
+        /// docbase for each leaf: parallel with <c>Values</c>
         /// </summary>
         public readonly int[] docStarts;
         /// <summary>
@@ -824,7 +853,7 @@ public class MultiDocValues
         /// </summary>
         public readonly SortedDocValues[] values;
         /// <summary>
-        /// ordinal map mapping ords from <code>values</code> to global ord space
+        /// ordinal map mapping ords from <c>values</c> to global ord space
         /// </summary>
         public readonly OrdinalMap mapping;
         private readonly long totalCost;
@@ -833,7 +862,7 @@ public class MultiDocValues
         private int currentDocStart;
         private int docID = -1;
         /// <summary>
-        /// Creates a new MultiSortedDocValues over <code>values</code>
+        /// Creates a new MultiSortedDocValues over <c>values</c>
         /// </summary>
         public MultiSortedDocValues(SortedDocValues[] values, int[] docStarts, OrdinalMap mapping, long totalCost)
         {
@@ -970,11 +999,11 @@ public class MultiDocValues
     /// <summary>
     /// Implements MultiSortedSetDocValues over n subs, using an OrdinalMap
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class MultiSortedSetDocValues : SortedSetDocValues
     {
         /// <summary>
-        /// docbase for each leaf: parallel with {@link #values}
+        /// docbase for each leaf: parallel with <c>Values</c>
         /// </summary>
         public readonly int[] docStarts;
         /// <summary>
@@ -982,7 +1011,7 @@ public class MultiDocValues
         /// </summary>
         public readonly SortedSetDocValues[] values;
         /// <summary>
-        /// ordinal map mapping ords from <code>values</code> to global ord space
+        /// ordinal map mapping ords from <c>values</c> to global ord space
         /// </summary>
         public readonly OrdinalMap mapping;
         private readonly long totalCost;
@@ -991,7 +1020,7 @@ public class MultiDocValues
         private int currentDocStart;
         private int docID = -1;
         /// <summary>
-        /// Creates a new MultiSortedSetDocValues over <code>values</code>
+        /// Creates a new MultiSortedSetDocValues over <c>values</c>
         /// </summary>
         public MultiSortedSetDocValues(SortedSetDocValues[] values, int[] docStarts, OrdinalMap mapping, long totalCost)
         {

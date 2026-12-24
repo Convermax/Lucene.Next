@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="MoreLikeThisQuery"/>
+/// </summary>
 public class LikeThisQueryBuilder : QueryBuilder
 {
     private static readonly int DEFAULT_MAX_QUERY_TERMS = 20;

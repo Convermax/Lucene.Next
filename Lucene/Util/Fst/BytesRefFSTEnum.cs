@@ -1,5 +1,9 @@
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// Enumerates all input (BytesRef) + output pairs in an FST.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     where T : class
 {
@@ -61,7 +65,7 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
 
     /// <summary>
     /// Seeks to exactly this term, returning null if the term doesn't exist. This is faster than using
-    /// {@link #seekFloor} or {@link #seekCeil} because it short-circuits as soon the match is not
+    /// <see cref="SeekFloor"/> or <see cref="SeekCeil"/> because it short-circuits as soon the match is not
     /// found.
     /// </summary>
     public InputOutput<T> SeekExact(BytesRef target)

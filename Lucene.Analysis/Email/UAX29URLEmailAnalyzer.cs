@@ -3,6 +3,11 @@ using Lucene.Analysis.Standard;
 
 namespace Lucene.Analysis.Email;
 
+/// <summary>
+/// Filters <see cref="UAX29URLEmailTokenizer"/> with <c>Lucene.Analysis.LowerCaseFilter</c>
+/// and <c>Lucene.Analysis.StopFilter</c>, using a list of English stop words.
+/// </summary>
+/// <remarks>Since: 3.6.0</remarks>
 public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -24,7 +29,7 @@ public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words ({@link #STOP_WORDS_SET}).
+    /// Builds an analyzer with the default stop words (<see cref="STOP_WORDS_SET"/>).
     /// </summary>
     public UAX29URLEmailAnalyzer() : this(STOP_WORDS_SET)
     {
@@ -42,17 +47,15 @@ public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
-    /// increase this max length, and then use {@code LengthFilter} to remove long tokens. The default
-    /// is {@link UAX29URLEmailAnalyzer#DEFAULT_MAX_TOKEN_LENGTH}.
+    /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
+    /// is <see cref="Lucene.Analysis.Email.UAX29URLEmailAnalyzer.DEFAULT_MAX_TOKEN_LENGTH"/>.
     /// </summary>
     public void SetMaxTokenLength(int length)
     {
         maxTokenLength = length;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setMaxTokenLength</remarks>
+    /// <seealso cref="SetMaxTokenLength"/>
     public int GetMaxTokenLength()
     {
         return maxTokenLength;

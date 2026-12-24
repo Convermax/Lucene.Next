@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Lv;
 
+/// <summary>
+/// Factory for <see cref="LatvianStemFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_lvstem" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.LowerCaseFilterFactory"/&gt;
+///     &lt;filter class="solr.LatvianStemFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.2.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class LatvianStemFilterFactory : TokenFilterFactory
 {
     /// <summary>

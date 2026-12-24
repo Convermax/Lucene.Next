@@ -2,6 +2,15 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fi;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Finnish.
+/// </para>
+/// <para>
+/// This stemmer implements the algorithm described in: <i>Report on CLEF-2003 Monolingual
+/// Tracks</i> Jacques Savoy
+/// </para>
+/// </summary>
 internal class FinnishLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

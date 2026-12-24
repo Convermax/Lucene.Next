@@ -1,11 +1,14 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Automaton representation for matching UTF-8 byte[].
+/// </summary>
 public class ByteRunAutomaton : RunAutomaton, ByteRunnable
 {
     /// <summary>
     /// Converts incoming automaton to byte-based (UTF32ToUTF8) first
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    /// <exception cref="ArgumentException">if the automaton is not deterministic</exception>
     public ByteRunAutomaton(Automaton a) : this(a, false)
     {
     }
@@ -13,7 +16,7 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// <summary>
     /// expert: if isBinary is true, the input is already byte-based
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    /// <exception cref="ArgumentException">if the automaton is not deterministic</exception>
     public ByteRunAutomaton(Automaton a, bool isBinary) : this(a, isBinary, false)
     {
     }
@@ -21,7 +24,7 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// <summary>
     /// expert: if isBinary is true, the input is already byte-based
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    /// <exception cref="ArgumentException">if the automaton is not deterministic</exception>
     internal ByteRunAutomaton(Automaton a, bool isBinary, bool computeMatchAllSuffix) : base(isBinary ? a : Convert(a), 256, computeMatchAllSuffix)
     {
     }

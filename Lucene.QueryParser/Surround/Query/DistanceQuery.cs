@@ -4,6 +4,9 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Factory for NEAR queries
+/// </summary>
 public class DistanceQuery : ComposedQuery, DistanceSubQuery
 {
     public DistanceQuery(IList<SrndQuery> queries, bool infix, int opDistance, string opName, bool ordered) : base(queries, infix, opName)

@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Scalar (non-SIMD) implementation of <see cref="DocValuesBulkDecodeSupport"/>.
+/// </summary>
 internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupport
 {
     internal static readonly DefaultDocValuesBulkDecodeSupport INSTANCE = new DefaultDocValuesBulkDecodeSupport();

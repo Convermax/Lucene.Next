@@ -2,6 +2,19 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// This TokenFilter limits its emitted tokens to those with positions that are not greater than the
+/// configured limit.
+/// </para>
+/// <para>
+/// By default, this filter ignores any tokens in the wrapped <c>TokenStream</c> once the limit
+/// has been exceeded, which can result in <c>reset()</c> being called prior to <c>incrementToken()</c> returning <c>false</c>. For most <c>TokenStream</c> implementations this
+/// should be acceptable, and faster then consuming the full stream. If you are wrapping a <c>TokenStream</c> which requires that the full stream of tokens be exhausted in order to function
+/// properly, use the consumeAllTokens
+/// option.
+/// </para>
+/// </summary>
 public sealed class LimitTokenPositionFilter : TokenFilter
 {
     private readonly int maxTokenPosition;
@@ -13,9 +26,9 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     /// Build a filter that only accepts tokens up to and including the given maximum position. This
     /// filter will not consume any tokens with position greater than the maxTokenPosition limit.
     /// </summary>
-    /// <param name = "in">the stream to wrap</param>
-    /// <param name = "maxTokenPosition">max position of tokens to produce (1st token always has position 1)</param>
-    /// <remarks>@see#LimitTokenPositionFilter(TokenStream,int,boolean)</remarks>
+    /// <param name="in">the stream to wrap</param>
+    /// <param name="maxTokenPosition">max position of tokens to produce (1st token always has position 1)</param>
+    /// <seealso cref="LimitTokenPositionFilter(TokenStream, int, bool)"/>
     public LimitTokenPositionFilter(TokenStream @in, int maxTokenPosition) : this(@in, maxTokenPosition, false)
     {
     }

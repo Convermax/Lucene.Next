@@ -12,6 +12,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Util;
 
+/// <summary>
+/// String manipulation routines
+/// </summary>
 public sealed class StringUtils
 {
     public static string ToString(object obj)

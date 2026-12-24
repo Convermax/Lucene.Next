@@ -6,6 +6,16 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// IndexReader implementation over a single segment.
+/// </para>
+/// <para>
+/// Instances pointing to the same segment (but with different deletes, etc) may share the same
+/// core data.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SegmentReader : CodecReader
 {
     private readonly SegmentCommitInfo si;
@@ -389,8 +399,7 @@ public sealed class SegmentReader : CodecReader
     }
 
     /// <summary>
-    /// Returns the original SegmentInfo passed to the segment reader on creation time. {@link
-    /// #getSegmentInfo()} returns a clone of this instance.
+    /// Returns the original SegmentInfo passed to the segment reader on creation time. <see cref="GetSegmentInfo()"/> returns a clone of this instance.
     /// </summary>
     internal SegmentCommitInfo GetOriginalSegmentInfo()
     {
@@ -402,7 +411,7 @@ public sealed class SegmentReader : CodecReader
     /// soft-deletes to filter out document that hard deleted for instance due to aborted documents or
     /// to distinguish soft and hard deleted documents ie. a rolled back tombstone.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public Bits GetHardLiveDocs()
     {
         return hardLiveDocs;

@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="BooleanQuery"/> from a <see cref="MinShouldMatchNode"/>.
+/// </summary>
 public class MinShouldMatchNodeBuilder : QueryBuilder
 {
     public virtual Query Build(QueryNode queryNode)

@@ -3,6 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Characters before the delimiter are the "token", the textual integer after is the term frequency.
+/// To use this <c>TokenFilter</c> the field must be indexed with <see cref="Lucene.Index.IndexOptions.DOCS_AND_FREQS"/> but no positions or offsets.
+/// </para>
+/// <para>
+/// For example, if the delimiter is '|', then for the string "foo|5", "foo" is the token and "5"
+/// is a term frequency. If there is no delimiter, the TokenFilter does not modify the term
+/// frequency.
+/// </para>
+/// <para>
+/// Note make sure your Tokenizer doesn't split on the delimiter, or this won't work
+/// </para>
+/// </summary>
 [IgnoreRandomChains(reason: "requires a special encoded token value, so it may fail with random data")]
 public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
 {

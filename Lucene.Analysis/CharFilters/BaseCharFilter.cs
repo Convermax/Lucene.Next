@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.CharFilters;
 
+/// <summary>
+/// Base utility class for implementing a <see cref="Lucene.Analysis.CharFilter"/>. You subclass this, and then record
+/// mappings by calling <c>AddOffCorrectMap</c>, and then invoke the correct method to correct an
+/// offset.
+/// </summary>
 public abstract class BaseCharFilter : CharFilter
 {
     private int[] offsets;
@@ -37,13 +42,16 @@ public abstract class BaseCharFilter : CharFilter
     }
 
     /// <summary>
+    /// <para>
     /// Adds an offset correction mapping at the given output stream offset.
-    ///
-    /// <p>Assumption: the offset given with each successive call to this method will not be smaller
+    /// </para>
+    /// <para>
+    /// Assumption: the offset given with each successive call to this method will not be smaller
     /// than the offset given at the previous invocation.
+    /// </para>
     /// </summary>
-    /// <param name = "off">The output stream offset at which to apply the correction</param>
-    /// <param name = "cumulativeDiff">The input offset is given by adding this to the output offset</param>
+    /// <param name="off">The output stream offset at which to apply the correction</param>
+    /// <param name="cumulativeDiff">The input offset is given by adding this to the output offset</param>
     protected virtual void AddOffCorrectMap(int off, int cumulativeDiff)
     {
         if (offsets == null)

@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Bulk scorer for <see cref="DisjunctionMaxQuery"/> when the tie-break multiplier is zero.
+/// </summary>
 internal sealed class DisjunctionMaxBulkScorer : BulkScorer
 {
     // Same window size as BooleanScorer
@@ -23,7 +26,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
     private readonly SimpleScorable topLevelScorable = new SimpleScorable();
     private int windowMin;
     /// <summary>
-    /// Reusable inner {@link LeafCollector} that collects matches into the window bitset and scores
+    /// Reusable inner <see cref="LeafCollector"/> that collects matches into the window bitset and scores
     /// array. This avoids allocating a new anonymous collector object per sub-scorer per window.
     /// </summary>
     private readonly LeafCollector innerCollector;

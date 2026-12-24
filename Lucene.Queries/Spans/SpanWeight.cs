@@ -5,6 +5,9 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Expert-only. Public for use by other weight implementations
+/// </summary>
 public abstract class SpanWeight : Weight
 {
     /// <summary>
@@ -33,11 +36,11 @@ public abstract class SpanWeight : Weight
     /// <summary>
     /// Create a new SpanWeight
     /// </summary>
-    /// <param name = "query">the parent query</param>
-    /// <param name = "searcher">the IndexSearcher to query against</param>
-    /// <param name = "termStates">a map of terms to {@link TermStates} for use in building the similarity. May
+    /// <param name="query">the parent query</param>
+    /// <param name="searcher">the IndexSearcher to query against</param>
+    /// <param name="termStates">a map of terms to <see cref="TermStates"/> for use in building the similarity. May
     ///     be null if scores are not required</param>
-    /// <exception cref = "IOException">on error</exception>
+    /// <exception cref="IOException">on error</exception>
     public SpanWeight(SpanQuery query, IndexSearcher searcher, IDictionary<Term, TermStates> termStates, float boost) : base(query)
     {
         this.field = query.GetField();

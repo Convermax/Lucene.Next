@@ -2,6 +2,12 @@ using System.Collections;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// A priority queue of DocIdSetIterators that orders by current doc ID. This specialization is
+/// needed over <c>PriorityQueue</c> because the pluggable comparison function makes the rebalancing
+/// quite slow.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class SpanDisiPriorityQueue : IEnumerable<SpanDisiWrapper>
 {
     internal static int LeftNode(int node)

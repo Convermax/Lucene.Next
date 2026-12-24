@@ -6,6 +6,24 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Codec API for writing term vectors:
+///
+/// <list type="number">
+/// <item><description>For every document, <c>StartDocument(int)</c> is called, informing the Codec how many
+///       fields will be written.</description></item>
+/// <item><description><c>StartField(FieldInfo, int, bool, bool, bool)</c> is called for each field in
+///       the document, informing the codec how many terms will be written for that field, and
+///       whether or not positions, offsets, or payloads are enabled.</description></item>
+/// <item><description>Within each field, <c>StartTerm(BytesRef, int)</c> is called for each term.</description></item>
+/// <item><description>If offsets and/or positions are enabled, then <c>AddPosition(int, int, int, BytesRef)</c>
+///       will be called for each term occurrence.</description></item>
+/// <item><description>After all documents have been written, <c>Finish(int)</c> is called for
+///       verification/sanity-checks.</description></item>
+/// <item><description>Finally the writer is closed (<c>Dispose()</c>)</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class TermVectorsWriter : IDisposable, Accountable
 {
     /// <summary>
@@ -16,10 +34,9 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     }
 
     /// <summary>
-    /// Called before writing the term vectors of the document. {@link #startField(FieldInfo, int,
-    /// boolean, boolean, boolean)} will be called <code>numVectorFields</code> times. Note that if
+    /// Called before writing the term vectors of the document. <see cref="StartField(FieldInfo, int, bool, bool, bool)"/> will be called <c>numVectorFields</c> times. Note that if
     /// term vectors are enabled, this is called even if the document has no vector fields, in this
-    /// case <code>numVectorFields</code> will be zero.
+    /// case <c>numVectorFields</c> will be zero.
     /// </summary>
     public abstract void StartDocument(int numVectorFields);
     /// <summary>
@@ -30,8 +47,8 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     }
 
     /// <summary>
-    /// Called before writing the terms of the field. {@link #startTerm(BytesRef, int)} will be called
-    /// <code>numTerms</code> times.
+    /// Called before writing the terms of the field. <see cref="StartTerm(BytesRef, int)"/> will be called
+    /// <c>numTerms</c> times.
     /// </summary>
     public abstract void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads);
     /// <summary>
@@ -42,9 +59,8 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     }
 
     /// <summary>
-    /// Adds a term and its term frequency <code>freq</code>. If this field has positions and/or
-    /// offsets enabled, then {@link #addPosition(int, int, int, BytesRef)} will be called <code>freq
-    /// </code> times respectively.
+    /// Adds a term and its term frequency <c>freq</c>. If this field has positions and/or
+    /// offsets enabled, then <see cref="AddPosition(int, int, int, BytesRef)"/> will be called <c>freq</c> times respectively.
     /// </summary>
     public abstract void StartTerm(BytesRef term, int freq);
     /// <summary>
@@ -59,27 +75,31 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     /// </summary>
     public abstract void AddPosition(int position, int startOffset, int endOffset, BytesRef payload);
     /// <summary>
-    /// Called before {@link #close()}, passing in the number of documents that were written. Note that
-    /// this is intentionally redundant (equivalent to the number of calls to {@link
-    /// #startDocument(int)}, but a Codec should check that this is the case to detect the JRE bug
+    /// Called before <see cref="Dispose()"/>, passing in the number of documents that were written. Note that
+    /// this is intentionally redundant (equivalent to the number of calls to <see cref="StartDocument(int)"/>, but a Codec should check that this is the case to detect the JRE bug
     /// described in LUCENE-1282.
     /// </summary>
     public abstract void Finish(int numDocs);
+    // TODO: we should probably nuke this and make a more efficient 4.x format
+    // PreFlex-RW could then be slow and buffer (it's only used in tests...)
     /// <summary>
+    /// <para>
     /// Called by IndexWriter when writing new segments.
-    ///
-    /// <p>This is an expert API that allows the codec to consume positions and offsets directly from
+    /// </para>
+    /// <para>
+    /// This is an expert API that allows the codec to consume positions and offsets directly from
     /// the indexer.
-    ///
-    /// <p>The default implementation calls {@link #addPosition(int, int, int, BytesRef)}, but
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddPosition(int, int, int, BytesRef)"/>, but
     /// subclasses can override this if they want to efficiently write all the positions, then all the
     /// offsets, for example.
-    ///
-    /// <p>NOTE: This API is extremely expert and subject to change or removal!!!
+    /// </para>
+    /// <para>
+    /// NOTE: This API is extremely expert and subject to change or removal!!!
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
-     // TODO: we should probably nuke this and make a more efficient 4.x format
-    // PreFlex-RW could then be slow and buffer (it's only used in tests...)
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void AddProx(int numProx, DataInput positions, DataInput offsets)
     {
         int position = 0;
@@ -160,10 +180,9 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     }
 
     /// <summary>
-    /// Merges in the term vectors from the readers in <code>mergeState</code>. The default
-    /// implementation skips over deleted documents, and uses {@link #startDocument(int)}, {@link
-    /// #startField(FieldInfo, int, boolean, boolean, boolean)}, {@link #startTerm(BytesRef, int)},
-    /// {@link #addPosition(int, int, int, BytesRef)}, and {@link #finish(int)}, returning the number
+    /// Merges in the term vectors from the readers in <c>mergeState</c>. The default
+    /// implementation skips over deleted documents, and uses <see cref="StartDocument(int)"/>, <see cref="StartField(FieldInfo, int, bool, bool, bool)"/>, <see cref="StartTerm(BytesRef, int)"/>,
+    /// <see cref="AddPosition(int, int, int, BytesRef)"/>, and <see cref="Finish(int)"/>, returning the number
     /// of documents that were written. Implementations can override this method for more sophisticated
     /// merging (bulk-byte copying, etc).
     /// </summary>

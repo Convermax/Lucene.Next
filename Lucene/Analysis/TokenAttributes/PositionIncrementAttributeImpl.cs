@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="PositionIncrementAttribute"/>.
+/// </summary>
 public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAttribute
 {
     private int positionIncrement = 1;

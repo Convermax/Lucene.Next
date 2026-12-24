@@ -4,24 +4,20 @@ using static Lucene.Codecs.UniformSplit.SharedTerms.STUniformSplitPostingsFormat
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// A block-based terms index and dictionary based on the Uniform Split technique, and sharing all
+/// the fields terms in the same dictionary, with all the fields of a term in the same block line.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="STUniformSplitTermsWriter"/>
 public class STUniformSplitTermsReader : UniformSplitTermsReader
 {
-    /// <summary>
-    /// </summary>
-    /// <remarks>
-    /// @seeUniformSplitTermsReader#UniformSplitTermsReader(PostingsReaderBase, SegmentReadState,
-    ///     BlockDecoder, boolean)
-    /// </remarks>
+    /// <seealso cref="Lucene.Codecs.UniformSplit.UniformSplitTermsReader.UniformSplitTermsReader(PostingsReaderBase, SegmentReadState, BlockDecoder, bool)"/>
     public STUniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.INSTANCE, NAME, UniformSplitPostingsFormat.VERSION_START, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
     {
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>
-    /// @seeUniformSplitTermsReader#UniformSplitTermsReader(PostingsReaderBase, SegmentReadState,
-    ///     BlockDecoder, boolean)
-    /// </remarks>
+    /// <seealso cref="Lucene.Codecs.UniformSplit.UniformSplitTermsReader.UniformSplitTermsReader(PostingsReaderBase, SegmentReadState, BlockDecoder, bool)"/>
     protected STUniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap, FieldMetadata.Serializer fieldMetadataReader, string codecName, int versionStart, int versionCurrent, string termsBlocksExtension, string dictionaryExtension) : base(postingsReader, state, blockDecoder, dictionaryOnHeap, fieldMetadataReader, codecName, versionStart, versionCurrent, termsBlocksExtension, dictionaryExtension)
     {
     }
@@ -41,10 +37,9 @@ public class STUniformSplitTermsReader : UniformSplitTermsReader
     }
 
     /// <summary>
-    /// Creates a virtual {@link FieldMetadata} that is the union of the given {@link FieldMetadata}s.
-    /// Its {@link FieldMetadata#getFirstBlockStartFP}, {@link FieldMetadata#getLastBlockStartFP} and
-    /// {@link FieldMetadata#getLastTerm()} are respectively the min and max among the {@link
-    /// FieldMetadata}s provided as parameter.
+    /// Creates a virtual <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> that is the union of the given <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>s.
+    /// Its <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.GetFirstBlockStartFP"/>, <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.GetLastBlockStartFP"/> and
+    /// <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.GetLastTerm()"/> are respectively the min and max among the <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>s provided as parameter.
     /// </summary>
     protected virtual FieldMetadata CreateUnionFieldMetadata(IEnumerable<FieldMetadata> fieldMetadataIterable)
     {

@@ -1,15 +1,17 @@
 namespace Lucene.Search;
 
 /// <summary>
-/// {@link LeafCollector} delegator.
-///
-/// <p>This collector inherits the default batch collection behavior from {@link LeafCollector},
-/// which decomposes batches through {@link #collect(int)}. This preserves per-document behavior for
-/// subclasses that override {@link #collect(int)}. Subclasses that only delegate and want to
-/// preserve bulk-collection optimizations may override {@link #collect(DocIdStream)} and {@link
-/// #collectRange(int, int)} to forward directly to the wrapped collector.
+/// <para>
+/// <see cref="LeafCollector"/> delegator.
+/// </para>
+/// <para>
+/// This collector inherits the default batch collection behavior from <see cref="LeafCollector"/>,
+/// which decomposes batches through <c>Collect(int)</c>. This preserves per-document behavior for
+/// subclasses that override <c>Collect(int)</c>. Subclasses that only delegate and want to
+/// preserve bulk-collection optimizations may override <c>Collect(DocIdStream)</c> and <c>CollectRange(int, int)</c> to forward directly to the wrapped collector.
+/// </para>
 /// </summary>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class FilterLeafCollector : LeafCollector
 {
     protected readonly LeafCollector @in;

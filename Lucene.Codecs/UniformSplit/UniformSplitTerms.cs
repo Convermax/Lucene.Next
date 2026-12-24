@@ -5,6 +5,17 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// <see cref="Terms"/> based on the Uniform Split technique.
+/// </para>
+/// <para>
+/// The <see cref="IndexDictionary">index dictionary</see> is lazy loaded only when <c>TermsEnum.SeekCeil</c> or <c>TermsEnum.SeekExact</c> are called (it is not loaded for a direct
+/// terms enumeration).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="UniformSplitTermsWriter"/>
 public class UniformSplitTerms : Terms
 {
     protected readonly IndexInput blockInput;

@@ -2,6 +2,16 @@ using System.Globalization;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Radix sorter for variable-length strings. This class sorts based on the most significant byte
+/// first and falls back to <see cref="IntroSorter"/> when the size of the buckets to sort becomes small.
+/// </para>
+/// <para>
+/// This algorithm is <b>NOT</b> stable. Worst-case memory usage is about <c>2.3 KB</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class MSBRadixSorter : Sorter
 {
     // after that many levels of recursion we fall back to introsort anyway
@@ -21,7 +31,7 @@ public abstract class MSBRadixSorter : Sorter
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "maxLength">the maximum length of keys, pass {@link Integer#MAX_VALUE} if unknown.</param>
+    /// <param name="maxLength">the maximum length of keys, pass <c>int.MAX_VALUE</c> if unknown.</param>
     protected MSBRadixSorter(int maxLength)
     {
         this.maxLength = maxLength;
@@ -29,9 +39,9 @@ public abstract class MSBRadixSorter : Sorter
     }
 
     /// <summary>
-    /// Return the k-th byte of the entry at index {@code i}, or {@code -1} if its length is less than
-    /// or equal to {@code k}. This may only be called with a value of {@code i} between {@code 0}
-    /// included and {@code maxLength} excluded.
+    /// Return the k-th byte of the entry at index <c>i</c>, or <c>-1</c> if its length is less than
+    /// or equal to <c>k</c>. This may only be called with a value of <c>i</c> between <c>0</c>
+    /// included and <c>maxLength</c> excluded.
     /// </summary>
     protected abstract int ByteAt(int i, int k);
     /// <summary>
@@ -224,20 +234,20 @@ public abstract class MSBRadixSorter : Sorter
     }
 
     /// <summary>
-    /// Return a number for the k-th character between 0 and {@link #HISTOGRAM_SIZE}.
+    /// Return a number for the k-th character between 0 and <see cref="HISTOGRAM_SIZE"/>.
     /// </summary>
     protected virtual int GetBucket(int i, int k)
     {
         return ByteAt(i, k) + 1;
     }
 
+    // This method, and its namesakes, have been manually split to work around a JVM crash.
+    // See https://github.com/apache/lucene/issues/12898
     /// <summary>
-    /// Build a histogram of the number of values per {@link #getBucket(int, int) bucket} and return a
+    /// Build a histogram of the number of values per <see cref="GetBucket(int, int)">bucket</see> and return a
     /// common prefix length for all visited values.
     /// </summary>
-    /// <remarks>@see#buildHistogram</remarks>
-     // This method, and its namesakes, have been manually split to work around a JVM crash.
-    // See https://github.com/apache/lucene/issues/12898
+    /// <seealso cref="BuildHistogram"/>
     private int ComputeCommonPrefixLengthAndBuildHistogram(int from, int to, int k, int[] histogram)
     {
         int commonPrefixLength = ComputeInitialCommonPrefixLength(from, k);
@@ -312,8 +322,8 @@ public abstract class MSBRadixSorter : Sorter
     }
 
     /// <summary>
-    /// Build an histogram of the k-th characters of values occurring between offsets {@code from} and
-    /// {@code to}, using {@link #getBucket}.
+    /// Build an histogram of the k-th characters of values occurring between offsets <c>from</c> and
+    /// <c>to</c>, using <see cref="GetBucket"/>.
     /// </summary>
     protected virtual void BuildHistogram(int prefixCommonBucket, int prefixCommonLen, int from, int to, int k, int[] histogram)
     {
@@ -325,8 +335,7 @@ public abstract class MSBRadixSorter : Sorter
     }
 
     /// <summary>
-    /// Accumulate values of the histogram so that it does not store counts but start offsets. {@code
-    /// endOffsets} will store the end offsets.
+    /// Accumulate values of the histogram so that it does not store counts but start offsets. <c>endOffsets</c> will store the end offsets.
     /// </summary>
     private static void SumHistogram(int[] histogram, int[] endOffsets)
     {

@@ -3,6 +3,10 @@ using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// 2D Geometry object that supports spatial relationships with bounding boxes, triangles and points.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface Component2D
 {
     /// <summary>

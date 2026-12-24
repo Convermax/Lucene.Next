@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Simple single-term clause
+/// </summary>
 public class SrndTermQuery : SimpleTerm
 {
     public SrndTermQuery(string termText, bool quoted) : base(quoted)

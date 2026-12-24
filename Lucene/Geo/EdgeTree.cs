@@ -2,6 +2,16 @@ using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Internal tree node: represents geometry edge from [x1, y1] to [x2, y2]. The sort value is <c>low</c>, which is the minimum y of the edge. <c>max</c> stores the maximum y of this edge or any
+/// children.
+/// </para>
+/// <para>
+/// Construction takes <c>O(n log n)</c> time for sorting and tree construction. Methods are
+/// <c>O(n)</c>, but for most practical lines and polygons are much faster than brute force.
+/// </para>
+/// </summary>
 internal sealed class EdgeTree
 {
     // X-Y pair (in original order) of the two vertices
@@ -47,15 +57,7 @@ internal sealed class EdgeTree
         return ContainsPnPoly(x, y) > FALSE;
     }
 
-    /// <summary>
-    /// Returns byte 0x00 if the point crosses this edge subtree an even number of times. Returns byte
-    /// 0x01 if the point crosses this edge subtree an odd number of times. Returns byte 0x02 if the
-    /// point is on one of the edges.
-    ///
-    /// <p>See <a href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">
-    /// https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</a> for more information.
-    /// </summary>
-     // ported to java from https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html
+    // ported to java from https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html
     // original code under the BSD license
     // (https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html#License%20to%20Use)
     //
@@ -88,6 +90,16 @@ internal sealed class EdgeTree
     // CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
     // OR OTHER DEALINGS
     // IN THE SOFTWARE.
+    /// <summary>
+    /// <para>
+    /// Returns byte 0x00 if the point crosses this edge subtree an even number of times. Returns byte
+    /// 0x01 if the point crosses this edge subtree an odd number of times. Returns byte 0x02 if the
+    /// point is on one of the edges.
+    /// </para>
+    /// <para>
+    /// See <see href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</see> for more information.
+    /// </para>
+    /// </summary>
     private byte ContainsPnPoly(double x, double y)
     {
         byte res = FALSE;

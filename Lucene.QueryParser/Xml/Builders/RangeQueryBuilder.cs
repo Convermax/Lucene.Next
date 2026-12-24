@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="TermRangeQuery"/>
+/// </summary>
 public class RangeQueryBuilder : QueryBuilder
 {
     public virtual Query GetQuery(Element e)

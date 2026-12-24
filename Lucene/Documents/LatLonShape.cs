@@ -7,6 +7,42 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An geo shape utility class for indexing and searching gis geometries whose vertices are latitude,
+/// longitude values (in decimal degrees).
+/// </para>
+/// <para>
+/// This class defines seven static factory methods for common indexing and search operations:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>CreateIndexableFields(string, Polygon)</c> for indexing a geo polygon.</description></item>
+/// <item><description><c>CreateDocValueField(string, Polygon)</c> for indexing a geo polygon doc value field.</description></item>
+/// <item><description><c>CreateIndexableFields(string, Polygon, bool)</c> for indexing a geo polygon with
+///       the possibility of checking for self-intersections.</description></item>
+/// <item><description><c>CreateIndexableFields(string, Polygon, bool)</c> for indexing a geo polygon doc
+///       value field with the possibility of checking for self-intersections.</description></item>
+/// <item><description><c>CreateIndexableFields(string, Line)</c> for indexing a geo linestring.</description></item>
+/// <item><description><c>CreateDocValueField(string, Line)</c> for indexing a geo linestring doc value.</description></item>
+/// <item><description><c>CreateIndexableFields(string, double, double)</c> for indexing a lat, lon geo point.</description></item>
+/// <item><description><c>CreateDocValueField(string, double, double)</c> for indexing a lat, lon geo point doc
+///       value.</description></item>
+/// <item><description><c>CreateDocValueField(string, BytesRef)</c> for indexing a cartesian doc value from
+///       existing encoding.</description></item>
+/// <item><description>newBoxQuery() for matching geo shapes that have some <see cref="QueryRelation"/> with a bounding box.</description></item>
+/// <item><description>newLineQuery() for matching geo shapes that have some <see cref="QueryRelation"/> with a linestring.</description></item>
+/// <item><description>newPolygonQuery() for matching geo shapes that have some <see cref="QueryRelation"/> with a polygon.</description></item>
+/// <item><description>newGeometryQuery() for matching geo shapes that have some <see cref="QueryRelation"/> with one or more <see cref="LatLonGeometry"/>.</description></item>
+/// <item><description><c>CreateLatLonShapeDocValues(BytesRef)</c> for creating the <see cref="LatLonShapeDocValues"/></description></item>
+/// </list>
+/// <para>
+/// <b>WARNING</b>: Like <see cref="LatLonPoint"/>, vertex values are indexed with some loss of precision
+/// from the original <c>double</c> values (4.190951585769653E-8 for the latitude component and
+/// 8.381903171539307E-8 for longitude).
+/// </para>
+/// </summary>
+/// <seealso cref="Lucene.Index.PointValues"/>
+/// <seealso cref="LatLonDocValuesField"/>
 public class LatLonShape
 {
     // no instance:
@@ -31,7 +67,7 @@ public class LatLonShape
     }
 
     /// <summary>
-    /// create indexable fields for polygon geometry. If {@code checkSelfIntersections} is set to true,
+    /// create indexable fields for polygon geometry. If <c>checkSelfIntersections</c> is set to true,
     /// the validity of the provided polygon is checked with a small performance penalty.
     /// </summary>
     public static Field[] CreateIndexableFields(string fieldName, Polygon polygon, bool checkSelfIntersections)
@@ -125,7 +161,7 @@ public class LatLonShape
     }
 
     /// <summary>
-    /// create a {@link LatLonShapeDocValuesField} from an existing encoded representation
+    /// create a <see cref="LatLonShapeDocValuesField"/> from an existing encoded representation
     /// </summary>
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, BytesRef binaryValue)
     {
@@ -133,7 +169,7 @@ public class LatLonShape
     }
 
     /// <summary>
-    /// create a {@link LatLonShapeDocValuesField} from an existing tessellation
+    /// create a <see cref="LatLonShapeDocValuesField"/> from an existing tessellation
     /// </summary>
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, IList<ShapeField.DecodedTriangle> tessellation)
     {
@@ -213,7 +249,7 @@ public class LatLonShape
     }
 
     /// <summary>
-    /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
+    /// create a query to find all indexed shapes that comply the <see cref="QueryRelation"/> with the
     /// provided points
     /// </summary>
     public static Query NewPointQuery(string field, ShapeField.QueryRelation queryRelation, params double[][] points)
@@ -267,10 +303,10 @@ public class LatLonShape
     }
 
     /// <summary>
-    /// Factory method for creating the {@link LatLonShapeDocValues}
+    /// Factory method for creating the <see cref="LatLonShapeDocValues"/>
     /// </summary>
-    /// <param name = "bytesRef">{@link BytesRef}</param>
-    /// <returns>{@link LatLonShapeDocValues}</returns>
+    /// <param name="bytesRef"><see cref="BytesRef"/></param>
+    /// <returns><see cref="LatLonShapeDocValues"/></returns>
     public static LatLonShapeDocValues CreateLatLonShapeDocValues(BytesRef bytesRef)
     {
         return new LatLonShapeDocValues(bytesRef);

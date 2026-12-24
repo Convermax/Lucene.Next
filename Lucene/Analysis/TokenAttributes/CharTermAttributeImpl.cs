@@ -3,14 +3,16 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="CharTermAttribute"/>.
+/// </summary>
 public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToBytesRefAttribute
 {
     private static readonly int MIN_BUFFER_SIZE = 10;
     private char[] termBuffer = new char[ArrayUtil.Oversize(MIN_BUFFER_SIZE, sizeof(char))];
     private int termLength = 0;
     /// <summary>
-    /// May be used by subclasses to convert to different charsets / encodings for implementing {@link
-    /// #getBytesRef()}.
+    /// May be used by subclasses to convert to different charsets / encodings for implementing <see cref="GetBytesRef()"/>.
     /// </summary>
     protected BytesRefBuilder builder = new BytesRefBuilder();
 
@@ -249,7 +251,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     }
 
     /// <summary>
-    /// Returns solely the term text as specified by the {@link CharSequence} interface.
+    /// Returns solely the term text as specified by the <see cref="ICharSequence"/> interface.
     /// </summary>
     public override string ToString()
     {

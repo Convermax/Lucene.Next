@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="SpanTermQuery"/>
+/// </summary>
 public class SpanTermBuilder : SpanBuilderBase
 {
     public override SpanQuery GetSpanQuery(Element e)

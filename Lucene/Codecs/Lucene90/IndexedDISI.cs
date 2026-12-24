@@ -6,6 +6,81 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// <para>
+/// Disk-based implementation of a <see cref="DocIdSetIterator"/> which can return the index of the current
+/// document, i.e. the ordinal of the current document among the list of documents that this iterator
+/// can return. This is useful to implement sparse doc values by only having to encode values for
+/// documents that actually have a value.
+/// </para>
+/// <para>
+/// Implementation-wise, this <see cref="DocIdSetIterator"/> is inspired of <see cref="RoaringDocIdSet">roaring bitmaps</see> and encodes ranges of <c>65536</c> documents independently and picks between 3
+/// encodings depending on the density of the range:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>ALL</c> if the range contains 65536 documents exactly,</description></item>
+/// <item><description><c>DENSE</c> if the range contains 4096 documents or more; in that case documents are
+///       stored in a bit set,</description></item>
+/// <item><description><c>SPARSE</c> otherwise, and the lower 16 bits of the doc IDs are stored in a short.</description></item>
+/// </list>
+/// <para>
+/// Only ranges that contain at least one value are encoded.
+/// </para>
+/// <para>
+/// This implementation uses 6 bytes per document in the worst-case, which happens in the case
+/// that all ranges contain exactly one document.
+/// </para>
+/// <para>
+/// To avoid O(n) lookup time complexity, with n being the number of documents, two lookup tables
+/// are used: A lookup table for block offset and index, and a rank structure for DENSE block index
+/// lookups.
+/// </para>
+/// <para>
+/// The lookup table is an array of <c>int</c>-pairs, with a pair for each block. It allows for
+/// direct jumping to the block, as opposed to iteration from the current position and forward one
+/// block at a time.
+/// </para>
+/// <para>
+/// Each int-pair entry consists of 2 logical parts:
+/// </para>
+/// <para>
+/// The first 32 bit int holds the index (number of set bits in the blocks) up to just before the
+/// wanted block. The maximum number of set bits is the maximum number of documents, which is less
+/// than 2^31.
+/// </para>
+/// <para>
+/// The next int holds the offset in bytes into the underlying slice. As there is a maximum of
+/// 2^16 blocks, it follows that the maximum size of any block must not exceed 2^15 bytes to avoid
+/// overflow (2^16 bytes if the int is treated as unsigned). This is currently the case, with the
+/// largest block being DENSE and using 2^13 + 36 bytes.
+/// </para>
+/// <para>
+/// The cache overhead is numDocs/1024 bytes.
+/// </para>
+/// <para>
+/// Note: There are 4 types of blocks: ALL, DENSE, SPARSE and non-existing (0 set bits). In the
+/// case of non-existing blocks, the entry in the lookup table has index equal to the previous entry
+/// and offset equal to the next non-empty block.
+/// </para>
+/// <para>
+/// The block lookup table is stored at the end of the total block structure.
+/// </para>
+/// <para>
+/// The rank structure for DENSE blocks is an array of byte-pairs with an entry for each sub-block
+/// (default 512 bits) out of the 65536 bits in the outer DENSE block.
+/// </para>
+/// <para>
+/// Each rank-entry states the number of set bits within the block up to the bit before the bit
+/// positioned at the start of the sub-block. Note that that the rank entry of the first sub-block is
+/// always 0 and that the last entry can at most be 65536-2 = 65634 and thus will always fit into an
+/// byte-pair of 16 bits.
+/// </para>
+/// <para>
+/// The rank structure for a given DENSE block is stored at the beginning of the DENSE block. This
+/// ensures locality and keeps logistics simple.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IndexedDISI : AbstractDocIdSetIterator
 {
     internal static readonly int BLOCK_SIZE = 65536; // The number of docIDs that a single block represents
@@ -78,16 +153,16 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     /// <summary>
     /// Writes the docIDs from it to out, in logical blocks, one for each 65536 docIDs in monotonically
-    /// increasing gap-less order. DENSE blocks uses {@link #DEFAULT_DENSE_RANK_POWER} of 9 (every 512
+    /// increasing gap-less order. DENSE blocks uses <see cref="DEFAULT_DENSE_RANK_POWER"/> of 9 (every 512
     /// docIDs / 8 longs). The caller must keep track of the number of jump-table entries (returned by
     /// this method) as well as the denseRankPower (9 for this method) and provide them when
     /// constructing an IndexedDISI for reading.
     /// </summary>
-    /// <param name = "it">the document IDs.</param>
-    /// <param name = "out">destination for the blocks.</param>
+    /// <param name="it">the document IDs.</param>
+    /// <param name="out">destination for the blocks.</param>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
-    /// <exception cref = "IOException">if there was an error writing to out.</exception>
+    /// <exception cref="IOException">if there was an error writing to out.</exception>
     internal static short WriteBitSet(DocIdSetIterator it, IndexOutput @out)
     {
         return WriteBitSet(it, @out, DEFAULT_DENSE_RANK_POWER);
@@ -99,16 +174,15 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// (returned by this method) as well as the denseRankPower and provide them when constructing an
     /// IndexedDISI for reading.
     /// </summary>
-    /// <param name = "it">the document IDs.</param>
-    /// <param name = "out">destination for the blocks.</param>
-    /// <param name = "denseRankPower">for {@link Method#DENSE} blocks, a rank will be written every {@code
-    ///     2^denseRankPower} docIDs. Values &lt; 7 (every 128 docIDs) or &gt; 15 (every 32768 docIDs)
+    /// <param name="it">the document IDs.</param>
+    /// <param name="out">destination for the blocks.</param>
+    /// <param name="denseRankPower">for <see cref="Method.DENSE"/> blocks, a rank will be written every <c>2^denseRankPower</c> docIDs. Values &lt; 7 (every 128 docIDs) or &gt; 15 (every 32768 docIDs)
     ///     disables DENSE rank. Recommended values are 8-12: Every 256-4096 docIDs or 4-64 longs.
-    ///     {@link #DEFAULT_DENSE_RANK_POWER} is 9: Every 512 docIDs. This should be stored in meta and
+    ///     <see cref="DEFAULT_DENSE_RANK_POWER"/> is 9: Every 512 docIDs. This should be stored in meta and
     ///     used when creating an instance of IndexedDISI.</param>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
-    /// <exception cref = "IOException">if there was an error writing to out.</exception>
+    /// <exception cref="IOException">if there was an error writing to out.</exception>
     public static short WriteBitSet(DocIdSetIterator it, IndexOutput @out, byte denseRankPower)
     {
         // All jumps are relative to the origo
@@ -193,7 +267,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     // Members are pkg-private to avoid synthetic accessors when accessed from the `Method` enum
     /// <summary>
-    /// The slice that stores the {@link DocIdSetIterator}.
+    /// The slice that stores the <see cref="DocIdSetIterator"/>.
     /// </summary>
     internal readonly IndexInput slice;
     internal readonly int jumpTableEntryCount;
@@ -204,18 +278,16 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal readonly long cost;
     /// <summary>
     /// This constructor always creates a new blockSlice and a new jumpTable from in, to ensure that
-    /// operations are independent from the caller. See {@link #IndexedDISI(IndexInput,
-    /// RandomAccessInput, int, byte, long)} for re-use of blockSlice and jumpTable.
+    /// operations are independent from the caller. See <see cref="IndexedDISI"/> for re-use of blockSlice and jumpTable.
     /// </summary>
-    /// <param name = "in">backing data.</param>
-    /// <param name = "offset">starting offset for blocks in the backing data.</param>
-    /// <param name = "length">the number of bytes holding blocks and jump-table in the backing data.</param>
-    /// <param name = "jumpTableEntryCount">the number of blocks covered by the jump-table. This must match the
-    ///     number returned by {@link #writeBitSet(DocIdSetIterator, IndexOutput, byte)}.</param>
-    /// <param name = "denseRankPower">the number of docIDs covered by each rank entry in DENSE blocks,
-    ///     expressed as {@code 2^denseRankPower}. This must match the power given in {@link
-    ///     #writeBitSet(DocIdSetIterator, IndexOutput, byte)}</param>
-    /// <param name = "cost">normally the number of logical docIDs.</param>
+    /// <param name="in">backing data.</param>
+    /// <param name="offset">starting offset for blocks in the backing data.</param>
+    /// <param name="length">the number of bytes holding blocks and jump-table in the backing data.</param>
+    /// <param name="jumpTableEntryCount">the number of blocks covered by the jump-table. This must match the
+    ///     number returned by <see cref="WriteBitSet(DocIdSetIterator, IndexOutput, byte)"/>.</param>
+    /// <param name="denseRankPower">the number of docIDs covered by each rank entry in DENSE blocks,
+    ///     expressed as <c>2^denseRankPower</c>. This must match the power given in <see cref="WriteBitSet(DocIdSetIterator, IndexOutput, byte)"/></param>
+    /// <param name="cost">normally the number of logical docIDs.</param>
     public IndexedDISI(IndexInput @in, long offset, long length, int jumpTableEntryCount, byte denseRankPower, long cost) : this(CreateBlockSlice(@in, "docs", offset, length, jumpTableEntryCount), CreateJumpTable(@in, offset, length, jumpTableEntryCount), jumpTableEntryCount, denseRankPower, cost)
     {
     }
@@ -224,15 +296,13 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// This constructor allows to pass the slice and jumpTable directly in case it helps reuse. see
     /// eg. Lucene80 norms producer's merge instance.
     /// </summary>
-    /// <param name = "blockSlice">data blocks, normally created by {@link #createBlockSlice}.</param>
-    /// <param name = "jumpTable">table holding jump-data for block-skips, normally created by {@link
-    ///     #createJumpTable}.</param>
-    /// <param name = "jumpTableEntryCount">the number of blocks covered by the jump-table. This must match the
-    ///     number returned by {@link #writeBitSet(DocIdSetIterator, IndexOutput, byte)}.</param>
-    /// <param name = "denseRankPower">the number of docIDs covered by each rank entry in DENSE blocks,
-    ///     expressed as {@code 2^denseRankPower}. This must match the power given in {@link
-    ///     #writeBitSet(DocIdSetIterator, IndexOutput, byte)}</param>
-    /// <param name = "cost">normally the number of logical docIDs.</param>
+    /// <param name="blockSlice">data blocks, normally created by <see cref="CreateBlockSlice"/>.</param>
+    /// <param name="jumpTable">table holding jump-data for block-skips, normally created by <see cref="CreateJumpTable"/>.</param>
+    /// <param name="jumpTableEntryCount">the number of blocks covered by the jump-table. This must match the
+    ///     number returned by <see cref="WriteBitSet(DocIdSetIterator, IndexOutput, byte)"/>.</param>
+    /// <param name="denseRankPower">the number of docIDs covered by each rank entry in DENSE blocks,
+    ///     expressed as <c>2^denseRankPower</c>. This must match the power given in <see cref="WriteBitSet(DocIdSetIterator, IndexOutput, byte)"/></param>
+    /// <param name="cost">normally the number of logical docIDs.</param>
     internal IndexedDISI(IndexInput blockSlice, RandomAccessInput jumpTable, int jumpTableEntryCount, byte denseRankPower, long cost)
     {
         if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
@@ -262,16 +332,16 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// Helper method for using {@link #IndexedDISI(IndexInput, RandomAccessInput, int, byte, long)}.
+    /// Helper method for using <see cref="IndexedDISI"/>.
     /// Creates a disiSlice for the IndexedDISI data blocks, without the jump-table.
     /// </summary>
-    /// <param name = "slice">backing data, holding both blocks and jump-table.</param>
-    /// <param name = "sliceDescription">human readable slice designation.</param>
-    /// <param name = "offset">relative to the backing data.</param>
-    /// <param name = "length">full length of the IndexedDISI, including blocks and jump-table data.</param>
-    /// <param name = "jumpTableEntryCount">the number of blocks covered by the jump-table.</param>
+    /// <param name="slice">backing data, holding both blocks and jump-table.</param>
+    /// <param name="sliceDescription">human readable slice designation.</param>
+    /// <param name="offset">relative to the backing data.</param>
+    /// <param name="length">full length of the IndexedDISI, including blocks and jump-table data.</param>
+    /// <param name="jumpTableEntryCount">the number of blocks covered by the jump-table.</param>
     /// <returns>a jumpTable containing the block jump-data or null if no such table exists.</returns>
-    /// <exception cref = "IOException">if a RandomAccessInput could not be created from slice.</exception>
+    /// <exception cref="IOException">if a RandomAccessInput could not be created from slice.</exception>
     public static IndexInput CreateBlockSlice(IndexInput slice, string sliceDescription, long offset, long length, int jumpTableEntryCount)
     {
         long jumpTableBytes = jumpTableEntryCount < 0 ? 0 : jumpTableEntryCount * sizeof(int) * 2;
@@ -279,15 +349,15 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// Helper method for using {@link #IndexedDISI(IndexInput, RandomAccessInput, int, byte, long)}.
+    /// Helper method for using <see cref="IndexedDISI"/>.
     /// Creates a RandomAccessInput covering only the jump-table data or null.
     /// </summary>
-    /// <param name = "slice">backing data, holding both blocks and jump-table.</param>
-    /// <param name = "offset">relative to the backing data.</param>
-    /// <param name = "length">full length of the IndexedDISI, including blocks and jump-table data.</param>
-    /// <param name = "jumpTableEntryCount">the number of blocks covered by the jump-table.</param>
+    /// <param name="slice">backing data, holding both blocks and jump-table.</param>
+    /// <param name="offset">relative to the backing data.</param>
+    /// <param name="length">full length of the IndexedDISI, including blocks and jump-table data.</param>
+    /// <param name="jumpTableEntryCount">the number of blocks covered by the jump-table.</param>
     /// <returns>a jumpTable containing the block jump-data or null if no such table exists.</returns>
-    /// <exception cref = "IOException">if a RandomAccessInput could not be created from slice.</exception>
+    /// <exception cref="IOException">if a RandomAccessInput could not be created from slice.</exception>
     public static RandomAccessInput CreateJumpTable(IndexInput slice, long offset, long length, int jumpTableEntryCount)
     {
         if (jumpTableEntryCount <= 0)

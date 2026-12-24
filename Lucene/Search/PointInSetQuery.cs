@@ -5,6 +5,18 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Abstract query class to find all documents whose single or multi-dimensional point values,
+/// previously indexed with e.g. <see cref="Lucene.Documents.IntPoint"/>, is contained in the specified set.
+/// </para>
+/// <para>
+/// This is for subclasses and works on the underlying binary encoding: to create range queries
+/// for lucene's standard <c>Point</c> types, refer to factory methods on those classes, e.g. <see cref="Lucene.Documents.IntPoint.NewSetQuery(string, int[])">IntPoint.newSetQuery()</see> for fields indexed with <see cref="Lucene.Documents.IntPoint"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="PointValues"/>
 public abstract class PointInSetQuery : Query, Accountable
 {
     protected static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery));
@@ -18,17 +30,17 @@ public abstract class PointInSetQuery : Query, Accountable
     internal readonly long ramBytesUsed;
     internal byte[] lowerPoint = null;
     internal byte[] upperPoint = null;
+    // TODO: if we want to stream, maybe we should use jdk stream class?
     /// <summary>
     /// Iterator of encoded point values.
     /// </summary>
-     // TODO: if we want to stream, maybe we should use jdk stream class?
     public abstract class Stream : BytesRefIterator
     {
         public abstract BytesRef Next();
     }
 
     /// <summary>
-    /// The {@code packedPoints} iterator must be in sorted order.
+    /// The <c>packedPoints</c> iterator must be in sorted order.
     /// </summary>
     protected PointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints)
     {
@@ -636,12 +648,15 @@ public abstract class PointInSetQuery : Query, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a string of a single value in a human-readable format for debugging. This is used by
-    /// {@link #toString()}.
-    ///
-    /// <p>The default implementation encodes the individual byte values.
+    /// <c>ToString()</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation encodes the individual byte values.
+    /// </para>
     /// </summary>
-    /// <param name = "value">single value, never null</param>
+    /// <param name="value">single value, never null</param>
     /// <returns>human readable value for debugging</returns>
     protected abstract string ToString(byte[] value);
     public virtual long RamBytesUsed()

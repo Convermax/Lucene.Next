@@ -2,6 +2,24 @@ using System.Text.RegularExpressions;
 
 namespace Lucene.Analysis.Pattern;
 
+/// <summary>
+/// Factory for <see cref="PatternReplaceFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_ptnreplace" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.KeywordTokenizerFactory"/&gt;
+///     &lt;filter class="solr.PatternReplaceFilterFactory" pattern="([^a-z])" replacement=""
+///             replace="all"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
+/// <seealso cref="PatternReplaceFilter"/>
 public class PatternReplaceFilterFactory : TokenFilterFactory
 {
     /// <summary>

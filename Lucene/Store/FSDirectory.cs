@@ -2,6 +2,46 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Base class for Directory implementations that store index files in the file system.  There are currently two core subclasses:
+/// </para>
+/// <list type="bullet">
+/// <item><description><see cref="MMapDirectory"/> uses memory-mapped IO when reading. This is a good choice if you have
+///       plenty of virtual memory relative to your index size, eg if you are running on a 64 bit
+///       JRE, or you are running on a 32 bit JRE but your index sizes are small enough to fit into
+///       the virtual memory space. This class will use the modern <c>java.lang.foreign.MemorySegment</c> API available since Java 21 which allows to safely unmap
+///       previously mmapped files after closing the <see cref="IndexInput"/>s. There is no need to enable
+///       the "preview feature" of your Java version; it works out of box with some compilation
+///       tricks. For more information about the foreign memory API read documentation of the <c>java.lang.foreign</c> package and <see href="https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html">Uwe's blog
+///       post</see>.</description></item>
+/// <item><description><see cref="NIOFSDirectory"/> uses java.nio's FileChannel's positional io when reading to avoid
+///       synchronization when reading from the same file. Unfortunately, due to a Windows-only <see href="https://bugs.java.com/bugdatabase/view_bug?bug_id=6265734">Sun JRE bug</see> this is a
+///       poor choice for Windows, but on all other platforms this is the preferred choice.
+///       Applications using <c>ThreadWrapper.Interrupt()</c> or <c>Future.Cancel(bool)</c> should use
+///       <c>RAFDirectory</c> instead, which is provided in the <c>misc</c> module. See <see cref="NIOFSDirectory"/> javadoc for details.</description></item>
+/// </list>
+/// <para>
+/// Unfortunately, because of system peculiarities, there is no single overall best
+/// implementation. Therefore, we've added the <c>Open</c> method, to allow Lucene to choose the
+/// best FSDirectory implementation given your environment, and the known limitations of each
+/// implementation. For users who have no reason to prefer a specific implementation, it's best to
+/// simply use <c>Open</c>. For all others, you should instantiate the desired implementation
+/// directly.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Accessing one of the above subclasses either directly or indirectly from a thread
+/// while it's interrupted can close the underlying channel immediately if at the same time the
+/// thread is blocked on IO. The channel will remain closed and subsequent access to the index will
+/// throw a <c>ClosedChannelException</c>. Applications using <c>ThreadWrapper.Interrupt()</c> or <c>Future.Cancel(bool)</c> should use the slower legacy <c>RAFDirectory</c> from the <c>misc</c>
+/// Lucene module instead.
+/// </para>
+/// <para>
+/// The locking implementation is by default <see cref="NativeFSLockFactory"/>, but can be changed by
+/// passing in a custom <see cref="LockFactory"/> instance.
+/// </para>
+/// </summary>
+/// <seealso cref="Directory"/>
 public abstract class FSDirectory : BaseDirectory
 {
     // The underlying filesystem directory
@@ -13,22 +53,24 @@ public abstract class FSDirectory : BaseDirectory
     private readonly ConcurrentHashSet<string> pendingDeletes = new ConcurrentHashSet<string>();
     private readonly AtomicInt32 opsSinceLastDelete = new AtomicInt32();
     /// <summary>
-    /// Used to generate temp file names in {@link #createTempOutput}.
+    /// Used to generate temp file names in <see cref="CreateTempOutput"/>.
     /// </summary>
     private readonly AtomicInt64 nextTempFileCounter = new AtomicInt64();
     /// <summary>
+    /// <para>
     /// Create a new FSDirectory for the named location (ctor for subclasses). The directory is created
     /// at the named location if it does not yet exist.
-    ///
-    /// <p>{@code FSDirectory} resolves the given Path to a canonical / real path to ensure it can
+    /// </para>
+    /// <para>
+    /// <c>FSDirectory</c> resolves the given Path to a canonical / real path to ensure it can
     /// correctly lock the index directory and no other process can interfere with changing possible
     /// symlinks to the index directory inbetween. If you want to use symlinks and change them
-    /// dynamically, close all {@code IndexWriters} and create a new {@code FSDirectory} instance.
+    /// dynamically, close all <c>IndexWriters</c> and create a new <c>FSDirectory</c> instance.
+    /// </para>
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <param name = "lockFactory">the lock factory to use, or null for the default ({@link
-    ///     NativeFSLockFactory});</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="path">the path of the directory</param>
+    /// <param name="lockFactory">the lock factory to use, or null for the default (<see cref="NativeFSLockFactory"/>);</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     protected FSDirectory(FileSystemInfo path, LockFactory lockFactory) : base(lockFactory)
     {
         // If only read access is permitted, createDirectories fails even if the directory already
@@ -43,26 +85,31 @@ public abstract class FSDirectory : BaseDirectory
     }
 
     /// <summary>
+    /// <para>
     /// Creates an FSDirectory instance, trying to pick the best implementation given the current
-    /// environment. The directory returned uses the {@link NativeFSLockFactory}. The directory is
+    /// environment. The directory returned uses the <see cref="NativeFSLockFactory"/>. The directory is
     /// created at the named location if it does not yet exist.
-    ///
-    /// <p>{@code FSDirectory} resolves the given Path when calling this method to a canonical / real
+    /// </para>
+    /// <para>
+    /// <c>FSDirectory</c> resolves the given Path when calling this method to a canonical / real
     /// path to ensure it can correctly lock the index directory and no other process can interfere
     /// with changing possible symlinks to the index directory inbetween. If you want to use symlinks
-    /// and change them dynamically, close all {@code IndexWriters} and create a new {@code
-    /// FSDirectory} instance.
-    ///
-    /// <p>Currently this returns {@link MMapDirectory} for Linux, MacOSX, Solaris, and Windows 64-bit
-    /// JREs, and {@link NIOFSDirectory} for other JREs. It is highly recommended that you consult the
+    /// and change them dynamically, close all <c>IndexWriters</c> and create a new <c>FSDirectory</c> instance.
+    /// </para>
+    /// <para>
+    /// Currently this returns <see cref="MMapDirectory"/> for Linux, MacOSX, Solaris, and Windows 64-bit
+    /// JREs, and <see cref="NIOFSDirectory"/> for other JREs. It is highly recommended that you consult the
     /// implementation's documentation for your platform before using this method.
-    ///
-    /// <p><b>NOTE</b>: this method may suddenly change which implementation is returned from release
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: this method may suddenly change which implementation is returned from release
     /// to release, in the event that higher performance defaults become possible; if the precise
     /// implementation is important to your application, please instantiate it directly, instead. For
-    /// optimal performance you should consider using {@link MMapDirectory} on 64 bit JVMs.
-    ///
-    /// <p>See <a href="#subclasses">above</a>
+    /// optimal performance you should consider using <see cref="MMapDirectory"/> on 64 bit JVMs.
+    /// </para>
+    /// <para>
+    /// See above
+    /// </para>
     /// </summary>
     public static FSDirectory Open(FileSystemInfo path)
     {
@@ -70,7 +117,7 @@ public abstract class FSDirectory : BaseDirectory
     }
 
     /// <summary>
-    /// Just like {@link #open(Path)}, but allows you to also specify a custom {@link LockFactory}.
+    /// Just like <see cref="Open(FileSystemInfo)"/>, but allows you to also specify a custom <see cref="LockFactory"/>.
     /// </summary>
     public static FSDirectory Open(FileSystemInfo path, LockFactory lockFactory)
     {
@@ -328,8 +375,7 @@ public abstract class FSDirectory : BaseDirectory
     internal sealed class FSIndexOutput : OutputStreamIndexOutput
     {
         /// <summary>
-        /// We set the chunk size to 8192 bytes as the maximum I/O unit. Under the hood, {@link
-        /// java.nio.channels.FileChannel#write} with a heap ByteBuffer allocates a thread-local
+        /// We set the chunk size to 8192 bytes as the maximum I/O unit. Under the hood, <c>java.nio.channels.FileChannel.Write</c> with a heap ByteBuffer allocates a thread-local
         /// temporary direct ByteBuffer and copies data into it before issuing the native write. Capping
         /// the chunk size prevents bloating that native buffer, which is cached per-thread and reused
         /// across writes.

@@ -6,6 +6,9 @@ using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Query that matches documents matching boolean combinations of other queries, e.g. <see cref="TermQuery"/>s, <see cref="PhraseQuery"/>s or other BooleanQuery instances.
+/// </summary>
 public class BooleanQuery : Query, IEnumerable<BooleanClause>
 {
     /// <summary>
@@ -23,16 +26,20 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         /// <summary>
+        /// <para>
         /// Specifies a minimum number of the optional BooleanClauses which must be satisfied.
-        ///
-        /// <p>By default no optional clauses are necessary for a match (unless there are no required
+        /// </para>
+        /// <para>
+        /// By default no optional clauses are necessary for a match (unless there are no required
         /// clauses). If this method is used, then the specified number of clauses is required.
-        ///
-        /// <p>Use of this method is totally independent of specifying that any specific clauses are
+        /// </para>
+        /// <para>
+        /// Use of this method is totally independent of specifying that any specific clauses are
         /// required (or prohibited). This number will only be compared against the number of matching
         /// optional clauses.
+        /// </para>
         /// </summary>
-        /// <param name = "min">the number of optional clauses that must match</param>
+        /// <param name="min">the number of optional clauses that must match</param>
         public virtual BooleanQuery.Builder SetMinimumNumberShouldMatch(int min)
         {
             this.minimumNumberShouldMatch = min;
@@ -40,10 +47,10 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         /// <summary>
-        /// Add a new clause to this {@link Builder}. Note that the order in which clauses are added does
+        /// Add a new clause to this <c>Builder</c>. Note that the order in which clauses are added does
         /// not have any impact on matching documents or query performance.
         /// </summary>
-        /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
+        /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
         public virtual BooleanQuery.Builder Add(BooleanClause clause)
         {
@@ -64,10 +71,10 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         /// <summary>
-        /// Add a collection of BooleanClauses to this {@link Builder}. Note that the order in which
+        /// Add a collection of BooleanClauses to this <c>Builder</c>. Note that the order in which
         /// clauses are added does not have any impact on matching documents or query performance.
         /// </summary>
-        /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
+        /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
         public virtual BooleanQuery.Builder Add(ICollection<BooleanClause> collection)
         {
@@ -82,10 +89,10 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         /// <summary>
-        /// Add a new clause to this {@link Builder}. Note that the order in which clauses are added does
+        /// Add a new clause to this <c>Builder</c>. Note that the order in which clauses are added does
         /// not have any impact on matching documents or query performance.
         /// </summary>
-        /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
+        /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
         public virtual BooleanQuery.Builder Add(Query query, BooleanClause.Occur occur)
         {
@@ -93,7 +100,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         /// <summary>
-        /// Create a new {@link BooleanQuery} based on the parameters that have been set on this builder.
+        /// Create a new <see cref="BooleanQuery"/> based on the parameters that have been set on this builder.
         /// </summary>
         public virtual BooleanQuery Build()
         {
@@ -133,7 +140,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     }
 
     /// <summary>
-    /// Return a list of the clauses of this {@link BooleanQuery}.
+    /// Return a list of the clauses of this <see cref="BooleanQuery"/>.
     /// </summary>
     public virtual IList<BooleanClause> Clauses()
     {
@@ -141,7 +148,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     }
 
     /// <summary>
-    /// Return the collection of queries for the given {@link Occur}.
+    /// Return the collection of queries for the given <see cref="Occur"/>.
     /// </summary>
     public virtual ICollection<Query> GetClauses(BooleanClause.Occur occur)
     {
@@ -194,10 +201,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     }
 
     /// <summary>
-    /// Returns an iterator on the clauses in this query. It implements the {@link Iterable} interface
+    /// Returns an iterator on the clauses in this query. It implements the <see cref="IEnumerable{T}"/> interface
     /// to make it possible to do:
     ///
-    /// <pre><code class="language-java">for (BooleanClause clause : booleanQuery) {}</code></pre>
+    /// <code>
+    /// for (BooleanClause clause : booleanQuery) {}
+    /// </code>
     /// </summary>
     public virtual IEnumerator<BooleanClause> GetEnumerator()
     {
@@ -792,16 +801,16 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// Compares the specified object with this boolean query for equality. Returns true if and only if
     /// the provided object
     ///
-    /// <ul>
-    ///   <li>is also a {@link BooleanQuery},
-    ///   <li>has the same value of {@link #getMinimumNumberShouldMatch()}
-    ///   <li>has the same {@link Occur#SHOULD} clauses, regardless of the order
-    ///   <li>has the same {@link Occur#MUST} clauses, regardless of the order
-    ///   <li>has the same set of {@link Occur#FILTER} clauses, regardless of the order and regardless
-    ///       of duplicates
-    ///   <li>has the same set of {@link Occur#MUST_NOT} clauses, regardless of the order and
-    ///       regardless of duplicates
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>is also a <see cref="BooleanQuery"/>,</description></item>
+    /// <item><description>has the same value of <see cref="GetMinimumNumberShouldMatch()"/></description></item>
+    /// <item><description>has the same <c>Occur.SHOULD</c> clauses, regardless of the order</description></item>
+    /// <item><description>has the same <c>Occur.MUST</c> clauses, regardless of the order</description></item>
+    /// <item><description>has the same set of <c>Occur.FILTER</c> clauses, regardless of the order and regardless
+    ///       of duplicates</description></item>
+    /// <item><description>has the same set of <c>Occur.MUST_NOT</c> clauses, regardless of the order and
+    ///       regardless of duplicates</description></item>
+    /// </list>
     /// </summary>
     public override bool Equals(Query o)
     {
@@ -842,11 +851,10 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     }
 
     /// <summary>
-    /// Deduplicates clauses of the given {@code occur} type by merging repeated queries into a single
-    /// clause with a combined boost. Unweighted duplicates use {@link
-    /// Similarity#computeQueryTermWeight}; explicit boosts are summed linearly.
+    /// Deduplicates clauses of the given <c>occur</c> type by merging repeated queries into a single
+    /// clause with a combined boost. Unweighted duplicates use <c>Similarity.ComputeQueryTermWeight</c>; explicit boosts are summed linearly.
     /// </summary>
-    /// <returns>a rewritten {@link BooleanQuery} if duplicates were found, or {@code null} if no
+    /// <returns>a rewritten <see cref="BooleanQuery"/> if duplicates were found, or <c>null</c> if no
     ///     deduplication was needed.</returns>
     private Query DeduplicateClauses(IndexSearcher indexSearcher, BooleanClause.Occur occur)
     {
@@ -923,6 +931,14 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         return hashCode;
     }
 
+    /// <summary>
+    /// Returns an iterator on the clauses in this query. It implements the <see cref="IEnumerable{T}"/> interface
+    /// to make it possible to do:
+    ///
+    /// <code>
+    /// for (BooleanClause clause : booleanQuery) {}
+    /// </code>
+    /// </summary>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();

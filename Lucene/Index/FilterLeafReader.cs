@@ -4,11 +4,26 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A <c>FilterLeafReader</c> contains another LeafReader, which it uses as its basic source of
+/// data, possibly transforming the data along the way or providing additional functionality. The
+/// class <c>FilterLeafReader</c> itself simply implements all abstract methods of <c>IndexReader</c> with versions that pass all requests to the contained index reader. Subclasses
+/// of <c>FilterLeafReader</c> may further override some of these methods and may also provide
+/// additional methods and fields.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: If you override <c>GetLiveDocs()</c>, you will likely need to override <c>NumDocs()</c> as well and vice-versa.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: If this <see cref="FilterLeafReader"/> does not change the content the contained
+/// reader, you could consider delegating calls to <c>GetCoreCacheHelper()</c> and <c>GetReaderCacheHelper()</c>.
+/// </para>
+/// </summary>
 public abstract class FilterLeafReader : LeafReader
 {
     /// <summary>
-    /// Get the wrapped instance by <code>reader</code> as long as this reader is an instance of {@link
-    /// FilterLeafReader}.
+    /// Get the wrapped instance by <c>reader</c> as long as this reader is an instance of <see cref="Lucene.Index.FilterLeafReader"/>.
     /// </summary>
     public static LeafReader Unwrap(LeafReader reader)
     {
@@ -21,7 +36,7 @@ public abstract class FilterLeafReader : LeafReader
     }
 
     /// <summary>
-    /// Base class for filtering {@link Fields} implementations.
+    /// Base class for filtering <see cref="Fields"/> implementations.
     /// </summary>
     public abstract class FilterFields : Fields
     {
@@ -60,11 +75,14 @@ public abstract class FilterLeafReader : LeafReader
     }
 
     /// <summary>
-    /// Base class for filtering {@link Terms} implementations.
-    ///
-    /// <p><b>NOTE</b>: If the order of terms and documents is not changed, and if these terms are
-    /// going to be intersected with automata, you could consider overriding {@link #intersect} for
+    /// <para>
+    /// Base class for filtering <see cref="Lucene.Index.Terms"/> implementations.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: If the order of terms and documents is not changed, and if these terms are
+    /// going to be intersected with automata, you could consider overriding <c>Intersect</c> for
     /// better performance.
+    /// </para>
     /// </summary>
     public abstract class FilterTerms : Terms
     {
@@ -138,7 +156,7 @@ public abstract class FilterLeafReader : LeafReader
     }
 
     /// <summary>
-    /// Base class for filtering {@link TermsEnum} implementations.
+    /// Base class for filtering <see cref="TermsEnum"/> implementations.
     /// </summary>
     public abstract class FilterTermsEnum : TermsEnum
     {
@@ -232,7 +250,7 @@ public abstract class FilterLeafReader : LeafReader
     }
 
     /// <summary>
-    /// Base class for filtering {@link PostingsEnum} implementations.
+    /// Base class for filtering <see cref="PostingsEnum"/> implementations.
     /// </summary>
     public abstract class FilterPostingsEnum : PostingsEnum, Unwrappable<PostingsEnum>
     {
@@ -310,11 +328,14 @@ public abstract class FilterLeafReader : LeafReader
     /// </summary>
     protected readonly LeafReader @in;
     /// <summary>
+    /// <para>
     /// Construct a FilterLeafReader based on the specified base reader.
-    ///
-    /// <p>Note that base reader is closed if this FilterLeafReader is closed.
+    /// </para>
+    /// <para>
+    /// Note that base reader is closed if this FilterLeafReader is closed.
+    /// </para>
     /// </summary>
-    /// <param name = "in">specified base reader.</param>
+    /// <param name="in">specified base reader.</param>
     protected FilterLeafReader(LeafReader @in) : base()
     {
         if (@in == null)
@@ -469,7 +490,7 @@ public abstract class FilterLeafReader : LeafReader
     }
 
     /// <summary>
-    /// Returns the wrapped {@link LeafReader}.
+    /// Returns the wrapped <see cref="Lucene.Index.LeafReader"/>.
     /// </summary>
     public virtual LeafReader GetDelegate()
     {

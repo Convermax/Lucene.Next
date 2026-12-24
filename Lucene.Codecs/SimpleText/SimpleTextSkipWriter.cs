@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// plain text skip data.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 {
     internal static readonly int skipMultiplier = 3;

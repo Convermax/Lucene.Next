@@ -5,6 +5,45 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Synonym;
 
+/// <summary>
+/// <para>
+/// Matches single or multi word synonyms in a token stream. This token stream cannot properly handle
+/// position increments != 1, ie, you should place this filter before filtering out stop words.
+/// </para>
+/// <para>
+/// Note that with the current implementation, parsing is greedy, so whenever multiple parses
+/// would apply, the rule starting the earliest and parsing the most tokens wins. For example if you
+/// have these rules:
+/// </para>
+/// <code>
+///   a -&gt; x
+///   a b -&gt; y
+///   b c d -&gt; z
+/// </code>
+/// <para>
+/// Then input <c>a b c d e</c> parses to <c>y b c d</c>, ie the 2nd rule "wins" because it started earliest and matched the most input tokens of
+/// other rules starting at that point.
+/// </para>
+/// <para>
+/// A future improvement to this filter could allow non-greedy parsing, such that the 3rd rule
+/// would win, and also separately allow multiple parses, such that all 3 rules would match, perhaps
+/// even on a rule by rule basis.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: when a match occurs, the output tokens associated with the matching rule are
+/// "stacked" on top of the input stream (if the rule had <c>keepOrig=true</c>) and also on top
+/// of another matched rule's output tokens. This is not a correct solution, as really the output
+/// should be an arbitrary graph/lattice. For example, with the above match, you would expect an
+/// exact <c>PhraseQuery</c> <c>"y b c"</c> to match the parsed tokens, but it will fail to do so. This limitation is necessary
+/// because Lucene's TokenStream (and index) cannot yet represent an arbitrary graph.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: If multiple incoming tokens arrive on the same position, only the first token at
+/// that position is used for parsing. Subsequent tokens simply pass through and are not parsed. A
+/// future improvement would be to allow these tokens to also be matched.
+/// </para>
+/// </summary>
+/// <remarks>Deprecated: Use <see cref="SynonymGraphFilter"/> instead, but be sure to also use <see cref="Lucene.Analysis.Core.FlattenGraphFilter"/> at index time (not at search time) as well.</remarks>
 [Obsolete("Obsolete")]
 public sealed class SynonymFilter : TokenFilter
 {
@@ -151,13 +190,11 @@ public sealed class SynonymFilter : TokenFilter
     private readonly FST.BytesReader fstReader;
     private readonly BytesRef scratchBytes = new BytesRef();
     private readonly CharsRefBuilder scratchChars = new CharsRefBuilder();
-    /// <summary>
-    /// </summary>
-    /// <param name = "input">input tokenstream</param>
-    /// <param name = "synonyms">synonym map</param>
-    /// <param name = "ignoreCase">case-folds input for matching with {@link Character#toLowerCase(int)}. Note,
+    /// <param name="input">input tokenstream</param>
+    /// <param name="synonyms">synonym map</param>
+    /// <param name="ignoreCase">case-folds input for matching with <c>char.ToLowerCase(int)</c>. Note,
     ///     if you set this to true, it's your responsibility to lowercase the input entries when you
-    ///     create the {@link SynonymMap}</param>
+    ///     create the <see cref="SynonymMap"/></param>
     public SynonymFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

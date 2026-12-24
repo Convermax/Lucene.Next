@@ -3,12 +3,13 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Keep matches that are contained within another Spans.
+/// </summary>
 public sealed class SpanWithinQuery : SpanContainQuery
 {
     /// <summary>
-    /// Construct a SpanWithinQuery matching spans from <code>little</code> that are inside of <code>
-    /// big</code>. This query has the boost of <code>little</code>. <code>big</code> and <code>little
-    /// </code> must be in the same field.
+    /// Construct a SpanWithinQuery matching spans from <c>little</c> that are inside of <c>big</c>. This query has the boost of <c>little</c>. <c>big</c> and <c>little</c> must be in the same field.
     /// </summary>
     public SpanWithinQuery(SpanQuery big, SpanQuery little) : base(big, little)
     {
@@ -29,7 +30,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
     /// <summary>
     /// Creates SpanWithinQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanWithinWeight : SpanContainWeight
     {
         public SpanWithinWeight(SpanWithinQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(pclass, searcher, terms, bigWeight, littleWeight, boost)
@@ -37,8 +38,8 @@ public sealed class SpanWithinQuery : SpanContainQuery
         }
 
         /// <summary>
-        /// Return spans from <code>little</code> that are contained in a spans from <code>big</code>.
-        /// The payload is from the spans of <code>little</code>.
+        /// Return spans from <c>little</c> that are contained in a spans from <c>big</c>.
+        /// The payload is from the spans of <c>little</c>.
         /// </summary>
         public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {

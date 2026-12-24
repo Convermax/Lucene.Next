@@ -1,32 +1,38 @@
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// The start and end character offset of a Token.
+/// </summary>
 public interface OffsetAttribute : Lucene.Util.Attribute
 {
     /// <summary>
+    /// <para>
     /// Returns this Token's starting offset, the position of the first character corresponding to this
     /// token in the source text.
-    ///
-    /// <p>Note that the difference between {@link #endOffset()} and <code>startOffset()</code> may not
+    /// </para>
+    /// <para>
+    /// Note that the difference between <c>EndOffset()</c> and <c>startOffset()</c> may not
     /// be equal to termText.length(), as the term text may have been altered by a stemmer or some
     /// other filter.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#setOffset(int, int)</remarks>
+    /// <remarks>See <c>SetOffset(int, int)</c></remarks>
     int StartOffset();
     /// <summary>
     /// Set the starting and ending offset.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">If <code>startOffset</code> or <code>endOffset</code> are
-    ///     negative, or if <code>startOffset</code> is greater than <code>endOffset</code></exception>
+    /// <exception cref="ArgumentException">If <c>startOffset</c> or <c>endOffset</c> are
+    ///     negative, or if <c>startOffset</c> is greater than <c>endOffset</c></exception>
     /// <remarks>
-    /// @see#startOffset()
-    /// @see#endOffset()
+    /// <para>See <c>StartOffset()</c></para>
+    /// <para>See <c>EndOffset()</c></para>
     /// </remarks>
     void SetOffset(int startOffset, int endOffset);
     /// <summary>
     /// Returns this Token's ending offset, one greater than the position of the last character
     /// corresponding to this token in the source text. The length of the token in the source text is (
-    /// <code>endOffset()</code> - {@link #startOffset()}).
+    /// <c>endOffset()</c> - <c>StartOffset()</c>).
     /// </summary>
-    /// <remarks>@see#setOffset(int, int)</remarks>
+    /// <remarks>See <c>SetOffset(int, int)</c></remarks>
     int EndOffset();
 }

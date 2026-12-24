@@ -1,5 +1,25 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="LimitTokenPositionFilter"/>.
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_limit_pos" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.LimitTokenPositionFilterFactory" maxTokenPosition="3" consumeAllTokens="false" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// <para>
+/// The <c>consumeAllTokens</c> property is optional and defaults to <c>false</c>. See <see cref="LimitTokenPositionFilter"/> for an explanation of its use.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.3.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class LimitTokenPositionFilterFactory : TokenFilterFactory
 {
     /// <summary>

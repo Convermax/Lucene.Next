@@ -5,6 +5,9 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// XYGeometry query for <see cref="XYDocValuesField"/>.
+/// </summary>
 public class XYDocValuesPointInGeometryQuery : Query
 {
     private readonly string field;

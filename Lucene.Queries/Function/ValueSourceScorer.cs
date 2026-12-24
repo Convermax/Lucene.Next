@@ -3,6 +3,20 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// <para>
+/// <see cref="Scorer"/> which returns the result of <see cref="FunctionValues.FloatVal(int)"/> as the score for
+/// a document, and which filters out documents that don't match <c>Matches(int)</c>. This Scorer
+/// has a <see cref="TwoPhaseIterator"/>. This is similar to <see cref="FunctionQuery"/>, with an added filter.
+/// </para>
+/// <para>
+/// Note: If the scores are needed, then the underlying value will probably be fetched/computed
+/// twice -- once to filter and next to return the score. If that's non-trivial then consider
+/// wrapping it in an implementation that will cache the current value.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="FunctionQuery"/>
 public abstract class ValueSourceScorer : Scorer
 {
     // Fixed cost for a single iteration of the TwoPhaseIterator instance
@@ -39,7 +53,7 @@ public abstract class ValueSourceScorer : Scorer
     }
 
     /// <summary>
-    /// Override to decide if this document matches. It's called by {@link TwoPhaseIterator#matches()}.
+    /// Override to decide if this document matches. It's called by <see cref="Lucene.Search.TwoPhaseIterator.Matches()"/>.
     /// </summary>
     public abstract bool Matches(int doc);
     public override DocIdSetIterator GetEnumerator()
@@ -74,11 +88,10 @@ public abstract class ValueSourceScorer : Scorer
 
     /// <summary>
     /// Cost evaluation function which defines the cost of access for the TwoPhaseIterator for this
-    /// class This method should be overridden for specifying custom cost methods. Used by {@link
-    /// TwoPhaseIterator#matchCost()} for the instance owned by this class
+    /// class This method should be overridden for specifying custom cost methods. Used by <see cref="Lucene.Search.TwoPhaseIterator.MatchCost()"/> for the instance owned by this class
     /// </summary>
     /// <returns>cost of access</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected virtual float MatchCost()
     {
         // Cost of iteration is fixed cost + cost exposed by delegated FunctionValues instance

@@ -3,6 +3,30 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// Hierarchical Navigable Small World graph. Provides efficient approximate nearest neighbor search
+/// for high dimensional vectors. See <see href="https://arxiv.org/abs/1603.09320">Efficient and robust
+/// approximate nearest neighbor search using Hierarchical Navigable Small World graphs [2018]</see>
+/// paper for details.
+/// </para>
+/// <para>
+/// The nomenclature is a bit different here from what's used in the paper:
+///
+/// <para><b>Hyperparameters</b></para>
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>beamWidth</c> in <see cref="HnswGraphBuilder"/> has the same meaning as <c>efConst</c> in the paper. It is the number of nearest neighbor candidates to track while
+///       searching the graph for each newly inserted node.</description></item>
+/// <item><description><c>maxConn</c> has the same meaning as <c>M</c> in the paper; it controls how
+///       many of the <c>efConst</c> neighbors are connected to the new node</description></item>
+/// </list>
+/// <para>
+/// Note: The graph may be searched by multiple threads concurrently, but updates are not
+/// thread-safe. The search method optionally takes a set of "accepted nodes", which can be used to
+/// exclude deleted documents.
+/// </para>
+/// </summary>
 public abstract class HnswGraph
 {
     public static readonly int UNKNOWN_MAX_CONN = -1;
@@ -14,12 +38,11 @@ public abstract class HnswGraph
     }
 
     /// <summary>
-    /// Move the pointer to exactly the given {@code level}'s {@code target}. After this method
-    /// returns, call {@link #nextNeighbor()} to return successive (ordered) connected node ordinals.
+    /// Move the pointer to exactly the given <c>level</c>'s <c>target</c>. After this method
+    /// returns, call <see cref="NextNeighbor()"/> to return successive (ordered) connected node ordinals.
     /// </summary>
-    /// <param name = "level">level of the graph</param>
-    /// <param name = "target">ordinal of a node in the graph, must be &ge; 0 and &lt; {@link
-    ///     FloatVectorValues#size()}.</param>
+    /// <param name="level">level of the graph</param>
+    /// <param name="target">ordinal of a node in the graph, must be ≥ 0 and &lt; <c>Lucene.Index.FloatVectorValues.Size()</c>.</param>
     public abstract void Seek(int level, int target);
     /// <summary>
     /// Returns the number of nodes in the graph
@@ -35,7 +58,7 @@ public abstract class HnswGraph
 
     /// <summary>
     /// Iterates over the neighbor list. It is illegal to call this method after it returns
-    /// NO_MORE_DOCS without calling {@link #seek(int, int)}, which resets the iterator.
+    /// NO_MORE_DOCS without calling <see cref="Seek(int, int)"/>, which resets the iterator.
     /// </summary>
     /// <returns>a node ordinal in the graph, or NO_MORE_DOCS if the iteration is complete.</returns>
     public abstract int NextNeighbor();
@@ -55,8 +78,8 @@ public abstract class HnswGraph
     /// Get all nodes on a given level as node 0th ordinals. The nodes are NOT guaranteed to be
     /// presented in any particular order.
     /// </summary>
-    /// <param name = "level">level for which to get all nodes</param>
-    /// <returns>an iterator over nodes where {@code nextInt} returns a next node on the level</returns>
+    /// <param name="level">level for which to get all nodes</param>
+    /// <returns>an iterator over nodes where <c>nextInt</c> returns a next node on the level</returns>
     public abstract HnswGraph.NodesIterator GetNodesOnLevel(int level);
     public abstract int NeighborCount();
     /// <summary>

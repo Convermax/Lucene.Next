@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// A field that is indexed but not tokenized: the entire String value is indexed as a single token.
+/// For example this might be used for a 'country' field or an 'id' field. If you also need to sort
+/// on this field, separately add a <see cref="SortedDocValuesField"/> to your document.
+/// </summary>
 public sealed class StringField : Field
 {
     /// <summary>
@@ -31,10 +36,10 @@ public sealed class StringField : Field
     /// <summary>
     /// Creates a new textual StringField, indexing the provided String value as a single token.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">String value</param>
-    /// <param name = "stored">Store.YES if the content should also be stored</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="value">String value</param>
+    /// <param name="stored">Store.YES if the content should also be stored</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public StringField(string name, string value, Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = new BytesRef(value);
@@ -52,11 +57,11 @@ public sealed class StringField : Field
     /// Creates a new binary StringField, indexing the provided binary (BytesRef) value as a single
     /// token.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">BytesRef value. The provided value is not cloned so you must not change it until
+    /// <param name="name">field name</param>
+    /// <param name="value">BytesRef value. The provided value is not cloned so you must not change it until
     ///     the document(s) holding it have been indexed.</param>
-    /// <param name = "stored">Store.YES if the content should also be stored</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="stored">Store.YES if the content should also be stored</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public StringField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = value;

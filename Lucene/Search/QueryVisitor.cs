@@ -3,6 +3,10 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Allows recursion through a query tree
+/// </summary>
+/// <seealso cref="Query.Visit(QueryVisitor)"/>
 public abstract class QueryVisitor
 {
     /// <summary>
@@ -20,7 +24,7 @@ public abstract class QueryVisitor
     /// <param name = "query">the leaf query</param>
     /// <param name = "field">the field queried against</param>
     /// <param name = "automaton">a supplier for a runnable automaton defining which terms match</param>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
     {
         // default impl for backward compatibility
@@ -36,10 +40,13 @@ public abstract class QueryVisitor
     }
 
     /// <summary>
+    /// <para>
     /// Whether or not this field is of interest to the visitor
-    ///
-    /// <p>Implement this to avoid collecting terms from heavy queries such as {@link TermInSetQuery}
+    /// </para>
+    /// <para>
+    /// Implement this to avoid collecting terms from heavy queries such as <see cref="TermInSetQuery"/>
     /// that are not running on fields of interest
+    /// </para>
     /// </summary>
     public virtual bool AcceptField(string field)
     {
@@ -47,13 +54,15 @@ public abstract class QueryVisitor
     }
 
     /// <summary>
+    /// <para>
     /// Pulls a visitor instance for visiting child clauses of a query
-    ///
-    /// <p>The default implementation returns {@code this}, unless {@code occur} is equal to {@link
-    /// BooleanClause.Occur#MUST_NOT} in which case it returns {@link #EMPTY_VISITOR}
+    /// </para>
+    /// <para>
+    /// The default implementation returns <c>this</c>, unless <c>occur</c> is equal to <see cref="Lucene.Search.BooleanClause.Occur.MUST_NOT"/> in which case it returns <see cref="EMPTY_VISITOR"/>
+    /// </para>
     /// </summary>
-    /// <param name = "occur">the relationship between the parent and its children</param>
-    /// <param name = "parent">the query visited</param>
+    /// <param name="occur">the relationship between the parent and its children</param>
+    /// <param name="parent">the query visited</param>
     public virtual QueryVisitor GetSubVisitor(BooleanClause.Occur occur, Query parent)
     {
         if (occur == BooleanClause.Occur.MUST_NOT)
@@ -65,9 +74,9 @@ public abstract class QueryVisitor
     }
 
     /// <summary>
-    /// Builds a {@code QueryVisitor} instance that collects all terms that may match a query
+    /// Builds a <c>QueryVisitor</c> instance that collects all terms that may match a query
     /// </summary>
-    /// <param name = "termSet">a {@code Set} to add collected terms to</param>
+    /// <param name="termSet">a <c>Set</c> to add collected terms to</param>
     public static QueryVisitor TermCollector(HashSet<Term> termSet)
     {
         return new AnonymousQueryVisitor(termSet);

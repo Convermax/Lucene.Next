@@ -3,18 +3,32 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A Term represents a word from text. This is the unit of search. It is composed of two elements,
+/// the text of the word, as a string, and the name of the field that the text occurred in.
+/// </para>
+/// <para>
+/// Note that terms may represent more than words from text fields, but also things like dates,
+/// email addresses, urls, etc.
+/// </para>
+/// </summary>
 public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(Term)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRef));
     internal string field;
     internal BytesRef bytes;
     /// <summary>
+    /// <para>
     /// Constructs a Term with the given field and bytes.
-    ///
-    /// <p>Note that a null field or null bytes value results in undefined behavior for most Lucene
+    /// </para>
+    /// <para>
+    /// Note that a null field or null bytes value results in undefined behavior for most Lucene
     /// APIs that accept a Term parameter.
-    ///
-    /// <p>The provided BytesRef is copied when it is non null.
+    /// </para>
+    /// <para>
+    /// The provided BytesRef is copied when it is non null.
+    /// </para>
     /// </summary>
     public Term(string fld, BytesRef bytes)
     {
@@ -23,10 +37,13 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Constructs a Term with the given field and the bytes from a builder.
-    ///
-    /// <p>Note that a null field value results in undefined behavior for most Lucene APIs that accept
+    /// </para>
+    /// <para>
+    /// Note that a null field value results in undefined behavior for most Lucene APIs that accept
     /// a Term parameter.
+    /// </para>
     /// </summary>
     public Term(string fld, BytesRefBuilder bytesBuilder)
     {
@@ -35,10 +52,13 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Constructs a Term with the given field and text.
-    ///
-    /// <p>Note that a null field or null text value results in undefined behavior for most Lucene APIs
+    /// </para>
+    /// <para>
+    /// Note that a null field or null text value results in undefined behavior for most Lucene APIs
     /// that accept a Term parameter.
+    /// </para>
     /// </summary>
     public Term(string fld, string text) : this(fld, new BytesRef(text))
     {
@@ -135,11 +155,14 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Compares two terms, returning a negative integer if this term belongs before the argument, zero
     /// if this term is equal to the argument, and a positive integer if this term belongs after the
     /// argument.
-    ///
-    /// <p>The ordering of terms is first by field, then by text.
+    /// </para>
+    /// <para>
+    /// The ordering of terms is first by field, then by text.
+    /// </para>
     /// </summary>
     public int CompareTo(Term other)
     {
@@ -154,11 +177,14 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Resets the field and text of a Term.
-    ///
-    /// <p>WARNING: the provided BytesRef is not copied, but used directly. Therefore the bytes should
+    /// </para>
+    /// <para>
+    /// WARNING: the provided BytesRef is not copied, but used directly. Therefore the bytes should
     /// not be modified after construction, for example, you should clone a copy rather than pass
     /// reused bytes from a TermsEnum.
+    /// </para>
     /// </summary>
     internal void Set(string fld, BytesRef bytes)
     {

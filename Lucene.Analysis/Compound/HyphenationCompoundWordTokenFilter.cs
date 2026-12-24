@@ -2,6 +2,17 @@ using Lucene.Analysis.Compound.Hyphenation;
 
 namespace Lucene.Analysis.Compound;
 
+/// <summary>
+/// <para>
+/// A <c>Lucene.Analysis.TokenFilter</c> that decomposes compound words found in many
+/// Germanic languages.
+/// </para>
+/// <para>
+/// "Donaudampfschiff" becomes Donau, dampf, schiff so that you can find "Donaudampfschiff" even
+/// when you only enter "schiff". It uses a hyphenation grammar and a word dictionary to achieve
+/// this.
+/// </para>
+/// </summary>
 public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
 {
     private readonly HyphenationTree hyphenator;
@@ -9,41 +20,41 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
     private readonly bool noOverlappingMatches;
     private readonly bool calcSubMatches;
     /// <summary>
-    /// Creates a new {@link HyphenationCompoundWordTokenFilter} instance.
+    /// Creates a new <see cref="Lucene.Analysis.Compound.HyphenationCompoundWordTokenFilter"/> instance.
     /// </summary>
-    /// <param name = "input">the {@link org.apache.lucene.analysis.TokenStream} to process</param>
-    /// <param name = "hyphenator">the hyphenation pattern tree to use for hyphenation</param>
-    /// <param name = "dictionary">the word dictionary to match against.</param>
+    /// <param name="input">the <c>Lucene.Analysis.TokenStream</c> to process</param>
+    /// <param name="hyphenator">the hyphenation pattern tree to use for hyphenation</param>
+    /// <param name="dictionary">the word dictionary to match against.</param>
     public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator, CharArraySet dictionary) : this(input, hyphenator, dictionary, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE, false, false, false)
     {
     }
 
     /// <summary>
-    /// Creates a new {@link HyphenationCompoundWordTokenFilter} instance.
+    /// Creates a new <see cref="Lucene.Analysis.Compound.HyphenationCompoundWordTokenFilter"/> instance.
     /// </summary>
-    /// <param name = "input">the {@link org.apache.lucene.analysis.TokenStream} to process</param>
-    /// <param name = "hyphenator">the hyphenation pattern tree to use for hyphenation</param>
-    /// <param name = "dictionary">the word dictionary to match against.</param>
-    /// <param name = "minWordSize">only words longer than this get processed</param>
-    /// <param name = "minSubwordSize">only subwords longer than this get to the output stream</param>
-    /// <param name = "maxSubwordSize">only subwords shorter than this get to the output stream</param>
-    /// <param name = "onlyLongestMatch">Add only the longest matching subword to the stream</param>
+    /// <param name="input">the <c>Lucene.Analysis.TokenStream</c> to process</param>
+    /// <param name="hyphenator">the hyphenation pattern tree to use for hyphenation</param>
+    /// <param name="dictionary">the word dictionary to match against.</param>
+    /// <param name="minWordSize">only words longer than this get processed</param>
+    /// <param name="minSubwordSize">only subwords longer than this get to the output stream</param>
+    /// <param name="maxSubwordSize">only subwords shorter than this get to the output stream</param>
+    /// <param name="onlyLongestMatch">Add only the longest matching subword to the stream</param>
     public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatch) : this(input, hyphenator, dictionary, minWordSize, minSubwordSize, maxSubwordSize, onlyLongestMatch, false, false)
     {
     }
 
     /// <summary>
-    /// Creates a new {@link HyphenationCompoundWordTokenFilter} instance.
+    /// Creates a new <see cref="Lucene.Analysis.Compound.HyphenationCompoundWordTokenFilter"/> instance.
     /// </summary>
-    /// <param name = "input">the {@link org.apache.lucene.analysis.TokenStream} to process</param>
-    /// <param name = "hyphenator">the hyphenation pattern tree to use for hyphenation</param>
-    /// <param name = "dictionary">the word dictionary to match against.</param>
-    /// <param name = "minWordSize">only words longer than this get processed</param>
-    /// <param name = "minSubwordSize">only subwords longer than this get to the output stream</param>
-    /// <param name = "maxSubwordSize">only subwords shorter than this get to the output stream</param>
-    /// <param name = "onlyLongestMatch">Add only the longest matching subword to the stream</param>
-    /// <param name = "noSubMatches">Excludes subwords that are enclosed by an other token</param>
-    /// <param name = "noOverlappingMatches">Excludes subwords that overlap with an other subword</param>
+    /// <param name="input">the <c>Lucene.Analysis.TokenStream</c> to process</param>
+    /// <param name="hyphenator">the hyphenation pattern tree to use for hyphenation</param>
+    /// <param name="dictionary">the word dictionary to match against.</param>
+    /// <param name="minWordSize">only words longer than this get processed</param>
+    /// <param name="minSubwordSize">only subwords longer than this get to the output stream</param>
+    /// <param name="maxSubwordSize">only subwords shorter than this get to the output stream</param>
+    /// <param name="onlyLongestMatch">Add only the longest matching subword to the stream</param>
+    /// <param name="noSubMatches">Excludes subwords that are enclosed by an other token</param>
+    /// <param name="noOverlappingMatches">Excludes subwords that overlap with an other subword</param>
     public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatch, bool noSubMatches, bool noOverlappingMatches) : base(input, dictionary, minWordSize, minSubwordSize, maxSubwordSize, onlyLongestMatch)
     {
         this.hyphenator = Objects.RequireNonNull(hyphenator, "hyphenator");
@@ -53,25 +64,24 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
     }
 
     /// <summary>
+    /// <para>
     /// Create a HyphenationCompoundWordTokenFilter with no dictionary.
-    ///
-    /// <p>Calls {@link #HyphenationCompoundWordTokenFilter(org.apache.lucene.analysis.TokenStream,
-    /// org.apache.lucene.analysis.compound.hyphenation.HyphenationTree,
-    /// org.apache.lucene.analysis.CharArraySet, int, int, int, boolean)
-    /// HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, null, minWordSize,
-    /// minSubwordSize, maxSubwordSize }
+    /// </para>
+    /// <para>
+    /// Calls <see cref="HyphenationCompoundWordTokenFilter(TokenStream, HyphenationTree, CharArraySet, int, int, int, bool)">HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, null, minWordSize, minSubwordSize, maxSubwordSize</see>
+    /// </para>
     /// </summary>
     public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator, int minWordSize, int minSubwordSize, int maxSubwordSize) : this(input, hyphenator, null, minWordSize, minSubwordSize, maxSubwordSize, false)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Create a HyphenationCompoundWordTokenFilter with no dictionary.
-    ///
-    /// <p>Calls {@link #HyphenationCompoundWordTokenFilter(org.apache.lucene.analysis.TokenStream,
-    /// org.apache.lucene.analysis.compound.hyphenation.HyphenationTree, int, int, int)
-    /// HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, DEFAULT_MIN_WORD_SIZE,
-    /// DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE }
+    /// </para>
+    /// <para>
+    /// Calls <see cref="HyphenationCompoundWordTokenFilter(TokenStream, HyphenationTree, int, int, int)">HyphenationCompoundWordTokenFilter(matchVersion, input, hyphenator, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE</see>
+    /// </para>
     /// </summary>
     public HyphenationCompoundWordTokenFilter(TokenStream input, HyphenationTree hyphenator) : this(input, hyphenator, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE)
     {
@@ -80,9 +90,9 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
     /// <summary>
     /// Create a hyphenator tree
     /// </summary>
-    /// <param name = "hyphenationFilename">the filename of the XML grammar to load</param>
+    /// <param name="hyphenationFilename">the filename of the XML grammar to load</param>
     /// <returns>An object representing the hyphenation patterns</returns>
-    /// <exception cref = "java.io.IOException">If there is a low-level I/O error.</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
     public static HyphenationTree GetHyphenationTree(string hyphenationFilename)
     {
         return GetHyphenationTree(new InputSource(hyphenationFilename));
@@ -91,9 +101,9 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
     /// <summary>
     /// Create a hyphenator tree
     /// </summary>
-    /// <param name = "hyphenationSource">the InputSource pointing to the XML grammar</param>
+    /// <param name="hyphenationSource">the InputSource pointing to the XML grammar</param>
     /// <returns>An object representing the hyphenation patterns</returns>
-    /// <exception cref = "java.io.IOException">If there is a low-level I/O error.</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
     public static HyphenationTree GetHyphenationTree(InputSource hyphenationSource)
     {
         HyphenationTree tree = new HyphenationTree();

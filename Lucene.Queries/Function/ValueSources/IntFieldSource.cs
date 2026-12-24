@@ -5,6 +5,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Obtains int field values from <c>Lucene.Index.LeafReader.GetNumericDocValues</c> and
+/// makes those values available as other numeric types, casting as needed.
+/// </summary>
 public class IntFieldSource : FieldCacheSource
 {
     public IntFieldSource(string field) : base(field)

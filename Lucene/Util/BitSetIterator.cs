@@ -2,6 +2,17 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A <see cref="DocIdSetIterator"/> which iterates over set bits in a bit set.
+/// </para>
+/// <para>
+/// The bit set should not be modified while iterating since <c>DocIDRunEnd()</c> caches the end
+/// of the current run across calls. In case of modifications, call <c>SetDocId(int)</c> to reset
+/// it.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BitSetIterator : AbstractDocIdSetIterator
 {
     private static T GetBitSet<T>(DocIdSetIterator iterator, Type clazz)
@@ -22,7 +33,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// If the provided iterator wraps a {@link FixedBitSet}, returns it, otherwise returns null.
+    /// If the provided iterator wraps a <see cref="FixedBitSet"/>, returns it, otherwise returns null.
     /// </summary>
     public static FixedBitSet GetFixedBitSetOrNull(DocIdSetIterator iterator)
     {
@@ -30,7 +41,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// If the provided iterator wraps a {@link SparseFixedBitSet}, returns it, otherwise returns null.
+    /// If the provided iterator wraps a <see cref="SparseFixedBitSet"/>, returns it, otherwise returns null.
     /// </summary>
     public static SparseFixedBitSet GetSparseFixedBitSetOrNull(DocIdSetIterator iterator)
     {
@@ -61,7 +72,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// Return the wrapped {@link BitSet}.
+    /// Return the wrapped <see cref="BitSet"/>.
     /// </summary>
     public virtual BitSet GetBitSet()
     {

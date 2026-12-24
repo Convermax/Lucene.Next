@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// A <see cref="DataInput"/> wrapping a plain <see cref="Stream"/>.
+/// </summary>
 public class InputStreamDataInput : DataInput, IDisposable
 {
     private readonly Stream @is;

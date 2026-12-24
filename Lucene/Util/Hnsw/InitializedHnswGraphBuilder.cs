@@ -3,11 +3,36 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// This creates a graph builder that is initialized with the provided HnswGraph. This is useful for
+/// merging HnswGraphs from multiple segments.
+/// </para>
+/// <para>
+/// The builder performs the following operations:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Copies the graph structure from the initializer graph with ordinal remapping</description></item>
+/// <item><description>Identifies and repairs disconnected nodes (nodes that lost a portion of their neighbors due
+///       to deletions)</description></item>
+/// <item><description>Rebalances the graph hierarchy to maintain proper level distribution according to the HNSW
+///       probabilistic model</description></item>
+/// <item><description>Allows incremental addition of new nodes while preserving initialized nodes</description></item>
+/// </list>
+/// <para>
+/// <b>Disconnected Node Detection:</b> A node that lost neighbors this merge is flagged for
+/// repair if it either kept less than <c>DISCONNECTED_NODE_FACTOR</c> of its neighbors from the
+/// source graph, or fell below <c>CUMULATIVE_DEGREE_FLOOR_FACTOR</c> of the level's connection
+/// budget. The first catches a large loss in a single merge; the second catches slow decay across
+/// many merges.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 {
     /// <summary>
     /// Tracks which nodes have already been initialized from the source graph. These nodes will be
-    /// skipped during subsequent {@link #addGraphNode(int)} calls to avoid duplicate processing.
+    /// skipped during subsequent <see cref="AddGraphNode(int)"/> calls to avoid duplicate processing.
     /// </summary>
     private readonly BitSet initializedNodes;
     /// <summary>
@@ -16,19 +41,21 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// </summary>
     private IntArrayList[] levelToNodes;
     /// <summary>
+    /// <para>
     /// The threshold factor for determining if a node is disconnected. A node is considered
-    /// disconnected if its new neighbor count is less than {@code (old neighbor count *
-    /// DISCONNECTED_NODE_FACTOR)}.
-    ///
-    /// <p>This helps identify nodes that have lost a significant portion of their neighbors (typically
+    /// disconnected if its new neighbor count is less than <c>(old neighbor count * DISCONNECTED_NODE_FACTOR)</c>.
+    /// </para>
+    /// <para>
+    /// This helps identify nodes that have lost a significant portion of their neighbors (typically
     /// due to document deletions) and need additional connections to maintain graph connectivity and
     /// search performance.
+    /// </para>
     /// </summary>
     private readonly double DISCONNECTED_NODE_FACTOR = 0.85;
 
     /// <summary>
     /// The cumulative disconnection threshold. A node is disconnected when its out-degree falls below
-    /// this fraction of the level's connection budget ({@code M} on upper levels, {@code 2*M} at level
+    /// this fraction of the level's connection budget (<c>M</c> on upper levels, <c>2*M</c> at level
     /// 0). Because the budget is fixed, the check holds a node to the same target on every merge, so
     /// it catches out-degree that drifts down gradually across many merges rather than in a single
     /// one.
@@ -39,33 +66,36 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     private bool hasDeletes = false;
 
     /// <summary>
-    /// Seed for the random promotions in {@link #rebalanceGraph}.
+    /// Seed for the random promotions in <see cref="RebalanceGraph"/>.
     /// </summary>
     private readonly long seed;
 
     /// <summary>
+    /// <para>
     /// Creates an initialized HNSW graph builder from an existing graph.
-    ///
-    /// <p>This factory method constructs a new graph builder, initializes it with the structure from
+    /// </para>
+    /// <para>
+    /// This factory method constructs a new graph builder, initializes it with the structure from
     /// the provided graph (applying ordinal remapping), and returns the builder ready for additional
     /// operations.
+    /// </para>
     /// </summary>
-    /// <param name = "scorerSupplier">provides vector similarity scoring for graph operations</param>
-    /// <param name = "beamWidth">the search beam width for finding neighbors during graph construction</param>
-    /// <param name = "seed">random seed for level assignment and node promotion during rebalancing</param>
-    /// <param name = "initializerGraph">the source graph to copy structure from</param>
-    /// <param name = "newOrdMap">maps old ordinals in the initializer graph to new ordinals in the merged
+    /// <param name="scorerSupplier">provides vector similarity scoring for graph operations</param>
+    /// <param name="beamWidth">the search beam width for finding neighbors during graph construction</param>
+    /// <param name="seed">random seed for level assignment and node promotion during rebalancing</param>
+    /// <param name="initializerGraph">the source graph to copy structure from</param>
+    /// <param name="newOrdMap">maps old ordinals in the initializer graph to new ordinals in the merged
     ///     graph; -1 indicates a deleted document that should be skipped</param>
-    /// <param name = "initializedNodes">bit set marking which nodes are already initialized (can be null if not
+    /// <param name="initializedNodes">bit set marking which nodes are already initialized (can be null if not
     ///     tracking)</param>
-    /// <param name = "totalNumberOfVectors">the total number of vectors in the merged graph (used for
+    /// <param name="totalNumberOfVectors">the total number of vectors in the merged graph (used for
     ///     pre-allocation)</param>
-    /// <param name = "abortCheck">optional check polled during graph construction, i.e. while copying,
+    /// <param name="abortCheck">optional check polled during graph construction, i.e. while copying,
     /// repairing and rebalancing the initializer graph and before each node insertion; may throw
-    /// {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the build when
+    /// <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to abort the build when
     /// the surrounding merge has been aborted, or null</param>
     /// <returns>a new builder initialized with the provided graph structure</returns>
-    /// <exception cref = "IOException">if an I/O error occurs during graph initialization</exception>
+    /// <exception cref="IOException">if an I/O error occurs during graph initialization</exception>
     public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), initializedNodes);
@@ -80,8 +110,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
-    /// Same as {@link #fromGraph(RandomVectorScorerSupplier, int, long, HnswGraph, int[], BitSet, int,
-    /// IORunnable)} but without an abort check.
+    /// Same as <see cref="FromGraph(RandomVectorScorerSupplier, int, long, HnswGraph, int[], BitSet, int, IORunnable)"/> but without an abort check.
     /// </summary>
     public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors)
     {
@@ -93,17 +122,17 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// initialized nodes. This is useful when you just need the resulting graph structure without
     /// planning to add additional nodes incrementally.
     /// </summary>
-    /// <param name = "initializerGraph">the source graph to copy structure from</param>
-    /// <param name = "newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
-    /// <param name = "totalNumberOfVectors">the total number of vectors in the merged graph</param>
-    /// <param name = "beamWidth">the search beam width for graph construction</param>
-    /// <param name = "scorerSupplier">provides vector similarity scoring</param>
-    /// <param name = "abortCheck">optional check polled during graph construction, i.e. while copying,
+    /// <param name="initializerGraph">the source graph to copy structure from</param>
+    /// <param name="newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
+    /// <param name="totalNumberOfVectors">the total number of vectors in the merged graph</param>
+    /// <param name="beamWidth">the search beam width for graph construction</param>
+    /// <param name="scorerSupplier">provides vector similarity scoring</param>
+    /// <param name="abortCheck">optional check polled during graph construction, i.e. while copying,
     /// repairing and rebalancing the initializer graph and before each node insertion; may throw
-    /// {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the build when
+    /// <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to abort the build when
     /// the surrounding merge has been aborted, or null</param>
     /// <returns>a fully initialized on-heap HNSW graph</returns>
-    /// <exception cref = "IOException">if an I/O error occurs during graph initialization</exception>
+    /// <exception cref="IOException">if an I/O error occurs during graph initialization</exception>
     public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, RandomVectorScorerSupplier scorerSupplier, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = FromGraph(scorerSupplier, beamWidth, randSeed, initializerGraph, newOrdMap, null, totalNumberOfVectors, abortCheck);
@@ -111,7 +140,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
-    /// Same as {@link #initGraph(HnswGraph, int[], int, int, RandomVectorScorerSupplier, IORunnable)}
+    /// Same as <see cref="InitGraph(HnswGraph, int[], int, int, RandomVectorScorerSupplier, IORunnable)"/>
     /// but without an abort check.
     /// </summary>
     public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, RandomVectorScorerSupplier scorerSupplier)
@@ -150,8 +179,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
-    /// A pruned graph and the state needed to repair and rebalance it, as produced by {@link
-    /// #pruneGraph}. Repair and rebalance are deferred so a caller can parallelize the repair phase;
+    /// A pruned graph and the state needed to repair and rebalance it, as produced by <see cref="PruneGraph"/>. Repair and rebalance are deferred so a caller can parallelize the repair phase;
     /// the builder is retained because the serial rebalance runs on it.
     /// </summary>
     internal record PrunedGraph(InitializedHnswGraphBuilder builder, IntsRef[] disconnectedNodesByLevel, bool hasDeletes)
@@ -170,16 +198,16 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <summary>
     /// Initializes the graph from the provided initializer graph through a three-phase process:
     ///
-    /// <ol>
-    ///   <li>Copy the graph structure with ordinal remapping, identifying disconnected nodes
-    ///   <li>If deletions occurred, repair disconnected nodes by finding additional neighbors
-    ///   <li>If deletions occurred, rebalance the graph hierarchy to maintain proper level
-    ///       distribution
-    /// </ol>
+    /// <list type="number">
+    /// <item><description>Copy the graph structure with ordinal remapping, identifying disconnected nodes</description></item>
+    /// <item><description>If deletions occurred, repair disconnected nodes by finding additional neighbors</description></item>
+    /// <item><description>If deletions occurred, rebalance the graph hierarchy to maintain proper level
+    ///       distribution</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "initializerGraph">the source graph to copy from</param>
-    /// <param name = "newOrdMap">ordinal mapping from old to new ordinals</param>
-    /// <exception cref = "IOException">if an I/O error occurs during initialization</exception>
+    /// <param name="initializerGraph">the source graph to copy from</param>
+    /// <param name="newOrdMap">ordinal mapping from old to new ordinals</param>
+    /// <exception cref="IOException">if an I/O error occurs during initialization</exception>
     private void InitializeFromGraph(HnswGraph initializerGraph, int[] newOrdMap)
     {
         hasDeletes = false;
@@ -196,25 +224,27 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Copies the surviving graph structure while pruning deleted nodes and edges and applying ordinal
     /// remapping.
-    ///
-    /// <p>Deleted neighbors show up as -1 in newOrdMap and are dropped. A node that loses any this way
-    /// is flagged for repair when it crosses one of the two thresholds ({@link
-    /// #DISCONNECTED_NODE_FACTOR} and {@link #CUMULATIVE_DEGREE_FLOOR_FACTOR}); flagged nodes are
+    /// </para>
+    /// <para>
+    /// Deleted neighbors show up as -1 in newOrdMap and are dropped. A node that loses any this way
+    /// is flagged for repair when it crosses one of the two thresholds (<see cref="DISCONNECTED_NODE_FACTOR"/> and <see cref="CUMULATIVE_DEGREE_FLOOR_FACTOR"/>); flagged nodes are
     /// repaired afterwards.
-    ///
-    /// <p><b>Example:</b> at level 0 with {@code M=16} (budget {@code 2*M = 32}), a node that kept 16
-    /// of 20 neighbors is flagged by the per-merge check ({@code 16/20 = 0.8 <
-    /// DISCONNECTED_NODE_FACTOR = 0.85}); a node that has drifted to 15 neighbors is flagged by the
-    /// cumulative check ({@code 15 < 32 * CUMULATIVE_DEGREE_FLOOR_FACTOR = 16}) even if it lost only
+    /// </para>
+    /// <para>
+    /// <b>Example:</b> at level 0 with <c>M=16</c> (budget <c>2*M = 32</c>), a node that kept 16
+    /// of 20 neighbors is flagged by the per-merge check (<c>16/20 = 0.8 &lt; DISCONNECTED_NODE_FACTOR = 0.85</c>); a node that has drifted to 15 neighbors is flagged by the
+    /// cumulative check (<c>15 &lt; 32 * CUMULATIVE_DEGREE_FLOOR_FACTOR = 16</c>) even if it lost only
     /// one this merge.
+    /// </para>
     /// </summary>
-    /// <param name = "initializerGraph">the source graph to copy from</param>
-    /// <param name = "newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
+    /// <param name="initializerGraph">the source graph to copy from</param>
+    /// <param name="newOrdMap">maps old ordinals to new ordinals; -1 indicates deleted documents</param>
     /// <returns>disconnected node ordinals by level; a null entry means no nodes need repair at that
     /// level</returns>
-    /// <exception cref = "IOException">if an I/O error occurs during graph traversal</exception>
+    /// <exception cref="IOException">if an I/O error occurs during graph traversal</exception>
     private IntsRef[] CopyAndPruneGraphStructure(HnswGraph initializerGraph, int[] newOrdMap)
     {
         int numLevels = initializerGraph.NumLevels();
@@ -299,20 +329,25 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Rebalances the graph hierarchy by promoting nodes from lower levels to higher levels to
     /// maintain the expected exponential decay in level sizes according to the HNSW probabilistic
     /// model.
-    ///
-    /// <p>The expected number of nodes at each level follows the formula: <br>
-    /// {@code maxNodesAtLevel = totalNodes * (1/M)^level}
-    ///
-    /// <p>For each level that has fewer nodes than expected, this method randomly promotes nodes from
+    /// </para>
+    /// <para>
+    /// The expected number of nodes at each level follows the formula: <br/>
+    /// <c>maxNodesAtLevel = totalNodes * (1/M)^level</c>
+    /// </para>
+    /// <para>
+    /// For each level that has fewer nodes than expected, this method randomly promotes nodes from
     /// the level below with probability 1/M until the target count is reached.
-    ///
-    /// <p>This rebalancing is necessary during merging graph where deletions may have disrupted the
+    /// </para>
+    /// <para>
+    /// This rebalancing is necessary during merging graph where deletions may have disrupted the
     /// proper hierarchical distribution, which could degrade semantic matches quality.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IOException">if an I/O error occurs during node promotion</exception>
+    /// <exception cref="IOException">if an I/O error occurs during node promotion</exception>
     internal void RebalanceGraph()
     {
         SplittableRandom random = new SplittableRandom(seed);

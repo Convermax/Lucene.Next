@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// A <see cref="DataOutput"/> wrapping a plain <see cref="Stream"/>.
+/// </summary>
 public class OutputStreamDataOutput : DataOutput, IDisposable
 {
     private readonly Stream os;

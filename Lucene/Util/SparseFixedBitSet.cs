@@ -2,6 +2,19 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// A bit set that only stores longs that have at least one bit which is set. The way it works is
+/// that the space of bits is divided into blocks of 4096 bits, which is 64 longs. Then for each
+/// block, we have:
+///
+/// <list type="bullet">
+/// <item><description>a long[] which stores the non-zero longs for that block</description></item>
+/// <item><description>a long so that bit <c>i</c> being set means that the <c>i-th</c> long of the
+///       block is non-null, and its offset in the array of longs is the number of one bits on the
+///       right of the <c>i-th</c> bit.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SparseFixedBitSet : BitSet, Bits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
@@ -26,8 +39,8 @@ public class SparseFixedBitSet : BitSet, Bits
     internal int nonZeroLongCount;
     internal long ramBytesUsed;
     /// <summary>
-    /// Create a {@link SparseFixedBitSet} that can contain bits between <code>0</code> included and
-    /// <code>length</code> excluded.
+    /// Create a <see cref="SparseFixedBitSet"/> that can contain bits between <c>0</c> included and
+    /// <c>length</c> excluded.
     /// </summary>
     public SparseFixedBitSet(int length)
     {
@@ -168,7 +181,7 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Set the bit at index <code>i</code>.
+    /// Set the bit at index <c>i</c>.
     /// </summary>
     public override void Set(int i)
     {
@@ -285,7 +298,7 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Clear the bit at index <code>i</code>.
+    /// Clear the bit at index <c>i</c>.
     /// </summary>
     public override void Clear(int i)
     {
@@ -497,8 +510,7 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// First unset bit in {@code [fromGlobal, upperBound)} within block {@code i4096}, or {@link
-    /// DocIdSetIterator#NO_MORE_DOCS} if none.
+    /// First unset bit in <c>[fromGlobal, upperBound)</c> within block <c>i4096</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if none.
     /// </summary>
     private int FirstClearInBlock(int i4096, int fromGlobal, int upperBound)
     {
@@ -563,8 +575,7 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Returns the next unset bit in {@code [start, upperBound)}, or {@link
-    /// DocIdSetIterator#NO_MORE_DOCS} if there is none.
+    /// Returns the next unset bit in <c>[start, upperBound)</c>, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if there is none.
     /// </summary>
     private int NextClearBitInRange(int start, int upperBound)
     {
@@ -692,7 +703,7 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Return the long bits at the given <code>i64</code> index.
+    /// Return the long bits at the given <c>i64</c> index.
     /// </summary>
     private long LongBits(long index, long[] bits, int i64)
     {
@@ -769,7 +780,7 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// {@link #or(DocIdSetIterator)} impl that works best when <code>it</code> is dense
+    /// <see cref="Or(DocIdSetIterator)"/> impl that works best when <c>it</c> is dense
     /// </summary>
     private void OrDense(DocIdSetIterator it)
     {
@@ -852,18 +863,20 @@ public class SparseFixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Clears bits of {@code dest} wherever {@code source} has a set bit, for {@code length} aligned
-    /// indices starting at {@code sourceFrom} in {@code source} and {@code destFrom} in {@code dest}:
-    /// for each {@code j} in {@code [0, length)}, {@code dest.clear(destFrom + j)} is performed when
-    /// {@code source.get(sourceFrom + j)} is set; other bits of {@code dest} are unchanged. Only
-    /// {@code dest} is modified.
-    ///
-    /// <p>Only non-zero longs of {@code source} overlapping the range are visited, so cost is bounded
-    /// by {@code length / 64} and does not depend on how many bits of {@code dest} are set. This is
-    /// the AND-NOT counterpart of {@link FixedBitSet#andRange}.
+    /// <para>
+    /// Clears bits of <c>dest</c> wherever <c>source</c> has a set bit, for <c>length</c> aligned
+    /// indices starting at <c>sourceFrom</c> in <c>source</c> and <c>destFrom</c> in <c>dest</c>:
+    /// for each <c>j</c> in <c>[0, length)</c>, <c>dest.clear(destFrom + j)</c> is performed when
+    /// <c>source.get(sourceFrom + j)</c> is set; other bits of <c>dest</c> are unchanged. Only
+    /// <c>dest</c> is modified.
+    /// </para>
+    /// <para>
+    /// Only non-zero longs of <c>source</c> overlapping the range are visited, so cost is bounded
+    /// by <c>length / 64</c> and does not depend on how many bits of <c>dest</c> are set. This is
+    /// the AND-NOT counterpart of <see cref="FixedBitSet.AndRange"/>.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IndexOutOfBoundsException">if {@code sourceFrom + length} exceeds {@code
-    /// source.length()} or {@code destFrom + length} exceeds {@code dest.length()}</exception>
+    /// <exception cref="IndexOutOfRangeException">if <c>sourceFrom + length</c> exceeds <c>source.length()</c> or <c>destFrom + length</c> exceeds <c>dest.length()</c></exception>
     public static void AndNotRange(SparseFixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
         if (Asserts.Enabled && !(length >= 0))

@@ -14,6 +14,23 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// <para>
+/// A <see cref="PathQueryNode"/> is used to store queries like /company/USA/California
+/// /product/shoes/brown. QueryText are objects that contain the text, begin position and end
+/// position in the query.
+/// </para>
+/// <para>
+/// Example how the text parser creates these objects:
+/// </para>
+/// <code>
+/// List values = ArrayList();
+/// values.add(new PathQueryNode.QueryText("company", 1, 7));
+/// values.add(new PathQueryNode.QueryText("USA", 9, 12));
+/// values.add(new PathQueryNode.QueryText("California", 14, 23));
+/// QueryNode q = new PathQueryNode(values);
+/// </code>
+/// </summary>
 public class PathQueryNode : QueryNodeImpl
 {
     /// <summary>

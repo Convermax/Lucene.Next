@@ -1,5 +1,9 @@
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// A base class for ValueSource implementations that retrieve values for a single field from
+/// DocValues.
+/// </summary>
 public abstract class FieldCacheSource : ValueSource
 {
     protected readonly string field;

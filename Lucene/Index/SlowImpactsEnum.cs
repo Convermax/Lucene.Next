@@ -3,11 +3,15 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <see cref="ImpactsEnum"/> that doesn't index impacts but implements the API in a legal way. This is
+/// typically used for short postings that do not need skipping.
+/// </summary>
 public sealed class SlowImpactsEnum : ImpactsEnum
 {
     private readonly PostingsEnum @delegate;
     /// <summary>
-    /// Wrap the given {@link PostingsEnum}.
+    /// Wrap the given <see cref="PostingsEnum"/>.
     /// </summary>
     public SlowImpactsEnum(PostingsEnum @delegate)
     {

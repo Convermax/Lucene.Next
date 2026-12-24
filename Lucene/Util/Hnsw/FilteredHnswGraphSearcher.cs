@@ -3,6 +3,18 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Searches an HNSW graph to find nearest neighbors to a query vector. This particular
+/// implementation is optimized for a filtered search, inspired by the <see href="https://arxiv.org/abs/2403.04871">ACORN-1 algorithm</see>. However, this implementation is
+/// augmented in some ways, mainly:
+///
+/// <list type="bullet">
+/// <item><description>It dynamically determines when the optimized filter step should occur based on some
+///       filtered lambda. This is done per small world</description></item>
+/// <item><description>The graph searcher doesn't always explore all the extended neighborhood and the number of
+///       additional candidates is predicated on the original candidate's filtered percentage.</description></item>
+/// </list>
+/// </summary>
 public class FilteredHnswGraphSearcher : HnswGraphSearcher
 {
     // How many filtered candidates must be found to consider N-hop neighbors

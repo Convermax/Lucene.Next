@@ -2,6 +2,10 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.El;
 
+/// <summary>
+/// Normalizes token text to lower case, removes some Greek diacritics, and standardizes final sigma
+/// to sigma.
+/// </summary>
 public sealed class GreekLowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

@@ -7,6 +7,43 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A cartesian shape utility class for indexing and searching geometries whose vertices are unitless
+/// x, y values.
+/// </para>
+/// <para>
+/// This class defines seven static factory methods for common indexing and search operations:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>CreateIndexableFields(string, XYPolygon)</c> for indexing a cartesian polygon.</description></item>
+/// <item><description><c>CreateDocValueField(string, XYPolygon)</c> for indexing a cartesian polygon doc value
+///       field.</description></item>
+/// <item><description><c>CreateIndexableFields(string, XYPolygon, bool)</c> for indexing a cartesian polygon
+///       with the possibility of checking for self-intersections.</description></item>
+/// <item><description><c>CreateIndexableFields(string, XYPolygon, bool)</c> for indexing a cartesian polygon
+///       doc value field with the possibility of checking for self-intersections.</description></item>
+/// <item><description><c>CreateIndexableFields(string, XYLine)</c> for indexing a cartesian linestring.</description></item>
+/// <item><description><c>CreateDocValueField(string, XYLine)</c> for indexing a cartesian linestring doc value.</description></item>
+/// <item><description><c>CreateIndexableFields(string, float, float)</c> for indexing a x, y cartesian point.</description></item>
+/// <item><description><c>CreateDocValueField(string, float, float)</c> for indexing a x, y cartesian point doc
+///       value.</description></item>
+/// <item><description><c>CreateDocValueField(string, BytesRef)</c> for indexing a cartesian doc value from
+///       existing encoding.</description></item>
+/// <item><description>newBoxQuery() for matching cartesian shapes that have some <see cref="QueryRelation"/> with a bounding box.</description></item>
+/// <item><description>newLineQuery() for matching cartesian shapes that have some <see cref="QueryRelation"/> with a linestring.</description></item>
+/// <item><description>newPolygonQuery() for matching cartesian shapes that have some <see cref="QueryRelation"/> with a polygon.</description></item>
+/// <item><description>newGeometryQuery() for matching cartesian shapes that have some
+///       <see cref="QueryRelation"/> with one or more <see cref="XYGeometry"/>.</description></item>
+/// <item><description><c>CreateXYShapeDocValues(BytesRef)</c> for creating the <see cref="XYShapeDocValues"/></description></item>
+/// </list>
+/// <para>
+/// <b>WARNING</b>: Like <see cref="LatLonPoint"/>, vertex values are indexed with some loss of precision
+/// from the original <c>double</c> values.
+/// </para>
+/// </summary>
+/// <seealso cref="Lucene.Index.PointValues"/>
+/// <seealso cref="XYDocValuesField"/>
 public class XYShape
 {
     // no instance:
@@ -31,7 +68,7 @@ public class XYShape
     }
 
     /// <summary>
-    /// create indexable fields for cartesian polygon geometry. If {@code checkSelfIntersections} is
+    /// create indexable fields for cartesian polygon geometry. If <c>checkSelfIntersections</c> is
     /// set to true, the validity of the provided polygon is checked with a small performance penalty.
     /// </summary>
     public static Field[] CreateIndexableFields(string fieldName, XYPolygon polygon, bool checkSelfIntersections)
@@ -111,7 +148,7 @@ public class XYShape
     }
 
     /// <summary>
-    /// create a {@link XYShapeDocValuesField} for cartesian points without creating indexable fields.
+    /// create a <see cref="XYShapeDocValuesField"/> for cartesian points without creating indexable fields.
     /// </summary>
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, float x, float y)
     {
@@ -124,7 +161,7 @@ public class XYShape
     }
 
     /// <summary>
-    /// create a {@link XYShapeDocValuesField} from an existing encoded representation
+    /// create a <see cref="XYShapeDocValuesField"/> from an existing encoded representation
     /// </summary>
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, BytesRef binaryValue)
     {
@@ -132,7 +169,7 @@ public class XYShape
     }
 
     /// <summary>
-    /// create a {@link XYShapeDocValuesField} from a precomputed tessellation
+    /// create a <see cref="XYShapeDocValuesField"/> from a precomputed tessellation
     /// </summary>
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, IList<ShapeField.DecodedTriangle> tessellation)
     {
@@ -175,7 +212,7 @@ public class XYShape
     }
 
     /// <summary>
-    /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
+    /// create a query to find all indexed shapes that comply the <see cref="QueryRelation"/> with the
     /// provided point
     /// </summary>
     public static Query NewPointQuery(string field, ShapeField.QueryRelation queryRelation, params float[][] points)
@@ -219,10 +256,10 @@ public class XYShape
     }
 
     /// <summary>
-    /// Factory method for creating the {@link XYShapeDocValues}
+    /// Factory method for creating the <see cref="XYShapeDocValues"/>
     /// </summary>
-    /// <param name = "bytesRef">{@link BytesRef}</param>
-    /// <returns>{@link XYShapeDocValues}</returns>
+    /// <param name="bytesRef"><see cref="BytesRef"/></param>
+    /// <returns><see cref="XYShapeDocValues"/></returns>
     public static XYShapeDocValues CreateXYShapeDocValues(BytesRef bytesRef)
     {
         return new XYShapeDocValues(bytesRef);

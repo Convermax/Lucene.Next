@@ -20,11 +20,10 @@ namespace Lucene.Util;
 */
 
 /// <summary>
-/// Switch-based Unicode simple case folding for the 247 codepoints where folding differs from {@link
-/// Character#toLowerCase(int)}. Generated using ICU4J v79.1.0.0, unicode version: 18.0.0.0.
+/// Switch-based Unicode simple case folding for the 247 codepoints where folding differs from <c>char.ToLowerCase(int)</c>. Generated using ICU4J v79.1.0.0, unicode version: 18.0.0.0.
 /// </summary>
-/// <remarks>@see <a href="https://www.unicode.org/Public/latest/ucd/CaseFolding.txt">Unicode Case Folding
-/// mappings</a></remarks>
+/// <seealso href="https://www.unicode.org/Public/latest/ucd/CaseFolding.txt">Unicode Case Folding
+/// mappings</seealso>
 internal sealed class SimpleCaseFolding
 {
     private SimpleCaseFolding()
@@ -32,7 +31,7 @@ internal sealed class SimpleCaseFolding
     }
 
     /// <summary>
-    /// Returns the simple case fold of {@code c}, falling back to {@link Character#toLowerCase(int)}
+    /// Returns the simple case fold of <c>c</c>, falling back to <c>char.ToLowerCase(int)</c>
     /// for codepoints where fold equals lowercase.
     /// </summary>
     internal static int Fold(int c)

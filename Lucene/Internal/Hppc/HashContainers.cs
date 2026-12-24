@@ -2,6 +2,10 @@ using static Lucene.Util.BitUtil;
 
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// Constants for primitive maps.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal class HashContainers
 {
     internal static readonly int DEFAULT_EXPECTED_ELEMENTS = 4;

@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Expert: <see cref="IndexWriter"/> uses an instance implementing this interface to execute the merges
+/// selected by a <see cref="MergePolicy"/>. The default MergeScheduler is <see cref="ConcurrentMergeScheduler"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class MergeScheduler : IDisposable
 {
     private readonly ExecutorService executor = new SameThreadExecutorService();
@@ -13,14 +18,13 @@ public abstract class MergeScheduler : IDisposable
     }
 
     /// <summary>
-    /// Run the merges provided by {@link MergeSource#getNextMerge()}.
+    /// Run the merges provided by <c>MergeSource.GetNextMerge()</c>.
     /// </summary>
-    /// <param name = "mergeSource">the {@link IndexWriter} to obtain the merges from.</param>
-    /// <param name = "trigger">the {@link MergeTrigger} that caused this merge to happen</param>
+    /// <param name="mergeSource">the <see cref="IndexWriter"/> to obtain the merges from.</param>
+    /// <param name="trigger">the <see cref="MergeTrigger"/> that caused this merge to happen</param>
     public abstract void Merge(MergeSource mergeSource, MergeTrigger trigger);
     /// <summary>
-    /// Wraps the incoming {@link Directory} so that we can merge-throttle it using {@link
-    /// RateLimitedIndexOutput}.
+    /// Wraps the incoming <see cref="Lucene.Store.Directory"/> so that we can merge-throttle it using <see cref="Lucene.Store.RateLimitedIndexOutput"/>.
     /// </summary>
     public virtual Directory WrapForMerge(MergePolicy.OneMerge merge, Directory @in)
     {
@@ -30,7 +34,7 @@ public abstract class MergeScheduler : IDisposable
 
     /// <summary>
     /// Provides an executor for parallelism during a single merge operation. By default, the method
-    /// returns a {@link SameThreadExecutorService} where all intra-merge actions occur in their
+    /// returns a <see cref="SameThreadExecutorService"/> where all intra-merge actions occur in their
     /// calling thread.
     /// </summary>
     public virtual Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
@@ -60,13 +64,13 @@ public abstract class MergeScheduler : IDisposable
 
     /// <summary>
     /// Returns true if infoStream messages are enabled. This method is usually used in conjunction
-    /// with {@link #message(String)}:
+    /// with <see cref="Message(string)"/>:
     ///
-    /// <pre><code class="language-java">
+    /// <code>
     /// if (verbose()) {
     ///   message(&quot;your message&quot;);
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
     internal virtual bool Verbose()
     {
@@ -74,7 +78,7 @@ public abstract class MergeScheduler : IDisposable
     }
 
     /// <summary>
-    /// Outputs the given message - this method assumes {@link #verbose()} was called and returned
+    /// Outputs the given message - this method assumes <see cref="Verbose()"/> was called and returned
     /// true.
     /// </summary>
     internal virtual void Message(string message)
@@ -85,11 +89,11 @@ public abstract class MergeScheduler : IDisposable
     /// <summary>
     /// Provides access to new merges and executes the actual merge
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public interface MergeSource
     {
         /// <summary>
-        /// The {@link MergeScheduler} calls this method to retrieve the next merge requested by the
+        /// The <see cref="MergeScheduler"/> calls this method to retrieve the next merge requested by the
         /// MergePolicy
         /// </summary>
         MergePolicy.OneMerge GetNextMerge();

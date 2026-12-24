@@ -7,6 +7,15 @@ using static Lucene.Codecs.SimpleText.SimpleTextStoredFieldsWriter;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// reads plaintext stored fields
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextStoredFieldsReader : StoredFieldsReader
 {
     private long[] offsets;

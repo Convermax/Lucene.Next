@@ -3,6 +3,9 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Controls the format of term vectors
+/// </summary>
 public abstract class TermVectorsFormat
 {
     /// <summary>
@@ -13,11 +16,11 @@ public abstract class TermVectorsFormat
     }
 
     /// <summary>
-    /// Returns a {@link TermVectorsReader} to read term vectors.
+    /// Returns a <see cref="TermVectorsReader"/> to read term vectors.
     /// </summary>
     public abstract TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context);
     /// <summary>
-    /// Returns a {@link TermVectorsWriter} to write term vectors.
+    /// Returns a <see cref="TermVectorsWriter"/> to write term vectors.
     /// </summary>
     public abstract TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context);
 }

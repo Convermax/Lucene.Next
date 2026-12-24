@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="OrQueryNode"/> represents an OR boolean operation performed on a list of nodes.
+/// </summary>
 public class OrQueryNode : BooleanQueryNode
 {
     /// <summary>

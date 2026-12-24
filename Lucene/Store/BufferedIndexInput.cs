@@ -1,10 +1,13 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Base implementation class for buffered <see cref="IndexInput"/>.
+/// </summary>
 public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 {
     private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     /// <summary>
-    /// Default buffer size set to {@value #BUFFER_SIZE}.
+    /// Default buffer size set to <see cref="BUFFER_SIZE"/>.
     /// </summary>
     public static readonly int BUFFER_SIZE = 4096;//making it align with BufferedStream.DefaultBufferSize and FileStream.DefaultBufferSize
     /// <summary>
@@ -18,7 +21,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     // BufferedIndexInputs created during merging.  See
     // LUCENE-888 for details.
     /// <summary>
-    /// A buffer size for merges set to {@value #MERGE_BUFFER_SIZE}.
+    /// A buffer size for merges set to <see cref="MERGE_BUFFER_SIZE"/>.
     /// </summary>
     public static readonly int MERGE_BUFFER_SIZE = 4096;
     private readonly int bufferSize;
@@ -376,10 +379,9 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     }
 
     /// <summary>
-    /// Expert: implements seek. Sets current position in this file, where the next {@link
-    /// #readInternal(ByteBuffer)} will occur.
+    /// Expert: implements seek. Sets current position in this file, where the next <see cref="ReadInternal(ByteBuffer)"/> will occur.
     /// </summary>
-    /// <remarks>@see#readInternal(ByteBuffer)</remarks>
+    /// <seealso cref="ReadInternal(ByteBuffer)"/>
     protected abstract void SeekInternal(long pos);
     public override BufferedIndexInput Clone()
     {
@@ -395,7 +397,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     }
 
     /// <summary>
-    /// Returns default buffer sizes for the given {@link IOContext}
+    /// Returns default buffer sizes for the given <see cref="IOContext"/>
     /// </summary>
     public static int BufferSize(IOContext context)
     {
@@ -411,9 +413,12 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     }
 
     /// <summary>
+    /// <para>
     /// Wraps a portion of another IndexInput with buffering.
-    ///
-    /// <p><b>Please note:</b> This is in most cases ineffective, because it may double buffer!
+    /// </para>
+    /// <para>
+    /// <b>Please note:</b> This is in most cases ineffective, because it may double buffer!
+    /// </para>
     /// </summary>
     public static BufferedIndexInput Wrap(string sliceDescription, IndexInput other, long offset, long length)
     {

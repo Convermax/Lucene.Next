@@ -2,6 +2,13 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Abstract parent class for analysis factories that create <see cref="ConditionalTokenFilter"/> instances
+/// </summary>
+/// <remarks>
+/// <para>Since: 7.4.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>
@@ -22,8 +29,8 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
     }
 
     /// <summary>
-    /// Set the inner filter factories to produce the {@link TokenFilter}s that will be wrapped by the
-    /// {@link ConditionalTokenFilter}
+    /// Set the inner filter factories to produce the <see cref="Lucene.Analysis.TokenFilter"/>s that will be wrapped by the
+    /// <see cref="ConditionalTokenFilter"/>
     /// </summary>
     public virtual void SetInnerFilters(IList<TokenFilterFactory> innerFilters)
     {
@@ -65,14 +72,14 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
     }
 
     /// <summary>
-    /// Initialises this component with the corresponding {@link ResourceLoader}
+    /// Initialises this component with the corresponding <see cref="ResourceLoader"/>
     /// </summary>
     protected virtual void DoInform(ResourceLoader loader)
     {
     }
 
     /// <summary>
-    /// Modify the incoming {@link TokenStream} with a {@link ConditionalTokenFilter}
+    /// Modify the incoming <see cref="Lucene.Analysis.TokenStream"/> with a <see cref="ConditionalTokenFilter"/>
     /// </summary>
     protected abstract ConditionalTokenFilter Create(TokenStream input, Func<TokenStream, TokenStream> inner);
 }

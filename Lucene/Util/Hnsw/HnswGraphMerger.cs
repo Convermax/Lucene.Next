@@ -3,6 +3,10 @@ using Lucene.Index;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Abstraction of merging multiple graphs into one on-heap graph
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface HnswGraphMerger
 {
     /// <summary>

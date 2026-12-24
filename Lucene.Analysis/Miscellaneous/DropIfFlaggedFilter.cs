@@ -1,5 +1,11 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Allows Tokens with a given combination of flags to be dropped. If all flags specified are present
+/// the token is dropped, otherwise it is retained.
+/// </summary>
+/// <remarks>Since: 8.8.0</remarks>
+/// <seealso cref="DropIfFlaggedFilterFactory"/>
 public sealed class DropIfFlaggedFilter : FilteringTokenFilter
 {
     private readonly Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;

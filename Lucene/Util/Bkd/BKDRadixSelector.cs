@@ -1,5 +1,9 @@
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Offline Radix selector for BKD tree.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class BKDRadixSelector
 {
     // size of the histogram
@@ -47,18 +51,22 @@ public sealed class BKDRadixSelector
     }
 
     /// <summary>
-    /// It uses the provided {@code points} from the given {@code from} to the given {@code to} to
-    /// populate the {@code partitionSlices} array holder (length &gt; 1) with two path slices so the
-    /// path slice at position 0 contains {@code partition - from} points where the value of the {@code
-    /// dim} is lower or equal to the {@code to -from} points on the slice at position 1.
-    ///
-    /// <p>The {@code dimCommonPrefix} provides a hint for the length of the common prefix length for
-    /// the {@code dim} where are partitioning the points.
-    ///
-    /// <p>It return the value of the {@code dim} at the partition point.
-    ///
-    /// <p>If the provided {@code points} is wrapping an {@link OfflinePointWriter}, the writer is
+    /// <para>
+    /// It uses the provided <c>points</c> from the given <c>from</c> to the given <c>to</c> to
+    /// populate the <c>partitionSlices</c> array holder (length &gt; 1) with two path slices so the
+    /// path slice at position 0 contains <c>partition - from</c> points where the value of the <c>dim</c> is lower or equal to the <c>to -from</c> points on the slice at position 1.
+    /// </para>
+    /// <para>
+    /// The <c>dimCommonPrefix</c> provides a hint for the length of the common prefix length for
+    /// the <c>dim</c> where are partitioning the points.
+    /// </para>
+    /// <para>
+    /// It return the value of the <c>dim</c> at the partition point.
+    /// </para>
+    /// <para>
+    /// If the provided <c>points</c> is wrapping an <see cref="OfflinePointWriter"/>, the writer is
     /// destroyed in the process to save disk space.
+    /// </para>
     /// </summary>
     public byte[] Select(PathSlice points, PathSlice[] partitionSlices, long from, long to, long partitionPoint, int dim, int dimCommonPrefix)
     {

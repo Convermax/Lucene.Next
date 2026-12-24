@@ -14,13 +14,13 @@ namespace Lucene.Support;
 /// </summary>
 internal static unsafe class MappedReads
 {
+    // So large that two threads never write to the same cache line.
     /// <summary>
     /// Where a thread says what it reads. Each belongs to a page of a stack, and so to the one thread that runs on it: that
     /// is how a segment knows without asking for the current thread, which takes longer on Linux than the read itself,
     /// whether the reader it was last read with is the right one. A new thread that gets the stack of one that has ended
     /// gets its readers too.
     /// </summary>
-    // So large that two threads never write to the same cache line.
     [StructLayout(LayoutKind.Explicit, Size = 256)]
     internal sealed class Reader
     {

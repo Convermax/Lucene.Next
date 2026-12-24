@@ -3,18 +3,23 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Selects a value from the document's set to use as the representative value
+/// </summary>
 public class SortedSetSelector
 {
     /// <summary>
+    /// <para>
     /// Type of selection to perform.
-    ///
-    /// <p>Limitations:
-    ///
-    /// <ul>
-    ///   <li>Fields containing {@link Integer#MAX_VALUE} or more unique values are unsupported.
-    ///   <li>Selectors other than ({@link Type#MIN}) require optional codec support. However several
-    ///       codecs provided by Lucene, including the current default codec, support this.
-    /// </ul>
+    /// </para>
+    /// <para>
+    /// Limitations:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Fields containing <c>int.MAX_VALUE</c> or more unique values are unsupported.</description></item>
+    /// <item><description>Selectors other than (<see cref="Type.MIN"/>) require optional codec support. However several
+    ///       codecs provided by Lucene, including the current default codec, support this.</description></item>
+    /// </list>
     /// </summary>
     public enum Type
     {
@@ -27,15 +32,21 @@ public class SortedSetSelector
         /// </summary>
         MAX,
         /// <summary>
+        /// <para>
         /// Selects the middle value in the set.
-        ///
-        /// <p>If the set has an even number of values, the lower of the middle two is chosen.
+        /// </para>
+        /// <para>
+        /// If the set has an even number of values, the lower of the middle two is chosen.
+        /// </para>
         /// </summary>
         MIDDLE_MIN,
         /// <summary>
+        /// <para>
         /// Selects the middle value in the set.
-        ///
-        /// <p>If the set has an even number of values, the higher of the middle two is chosen
+        /// </para>
+        /// <para>
+        /// If the set has an even number of values, the higher of the middle two is chosen
+        /// </para>
         /// </summary>
         MIDDLE_MAX
     }

@@ -6,6 +6,10 @@ using static Lucene.Index.IndexWriter;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds common state used during segment merging.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class MergeState
 {
     /// <summary>
@@ -13,11 +17,11 @@ public class MergeState
     /// </summary>
     public readonly DocMap[] docMaps;
     /// <summary>
-    /// {@link SegmentInfo} of the newly merged segment.
+    /// <see cref="SegmentInfo"/> of the newly merged segment.
     /// </summary>
     public readonly SegmentInfo segmentInfo;
     /// <summary>
-    /// {@link FieldInfos} of the newly merged segment.
+    /// <see cref="FieldInfos"/> of the newly merged segment.
     /// </summary>
     public FieldInfos mergeFieldInfos;
     /// <summary>
@@ -73,10 +77,10 @@ public class MergeState
     /// </summary>
     public bool needsIndexSort;
     /// <summary>
-    /// The merge that this state is associated with, or {@code null} if this merge state is not
-    /// associated with an {@link IndexWriter} merge (e.g. for addIndexes).
+    /// The merge that this state is associated with, or <c>null</c> if this merge state is not
+    /// associated with an <see cref="IndexWriter"/> merge (e.g. for addIndexes).
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public readonly MergePolicy.OneMerge oneMerge;
     /// <summary>
     /// Sole constructor.
@@ -231,8 +235,8 @@ public class MergeState
     }
 
     /// <summary>
-    /// Checks if the merge has been aborted, throwing {@link MergePolicy.MergeAbortedException} if so.
-    /// This is a no-op if this merge state is not associated with an {@link IndexWriter} merge.
+    /// Checks if the merge has been aborted, throwing <see cref="Lucene.Index.MergePolicy.MergeAbortedException"/> if so.
+    /// This is a no-op if this merge state is not associated with an <see cref="IndexWriter"/> merge.
     /// </summary>
     public virtual void CheckAborted()
     {

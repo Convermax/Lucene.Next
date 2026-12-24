@@ -6,7 +6,7 @@ namespace Lucene.Search;
 public partial class FieldValueHitQueue
 {
     /// <summary>
-    /// Extension of ScoreDoc to also store the {@link FieldComparator} slot.
+    /// Extension of ScoreDoc to also store the <c>FieldComparator</c> slot.
     /// </summary>
     public class Entry : ScoreDoc
     {
@@ -90,6 +90,14 @@ public partial class FieldValueHitQueue
     }
 }
 
+/// <summary>
+/// Expert: A hit queue for sorting by hits by terms in more than one field.
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>Since: 2.9</para>
+/// </remarks>
+/// <seealso cref="IndexSearcher.Search(Query, int, Sort)"/>
 public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         where T : FieldValueHitQueue.Entry
 {
@@ -108,14 +116,17 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     }
 
     /// <summary>
+    /// <para>
     /// Creates a hit queue sorted by the given list of fields.
-    ///
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
+    /// <c>numHits</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "fields">SortField array we are sorting by in priority order (highest priority first);
-    ///     cannot be <code>null</code> or empty</param>
-    /// <param name = "size">The number of hits to retain. Must be greater than zero.</param>
+    /// <param name="fields">SortField array we are sorting by in priority order (highest priority first);
+    ///     cannot be <c>null</c> or empty</param>
+    /// <param name="size">The number of hits to retain. Must be greater than zero.</param>
     public static FieldValueHitQueue<T> Create<T>(SortField[] fields, int size)
         where T : FieldValueHitQueue.Entry
     {
@@ -148,11 +159,11 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     }
 
     /// <summary>
-    /// Returns a single {@link LeafFieldComparator} over all the sort fields. If the segment's index
+    /// Returns a single <see cref="LeafFieldComparator"/> over all the sort fields. If the segment's index
     /// sort starts with the search sort, the comparator terminates collection once the queue is full
     /// of competitive hits and the hits threshold has been reached.
     /// </summary>
-    /// <param name = "paging">whether a top value has been set on the comparators</param>
+    /// <param name="paging">whether a top value has been set on the comparators</param>
     internal virtual LeafFieldComparator GetLeafComparator(LeafReaderContext context, bool paging)
     {
         LeafFieldComparator[] leafComparators = GetComparators(context);
@@ -180,9 +191,9 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
 
     /// <summary>
     /// Whether docs in the segment are visited in the order of the search sort: the first search sort
-    /// is {@code _doc}, or the search sort is a prefix of the segment's index sort. Index sort fields
+    /// is <c>_doc</c>, or the search sort is a prefix of the segment's index sort. Index sort fields
     /// that have no effect in this segment are ignored. Segments with document blocks only terminate
-    /// early for {@code _doc}.
+    /// early for <c>_doc</c>.
     /// </summary>
     internal static bool CanEarlyTerminate(SortField[] searchSort, LeafReader reader)
     {
@@ -203,7 +214,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     }
 
     /// <summary>
-    /// Whether the first search sort is {@code _doc}, or the search sort is a prefix of the index
+    /// Whether the first search sort is <c>_doc</c>, or the search sort is a prefix of the index
     /// sort, which may be null.
     /// </summary>
     internal static bool CanEarlyTerminate(Sort searchSort, Sort indexSort)
@@ -258,9 +269,9 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     /// representation of them. This is so the given search hit can be collated by a MultiSearcher with
     /// other search hits.
     /// </summary>
-    /// <param name = "entry">The Entry used to create a FieldDoc</param>
+    /// <param name="entry">The Entry used to create a FieldDoc</param>
     /// <returns>The newly created FieldDoc</returns>
-    /// <remarks>@seeIndexSearcher#search(Query,int,Sort)</remarks>
+    /// <seealso cref="IndexSearcher.Search(Query, int, Sort)"/>
     internal virtual FieldDoc FillFields(FieldValueHitQueue.Entry entry)
     {
         int n = lessThan.comparators.Length;

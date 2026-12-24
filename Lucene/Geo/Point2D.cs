@@ -4,6 +4,9 @@ using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// 2D point implementation containing geo spatial logic.
+/// </summary>
 internal sealed class Point2D : Component2D
 {
     private readonly double x;

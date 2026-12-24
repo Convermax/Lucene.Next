@@ -2,6 +2,16 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Sv;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="SwedishMinimalStemmer"/> to stem Swedish words.
+/// </para>
+/// <para>
+/// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
 public sealed class SwedishMinimalStemFilter : TokenFilter
 {
     private readonly SwedishMinimalStemmer stemmer = new SwedishMinimalStemmer();

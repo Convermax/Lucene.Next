@@ -2,23 +2,29 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A query that matches no documents.
+/// </summary>
 public class MatchNoDocsQuery : Query
 {
     private readonly string reason;
     /// <summary>
     /// A singleton instance with a blank reason
     /// </summary>
-    /// <remarks>@see#MatchNoDocsQuery(String)</remarks>
+    /// <seealso cref="MatchNoDocsQuery"/>
     public static readonly MatchNoDocsQuery INSTANCE = new MatchNoDocsQuery();
     private MatchNoDocsQuery() : this("")
     {
     }
 
     /// <summary>
+    /// <para>
     /// Provides a reason explaining why this query was used.
-    ///
-    /// <p>NOTE: All instances of this class are equal, even if they were constructed with distinct
+    /// </para>
+    /// <para>
+    /// NOTE: All instances of this class are equal, even if they were constructed with distinct
     /// reasons.
+    /// </para>
     /// </summary>
     public MatchNoDocsQuery(string reason)
     {

@@ -1,5 +1,25 @@
 namespace Lucene.Analysis.Cjk;
 
+/// <summary>
+/// Factory for <see cref="CJKBigramFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_cjk" class="solr.TextField"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.CJKWidthFilterFactory"/&gt;
+///     &lt;filter class="solr.LowerCaseFilterFactory"/&gt;
+///     &lt;filter class="solr.CJKBigramFilterFactory"
+///       han="true" hiragana="true"
+///       katakana="true" hangul="true" outputUnigrams="false" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.6.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class CJKBigramFilterFactory : TokenFilterFactory
 {
     /// <summary>

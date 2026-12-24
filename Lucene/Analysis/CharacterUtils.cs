@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Utility class to write tokenizers or token filters.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class CharacterUtils
 {
     // no instantiation
@@ -10,11 +14,11 @@ public sealed class CharacterUtils
     }
 
     /// <summary>
-    /// Creates a new {@link CharacterBuffer} and allocates a <code>char[]</code> of the given
+    /// Creates a new <see cref="CharacterBuffer"/> and allocates a <c>char[]</c> of the given
     /// bufferSize.
     /// </summary>
-    /// <param name = "bufferSize">the internal char buffer size, must be <code>&gt;= 2</code></param>
-    /// <returns>a new {@link CharacterBuffer} instance.</returns>
+    /// <param name="bufferSize">the internal char buffer size, must be <c>&gt;= 2</c></param>
+    /// <returns>a new <see cref="CharacterBuffer"/> instance.</returns>
     public static CharacterBuffer NewCharacterBuffer(int bufferSize)
     {
         if (bufferSize < 2)
@@ -26,12 +30,12 @@ public sealed class CharacterUtils
     }
 
     /// <summary>
-    /// Converts each unicode codepoint to lowerCase via {@link Character#toLowerCase(int)} starting at
+    /// Converts each unicode codepoint to lowerCase via <c>char.ToLowerCase(int)</c> starting at
     /// the given offset.
     /// </summary>
-    /// <param name = "buffer">the char buffer to lowercase</param>
-    /// <param name = "offset">the offset to start at</param>
-    /// <param name = "limit">the max char in the buffer to lower case</param>
+    /// <param name="buffer">the char buffer to lowercase</param>
+    /// <param name="offset">the offset to start at</param>
+    /// <param name="limit">the max char in the buffer to lower case</param>
     public static void ToLowerCase(char[] buffer, int offset, int limit)
     {
         if (Asserts.Enabled && !(buffer.Length >= limit))
@@ -90,12 +94,12 @@ public sealed class CharacterUtils
     }
 
     /// <summary>
-    /// Converts each unicode codepoint to UpperCase via {@link Character#toUpperCase(int)} starting at
+    /// Converts each unicode codepoint to UpperCase via <c>char.ToUpperCase(int)</c> starting at
     /// the given offset.
     /// </summary>
-    /// <param name = "buffer">the char buffer to UPPERCASE</param>
-    /// <param name = "offset">the offset to start at</param>
-    /// <param name = "limit">the max char in the buffer to lower case</param>
+    /// <param name="buffer">the char buffer to UPPERCASE</param>
+    /// <param name="offset">the offset to start at</param>
+    /// <param name="limit">the max char in the buffer to lower case</param>
     public static void ToUpperCase(char[] buffer, int offset, int limit)
     {
         if (Asserts.Enabled && !(buffer.Length >= limit))
@@ -152,28 +156,30 @@ public sealed class CharacterUtils
     }
 
     /// <summary>
-    /// Fills the {@link CharacterBuffer} with characters read from the given reader {@link Reader}.
-    /// This method tries to read <code>numChars</code> characters into the {@link CharacterBuffer},
-    /// each call to fill will start filling the buffer from offset <code>0</code> up to <code>numChars
-    /// </code>. In case code points can span across 2 java characters, this method may only fill
-    /// <code>numChars - 1</code> characters in order not to split in the middle of a surrogate pair,
-    /// even if there are remaining characters in the {@link Reader}.
-    ///
-    /// <p>This method guarantees that the given {@link CharacterBuffer} will never contain a high
+    /// <para>
+    /// Fills the <see cref="CharacterBuffer"/> with characters read from the given reader <see cref="TextReader"/>.
+    /// This method tries to read <c>numChars</c> characters into the <see cref="CharacterBuffer"/>,
+    /// each call to fill will start filling the buffer from offset <c>0</c> up to <c>numChars</c>. In case code points can span across 2 java characters, this method may only fill
+    /// <c>numChars - 1</c> characters in order not to split in the middle of a surrogate pair,
+    /// even if there are remaining characters in the <see cref="TextReader"/>.
+    /// </para>
+    /// <para>
+    /// This method guarantees that the given <see cref="CharacterBuffer"/> will never contain a high
     /// surrogate character as the last element in the buffer unless it is the last available character
     /// in the reader. In other words, high and low surrogate pairs will always be preserved across
     /// buffer boarders.
-    ///
-    /// <p>A return value of <code>false</code> means that this method call exhausted the reader, but
-    /// there may be some bytes which have been read, which can be verified by checking whether <code>
-    /// buffer.getLength() &gt; 0</code>.
+    /// </para>
+    /// <para>
+    /// A return value of <c>false</c> means that this method call exhausted the reader, but
+    /// there may be some bytes which have been read, which can be verified by checking whether <c>buffer.getLength() &gt; 0</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "buffer">the buffer to fill.</param>
-    /// <param name = "reader">the reader to read characters from.</param>
-    /// <param name = "numChars">the number of chars to read</param>
-    /// <returns><code>false</code> if and only if reader.read returned -1 while trying to fill the
+    /// <param name="buffer">the buffer to fill.</param>
+    /// <param name="reader">the reader to read characters from.</param>
+    /// <param name="numChars">the number of chars to read</param>
+    /// <returns><c>false</c> if and only if reader.read returned -1 while trying to fill the
     ///     buffer</returns>
-    /// <exception cref = "IOException">if the reader throws an {@link IOException}.</exception>
+    /// <exception cref="IOException">if the reader throws an <see cref="IOException"/>.</exception>
     public static bool Fill(CharacterBuffer buffer, TextReader reader, int numChars)
     {
         if (Asserts.Enabled && !(buffer.buffer.Length >= 2))
@@ -217,7 +223,7 @@ public sealed class CharacterUtils
     }
 
     /// <summary>
-    /// Convenience method which calls <code>fill(buffer, reader, buffer.buffer.length)</code>.
+    /// Convenience method which calls <c>fill(buffer, reader, buffer.buffer.length)</c>.
     /// </summary>
     public static bool Fill(CharacterBuffer buffer, TextReader reader)
     {
@@ -242,7 +248,7 @@ public sealed class CharacterUtils
     }
 
     /// <summary>
-    /// A simple IO buffer to use with {@link CharacterUtils#fill(CharacterBuffer, Reader)}.
+    /// A simple IO buffer to use with <see cref="CharacterUtils.Fill(CharacterBuffer, TextReader)"/>.
     /// </summary>
     public sealed class CharacterBuffer
     {
@@ -278,7 +284,7 @@ public sealed class CharacterUtils
         }
 
         /// <summary>
-        /// Return the length of the data in the internal buffer starting at {@link #getOffset()}
+        /// Return the length of the data in the internal buffer starting at <see cref="GetOffset()"/>
         /// </summary>
         /// <returns>the length</returns>
         public int GetLength()

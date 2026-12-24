@@ -2,6 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class DocumentsWriterFlushQueue
 {
     private readonly Queue<FlushTicket> queue = new Queue<FlushTicket>();
@@ -205,7 +206,7 @@ internal sealed class DocumentsWriterFlushQueue
         }
 
         /// <summary>
-        /// Returns the flushed segment or <code>null</code> if this flush ticket doesn't have a segment.
+        /// Returns the flushed segment or <c>null</c> if this flush ticket doesn't have a segment.
         /// This can be the case if this ticket represents a flushed global frozen updates package.
         /// </summary>
         internal DocumentsWriterPerThread.FlushedSegment GetFlushedSegment()

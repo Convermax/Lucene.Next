@@ -1,5 +1,10 @@
 namespace Lucene.Search.Knn;
 
+/// <summary>
+/// KnnSearchStrategy is a strategy for kNN search, providing additional search strategy
+/// configuration
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class KnnSearchStrategy
 {
     public static readonly int DEFAULT_FILTERED_SEARCH_THRESHOLD = 60;
@@ -10,7 +15,7 @@ public abstract class KnnSearchStrategy
     /// <summary>
     /// Override and implement search strategy hash code properly in a subclass.
     /// </summary>
-    /// <remarks>@see#equals(Object)</remarks>
+    /// <seealso cref="Equals(object)"/>
     public abstract override int GetHashCode();
     /// <summary>
     /// Signal processing of the next block of vectors.
@@ -19,7 +24,7 @@ public abstract class KnnSearchStrategy
     /// <summary>
     /// A strategy for kNN search that uses HNSW
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Hnsw : KnnSearchStrategy
     {
         public static readonly Hnsw DEFAULT = new Hnsw(DEFAULT_FILTERED_SEARCH_THRESHOLD);
@@ -79,7 +84,7 @@ public abstract class KnnSearchStrategy
     /// <summary>
     /// A strategy for kNN search that uses a set of entry points to start the search
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Seeded : KnnSearchStrategy
     {
         private readonly DocIdSetIterator entryPoints;
@@ -154,7 +159,7 @@ public abstract class KnnSearchStrategy
     /// A strategy for kNN search on HNSW that early exits when nearest neighbor collection rate
     /// saturates.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Patience : Hnsw
     {
         private readonly HnswQueueSaturationCollector collector;

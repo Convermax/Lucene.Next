@@ -4,6 +4,14 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Pattern;
 
+/// <summary>
+/// This tokenizer uses a Lucene <see cref="RegExp"/> or (expert usage) a pre-built <see cref="Automaton"/>, to
+/// locate tokens. The regexp syntax is more limited than <see cref="PatternTokenizer"/>, but the
+/// tokenization is quite a bit faster. This is just like <see cref="SimplePatternTokenizer"/> except that
+/// the pattern should make valid token separator characters, like <c>String.split</c>. Empty string
+/// tokens are never produced.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SimplePatternSplitTokenizer : Tokenizer
 {
     private readonly CharTermAttribute termAtt;
@@ -20,7 +28,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     private int bufferLimit;
     private int bufferNextRead;
     /// <summary>
-    /// See {@link RegExp} for the accepted syntax.
+    /// See <see cref="RegExp"/> for the accepted syntax.
     /// </summary>
     public SimplePatternSplitTokenizer(string regexp) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, new RegExp(regexp).ToAutomaton())
     {
@@ -179,7 +187,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Pushes back the last {@code count} characters in current token's buffer.
+    /// Pushes back the last <c>count</c> characters in current token's buffer.
     /// </summary>
     private void PushBack(int count)
     {

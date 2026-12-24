@@ -3,6 +3,10 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Builds a set of CompiledAutomaton for fuzzy matching on a given term, with specified maximum edit
+/// distance, fixed prefix and whether or not to allow transpositions.
+/// </summary>
 internal class FuzzyAutomatonBuilder
 {
     private readonly string term;

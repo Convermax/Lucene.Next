@@ -13,6 +13,33 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// <para>
+/// VectorUtilSupport implementation that uses native bindings for optimized vector operations(using
+/// Foreign Function and Memory API (FFM)) if available(optional) or else fallback to
+/// PanamaVectorUtil implementations.
+/// </para>
+/// <para>
+/// This class provides access to native C implementations of dot product operations from the
+/// loaded shared/dynamic library(.so|.dylib|.dll) which is generated from C code and linked at
+/// runtime. The native library contains multiple optimized implementations:
+/// </para>
+/// <para>
+/// PanamaVectorUtilSupport#dotProduct use this Native C implementation for dot product
+/// calculation if system property <b>lucene.useNativeDotProduct=true</b> is passed it always tries
+/// to ensure binary is provided and required methods are implemented
+/// </para>
+/// <para>
+/// It Uses <c>Linker.Option.critical(true)</c> for optimal performance by eliminating the
+/// overhead of ensuring MemorySegments are allocated off-heap before native calls.
+/// </para>
+/// <para>
+/// The native functions are looked up by their name prefixed with <c>SYMBOL_PREFIX</c>, only
+/// in libraries loaded by this class's class loader. Their signatures are declared in <c>lucene/misc/src/c/dotProduct.h</c>: where a function takes a single length argument, it is the
+/// element count of its first array argument.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class NativeVectorUtilSupport : VectorUtilSupport
 {
     private readonly VectorUtilSupport delegateVectorUtilSupport;

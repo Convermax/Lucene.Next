@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="MatchesIterator"/> over a single term's postings list
+/// </summary>
 internal class TermMatchesIterator : MatchesIterator
 {
     private int upto;
@@ -9,7 +12,7 @@ internal class TermMatchesIterator : MatchesIterator
     private readonly PostingsEnum pe;
     private readonly Query query;
     /// <summary>
-    /// Create a new {@link TermMatchesIterator} for the given term and postings list
+    /// Create a new <see cref="TermMatchesIterator"/> for the given term and postings list
     /// </summary>
     internal TermMatchesIterator(Query query, PostingsEnum pe)
     {

@@ -1,5 +1,34 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// <para>
+/// Implements the <i>Divergence from Independence (DFI)</i> model based on Chi-square statistics
+/// (i.e., standardized Chi-squared distance from independence in term frequency tf).
+/// </para>
+/// <para>
+/// DFI is both parameter-free and non-parametric:
+/// </para>
+/// <list type="bullet">
+/// <item><description>parameter-free: it does not require any parameter tuning or training.</description></item>
+/// <item><description>non-parametric: it does not make any assumptions about word frequency distributions on
+///       document collections.</description></item>
+/// </list>
+/// <para>
+/// It is highly recommended <b>not</b> to remove stopwords (very common terms: the, of, and, to,
+/// a, in, for, is, on, that, etc) with this similarity.
+/// </para>
+/// <para>
+/// For more information see: <see href="http://dx.doi.org/10.1007/s10791-013-9225-4">A
+/// nonparametric term weighting method for information retrieval based on measuring the divergence
+/// from independence</see>
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>See <c>Lucene.Search.Similarities.IndependenceStandardized</c></para>
+/// <para>See <c>Lucene.Search.Similarities.IndependenceSaturated</c></para>
+/// <para>See <c>Lucene.Search.Similarities.IndependenceChiSquared</c></para>
+/// </remarks>
 public class DFISimilarity : SimilarityBase
 {
     private readonly Independence independence;

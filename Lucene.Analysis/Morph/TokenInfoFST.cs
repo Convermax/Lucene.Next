@@ -2,6 +2,14 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// <para>
+/// Thin wrapper around an FST with root-arc caching.
+/// </para>
+/// <para>
+/// Root arcs between <c>cacheFloor</c> and <c>cacheFloor</c> are cached.
+/// </para>
+/// </summary>
 public abstract class TokenInfoFST
 {
     protected readonly FST<Long> fst;

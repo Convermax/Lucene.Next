@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Implements limited (iterators only, no stats) <see cref="Fields"/> interface over the in-RAM buffered
+/// fields/terms/postings, to flush postings through the PostingsFormat.
+/// </summary>
 internal class FreqProxFields : Fields
 {
     internal readonly LinkedHashMap<string, FreqProxTermsWriterPerField> fields = new LinkedHashMap<string, FreqProxTermsWriterPerField>();
@@ -279,16 +283,17 @@ internal class FreqProxFields : Fields
         }
 
         /// <summary>
+        /// <para>
         /// Expert: Returns the TermsEnums internal state to position the TermsEnum without re-seeking
         /// the term dictionary.
-        ///
-        /// <p>NOTE: A seek by {@link TermState} might not capture the {@link AttributeSource}'s state.
-        /// Callers must maintain the {@link AttributeSource} states separately
+        /// </para>
+        /// <para>
+        /// NOTE: A seek by <see cref="Lucene.Index.TermState"/> might not capture the <see cref="AttributeSource"/>'s state.
+        /// Callers must maintain the <see cref="AttributeSource"/> states separately
+        /// </para>
         /// </summary>
-        /// <remarks>
-        /// @seeTermState
-        /// @see#seekExact(BytesRef, TermState)
-        /// </remarks>
+        /// <seealso cref="Lucene.Index.TermState"/>
+        /// <seealso cref="SeekExact"/>
         public override TermState TermState()
         {
             return new AnonymousTermState();

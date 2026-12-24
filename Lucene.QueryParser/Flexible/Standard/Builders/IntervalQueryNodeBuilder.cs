@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="Query"/> from an <see cref="IntervalQueryNode"/>.
+/// </summary>
 public class IntervalQueryNodeBuilder : StandardQueryBuilder
 {
     public virtual Query Build(QueryNode queryNode)

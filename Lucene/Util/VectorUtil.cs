@@ -7,6 +7,36 @@ using Lucene.Internal.Vectorization;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Utilities for computations with numeric arrays, especially algebraic operations like vector dot
+/// products. This class uses SIMD vectorization if the corresponding Java module is available and
+/// enabled. To enable vectorized code, pass <c>--add-modules jdk.incubator.vector</c> to Java's
+/// command line.
+/// </para>
+/// <para>
+/// It will use CPU's <see href="https://en.wikipedia.org/wiki/Fused_multiply%E2%80%93add">FMA
+/// instructions</see> if it is known to perform faster than separate multiply+add. This requires at
+/// least Hotspot C2 enabled, which is the default for OpenJDK based JVMs.
+/// </para>
+/// <para>
+/// To explicitly disable or enable FMA usage, pass the following system properties:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>-Dlucene.useScalarFMA=(auto|true|false)</c> for scalar operations</description></item>
+/// <item><description><c>-Dlucene.useVectorFMA=(auto|true|false)</c> for vectorized operations (with vector
+///       incubator module)</description></item>
+/// </list>
+/// <para>
+/// The default is <c>auto</c>, which enables this for known CPU types and JVM settings. If
+/// Hotspot C2 is disabled, FMA and vectorization are <b>not</b> used.
+/// </para>
+/// <para>
+/// Vectorization and FMA is only supported for Hotspot-based JVMs; it won't work on OpenJ9-based
+/// JVMs unless they provide <c>com.sun.management.HotSpotDiagnosticMXBean</c>. Please also make
+/// sure that you have the <c>jdk.management</c> module enabled in modularized applications.
+/// </para>
+/// </summary>
 public sealed class VectorUtil
 {
     public static readonly float EPSILON = 1E-4F;
@@ -18,7 +48,7 @@ public sealed class VectorUtil
     /// <summary>
     /// Returns the vector dot product of the two vectors.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
+    /// <exception cref="ArgumentException">if the vectors' dimensions differ.</exception>
     public static float DotProduct(float[] a, float[] b)
     {
         if (a.Length != b.Length)
@@ -48,7 +78,7 @@ public sealed class VectorUtil
     /// <summary>
     /// Returns the cosine similarity between the two vectors.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
+    /// <exception cref="ArgumentException">if the vectors' dimensions differ.</exception>
     public static float Cosine(float[] a, float[] b)
     {
         if (a.Length != b.Length)
@@ -91,7 +121,7 @@ public sealed class VectorUtil
     /// <summary>
     /// Returns the sum of squared differences of the two vectors.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
+    /// <exception cref="ArgumentException">if the vectors' dimensions differ.</exception>
     public static float SquareDistance(float[] a, float[] b)
     {
         if (a.Length != b.Length)
@@ -108,7 +138,7 @@ public sealed class VectorUtil
     /// <summary>
     /// Returns the sum of squared differences of the two vectors.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
+    /// <exception cref="ArgumentException">if the vectors' dimensions differ.</exception>
     public static float SquareDistance(short[] a, short[] b)
     {
         if (a.Length != b.Length)
@@ -214,10 +244,10 @@ public sealed class VectorUtil
     /// <summary>
     /// Modifies the argument to be unit length, dividing by its l2-norm.
     /// </summary>
-    /// <param name = "v">the vector to normalize</param>
-    /// <param name = "throwOnZero">whether to throw an exception when <code>v</code> has all zeros</param>
+    /// <param name="v">the vector to normalize</param>
+    /// <param name="throwOnZero">whether to throw an exception when <c>v</c> has all zeros</param>
     /// <returns>the input array after normalization</returns>
-    /// <exception cref = "IllegalArgumentException">when the vector is all zero and throwOnZero is true</exception>
+    /// <exception cref="ArgumentException">when the vector is all zero and throwOnZero is true</exception>
     public static float[] L2normalize(float[] v, bool throwOnZero)
     {
         return IMPL.L2normalize(v, throwOnZero);
@@ -288,15 +318,15 @@ public sealed class VectorUtil
     /// Dot product computed over uint4 (values between [0,15]) bytes. The second vector is considered
     /// "packed" (i.e. every byte representing two values). The following packing is assumed:
     ///
-    /// <pre><code class="language-java">
+    /// <code>
     ///   packed[0] = (raw[0] * 16) | raw[packed.length];
     ///   packed[1] = (raw[1] * 16) | raw[packed.length + 1];
     ///   ...
     ///   packed[packed.length - 1] = (raw[packed.length - 1] * 16) | raw[2 * packed.length - 1];
-    /// </code></pre>
+    /// </code>
     /// </summary>
-    /// <param name = "unpacked">the unpacked vector, of even length</param>
-    /// <param name = "packed">the packed vector, of length {@code (unpacked.length + 1) / 2}</param>
+    /// <param name="unpacked">the unpacked vector, of even length</param>
+    /// <param name="packed">the packed vector, of length <c>(unpacked.length + 1) / 2</c></param>
     /// <returns>the value of the dot product of the two vectors</returns>
     public static int Int4DotProductSinglePacked(byte[] unpacked, byte[] packed)
     {
@@ -309,8 +339,8 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// Unpacks uint4 nibbles: the high nibble of {@code packed[i]} goes to {@code unpacked[i]}, the
-    /// low nibble to {@code unpacked[packed.length + i]}.
+    /// Unpacks uint4 nibbles: the high nibble of <c>packed[i]</c> goes to <c>unpacked[i]</c>, the
+    /// low nibble to <c>unpacked[packed.length + i]</c>.
     /// </summary>
     public static void Int4Unpack(byte[] packed, byte[] unpacked)
     {
@@ -356,14 +386,17 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// <para>
     /// Dot product computed over int4 (values between [0,15]) bytes and a dibit (2-bit) vector.
-    ///
-    /// <p>The int4 query vector is expected to be transposed (4 stripes, each containing one bit plane
+    /// </para>
+    /// <para>
+    /// The int4 query vector is expected to be transposed (4 stripes, each containing one bit plane
     /// of all dimensions). The dibit document vector is expected to be transposed (2 stripes: lower
     /// bits first, then upper bits).
+    /// </para>
     /// </summary>
-    /// <param name = "q">the int4 query vector (transposed, 4 stripes)</param>
-    /// <param name = "d">the dibit document vector (transposed, 2 stripes)</param>
+    /// <param name="q">the int4 query vector (transposed, 4 stripes)</param>
+    /// <param name="d">the dibit document vector (transposed, 2 stripes)</param>
     /// <returns>the dot product</returns>
     public static long Int4DibitDotProduct(byte[] q, byte[] d)
     {
@@ -556,13 +589,16 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// <para>
     /// Converts a dot product or cosine similarity value to a normalized score in the [0, 1] range.
-    ///
-    /// <p>This transformation is necessary when consistent non-negative scores are required. It maps
+    /// </para>
+    /// <para>
+    /// This transformation is necessary when consistent non-negative scores are required. It maps
     /// input values from [-1, 1] to [0, 1] using the formula: (1 + value) / 2. Any result below 0 is
     /// clamped to 0 for numerical safety.
+    /// </para>
     /// </summary>
-    /// <param name = "value">the similarity value (dot product or cosine), typically in the range [-1, 1]</param>
+    /// <param name="value">the similarity value (dot product or cosine), typically in the range [-1, 1]</param>
     /// <returns>a normalized score between 0 and 1</returns>
     public static float NormalizeToUnitInterval(float value)
     {
@@ -570,12 +606,15 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// <para>
     /// Maps a non-negative squared distance to a similarity score in the range (0, 1].
-    ///
-    /// <p>Uses the transformation: {@code similarity = 1 / (1 + squaredDistance)}. Smaller distances
+    /// </para>
+    /// <para>
+    /// Uses the transformation: <c>similarity = 1 / (1 + squaredDistance)</c>. Smaller distances
     /// yield scores closer to 1; larger distances approach 0.
+    /// </para>
     /// </summary>
-    /// <param name = "squaredDistance">squared Euclidean distance (must be ≥ 0)</param>
+    /// <param name="squaredDistance">squared Euclidean distance (must be ≥ 0)</param>
     /// <returns>similarity score in (0, 1]</returns>
     public static float NormalizeDistanceToUnitInterval(float squaredDistance)
     {
@@ -585,9 +624,9 @@ public sealed class VectorUtil
     /// <summary>
     /// Checks if a float vector only has finite components.
     /// </summary>
-    /// <param name = "v">bytes containing a vector</param>
+    /// <param name="v">bytes containing a vector</param>
     /// <returns>the vector for call-chaining</returns>
-    /// <exception cref = "IllegalArgumentException">if any component of vector is not finite</exception>
+    /// <exception cref="ArgumentException">if any component of vector is not finite</exception>
     public static float[] CheckFinite(float[] v)
     {
         for (int i = 0; i < v.Length; i++)
@@ -602,15 +641,14 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// Checks if a float16 vector, encoded as {@code short[]}, only has finite components. A float16
+    /// Checks if a float16 vector, encoded as <c>short[]</c>, only has finite components. A float16
     /// value is non-finite (i.e. an infinity or NaN) when all five exponent bits are set, which is
-    /// detected by {@code (v[i] & 0x7C00) == 0x7C00}. This bitmask check is used instead of {@code
-    /// Float.isFinite(Float.float16ToFloat(v[i]))} because it avoids a per-element half-to-single
+    /// detected by <c>(v[i] &amp; 0x7C00) == 0x7C00</c>. This bitmask check is used instead of <c>Float.isFinite(Float.float16ToFloat(v[i]))</c> because it avoids a per-element half-to-single
     /// precision conversion and is measurably faster.
     /// </summary>
-    /// <param name = "v">shorts containing a float16 vector</param>
+    /// <param name="v">shorts containing a float16 vector</param>
     /// <returns>the vector for call-chaining</returns>
-    /// <exception cref = "IllegalArgumentException">if any component of the vector is not finite</exception>
+    /// <exception cref="ArgumentException">if any component of the vector is not finite</exception>
     public static short[] CheckFiniteFloat16(short[] v)
     {
         for (int i = 0; i < v.Length; i++)
@@ -641,8 +679,8 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// Returns true if all dimensions of provided float16 vector, encoded as {@code short[]}, are zero
-    /// (either {@code +0} or {@code -0}), false otherwise.
+    /// Returns true if all dimensions of provided float16 vector, encoded as <c>short[]</c>, are zero
+    /// (either <c>+0</c> or <c>-0</c>), false otherwise.
     /// </summary>
     public static bool IsZeroVectorFloat16(short[] v)
     {
@@ -674,10 +712,9 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// Given an array {@code buffer} that is sorted between indexes {@code 0} inclusive and {@code to}
-    /// exclusive, find the first array index whose value is greater than or equal to {@code target}.
-    /// This index is guaranteed to be at least {@code from}. If there is no such array index, {@code
-    /// to} is returned.
+    /// Given an array <c>buffer</c> that is sorted between indexes <c>0</c> inclusive and <c>to</c>
+    /// exclusive, find the first array index whose value is greater than or equal to <c>target</c>.
+    /// This index is guaranteed to be at least <c>from</c>. If there is no such array index, <c>to</c> is returned.
     /// </summary>
     public static int FindNextGEQ(int[] buffer, int target, int from, int to)
     {
@@ -691,14 +728,14 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// Scalar quantizes {@code vector}, putting the result into {@code dest}.
+    /// Scalar quantizes <c>vector</c>, putting the result into <c>dest</c>.
     /// </summary>
-    /// <param name = "vector">the vector to quantize</param>
-    /// <param name = "dest">the destination vector</param>
-    /// <param name = "scale">the scaling factor</param>
-    /// <param name = "alpha">the alpha value</param>
-    /// <param name = "minQuantile">the lower quantile of the distribution</param>
-    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
+    /// <param name="vector">the vector to quantize</param>
+    /// <param name="dest">the destination vector</param>
+    /// <param name="scale">the scaling factor</param>
+    /// <param name="alpha">the alpha value</param>
+    /// <param name="minQuantile">the lower quantile of the distribution</param>
+    /// <param name="maxQuantile">the upper quantile of the distribution</param>
     /// <returns>the corrective offset that needs to be applied to the score</returns>
     public static float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)
     {
@@ -708,15 +745,15 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// Recalculates the offset for {@code vector}.
+    /// Recalculates the offset for <c>vector</c>.
     /// </summary>
-    /// <param name = "vector">the vector to quantize</param>
-    /// <param name = "oldAlpha">the previous alpha value</param>
-    /// <param name = "oldMinQuantile">the previous lower quantile</param>
-    /// <param name = "scale">the scaling factor</param>
-    /// <param name = "alpha">the alpha value</param>
-    /// <param name = "minQuantile">the lower quantile of the distribution</param>
-    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
+    /// <param name="vector">the vector to quantize</param>
+    /// <param name="oldAlpha">the previous alpha value</param>
+    /// <param name="oldMinQuantile">the previous lower quantile</param>
+    /// <param name="scale">the scaling factor</param>
+    /// <param name="alpha">the alpha value</param>
+    /// <param name="minQuantile">the lower quantile of the distribution</param>
+    /// <param name="maxQuantile">the upper quantile of the distribution</param>
     /// <returns>the new corrective offset</returns>
     public static float RecalculateOffset(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
     {
@@ -724,15 +761,14 @@ public sealed class VectorUtil
     }
 
     /// <summary>
-    /// filter both {@code docBuffer} and {@code scoreBuffer} with {@code minScoreInclusive}, each
-    /// {@code docBuffer} and {@code scoreBuffer} of the same index forms a pair, pairs with score not
-    /// greater than or equal to {@code minScoreInclusive} will be filtered out from the array.
+    /// filter both <c>docBuffer</c> and <c>scoreBuffer</c> with <c>minScoreInclusive</c>, each
+    /// <c>docBuffer</c> and <c>scoreBuffer</c> of the same index forms a pair, pairs with score not
+    /// greater than or equal to <c>minScoreInclusive</c> will be filtered out from the array.
     /// </summary>
-    /// <param name = "docBuffer">doc buffer contains docs (or some other value forms a pair with {@code
-    ///     scoreBuffer})</param>
-    /// <param name = "scoreBuffer">score buffer contains scores to be compared with {@code minScoreInclusive}</param>
-    /// <param name = "minScoreInclusive">minimal required score to not be filtered out</param>
-    /// <param name = "upTo">where the filter should end</param>
+    /// <param name="docBuffer">doc buffer contains docs (or some other value forms a pair with <c>scoreBuffer</c>)</param>
+    /// <param name="scoreBuffer">score buffer contains scores to be compared with <c>minScoreInclusive</c></param>
+    /// <param name="minScoreInclusive">minimal required score to not be filtered out</param>
+    /// <param name="upTo">where the filter should end</param>
     /// <returns>how many pairs left after filter</returns>
     public static int FilterByScore(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo)
     {

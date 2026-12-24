@@ -2,6 +2,24 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.NGram;
 
+/// <summary>
+/// <para>
+/// Tokenizes the input into n-grams of the given size(s). As of Lucene 4.4, this token filter:
+/// </para>
+/// <list type="bullet">
+/// <item><description>handles supplementary characters correctly,</description></item>
+/// <item><description>emits all n-grams for the same token at the same position,</description></item>
+/// <item><description>does not modify offsets,</description></item>
+/// <item><description>sorts n-grams by their offset in the original token first, then increasing length (meaning
+///       that "abc" will give "a", "ab", "abc", "b", "bc", "c").</description></item>
+/// </list>
+/// <para>
+/// If you were using this <see cref="Lucene.Analysis.TokenFilter"/> to perform partial highlighting, this won't work
+/// anymore since this filter doesn't update offsets. You should modify your analysis chain to use
+/// <see cref="NGramTokenizer"/>, and potentially override <see cref="NGramTokenizer.IsTokenChar(int)"/> to
+/// perform pre-tokenization.
+/// </para>
+/// </summary>
 public sealed class NGramTokenFilter : TokenFilter
 {
     public static readonly bool DEFAULT_PRESERVE_ORIGINAL = false;
@@ -18,17 +36,20 @@ public sealed class NGramTokenFilter : TokenFilter
     private readonly CharTermAttribute termAtt;
     private readonly PositionIncrementAttribute posIncrAtt;
     /// <summary>
+    /// <para>
     /// Creates an NGramTokenFilter that, for a given input term, produces all contained n-grams with
     /// lengths &gt;= minGram and &lt;= maxGram. Will optionally preserve the original term when its
     /// length is outside of the defined range.
-    ///
-    /// <p>Note: Care must be taken when choosing minGram and maxGram; depending on the input token
+    /// </para>
+    /// <para>
+    /// Note: Care must be taken when choosing minGram and maxGram; depending on the input token
     /// size, this filter potentially produces a huge number of terms.
+    /// </para>
     /// </summary>
-    /// <param name = "input">{@link TokenStream} holding the input to be tokenized</param>
-    /// <param name = "minGram">the minimum length of the generated n-grams</param>
-    /// <param name = "maxGram">the maximum length of the generated n-grams</param>
-    /// <param name = "preserveOriginal">Whether or not to keep the original term when it is shorter than
+    /// <param name="input"><see cref="Lucene.Analysis.TokenStream"/> holding the input to be tokenized</param>
+    /// <param name="minGram">the minimum length of the generated n-grams</param>
+    /// <param name="maxGram">the maximum length of the generated n-grams</param>
+    /// <param name="preserveOriginal">Whether or not to keep the original term when it is shorter than
     ///     minGram or longer than maxGram</param>
     public NGramTokenFilter(TokenStream input, int minGram, int maxGram, bool preserveOriginal) : base(input)
     {
@@ -52,8 +73,8 @@ public sealed class NGramTokenFilter : TokenFilter
     /// <summary>
     /// Creates an NGramTokenFilter that produces n-grams of the indicated size.
     /// </summary>
-    /// <param name = "input">{@link TokenStream} holding the input to be tokenized</param>
-    /// <param name = "gramSize">the size of n-grams to generate.</param>
+    /// <param name="input"><see cref="Lucene.Analysis.TokenStream"/> holding the input to be tokenized</param>
+    /// <param name="gramSize">the size of n-grams to generate.</param>
     public NGramTokenFilter(TokenStream input, int gramSize) : this(input, gramSize, gramSize, DEFAULT_PRESERVE_ORIGINAL)
     {
     }

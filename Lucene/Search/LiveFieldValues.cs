@@ -2,6 +2,18 @@ using System.Collections.Concurrent;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Tracks live field values across NRT reader reopens. This holds a map for all updated ids since
+/// the last reader reopen. Once the NRT reader is reopened, it prunes the map. This means you must
+/// reopen your NRT reader periodically otherwise the RAM consumption of this class will grow
+/// unbounded!
+/// </para>
+/// <para>
+/// NOTE: you must ensure the same id is never updated at the same time by two threads, because in
+/// this case you cannot in general know which thread "won".
+/// </para>
+/// </summary>
 public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
     where S : class
     where T : notnull

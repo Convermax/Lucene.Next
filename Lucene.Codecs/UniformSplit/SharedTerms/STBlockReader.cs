@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// Reads terms blocks with the Shared Terms format.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="STBlockWriter"/>
 public class STBlockReader : BlockReader
 {
     protected readonly FieldInfos fieldInfos;
@@ -37,8 +42,7 @@ public class STBlockReader : BlockReader
 
     /// <summary>
     /// Moves to the next term line and reads it, whichever are the corresponding fields. The term
-    /// details are not read yet. They will be read only when needed with {@link
-    /// #readTermStateIfNotRead()}.
+    /// details are not read yet. They will be read only when needed with <c>ReadTermStateIfNotRead()</c>.
     /// </summary>
     /// <returns>The read term bytes.</returns>
     protected override BytesRef NextTerm()
@@ -96,9 +100,9 @@ public class STBlockReader : BlockReader
     }
 
     /// <summary>
-    /// Reads the {@link BlockTermState} on the current line for this reader's field.
+    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> on the current line for this reader's field.
     /// </summary>
-    /// <returns>The {@link BlockTermState}; or null if the term does not occur for the field.</returns>
+    /// <returns>The <see cref="Lucene.Codecs.BlockTermState"/>; or null if the term does not occur for the field.</returns>
     protected override BlockTermState ReadTermState()
     {
         termStatesReadBuffer.SetPosition(blockFirstLineStart + blockHeader.GetTermStatesBaseOffset() + blockLine.GetTermStateRelativeOffset());

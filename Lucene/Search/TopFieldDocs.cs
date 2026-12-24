@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Represents hits returned by <see cref="IndexSearcher.Search(Query, int, Sort)"/>.
+/// </summary>
 public class TopFieldDocs : TopDocs
 {
     /// <summary>

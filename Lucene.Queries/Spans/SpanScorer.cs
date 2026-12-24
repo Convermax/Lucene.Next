@@ -4,6 +4,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// A basic <see cref="Scorer"/> over <see cref="Spans"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SpanScorer : Scorer
 {
     protected readonly Spans spans;
@@ -50,7 +54,7 @@ public class SpanScorer : Scorer
 
     /// <summary>
     /// Score the current doc. The default implementation scores the doc with the similarity using the
-    /// slop-adjusted {@link #freq}.
+    /// slop-adjusted <c>Freq</c>.
     /// </summary>
     public virtual float ScoreCurrentDoc()
     {
@@ -66,9 +70,12 @@ public class SpanScorer : Scorer
     }
 
     /// <summary>
-    /// Sets {@link #freq} for the current document.
-    ///
-    /// <p>This will be called at most once per document.
+    /// <para>
+    /// Sets <c>Freq</c> for the current document.
+    /// </para>
+    /// <para>
+    /// This will be called at most once per document.
+    /// </para>
     /// </summary>
     protected void SetFreqCurrentDoc()
     {
@@ -142,7 +149,7 @@ public class SpanScorer : Scorer
     /// <summary>
     /// Returns the intermediate "sloppy freq" adjusted for edit distance
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal float SloppyFreq()
     {
         EnsureFreq();

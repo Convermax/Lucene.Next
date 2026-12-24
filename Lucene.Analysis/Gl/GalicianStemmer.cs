@@ -2,6 +2,11 @@ using Lucene.Analysis.Pt;
 
 namespace Lucene.Analysis.Gl;
 
+/// <summary>
+/// Galician stemmer implementing "Regras do lematizador para o galego".
+/// </summary>
+/// <seealso cref="RSLPStemmerBase"/>
+/// <seealso href="http://bvg.udc.es/recursos_lingua/stemming.jsp">Description of rules</seealso>
 internal class GalicianStemmer : RSLPStemmerBase
 {
     private static readonly Step plural, unification, adverb, augmentative, noun, verb, vowel;
@@ -17,10 +22,8 @@ internal class GalicianStemmer : RSLPStemmerBase
         vowel = steps["Vowel"];
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "s">buffer, oversized to at least <code>len+1</code></param>
-    /// <param name = "len">initial valid length of buffer</param>
+    /// <param name="s">buffer, oversized to at least <c>len+1</c></param>
+    /// <param name="len">initial valid length of buffer</param>
     /// <returns>new valid length, stemmed</returns>
     internal virtual int Stem(char[] s, int len)
     {

@@ -3,6 +3,13 @@ using static Lucene.Analysis.Synonym.Word2Vec.Word2VecSynonymProviderFactory;
 
 namespace Lucene.Analysis.Synonym.Word2Vec;
 
+/// <summary>
+/// Factory for <see cref="Word2VecSynonymFilter"/>.
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class Word2VecSynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

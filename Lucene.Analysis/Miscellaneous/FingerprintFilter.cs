@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Filter outputs a single token which is a concatenation of the sorted and de-duplicated set of
+/// input tokens. This can be useful for clustering/linking use cases.
+/// </summary>
 public class FingerprintFilter : TokenFilter
 {
     public static readonly int DEFAULT_MAX_OUTPUT_TOKEN_SIZE = 1024;

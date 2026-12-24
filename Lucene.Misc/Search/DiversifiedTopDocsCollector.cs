@@ -6,6 +6,41 @@ using static Lucene.Misc.Search.DiversifiedTopDocsCollector;
 
 namespace Lucene.Misc.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="TopDocsCollector{T}"/> that controls diversity in results by ensuring no more than
+/// maxHitsPerKey results from a common source are collected in the final results.
+/// </para>
+/// <para>
+/// An example application might be a product search in a marketplace where no more than 3 results
+/// per retailer are permitted in search results.
+/// </para>
+/// <para>
+/// To compare behaviour with other forms of collector, a useful analogy might be the problem of
+/// making a compilation album of 1967's top hit records:
+/// </para>
+/// <list type="number">
+/// <item><description>A vanilla query's results might look like a "Best of the Beatles" album - high quality but
+///       not much diversity</description></item>
+/// <item><description>A GroupingSearch would produce the equivalent of "The 10 top-selling artists of 1967 - some
+///       killer and quite a lot of filler"</description></item>
+/// <item><description>A "diversified" query would be the top 20 hit records of that year - with a max of 3
+///       Beatles hits in order to maintain diversity</description></item>
+/// </list>
+/// <para>
+/// This collector improves on the "GroupingSearch" type queries by
+/// </para>
+/// <list type="bullet">
+/// <item><description>Working in one pass over the data</description></item>
+/// <item><description>Not requiring the client to guess how many groups are required</description></item>
+/// <item><description>Removing low-scoring "filler" which sits at the end of each group's hits</description></item>
+/// </list>
+/// <para>
+/// This is an abstract class and subclasses have to provide a source of keys for documents which is
+/// then used to help identify duplicate sources.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey>
 {
     /// <summary>

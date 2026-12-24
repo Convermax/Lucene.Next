@@ -1,5 +1,11 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// This Analyzer limits the number of tokens while indexing. It is a replacement for the maximum
+/// field length setting inside <c>Lucene.Index.IndexWriter</c>.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
+/// <seealso cref="LimitTokenCountFilter"/>
 public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;
@@ -9,7 +15,7 @@ public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
     /// Build an analyzer that limits the maximum number of tokens per field. This analyzer will not
     /// consume any tokens beyond the maxTokenCount limit
     /// </summary>
-    /// <remarks>@see#LimitTokenCountAnalyzer(Analyzer,int,boolean)</remarks>
+    /// <seealso cref="LimitTokenCountAnalyzer(Analyzer, int, bool)"/>
     public LimitTokenCountAnalyzer(Analyzer @delegate, int maxTokenCount) : this(@delegate, maxTokenCount, false)
     {
     }

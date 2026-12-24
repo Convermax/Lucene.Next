@@ -4,6 +4,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Serves as base class for FunctionValues based on DocTermsIndex.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class DocTermsIndexDocValues : FunctionValues
 {
     protected readonly SortedDocValues termsIndex;

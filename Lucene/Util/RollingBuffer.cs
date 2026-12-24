@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Acts like forever growing T[], but internally uses a circular buffer to reuse instances of T.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class RollingBuffer
 {
     /// <summary>
@@ -11,6 +15,10 @@ public abstract class RollingBuffer
     }
 }
 
+/// <summary>
+/// Acts like forever growing T[], but internally uses a circular buffer to reuse instances of T.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class RollingBuffer<T>
     where T : RollingBuffer.Resettable
 {

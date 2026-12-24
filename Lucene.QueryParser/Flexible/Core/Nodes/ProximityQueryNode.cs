@@ -16,6 +16,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// <para>
+/// A <see cref="ProximityQueryNode"/> represents a query where the terms should meet specific distance
+/// conditions. (a b c) WITHIN [SENTENCE|PARAGRAPH|NUMBER] [INORDER] ("a" "b" "c") WITHIN
+/// [SENTENCE|PARAGRAPH|NUMBER] [INORDER]
+/// </para>
+/// <para>
+/// TODO: Add this to the future standard Lucene parser/processor/builder
+/// </para>
+/// </summary>
 public class ProximityQueryNode : BooleanQueryNode
 {
     /// <summary>

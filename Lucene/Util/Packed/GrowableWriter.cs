@@ -1,5 +1,18 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// <para>
+/// Implements <see cref="Lucene.Util.Packed.PackedInts.Mutable"/>, but grows the bit count of the underlying packed ints
+/// on-demand.
+/// </para>
+/// <para>
+/// Beware that this class will accept to set negative values but in order to do this, it will
+/// grow the number of bits per value to 64.
+/// </para>
+/// <para>
+/// This API is for internal purposes only and might change in incompatible ways in the next release.
+/// </para>
+/// </summary>
 public class GrowableWriter : PackedInts.Mutable
 {
     private long currentMask;

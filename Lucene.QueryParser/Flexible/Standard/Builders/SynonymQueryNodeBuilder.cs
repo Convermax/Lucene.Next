@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builder for <see cref="SynonymQueryNode"/>.
+/// </summary>
 public class SynonymQueryNodeBuilder : StandardQueryBuilder
 {
     /// <summary>

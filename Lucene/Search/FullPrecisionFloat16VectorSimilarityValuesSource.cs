@@ -3,33 +3,32 @@ using Lucene.Index;
 namespace Lucene.Search;
 
 /// <summary>
-/// A {@link DoubleValuesSource} that computes vector similarity between a query vector and the raw
-/// half-precision (FLOAT16) vectors indexed in the provided {@link
-/// org.apache.lucene.document.KnnFloat16VectorField} in documents.
+/// A <see cref="DoubleValuesSource"/> that computes vector similarity between a query vector and the raw
+/// half-precision (FLOAT16) vectors indexed in the provided <c>Lucene.Documents.KnnFloat16VectorField</c> in documents.
 /// </summary>
 public class FullPrecisionFloat16VectorSimilarityValuesSource : AbstractFullPrecisionVectorSimilarityValuesSource
 {
     private readonly short[] queryVector;
 
     /// <summary>
-    /// Creates a {@link DoubleValuesSource} that returns the vector similarity score between the
+    /// Creates a <see cref="DoubleValuesSource"/> that returns the vector similarity score between the
     /// provided query vector and the field for documents.
     /// </summary>
-    /// <param name = "vector">the query vector</param>
-    /// <param name = "fieldName">the field name of the {@link org.apache.lucene.document.KnnFloat16VectorField}</param>
-    /// <param name = "vectorSimilarityFunction">the vector similarity function to use</param>
+    /// <param name="vector">the query vector</param>
+    /// <param name="fieldName">the field name of the <c>Lucene.Documents.KnnFloat16VectorField</c></param>
+    /// <param name="vectorSimilarityFunction">the vector similarity function to use</param>
     public FullPrecisionFloat16VectorSimilarityValuesSource(short[] vector, string fieldName, VectorSimilarityFunction? vectorSimilarityFunction) : base(fieldName, vectorSimilarityFunction)
     {
         this.queryVector = vector;
     }
 
     /// <summary>
-    /// Creates a {@link DoubleValuesSource} that returns the vector similarity score between the
+    /// Creates a <see cref="DoubleValuesSource"/> that returns the vector similarity score between the
     /// provided query vector and the field for documents, using the similarity function configured for
     /// the field.
     /// </summary>
-    /// <param name = "vector">the query vector</param>
-    /// <param name = "fieldName">the field name of the {@link org.apache.lucene.document.KnnFloat16VectorField}</param>
+    /// <param name="vector">the query vector</param>
+    /// <param name="fieldName">the field name of the <c>Lucene.Documents.KnnFloat16VectorField</c></param>
     public FullPrecisionFloat16VectorSimilarityValuesSource(short[] vector, string fieldName) : this(vector, fieldName, null)
     {
     }

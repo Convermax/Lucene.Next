@@ -2,6 +2,19 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Bn;
 
+/// <summary>
+/// <para>
+/// Stemmer for Bengali.
+/// </para>
+/// <para>
+/// The algorithm is based on the report in: <i>Natural Language Processing in an Indian Language
+/// (Bengali)-I: Verb Phrase Analysis</i> P Sengupta and B B Chaudhuri
+/// </para>
+/// <para>
+/// Few Stemmer criteria are taken from:
+/// <i>http://members.unine.ch/jacques.savoy/clef/BengaliStemmerLight.java.txt</i>
+/// </para>
+/// </summary>
 internal class BengaliStemmer
 {
     internal virtual int Stem(char[] buffer, int len)

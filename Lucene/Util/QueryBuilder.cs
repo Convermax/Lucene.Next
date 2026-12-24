@@ -7,6 +7,25 @@ using static Lucene.Search.BoostAttribute;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Creates queries from the <see cref="Analyzer"/> chain.
+/// </para>
+/// <para>
+/// Example usage:
+/// </para>
+/// <code>
+///   QueryBuilder builder = new QueryBuilder(analyzer);
+///   Query a = builder.createBooleanQuery("body", "just a test");
+///   Query b = builder.createPhraseQuery("body", "another test");
+///   Query c = builder.createMinShouldMatchQuery("body", "another test", 0.5f);
+/// </code>
+/// <para>
+/// This can also be used as a subclass for query parsers to make it easier to interact with the
+/// analysis chain. Factory methods such as <c>newTermQuery</c> are provided so that the generated
+/// queries can be customized.
+/// </para>
+/// </summary>
 public class QueryBuilder
 {
     protected Analyzer analyzer;
@@ -16,15 +35,15 @@ public class QueryBuilder
     /// <summary>
     /// Wraps a term and boost
     /// </summary>
-    /// <param name = "term">the term</param>
-    /// <param name = "boost">the boost</param>
     public record TermAndBoost
     {
+        public BytesRef term;
+        public float boost;
         /// <summary>
         /// Creates a new TermAndBoost
         /// </summary>
-        public BytesRef term;
-        public float boost;
+        /// <param name = "term">the term</param>
+        /// <param name = "boost">the boost</param>
         public TermAndBoost(BytesRef term, float boost)
         {
             this.boost = boost;
@@ -41,13 +60,16 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Creates a boolean query from the query text.
-    ///
-    /// <p>This is equivalent to {@code createBooleanQuery(field, queryText, Occur.SHOULD)}
+    /// </para>
+    /// <para>
+    /// This is equivalent to <c>createBooleanQuery(field, queryText, Occur.SHOULD)</c>
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name</param>
-    /// <param name = "queryText">text to be passed to the analyzer</param>
-    /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
+    /// <param name="field">field name</param>
+    /// <param name="queryText">text to be passed to the analyzer</param>
+    /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreateBooleanQuery(string field, string queryText)
     {
         return CreateBooleanQuery(field, queryText, BooleanClause.Occur.SHOULD);
@@ -56,10 +78,10 @@ public class QueryBuilder
     /// <summary>
     /// Creates a boolean query from the query text.
     /// </summary>
-    /// <param name = "field">field name</param>
-    /// <param name = "queryText">text to be passed to the analyzer</param>
-    /// <param name = "operator">operator used for clauses between analyzer tokens.</param>
-    /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
+    /// <param name="field">field name</param>
+    /// <param name="queryText">text to be passed to the analyzer</param>
+    /// <param name="operator">operator used for clauses between analyzer tokens.</param>
+    /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreateBooleanQuery(string field, string queryText, BooleanClause.Occur @operator)
     {
         if (@operator != BooleanClause.Occur.SHOULD && @operator != BooleanClause.Occur.MUST)
@@ -71,14 +93,16 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Creates a phrase query from the query text.
-    ///
-    /// <p>This is equivalent to {@code createPhraseQuery(field, queryText, 0)}
+    /// </para>
+    /// <para>
+    /// This is equivalent to <c>createPhraseQuery(field, queryText, 0)</c>
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name</param>
-    /// <param name = "queryText">text to be passed to the analyzer</param>
-    /// <returns>{@code TermQuery}, {@code BooleanQuery}, {@code PhraseQuery}, or {@code
-    ///     MultiPhraseQuery}, based on the analysis of {@code queryText}</returns>
+    /// <param name="field">field name</param>
+    /// <param name="queryText">text to be passed to the analyzer</param>
+    /// <returns><c>TermQuery</c>, <c>BooleanQuery</c>, <c>PhraseQuery</c>, or <c>MultiPhraseQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreatePhraseQuery(string field, string queryText)
     {
         return CreatePhraseQuery(field, queryText, 0);
@@ -87,11 +111,10 @@ public class QueryBuilder
     /// <summary>
     /// Creates a phrase query from the query text.
     /// </summary>
-    /// <param name = "field">field name</param>
-    /// <param name = "queryText">text to be passed to the analyzer</param>
-    /// <param name = "phraseSlop">number of other words permitted between words in query phrase</param>
-    /// <returns>{@code TermQuery}, {@code BooleanQuery}, {@code PhraseQuery}, or {@code
-    ///     MultiPhraseQuery}, based on the analysis of {@code queryText}</returns>
+    /// <param name="field">field name</param>
+    /// <param name="queryText">text to be passed to the analyzer</param>
+    /// <param name="phraseSlop">number of other words permitted between words in query phrase</param>
+    /// <returns><c>TermQuery</c>, <c>BooleanQuery</c>, <c>PhraseQuery</c>, or <c>MultiPhraseQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreatePhraseQuery(string field, string queryText, int phraseSlop)
     {
         return CreateFieldQuery(analyzer, BooleanClause.Occur.MUST, field, queryText, true, phraseSlop);
@@ -100,10 +123,10 @@ public class QueryBuilder
     /// <summary>
     /// Creates a minimum-should-match query from the query text.
     /// </summary>
-    /// <param name = "field">field name</param>
-    /// <param name = "queryText">text to be passed to the analyzer</param>
-    /// <param name = "fraction">of query terms {@code [0..1]} that should match</param>
-    /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
+    /// <param name="field">field name</param>
+    /// <param name="queryText">text to be passed to the analyzer</param>
+    /// <param name="fraction">of query terms <c>[0..1]</c> that should match</param>
+    /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreateMinShouldMatchQuery(string field, string queryText, float fraction)
     {
         if (float.IsNaN(fraction) || fraction < 0 || fraction > 1)
@@ -144,7 +167,7 @@ public class QueryBuilder
     /// <summary>
     /// Returns the analyzer.
     /// </summary>
-    /// <remarks>@see#setAnalyzer(Analyzer)</remarks>
+    /// <seealso cref="SetAnalyzer(Analyzer)"/>
     public virtual Analyzer GetAnalyzer()
     {
         return analyzer;
@@ -161,20 +184,24 @@ public class QueryBuilder
     /// <summary>
     /// Returns true if position increments are enabled.
     /// </summary>
-    /// <remarks>@see#setEnablePositionIncrements(boolean)</remarks>
+    /// <seealso cref="SetEnablePositionIncrements(bool)"/>
     public virtual bool GetEnablePositionIncrements()
     {
         return enablePositionIncrements;
     }
 
     /// <summary>
-    /// Set to <code>true</code> to enable position increments in result query.
-    ///
-    /// <p>When set, result phrase and multi-phrase queries will be aware of position increments.
+    /// <para>
+    /// Set to <c>true</c> to enable position increments in result query.
+    /// </para>
+    /// <para>
+    /// When set, result phrase and multi-phrase queries will be aware of position increments.
     /// Useful when e.g. a StopFilter increases the position increment of the token that follows an
     /// omitted token.
-    ///
-    /// <p>Default: true.
+    /// </para>
+    /// <para>
+    /// Default: true.
+    /// </para>
     /// </summary>
     public virtual void SetEnablePositionIncrements(bool enable)
     {
@@ -184,14 +211,14 @@ public class QueryBuilder
     /// <summary>
     /// Returns true if phrase query should be automatically generated for multi terms synonyms.
     /// </summary>
-    /// <remarks>@see#setAutoGenerateMultiTermSynonymsPhraseQuery(boolean)</remarks>
+    /// <seealso cref="SetAutoGenerateMultiTermSynonymsPhraseQuery(bool)"/>
     public virtual bool GetAutoGenerateMultiTermSynonymsPhraseQuery()
     {
         return autoGenerateMultiTermSynonymsPhraseQuery;
     }
 
     /// <summary>
-    /// Set to <code>true</code> if phrase queries should be automatically generated for multi terms
+    /// Set to <c>true</c> if phrase queries should be automatically generated for multi terms
     /// synonyms. Default: false.
     /// </summary>
     public virtual void SetAutoGenerateMultiTermSynonymsPhraseQuery(bool enable)
@@ -200,20 +227,22 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Creates a query from the analysis chain.
-    ///
-    /// <p>Expert: this is more useful for subclasses such as queryparsers. If using this class
-    /// directly, just use {@link #createBooleanQuery(String, String)} and {@link
-    /// #createPhraseQuery(String, String)}. This is a complex method and it is usually not necessary
-    /// to override it in a subclass; instead, override methods like {@link #newBooleanQuery}, etc., if
+    /// </para>
+    /// <para>
+    /// Expert: this is more useful for subclasses such as queryparsers. If using this class
+    /// directly, just use <see cref="CreateBooleanQuery(string, string)"/> and <see cref="CreatePhraseQuery(string, string)"/>. This is a complex method and it is usually not necessary
+    /// to override it in a subclass; instead, override methods like <see cref="NewBooleanQuery"/>, etc., if
     /// possible.
+    /// </para>
     /// </summary>
-    /// <param name = "analyzer">analyzer used for this query</param>
-    /// <param name = "operator">default boolean operator used for this query</param>
-    /// <param name = "field">field to create queries against</param>
-    /// <param name = "queryText">text to be passed to the analysis chain</param>
-    /// <param name = "quoted">true if phrases should be generated when terms occur at more than one position</param>
-    /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
+    /// <param name="analyzer">analyzer used for this query</param>
+    /// <param name="operator">default boolean operator used for this query</param>
+    /// <param name="field">field to create queries against</param>
+    /// <param name="queryText">text to be passed to the analysis chain</param>
+    /// <param name="quoted">true if phrases should be generated when terms occur at more than one position</param>
+    /// <param name="phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
         if (Asserts.Enabled && !(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
@@ -246,7 +275,7 @@ public class QueryBuilder
     /// <summary>
     /// Enable or disable graph TokenStream processing (enabled by default).
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual void SetEnableGraphQueries(bool v)
     {
         enableGraphQueries = v;
@@ -255,7 +284,7 @@ public class QueryBuilder
     /// <summary>
     /// Returns true if graph TokenStream processing is enabled (default).
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual bool GetEnableGraphQueries()
     {
         return enableGraphQueries;
@@ -650,9 +679,12 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Builds a new BooleanQuery instance.
-    ///
-    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
+    /// <para>
+    /// This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
     /// </summary>
     /// <returns>new BooleanQuery instance</returns>
     protected virtual BooleanQuery.Builder NewBooleanQuery()
@@ -661,9 +693,12 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Builds a new SynonymQuery instance.
-    ///
-    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
+    /// <para>
+    /// This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
     /// </summary>
     /// <returns>new Query instance</returns>
     protected virtual Query NewSynonymQuery(string field, TermAndBoost[] terms)
@@ -678,9 +713,12 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Builds a new GraphQuery for multi-terms synonyms.
-    ///
-    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
+    /// <para>
+    /// This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
     /// </summary>
     /// <returns>new Query instance</returns>
     protected virtual Query NewGraphSynonymQuery(IEnumerator<Query> queries)
@@ -701,11 +739,14 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Builds a new TermQuery instance.
-    ///
-    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
+    /// <para>
+    /// This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
     /// </summary>
-    /// <param name = "term">term</param>
+    /// <param name="term">term</param>
     /// <returns>new TermQuery instance</returns>
     protected virtual Query NewTermQuery(Term term, float boost)
     {
@@ -719,9 +760,12 @@ public class QueryBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Builds a new MultiPhraseQuery instance.
-    ///
-    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
+    /// <para>
+    /// This is intended for subclasses that wish to customize the generated queries.
+    /// </para>
     /// </summary>
     /// <returns>new MultiPhraseQuery instance</returns>
     protected virtual MultiPhraseQuery.Builder NewMultiPhraseQueryBuilder()

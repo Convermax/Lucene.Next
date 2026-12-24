@@ -3,6 +3,44 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// <para>
+/// Lucene 9.0 compound file format
+/// </para>
+/// <para>
+/// Files:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>.cfs</c>: An optional "virtual" file consisting of all the other index files for
+///       systems that frequently run out of file handles.</description></item>
+/// <item><description><c>.cfe</c>: The "virtual" compound file's entry table holding all entries in the
+///       corresponding .cfs file.</description></item>
+/// </list>
+/// <para>
+/// Description:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Compound (.cfs) --&gt; Header, FileData ^FileCount, Footer</description></item>
+/// <item><description>Compound Entry Table (.cfe) --&gt; Header, FileCount, &lt;FileName, DataOffset,
+///       DataLength&gt; ^FileCount</description></item>
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteIndexHeader">IndexHeader</see></description></item>
+/// <item><description>FileCount --&gt; VInt</description></item>
+/// <item><description>DataOffset,DataLength,Checksum --&gt; UInt64</description></item>
+/// <item><description>FileName --&gt; String</description></item>
+/// <item><description>FileData --&gt; raw file data</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// <para>
+/// Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>FileCount indicates how many files are contained in this compound file. The entry table
+///       that follows has that many entries.</description></item>
+/// <item><description>Each directory entry contains a long pointer to the start of this file's data section, the
+///       files length, and a String with that file's name. The start of file's data section is
+///       aligned to 64 bytes to not introduce additional unaligned accesses with mmap.</description></item>
+/// </list>
+/// </summary>
 public sealed class Lucene90CompoundFormat : CompoundFormat
 {
     /// <summary>

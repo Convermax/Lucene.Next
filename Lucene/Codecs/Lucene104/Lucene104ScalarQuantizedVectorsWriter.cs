@@ -19,6 +19,10 @@ using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Writes quantized vector values and metadata to index segments in the format for Lucene 10.4.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsWriter));
@@ -39,13 +43,12 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Creates a writer that quantizes merged vectors on {@code numMergeWorkers} tasks, as the HNSW
+    /// Creates a writer that quantizes merged vectors on <c>numMergeWorkers</c> tasks, as the HNSW
     /// graph merge does.
     /// </summary>
-    /// <param name = "numMergeWorkers">tasks that quantize the vectors of a merged field; 1 quantizes them on
+    /// <param name="numMergeWorkers">tasks that quantize the vectors of a merged field; 1 quantizes them on
     /// the merging thread</param>
-    /// <param name = "mergeExec">the executor for those tasks, or null to use the merge's {@link
-    /// MergeState#intraMergeTaskExecutor}</param>
+    /// <param name="mergeExec">the executor for those tasks, or null to use the merge's <c>MergeState.IntraMergeTaskExecutor</c></param>
     internal Lucene104ScalarQuantizedVectorsWriter(SegmentWriteState state, ScalarEncoding encoding, FlatVectorsWriter rawVectorDelegate, Lucene104ScalarQuantizedVectorScorer vectorsScorer, int numMergeWorkers, TaskExecutor mergeExec) : base(vectorsScorer)
     {
         this.numMergeWorkers = numMergeWorkers;
@@ -217,10 +220,12 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>HNSW merges call this overload rather than {@link #mergeOneFlatVectorField(FieldInfo,
-    /// MergeState)}, so subclasses that customize merging must override this method too.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// HNSW merges call this overload rather than <see cref="MergeOneFlatVectorField(FieldInfo, MergeState)"/>, so subclasses that customize merging must override this method too.
+    /// </para>
     /// </summary>
     public override MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
     {
@@ -276,11 +281,11 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Writes merged index-side records and, if {@code withQueries}, query-side records, in one pass.
+    /// Writes merged index-side records and, if <c>withQueries</c>, query-side records, in one pass.
     /// Index-side records go to the quantized vector data file, while query-side records go to a
     /// temporary file owned by the returned handle. Without query-side records, returns null.
     /// </summary>
-    /// <param name = "docsWithField">filled with the documents that were written</param>
+    /// <param name="docsWithField">filled with the documents that were written</param>
     private MergeScorerData WriteVectorAndQueryData(FieldInfo fieldInfo, MergeState mergeState, float[] centroid, int vectorCount, TaskExecutor executor, int numWorkers, bool withQueries, DocsWithFieldSet docsWithField)
     {
         IList<SourceIterator> sources = SourceSegments(fieldInfo, mergeState);
@@ -450,7 +455,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// A source segment of a merge: its vectors, walked in merged order by a {@link DocIDMerger}.
+    /// A source segment of a merge: its vectors, walked in merged order by a <see cref="DocIDMerger{T}"/>.
     /// </summary>
     internal sealed class SourceIterator : DocIDMerger<SourceIterator>.Sub
     {
@@ -477,24 +482,26 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     private static readonly int CORRECTIONS_LENGTH = 3 * sizeof(float) + sizeof(int);
 
     /// <summary>
-    /// Writes the quantized records of a merged field in merged order, on one or more tasks. A {@link
-    /// DocIDMerger} over the source segments gives the merged order, and each task reads the source
+    /// <para>
+    /// Writes the quantized records of a merged field in merged order, on one or more tasks. A <see cref="DocIDMerger{T}"/> over the source segments gives the merged order, and each task reads the source
     /// segments through its own copies of their values.
-    ///
-    /// <p>For each block of up to {@code blockSize} merged documents:
-    ///
-    /// <ol>
-    ///   <li>the merging thread takes the next documents from the merger and notes the source segment
-    ///       and ordinal of each one's vector;
-    ///   <li>the tasks claim chunks of the block and encode them into the block's byte arrays (see
-    ///       {@link #parallelFor});
-    ///   <li>meanwhile the merging thread writes the previous block, with one call per file.
-    /// </ol>
-    ///
-    /// <p>So two blocks are in use, about 21 MB each at 4096 dimensions with 1-bit codes and 4-bit
+    /// </para>
+    /// <para>
+    /// For each block of up to <c>blockSize</c> merged documents:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>the merging thread takes the next documents from the merger and notes the source segment
+    ///       and ordinal of each one's vector;</description></item>
+    /// <item><description>the tasks claim chunks of the block and encode them into the block's byte arrays (see
+    ///       <see cref="ParallelFor"/>);</description></item>
+    /// <item><description>meanwhile the merging thread writes the previous block, with one call per file.</description></item>
+    /// </list>
+    /// <para>
+    /// So two blocks are in use, about 21 MB each at 4096 dimensions with 1-bit codes and 4-bit
     /// queries. Each record goes to its fixed offset in its block, so the bytes do not depend on the
-    /// number of tasks. Writes stay on the merging thread, because {@code OneMergeProgress#pauseNanos}
+    /// number of tasks. Writes stay on the merging thread, because <c>OneMergeProgress#pauseNanos</c>
     /// expects the merge's rate limiter to pause that thread only.
+    /// </para>
     /// </summary>
     internal sealed class MergedRecordWriter
     {
@@ -517,8 +524,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         private readonly int queryPackedLength;
 
         /// <summary>
-        /// Reads {@code sources} on {@code numTasks} tasks of {@code executor}, in blocks of {@code
-        /// blockSize} vectors, and quantizes them around {@code centroid}. A single task runs on the
+        /// Reads <c>sources</c> on <c>numTasks</c> tasks of <c>executor</c>, in blocks of <c>blockSize</c> vectors, and quantizes them around <c>centroid</c>. A single task runs on the
         /// merging thread, so it reads the source values themselves instead of copies.
         /// </summary>
         internal MergedRecordWriter(TaskExecutor executor, int numTasks, IList<SourceIterator> sources, bool indexIsSorted, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, float[] centroid, int blockSize)
@@ -556,8 +562,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         /// <summary>
-        /// Writes the index-side records to {@code vectorData} and, if {@code queryData} is not null,
-        /// the query-side records to it, and adds the merged documents to {@code docsWithField}.
+        /// Writes the index-side records to <c>vectorData</c> and, if <c>queryData</c> is not null,
+        /// the query-side records to it, and adds the merged documents to <c>docsWithField</c>.
         /// </summary>
         internal void Write(IndexOutput vectorData, IndexOutput queryData, DocsWithFieldSet docsWithField)
         {
@@ -590,7 +596,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         /// <summary>
-        /// Quantizes vectors {@code from} to {@code to} of {@code block}, read through {@code segments},
+        /// Quantizes vectors <c>from</c> to <c>to</c> of <c>block</c>, read through <c>segments</c>,
         /// and writes their records at their final offsets in the block.
         /// </summary>
         private void EncodeVectorAndQueryData(Block block, FloatVectorValues[] segments, int from, int to)
@@ -694,19 +700,22 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Like {@code IOConsumer}, for items {@code from} to {@code to} processed by task {@code task}.
+    /// Like <c>IOConsumer</c>, for items <c>from</c> to <c>to</c> processed by task <c>task</c>.
     /// </summary>
     internal delegate void IORangeConsumer(int task, int from, int to);
 
     /// <summary>
-    /// A parallel for-loop: runs {@code body} over items 0 to {@code count} on up to {@code numTasks}
-    /// tasks of {@code executor}. Each task claims the next {@code chunkSize} items until none are
-    /// left, so a slow task does not hold up the others. Task {@code t} always calls {@code body} with
-    /// {@code task == t}, so a body can keep state per task.
-    ///
-    /// <p>If {@code onMergingThread} is not null, it runs once on the calling thread while the tasks
-    /// run: the task that runs on the calling thread runs it first ({@link TaskExecutor#invokeAll}
+    /// <para>
+    /// A parallel for-loop: runs <c>body</c> over items 0 to <c>count</c> on up to <c>numTasks</c>
+    /// tasks of <c>executor</c>. Each task claims the next <c>chunkSize</c> items until none are
+    /// left, so a slow task does not hold up the others. Task <c>t</c> always calls <c>body</c> with
+    /// <c>task == t</c>, so a body can keep state per task.
+    /// </para>
+    /// <para>
+    /// If <c>onMergingThread</c> is not null, it runs once on the calling thread while the tasks
+    /// run: the task that runs on the calling thread runs it first (<c>TaskExecutor.InvokeAll</c>
     /// always runs at least one task on the calling thread), and if none did, it runs after them.
+    /// </para>
     /// </summary>
     internal static void ParallelFor(TaskExecutor executor, int numTasks, int count, int chunkSize, IORangeConsumer body, IORunnable onMergingThread)
     {
@@ -742,8 +751,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Packs a quantized index-side record from {@code scratch} into {@code dest}. {@link
-    /// ScalarEncoding#UNSIGNED_BYTE} and {@link ScalarEncoding#SEVEN_BIT} write the quantized bytes as
+    /// Packs a quantized index-side record from <c>scratch</c> into <c>dest</c>. <c>ScalarEncoding.UNSIGNED_BYTE</c> and <c>ScalarEncoding.SEVEN_BIT</c> write the quantized bytes as
     /// they are, so for them this is a copy, and callers that pass the same array for both save it.
     /// </summary>
     internal static void PackIndexRecord(ScalarEncoding encoding, byte[] scratch, byte[] dest)
@@ -809,8 +817,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Computes the centroid of the merged vectors into {@code mergedCentroid} and returns their
-    /// count. Recomputing it reads every vector, on up to {@code workers} tasks of {@code executor};
+    /// Computes the centroid of the merged vectors into <c>mergedCentroid</c> and returns their
+    /// count. Recomputing it reads every vector, on up to <c>workers</c> tasks of <c>executor</c>;
     /// with one worker, pass an executor that runs tasks on the calling thread.
     /// </summary>
     internal static int MergeAndRecalculateCentroids(MergeState mergeState, FieldInfo fieldInfo, float[] mergedCentroid, TaskExecutor executor, int workers)
@@ -933,10 +941,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Adds the live vectors of {@code values} to {@code sums} and returns how many there are. The
-    /// merging thread collects the ordinals of up to {@code numWorkers} chunks of {@link
-    /// #CENTROID_CHUNK_SIZE} live vectors at a time, the tasks each sum one chunk in doubles (see
-    /// {@link #parallelFor}), and the merging thread adds the chunk sums in chunk order. So the result
+    /// Adds the live vectors of <c>values</c> to <c>sums</c> and returns how many there are. The
+    /// merging thread collects the ordinals of up to <c>numWorkers</c> chunks of <see cref="CENTROID_CHUNK_SIZE"/> live vectors at a time, the tasks each sum one chunk in doubles (see
+    /// <see cref="ParallelFor"/>), and the merging thread adds the chunk sums in chunk order. So the result
     /// does not depend on the number of workers.
     /// </summary>
     internal static int SumVectors(FloatVectorValues values, Bits liveDocs, double[] sums, TaskExecutor executor, int numWorkers)
@@ -995,8 +1002,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Fills {@code ords} with the ordinals of the next live vectors of {@code iterator}, and returns
-    /// how many it found; fewer than {@code ords.length} means the iterator is exhausted.
+    /// Fills <c>ords</c> with the ordinals of the next live vectors of <c>iterator</c>, and returns
+    /// how many it found; fewer than <c>ords.length</c> means the iterator is exhausted.
     /// </summary>
     private static int NextLiveOrds(KnnVectorValues.DocIndexIterator iterator, Bits liveDocs, int[] ords)
     {
@@ -1041,8 +1048,21 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     internal interface FieldWriter : FlatFieldVectorsWriter
     {
         FieldInfo fieldInfo { get; }
+        /// <summary>
+        /// The ordinal's stored vector as fp32, ready for quantization. Scaled to unit length for
+        /// COSINE. DOT_PRODUCT vectors are expected to already be unit length.
+        /// </summary>
         float[] FloatVectorValue(int ord);
+        /// <summary>
+        /// Returns the mean of the accumulated vectors, unit-length for COSINE, used as the quantization
+        /// centroid. All zeroes when no vectors were added.
+        /// </summary>
         float[] ComputeCentroid();
+        /// <summary>
+        /// Returns the RAM usage of quantization-specific state only (magnitudes, dimensionSums, shallow
+        /// object overhead). The underlying flat vector data is tracked separately by the
+        /// rawVectorDelegate at the writer level to avoid double-counting.
+        /// </summary>
         long QuantizationOverheadBytesUsed();
 
         static FieldWriter Create(FieldInfo fieldInfo, FlatFieldVectorsWriter flatFieldVectorsWriter)
@@ -1141,8 +1161,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         public abstract float[] FloatVectorValue(int ord);
 
         /// <summary>
-        /// Adds {@code vector} to the centroid sums, unit-scaled when COSINE, and caches its magnitude
-        /// for {@link #scaleToUnitLength}.
+        /// Adds <c>vector</c> to the centroid sums, unit-scaled when COSINE, and caches its magnitude
+        /// for <see cref="ScaleToUnitLength"/>.
         /// </summary>
         protected void AccumulateFloats(float[] vector)
         {
@@ -1190,8 +1210,8 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         /// <summary>
-        /// Writes {@code src} into {@code dst} scaled to unit length, using the magnitude cached for
-        /// {@code ord}. The two arrays may be the same.
+        /// Writes <c>src</c> into <c>dst</c> scaled to unit length, using the magnitude cached for
+        /// <c>ord</c>. The two arrays may be the same.
         /// </summary>
         protected void ScaleToUnitLength(float[] src, float[] dst, int ord)
         {
@@ -1282,7 +1302,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         /// <summary>
-        /// Inflates an fp16 vector into {@link #inflated}.
+        /// Inflates an fp16 vector into <c>Inflated</c>.
         /// </summary>
         private void Inflate(short[] vectorValue)
         {
@@ -1299,7 +1319,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Exposes a {@link Float16VectorValues} as {@link FloatVectorValues}, inflating fp16 to fp32 on
+    /// Exposes a <see cref="Float16VectorValues"/> as <see cref="FloatVectorValues"/>, inflating fp16 to fp32 on
     /// read, so the merge path can reuse the fp32 quantization classes.
     /// </summary>
     internal sealed class Float16AsFloatVectorValues : FloatVectorValues

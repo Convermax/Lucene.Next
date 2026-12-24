@@ -2,6 +2,10 @@ using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Base implementation for <see cref="PagedMutable"/> and <see cref="PagedGrowableWriter"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSubMutables, AbstractPagedMutable
     where T : class, IWithSubMutables
 {
@@ -74,7 +78,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     }
 
     /// <summary>
-    /// Set value at <code>index</code>.
+    /// Set value at <c>index</c>.
     /// </summary>
     public void Set(long index, long value)
     {
@@ -104,7 +108,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
 
     protected abstract T NewUnfilledCopy(long newSize);
     /// <summary>
-    /// Create a new copy of size <code>newSize</code> based on the content of this buffer. This method
+    /// Create a new copy of size <c>newSize</c> based on the content of this buffer. This method
     /// is much more efficient than creating a new instance and copying values one by one.
     /// </summary>
     public T Resize(long newSize)
@@ -128,7 +132,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     }
 
     /// <summary>
-    /// Similar to {@link ArrayUtil#grow(long[], int)}.
+    /// Similar to <see cref="Lucene.Util.ArrayUtil.Grow(long[], int)"/>.
     /// </summary>
     public T Grow(long minSize)
     {
@@ -151,7 +155,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     }
 
     /// <summary>
-    /// Similar to {@link ArrayUtil#grow(long[])}.
+    /// Similar to <see cref="Lucene.Util.ArrayUtil.Grow(long[])"/>.
     /// </summary>
     public T Grow()
     {
@@ -163,16 +167,26 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
         return GetType().GetSimpleName() + "(size=" + Size() + ",pageSize=" + PageSize() + ")";
     }
 
+    /// <summary>
+    /// Similar to <see cref="Lucene.Util.ArrayUtil.Grow(long[])"/>.
+    /// </summary>
     AbstractPagedMutable AbstractPagedMutable.Grow()
     {
         return (AbstractPagedMutable)Grow();
     }
 
+    /// <summary>
+    /// Similar to <see cref="Lucene.Util.ArrayUtil.Grow(long[], int)"/>.
+    /// </summary>
     AbstractPagedMutable AbstractPagedMutable.Grow(long minSize)
     {
         return (AbstractPagedMutable)Grow(minSize);
     }
 
+    /// <summary>
+    /// Create a new copy of size <c>newSize</c> based on the content of this buffer. This method
+    /// is much more efficient than creating a new instance and copying values one by one.
+    /// </summary>
     AbstractPagedMutable AbstractPagedMutable.Resize(long newSize)
     {
         return (AbstractPagedMutable)Resize(newSize);
@@ -197,11 +211,25 @@ public interface IWithSubMutables
     PackedInts.Mutable[] subMutables { get; }
 }
 
+/// <summary>
+/// Base implementation for <see cref="PagedMutable"/> and <see cref="PagedGrowableWriter"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface AbstractPagedMutable
 {
     long this[long index] { get; set; }
+    /// <summary>
+    /// Similar to <see cref="Lucene.Util.ArrayUtil.Grow(long[])"/>.
+    /// </summary>
     AbstractPagedMutable Grow();
+    /// <summary>
+    /// Similar to <see cref="Lucene.Util.ArrayUtil.Grow(long[], int)"/>.
+    /// </summary>
     AbstractPagedMutable Grow(long minSize);
+    /// <summary>
+    /// Create a new copy of size <c>newSize</c> based on the content of this buffer. This method
+    /// is much more efficient than creating a new instance and copying values one by one.
+    /// </summary>
     AbstractPagedMutable Resize(long newSize);
     long BaseRamBytesUsed();
     long RamBytesUsed();

@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// A Token's lexical type. The Default value is "word".
+/// </summary>
 public interface TypeAttribute : Lucene.Util.Attribute
 {
     /// <summary>
@@ -9,11 +12,11 @@ public interface TypeAttribute : Lucene.Util.Attribute
     /// <summary>
     /// Returns this Token's lexical type. Defaults to "word".
     /// </summary>
-    /// <remarks>@see#setType(String)</remarks>
+    /// <remarks>See <c>SetType(string)</c></remarks>
     string Type();
     /// <summary>
     /// Set the lexical type.
     /// </summary>
-    /// <remarks>@see#type()</remarks>
+    /// <remarks>See <c>Type()</c></remarks>
     void SetType(string type);
 }

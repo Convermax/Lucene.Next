@@ -2,6 +2,16 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// For debugging, curiosity, transparency only!! Do not use this codec in production.
+/// </para>
+/// <para>
+/// This codec stores all data in a single human-readable text file (_N.vec). You can view this in
+/// any text editor, and even edit it to alter your index.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SimpleTextKnnVectorsFormat : KnnVectorsFormat
 {
     public SimpleTextKnnVectorsFormat() : base("SimpleTextKnnVectorsFormat")

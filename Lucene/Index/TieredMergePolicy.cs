@@ -2,6 +2,48 @@ using System.Text;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Merges segments of approximately equal size, subject to an allowed number of segments per tier.
+/// This is similar to <see cref="LogByteSizeMergePolicy"/>, except this merge policy is able to merge
+/// non-adjacent segment. This merge policy also does not over-merge (i.e. cascade merges).
+/// </para>
+/// <para>
+/// For normal merging, this policy first computes a "budget" of how many segments are allowed to
+/// be in the index. If the index is over-budget, then the policy sorts segments by decreasing size
+/// (pro-rating by percent deletes), and then finds the least-cost merge. Merge cost is measured by a
+/// combination of the "skew" of the merge (size of largest segment divided by smallest segment),
+/// total merge size and percent deletes reclaimed, so that merges with lower skew, smaller size and
+/// those reclaiming more deletes, are favored.
+/// </para>
+/// <para>
+/// If a merge will produce a segment that's larger than <c>SetMaxMergedSegmentMB</c>, then the
+/// policy will merge fewer segments (down to 1 at once, if that one has deletions) to keep the
+/// segment size under budget.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: this policy freely merges non-adjacent segments; if this is a problem, use <see cref="LogMergePolicy"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This policy always merges by byte size of the segments, always pro-rates by
+/// percent deletes
+/// </para>
+/// <para>
+/// <b>NOTE</b> Starting with Lucene 7.5, if you call <see cref="IndexWriter.ForceMerge(int)"/> with
+/// this (default) merge policy, if <c>SetMaxMergedSegmentMB</c> is in conflict with <c>maxNumSegments</c> passed to <see cref="IndexWriter.ForceMerge(int)"/> then <c>maxNumSegments</c> wins. For
+/// example, if your index has 50 1 GB segments, and you have <c>SetMaxMergedSegmentMB</c> at 1024
+/// (1 GB), and you call <c>forceMerge(10)</c>, the two settings are clearly in conflict. <c>TieredMergePolicy</c> will choose to break the <c>SetMaxMergedSegmentMB</c> constraint and try to
+/// merge down to at most ten segments, each up to 5 * 1.25 GB in size (since an extra 25% buffer
+/// increase in the expected segment size is targeted).
+/// </para>
+/// <para>
+/// findForcedDeletesMerges should never produce segments greater than maxSegmentSize.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This policy returns natural merges whose size is below the floor segment size for full-flush merges.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TieredMergePolicy : MergePolicy
 {
     private long maxMergedSegmentBytes = 5 * 1024 * 1024 * 1024L;
@@ -46,29 +88,32 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current maxMergedSegmentMB setting.
     /// </summary>
-    /// <remarks>@see#setMaxMergedSegmentMB</remarks>
+    /// <seealso cref="SetMaxMergedSegmentMB"/>
     public virtual double GetMaxMergedSegmentMB()
     {
         return maxMergedSegmentBytes / 1024.0 / 1024.0;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the maximum percentage of doc id space taken by deleted docs. The denominator includes
     /// both active and deleted documents. Lower values make the index more space efficient at the
     /// expense of increased CPU and I/O activity. Values must be between 0 and 50. Default value is
     /// 20.
-    ///
-    /// <p>When the maximum delete percentage is lowered, the indexing thread will call for merges more
+    /// </para>
+    /// <para>
+    /// When the maximum delete percentage is lowered, the indexing thread will call for merges more
     /// often, meaning that write amplification factor will be increased. Write amplification factor
     /// measures the number of times each document in the index is written. A higher write
     /// amplification factor will lead to higher CPU and I/O activity as indicated above.
-    ///
-    /// <p>Values below 5% can lead to exceptionally high merge cost where indexing will continuously
+    /// </para>
+    /// <para>
+    /// Values below 5% can lead to exceptionally high merge cost where indexing will continuously
     /// merge nearly all segments, and select newly merged segments immediately for merging again,
     /// often forcing degenerate merge selection like singleton merges. If you venture into this dark
-    /// forest, consider limiting the maximum number of concurrent merges and threads (see {@link
-    /// ConcurrentMergeScheduler#setMaxMergesAndThreads}) as a coarse attempt to bound the otherwise
+    /// forest, consider limiting the maximum number of concurrent merges and threads (see <see cref="ConcurrentMergeScheduler.SetMaxMergesAndThreads"/>) as a coarse attempt to bound the otherwise
     /// pathological indexing behavior.
+    /// </para>
     /// </summary>
     public virtual TieredMergePolicy SetDeletesPctAllowed(double v)
     {
@@ -84,7 +129,7 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current deletesPctAllowed setting.
     /// </summary>
-    /// <remarks>@see#setDeletesPctAllowed</remarks>
+    /// <seealso cref="SetDeletesPctAllowed"/>
     public virtual double GetDeletesPctAllowed()
     {
         return deletesPctAllowed;
@@ -93,11 +138,11 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Segments smaller than this size are merged more aggressively:
     ///
-    /// <ul>
-    ///   <li>They are candidates for full-flush merges, in order to reduce the number of segments in
-    ///       the index prior to opening a new point-in-time view of the index.
-    ///   <li>For background merges, smaller segments are "rounded up" to this size.
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>They are candidates for full-flush merges, in order to reduce the number of segments in
+    ///       the index prior to opening a new point-in-time view of the index.</description></item>
+    /// <item><description>For background merges, smaller segments are "rounded up" to this size.</description></item>
+    /// </list>
     ///
     /// In both cases, this helps prevent frequent flushing of tiny segments to create a long tail of
     /// small segments in the index. Default is 16MB.
@@ -117,7 +162,7 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current floorSegmentMB.
     /// </summary>
-    /// <remarks>@see#setFloorSegmentMB</remarks>
+    /// <seealso cref="SetFloorSegmentMB"/>
     public virtual double GetFloorSegmentMB()
     {
         return floorSegmentBytes / (1024 * 1024.0);
@@ -146,17 +191,20 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current forceMergeDeletesPctAllowed setting.
     /// </summary>
-    /// <remarks>@see#setForceMergeDeletesPctAllowed</remarks>
+    /// <seealso cref="SetForceMergeDeletesPctAllowed"/>
     public virtual double GetForceMergeDeletesPctAllowed()
     {
         return forceMergeDeletesPctAllowed;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the allowed number of segments per tier. Smaller values mean more merging but fewer
     /// segments.
-    ///
-    /// <p>Default is 8.0.
+    /// </para>
+    /// <para>
+    /// Default is 8.0.
+    /// </para>
     /// </summary>
     public virtual TieredMergePolicy SetSegmentsPerTier(double v)
     {
@@ -172,7 +220,7 @@ public class TieredMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current segmentsPerTier setting.
     /// </summary>
-    /// <remarks>@see#setSegmentsPerTier</remarks>
+    /// <seealso cref="SetSegmentsPerTier"/>
     public virtual double GetSegmentsPerTier()
     {
         return segsPerTier;

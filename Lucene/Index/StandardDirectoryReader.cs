@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Default implementation of <see cref="DirectoryReader"/>.
+/// </summary>
 public sealed class StandardDirectoryReader : DirectoryReader
 {
     internal readonly IndexWriter writer;
@@ -129,10 +132,10 @@ public sealed class StandardDirectoryReader : DirectoryReader
     }
 
     /// <summary>
-    /// This constructor is only used for {@link #doOpenIfChanged(SegmentInfos, ExecutorService)} and
+    /// This constructor is only used for <see cref="DoOpenIfChanged(SegmentInfos, ExecutorService)"/> and
     /// NRT replication
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static DirectoryReader Open(Directory directory, SegmentInfos infos, IReadOnlyList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
         SegmentReader[] newReaders = CreateSegmentReaders(infos, oldReaders, executor);
@@ -498,9 +501,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
     }
 
     /// <summary>
-    /// Return the {@link SegmentInfos} for this reader.
+    /// Return the <see cref="SegmentInfos"/> for this reader.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public SegmentInfos GetSegmentInfos()
     {
         return segmentInfos;

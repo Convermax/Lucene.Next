@@ -64,7 +64,7 @@ internal sealed class GrowableByteArrayDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
-    /// Writes all of our bytes to the target {@link DataOutput}.
+    /// Writes all of our bytes to the target <see cref="DataOutput"/>.
     /// </summary>
     public void WriteTo(DataOutput @out)
     {

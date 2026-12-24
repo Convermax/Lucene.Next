@@ -2,6 +2,12 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Weight that has a constant score equal to the boost of the wrapped query. This is typically
+/// useful when building queries which do not produce meaningful scores and are mostly useful for
+/// filtering.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class ConstantScoreWeight : Weight
 {
     private readonly float score;
@@ -11,7 +17,7 @@ public abstract class ConstantScoreWeight : Weight
     }
 
     /// <summary>
-    /// Return the score produced by this {@link Weight}.
+    /// Return the score produced by this <see cref="Weight"/>.
     /// </summary>
     public float Score()
     {

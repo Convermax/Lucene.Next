@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Wrapper around parallel arrays storing doc IDs and their corresponding score accumulators.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DocAndScoreAccBuffer
 {
     private static readonly double[] EMPTY_DOUBLES = new double[0];
@@ -51,7 +55,7 @@ public sealed class DocAndScoreAccBuffer
     }
 
     /// <summary>
-    /// Copy content from the given {@link DocAndFloatFeatureBuffer}, expanding float scores to
+    /// Copy content from the given <see cref="DocAndFloatFeatureBuffer"/>, expanding float scores to
     /// doubles.
     /// </summary>
     public void CopyFrom(DocAndFloatFeatureBuffer buffer)

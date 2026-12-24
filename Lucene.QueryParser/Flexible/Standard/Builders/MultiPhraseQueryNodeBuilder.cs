@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="MultiPhraseQuery"/> object from a <see cref="MultiPhraseQueryNode"/> object.
+/// </summary>
 public class MultiPhraseQueryNodeBuilder : StandardQueryBuilder
 {
     public MultiPhraseQueryNodeBuilder()

@@ -14,6 +14,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
+/// <summary>
+/// <para>
+/// A <see cref="NoChildOptimizationQueryNodeProcessor"/> removes every BooleanQueryNode, BoostQueryNode,
+/// TokenizedPhraseQueryNode or ModifierQueryNode that do not have a valid children.
+/// </para>
+/// <para>
+/// Example: When the children of these nodes are removed for any reason then the nodes may become
+/// invalid.
+/// </para>
+/// </summary>
 public class NoChildOptimizationQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public NoChildOptimizationQueryNodeProcessor()

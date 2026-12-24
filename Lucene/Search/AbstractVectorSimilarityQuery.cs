@@ -4,11 +4,22 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Search for all (approximate) vectors above a similarity threshold using <see cref="VectorSimilarityCollector"/>.
+/// </para>
+/// <para>
+/// This class is package-private by design; callers construct one of the concrete public
+/// subclasses (<see cref="FloatVectorSimilarityQuery"/> or <see cref="ByteVectorSimilarityQuery"/>), which
+/// inherit shared public API such as <c>GetSearchStrategy()</c>. This mirrors the visibility
+/// pattern of <see cref="AbstractKnnVectorQuery"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class AbstractVectorSimilarityQuery : Query
 {
     /// <summary>
-    /// Default search strategy used by similarity-threshold vector queries. Uses {@code
-    /// filteredSearchThreshold == 0}, which preserves this query's own filter-handling logic by never
+    /// Default search strategy used by similarity-threshold vector queries. Uses <c>filteredSearchThreshold == 0</c>, which preserves this query's own filter-handling logic by never
     /// delegating to HNSW's built-in filtered-search short-circuit.
     /// </summary>
     internal static readonly KnnSearchStrategy.Hnsw DEFAULT_STRATEGY = new KnnSearchStrategy.Hnsw(0);
@@ -21,31 +32,28 @@ public abstract class AbstractVectorSimilarityQuery : Query
     protected readonly Query filter;
     protected readonly KnnSearchStrategy searchStrategy;
     /// <summary>
-    /// Search for all (approximate) vectors above a similarity threshold using {@link
-    /// VectorSimilarityCollector}, with the {@linkplain #DEFAULT_STRATEGY default search strategy}. If
+    /// Search for all (approximate) vectors above a similarity threshold using <see cref="VectorSimilarityCollector"/>, with the <see cref="DEFAULT_STRATEGY">default search strategy</see>. If
     /// a filter is applied, it traverses as many nodes as the cost of the filter, and then falls back
     /// to exact search if results are incomplete.
     /// </summary>
-    /// <param name = "field">a field that has been indexed as a vector field.</param>
-    /// <param name = "resultSimilarity">similarity score for result collection.</param>
-    /// <param name = "decay">decay factor for graph traversal buffer.</param>
-    /// <param name = "filter">a filter applied before the vector search.</param>
+    /// <param name="field">a field that has been indexed as a vector field.</param>
+    /// <param name="resultSimilarity">similarity score for result collection.</param>
+    /// <param name="decay">decay factor for graph traversal buffer.</param>
+    /// <param name="filter">a filter applied before the vector search.</param>
     internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter) : this(field, resultSimilarity, decay, filter, DEFAULT_STRATEGY)
     {
     }
 
     /// <summary>
-    /// Search for all (approximate) vectors above a similarity threshold using {@link
-    /// VectorSimilarityCollector}, with a caller-supplied {@link KnnSearchStrategy}. If a filter is
+    /// Search for all (approximate) vectors above a similarity threshold using <see cref="VectorSimilarityCollector"/>, with a caller-supplied <see cref="KnnSearchStrategy"/>. If a filter is
     /// applied, it traverses as many nodes as the cost of the filter, and then falls back to exact
     /// search if results are incomplete.
     /// </summary>
-    /// <param name = "field">a field that has been indexed as a vector field.</param>
-    /// <param name = "resultSimilarity">similarity score for result collection.</param>
-    /// <param name = "decay">decay factor for graph traversal buffer.</param>
-    /// <param name = "filter">a filter applied before the vector search.</param>
-    /// <param name = "searchStrategy">the {@link KnnSearchStrategy} to use during graph search. If {@code
-    ///     null}, the {@linkplain #DEFAULT_STRATEGY default strategy} is used. The underlying format
+    /// <param name="field">a field that has been indexed as a vector field.</param>
+    /// <param name="resultSimilarity">similarity score for result collection.</param>
+    /// <param name="decay">decay factor for graph traversal buffer.</param>
+    /// <param name="filter">a filter applied before the vector search.</param>
+    /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, the <see cref="DEFAULT_STRATEGY">default strategy</see> is used. The underlying format
     ///     may not support all strategies and is free to ignore the requested strategy.</param>
     internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy)
     {
@@ -71,22 +79,22 @@ public abstract class AbstractVectorSimilarityQuery : Query
     }
 
     /// <summary>
-    /// Returns a {@link KnnCollectorManager} that always builds a {@link VectorSimilarityCollector}
-    /// configured with this query's {@link #searchStrategy}.
-    ///
-    /// <p>The manager's {@code strategy} and {@code LeafReaderContext} parameters are intentionally
+    /// <para>
+    /// Returns a <see cref="KnnCollectorManager"/> that always builds a <see cref="VectorSimilarityCollector"/>
+    /// configured with this query's <c>SearchStrategy</c>.
+    /// </para>
+    /// <para>
+    /// The manager's <c>strategy</c> and <c>LeafReaderContext</c> parameters are intentionally
     /// ignored: top-k queries may override the strategy on a per-search basis, but similarity-
-    /// threshold queries pin the strategy to the query's own value at construction time so that {@link
-    /// #equals} / {@link #getSearchStrategy()} remain a faithful description of search behavior.
+    /// threshold queries pin the strategy to the query's own value at construction time so that <see cref="Equals(Query)"/> / <see cref="GetSearchStrategy()"/> remain a faithful description of search behavior.
+    /// </para>
     /// </summary>
     protected internal virtual KnnCollectorManager GetKnnCollectorManager()
     {
         return KnnCollectorManager.Create((visitLimit, _, _) => new VectorSimilarityCollector(resultSimilarity, decay, visitLimit, searchStrategy));
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>the {@link KnnSearchStrategy} used during graph search.</returns>
+    /// <returns>the <see cref="KnnSearchStrategy"/> used during graph search.</returns>
     public virtual KnnSearchStrategy GetSearchStrategy()
     {
         return searchStrategy;

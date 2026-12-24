@@ -16,6 +16,20 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// <para>
+/// VectorUtil methods implemented with Panama incubating vector API.
+/// </para>
+/// <para>
+/// Supports two system properties for correctness testing purposes only:
+/// </para>
+/// <list type="bullet">
+/// <item><description>tests.vectorsize (int)</description></item>
+/// </list>
+/// <para>
+/// Setting these properties will make this code run EXTREMELY slow!
+/// </para>
+/// </summary>
 internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 {
     // preferred vector sizes, which can be altered for testing
@@ -371,6 +385,9 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return DotProductBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b), false);
     }
 
+    /// <summary>
+    /// vectorized float dot product body
+    /// </summary>
     private static int DotProductBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
     {
         if (!(a.Length() == b.Length()))
@@ -898,6 +915,9 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return SquareDistanceBody(new ArrayLoader(a), new MemorySegmentLoader(b), false);
     }
 
+    /// <summary>
+    /// vectorized square distance body
+    /// </summary>
     private static int SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
     {
         if (!(a.Length() == b.Length()))

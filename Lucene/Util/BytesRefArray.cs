@@ -1,5 +1,18 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A simple append only random-access <see cref="BytesRef"/> array that stores full copies of the appended
+/// bytes in a <see cref="ByteBlockPool"/>.
+/// </para>
+/// <para>
+/// <b>Note: This class is not Thread-Safe!</b>
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public sealed class BytesRefArray : SortableBytesRefArray
 {
     private readonly ByteBlockPool pool;
@@ -8,7 +21,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     private int currentOffset = 0;
     private readonly Counter bytesUsed;
     /// <summary>
-    /// Creates a new {@link BytesRefArray} with a counter to track allocated bytes
+    /// Creates a new <see cref="BytesRefArray"/> with a counter to track allocated bytes
     /// </summary>
     public BytesRefArray(Counter bytesUsed)
     {
@@ -19,7 +32,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Clears this {@link BytesRefArray}
+    /// Clears this <see cref="BytesRefArray"/>
     /// </summary>
     public void Clear()
     {
@@ -32,9 +45,9 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Appends a copy of the given {@link BytesRef} to this {@link BytesRefArray}.
+    /// Appends a copy of the given <see cref="BytesRef"/> to this <see cref="BytesRefArray"/>.
     /// </summary>
-    /// <param name = "bytes">the bytes to append</param>
+    /// <param name="bytes">the bytes to append</param>
     /// <returns>the index of the appended bytes</returns>
     public int Append(BytesRef bytes)
     {
@@ -52,20 +65,20 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns the current size of this {@link BytesRefArray}
+    /// Returns the current size of this <see cref="BytesRefArray"/>
     /// </summary>
-    /// <returns>the current size of this {@link BytesRefArray}</returns>
+    /// <returns>the current size of this <see cref="BytesRefArray"/></returns>
     public int Size()
     {
         return lastElement;
     }
 
     /// <summary>
-    /// Returns the <i>n'th</i> element of this {@link BytesRefArray}
+    /// Returns the <i>n'th</i> element of this <see cref="BytesRefArray"/>
     /// </summary>
-    /// <param name = "spare">a spare {@link BytesRef} instance</param>
-    /// <param name = "index">the elements index to retrieve</param>
-    /// <returns>the <i>n'th</i> element of this {@link BytesRefArray}</returns>
+    /// <param name="spare">a spare <see cref="BytesRef"/> instance</param>
+    /// <param name="index">the elements index to retrieve</param>
+    /// <returns>the <i>n'th</i> element of this <see cref="BytesRefArray"/></returns>
     public BytesRef Get(BytesRefBuilder spare, int index)
     {
         Objects.CheckIndex(index, lastElement);
@@ -78,7 +91,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Used only by sort below, to set a {@link BytesRef} with the specified slice, avoiding copying
+    /// Used only by sort below, to set a <see cref="BytesRef"/> with the specified slice, avoiding copying
     /// bytes in the common case when the slice is contained in a single block in the byte block pool.
     /// </summary>
     private void SetBytesRef(BytesRefBuilder spare, BytesRef result, int index)
@@ -99,13 +112,13 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns a {@link SortState} representing the order of elements in this array. This is a
+    /// Returns a <see cref="SortState"/> representing the order of elements in this array. This is a
     /// non-destructive operation.
     /// </summary>
-    /// <param name = "comp">The comparator to compare {@link BytesRef}s. A radix sort optimization is available
-    ///     if the comparator implements {@link BytesRefComparator}</param>
-    /// <param name = "stable">If the sort needs to be stable</param>
-    /// <returns>A {@link SortState} that could be used in {@link BytesRefArray#iterator(SortState)}</returns>
+    /// <param name="comp">The comparator to compare <see cref="BytesRef"/>s. A radix sort optimization is available
+    ///     if the comparator implements <see cref="BytesRefComparator"/></param>
+    /// <param name="stable">If the sort needs to be stable</param>
+    /// <returns>A <see cref="SortState"/> that could be used in <see cref="BytesRefArray.GetEnumerator(SortState)"/></returns>
     public SortState Sort(IComparer<BytesRef> comp, bool stable)
     {
         int[] orderedEntries = new int[Size()];
@@ -189,7 +202,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// sugar for {@link #iterator(Comparator)} with a <code>null</code> comparator
+    /// sugar for <see cref="GetEnumerator()"/> with a <c>null</c> comparator
     /// </summary>
     public BytesRefIterator GetEnumerator()
     {
@@ -197,14 +210,18 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns a {@link BytesRefIterator} with point in time semantics. The iterator provides access
-    /// to all so far appended {@link BytesRef} instances.
-    ///
-    /// <p>If a non <code>null</code> {@link Comparator} is provided the iterator will iterate the byte
+    /// <para>
+    /// Returns a <see cref="BytesRefIterator"/> with point in time semantics. The iterator provides access
+    /// to all so far appended <see cref="BytesRef"/> instances.
+    /// </para>
+    /// <para>
+    /// If a non <c>null</c> <see cref="IComparer{T}"/> is provided the iterator will iterate the byte
     /// values in the order specified by the comparator. Otherwise the order is the same as the values
     /// were appended.
-    ///
-    /// <p>This is a non-destructive operation.
+    /// </para>
+    /// <para>
+    /// This is a non-destructive operation.
+    /// </para>
     /// </summary>
     public BytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
     {
@@ -212,8 +229,8 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// Returns an {@link IndexedBytesRefIterator} with point in time semantics. The iterator provides
-    /// access to all so far appended {@link BytesRef} instances. If a non-null sortState is specified
+    /// Returns an <see cref="IndexedBytesRefIterator"/> with point in time semantics. The iterator provides
+    /// access to all so far appended <see cref="BytesRef"/> instances. If a non-null sortState is specified
     /// then the iterator will iterate the byte values in the order of the sortState; otherwise, the
     /// order is the same as the values were appended.
     /// </summary>
@@ -284,14 +301,13 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// An extension of {@link BytesRefIterator} that allows retrieving the index of the current
+    /// An extension of <see cref="BytesRefIterator"/> that allows retrieving the index of the current
     /// element
     /// </summary>
     public interface IndexedBytesRefIterator : BytesRefIterator
     {
         /// <summary>
-        /// Returns the ordinal position of the element that was returned in the latest call of {@link
-        /// #next()}. Do not call this method if {@link #next()} is not called yet or the last call
+        /// Returns the ordinal position of the element that was returned in the latest call of <c>Next()</c>. Do not call this method if <c>Next()</c> is not called yet or the last call
         /// returned a null value.
         /// </summary>
         int Ord();

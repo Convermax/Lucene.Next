@@ -6,7 +6,7 @@ internal sealed class UpdateableDocIdSetIterator : AbstractDocIdSetIterator
 {
     private DocIdSetIterator @in = DocIdSetIterator.Empty();
     /// <summary>
-    /// Update the wrapped {@link DocIdSetIterator}. It doesn't need to be positioned on the same doc
+    /// Update the wrapped <see cref="Lucene.Search.DocIdSetIterator"/>. It doesn't need to be positioned on the same doc
     /// ID as this iterator.
     /// </summary>
     internal void Update(DocIdSetIterator iterator)

@@ -2,6 +2,44 @@ using System.Runtime.CompilerServices;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// IndexReader is an abstract class, providing an interface for accessing a point-in-time view of an
+/// index. Any changes made to the index via <see cref="IndexWriter"/> will not be visible until a new
+/// <c>IndexReader</c> is opened. It's best to use <see cref="DirectoryReader.Open(IndexWriter)"/> to
+/// obtain an <c>IndexReader</c>, if your <see cref="IndexWriter"/> is in-process. When you need to
+/// re-open to see changes to the index, it's best to use <see cref="DirectoryReader.OpenIfChanged(DirectoryReader)"/> since the new reader will share resources with
+/// the previous one when possible. Search of an index is done entirely through this abstract
+/// interface, so that any subclass which implements it is searchable.
+/// </para>
+/// <para>
+/// There are two different types of IndexReaders:
+/// </para>
+/// <list type="bullet">
+/// <item><description><see cref="LeafReader"/>: These indexes do not consist of several sub-readers, they are atomic.
+///       They support retrieval of stored fields, doc values, terms, and postings.</description></item>
+/// <item><description><see cref="CompositeReader"/>: Instances (like <see cref="DirectoryReader"/>) of this reader can only
+///       be used to get stored fields from the underlying LeafReaders, but it is not possible to
+///       directly retrieve postings. To do that, get the sub-readers via <see cref="CompositeReader.GetSequentialSubReaders"/>.</description></item>
+/// </list>
+/// <para>
+/// IndexReader instances for indexes on disk are usually constructed with a call to one of the
+/// static <c>DirectoryReader.open()</c> methods, e.g. <see cref="DirectoryReader.Open(Directory)"/>. <see cref="DirectoryReader"/> implements the
+/// <see cref="CompositeReader"/> interface, it is not possible to directly get postings.
+/// </para>
+/// <para>
+/// For efficiency, in this API documents are often referred to via <i>document numbers</i>,
+/// non-negative integers which each name a unique document in the index. These document numbers are
+/// ephemeral -- they may change as documents are added to and deleted from an index. Clients should
+/// thus not rely on a given document having the same number between sessions.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: <see cref="IndexReader"/> instances are completely thread safe, meaning multiple
+/// threads can call any of its methods, concurrently. If your application requires external
+/// synchronization, you should <b>not</b> synchronize on the <c>IndexReader</c> instance; use
+/// your own (non-Lucene) objects instead.
+/// </para>
+/// </summary>
 public abstract class IndexReader : IDisposable
 {
     private bool closed = false;
@@ -12,12 +50,14 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// A utility class that gives hooks in order to help build a cache based on the data that is
     /// contained in this index.
-    ///
-    /// <p>Example: cache the number of documents that match a query per reader.
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// Example: cache the number of documents that match a query per reader.
+    /// </para>
+    /// <code>
     /// public class QueryCountCache {
     ///
     ///   private final Query query;
@@ -48,20 +88,19 @@ public abstract class IndexReader : IDisposable
     ///   }
     ///
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public interface CacheHelper
     {
         /// <summary>
         /// Get a key that the resource can be cached on. The given entry can be compared using identity,
-        /// ie. {@link Object#equals} is implemented as {@code ==} and {@link Object#hashCode} is
-        /// implemented as {@link System#identityHashCode}.
+        /// ie. <c>object.Equals</c> is implemented as <c>==</c> and <c>object.GetHashCode</c> is
+        /// implemented as <c>System.IdentityHashCode</c>.
         /// </summary>
         IndexReader.CacheKey GetKey();
         /// <summary>
-        /// Add a {@link ClosedListener} which will be called when the resource guarded by {@link
-        /// #getKey()} is closed.
+        /// Add a <see cref="Lucene.Index.IndexReader.ClosedListener"/> which will be called when the resource guarded by <c>GetKey()</c> is closed.
         /// </summary>
         void AddClosedListener(IndexReader.ClosedListener listener);
     }
@@ -71,10 +110,10 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public sealed class CacheKey
     {
+        // only instantiable by core impls
         /// <summary>
         /// Default constructor.
         /// </summary>
-         // only instantiable by core impls
         public CacheKey()
         {
         }
@@ -83,7 +122,7 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// A listener that is called when a resource gets closed.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <summary>
     /// Invoked when the resource (segment core, or index reader) that is being cached on is closed.
     /// </summary>
@@ -92,7 +131,7 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// For test framework use only.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected virtual void NotifyReaderClosedListeners()
     {
     }
@@ -110,15 +149,13 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// Expert: increments the refCount of this IndexReader instance. RefCounts are used to determine
     /// when a reader can be closed safely, i.e. as soon as there are no more references. Be sure to
-    /// always call a corresponding {@link #decRef}, in a finally clause; otherwise the reader may
-    /// never be closed. Note that {@link #close} simply calls decRef(), which means that the
-    /// IndexReader will not really be closed until {@link #decRef} has been called for all outstanding
+    /// always call a corresponding <see cref="DecRef"/>, in a finally clause; otherwise the reader may
+    /// never be closed. Note that <see cref="Dispose"/> simply calls decRef(), which means that the
+    /// IndexReader will not really be closed until <see cref="DecRef"/> has been called for all outstanding
     /// references.
     /// </summary>
-    /// <remarks>
-    /// @see#decRef
-    /// @see#tryIncRef
-    /// </remarks>
+    /// <seealso cref="DecRef"/>
+    /// <seealso cref="TryIncRef"/>
     public void IncRef()
     {
         if (!TryIncRef())
@@ -128,22 +165,23 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Expert: increments the refCount of this IndexReader instance only if the IndexReader has not
-    /// been closed yet and returns <code>true</code> iff the refCount was successfully incremented,
-    /// otherwise <code>false</code>. If this method returns <code>false</code> the reader is either
+    /// been closed yet and returns <c>true</c> iff the refCount was successfully incremented,
+    /// otherwise <c>false</c>. If this method returns <c>false</c> the reader is either
     /// already closed or is currently being closed. Either way this reader instance shouldn't be used
-    /// by an application unless <code>true</code> is returned.
-    ///
-    /// <p>RefCounts are used to determine when a reader can be closed safely, i.e. as soon as there
-    /// are no more references. Be sure to always call a corresponding {@link #decRef}, in a finally
-    /// clause; otherwise the reader may never be closed. Note that {@link #close} simply calls
-    /// decRef(), which means that the IndexReader will not really be closed until {@link #decRef} has
+    /// by an application unless <c>true</c> is returned.
+    /// </para>
+    /// <para>
+    /// RefCounts are used to determine when a reader can be closed safely, i.e. as soon as there
+    /// are no more references. Be sure to always call a corresponding <see cref="DecRef"/>, in a finally
+    /// clause; otherwise the reader may never be closed. Note that <see cref="Dispose"/> simply calls
+    /// decRef(), which means that the IndexReader will not really be closed until <see cref="DecRef"/> has
     /// been called for all outstanding references.
+    /// </para>
     /// </summary>
-    /// <remarks>
-    /// @see#decRef
-    /// @see#incRef
-    /// </remarks>
+    /// <seealso cref="DecRef"/>
+    /// <seealso cref="IncRef"/>
     public bool TryIncRef()
     {
         int count;
@@ -162,8 +200,8 @@ public abstract class IndexReader : IDisposable
     /// Expert: decreases the refCount of this IndexReader instance. If the refCount drops to 0, then
     /// this reader is closed. If an exception is hit, the refCount is unchanged.
     /// </summary>
-    /// <exception cref = "IOException">in case an IOException occurs in doClose()</exception>
-    /// <remarks>@see#incRef</remarks>
+    /// <exception cref="IOException">in case an IOException occurs in doClose()</exception>
+    /// <seealso cref="IncRef"/>
     public void DecRef()
     {
         // only check refcount here (don't call ensureOpen()), so we can
@@ -208,10 +246,13 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>{@code IndexReader} subclasses are not allowed to implement equals/hashCode, so methods are
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <c>IndexReader</c> subclasses are not allowed to implement equals/hashCode, so methods are
     /// declared final.
+    /// </para>
     /// </summary>
     public override bool Equals(object obj)
     {
@@ -219,10 +260,13 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>{@code IndexReader} subclasses are not allowed to implement equals/hashCode, so methods are
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <c>IndexReader</c> subclasses are not allowed to implement equals/hashCode, so methods are
     /// declared final.
+    /// </para>
     /// </summary>
     public override int GetHashCode()
     {
@@ -230,28 +274,34 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
-    /// Returns a {@link TermVectors} reader for the term vectors of this index.
-    ///
-    /// <p>This call never returns {@code null}, even if no term vectors were indexed. The returned
+    /// <para>
+    /// Returns a <see cref="Lucene.Index.TermVectors"/> reader for the term vectors of this index.
+    /// </para>
+    /// <para>
+    /// This call never returns <c>null</c>, even if no term vectors were indexed. The returned
     /// instance should only be used by a single thread.
-    ///
-    /// <p>Example:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// Example:
+    /// </para>
+    /// <code>
     /// TopDocs hits = searcher.search(query, 10);
     /// TermVectors termVectors = reader.termVectors();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Fields vector = termVectors.get(hit.doc);
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
-    /// <exception cref = "IOException">If there is a low-level IO error</exception>
+    /// <exception cref="IOException">If there is a low-level IO error</exception>
     public abstract TermVectors TermVectors();
     /// <summary>
+    /// <para>
     /// Returns the number of documents in this index.
-    ///
-    /// <p><b>NOTE</b>: This operation may run in O(maxDoc). Implementations that can't return this
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: This operation may run in O(maxDoc). Implementations that can't return this
     /// number in constant-time should cache it.
+    /// </para>
     /// </summary>
     public abstract int NumDocs();
     /// <summary>
@@ -261,9 +311,12 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public abstract int MaxDoc();
     /// <summary>
+    /// <para>
     /// Returns the number of deleted documents.
-    ///
-    /// <p><b>NOTE</b>: This operation may run in O(maxDoc).
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: This operation may run in O(maxDoc).
+    /// </para>
     /// </summary>
     public int NumDeletedDocs()
     {
@@ -271,26 +324,29 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
-    /// Returns a {@link StoredFields} reader for the stored fields of this index.
-    ///
-    /// <p>This call never returns {@code null}, even if no stored fields were indexed. The returned
+    /// <para>
+    /// Returns a <see cref="Lucene.Index.StoredFields"/> reader for the stored fields of this index.
+    /// </para>
+    /// <para>
+    /// This call never returns <c>null</c>, even if no stored fields were indexed. The returned
     /// instance should only be used by a single thread.
-    ///
-    /// <p>Example:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// Example:
+    /// </para>
+    /// <code>
     /// TopDocs hits = searcher.search(query, 10);
     /// StoredFields storedFields = reader.storedFields();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Document doc = storedFields.document(hit.doc);
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
-    /// <exception cref = "IOException">If there is a low-level IO error</exception>
+    /// <exception cref="IOException">If there is a low-level IO error</exception>
     public abstract StoredFields StoredFields();
     /// <summary>
     /// Returns true if any documents have been deleted. Implementers should consider overriding this
-    /// method if {@link #maxDoc()} or {@link #numDocs()} are not constant-time operations.
+    /// method if <see cref="MaxDoc()"/> or <see cref="NumDocs()"/> are not constant-time operations.
     /// </summary>
     public virtual bool HasDeletions()
     {
@@ -319,71 +375,78 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public abstract void DoClose();
     /// <summary>
-    /// Expert: Returns the root {@link IndexReaderContext} for this {@link IndexReader}'s sub-reader
+    /// <para>
+    /// Expert: Returns the root <see cref="IndexReaderContext"/> for this <see cref="IndexReader"/>'s sub-reader
     /// tree.
-    ///
-    /// <p>Iff this reader is composed of sub readers, i.e. this reader being a composite reader, this
-    /// method returns a {@link CompositeReaderContext} holding the reader's direct children as well as
-    /// a view of the reader tree's atomic leaf contexts. All sub- {@link IndexReaderContext} instances
+    /// </para>
+    /// <para>
+    /// Iff this reader is composed of sub readers, i.e. this reader being a composite reader, this
+    /// method returns a <see cref="CompositeReaderContext"/> holding the reader's direct children as well as
+    /// a view of the reader tree's atomic leaf contexts. All sub- <see cref="IndexReaderContext"/> instances
     /// referenced from this readers top-level context are private to this reader and are not shared
     /// with another context tree. For example, IndexSearcher uses this API to drive searching by one
     /// atomic leaf reader at a time. If this reader is not composed of child readers, this method
-    /// returns an {@link LeafReaderContext}.
-    ///
-    /// <p>Note: Any of the sub-{@link CompositeReaderContext} instances referenced from this top-level
-    /// context do not support {@link CompositeReaderContext#leaves()}. Only the top-level context
+    /// returns an <see cref="LeafReaderContext"/>.
+    /// </para>
+    /// <para>
+    /// Note: Any of the sub-<see cref="CompositeReaderContext"/> instances referenced from this top-level
+    /// context do not support <see cref="CompositeReaderContext.Leaves()"/>. Only the top-level context
     /// maintains the convenience leaf-view for performance reasons.
+    /// </para>
     /// </summary>
     public abstract IndexReaderContext GetContext();
     /// <summary>
     /// Returns the reader's leaves, or itself if this reader is atomic. This is a convenience method
-    /// calling {@code this.getContext().leaves()}.
+    /// calling <c>this.getContext().leaves()</c>.
     /// </summary>
-    /// <remarks>@seeIndexReaderContext#leaves()</remarks>
+    /// <seealso cref="IndexReaderContext.Leaves()"/>
     public IList<LeafReaderContext> Leaves()
     {
         return GetContext().Leaves();
     }
 
     /// <summary>
-    /// Optional method: Return a {@link CacheHelper} that can be used to cache based on the content of
+    /// <para>
+    /// Optional method: Return a <see cref="CacheHelper"/> that can be used to cache based on the content of
     /// this reader. Two readers that have different data or different sets of deleted documents will
     /// be considered different.
-    ///
-    /// <p>A return value of {@code null} indicates that this reader is not suited for caching, which
+    /// </para>
+    /// <para>
+    /// A return value of <c>null</c> indicates that this reader is not suited for caching, which
     /// is typically the case for short-lived wrappers that alter the content of the wrapped reader.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public abstract CacheHelper GetReaderCacheHelper();
     /// <summary>
-    /// Returns the number of documents containing the <code>term</code>. This method returns 0 if the
+    /// Returns the number of documents containing the <c>term</c>. This method returns 0 if the
     /// term or field does not exists. This method does not take into account deleted documents that
     /// have not yet been merged away.
     /// </summary>
-    /// <remarks>@seeTermsEnum#docFreq()</remarks>
+    /// <seealso cref="TermsEnum.DocFreq()"/>
     public abstract int DocFreq(Term term);
     /// <summary>
-    /// Returns the total number of occurrences of {@code term} across all documents (the sum of the
+    /// Returns the total number of occurrences of <c>term</c> across all documents (the sum of the
     /// freq() for each doc that has this term). Note that, like other term measures, this measure does
     /// not take deleted documents into account.
     /// </summary>
     public abstract long TotalTermFreq(Term term);
     /// <summary>
-    /// Returns the sum of {@link TermsEnum#docFreq()} for all terms in this field. Note that, just
+    /// Returns the sum of <see cref="TermsEnum.DocFreq()"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    /// <remarks>@seeTerms#getSumDocFreq()</remarks>
+    /// <seealso cref="Terms.GetSumDocFreq()"/>
     public abstract long GetSumDocFreq(string field);
     /// <summary>
     /// Returns the number of documents that have at least one term for this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    /// <remarks>@seeTerms#getDocCount()</remarks>
+    /// <seealso cref="Terms.GetDocCount()"/>
     public abstract int GetDocCount(string field);
     /// <summary>
-    /// Returns the sum of {@link TermsEnum#totalTermFreq} for all terms in this field. Note that, just
+    /// Returns the sum of <see cref="TermsEnum.TotalTermFreq"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    /// <remarks>@seeTerms#getSumTotalTermFreq()</remarks>
+    /// <seealso cref="Terms.GetSumTotalTermFreq()"/>
     public abstract long GetSumTotalTermFreq(string field);
 }

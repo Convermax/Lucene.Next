@@ -7,6 +7,11 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// Implementation of "recursive graph bisection", also called "bipartite graph partitioning" and
+/// often abbreviated BP, an approach to doc ID assignment that aims at reducing the sum of the log
+/// gap between consecutive neighbor node ids. See <see cref="BPIndexReorderer"/>.
+/// </summary>
 public class BpVectorReorderer : AbstractBPReorderer
 {
     /*
@@ -551,7 +556,7 @@ public class BpVectorReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Expert: Compute the {@link DocMap} that holds the new vector ordinal numbering.
+    /// Expert: Compute the <see cref="DocMap"/> that holds the new vector ordinal numbering.
     /// </summary>
     internal virtual Lucene.Index.Sorter.DocMap ComputeValueMap(FloatVectorValues vectors, VectorSimilarityFunction vectorScore, TaskExecutor executor)
     {
@@ -599,7 +604,7 @@ public class BpVectorReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Returns true if, and only if, the given {@link IntsRef} is sorted.
+    /// Returns true if, and only if, the given <see cref="IntsRef"/> is sorted.
     /// </summary>
     private static bool Sorted(IntsRef intsRef)
     {

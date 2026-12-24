@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class provides access to per-document floating point vector values indexed as <see cref="Lucene.Documents.KnnByteVectorField"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class ByteVectorValues : KnnVectorValues
 {
     /// <summary>
@@ -21,11 +25,9 @@ public abstract class ByteVectorValues : KnnVectorValues
     /// <summary>
     /// Checks the Vector Encoding of a field
     /// </summary>
-    /// <exception cref = "IllegalStateException">if {@code field} has vectors, but using a different encoding</exception>
-    /// <remarks>
-    /// @lucene.internal
-    /// @lucene.experimental
-    /// </remarks>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has vectors, but using a different encoding</exception>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.
+    /// This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static void CheckField(LeafReader @in, string field)
     {
         FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
@@ -36,28 +38,27 @@ public abstract class ByteVectorValues : KnnVectorValues
     }
 
     /// <summary>
-    /// Return a {@link VectorScorer} for the given query vector. When the underlying format quantizes
-    /// the vectors, this will return a {@link VectorScorer} that scores against the quantized vectors.
+    /// Return a <see cref="VectorScorer"/> for the given query vector. When the underlying format quantizes
+    /// the vectors, this will return a <see cref="VectorScorer"/> that scores against the quantized vectors.
     /// </summary>
-    /// <param name = "query">the query vector</param>
-    /// <returns>a {@link VectorScorer} instance or null</returns>
+    /// <param name="query">the query vector</param>
+    /// <returns>a <see cref="VectorScorer"/> instance or null</returns>
     public virtual VectorScorer Scorer(byte[] query)
     {
         throw new NotSupportedException();
     }
 
     /// <summary>
-    /// Rescore using the given query vector and the current {@link ByteVectorValues}. This is unique
+    /// Rescore using the given query vector and the current <see cref="ByteVectorValues"/>. This is unique
     /// from scorer() in that it is explicitly for rescoring an existing set of hits and thus will
     /// often utilize the highest fidelity scoring algorithm available. This is useful when the initial
     /// search used a quantized index or an approximate scoring algorithm, and now we want to rescore
-    /// the hits using the full fidelity vectors. The default implementation is to call {@link
-    /// #scorer(byte[])} assuming that the scorer is already the highest fidelity implementation
+    /// the hits using the full fidelity vectors. The default implementation is to call <see cref="Scorer(byte[])"/> assuming that the scorer is already the highest fidelity implementation
     /// available.
     /// </summary>
-    /// <param name = "target">the query vector</param>
-    /// <returns>a {@link VectorScorer} instance or null</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <param name="target">the query vector</param>
+    /// <returns>a <see cref="VectorScorer"/> instance or null</returns>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public virtual VectorScorer Rescorer(byte[] target)
     {
         return Scorer(target);
@@ -69,11 +70,11 @@ public abstract class ByteVectorValues : KnnVectorValues
     }
 
     /// <summary>
-    /// Creates a {@link ByteVectorValues} from a list of byte arrays.
+    /// Creates a <see cref="ByteVectorValues"/> from a list of byte arrays.
     /// </summary>
-    /// <param name = "vectors">the list of byte arrays</param>
-    /// <param name = "dim">the dimension of the vectors</param>
-    /// <returns>a {@link ByteVectorValues} instance</returns>
+    /// <param name="vectors">the list of byte arrays</param>
+    /// <param name="dim">the dimension of the vectors</param>
+    /// <returns>a <see cref="ByteVectorValues"/> instance</returns>
     public static ByteVectorValues FromBytes(IList<byte[]> vectors, int dim)
     {
         return new AnonymousByteVectorValues(vectors, dim);

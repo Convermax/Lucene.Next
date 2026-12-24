@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// Assigns a payload to a token based on the <c>Lucene.Analysis.TokenAttributes.TypeAttribute</c>
+/// </summary>
 public class NumericPayloadTokenFilter : TokenFilter
 {
     private readonly string typeMatch;

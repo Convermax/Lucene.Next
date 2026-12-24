@@ -2,6 +2,12 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// Acts like a forever growing char[] as you read characters into it from the provided reader, but
+/// internally it uses a circular buffer to only hold the characters that haven't been freed yet.
+/// This is like a PushbackReader, except you don't have to specify up-front the max size of the
+/// buffer, but you do have to periodically call <c>FreeBefore</c>.
+/// </summary>
 public sealed class RollingCharBuffer
 {
     private TextReader reader;

@@ -2,6 +2,16 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Hi;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="HindiNormalizer"/> to normalize the orthography.
+/// </para>
+/// <para>
+/// In some cases the normalization may cause unrelated terms to conflate, so to prevent terms
+/// from being normalized use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// </summary>
+/// <seealso cref="HindiNormalizer"/>
 public sealed class HindiNormalizationFilter : TokenFilter
 {
     private readonly HindiNormalizer normalizer = new HindiNormalizer();

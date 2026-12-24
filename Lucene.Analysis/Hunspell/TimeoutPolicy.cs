@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A strategy determining what to do when Hunspell API calls take too much time
+/// </summary>
 public enum TimeoutPolicy
 {
     /// <summary>
@@ -11,7 +14,7 @@ public enum TimeoutPolicy
     /// </summary>
     RETURN_PARTIAL_RESULT,
     /// <summary>
-    /// Throw an exception (e.g. {@link SuggestionTimeoutException}) to make it more clear to the
+    /// Throw an exception (e.g. <see cref="SuggestionTimeoutException"/>) to make it more clear to the
     /// caller that the timeout happened and the returned results might not be reliable or
     /// reproducible.
     /// </summary>

@@ -2,6 +2,10 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// A ConditionalTokenFilter that only applies its wrapped filters to tokens that are not contained
+/// in a protected set.
+/// </summary>
 public class ProtectedTermFilter : ConditionalTokenFilter
 {
     private readonly CharArraySet protectedTerms;

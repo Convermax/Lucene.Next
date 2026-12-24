@@ -5,10 +5,23 @@ using static Lucene.Analysis.Standard.StandardTokenizer;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// <para>
+/// An abstract base class for simple, character-oriented tokenizers.
+/// </para>
+/// <para>
+/// The base class also provides factories to create instances of <c>CharTokenizer</c> using Java
+/// 8 lambdas or method references. It is possible to create an instance which behaves exactly like
+/// <see cref="Lucene.Analysis.Core.LetterTokenizer"/>:
+/// </para>
+/// <code>
+/// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(Character::isLetter);
+/// </code>
+/// </summary>
 public abstract class CharTokenizer : Tokenizer
 {
     /// <summary>
-    /// Creates a new {@link CharTokenizer} instance
+    /// Creates a new <see cref="Lucene.Analysis.Util.CharTokenizer"/> instance
     /// </summary>
     public CharTokenizer()
     {
@@ -17,9 +30,9 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new {@link CharTokenizer} instance
+    /// Creates a new <see cref="Lucene.Analysis.Util.CharTokenizer"/> instance
     /// </summary>
-    /// <param name = "factory">the attribute factory to use for this {@link Tokenizer}</param>
+    /// <param name="factory">the attribute factory to use for this <see cref="Lucene.Analysis.Tokenizer"/></param>
     public CharTokenizer(AttributeFactory factory) : base(factory)
     {
         Init();
@@ -27,12 +40,12 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new {@link CharTokenizer} instance
+    /// Creates a new <see cref="Lucene.Analysis.Util.CharTokenizer"/> instance
     /// </summary>
-    /// <param name = "factory">the attribute factory to use for this {@link Tokenizer}</param>
-    /// <param name = "maxTokenLen">maximum token length the tokenizer will emit. Must be greater than 0 and
+    /// <param name="factory">the attribute factory to use for this <see cref="Lucene.Analysis.Tokenizer"/></param>
+    /// <param name="maxTokenLen">maximum token length the tokenizer will emit. Must be greater than 0 and
     ///     less than MAX_TOKEN_LENGTH_LIMIT (1024*1024)</param>
-    /// <exception cref = "IllegalArgumentException">if maxTokenLen is invalid.</exception>
+    /// <exception cref="ArgumentException">if maxTokenLen is invalid.</exception>
     public CharTokenizer(AttributeFactory factory, int maxTokenLen) : base(factory)
     {
         Init();
@@ -51,15 +64,17 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     /// <summary>
+    /// <para>
     /// Creates a new instance of CharTokenizer using a custom predicate, supplied as method reference
-    /// or lambda expression. The predicate should return {@code true} for all valid token characters.
-    ///
-    /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
-    /// to create an instance which behaves exactly as {@link LetterTokenizer} is:
-    ///
-    /// <pre><code class="language-java">
+    /// or lambda expression. The predicate should return <c>true</c> for all valid token characters.
+    /// </para>
+    /// <para>
+    /// This factory is intended to be used with lambdas or method references. E.g., an elegant way
+    /// to create an instance which behaves exactly as <see cref="Lucene.Analysis.Core.LetterTokenizer"/> is:
+    /// </para>
+    /// <code>
     /// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(Character::isLetter);
-    /// </code></pre>
+    /// </code>
     /// </summary>
     public static CharTokenizer FromTokenCharPredicate(Func<int, bool> tokenCharPredicate)
     {
@@ -67,16 +82,18 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     /// <summary>
+    /// <para>
     /// Creates a new instance of CharTokenizer with the supplied attribute factory using a custom
     /// predicate, supplied as method reference or lambda expression. The predicate should return
-    /// {@code true} for all valid token characters.
-    ///
-    /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
-    /// to create an instance which behaves exactly as {@link LetterTokenizer} is:
-    ///
-    /// <pre><code class="language-java">
+    /// <c>true</c> for all valid token characters.
+    /// </para>
+    /// <para>
+    /// This factory is intended to be used with lambdas or method references. E.g., an elegant way
+    /// to create an instance which behaves exactly as <see cref="Lucene.Analysis.Core.LetterTokenizer"/> is:
+    /// </para>
+    /// <code>
     /// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(factory, Character::isLetter);
-    /// </code></pre>
+    /// </code>
     /// </summary>
     public static CharTokenizer FromTokenCharPredicate(AttributeFactory factory, Func<int, bool> tokenCharPredicate)
     {
@@ -99,17 +116,19 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     /// <summary>
+    /// <para>
     /// Creates a new instance of CharTokenizer using a custom predicate, supplied as method reference
-    /// or lambda expression. The predicate should return {@code true} for all valid token separator
+    /// or lambda expression. The predicate should return <c>true</c> for all valid token separator
     /// characters. This method is provided for convenience to easily use predicates that are negated
     /// (they match the separator characters, not the token characters).
-    ///
-    /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
-    /// to create an instance which behaves exactly as {@link WhitespaceTokenizer} is:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// This factory is intended to be used with lambdas or method references. E.g., an elegant way
+    /// to create an instance which behaves exactly as <see cref="Lucene.Analysis.Core.WhitespaceTokenizer"/> is:
+    /// </para>
+    /// <code>
     /// Tokenizer tok = CharTokenizer.fromSeparatorCharPredicate(Character::isWhitespace);
-    /// </code></pre>
+    /// </code>
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(Func<int, bool> separatorCharPredicate)
     {
@@ -117,16 +136,18 @@ public abstract class CharTokenizer : Tokenizer
     }
 
     /// <summary>
+    /// <para>
     /// Creates a new instance of CharTokenizer with the supplied attribute factory using a custom
     /// predicate, supplied as method reference or lambda expression. The predicate should return
-    /// {@code true} for all valid token separator characters.
-    ///
-    /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
-    /// to create an instance which behaves exactly as {@link WhitespaceTokenizer} is:
-    ///
-    /// <pre><code class="language-java">
+    /// <c>true</c> for all valid token separator characters.
+    /// </para>
+    /// <para>
+    /// This factory is intended to be used with lambdas or method references. E.g., an elegant way
+    /// to create an instance which behaves exactly as <see cref="Lucene.Analysis.Core.WhitespaceTokenizer"/> is:
+    /// </para>
+    /// <code>
     /// Tokenizer tok = CharTokenizer.fromSeparatorCharPredicate(factory, Character::isWhitespace);
-    /// </code></pre>
+    /// </code>
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(AttributeFactory factory, Func<int, bool> separatorCharPredicate)
     {

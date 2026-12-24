@@ -3,6 +3,17 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A concrete implementation of <see cref="ShapeDocValues"/> for storing binary doc value representation
+/// of <see cref="LatLonShape"/> geometries in a <see cref="LatLonShapeDocValuesField"/>
+/// </para>
+/// <para>
+/// Note: This class cannot be instantiated directly. See <see cref="LatLonShape"/> for factory API
+/// based on different geometries.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class LatLonShapeDocValues : ShapeDocValues
 {
     /// <summary>

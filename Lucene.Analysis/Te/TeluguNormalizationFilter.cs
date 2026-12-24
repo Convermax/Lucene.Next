@@ -2,6 +2,17 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Te;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="TeluguNormalizer"/> to normalize the orthography.
+/// </para>
+/// <para>
+/// In some cases the normalization may cause unrelated terms to conflate, so to prevent terms
+/// from being normalized use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
+/// <seealso cref="TeluguNormalizer"/>
 public sealed class TeluguNormalizationFilter : TokenFilter
 {
     private readonly TeluguNormalizer normalizer = new TeluguNormalizer();

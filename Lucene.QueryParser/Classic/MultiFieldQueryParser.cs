@@ -4,30 +4,35 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Classic;
 
+/// <summary>
+/// A QueryParser which constructs queries to search multiple fields.
+/// </summary>
 public class MultiFieldQueryParser : QueryParser
 {
     protected string[] fields;
     protected Dictionary<string, float> boosts;
     /// <summary>
+    /// <para>
     /// Creates a MultiFieldQueryParser. Allows passing of a map with term to Boost, and the boost to
     /// apply to each term.
-    ///
-    /// <p>It will, when parse(String query) is called, construct a query like this (assuming the query
-    /// consists of two terms and you specify the two fields <code>title</code> and <code>body</code>):
+    /// </para>
+    /// <para>
+    /// It will, when parse(String query) is called, construct a query like this (assuming the query
+    /// consists of two terms and you specify the two fields <c>title</c> and <c>body</c>):
+    /// </para>
     /// <code>
     /// (title:term1 body:term1) (title:term2 body:term2)
     /// </code>
-    ///
-    /// <p>When setDefaultOperator(AND_OPERATOR) is set, the result will be: <code>
-    /// +(title:term1 body:term1) +(title:term2 body:term2)
-    /// </code>
-    ///
-    /// <p>When you pass a boost (title=&gt;5 body=&gt;10) you can get <code>
-    /// +(title:term1^5.0 body:term1^10.0) +(title:term2^5.0 body:term2^10.0)
-    /// </code>
-    ///
-    /// <p>In other words, all the query's terms must appear, but it doesn't matter in what fields they
+    /// <para>
+    /// When setDefaultOperator(AND_OPERATOR) is set, the result will be: <c>+(title:term1 body:term1) +(title:term2 body:term2)</c>
+    /// </para>
+    /// <para>
+    /// When you pass a boost (title=&gt;5 body=&gt;10) you can get <c>+(title:term1^5.0 body:term1^10.0) +(title:term2^5.0 body:term2^10.0)</c>
+    /// </para>
+    /// <para>
+    /// In other words, all the query's terms must appear, but it doesn't matter in what fields they
     /// appear.
+    /// </para>
     /// </summary>
     public MultiFieldQueryParser(string[] fields, Analyzer analyzer, Dictionary<string, float> boosts) : this(fields, analyzer)
     {
@@ -35,20 +40,23 @@ public class MultiFieldQueryParser : QueryParser
     }
 
     /// <summary>
+    /// <para>
     /// Creates a MultiFieldQueryParser.
-    ///
-    /// <p>It will, when parse(String query) is called, construct a query like this (assuming the query
-    /// consists of two terms and you specify the two fields <code>title</code> and <code>body</code>):
+    /// </para>
+    /// <para>
+    /// It will, when parse(String query) is called, construct a query like this (assuming the query
+    /// consists of two terms and you specify the two fields <c>title</c> and <c>body</c>):
+    /// </para>
     /// <code>
     /// (title:term1 body:term1) (title:term2 body:term2)
     /// </code>
-    ///
-    /// <p>When setDefaultOperator(AND_OPERATOR) is set, the result will be: <code>
-    /// +(title:term1 body:term1) +(title:term2 body:term2)
-    /// </code>
-    ///
-    /// <p>In other words, all the query's terms must appear, but it doesn't matter in what fields they
+    /// <para>
+    /// When setDefaultOperator(AND_OPERATOR) is set, the result will be: <c>+(title:term1 body:term1) +(title:term2 body:term2)</c>
+    /// </para>
+    /// <para>
+    /// In other words, all the query's terms must appear, but it doesn't matter in what fields they
     /// appear.
+    /// </para>
     /// </summary>
     public MultiFieldQueryParser(string[] fields, Analyzer analyzer) : base(null, analyzer)
     {
@@ -353,10 +361,10 @@ public class MultiFieldQueryParser : QueryParser
         return ApplyBoost(q, field);
     }
 
+    // TODO: investigate more general approach by default, e.g. DisjunctionMaxQuery?
     /// <summary>
     /// Creates a multifield query
     /// </summary>
-     // TODO: investigate more general approach by default, e.g. DisjunctionMaxQuery?
     protected virtual Query GetMultiFieldQuery(IList<Query> queries)
     {
         if (queries.IsEmpty())
@@ -375,21 +383,21 @@ public class MultiFieldQueryParser : QueryParser
     }
 
     /// <summary>
+    /// <para>
     /// Parses a query which searches on the fields specified.
-    ///
-    /// <p>If x fields are specified, this effectively constructs:
-    ///
-    /// <pre>
+    /// </para>
+    /// <para>
+    /// If x fields are specified, this effectively constructs:
+    /// </para>
     /// <code>
     /// (field1:query1) (field2:query2) (field3:query3)...(fieldx:queryx)
     /// </code>
-    /// </pre>
     /// </summary>
-    /// <param name = "queries">Queries strings to parse</param>
-    /// <param name = "fields">Fields to search on</param>
-    /// <param name = "analyzer">Analyzer to use</param>
-    /// <exception cref = "ParseException">if query parsing fails</exception>
-    /// <exception cref = "IllegalArgumentException">if the length of the queries array differs from the length of
+    /// <param name="queries">Queries strings to parse</param>
+    /// <param name="fields">Fields to search on</param>
+    /// <param name="analyzer">Analyzer to use</param>
+    /// <exception cref="FormatException">if query parsing fails</exception>
+    /// <exception cref="ArgumentException">if the length of the queries array differs from the length of
     ///     the fields array</exception>
     public static Query Parse(string[] queries, string[] fields, Analyzer analyzer)
     {
@@ -410,12 +418,13 @@ public class MultiFieldQueryParser : QueryParser
     }
 
     /// <summary>
+    /// <para>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    ///
-    /// <p>Usage:
-    ///
-    /// <pre class="prettyprint">
+    /// </para>
+    /// <para>
+    /// Usage:
+    /// </para>
     /// <code>
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
@@ -423,22 +432,19 @@ public class MultiFieldQueryParser : QueryParser
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse("query", fields, flags, analyzer);
     /// </code>
-    /// </pre>
-    ///
-    /// <p>The code above would construct a query:
-    ///
-    /// <pre>
+    /// <para>
+    /// The code above would construct a query:
+    /// </para>
     /// <code>
     /// (filename:query) +(contents:query) -(description:query)
     /// </code>
-    /// </pre>
     /// </summary>
-    /// <param name = "query">Query string to parse</param>
-    /// <param name = "fields">Fields to search on</param>
-    /// <param name = "flags">Flags describing the fields</param>
-    /// <param name = "analyzer">Analyzer to use</param>
-    /// <exception cref = "ParseException">if query parsing fails</exception>
-    /// <exception cref = "IllegalArgumentException">if the length of the fields array differs from the length of
+    /// <param name="query">Query string to parse</param>
+    /// <param name="fields">Fields to search on</param>
+    /// <param name="flags">Flags describing the fields</param>
+    /// <param name="analyzer">Analyzer to use</param>
+    /// <exception cref="FormatException">if query parsing fails</exception>
+    /// <exception cref="ArgumentException">if the length of the fields array differs from the length of
     ///     the flags array</exception>
     public static Query Parse(string query, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
     {
@@ -459,12 +465,13 @@ public class MultiFieldQueryParser : QueryParser
     }
 
     /// <summary>
+    /// <para>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    ///
-    /// <p>Usage:
-    ///
-    /// <pre class="prettyprint">
+    /// </para>
+    /// <para>
+    /// Usage:
+    /// </para>
     /// <code>
     /// String[] query = {"query1", "query2", "query3"};
     /// String[] fields = {"filename", "contents", "description"};
@@ -473,22 +480,19 @@ public class MultiFieldQueryParser : QueryParser
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
     /// </code>
-    /// </pre>
-    ///
-    /// <p>The code above would construct a query:
-    ///
-    /// <pre>
+    /// <para>
+    /// The code above would construct a query:
+    /// </para>
     /// <code>
     /// (filename:query1) +(contents:query2) -(description:query3)
     /// </code>
-    /// </pre>
     /// </summary>
-    /// <param name = "queries">Queries string to parse</param>
-    /// <param name = "fields">Fields to search on</param>
-    /// <param name = "flags">Flags describing the fields</param>
-    /// <param name = "analyzer">Analyzer to use</param>
-    /// <exception cref = "ParseException">if query parsing fails</exception>
-    /// <exception cref = "IllegalArgumentException">if the length of the queries, fields, and flags array differ</exception>
+    /// <param name="queries">Queries string to parse</param>
+    /// <param name="fields">Fields to search on</param>
+    /// <param name="flags">Flags describing the fields</param>
+    /// <param name="analyzer">Analyzer to use</param>
+    /// <exception cref="FormatException">if query parsing fails</exception>
+    /// <exception cref="ArgumentException">if the length of the queries, fields, and flags array differ</exception>
     public static Query Parse(string[] queries, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
     {
         if (!(queries.Length == fields.Length && queries.Length == flags.Length))

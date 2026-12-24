@@ -3,22 +3,27 @@ using Lucene.Codecs;
 namespace Lucene.Index;
 
 /// <summary>
-/// A doc values producer whose iterators cover only {@code [start, end)} of the segment.
-///
-/// <p>Marking the other documents deleted is not enough to keep a merge from reading them. A merge
-/// walks each field's values with {@link DocValuesIterator#nextDoc()} and drops whatever the
-/// document map sends to {@code -1}, so the values are decoded first and discarded afterwards; an
+/// <para>
+/// A doc values producer whose iterators cover only <c>[start, end)</c> of the segment.
+/// </para>
+/// <para>
+/// Marking the other documents deleted is not enough to keep a merge from reading them. A merge
+/// walks each field's values with <c>DocValuesIterator.NextDoc()</c> and drops whatever the
+/// document map sends to <c>-1</c>, so the values are decoded first and discarded afterwards; an
 /// output of a partitioned merge that wants a twentieth of the segment still pays for all of it, and
 /// k outputs pay k times over. Seeking to the range and stopping at its end turns that back into one
 /// read of the whole segment shared between the outputs.
-///
-/// <p>Only the iteration is restricted. The value space -- the term dictionary behind a sorted field
+/// </para>
+/// <para>
+/// Only the iteration is restricted. The value space -- the term dictionary behind a sorted field
 /// and the ordinals into it -- is left whole, because a merge builds its ordinal map from it and
 /// expects the same dictionary a full reader would have shown.
-///
-/// <p>The five kinds of doc values differ only in the values they hand back, and not at all in how
+/// </para>
+/// <para>
+/// The five kinds of doc values differ only in the values they hand back, and not at all in how
 /// they are iterated, so each one below is Lucene's plain filter for its kind with the iteration
-/// taken over by a shared {@link RangeCursor}.
+/// taken over by a shared <see cref="Lucene.Index.DocRangeDocValuesProducer.RangeCursor"/>.
+/// </para>
 /// </summary>
 internal sealed class DocRangeDocValuesProducer : DocValuesProducer
 {
@@ -34,7 +39,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
     }
 
     /// <summary>
-    /// Iteration restricted to {@code [start, end)}, over any kind of doc values.
+    /// Iteration restricted to <c>[start, end)</c>, over any kind of doc values.
     /// </summary>
     private sealed class RangeCursor
     {

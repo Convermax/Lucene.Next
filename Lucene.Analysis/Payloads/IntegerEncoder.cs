@@ -2,6 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// <para>
+/// Encode a character array Integer as a <see cref="BytesRef"/>.
+/// </para>
+/// <para>
+/// See <c>Lucene.Analysis.Payloads.PayloadHelper.EncodeInt(int, byte[], int)</c>.
+/// </para>
+/// </summary>
 public class IntegerEncoder : AbstractEncoder
 {
     public override BytesRef Encode(char[] buffer, int offset, int length)

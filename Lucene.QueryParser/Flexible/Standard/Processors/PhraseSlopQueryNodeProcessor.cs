@@ -16,6 +16,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor removes invalid <see cref="SlopQueryNode"/> objects in the query node tree. A <see cref="SlopQueryNode"/> is invalid if its child is neither a <see cref="TokenizedPhraseQueryNode"/> nor a <see cref="MultiPhraseQueryNode"/>.
+/// </summary>
+/// <seealso cref="SlopQueryNode"/>
 public class PhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public PhraseSlopQueryNodeProcessor()

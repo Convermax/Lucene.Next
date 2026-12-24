@@ -5,6 +5,23 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A data structure for memory-efficient word storage and fast lookup/enumeration. Each dictionary
+/// entry is stored as:
+///
+/// <list type="number">
+/// <item><description>the last character</description></item>
+/// <item><description>pointer to a similar entry for the prefix (all characters except the last one)</description></item>
+/// <item><description>value data: a list of ints representing word flags and morphological data, and a pointer to
+///       hash collisions, if any</description></item>
+/// </list>
+///
+/// There's only one entry for each prefix, so it's like a trie/<c>Lucene.Util.Fst.FST</c>, but a reversed one: each node points to a single previous node
+/// instead of several following ones. For example, "abc" and "abd" point to the same prefix entry
+/// "ab" which points to "a" which points to 0.<br/>
+/// <br/>
+/// The entries are stored in a contiguous byte array, identified by their offsets, using <c>DataOutput.WriteVInt</c> ()} VINT} format for compression.
+/// </summary>
 internal abstract class WordStorage
 {
     private static readonly int OFFSET_BITS = 25;
@@ -17,33 +34,32 @@ internal abstract class WordStorage
     /// <summary>
     /// A map from word's hash (modulo array's length) into an int containing:
     ///
-    /// <ul>
-    ///   <li>lower {@link #OFFSET_BITS}: the offset in {@link #wordData} of the last entry with this
-    ///       hash
-    ///   <li>the remaining highest bits: COLLISION+SUGGESTIBLE+LENGTH info for that entry, i.e. one
+    /// <list type="bullet">
+    /// <item><description>lower <see cref="OFFSET_BITS"/>: the offset in <c>WordData</c> of the last entry with this
+    ///       hash</description></item>
+    /// <item><description>the remaining highest bits: COLLISION+SUGGESTIBLE+LENGTH info for that entry, i.e. one
     ///       bit indicating whether there are other entries with the same hash, one bit indicating
     ///       whether this entry makes sense to be used in suggestions, and the length of the entry in
-    ///       chars, or {@link #MAX_STORED_LENGTH} if the length exceeds that limit (next highest bits)
-    /// </ul>
+    ///       chars, or <see cref="MAX_STORED_LENGTH"/> if the length exceeds that limit (next highest bits)</description></item>
+    /// </list>
     /// </summary>
     private readonly int[] hashTable;
     /// <summary>
     /// An array of word entries:
     ///
-    /// <ul>
-    ///   <li>VINT: the word's last character
-    ///   <li>VINT: a delta pointer to the entry for the same word without the last character.
+    /// <list type="bullet">
+    /// <item><description>VINT: the word's last character</description></item>
+    /// <item><description>VINT: a delta pointer to the entry for the same word without the last character.
     ///       Precisely, it's the difference of this entry's start and the prefix's entry start. 0 for
-    ///       single-character entries
-    ///   <li>(Optional, for hash-colliding entries only)
-    ///       <ul>
-    ///         <li>BYTE: COLLISION+SUGGESTIBLE+LENGTH info (see {@link #hashTable}) for the previous
-    ///             entry with the same hash
-    ///         <li>VINT: (delta) pointer to the previous entry
-    ///       </ul>
-    ///   <li>(Optional, for non-leaf entries only) VINT+: word form data, returned from {@link
-    ///       #lookupWord}, preceded by its length
-    /// </ul>
+    ///       single-character entries</description></item>
+    /// <item><description>(Optional, for hash-colliding entries only)
+    ///       <list type="bullet">
+    /// <item><description>BYTE: COLLISION+SUGGESTIBLE+LENGTH info (see <c>HashTable</c>) for the previous
+    ///             entry with the same hash</description></item>
+    /// <item><description>VINT: (delta) pointer to the previous entry</description></item>
+    /// </list></description></item>
+    /// <item><description>(Optional, for non-leaf entries only) VINT+: word form data, returned from <see cref="LookupWord"/>, preceded by its length</description></item>
+    /// </list>
     /// </summary>
     private readonly byte[] wordData;
     internal WordStorage(Builder builder)
@@ -291,7 +307,7 @@ internal abstract class WordStorage
 
         /// <summary>
         /// Add a dictionary entry. This method should be called for entries sorted non-descending by
-        /// {@link String#compareTo} rules.
+        /// <c>string.CompareTo</c> rules.
         /// </summary>
         internal virtual void Add(string entry, char[] flags, int morphDataID)
         {

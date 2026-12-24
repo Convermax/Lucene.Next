@@ -6,6 +6,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Te;
 
+/// <summary>
+/// Analyzer for Telugu.
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
 public sealed class TeluguAnalyzer : StopwordAnalyzerBase
 {
     private readonly CharArraySet stemExclusionSet;
@@ -63,20 +67,17 @@ public sealed class TeluguAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #DEFAULT_STOPWORD_FILE}.
+    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
     /// </summary>
     public TeluguAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link DecimalDigitFilter}, {@link
-    ///     IndicNormalizationFilter}, {@link TeluguNormalizationFilter}, {@link
-    ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, {@link TeluguStemFilter}, and
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <see cref="DecimalDigitFilter"/>, <see cref="IndicNormalizationFilter"/>, <see cref="TeluguNormalizationFilter"/>, <see cref="SetKeywordMarkerFilter"/> if a stem exclusion set is provided, <see cref="TeluguStemFilter"/>, and
     ///     Telugu Stop words</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {

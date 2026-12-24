@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Misc.Search;
 
+/// <summary>
+/// Bitset collector which supports memory tracking.
+/// </summary>
 public class MemoryAccountingBitsetCollector : SimpleCollector
 {
     internal readonly CollectorMemoryTracker tracker;

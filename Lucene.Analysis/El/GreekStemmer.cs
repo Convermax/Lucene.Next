@@ -1,5 +1,16 @@
 namespace Lucene.Analysis.El;
 
+/// <summary>
+/// <para>
+/// A stemmer for Greek words, according to: <i>Development of a Stemmer for the Greek Language.</i>
+/// Georgios Ntais
+/// </para>
+/// <para>
+/// NOTE: Input is expected to be casefolded for Greek (including folding of final sigma to
+/// sigma), and with diacritics removed. This can be achieved with either <see cref="GreekLowerCaseFilter"/> or ICUFoldingFilter.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class GreekStemmer
 {
     /// <summary>
@@ -555,9 +566,9 @@ internal class GreekStemmer
     /// Checks if the word contained in the leading portion of char[] array , ends with the suffix
     /// given as parameter.
     /// </summary>
-    /// <param name = "s">A char[] array that represents a word.</param>
-    /// <param name = "len">The length of the char[] array.</param>
-    /// <param name = "suffix">A {@link String} object to check if the word given ends with these characters.</param>
+    /// <param name="s">A char[] array that represents a word.</param>
+    /// <param name="len">The length of the char[] array.</param>
+    /// <param name="suffix">A <see cref="string"/> object to check if the word given ends with these characters.</param>
     /// <returns>True if the word ends with the suffix given , false otherwise.</returns>
     private bool EndsWith(char[] s, int len, string suffix)
     {

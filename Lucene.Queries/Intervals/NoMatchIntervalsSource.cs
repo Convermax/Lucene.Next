@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// A source returning no matches
+/// </summary>
 internal class NoMatchIntervalsSource : IntervalsSource
 {
     internal readonly string reason;

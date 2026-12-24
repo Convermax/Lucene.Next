@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// An implementation for retrieving <see cref="Lucene.Queries.Function.FunctionValues"/> instances for byte knn vectors fields.
+/// </summary>
 public class ByteKnnVectorFieldSource : ValueSource
 {
     private readonly string fieldName;

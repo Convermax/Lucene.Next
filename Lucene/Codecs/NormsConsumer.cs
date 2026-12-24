@@ -2,6 +2,23 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// <para>
+/// Abstract API that consumes normalization values. Concrete implementations of this actually do
+/// "something" with the norms (write it into the index in a specific format).
+/// </para>
+/// <para>
+/// The lifecycle is:
+/// </para>
+/// <list type="number">
+/// <item><description>NormsConsumer is created by <see cref="NormsFormat.NormsConsumer(SegmentWriteState)"/>.</description></item>
+/// <item><description><c>AddNormsField</c> is called for each field with normalization values. The API is a
+///       "pull" rather than "push", and the implementation is free to iterate over the values
+///       multiple times (<c>IEnumerable.GetEnumerator()</c>).</description></item>
+/// <item><description>After all fields are added, the consumer is <c>Dispose</c>d.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class NormsConsumer : IDisposable
 {
     /// <summary>
@@ -19,8 +36,8 @@ public abstract class NormsConsumer : IDisposable
     /// <exception cref = "IOException">if an I/O error occurred.</exception>
     public abstract void AddNormsField(FieldInfo field, NormsProducer normsProducer);
     /// <summary>
-    /// Merges in the fields from the readers in <code>mergeState</code>. The default implementation
-    /// calls {@link #mergeNormsField} for each field, filling segments with missing norms for the
+    /// Merges in the fields from the readers in <c>mergeState</c>. The default implementation
+    /// calls <see cref="MergeNormsField"/> for each field, filling segments with missing norms for the
     /// field with zeros. Implementations can override this method for more sophisticated merging
     /// (bulk-byte copying, etc).
     /// </summary>
@@ -64,10 +81,13 @@ public abstract class NormsConsumer : IDisposable
     }
 
     /// <summary>
-    /// Merges the norms from <code>toMerge</code>.
-    ///
-    /// <p>The default implementation calls {@link #addNormsField}, passing an Iterable that merges and
+    /// <para>
+    /// Merges the norms from <c>toMerge</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddNormsField"/>, passing an Iterable that merges and
     /// filters deleted documents on the fly.
+    /// </para>
     /// </summary>
     public virtual void MergeNormsField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {

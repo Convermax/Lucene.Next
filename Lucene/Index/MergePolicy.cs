@@ -4,6 +4,27 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Expert: a MergePolicy determines the sequence of primitive merge operations.
+/// </para>
+/// <para>
+/// Whenever the segments in an index have been altered by <see cref="IndexWriter"/>, either the
+/// addition of a newly flushed segment, addition of many segments from addIndexes* calls, or a
+/// previous merge that may now need to cascade, <see cref="IndexWriter"/> invokes <c>FindMerges</c> to
+/// give the MergePolicy a chance to pick merges that are now required. This method returns a <see cref="Lucene.Index.MergePolicy.MergeSpecification"/> instance describing the set of merges that should be done, or null if no
+/// merges are necessary. When IndexWriter.forceMerge is called, it calls <c>FindForcedMerges(SegmentInfos, int, Dictionary, MergeContext)</c> and the MergePolicy should then return
+/// the necessary merges.
+/// </para>
+/// <para>
+/// Note that the policy can return more than one merge at a time. In this case, if the writer is
+/// using <see cref="SerialMergeScheduler"/>, the merges will be run sequentially but if it is using <see cref="ConcurrentMergeScheduler"/> they will be run concurrently.
+/// </para>
+/// <para>
+/// The default MergePolicy is <see cref="TieredMergePolicy"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class MergePolicy
 {
     /// <summary>
@@ -25,7 +46,7 @@ public abstract class MergePolicy
     /// Progress and state for an executing merge. This class encapsulates the logic to pause and
     /// resume the merge thread or to abort the merge entirely.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class OneMergeProgress
     {
         /// <summary>
@@ -50,13 +71,12 @@ public abstract class MergePolicy
         private readonly System.Threading.Lock pauseLock;
         private readonly Condition pausing;
         /// <summary>
-        /// Pause times (in nanoseconds) for each {@link PauseReason}.
+        /// Pause times (in nanoseconds) for each <see cref="PauseReason"/>.
         /// </summary>
         private readonly EnumMap<PauseReason, AtomicInt64> pauseTimesNS;
         private volatile bool aborted;
         /// <summary>
-        /// This field is for sanity-check purposes only. Only the same thread that invoked {@link
-        /// OneMerge#mergeInit()} is permitted to be calling {@link #pauseNanos}. This is always verified
+        /// This field is for sanity-check purposes only. Only the same thread that invoked <see cref="Lucene.Index.MergePolicy.OneMerge.MergeInit()"/> is permitted to be calling <see cref="PauseNanos"/>. This is always verified
         /// at runtime.
         /// </summary>
         private ThreadWrapper owner;
@@ -94,17 +114,18 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Pauses the calling thread for at least <code>pauseNanos</code> nanoseconds unless the merge
-        /// is aborted or the external condition returns <code>false</code>, in which case control
+        /// <para>
+        /// Pauses the calling thread for at least <c>pauseNanos</c> nanoseconds unless the merge
+        /// is aborted or the external condition returns <c>false</c>, in which case control
         /// returns immediately.
-        ///
-        /// <p>The external condition is required so that other threads can terminate the pausing
-        /// immediately, before <code>pauseNanos</code> expires. We can't rely on just {@link
-        /// Condition#awaitNanos(long)} alone because it can return due to spurious wakeups too.
+        /// </para>
+        /// <para>
+        /// The external condition is required so that other threads can terminate the pausing
+        /// immediately, before <c>pauseNanos</c> expires. We can't rely on just <c>Condition.AwaitNanos(long)</c> alone because it can return due to spurious wakeups too.
+        /// </para>
         /// </summary>
-        /// <param name = "condition">The pause condition that should return false if immediate return from this
-        ///     method is needed. Other threads can wake up any sleeping thread by calling {@link
-        ///     #wakeup}, but it'd fall to sleep for the remainder of the requested time if this
+        /// <param name="condition">The pause condition that should return false if immediate return from this
+        ///     method is needed. Other threads can wake up any sleeping thread by calling <see cref="Wakeup"/>, but it'd fall to sleep for the remainder of the requested time if this
         ///     condition</param>
         public virtual void PauseNanos(long pauseNanos, PauseReason reason, Func<bool> condition)
         {
@@ -126,7 +147,7 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Request a wakeup for any threads stalled in {@link #pauseNanos}.
+        /// Request a wakeup for any threads stalled in <see cref="PauseNanos"/>.
         /// </summary>
         public virtual void Wakeup()
         {
@@ -163,7 +184,7 @@ public abstract class MergePolicy
     /// resulting in a single new segment. The merge spec includes the subset of segments to be merged
     /// as well as whether the new segment should use the compound file format.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class OneMerge
     {
         internal readonly CompletableFuture<bool> mergeCompleted = new CompletableFuture<bool>();
@@ -183,11 +204,14 @@ public abstract class MergePolicy
         internal int maxNumSegments = -1;
         // used by IndexWriter to drop readers while closing
         internal bool usesPooledReaders;
+        // used by IndexWriter
         /// <summary>
         /// Estimated size in bytes of the merged segment.
         /// </summary>
-        // used by IndexWriter
         private /*volatile*/ long _estimatedMergeBytes;
+        /// <summary>
+        /// Estimated size in bytes of the merged segment.
+        /// </summary>
         public long estimatedMergeBytes { get { return Interlocked.Read(ref _estimatedMergeBytes); } set { Interlocked.Exchange(ref _estimatedMergeBytes, value); } }
         // Sum of sizeInBytes of all SegmentInfos; set by IW.mergeInit
         internal /*volatile*/ long totalMergeBytes;
@@ -206,23 +230,26 @@ public abstract class MergePolicy
         private volatile bool inputsVerified;
 
         /// <summary>
+        /// <para>
         /// Whether this merge has already verified the checksums of every file of every input, so that a
         /// pass over them need only check that the footer is intact.
-        ///
-        /// <p>Each codec opens its merge by checksumming the input files it is about to read, which
+        /// </para>
+        /// <para>
+        /// Each codec opens its merge by checksumming the input files it is about to read, which
         /// costs a full read of them; an ordinary merge therefore reads its inputs twice to write them
         /// once. A merge that runs several passes over the same inputs -- one per output of a
         /// partitioned merge -- would pay that once per pass, and a second verification of the same
         /// bytes cannot find anything the first one missed.
+        /// </para>
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         public virtual bool AreInputsVerified()
         {
             return inputsVerified;
         }
 
         /// <summary>
-        /// Records that every input of this merge has been verified. Only {@link IndexWriter} sets this,
+        /// Records that every input of this merge has been verified. Only <see cref="IndexWriter"/> sets this,
         /// and only after verifying all of them, so it can never suppress a check that has not happened.
         /// </summary>
         internal virtual void MarkInputsVerified()
@@ -238,7 +265,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        /// <param name = "segments">List of {@link SegmentCommitInfo}s to be merged.</param>
+        /// <param name="segments">List of <see cref="SegmentCommitInfo"/>s to be merged.</param>
         public OneMerge(IEnumerable<SegmentCommitInfo> segments)
         {
             if (segments.IsEmpty())
@@ -255,11 +282,10 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Create a OneMerge directly from CodecReaders. Used to merge incoming readers in {@link
-        /// IndexWriter#addIndexes(CodecReader...)}. This OneMerge works directly on readers and has an
+        /// Create a OneMerge directly from CodecReaders. Used to merge incoming readers in <see cref="IndexWriter.AddIndexes(CodecReader[])"/>. This OneMerge works directly on readers and has an
         /// empty segments list.
         /// </summary>
-        /// <param name = "codecReaders">Codec readers to merge</param>
+        /// <param name="codecReaders">Codec readers to merge</param>
         public OneMerge(params CodecReader[] codecReaders)
         {
             IList<MergeReader> readers = new List<MergeReader>(codecReaders.Length);
@@ -290,7 +316,7 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Called by {@link IndexWriter} after the merge started and from the thread that will be
+        /// Called by <see cref="IndexWriter"/> after the merge started and from the thread that will be
         /// executing the merge.
         /// </summary>
         public virtual void MergeInit()
@@ -299,10 +325,10 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Called by {@link IndexWriter} after the merge is done and all readers have been closed.
+        /// Called by <see cref="IndexWriter"/> after the merge is done and all readers have been closed.
         /// </summary>
-        /// <param name = "success">true iff the merge finished successfully i.e. was committed</param>
-        /// <param name = "segmentDropped">true iff the merged segment was dropped since it was fully deleted</param>
+        /// <param name="success">true iff the merge finished successfully i.e. was committed</param>
+        /// <param name="segmentDropped">true iff the merged segment was dropped since it was fully deleted</param>
         public virtual void MergeFinished(bool success, bool segmentDropped)
         {
         }
@@ -331,10 +357,12 @@ public abstract class MergePolicy
         }
 
         /// <summary>
+        /// <para>
         /// Wrap a reader prior to merging in order to add/remove fields or documents.
-        ///
-        /// <p><b>NOTE:</b> It is illegal to reorder doc IDs here, use {@link
-        /// #reorder(CodecReader,Directory,Executor)} instead.
+        /// </para>
+        /// <para>
+        /// <b>NOTE:</b> It is illegal to reorder doc IDs here, use <see cref="Reorder(CodecReader, Directory, Executor)"/> instead.
+        /// </para>
         /// </summary>
         public virtual CodecReader WrapForMerge(CodecReader reader)
         {
@@ -342,80 +370,92 @@ public abstract class MergePolicy
         }
 
         /// <summary>
+        /// <para>
         /// Extend this method if you wish to renumber doc IDs. This method will be called when index
-        /// sorting is disabled on a merged view of the {@link OneMerge}. A {@code null} return value
+        /// sorting is disabled on a merged view of the <see cref="Lucene.Index.MergePolicy.OneMerge"/>. A <c>null</c> return value
         /// indicates that doc IDs should not be reordered.
-        ///
-        /// <p><b>NOTE:</b> Returning a non-null value here disables several optimizations and increases
+        /// </para>
+        /// <para>
+        /// <b>NOTE:</b> Returning a non-null value here disables several optimizations and increases
         /// the merging overhead.
+        /// </para>
         /// </summary>
-        /// <param name = "reader">The reader to reorder.</param>
-        /// <param name = "dir">The {@link Directory} of the index, which may be used to create temporary files.</param>
-        /// <param name = "executor">An executor that can be used to parallelize the reordering logic. May be
-        ///     {@code null} if no concurrency is supported.</param>
-        /// <remarks>@lucene.experimental</remarks>
+        /// <param name="reader">The reader to reorder.</param>
+        /// <param name="dir">The <see cref="Directory"/> of the index, which may be used to create temporary files.</param>
+        /// <param name="executor">An executor that can be used to parallelize the reordering logic. May be
+        ///     <c>null</c> if no concurrency is supported.</param>
+        /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public virtual Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
         {
             return null;
         }
 
         /// <summary>
+        /// <para>
         /// Expert: split this merge into several output segments, each holding a contiguous doc range of
         /// every input.
-        ///
-        /// <p>Returns {@code null} (the default) for the usual behaviour of producing exactly one
+        /// </para>
+        /// <para>
+        /// Returns <c>null</c> (the default) for the usual behaviour of producing exactly one
         /// segment. Called once, <b>after</b> merge readers have been opened, so an implementation may
-        /// inspect {@link #getMergeReader()} to place boundaries on real key values rather than on doc
+        /// inspect <see cref="GetMergeReader()"/> to place boundaries on real key values rather than on doc
         /// counts.
-        ///
-        /// <p><b>Cost:</b> bytes written are unaffected -- every document is written exactly once, into
+        /// </para>
+        /// <para>
+        /// <b>Cost:</b> bytes written are unaffected -- every document is written exactly once, into
         /// whichever output owns it. Reads depend on whether a format can skip by document range. The
         /// inputs are verified once for the whole merge rather than once per output, and doc values seek
         /// to the range an output owns, so those cost about what an ordinary merge costs.
-        ///
-        /// <p>Two formats cannot skip, and each output reads them in full: a terms dictionary is ordered
+        /// </para>
+        /// <para>
+        /// Two formats cannot skip, and each output reads them in full: a terms dictionary is ordered
         /// by term, so a term's postings are spread across every output and masking documents saves
         /// nothing; and a block k-d tree is ordered by value, so no leaf can be skipped by document
         /// range. Both are linear in the output count. Stored fields and term vectors are read by random
         /// access per document, so an output touches only the chunks its own range falls in, plus the
         /// two it straddles -- a constant penalty rather than one that grows with the output count.
-        ///
-        /// <p>Note that splitting a merge does not reduce the segment count the way an ordinary merge
+        /// </para>
+        /// <para>
+        /// Note that splitting a merge does not reduce the segment count the way an ordinary merge
         /// does, so a policy that partitions also has to choose merges whose inputs belong to the same
         /// part of the key space; otherwise the same data is merged apart and back together repeatedly.
-        ///
-        /// <p>Expressing the split as boundaries rather than arbitrary doc sets makes the two properties
-        /// {@link IndexWriter} depends on structural rather than a caller obligation: the outputs are
-        /// <b>disjoint</b> and together <b>cover every document</b>. {@link DocRangePartitions} checks
-        /// the shape, and {@link IndexWriter} checks it against the inputs.
-        ///
-        /// <p><b>Wrapping policies must delegate this method and {@link #isPartitioned()}.</b> Extend
-        /// {@link FilterOneMerge}, which forwards both; a wrapper that forgets them downgrades the merge
-        /// to a single output, with no error unless it goes through {@link OneMergeWrappingMergePolicy}.
-        ///
-        /// <p>An index sort is not required, but it is what makes an output mean something: because
+        /// </para>
+        /// <para>
+        /// Expressing the split as boundaries rather than arbitrary doc sets makes the two properties
+        /// <see cref="IndexWriter"/> depends on structural rather than a caller obligation: the outputs are
+        /// <b>disjoint</b> and together <b>cover every document</b>. <see cref="DocRangePartitions"/> checks
+        /// the shape, and <see cref="IndexWriter"/> checks it against the inputs.
+        /// </para>
+        /// <para>
+        /// <b>Wrapping policies must delegate this method and <see cref="IsPartitioned()"/>.</b> Extend
+        /// <see cref="Lucene.Index.MergePolicy.FilterOneMerge"/>, which forwards both; a wrapper that forgets them downgrades the merge
+        /// to a single output, with no error unless it goes through <see cref="OneMergeWrappingMergePolicy"/>.
+        /// </para>
+        /// <para>
+        /// An index sort is not required, but it is what makes an output mean something: because
         /// every input is then sorted by the same key, a contiguous doc range is a contiguous key range,
         /// so each output holds a range of keys and is itself correctly sorted. Without one the split is
         /// still well defined -- the documents are simply distributed by position.
+        /// </para>
         /// </summary>
-        /// <remarks>@lucene.experimental</remarks>
+        /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public virtual DocRangePartitions GetDocRangePartitions(IList<CodecReader> readers)
         {
             return null;
         }
 
         /// <summary>
-        /// Whether this merge produces several segments. Must be cheap: {@link IndexWriter} calls it to
+        /// Whether this merge produces several segments. Must be cheap: <see cref="IndexWriter"/> calls it to
         /// pick a code path, before merge readers exist.
         /// </summary>
-        /// <remarks>@lucene.experimental</remarks>
+        /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public virtual bool IsPartitioned()
         {
             return false;
         }
 
         /// <summary>
-        /// Set by IndexWriter once {@link #getDocRangePartitions(List)} has been resolved.
+        /// Set by IndexWriter once <see cref="GetDocRangePartitions(IList{CodecReader})"/> has been resolved.
         /// </summary>
         internal int outputCount = 1;
 
@@ -428,8 +468,8 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Expert: Sets the {@link SegmentCommitInfo} of the merged segment. Allows sub-classes to e.g.
-        /// {@link SegmentInfo#addDiagnostics(Map) add diagnostic} properties.
+        /// Expert: Sets the <see cref="SegmentCommitInfo"/> of the merged segment. Allows sub-classes to e.g.
+        /// <see cref="SegmentInfo.AddDiagnostics(IDictionary{string, string})">add diagnostic</see> properties.
         /// </summary>
         public virtual void SetMergeInfo(SegmentCommitInfo info)
         {
@@ -437,9 +477,9 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Expert: sets the {@link SegmentCommitInfo} of one output of a partitioned merge.
+        /// Expert: sets the <see cref="SegmentCommitInfo"/> of one output of a partitioned merge.
         /// </summary>
-        /// <remarks>@lucene.experimental</remarks>
+        /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public virtual void SetMergeInfo(int output, SegmentCommitInfo info)
         {
             if (infos == null)
@@ -455,17 +495,17 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Returns every {@link SegmentCommitInfo} this merge produced: a singleton for a normal merge,
+        /// Returns every <see cref="SegmentCommitInfo"/> this merge produced: a singleton for a normal merge,
         /// one per output for a partitioned merge. Entries may be null before the merge has run.
         /// </summary>
-        /// <remarks>@lucene.experimental</remarks>
+        /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public virtual IList<SegmentCommitInfo> GetMergeInfos()
         {
             return infos != null ? infos : Collections.SingletonList(info);
         }
 
         /// <summary>
-        /// Returns the {@link SegmentCommitInfo} for the merged segment, or null if it hasn't been set
+        /// Returns the <see cref="SegmentCommitInfo"/> for the merged segment, or null if it hasn't been set
         /// yet.
         /// </summary>
         public virtual SegmentCommitInfo GetMergeInfo()
@@ -485,7 +525,7 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Retrieve previous exception set by {@link #setException}.
+        /// Retrieve previous exception set by <see cref="SetException"/>.
         /// </summary>
         internal virtual Exception GetException()
         {
@@ -550,7 +590,7 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Return {@link MergeInfo} describing this merge.
+        /// Return <see cref="MergeInfo"/> describing this merge.
         /// </summary>
         public virtual MergeInfo GetStoreMergeInfo()
         {
@@ -586,7 +626,7 @@ public abstract class MergePolicy
         }
 
         /// <summary>
-        /// Returns a {@link OneMergeProgress} instance for this merge, which provides statistics of the
+        /// Returns a <see cref="Lucene.Index.MergePolicy.OneMergeProgress"/> instance for this merge, which provides statistics of the
         /// merge threads (run time vs. sleep time) if merging is throttled.
         /// </summary>
         public virtual MergePolicy.OneMergeProgress GetMergeProgress()
@@ -679,14 +719,16 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// A {@link OneMerge} that forwards every behavioural method to another merge.
-    ///
-    /// <p>Wrapping a merge by hand is error-prone: a wrapper that forgets to forward {@link
-    /// OneMerge#isPartitioned()} and {@link OneMerge#getDocRangePartitions(List)} silently turns a
-    /// partitioned merge back into a single-output one. Extend this instead of {@link OneMerge} when
+    /// <para>
+    /// A <see cref="OneMerge"/> that forwards every behavioural method to another merge.
+    /// </para>
+    /// <para>
+    /// Wrapping a merge by hand is error-prone: a wrapper that forgets to forward <see cref="OneMerge.IsPartitioned()"/> and <see cref="OneMerge.GetDocRangePartitions(IList{CodecReader})"/> silently turns a
+    /// partitioned merge back into a single-output one. Extend this instead of <see cref="OneMerge"/> when
     /// wrapping, and new behaviour is inherited automatically.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class FilterOneMerge : OneMerge
     {
         /// <summary>
@@ -695,7 +737,7 @@ public abstract class MergePolicy
         protected readonly OneMerge @in;
 
         /// <summary>
-        /// Wrap {@code in}.
+        /// Wrap <c>in</c>.
         /// </summary>
         public FilterOneMerge(OneMerge @in) : base(@in)
         {
@@ -725,7 +767,7 @@ public abstract class MergePolicy
 
     /// <summary>
     /// A MergeSpecification instance provides the information necessary to perform multiple merges. It
-    /// simply contains a list of {@link OneMerge} instances.
+    /// simply contains a list of <see cref="OneMerge"/> instances.
     /// </summary>
     public class MergeSpecification
     {
@@ -734,14 +776,14 @@ public abstract class MergePolicy
         /// </summary>
         public readonly IList<MergePolicy.OneMerge> merges = new List<MergePolicy.OneMerge>();
         /// <summary>
-        /// Sole constructor. Use {@link #add(MergePolicy.OneMerge)} to add merges.
+        /// Sole constructor. Use <see cref="Add(MergePolicy.OneMerge)"/> to add merges.
         /// </summary>
         public MergeSpecification()
         {
         }
 
         /// <summary>
-        /// Adds the provided {@link OneMerge} to this specification.
+        /// Adds the provided <see cref="Lucene.Index.MergePolicy.OneMerge"/> to this specification.
         /// </summary>
         public virtual void Add(MergePolicy.OneMerge merge)
         {
@@ -823,14 +865,14 @@ public abstract class MergePolicy
     public class MergeException : Exception
     {
         /// <summary>
-        /// Create a {@code MergeException}.
+        /// Create a <c>MergeException</c>.
         /// </summary>
         public MergeException(string message) : base(message)
         {
         }
 
         /// <summary>
-        /// Create a {@code MergeException}.
+        /// Create a <c>MergeException</c>.
         /// </summary>
         public MergeException(Exception exc) : base(nameof(MergeException), exc)
         {
@@ -838,20 +880,20 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Thrown when a merge was explicitly aborted because {@link IndexWriter#abortMerges} was called.
-    /// Normally this exception is privately caught and suppressed by {@link IndexWriter}.
+    /// Thrown when a merge was explicitly aborted because <see cref="IndexWriter.AbortMerges"/> was called.
+    /// Normally this exception is privately caught and suppressed by <see cref="IndexWriter"/>.
     /// </summary>
     public class MergeAbortedException : IOException
     {
         /// <summary>
-        /// Create a {@link MergeAbortedException}.
+        /// Create a <see cref="Lucene.Index.MergePolicy.MergeAbortedException"/>.
         /// </summary>
         public MergeAbortedException() : base("merge is aborted")
         {
         }
 
         /// <summary>
-        /// Create a {@link MergeAbortedException} with a specified message.
+        /// Create a <see cref="Lucene.Index.MergePolicy.MergeAbortedException"/> with a specified message.
         /// </summary>
         public MergeAbortedException(string message) : base(message)
         {
@@ -876,25 +918,27 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Determine what set of merge operations are now necessary on the index. {@link IndexWriter}
+    /// Determine what set of merge operations are now necessary on the index. <see cref="IndexWriter"/>
     /// calls this whenever there is a change to the segments. This call is always synchronized on the
-    /// {@link IndexWriter} instance so only one thread at a time will call this method.
+    /// <see cref="IndexWriter"/> instance so only one thread at a time will call this method.
     /// </summary>
-    /// <param name = "mergeTrigger">the event that triggered the merge</param>
-    /// <param name = "segmentInfos">the total set of segments in the index</param>
-    /// <param name = "mergeContext">the IndexWriter to find the merges on</param>
+    /// <param name="mergeTrigger">the event that triggered the merge</param>
+    /// <param name="segmentInfos">the total set of segments in the index</param>
+    /// <param name="mergeContext">the IndexWriter to find the merges on</param>
     public abstract MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext);
     /// <summary>
-    /// Define the set of merge operations to perform on provided codec readers in {@link
-    /// IndexWriter#addIndexes(CodecReader...)}.
-    ///
-    /// <p>The merge operation is required to convert provided readers into segments that can be added
+    /// <para>
+    /// Define the set of merge operations to perform on provided codec readers in <see cref="IndexWriter.AddIndexes(CodecReader[])"/>.
+    /// </para>
+    /// <para>
+    /// The merge operation is required to convert provided readers into segments that can be added
     /// to the writer. This API can be overridden in custom merge policies to control the concurrency
     /// for addIndexes. Default implementation creates a single merge operation for all provided
     /// readers (lowest concurrency). Creating a merge for each reader, would provide the highest level
     /// of concurrency possible with the configured merge scheduler.
+    /// </para>
     /// </summary>
-    /// <param name = "readers">CodecReader(s) to merge into the main index</param>
+    /// <param name="readers">CodecReader(s) to merge into the main index</param>
     public virtual MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
     {
         MergePolicy.MergeSpecification mergeSpec = new MergePolicy.MergeSpecification();
@@ -903,15 +947,18 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Determine what set of merge operations is necessary in order to merge to {@code <  =  } the  ///specified  segment  count. { @ link  IndexWriter } calls  this  when  its { @ link  IndexWriter # forceMerge } ///method  is  called.  This  call  is  always  synchronized  on  the { @ link  IndexWriter } instance  so  only  ///one  thread  at  a  time  will  call  this  method.
+    /// Determine what set of merge operations is necessary in order to merge to <c>&lt;=</c> the
+    /// specified segment count. <see cref="IndexWriter"/> calls this when its <see cref="IndexWriter.ForceMerge(int)"/>
+    /// method is called. This call is always synchronized on the <see cref="IndexWriter"/> instance so only
+    /// one thread at a time will call this method.
     /// </summary>
-    /// <param name = "segmentInfos">the total set of segments in the index</param>
-    /// <param name = "maxSegmentCount">requested maximum number of segments in the index</param>
-    /// <param name = "segmentsToMerge">contains the specific SegmentInfo instances that must be merged away.
+    /// <param name="segmentInfos">the total set of segments in the index</param>
+    /// <param name="maxSegmentCount">requested maximum number of segments in the index</param>
+    /// <param name="segmentsToMerge">contains the specific SegmentInfo instances that must be merged away.
     ///     This may be a subset of all SegmentInfos. If the value is True for a given SegmentInfo,
     ///     that means this segment was an original segment present in the to-be-merged index; else, it
     ///     was a segment produced by a cascaded merge.</param>
-    /// <param name = "mergeContext">the MergeContext to find the merges on</param>
+    /// <param name="mergeContext">the MergeContext to find the merges on</param>
     public abstract MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext);
     /// <summary>
     /// Determine what set of merge operations is necessary in order to expunge all deletes from the
@@ -921,29 +968,28 @@ public abstract class MergePolicy
     /// <param name = "mergeContext">the MergeContext to find the merges on</param>
     public abstract MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext);
     /// <summary>
+    /// <para>
     /// Identifies merges that we want to execute (synchronously) on commit. By default, this will
-    /// return {@link #findMerges natural merges} whose segments are all less than the {@link
-    /// #maxFullFlushMergeSize() max segment size for full flushes}.
-    ///
-    /// <p>Any merges returned here will make {@link IndexWriter#commit()}, {@link
-    /// IndexWriter#prepareCommit()} or {@link IndexWriter#getReader(boolean, boolean)} block until the
-    /// merges complete or until {@link IndexWriterConfig#getMaxFullFlushMergeWaitMillis()} has
+    /// return <see cref="FindMerges(CodecReader[])">natural merges</see> whose segments are all less than the <see cref="MaxFullFlushMergeSize()">max segment size for full flushes</see>.
+    /// </para>
+    /// <para>
+    /// Any merges returned here will make <see cref="IndexWriter.Commit()"/>, <see cref="IndexWriter.PrepareCommit()"/> or <see cref="IndexWriter.GetReader(bool, bool)"/> block until the
+    /// merges complete or until <c>IndexWriterConfig.GetMaxFullFlushMergeWaitMillis()</c> has
     /// elapsed. This may be used to merge small segments that have just been flushed, reducing the
     /// number of segments in the point in time snapshot. If a merge does not complete in the allotted
     /// time, it will continue to execute, and eventually finish and apply to future point in time
     /// snapshot, but will not be reflected in the current one.
-    ///
-    /// <p>If a {@link OneMerge} in the returned {@link MergeSpecification} includes a segment already
-    /// included in a registered merge, then {@link IndexWriter#commit()} or {@link
-    /// IndexWriter#prepareCommit()} will throw a {@link IllegalStateException}. Use {@link
-    /// MergeContext#getMergingSegments()} to determine which segments are currently registered to
+    /// </para>
+    /// <para>
+    /// If a <see cref="OneMerge"/> in the returned <see cref="MergeSpecification"/> includes a segment already
+    /// included in a registered merge, then <see cref="IndexWriter.Commit()"/> or <see cref="IndexWriter.PrepareCommit()"/> will throw a <see cref="InvalidOperationException"/>. Use <c>MergeContext.GetMergingSegments()</c> to determine which segments are currently registered to
     /// merge.
+    /// </para>
     /// </summary>
-    /// <param name = "mergeTrigger">the event that triggered the merge (COMMIT or GET_READER).</param>
-    /// <param name = "segmentInfos">the total set of segments in the index (while preparing the commit)</param>
-    /// <param name = "mergeContext">the MergeContext to find the merges on, which should be used to determine
-    ///     which segments are already in a registered merge (see {@link
-    ///     MergeContext#getMergingSegments()}).</param>
+    /// <param name="mergeTrigger">the event that triggered the merge (COMMIT or GET_READER).</param>
+    /// <param name="segmentInfos">the total set of segments in the index (while preparing the commit)</param>
+    /// <param name="mergeContext">the MergeContext to find the merges on, which should be used to determine
+    ///     which segments are already in a registered merge (see <c>MergeContext.GetMergingSegments()</c>).</param>
     public virtual MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         // This returns natural merges that contain segments below the minimum size
@@ -981,7 +1027,7 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Return the byte size of the provided {@link SegmentCommitInfo}, prorated by percentage of
+    /// Return the byte size of the provided <see cref="SegmentCommitInfo"/>, prorated by percentage of
     /// non-deleted documents.
     /// </summary>
     public virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
@@ -998,7 +1044,7 @@ public abstract class MergePolicy
 
     /// <summary>
     /// Return the maximum size of segments to be included in full-flush merges by the default
-    /// implementation of {@link #findFullFlushMerges}.
+    /// implementation of <see cref="FindFullFlushMerges"/>.
     /// </summary>
     internal virtual long MaxFullFlushMergeSize()
     {
@@ -1042,21 +1088,22 @@ public abstract class MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Returns the number of deletes that a merge would claim on the given segment. This method will
     /// by default return the sum of the del count on disk and the pending delete count. Yet,
     /// subclasses that wrap merge readers might modify this to reflect deletes that are carried over
     /// to the target segment in the case of soft deletes.
-    ///
-    /// <p>Soft deletes all deletes to survive across merges in order to control when the soft-deleted
+    /// </para>
+    /// <para>
+    /// Soft deletes all deletes to survive across merges in order to control when the soft-deleted
     /// data is claimed.
+    /// </para>
     /// </summary>
-    /// <param name = "info">the segment info that identifies the segment</param>
-    /// <param name = "delCount">the number deleted documents for this segment</param>
-    /// <param name = "readerSupplier">a supplier that allows to obtain a {@link CodecReader} for this segment</param>
-    /// <remarks>
-    /// @seeIndexWriter#softUpdateDocument(Term, Iterable, Field...)
-    /// @seeIndexWriterConfig#setSoftDeletesField(String)
-    /// </remarks>
+    /// <param name="info">the segment info that identifies the segment</param>
+    /// <param name="delCount">the number deleted documents for this segment</param>
+    /// <param name="readerSupplier">a supplier that allows to obtain a <see cref="CodecReader"/> for this segment</param>
+    /// <remarks>See <c>IndexWriter.SoftUpdateDocument(Term, IEnumerable{IndexableField}, Field[])</c></remarks>
+    /// <seealso cref="IndexWriterConfig.SetSoftDeletesField(string)"/>
     public virtual int NumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
     {
         return delCount;
@@ -1071,7 +1118,7 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Print a debug message to {@link MergeContext}'s {@code infoStream}.
+    /// Print a debug message to <see cref="MergeContext"/>'s <c>infoStream</c>.
     /// </summary>
     protected void Message(string message, MergeContext mergeContext)
     {
@@ -1082,9 +1129,9 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Returns <code>true</code> if the info-stream is in verbose mode
+    /// Returns <c>true</c> if the info-stream is in verbose mode
     /// </summary>
-    /// <remarks>@see#message(String, MergeContext)</remarks>
+    /// <seealso cref="Message(string, MergeContext)"/>
     protected bool Verbose(MergeContext mergeContext)
     {
         return mergeContext.GetInfoStream().IsEnabled("MP");
@@ -1096,14 +1143,14 @@ public abstract class MergePolicy
     /// would claim back if merged. This context might be stateful and change during the execution of a
     /// merge policy's selection processes.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public interface MergeContext
     {
         /// <summary>
         /// Returns the number of deletes a merge would claim back if the given segment is merged.
         /// </summary>
-        /// <param name = "info">the segment to get the number of deletes for</param>
-        /// <remarks>@seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, lucene.util.IOSupplier)</remarks>
+        /// <param name="info">the segment to get the number of deletes for</param>
+        /// <seealso cref="MergePolicy.NumDeletesToMerge(SegmentCommitInfo, int, IOSupplier{CodecReader})"/>
         int NumDeletesToMerge(SegmentCommitInfo info);
         /// <summary>
         /// Returns the number of deleted documents in the given segments.
@@ -1148,13 +1195,16 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Observer for merge operations returned by {@link IndexWriter#forceMergeDeletes(boolean)}.
+    /// <para>
+    /// Observer for merge operations returned by <see cref="IndexWriter.ForceMergeDeletes(bool)"/>.
     /// Provides methods to query merge status and wait for completion.
-    ///
-    /// <p>When no merges are needed, {@link #numMerges()} returns 0. In this case, {@link #await()}
-    /// returns {@code true} immediately since there is nothing to wait for.
+    /// </para>
+    /// <para>
+    /// When no merges are needed, <c>NumMerges()</c> returns 0. In this case, <c>Await()</c>
+    /// returns <c>true</c> immediately since there is nothing to wait for.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public sealed class MergeObserver
     {
         private readonly MergePolicy.MergeSpecification spec;
@@ -1174,7 +1224,7 @@ public abstract class MergePolicy
 
         /// <summary>
         /// Returns the number of completed merges in this specification. Useful for tracking merge
-        /// progress: {@code numCompletedMerges() / numMerges()}.
+        /// progress: <c>numCompletedMerges() / numMerges()</c>.
         /// </summary>
         /// <returns>number of completed merges</returns>
         public int NumCompletedMerges()
@@ -1200,8 +1250,7 @@ public abstract class MergePolicy
         /// Waits for all merges in this specification to complete. Returns immediately if no merges were
         /// scheduled.
         /// </summary>
-        /// <returns>{@code true} if all merges completed successfully or no merges were needed, {@code
-        ///     false} on error</returns>
+        /// <returns><c>true</c> if all merges completed successfully or no merges were needed, <c>false</c> on error</returns>
         public bool Await()
         {
             return spec == null || spec.Await();
@@ -1211,17 +1260,16 @@ public abstract class MergePolicy
         /// Waits for all merges in this specification to complete, with timeout. Returns immediately if
         /// no merges were scheduled.
         /// </summary>
-        /// <param name = "timeout">maximum time to wait</param>
-        /// <param name = "unit">time unit for timeout</param>
-        /// <returns>{@code true} if all merges completed within timeout or no merges were needed, {@code
-        ///     false} on timeout or error</returns>
+        /// <param name="timeout">maximum time to wait</param>
+        /// <param name="unit">time unit for timeout</param>
+        /// <returns><c>true</c> if all merges completed within timeout or no merges were needed, <c>false</c> on timeout or error</returns>
         public bool Await(long timeout, TimeUnit unit)
         {
             return spec == null || spec.Await(timeout, unit);
         }
 
         /// <summary>
-        /// Returns a {@link CompletableFuture} that completes when all merges finish. Returns an
+        /// Returns a <see cref="CompletableFuture{T}"/> that completes when all merges finish. Returns an
         /// already-completed future if no merges were scheduled.
         /// </summary>
         /// <returns>future that completes when merges finish</returns>

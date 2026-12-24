@@ -8,6 +8,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 
+/// <summary>
+/// <see cref="Lucene.Codecs.StoredFieldsWriter"/> impl for <see cref="Lucene90CompressingStoredFieldsFormat"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 {
     /// <summary>
@@ -283,19 +287,21 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal const int HOUR_ENCODING = 0x80;
     internal const int DAY_ENCODING = 0xC0;
     /// <summary>
+    /// <para>
     /// Writes a float in a variable-length format. Writes between one and five bytes. Small integral
     /// values typically take fewer bytes.
-    ///
-    /// <p>ZFloat --&gt; Header, Bytes*?
-    ///
-    /// <ul>
-    ///   <li>Header --&gt; {@link DataOutput#writeByte Uint8}. When it is equal to 0xFF then the value
+    /// </para>
+    /// <para>
+    /// ZFloat --&gt; Header, Bytes*?
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Header --&gt; Uint8. When it is equal to 0xFF then the value
     ///       is negative and stored in the next 4 bytes. Otherwise if the first bit is set then the
     ///       other bits in the header encode the value plus one and no other bytes are read.
     ///       Otherwise, the value is a positive float value whose first byte is the header, and 3
-    ///       bytes need to be read to complete it.
-    ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
-    /// </ul>
+    ///       bytes need to be read to complete it.</description></item>
+    /// <item><description>Bytes --&gt; Potential additional bytes to read depending on the header.</description></item>
+    /// </list>
     /// </summary>
     internal static void WriteZFloat(DataOutput @out, float f)
     {
@@ -322,20 +328,22 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     }
 
     /// <summary>
+    /// <para>
     /// Writes a float in a variable-length format. Writes between one and five bytes. Small integral
     /// values typically take fewer bytes.
-    ///
-    /// <p>ZFloat --&gt; Header, Bytes*?
-    ///
-    /// <ul>
-    ///   <li>Header --&gt; {@link DataOutput#writeByte Uint8}. When it is equal to 0xFF then the value
+    /// </para>
+    /// <para>
+    /// ZFloat --&gt; Header, Bytes*?
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Header --&gt; Uint8. When it is equal to 0xFF then the value
     ///       is negative and stored in the next 8 bytes. When it is equal to 0xFE then the value is
     ///       stored as a float in the next 4 bytes. Otherwise if the first bit is set then the other
     ///       bits in the header encode the value plus one and no other bytes are read. Otherwise, the
     ///       value is a positive float value whose first byte is the header, and 7 bytes need to be
-    ///       read to complete it.
-    ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
-    /// </ul>
+    ///       read to complete it.</description></item>
+    /// <item><description>Bytes --&gt; Potential additional bytes to read depending on the header.</description></item>
+    /// </list>
     /// </summary>
     internal static void WriteZDouble(DataOutput @out, double d)
     {
@@ -369,31 +377,34 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
     }
 
+    // T for "timestamp"
     /// <summary>
+    /// <para>
     /// Writes a long in a variable-length format. Writes between one and ten bytes. Small values or
     /// values representing timestamps with day, hour or second precision typically require fewer
     /// bytes.
-    ///
-    /// <p>ZLong --&gt; Header, Bytes*?
-    ///
-    /// <ul>
-    ///   <li>Header --&gt; The first two bits indicate the compression scheme:
-    ///       <ul>
-    ///         <li>00 - uncompressed
-    ///         <li>01 - multiple of 1000 (second)
-    ///         <li>10 - multiple of 3600000 (hour)
-    ///         <li>11 - multiple of 86400000 (day)
-    ///       </ul>
+    /// </para>
+    /// <para>
+    /// ZLong --&gt; Header, Bytes*?
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Header --&gt; The first two bits indicate the compression scheme:
+    ///       <list type="bullet">
+    /// <item><description>00 - uncompressed</description></item>
+    /// <item><description>01 - multiple of 1000 (second)</description></item>
+    /// <item><description>10 - multiple of 3600000 (hour)</description></item>
+    /// <item><description>11 - multiple of 86400000 (day)</description></item>
+    /// </list>
+    /// <para>
     ///       Then the next bit is a continuation bit, indicating whether more bytes need to be read,
     ///       and the last 5 bits are the lower bits of the encoded value. In order to reconstruct the
     ///       value, you need to combine the 5 lower bits of the header with a vLong in the next bytes
-    ///       (if the continuation bit is set to 1). Then {@link BitUtil#zigZagDecode(int)
-    ///       zigzag-decode} it and finally multiply by the multiple corresponding to the compression
-    ///       scheme.
-    ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
-    /// </ul>
+    ///       (if the continuation bit is set to 1). Then zigzag-decode it and finally multiply by the multiple corresponding to the compression
+    ///       scheme.</para></description></item>
+    /// <item><description>Bytes --&gt; Potential additional bytes to read depending on the header.</description></item>
+    /// </list>
+    ///
     /// </summary>
-     // T for "timestamp"
     internal static void WriteTLong(DataOutput @out, long l)
     {
         int header;
@@ -662,12 +673,15 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if we should recompress this reader, even though we could bulk merge compressed
     /// data
-    ///
-    /// <p>The last chunk written for a segment is typically incomplete, so without recompressing, in
+    /// </para>
+    /// <para>
+    /// The last chunk written for a segment is typically incomplete, so without recompressing, in
     /// some worst-case situations (e.g. frequent reopen with tiny flushes), over time the compression
     /// ratio can degrade. This is a safety switch.
+    /// </para>
     /// </summary>
     internal bool TooDirty(Lucene90CompressingStoredFieldsReader candidate)
     {

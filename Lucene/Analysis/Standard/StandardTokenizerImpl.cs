@@ -2,6 +2,26 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Standard;
 
+/// <summary>
+/// <para>
+/// This class implements Word Break rules from the Unicode Text Segmentation algorithm, as specified
+/// in <see href="http://unicode.org/reports/tr29/">Unicode Standard Annex #29</see>.
+/// </para>
+/// <para>
+/// Tokens produced are of the following types:
+/// </para>
+/// <list type="bullet">
+/// <item><description>&lt;ALPHANUM&gt;: A sequence of alphabetic and numeric characters</description></item>
+/// <item><description>&lt;NUM&gt;: A number</description></item>
+/// <item><description>&lt;SOUTHEAST_ASIAN&gt;: A sequence of characters from South and Southeast Asian languages,
+///       including Thai, Lao, Myanmar, and Khmer</description></item>
+/// <item><description>&lt;IDEOGRAPHIC&gt;: A single CJKV ideographic character</description></item>
+/// <item><description>&lt;HIRAGANA&gt;: A single hiragana character</description></item>
+/// <item><description>&lt;KATAKANA&gt;: A sequence of katakana characters</description></item>
+/// <item><description>&lt;HANGUL&gt;: A sequence of Hangul characters</description></item>
+/// <item><description>&lt;EMOJI&gt;: A sequence of Emoji characters</description></item>
+/// </list>
+/// </summary>
 public sealed class StandardTokenizerImpl
 {
     /// <summary>
@@ -12,6 +32,9 @@ public sealed class StandardTokenizerImpl
     /// Initial size of the lookahead buffer.
     /// </summary>
     private const int INITIAL_ZZ_BUFFERSIZE = 255;
+    /// <summary>
+    /// Initial size of the lookahead buffer.
+    /// </summary>
     private int ZZ_BUFFERSIZE = INITIAL_ZZ_BUFFERSIZE;
     /// <summary>
     /// Lexical states.
@@ -31,6 +54,9 @@ public sealed class StandardTokenizerImpl
     /// Top-level table for translating characters to character classes
     /// </summary>
     private static readonly string ZZ_CMAP_TOP_PACKED_0 = "\u0001\0\u0001Ā\u0001Ȁ\u0001̀\u0001Ѐ\u0001Ԁ\u0001؀\u0001܀" + "\u0001ࠀ\u0001ऀ\u0001\u0a00\u0001\u0b00\u0001ఀ\u0001ഀ\u0001\u0e00\u0001ༀ" + "\u0001က\u0001ᄀ\u0001ሀ\u0001ጀ\u0001᐀\u0001Ā\u0001ᔀ\u0001ᘀ" + "\u0001ᜀ\u0001᠀\u0001ᤀ\u0001ᨀ\u0001ᬀ\u0001ᰀ\u0001Ā\u0001ᴀ" + "\u0001Ḁ\u0001ἀ\u0001 \u0001℀\u0001∀\u0001⌀\u0001␀\u0001─" + "\u0001 \u0001☀\u0001 \u0001✀\u0001⠀\u0001⤀\u0001⨀\u0001⬀" + "\u0001Ⰰ\u0001ⴀ\u0001⸀\u0001⼀\u0019　\u0001\u3100Q　\u0001㈀" + "\u0004Ā\u0001㌀\u0001Ā\u0001㐀\u0001㔀\u0001㘀\u0001㜀\u0001㠀" + "\u0001㤀+ᄀ\u0001㨀! \u0001　\u0001㬀\u0001㰀\u0001Ā" + "\u0001㴀\u0001㸀\u0001㼀\u0001䀀\u0001䄀\u0001䈀\u0001䌀\u0001䐀" + "\u0001䔀\u0001Ā\u0001䘀\u0001䜀\u0001䠀\u0001䤀\u0001䨀\u0001䬀" + "\u0001䰀\u0001 \u0001䴀\u0001一\u0001伀\u0001倀\u0001儀\u0001刀" + "\u0001匀\u0001吀\u0001唀\u0001嘀\u0001圀\u0001堀\u0001 \u0001夀" + "\u0001娀\u0001嬀\u0001 \u0003Ā\u0001尀\u0001崀\u0001帀\n " + "\u0004Ā\u0001开\u000f \u0002Ā\u0001怀! \u0002Ā\u0001愀" + "\u0001戀\u0002 \u0001挀\u0001搀@ \u0001攀\u0001昀\n " + "\u0001最\u0014 \u0001栀\u0001椀\u0001 \u0001樀\u0001欀\u0001氀" + "\u0001洀\u0002 \u0001渀\u0005 \u0001漀\u0001瀀\u0001焀\u0005 " + "\u0001爀\u0001猀\u0004 \u0001琀\u0001 \u0001甀\u0001瘀\u0001眀" + "\u0001砀\u0001礀\u0001稀\u0001笀\u0001簀\u0001紀\u0001縀\u0001缀" + "\u0004耀\u0001脀¦　\u0001舀\u0010　\u0001茀\u0001萀\u0015　" + "\u0001蔀\u001c　\u0001蘀\f \u0002　\u0001蜀ଅ \u0001蠀" + "\u0001褀˾ ";
+    /// <summary>
+    /// Top-level table for translating characters to character classes
+    /// </summary>
     private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmapTop();
     private static int[] ZzUnpackcmapTop()
     {
@@ -62,6 +88,9 @@ public sealed class StandardTokenizerImpl
     /// Second-level tables for translating characters to character classes
     /// </summary>
     private static readonly string ZZ_CMAP_BLOCKS_PACKED_0 = "\"\0\u0001\u0001\u0001\u0002\u0003\0\u0001\u0003\u0002\0\u0001\u0002\u0001\0" + "\u0001\u0004\u0001\0\u0001\u0005\u0001\0\n\u0006\u0001\a\u0001\u0004\u0005\0" + "\u001a\b\u0004\0\u0001\t\u0001\0\u001a\b.\0\u0001\n\u0001\b" + "\u0002\0\u0001\v\u0001\n\u0006\0\u0001\b\u0001\0\u0001\a\u0002\0" + "\u0001\b\u0005\0\u0017\b\u0001\0\u001f\b\u0001\0Ǡ\b\u0006\0" + "\a\b\a\0\u0014\bp\v\u0005\b\u0001\0\u0002\b\u0002\0" + "\u0004\b\u0001\u0004\u0001\b\u0006\0\u0001\b\u0001\a\u0003\b\u0001\0" + "\u0001\b\u0001\0\u0014\b\u0001\0S\b\u0001\0\u008b\b\u0001\0" + "\a\v¦\b\u0001\0&\b\u0002\0\u0001\b\u0001\0\u0002\b" + "\u0001\0\u0001\b\u0001\0)\b\u0001\u0004\a\0-\v\u0001\0" + "\u0001\v\u0001\0\u0002\v\u0001\0\u0002\v\u0001\0\u0001\v\b\0" + "\u001b\f\u0004\0\u0004\f\u0001\b\u0001\a\v\0\u0006\v\u0006\0" + "\u0002\u0004\u0002\0\v\v\u0001\0\u0001\v\u0003\0+\b\u0015\v" + "\n\r\u0001\0\u0001\r\u0001\u0004\u0001\0\u0002\b\u0001\vc\b" + "\u0001\0\u0001\b\b\v\u0001\0\u0006\v\u0002\b\u0002\v\u0001\0" + "\u0004\v\u0002\b\n\r\u0003\b\u0002\0\u0001\b\u000f\0\u0001\v" + "\u0001\b\u0001\v\u001e\b\u001b\v\u0002\0Y\b\v\v\u0001\b" + "\u000e\0\n\r!\b\t\v\u0002\b\u0002\0\u0001\u0004\u0001\0" + "\u0001\b\u0002\0\u0001\v\u0002\0\u0016\b\u0004\v\u0001\b\t\v" + "\u0001\b\u0003\v\u0001\b\u0005\v\u0012\0\u0019\b\u0003\v\u0004\0" + "\v\b5\0\u0015\b\u0001\0\b\b\u0015\01\v6\b" + "\u0003\v\u0001\b\u0012\v\u0001\b\a\v\n\b\u0002\v\u0002\0" + "\n\r\u0001\0\u0010\b\u0003\v\u0001\0\b\b\u0002\0\u0002\b" + "\u0002\0\u0016\b\u0001\0\a\b\u0001\0\u0001\b\u0003\0\u0004\b" + "\u0002\0\u0001\v\u0001\b\a\v\u0002\0\u0002\v\u0002\0\u0003\v" + "\u0001\b\b\0\u0001\v\u0004\0\u0002\b\u0001\0\u0003\b\u0002\v" + "\u0002\0\n\r\u0002\b\n\0\u0001\b\u0001\0\u0001\v\u0002\0" + "\u0003\v\u0001\0\u0006\b\u0004\0\u0002\b\u0002\0\u0016\b\u0001\0" + "\a\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0\u0002\b\u0002\0" + "\u0001\v\u0001\0\u0005\v\u0004\0\u0002\v\u0002\0\u0003\v\u0003\0" + "\u0001\v\a\0\u0004\b\u0001\0\u0001\b\a\0\n\r\u0002\v" + "\u0003\b\u0001\v\v\0\u0003\v\u0001\0\t\b\u0001\0\u0003\b" + "\u0001\0\u0016\b\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0005\b" + "\u0002\0\u0001\v\u0001\b\b\v\u0001\0\u0003\v\u0001\0\u0003\v" + "\u0002\0\u0001\b\u000f\0\u0002\b\u0002\v\u0002\0\n\r\t\0" + "\u0001\b\u0006\v\u0001\0\u0003\v\u0001\0\b\b\u0002\0\u0002\b" + "\u0002\0\u0016\b\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0005\b" + "\u0002\0\u0001\v\u0001\b\a\v\u0002\0\u0002\v\u0002\0\u0003\v" + "\b\0\u0002\v\u0004\0\u0002\b\u0001\0\u0003\b\u0002\v\u0002\0" + "\n\r\u0001\0\u0001\b\u0010\0\u0001\v\u0001\b\u0001\0\u0006\b" + "\u0003\0\u0003\b\u0001\0\u0004\b\u0003\0\u0002\b\u0001\0\u0001\b" + "\u0001\0\u0002\b\u0003\0\u0002\b\u0003\0\u0003\b\u0003\0\f\b" + "\u0004\0\u0005\v\u0003\0\u0003\v\u0001\0\u0004\v\u0002\0\u0001\b" + "\u0006\0\u0001\v\u000e\0\n\r\u0010\0\u0005\v\b\b\u0001\0" + "\u0003\b\u0001\0\u0017\b\u0001\0\u0010\b\u0003\0\u0001\b\a\v" + "\u0001\0\u0003\v\u0001\0\u0004\v\a\0\u0002\v\u0001\0\u0003\b" + "\u0005\0\u0002\b\u0002\v\u0002\0\n\r\u0010\0\u0001\b\u0003\v" + "\u0001\0\b\b\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b" + "\u0001\0\u0005\b\u0002\0\u0001\v\u0001\b\a\v\u0001\0\u0003\v" + "\u0001\0\u0004\v\a\0\u0002\v\a\0\u0001\b\u0001\0\u0002\b" + "\u0002\v\u0002\0\n\r\u0001\0\u0002\b\r\0\u0004\v\u0001\0" + "\b\b\u0001\0\u0003\b\u0001\0)\b\u0002\v\u0001\b\a\v" + "\u0001\0\u0003\v\u0001\0\u0004\v\u0001\b\u0005\0\u0003\b\u0001\v" + "\a\0\u0003\b\u0002\v\u0002\0\n\r\n\0\u0006\b\u0002\0" + "\u0002\v\u0001\0\u0012\b\u0003\0\u0018\b\u0001\0\t\b\u0001\0" + "\u0001\b\u0002\0\a\b\u0003\0\u0001\v\u0004\0\u0006\v\u0001\0" + "\u0001\v\u0001\0\b\v\u0006\0\n\r\u0002\0\u0002\v\r\0" + "0\u000e\u0001\u000f\u0002\u000e\a\u000f\u0005\0\a\u000e\b\u000f\u0001\0" + "\n\r'\0\u0002\u000e\u0001\0\u0001\u000e\u0001\0\u0005\u000e\u0001\0" + "\u0018\u000e\u0001\0\u0001\u000e\u0001\0\n\u000e\u0001\u000f\u0002\u000e\t\u000f" + "\u0001\u000e\u0002\0\u0005\u000e\u0001\0\u0001\u000e\u0001\0\u0006\u000f\u0002\0" + "\n\r\u0002\0\u0004\u000e \0\u0001\b\u0017\0\u0002\v\u0006\0" + "\n\r\v\0\u0001\v\u0001\0\u0001\v\u0001\0\u0001\v\u0004\0" + "\u0002\v\b\b\u0001\0$\b\u0004\0\u0014\v\u0001\0\u0002\v" + "\u0005\b\v\v\u0001\0$\v\t\0\u0001\v9\0+\u000e" + "\u0014\u000f\u0001\u000e\n\r\u0006\0\u0006\u000e\u0004\u000f\u0004\u000e\u0003\u000f" + "\u0001\u000e\u0003\u000f\u0002\u000e\a\u000f\u0003\u000e\u0004\u000f\r\u000e\f\u000f" + "\u0001\u000e\u0001\u000f\n\r\u0004\u000f\u0002\u000e&\b\u0001\0\u0001\b" + "\u0005\0\u0001\b\u0002\0+\b\u0001\0\u0004\bĀ\u0010I\b" + "\u0001\0\u0004\b\u0002\0\a\b\u0001\0\u0001\b\u0001\0\u0004\b" + "\u0002\0)\b\u0001\0\u0004\b\u0002\0!\b\u0001\0\u0004\b" + "\u0002\0\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0\u000f\b" + "\u0001\09\b\u0001\0\u0004\b\u0002\0C\b\u0002\0\u0003\v" + " \0\u0010\b\u0010\0V\b\u0002\0\u0006\b\u0003\0Ŭ\b" + "\u0002\0\u0011\b\u0001\0\u001a\b\u0005\0K\b\u0003\0\v\b" + "\a\0\r\b\u0001\0\u0004\b\u0003\v\v\0\u0012\b\u0003\v" + "\v\0\u0012\b\u0002\v\f\0\r\b\u0001\0\u0003\b\u0001\0" + "\u0002\v\f\04\u000e \u000f\u0003\0\u0001\u000e\u0004\0\u0001\u000e" + "\u0001\u000f\u0002\0\n\r!\0\u0004\v\u0001\0\n\r\u0006\0" + "Y\b\a\0\u0005\b\u0002\v\"\b\u0001\v\u0001\b\u0005\0" + "F\b\n\0\u001f\b\u0001\0\f\v\u0004\0\f\v\n\0" + "\n\r\u001e\u000e\u0002\0\u0005\u000e\v\0,\u000e\u0004\0\u001a\u000e" + "\u0006\0\n\r\u0001\u000e\u0003\0\u0002\u000e \0\u0017\b\u0005\v" + "\u0004\05\u000e\n\u000f\u0001\0\u001d\u000f\u0002\0\u0001\v\n\r" + "\u0006\0\n\r\u0006\0\u000e\u000e\u0002\0\u000f\vA\0\u0005\v" + "/\b\u0011\v\a\b\u0004\0\n\r\u0011\0\t\v\f\0" + "\u0003\v\u001e\b\r\v\u0002\b\n\r,\b\u000e\v\f\0" + "$\b\u0014\v\b\0\n\r\u0003\0\u0003\b\n\r$\b" + "\u0002\0\t\b\a\0+\b\u0002\0\u0003\b\u0010\0\u0003\v" + "\u0001\0\u0015\v\u0004\b\u0001\v\u0006\b\u0001\v\u0002\b\u0003\v" + "\u0001\b\u0005\0À\b:\v\u0001\0\u0005\v\u0016\b\u0002\0" + "\u0006\b\u0002\0&\b\u0002\0\u0006\b\u0002\0\b\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u0001\b\u0001\0\u001f\b\u0002\0" + "5\b\u0001\0\a\b\u0001\0\u0001\b\u0003\0\u0003\b\u0001\0" + "\a\b\u0003\0\u0004\b\u0002\0\u0006\b\u0004\0\r\b\u0005\0" + "\u0003\b\u0001\0\a\b\u000f\0\u0001\v\u0001\u0011\u0002\v\b\0" + "\u0002\u0005\n\0\u0001\u0005\u0002\0\u0001\a\u0002\0\u0005\v\u0001\t" + "\f\0\u0001\n\u0002\0\u0002\t\u0003\0\u0001\u0004\u0004\0\u0001\n" + "\n\0\u0001\t\v\0\u0005\v\u0001\0\n\v\u0001\0\u0001\b" + "\r\0\u0001\b\u0010\0\r\b3\0\u0013\v\u0001\u0012\r\v" + "\u0011\0\u0001\b\u0004\0\u0001\b\u0002\0\n\b\u0001\0\u0001\b" + "\u0003\0\u0005\b\u0004\0\u0001\n\u0001\0\u0001\b\u0001\0\u0001\b" + "\u0001\0\u0001\b\u0001\0\u0004\b\u0001\0\n\b\u0001\u0013\u0002\0" + "\u0004\b\u0005\0\u0005\b\u0004\0\u0001\b\u0011\0)\b\v\0" + "\u0006\n\u000f\0\u0002\nů\0\u0002\n\f\0\u0001\n_\0" + "\u0001\nF\0\u0001\n\u0019\0\v\n\u0004\0\u0003\n»\0" + "\f\b\u0001\u0013'\bÀ\0\u0002\n\n\0\u0001\n\t\0" + "\u0001\n:\0\u0004\n\u0001\0\u0006\n\u0001\0\f\n\u0001\0" + "r\n\n\0v\n\u0002\0\v\n\u0001\0\u0001\n\u0001\0" + "\u0001\n\u0006\0\u0001\n\u0003\0\u0001\n\u0006\0\u0001\n\n\0" + "\u0002\n\u000f\0\u0001\n\u0002\0\u0001\n\u0004\0\u0001\n\u0001\0" + "\u0001\n\u0004\0\u0003\n\u0001\0\u0001\n\v\0\u0005\n-\0" + "\u0003\n\t\0\u0001\n\u000e\0\u0001\n\u000e\0\u0001\nt\0" + "\u0002\nÏ\0\u0003\n\u0013\0\u0002\n3\0\u0001\n\u0004\0" + "\u0001\nª\0/\b\u0001\0/\b\u0001\0\u0085\b\u0006\0" + "\u0004\b\u0003\v\u0002\b\f\0&\b\u0001\0\u0001\b\u0005\0" + "\u0001\b\u0002\08\b\a\0\u0001\b\u000f\0\u0001\v\u0017\b" + "\t\0\a\b\u0001\0\a\b\u0001\0\a\b\u0001\0\a\b" + "\u0001\0\a\b\u0001\0\a\b\u0001\0\a\b\u0001\0\a\b" + "\u0001\0 \v/\0\u0001\bP\0\u001a\u0014\u0001\0Y\u0014" + "\f\0Ö\u0014/\0\u0001\b\u0001\0\u0001\u0014\u0019\0\t\u0014" + "\u0006\v\u0001\n\u0005\u0015\u0002\0\u0003\u0014\u0002\b\u0001\n\u0003\0" + "V\u0016\u0002\0\u0002\v\u0002\u0015\u0003\u0016[\u0015\u0001\0\u0004\u0015" + "\u0005\0+\b\u0001\0^\u0010\u0011\0\u001b\b5\0\u0010\u0015" + "\u0097\0\u0001\n\u0001\0\u0001\n6\0/\u0015\u0001\0X\u0015" + "¨\0ƶ\u0014J\0ð\u0014\u0010\0\u008d\bC\0.\b" + "\u0002\0\r\b\u0003\0\u0010\b\n\r\u0002\b\u0014\0/\b" + "\u0004\v\u0001\0\n\v\u0001\0\u001f\b\u0002\vP\b\u0002\v" + "%\0©\b\u0002\0\u0005\b0\0\v\b\u0001\v\u0003\b" + "\u0001\v\u0004\b\u0001\v\u0017\b\u0005\v\u0018\04\b\f\0" + "\u0002\v2\b\u0012\v\n\0\n\r\u0006\0\u0012\v\u0006\b" + "\u0003\0\u0001\b\u0001\0\u0002\b\u0001\v\n\r\u001c\b\b\v" + "\u0002\0\u0017\b\r\v\f\0\u001d\u0010\u0003\0\u0004\v/\b" + "\u000e\v\u000e\0\u0001\b\n\r\u0006\0\u0005\u000e\u0001\u000f\n\u000e" + "\n\r\u0005\u000e\u0001\0)\b\u000e\v\t\0\u0003\b\u0001\v" + "\b\b\u0002\v\u0002\0\n\r\u0006\0\u001b\u000e\u0003\u000f2\u000e" + "\u0001\u000f\u0001\u000e\u0003\u000f\u0002\u000e\u0002\u000f\u0005\u000e\u0002\u000f\u0001\u000e" + "\u0001\u000f\u0001\u000e\u0018\0\u0005\u000e\v\b\u0005\v\u0002\0\u0003\b" + "\u0002\v\n\0\u0006\b\u0002\0\u0006\b\u0002\0\u0006\b\t\0" + "\a\b\u0001\0\a\b\u0001\08\b\b\0s\b\b\v" + "\u0001\0\u0002\v\u0002\0\n\r\u0006\0¤\u0010\f\0\u0017\u0010" + "\u0004\01\u0010\u0004\0n\u0014\u0002\0j\u0014&\0\a\b" + "\f\0\u0005\b\u0005\0\u0001\f\u0001\v\n\f\u0001\0\r\f" + "\u0001\0\u0005\f\u0001\0\u0001\f\u0001\0\u0002\f\u0001\0\u0002\f" + "\u0001\0\n\fb\b!\0k\b\u0012\0@\b\u0002\0" + "6\b(\0\f\b\u0004\0\u000e\v\u0001\u0017\u0001\u0018\u0001\u0004" + "\u0002\0\u0001\a\u0001\u0004\v\0\u0010\v\u0003\0\u0002\t\u0018\0" + "\u0003\t\u0001\u0004\u0001\0\u0001\u0005\u0001\0\u0001\u0004\u0001\a\u001a\0" + "\u0005\b\u0001\0\u0087\b\u0002\0\u0001\v\a\0\u0001\u0005\u0004\0" + "\u0001\u0004\u0001\0\u0001\u0005\u0001\0\n\r\u0001\a\u0001\u0004\u0005\0" + "\u001a\b\u0004\0\u0001\t\u0001\0\u001a\b\v\08\u0015\u0002\v" + "\u001f\u0010\u0003\0\u0006\u0010\u0002\0\u0006\u0010\u0002\0\u0006\u0010\u0002\0" + "\u0003\u0010\u001c\0\u0003\v\u0004\0\f\b\u0001\0\u001a\b\u0001\0" + "\u0013\b\u0001\0\u0002\b\u0001\0\u000f\b\u0002\0\u000e\b\"\0" + "{\bE\05\b\u0088\0\u0001\v\u0082\0\u001d\b\u0003\0" + "1\b\u000f\0\u0001\v\u001f\0 \b\r\0\u001e\b\u0005\0" + "&\b\u0005\v\u0005\0\u001e\b\u0002\0$\b\u0004\0\b\b" + "\u0001\0\u0005\b*\0\u009e\b\u0002\0\n\r\u0006\0$\b" + "\u0004\0$\b\u0004\0(\b\b\04\b\u009c\07\b" + "\t\0\u0016\b\n\0\b\b\u0098\0\u0006\b\u0002\0\u0001\b" + "\u0001\0,\b\u0001\0\u0002\b\u0003\0\u0001\b\u0002\0\u0017\b" + "\n\0\u0017\b\t\0\u001f\bA\0\u0013\b\u0001\0\u0002\b" + "\n\0\u0016\b\n\0\u001a\bF\08\b\u0006\0\u0002\b" + "@\0\u0001\b\u0003\v\u0001\0\u0002\v\u0005\0\u0004\v\u0004\b" + "\u0001\0\u0003\b\u0001\0\u001d\b\u0002\0\u0003\v\u0004\0\u0001\v" + " \0\u001d\b\u0003\0\u001d\b#\0\b\b\u0001\0\u001c\b" + "\u0002\v\u0019\06\b\n\0\u0016\b\n\0\u0013\b\r\0" + "\u0012\bn\0I\b7\03\b\r\03\b\r\0" + "$\b\u0004\v\b\0\n\rÆ\0\u001d\b\n\0\u0001\b" + "\b\0\u0016\b\v\v\u008f\0\u0017\b\t\0\u0003\v5\b" + "\u000f\v\u001f\0\n\r\u000f\0\u0004\v-\b\v\v\u0002\0" + "\u0001\v\u000f\0\u0001\v\u0002\0\u0019\b\a\0\n\r\u0006\0" + "\u0003\v$\b\u000e\v\u0001\0\n\r\u0004\0\u0001\b\u0002\v" + "\t\0#\b\u0001\v\u0002\0\u0001\b\t\0\u0003\v0\b" + "\u000e\v\u0004\b\u0004\0\u0004\v\u0003\0\n\r\u0001\b\u0001\0" + "\u0001\b#\0\u0012\b\u0001\0\u0019\b\f\v\u0006\0\u0001\v" + "A\0\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0001\0\u000f\b" + "\u0001\0\n\b\a\0/\b\f\v\u0005\0\n\r\u0006\0" + "\u0004\v\u0001\0\b\b\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0" + "\a\b\u0001\0\u0002\b\u0001\0\u0005\b\u0001\0\u0002\v\u0001\b" + "\a\v\u0002\0\u0002\v\u0002\0\u0003\v\u0002\0\u0001\b\u0006\0" + "\u0001\v\u0005\0\u0005\b\u0002\v\u0002\0\a\v\u0003\0\u0005\v" + "\u008b\05\b\u0012\v\u0004\b\u0005\0\n\r\u0004\0\u0001\v" + "\u0001\b \00\b\u0014\v\u0002\b\u0001\0\u0001\b\b\0" + "\n\r¦\0/\b\a\v\u0002\0\t\v\u0017\0\u0004\b" + "\u0002\v\"\00\b\u0011\v\u0003\0\u0001\b\v\0\n\r" + "&\0+\b\r\v\u0001\b\a\0\n\r6\0\u001b\u000e" + "\u0002\0\u000f\u000f\u0004\0\n\r\u0002\u000e\u0003\0\u0001\u000eÀ\0" + ",\b\u000f\ve\0@\b\n\r\u0015\0\u0001\b \0" + "\b\b\u0002\0'\b\a\v\u0002\0\a\v\u0001\b\u0001\0" + "\u0001\b\u0001\v\u001b\0\u0001\b\n\v(\b\a\v\u0001\b" + "\u0004\v\b\0\u0001\v\b\0\u0001\b\v\v.\b\u0010\v" + "\u0003\0\u0001\b\"\09\b\a\0\t\b\u0001\0%\b" + "\b\v\u0001\0\b\v\u0001\b\u000f\0\n\r\u0018\0\u001e\b" + "\u0002\0\u0016\v\u0001\0\u000e\vI\0\a\b\u0001\0\u0002\b" + "\u0001\0&\b\u0006\v\u0003\0\u0001\v\u0001\0\u0002\v\u0001\0" + "\a\v\u0001\b\u0001\v\b\0\n\r\u0006\0\u0006\b\u0001\0" + "\u0002\b\u0001\0 \b\u0005\v\u0001\0\u0002\v\u0001\0\u0005\v" + "\u0001\b\a\0\n\rĶ\0\u0013\b\u0004\v\t\0\u009a\b" + "f\0o\b\u0011\0Ä\b¼\0/\b\u0001\0\t\v" + "Ç\0G\b¹\09\b\a\0\u001f\b\u0001\0\n\r" + "f\0\u001e\b\u0002\0\u0005\v\v\00\b\a\v\t\0" + "\u0004\b\f\0\n\r\t\0\u0015\b\u0005\0\u0013\b°\0" + "@\b\u0080\0K\b\u0004\0\u0001\v\u0001\b7\v\a\0" + "\u0004\v\r\b@\0\u0002\b\u0001\0\u0001\b\u001c\0\u0001\u0015" + "Ğ\u00161\0\u0003\u0016\u0011\0\u0004\u0015\u0098\0k\b\u0005\0" + "\r\b\u0003\0\t\b\a\0\n\b\u0003\0\u0002\v\u0001\0" + "\u0004\vÁ\0\u0005\v\u0003\0\u0016\v\u0002\0\a\v\u001e\0" + "\u0004\v\u0094\0\u0003\v»\0U\b\u0001\0G\b\u0001\0" + "\u0002\b\u0002\0\u0001\b\u0002\0\u0002\b\u0002\0\u0004\b\u0001\0" + "\f\b\u0001\0\u0001\b\u0001\0\a\b\u0001\0A\b\u0001\0" + "\u0004\b\u0002\0\b\b\u0001\0\a\b\u0001\0\u001c\b\u0001\0" + "\u0004\b\u0001\0\u0005\b\u0001\0\u0001\b\u0003\0\a\b\u0001\0" + "Ŕ\b\u0002\0\u0019\b\u0001\0\u0019\b\u0001\0\u001f\b\u0001\0" + "\u0019\b\u0001\0\u001f\b\u0001\0\u0019\b\u0001\0\u001f\b\u0001\0" + "\u0019\b\u0001\0\u001f\b\u0001\0\u0019\b\u0001\0\b\b\u0002\0" + "2\r7\v\u0004\02\v\b\0\u0001\v\u000e\0\u0001\v" + "\u0016\0\u0005\v\u0001\0\u000f\vP\0\a\v\u0001\0\u0011\v" + "\u0002\0\a\v\u0001\0\u0002\v\u0001\0\u0005\vÕ\0-\b" + "\u0003\0\a\v\a\b\u0002\0\n\r\u0004\0\u0001\bű\0" + ",\b\u0004\v\n\r\u0006\0Å\b\v\0\a\v)\0" + "D\b\a\v\u0001\b\u0004\0\n\r¦\0\u0004\b\u0001\0" + "\u001b\b\u0001\0\u0002\b\u0001\0\u0001\b\u0002\0\u0001\b\u0001\0" + "\n\b\u0001\0\u0004\b\u0001\0\u0001\b\u0001\0\u0001\b\u0006\0" + "\u0001\b\u0004\0\u0001\b\u0001\0\u0001\b\u0001\0\u0001\b\u0001\0" + "\u0003\b\u0001\0\u0002\b\u0001\0\u0001\b\u0002\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u0001\b\u0001\0\u0001\b\u0001\0" + "\u0002\b\u0001\0\u0001\b\u0002\0\u0004\b\u0001\0\a\b\u0001\0" + "\u0004\b\u0001\0\u0004\b\u0001\0\u0001\b\u0001\0\n\b\u0001\0" + "\u0011\b\u0005\0\u0003\b\u0001\0\u0005\b\u0001\0\u0011\bD\0" + "Ā\n\r\0\u0003\n\u001f\0\u0001\n\u001a\b\u0006\0\u001a\b" + "\u0002\0\u0004\n\u0002\u0013\f\b\u0002\u0013\n\b\u0004\0\u0001\n" + "\u0002\0\n\n\u0012\09\n\u001a\u0019\u0001\u0016\u000f\n\n\0" + "\u0001\n\u0014\0\u0001\n\u0002\0\t\n\u0001\0\u0004\n\t\0" + "Ʋ\n\u0005\u001aľ\n\b\0Ċ\n0\0\u0080\nt\0" + "\f\nU\0+\n\f\0\u0004\n8\0\b\n\n\0" + "\u0006\n(\0\b\n\u001e\0R\n\f\0/\n\u0001\0" + "\n\n\u0001\0η\n\u0002\0×\u0014)\05\u0014\v\0" + "Þ\u0014\u0002\0Ƃ\u0014\u000e\0ı\u0014\u001f\0\u001e\u0014ã\0" + "\u0001\v\u001e\0_\u001b\u0001\u001c\u0080\0ð\v\u0010\0";
+    /// <summary>
+    /// Second-level tables for translating characters to character classes
+    /// </summary>
     private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmapBlocks();
     private static int[] ZzUnpackcmapBlocks()
     {
@@ -93,6 +122,9 @@ public sealed class StandardTokenizerImpl
     /// Translates DFA states to action switch labels.
     /// </summary>
     private static readonly string ZZ_ACTION_PACKED_0 = "\u0001\0\u0002\u0001\u0001\u0002\u0001\u0003\u0001\u0001\u0001\u0004\u0001\u0003\u0001\u0002" + "\u0001\u0005\u0001\u0006\u0001\u0001\u0001\u0004\u0001\a\u0001\b\u0001\t\u0001\u0001" + "\u0001\u0004\u0001\0\u0001\u0004\u0002\0\u0001\u0002\u0001\u0004\u0001\u0002\u0001\0" + "\u0002\u0003\u0001\0\u0001\u0003\u0002\u0004\u0001\0\u0001\u0003\u0001\0\u0002\u0004" + "\u0001\0\u0004\u0004\u0001\0\u0001\u0004\u0002\0\u0001\u0004\u0002\u0003\u0002\u0004" + "\u0001\0\u0003\u0004\u0001\u0003\u0003\u0004";
+    /// <summary>
+    /// Translates DFA states to action switch labels.
+    /// </summary>
     private static readonly int[] ZZ_ACTION = ZzUnpackAction();
     private static int[] ZzUnpackAction()
     {
@@ -124,6 +156,9 @@ public sealed class StandardTokenizerImpl
     /// Translates a state to a row index in the transition table
     /// </summary>
     private static readonly string ZZ_ROWMAP_PACKED_0 = "\0\0\0\u001d\0:\0W\0t\0\u0091\0®\0Ë" + "\0è\0ą\0Ģ\0Ŀ\0Ŝ\0Ź\0Ɩ\0Ƴ" + "\0ǐ\0ǭ\0:\0Ȋ\0ȧ\0Ʉ\0ɡ\0ɾ" + "\0ʛ\0ʸ\0˕\0˲\0\u0091\0̏\0̬\0͉" + "\0ͦ\0\u0383\0Ŀ\0Π\0ν\0ǐ\0Ϛ\0Ϸ" + "\0Д\0б\0ю\0ѫ\0҈\0ҥ\0ӂ\0ӟ" + "\0Ӽ\0ԙ\0Զ\0Փ\0\u001d\0հ\0֍\0֪" + "\0ׇ\0t\0פ";
+    /// <summary>
+    /// Translates a state to a row index in the transition table
+    /// </summary>
     private static readonly int[] ZZ_ROWMAP = ZzUnpackRowMap();
     private static int[] ZzUnpackRowMap()
     {
@@ -154,6 +189,9 @@ public sealed class StandardTokenizerImpl
     /// </summary>
     private static readonly string ZZ_TRANS_PACKED_0 = "\u0002\u0002\u0001\u0003\u0003\u0002\u0001\u0004\u0001\u0002\u0001\u0005\u0001\u0006\u0001\a" + "\u0001\u0002\u0001\b\u0001\t\u0002\n\u0001\v\u0001\f\u0001\u0002\u0001\r" + "\u0001\u000e\u0001\u000f\u0001\u0010\u0002\u0002\u0001\u0011\u0001\u0012\u0002\u0002(\0" + "\u0001\u0013\u0003\0\u0001\u0013\u0001\0\u0001\u0013\u0001\u0014\u0005\0\u0001\u0015" + "\u0001\0\u0003\u0013\u0003\0\u0003\u0016\u0001\t\u0001\0\u0001\u0005\u0001\u0017" + "\u0001\0\u0001\u0004\u0001\b\u0001\t\u0001\0\u0001\u0004\u0001\u0005\u0001\u0004" + "\u0001\u0018\u0001\u0005\u0003\0\u0001\t\u0001\u0019\u0001\0\u0003\u0004\u0003\0" + "\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001\0" + "\u0001\u0005\u0001\b\u0001\u001b\u0001\0\u0005\u0005\u0003\0\u0002\u0005\u0001\0" + "\u0003\u0005\u0006\0\u0001\t\u0001\0\u0001\u0005\u0001\u001d\u0001\0\u0001\u001d" + "\u0001\b\u0001\t\u0001\0\u0001\u001d\u0001\u0005\u0002\u001d\u0001\u0005\u0001\0" + "\u0001\u001e\u0001\0\u0002\u001d\u0001\0\u0003\u001d\v\0\u0001\a\u0003\0" + "\u0001\a\u0001\0\u0001\u001f\u0001\a\u0005\0\u0001 \u0001\0\u0003\a" + "\u0001\0\u0001!\u0001\0\u0001\"\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a" + "\u0001\u0005\u0001\u001c\u0001\0\u0002\b\u0001\u001b\u0001\0\u0001\b\u0001\u0005" + "\u0002\b\u0001\u0005\u0003\0\u0002\b\u0001\0\u0003\b\u0003\0\u0003\u0016" + "\u0001\t\u0001\0\u0001\u0005\u0001\u0017\u0001\0\u0001\t\u0001\b\u0001\t" + "\u0001\0\u0001\t\u0001\u0005\u0002\t\u0001\u0005\u0003\0\u0002\t\u0001\0" + "\u0003\t\v\0\u0001\n\u0002\0\u0002\n\u0001\0\u0002\n\u0004\0" + "\u0002\n\u0001\0\u0003\n\u0003\0\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b" + "\u0001\u001a\u0001\u0005\u0001\u001c\u0001\0\u0001\v\u0001\b\u0001\u001b\u0001\0" + "\u0004\v\u0001\u0005\u0003\0\u0002\v\u0001\0\u0003\v\n\0\u0001\a" + "\u0006\0\u0001#\u0001\0\u0001\a\f\0\u0001\u001a\u0001\0\u0001\u001a" + "\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001\0\u0001\r\u0001\b\u0001\u001b" + "\u0001\0\u0001\r\u0001\u0005\u0001$\u0001\r\u0001\u0005\u0003\0\u0001\u0005" + "\u0001%\u0001\0\u0003\r\v\0\u0001\u000e\u0003\0\u0001\u000e\u0001\0" + "\u0002\u000e\u0004\0\u0002\u000e\u0001\0\u0003\u000e\t\0\u0001\u001c\u0001\0" + "\u0001\u000f\u0003\0\u0001\u000f\u0001\0\u0002\u000f\u0002\0\u0001\u000f\u0001\0" + "\u0002\u000f\u0001\0\u0003\u000f\v\0\u0001\u0010\u0003\0\u0001\u0010\u0001\0" + "\u0002\u0010\u0004\0\u0002\u0010\u0001\0\u0003\u0010\v\0\u0001&\u0003\0" + "\u0001&\u0001\0\u0002&\u0004\0\u0002&\u0001'\u0003&\v\0" + "\u0001\u0012\u0003\0\u0001\u0012\u0001\0\u0001(\u0001\u0012\a\0\u0003\u0012" + "\v\0\u0001\u0014\u0003\0\u0001\u0014\u0001\0\u0002\u0014\u0005\0\u0001\u0015" + "\u0001\0\u0003\u0014\u0012\0\u0001)\u0010\0\u0001\t\u0004\0\u0001\u0016" + "\u0001\0\u0001\t\u0001\0\u0001\u0016\u0001\0\u0002\u0016\u0004\0\u0002\u0016" + "\u0001\0\u0003\u0016\u0006\0\u0001\t\u0001\0\u0001\u0005\u0001\u0017\u0001\0" + "\u0001\u0017\u0001\b\u0001\t\u0001\0\u0001\u0017\u0001\u0005\u0002\u0017\u0001\u0005" + "\u0001\0\u0001\u001e\u0001\0\u0002\u0017\u0001\0\u0003\u0017\u0003\0\u0003\u0016" + "\u0001\t\u0001\0\u0001\u0005\u0001\u0017\u0001\0\u0001\u0018\u0001\b\u0001\t" + "\u0001\0\u0001\u0018\u0001\u0005\u0002\u0018\u0001\u0005\u0003\0\u0001\t\u0001\u0019" + "\u0001\0\u0003\u0018\u0003\0\u0003\u0016\u0001\t\u0001\0\u0001\u0005\u0001\u0017" + "\u0001\0\u0001\t\u0001\b\u0001\t\u0001\0\u0001\t\u0001\u0005\u0001\t" + "\u0001*\u0001\u0005\u0003\0\u0002\t\u0001\0\u0003\t\b\0\u0001\u0005" + "\u0002\0\u0001\u001a\u0001\u0005\u0002\0\u0001\u001a\u0001\u0005\u0002\u001a\u0001\u0005" + "\u0003\0\u0002\u001a\u0001\0\u0003\u001a\u0003\0\u0003+\u0001\u001b\u0001\0" + "\u0001\u0005\u0001\u001c\u0001\0\u0001\u001b\u0001\b\u0001\u001b\u0001\0\u0001\u001b" + "\u0001\u0005\u0002\u001b\u0001\u0005\u0003\0\u0002\u001b\u0001\0\u0003\u001b\u0006\0" + "\u0001\u001b\u0001\0\u0001\u0005\u0001\u001c\u0001\0\u0001\u001c\u0001\b\u0001\u001b" + "\u0001\0\u0001\u001c\u0001\u0005\u0002\u001c\u0001\u0005\u0001\0\u0001\u001e\u0001\0" + "\u0002\u001c\u0001\0\u0003\u001c\t\0\u0001\u001c\u0001\0\u0001\u001e\u0003\0" + "\u0001\u001e\u0001\0\u0002\u001e\u0002\0\u0001\u001e\u0001\0\u0002\u001e\u0001\0" + "\u0003\u001e\n\0\u0001,\u0001\a\u0003\0\u0001\a\u0001\0\u0001\u001f" + "\u0001\a\u0001,\u0004\0\u0001 \u0001\0\u0003\a\u0011\0\u0001-" + "\t\0\u0001.\f\0\u0001!\u0001\"\u0002\0\u0001!\u0001\0" + "\u0002!\u0004\0\u0002!\u0001\0\u0003!\u0006\0\u0001\u001b\u0001\0" + "\u0001\u0005\u0001\u001c\u0001\0\u0001\"\u0001\b\u0001\u001b\u0001\0\u0001\"" + "\u0001\u0005\u0002\"\u0001\u0005\u0003\0\u0002\"\u0001\0\u0003\"\u0003\0" + "\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001," + "\u0001\r\u0001\b\u0001\u001b\u0001\0\u0001\r\u0001\u0005\u0001$\u0001\r" + "\u0001/\u0003\0\u0001\u0005\u0001%\u0001\0\u0003\r\u0003\0\u0001\u001a" + "\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001\0\u0001\u0005" + "\u0001\b\u0001\u001b\u0001\0\u0002\u0005\u00010\u0002\u0005\u0003\0\u0002\u0005" + "\u0001\0\u0001\u0005\u00011\u0001\u0005\v\0\u0001'\u0003\0\u0001'" + "\u0001\0\u0002'\u0004\0\u0002'\u0001\0\u0003'\n\0\u0001," + "\u0001\u0012\u0003\0\u0001\u0012\u0001\0\u0001(\u0001\u0012\u0001,\u0006\0" + "\u0003\u0012\v\0\u0001)\u0003\0\u0001)\u0001\0\u0002)\a\0" + "\u0003)\u0003\0\u0003\u0016\u0001\t\u0001\0\u0001\u0005\u0001\u0017\u0001\0" + "\u0001*\u0001\b\u0001\t\u0001\0\u0001*\u0001\u0005\u0002*\u0001\u0005" + "\u0003\0\u0002\t\u0001\0\u0003*\u0006\0\u0001\u001b\u0004\0\u0001+" + "\u0001\0\u0001\u001b\u0001\0\u0001+\u0001\0\u0002+\u0004\0\u0002+" + "\u0001\0\u0003+\v\0\u0001,\u0003\0\u0001,\u0001\0\u00012" + "\u0001,\u0005\0\u00013\u0001\0\u0003,\n\0\u0001,\u0006\0" + "\u00014\u0001\0\u0001,\u0006\0\u0001\u0012\u001d\0\u0001.\u00015" + "\u0003\0\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c" + "\u0001\0\u0001/\u0001\b\u0001\u001b\u0001\0\u0001/\u0001\u0005\u00016" + "\u0001/\u0001\u0005\u0003\0\u0001\u0005\u00017\u0001\0\u0003/\u0003\0" + "\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001," + "\u0001\u0005\u0001\b\u0001\u001b\u0001\0\u0002\u0005\u00018\u0001\u0005\u0001/" + "\u0003\0\u0002\u0005\u0001\0\u00019\u0002\u0005\u0003\0\u0001\u001a\u0001\0" + "\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001\0\u0001\u0005\u0001\b" + "\u0001\u001b\u0001\0\u0005\u0005\u0003\0\u0002\u0005\u0001\0\u0001\u0005\u00011" + "\u0001:\n\0\u0002,\u0003\0\u0001,\u0001\0\u00012\u0002," + "\u0004\0\u00013\u0001\0\u0003,\u0011\0\u0001-\u0015\0\u0001," + "\u0006\0\u00014\u0001\0\u0001,\f\0\u0001\u001a\u0001\0\u0001\u001a" + "\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001,\u0001/\u0001\b\u0001\u001b" + "\u0001\0\u0001/\u0001\u0005\u00016\u0002/\u0003\0\u0001\u0005\u00017" + "\u0001\0\u0003/\u0003\0\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a" + "\u0001\u0005\u0001\u001c\u0001\0\u0001\u0005\u0001\b\u0001\u001b\u0001\0\u0002\u0005" + "\u00010\u0002\u0005\u0003\0\u0002\u0005\u0001\0\u0003\u0005\u0003\0\u0001\u001a" + "\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005\u0001\u001c\u0001,\u0001\u0005" + "\u0001\b\u0001\u001b\u0001\0\u0002\u0005\u00018\u0001\u0005\u0001/\u0003\0" + "\u0002\u0005\u0001\0\u0003\u0005\u0003\0\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b" + "\u0001\u001a\u0001\u0005\u0001\u001c\u0001\0\u00019\u0001\b\u0001\u001b\u0001\0" + "\u00019\u0001\u0005\u0001;\u00019\u0001\u0005\u0003\0\u0002\u0005\u0001\0" + "\u00039\u0003\0\u0001\u001a\u0001\0\u0001\u001a\u0001\u001b\u0001\u001a\u0001\u0005" + "\u0001\u001c\u0001,\u00019\u0001\b\u0001\u001b\u0001\0\u00019\u0001\u0005" + "\u0001;\u00019\u0001/\u0003\0\u0002\u0005\u0001\0\u00039";
 
+    /// <summary>
+    /// The transition table of the DFA
+    /// </summary>
     private static readonly int[] ZZ_TRANS = ZzUnpackTrans();
     private static int[] ZzUnpackTrans()
     {
@@ -195,14 +233,16 @@ public sealed class StandardTokenizerImpl
     /// </summary>
     private static readonly int ZZ_PUSHBACK_2BIG = 2;
     /// <summary>
-    /// Error messages for {@link #ZZ_UNKNOWN_ERROR}, {@link #ZZ_NO_MATCH}, and {@link
-    /// #ZZ_PUSHBACK_2BIG} respectively.
+    /// Error messages for <see cref="ZZ_UNKNOWN_ERROR"/>, <see cref="ZZ_NO_MATCH"/>, and <see cref="ZZ_PUSHBACK_2BIG"/> respectively.
     /// </summary>
     private static readonly string[] ZZ_ERROR_MSG = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
     /// <summary>
-    /// ZZ_ATTRIBUTE[aState] contains the attributes of state {@code aState}
+    /// ZZ_ATTRIBUTE[aState] contains the attributes of state <c>aState</c>
     /// </summary>
     private static readonly string ZZ_ATTRIBUTE_PACKED_0 = "\u0001\0\u0001\t\u0010\u0001\u0001\0\u0001\u0001\u0002\0\u0003\u0001\u0001\0" + "\u0002\u0001\u0001\0\u0003\u0001\u0001\0\u0001\u0001\u0001\0\u0002\u0001\u0001\0" + "\u0004\u0001\u0001\0\u0001\u0001\u0002\0\u0005\u0001\u0001\0\u0001\t\u0006\u0001";
+    /// <summary>
+    /// ZZ_ATTRIBUTE[aState] contains the attributes of state <c>aState</c>
+    /// </summary>
     private static readonly int[] ZZ_ATTRIBUTE = ZzUnpackAttribute();
     private static int[] ZzUnpackAttribute()
     {
@@ -243,7 +283,7 @@ public sealed class StandardTokenizerImpl
     /// </summary>
     private int zzLexicalState = YYINITIAL;
     /// <summary>
-    /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
+    /// This buffer contains the current text to be matched and is the source of the <see cref="Yytext()"/>
     /// string.
     /// </summary>
     private char[] zzBuffer = new char[Math.Min(INITIAL_ZZ_BUFFERSIZE, ZzMaxBufferLen())];
@@ -256,7 +296,7 @@ public sealed class StandardTokenizerImpl
     /// </summary>
     private int zzCurrentPos;
     /// <summary>
-    /// Marks the beginning of the {@link #yytext()} string in the buffer.
+    /// Marks the beginning of the <see cref="Yytext()"/> string in the buffer.
     /// </summary>
     private int zzStartRead;
     /// <summary>
@@ -266,14 +306,17 @@ public sealed class StandardTokenizerImpl
     /// <summary>
     /// Whether the scanner is at the end of file.
     /// </summary>
-    /// <remarks>@see#yyatEOF</remarks>
+    /// <seealso cref="YyatEOF"/>
     private bool zzAtEOF;
     /// <summary>
-    /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    ///
-    /// <p>When the last char read from the input is a lead/high surrogate, {@link #zzRefill} will hold
-    /// it back at {@code zzBuffer[zzEndRead]} until the next refill, and {@code zzFinalHighSurrogate}
+    /// <para>
+    /// The number of occupied positions in <c>ZzBuffer</c> beyond <c>ZzEndRead</c>.
+    /// </para>
+    /// <para>
+    /// When the last char read from the input is a lead/high surrogate, <see cref="ZzRefill"/> will hold
+    /// it back at <c>zzBuffer[zzEndRead]</c> until the next refill, and <c>zzFinalHighSurrogate</c>
     /// will be 1. Otherwise, it will be 0.
+    /// </para>
     /// </summary>
     private int zzFinalHighSurrogate = 0;
     /// <summary>
@@ -306,12 +349,15 @@ public sealed class StandardTokenizerImpl
     /// </summary>
     public static readonly int NUMERIC_TYPE = StandardTokenizer.NUM;
     /// <summary>
+    /// <para>
     /// Chars in class \p{Line_Break = Complex_Context} are from South East Asian scripts (Thai, Lao,
     /// Myanmar, Khmer, etc.). Sequences of these are kept together as as a single token rather than
     /// broken up, because the logic required to break them at word boundaries is too complex for
     /// UAX#29.
-    ///
-    /// <p>See Unicode Line Breaking Algorithm: http://www.unicode.org/reports/tr14/#SA
+    /// </para>
+    /// <para>
+    /// See Unicode Line Breaking Algorithm: http://www.unicode.org/reports/tr14/#SA
+    /// </para>
     /// </summary>
     public static readonly int SOUTH_EAST_ASIAN_TYPE = StandardTokenizer.SOUTHEAST_ASIAN;
     /// <summary>
@@ -400,8 +446,8 @@ public sealed class StandardTokenizerImpl
     /// Refills the input buffer. Unlike in the default skeleton, the buffer never grows: once it is
     /// full, the scanner is told there is no more input, which cuts the current token short.
     /// </summary>
-    /// <returns>{@code false} iff there was new input.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs</exception>
+    /// <returns><c>false</c> iff there was new input.</returns>
+    /// <exception cref="IOException">if any I/O-Error occurs</exception>
     private bool ZzRefill()
     {
         /* a high surrogate held back by the previous refill is part of the input again */
@@ -467,7 +513,7 @@ public sealed class StandardTokenizerImpl
     /// <summary>
     /// Closes the input reader.
     /// </summary>
-    /// <exception cref = "java.io.IOException">if the reader could not be closed.</exception>
+    /// <exception cref="IOException">if the reader could not be closed.</exception>
     public void Yyclose()
     {
         // indicate end of file
@@ -481,16 +527,21 @@ public sealed class StandardTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Resets the scanner to read from a new input stream.
-    ///
-    /// <p>Does not close the old reader.
-    ///
-    /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
-    /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    ///
-    /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
+    /// <para>
+    /// Does not close the old reader.
+    /// </para>
+    /// <para>
+    /// All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
+    /// buffer is discarded and lost). Lexical state is set to <c>YYINITIAL</c>.
+    /// </para>
+    /// <para>
+    /// Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
     /// </summary>
-    /// <param name = "reader">The new input stream.</param>
+    /// <param name="reader">The new input stream.</param>
     public void Yyreset(TextReader reader)
     {
         zzReader = reader;
@@ -558,12 +609,15 @@ public sealed class StandardTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Returns the character at the given position from the matched text.
-    ///
-    /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
+    /// </para>
+    /// <para>
+    /// It is equivalent to <c>yytext().charAt(pos)</c>, but faster.
+    /// </para>
     /// </summary>
-    /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
-    /// <returns>the character at {@code position}.</returns>
+    /// <param name="position">the position of the character to fetch. A value from 0 to <c>yylength()-1</c>.</param>
+    /// <returns>the character at <c>position</c>.</returns>
     public char Yycharat(int position)
     {
         return zzBuffer[zzStartRead + position];
@@ -579,18 +633,23 @@ public sealed class StandardTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Reports an error that occurred while scanning.
-    ///
-    /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
+    /// </para>
+    /// <para>
+    /// In a well-formed scanner (no or only correct usage of <c>yypushback(int)</c> and a
     /// match-all fallback rule) this method will only be called with things that "Can't Possibly
     /// Happen".
-    ///
-    /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
+    /// </para>
+    /// <para>
+    /// If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    ///
-    /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
+    /// <para>
+    /// Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
     /// </summary>
-    /// <param name = "errorCode">the code of the error message to display.</param>
+    /// <param name="errorCode">the code of the error message to display.</param>
     private static void ZzScanError(int errorCode)
     {
         string message;
@@ -607,12 +666,15 @@ public sealed class StandardTokenizerImpl
     }
 
     /// <summary>
+    /// <para>
     /// Pushes the specified amount of characters back into the input stream.
-    ///
-    /// <p>They will be read again by then next call of the scanning method.
+    /// </para>
+    /// <para>
+    /// They will be read again by then next call of the scanning method.
+    /// </para>
     /// </summary>
-    /// <param name = "number">the number of characters to be read again. This number must not be greater than
-    ///     {@link #yylength()}.</param>
+    /// <param name="number">the number of characters to be read again. This number must not be greater than
+    ///     <see cref="Yylength()"/>.</param>
     public void Yypushback(int number)
     {
         if (number > Yylength())
@@ -625,7 +687,7 @@ public sealed class StandardTokenizerImpl
     /// or an I/O-Error occurs.
     /// </summary>
     /// <returns>the next token.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs.</exception>
+    /// <exception cref="IOException">if any I/O-Error occurs.</exception>
     public int GetNextToken()
     {
         int zzInput;

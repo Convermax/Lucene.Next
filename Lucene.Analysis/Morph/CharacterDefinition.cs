@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Character category data.
+/// </summary>
 public abstract class CharacterDefinition
 {
     public static readonly string FILENAME_SUFFIX = ".dat";

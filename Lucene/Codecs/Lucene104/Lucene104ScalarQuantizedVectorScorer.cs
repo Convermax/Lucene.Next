@@ -9,6 +9,10 @@ using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Vector scorer over OptimizedScalarQuantized vectors
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     private readonly FlatVectorsScorer nonQuantizedDelegate;
@@ -67,8 +71,8 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
     }
 
     /// <summary>
-    /// Quantizes {@code query} against the centroid of {@code qv} and returns a scorer over the
-    /// quantized vectors. {@code query} is modified in place.
+    /// Quantizes <c>query</c> against the centroid of <c>qv</c> and returns a scorer over the
+    /// quantized vectors. <c>query</c> is modified in place.
     /// </summary>
     private RandomVectorScorer GetRandomQuantizedVectorScorer(VectorSimilarityFunction similarityFunction, QuantizedByteVectorValues qv, float[] query)
     {

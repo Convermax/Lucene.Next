@@ -1,5 +1,11 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// This class acts as the base class for the implementations of the term frequency normalization
+/// methods in the DFR framework.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="DFRSimilarity"/>
 public abstract class Normalization
 {
     /// <summary>
@@ -15,11 +21,14 @@ public abstract class Normalization
     /// <param name = "len">the field length.</param>
     public abstract double Tfn(BasicStats stats, double tf, double len);
     /// <summary>
+    /// <para>
     /// Returns an explanation for the normalized term frequency.
-    ///
-    /// <p>The default normalization methods use the field length of the document and the average field
+    /// </para>
+    /// <para>
+    /// The default normalization methods use the field length of the document and the average field
     /// length to compute the normalized term frequency. This method provides a generic explanation for
     /// such methods. Subclasses that use other statistics must override this method.
+    /// </para>
     /// </summary>
     public virtual Explanation Explain(BasicStats stats, double tf, double len)
     {

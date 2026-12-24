@@ -2,6 +2,22 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// Factory for <see cref="DelimitedPayloadTokenFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_dlmtd" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.DelimitedPayloadTokenFilterFactory" encoder="float" delimiter="|"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

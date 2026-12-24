@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// This file contains unicode properties used by various <see cref="CharTokenizer"/>s. The data was
+/// generated using ICU4J v79.1.0.0, unicode version: 18.0.0.0.
+/// </summary>
 public sealed class UnicodeProps
 {
     private UnicodeProps()
@@ -9,7 +13,7 @@ public sealed class UnicodeProps
     }
 
     /// <summary>
-    /// Unicode version that was used to generate this file: {@value}
+    /// Unicode version that was used to generate this file:
     /// </summary>
     public static readonly string UNICODE_VERSION = "18.0.0.0";
     /// <summary>

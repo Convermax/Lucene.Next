@@ -4,6 +4,9 @@ using Lucene.Store;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Default provider returning scalar implementations.
+/// </summary>
 internal sealed class DefaultVectorizationProvider : VectorizationProvider
 {
     private readonly VectorUtilSupport vectorUtilSupport;

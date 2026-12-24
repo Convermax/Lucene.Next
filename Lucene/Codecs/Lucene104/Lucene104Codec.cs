@@ -5,6 +5,18 @@ using Lucene.Codecs.PerField;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// <para>
+/// Implements the Lucene 10.4 index format
+/// </para>
+/// <para>
+/// If you want to reuse functionality of this codec in another codec, extend <see cref="Lucene.Codecs.FilterCodec"/>.
+/// </para>
+/// </summary>
+/// <remarks>
+/// <para>See <c>Lucene.Codecs.Lucene104</c> (package documentation for file format details.)</para>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public class Lucene104Codec : Codec
 {
     /// <summary>
@@ -12,21 +24,21 @@ public class Lucene104Codec : Codec
     /// </summary>
     public enum Mode
     {
-        /// <summary>
-        /// Trade compression ratio for retrieval speed.
-        /// </summary>
-         // /**
+        // /**
         //  * Trade compression ratio for retrieval speed.
         //  */
         // BEST_SPEED(Lucene90StoredFieldsFormat.Mode.BEST_SPEED)
-        BEST_SPEED,
         /// <summary>
-        /// Trade retrieval speed for compression ratio.
+        /// Trade compression ratio for retrieval speed.
         /// </summary>
-         // /**
+        BEST_SPEED,
+        // /**
         //  * Trade retrieval speed for compression ratio.
         //  */
         // BEST_COMPRESSION(Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION)
+        /// <summary>
+        /// Trade retrieval speed for compression ratio.
+        /// </summary>
         BEST_COMPRESSION
         // --------------------
         // TODO enum body members
@@ -160,12 +172,16 @@ public class Lucene104Codec : Codec
     }
 
     /// <summary>
-    /// Returns the postings format that should be used for writing new segments of <code>field</code>.
-    ///
-    /// <p>The default implementation always returns "Lucene104".
-    ///
-    /// <p><b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
+    /// <para>
+    /// Returns the postings format that should be used for writing new segments of <c>field</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation always returns "Lucene104".
+    /// </para>
+    /// <para>
+    /// <b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
     /// future version of Lucene are only guaranteed to be able to read the default implementation,
+    /// </para>
     /// </summary>
     public virtual PostingsFormat GetPostingsFormatForField(string field)
     {
@@ -173,13 +189,17 @@ public class Lucene104Codec : Codec
     }
 
     /// <summary>
-    /// Returns the docvalues format that should be used for writing new segments of <code>field</code>
+    /// <para>
+    /// Returns the docvalues format that should be used for writing new segments of <c>field</c>
     /// .
-    ///
-    /// <p>The default implementation always returns "Lucene90".
-    ///
-    /// <p><b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
+    /// </para>
+    /// <para>
+    /// The default implementation always returns "Lucene90".
+    /// </para>
+    /// <para>
+    /// <b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
     /// future version of Lucene are only guaranteed to be able to read the default implementation.
+    /// </para>
     /// </summary>
     public virtual DocValuesFormat GetDocValuesFormatForField(string field)
     {
@@ -187,12 +207,16 @@ public class Lucene104Codec : Codec
     }
 
     /// <summary>
-    /// Returns the vectors format that should be used for writing new segments of <code>field</code>
-    ///
-    /// <p>The default implementation always returns "Lucene99HnswVectorsFormat".
-    ///
-    /// <p><b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
+    /// <para>
+    /// Returns the vectors format that should be used for writing new segments of <c>field</c>
+    /// </para>
+    /// <para>
+    /// The default implementation always returns "Lucene99HnswVectorsFormat".
+    /// </para>
+    /// <para>
+    /// <b>WARNING:</b> if you subclass, you are responsible for index backwards compatibility:
     /// future version of Lucene are only guaranteed to be able to read the default implementation.
+    /// </para>
     /// </summary>
     public virtual KnnVectorsFormat GetKnnVectorsFormatForField(string field)
     {

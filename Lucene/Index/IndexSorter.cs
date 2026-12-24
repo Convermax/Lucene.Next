@@ -5,6 +5,26 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Handles how documents should be sorted in an index, both within a segment and between segments.
+/// </para>
+/// <para>
+/// Implementers must provide the following methods:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>GetDocComparator(LeafReader, int)</c> - an object that determines how documents within
+///       a segment are to be sorted</description></item>
+/// <item><description><c>GetComparableValues(IList)</c> - an object that reads and compares the sort value of
+///       documents across segments, used for merge sorting. The default implementation adapts <c>GetComparableProviders(IList)</c>, so sorts whose value can be expressed as a <c>long</c>
+///       only need to implement the latter.</description></item>
+/// <item><description><c>GetProviderName()</c> - the SPI-registered name of a <see cref="SortFieldProvider"/> to
+///       serialize the sort</description></item>
+/// </list>
+/// <para>
+/// The companion <see cref="SortFieldProvider"/> should be registered with SPI via <c>META-INF/services</c>
+/// </para>
+/// </summary>
 public interface IndexSorter
 {
     /// <summary>
@@ -17,35 +37,39 @@ public interface IndexSorter
     public delegate long ComparableProvider(int docID);
 
     /// <summary>
+    /// <para>
     /// Caches the sort value of the current document of every segment being merged, and compares them.
-    ///
-    /// <p>This is the merge-sort counterpart of {@link DocComparator}. Most sorts reduce a document to
-    /// a single sortable {@code long} and should implement {@link #getComparableProviders(List)}
-    /// instead; the {@link #fromComparableProviders} adapter exposes them through this interface with
-    /// no change in behaviour. Sorts whose value cannot be represented as a {@code long} (for example
-    /// raw bytes) implement {@link #getComparableValues(List)} directly.
+    /// </para>
+    /// <para>
+    /// This is the merge-sort counterpart of <see cref="DocComparator"/>. Most sorts reduce a document to
+    /// a single sortable <c>long</c> and should implement <c>GetComparableProviders(IList)</c>
+    /// instead; the <c>FromComparableProviders</c> adapter exposes them through this interface with
+    /// no change in behaviour. Sorts whose value cannot be represented as a <c>long</c> (for example
+    /// raw bytes) implement <c>GetComparableValues(IList)</c> directly.
+    /// </para>
     /// </summary>
     public interface ComparableValues
     {
         /// <summary>
+        /// <para>
         /// Reads the value of the current document of the given segment so that it can later be compared
-        /// by {@link #compare(int, int)}.
-        ///
-        /// <p>The merge sort visits the documents of each segment in increasing docID order, so {@code
-        /// docID} is non-decreasing for a given {@code readerIndex} between consecutive calls.
+        /// by <c>Compare(int, int)</c>.
+        /// </para>
+        /// <para>
+        /// The merge sort visits the documents of each segment in increasing docID order, so <c>docID</c> is non-decreasing for a given <c>readerIndex</c> between consecutive calls.
+        /// </para>
         /// </summary>
-        /// <param name = "readerIndex">the index of the segment in the list passed to {@link
-        ///     #getComparableValues(List)}</param>
-        /// <param name = "docID">the document whose value should be read</param>
+        /// <param name="readerIndex">the index of the segment in the list passed to <c>GetComparableValues(IList)</c></param>
+        /// <param name="docID">the document whose value should be read</param>
         void SetTopValue(int readerIndex, int docID);
         /// <summary>
-        /// Compares the values previously read by {@link #setTopValue(int, int)} for the two segments.
-        /// The returned value follows the same contract as {@link Comparator#compare(Object, Object)},
-        /// without applying the {@code reverse} flag (the caller is responsible for that).
+        /// Compares the values previously read by <c>SetTopValue(int, int)</c> for the two segments.
+        /// The returned value follows the same contract as <c>IComparer.Compare(object, object)</c>,
+        /// without applying the <c>reverse</c> flag (the caller is responsible for that).
         /// </summary>
         int Compare(int readerIndexA, int readerIndexB);
         /// <summary>
-        /// Adapts an array of {@link ComparableProvider} (one per segment) to {@link ComparableValues}
+        /// Adapts an array of <see cref="Lucene.Index.IndexSorter.ComparableProvider"/> (one per segment) to <see cref="Lucene.Index.IndexSorter.ComparableValues"/>
         /// </summary>
         static ComparableValues FromComparableProviders(ComparableProvider[] providers)
         {
@@ -71,51 +95,59 @@ public interface IndexSorter
     /// A comparator of doc IDs, used for sorting documents within a segment
     /// </summary>
     /// <summary>
-    /// Compare docID1 against docID2. The contract for the return value is the same as {@link
-    /// Comparator#compare(Object, Object)}.
+    /// Compare docID1 against docID2. The contract for the return value is the same as <c>IComparer.Compare(object, object)</c>.
     /// </summary>
     public delegate int DocComparator(int docID1, int docID2);
 
     /// <summary>
-    /// Get an array of {@link ComparableProvider}, one per segment, for merge sorting documents in
+    /// <para>
+    /// Get an array of <see cref="ComparableProvider"/>, one per segment, for merge sorting documents in
     /// different segments.
-    ///
-    /// <p>Implementations whose sort value is a {@code long} should implement this method; it is
-    /// exposed to the merger through the default {@link #getComparableValues(List)}. Implementations
-    /// that override {@link #getComparableValues(List)} directly need not implement this method.
+    /// </para>
+    /// <para>
+    /// Implementations whose sort value is a <c>long</c> should implement this method; it is
+    /// exposed to the merger through the default <c>GetComparableValues(IList)</c>. Implementations
+    /// that override <c>GetComparableValues(IList)</c> directly need not implement this method.
+    /// </para>
     /// </summary>
-    /// <param name = "readers">the readers to be merged</param>
+    /// <param name="readers">the readers to be merged</param>
     ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
     {
         throw new NotSupportedException(GetType().GetName() + " does not implement getComparableProviders");
     }
 
     /// <summary>
-    /// Get a {@link ComparableValues}, used for merge sorting documents across the given segments.
-    ///
-    /// <p>The default implementation adapts {@link #getComparableProviders(List)} and is appropriate
-    /// for any sort whose value can be represented as a {@code long}.
+    /// <para>
+    /// Get a <see cref="ComparableValues"/>, used for merge sorting documents across the given segments.
+    /// </para>
+    /// <para>
+    /// The default implementation adapts <c>GetComparableProviders(IList)</c> and is appropriate
+    /// for any sort whose value can be represented as a <c>long</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "readers">the readers to be merged</param>
+    /// <param name="readers">the readers to be merged</param>
     ComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
     {
         return ComparableValues.FromComparableProviders(GetComparableProviders(readers));
     }
 
     /// <summary>
+    /// <para>
     /// Get a comparator that determines the sort order of docs within a single Reader.
-    ///
-    /// <p>NB We cannot simply use the {@link FieldComparator} API because it requires docIDs to be
+    /// </para>
+    /// <para>
+    /// NB We cannot simply use the <c>FieldComparator</c> API because it requires docIDs to be
     /// sent in-order. The default implementations allocate array[maxDoc] to hold native values for
     /// comparison, but 1) they are transient (only alive while sorting this one segment) and 2) in the
     /// typical index sorting case, they are only used to sort newly flushed segments, which will be
     /// smaller than merged segments
+    /// </para>
     /// </summary>
-    /// <param name = "reader">the Reader to sort</param>
-    /// <param name = "maxDoc">the number of documents in the Reader</param>
+    /// <param name="reader">the Reader to sort</param>
+    /// <param name="maxDoc">the number of documents in the Reader</param>
     DocComparator GetDocComparator(LeafReader reader, int maxDoc);
     /// <summary>
-    /// The SPI-registered name of a {@link SortFieldProvider} that will deserialize the parent
+    /// The SPI-registered name of a <see cref="SortFieldProvider"/> that will deserialize the parent
     /// SortField
     /// </summary>
     string GetProviderName();
@@ -137,11 +169,10 @@ public interface IndexSorter
 
     /// <summary>
     /// Provide a BinaryDocValues instance for a LeafReader
+    ///
+    /// Returns the BinaryDocValues instance for this LeafReader
     /// </summary>
     public delegate
-        /// <summary>
-        /// Returns the BinaryDocValues instance for this LeafReader
-        /// </summary>
         BinaryDocValues BinaryDocValuesProvider(LeafReader reader);
 
     /// <summary>
@@ -552,19 +583,21 @@ public interface IndexSorter
     }
 
     /// <summary>
-    /// Sorts documents by the bytes of a {@link BinaryDocValues} instance, using the given comparator.
-    ///
-    /// <p>Unlike {@link StringSorter} there is no global ordinal map: values are compared directly, so
-    /// the merge reads each (already sorted) segment strictly sequentially via {@link
-    /// BinaryDocValues#nextDoc()}, which stays linear and efficient even for block-compressed formats.
+    /// <para>
+    /// Sorts documents by the bytes of a <see cref="BinaryDocValues"/> instance, using the given comparator.
+    /// </para>
+    /// <para>
+    /// Unlike <see cref="StringSorter"/> there is no global ordinal map: values are compared directly, so
+    /// the merge reads each (already sorted) segment strictly sequentially via <c>BinaryDocValues.NextDoc()</c>, which stays linear and efficient even for block-compressed formats.
+    /// </para>
     /// </summary>
     internal sealed class BinarySorter : IndexSorter
     {
         private readonly string providerName;
         private readonly int reverseMul;
         /// <summary>
-        /// Compares two values. Either argument may be {@code null}, which represents a missing value;
-        /// the {@code reverse} flag is <em>not</em> applied by this comparator.
+        /// Compares two values. Either argument may be <c>null</c>, which represents a missing value;
+        /// the <c>reverse</c> flag is <i>not</i> applied by this comparator.
         /// </summary>
         private readonly IComparer<BytesRef> comparator;
         private readonly BinaryDocValuesProvider valuesProvider;

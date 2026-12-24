@@ -2,6 +2,33 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// <para>
+/// This attribute is requested by TermsHashPerField to index the contents. This attribute can be
+/// used to customize the final byte[] encoding of terms.
+/// </para>
+/// <para>
+/// Consumers of this attribute call <c>GetBytesRef()</c> for each term. Example:
+/// </para>
+/// <code>
+///   final TermToBytesRefAttribute termAtt = tokenStream.getAttribute(TermToBytesRefAttribute.class);
+///
+///   while (tokenStream.incrementToken() {
+///     final BytesRef bytes = termAtt.getBytesRef();
+///
+///     if (isInteresting(bytes)) {
+///
+///       // because the bytes are reused by the attribute (like CharTermAttribute's char[] buffer),
+///       // you should make a copy if you need persistent access to the bytes, otherwise they will
+///       // be rewritten across calls to incrementToken()
+///
+///       doSomethingWith(BytesRef.deepCopyOf(bytes));
+///     }
+///   }
+///   ...
+/// </code>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface TermToBytesRefAttribute : Lucene.Util.Attribute
 {
     /// <summary>

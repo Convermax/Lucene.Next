@@ -2,6 +2,10 @@ using static Lucene.Search.Similarities.SimilarityBase;
 
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Tf-idf model of randomness, based on a mixture of Poisson and inverse document frequency.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BasicModelIne : BasicModel
 {
     /// <summary>

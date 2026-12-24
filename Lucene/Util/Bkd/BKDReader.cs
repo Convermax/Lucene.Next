@@ -5,6 +5,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Handles reading a block KD-tree in byte[] space previously written with <see cref="BKDWriter"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BKDReader : PointValues
 {
     internal readonly BKDConfig config;
@@ -22,8 +26,7 @@ public class BKDReader : PointValues
     // if true, the tree is a legacy balanced tree
     private readonly bool isTreeBalanced;
     /// <summary>
-    /// Caller must pre-seek the provided {@link IndexInput} to the index location that {@link
-    /// BKDWriter#finish} returned. BKD tree is always stored off-heap.
+    /// Caller must pre-seek the provided <see cref="IndexInput"/> to the index location that <see cref="BKDWriter.Finish"/> returned. BKD tree is always stored off-heap.
     /// </summary>
     public BKDReader(IndexInput metaIn, IndexInput indexIn, IndexInput dataIn)
     {
@@ -953,7 +956,7 @@ public class BKDReader : PointValues
     }
 
     /// <summary>
-    /// Reusable {@link DocIdSetIterator} to handle low cardinality leaves.
+    /// Reusable <see cref="DocIdSetIterator"/> to handle low cardinality leaves.
     /// </summary>
     private class BKDReaderDocIDSetIterator : AbstractDocIdSetIterator
     {

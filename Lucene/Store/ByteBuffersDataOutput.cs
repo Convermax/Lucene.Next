@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// A <see cref="DataOutput"/> storing data in a list of <see cref="ByteBuffer"/>s.
+/// </summary>
 public sealed class ByteBuffersDataOutput : DataOutput, Accountable
 {
     private static readonly ByteBuffer EMPTY = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
@@ -17,7 +20,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
         throw new Exception("reset() is not allowed on this buffer.");
     };
     /// <summary>
-    /// An implementation of a {@link ByteBuffer} allocation and recycling policy. The blocks are
+    /// An implementation of a <see cref="ByteBuffer"/> allocation and recycling policy. The blocks are
     /// recycled if exactly the same size is requested, otherwise they're released to be GCed.
     /// </summary>
     public sealed class ByteBufferRecycler
@@ -51,43 +54,43 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
         }
     }
 
+    // 1024 B
     /// <summary>
-    /// Default {@code minBitsPerBlock}
+    /// Default <c>minBitsPerBlock</c>
     /// </summary>
-     // 1024 B
     public static readonly int DEFAULT_MIN_BITS_PER_BLOCK = 10;
+    //   64 MB
     /// <summary>
-    /// Default {@code maxBitsPerBlock}
+    /// Default <c>maxBitsPerBlock</c>
     /// </summary>
-     //   64 MB
     public static readonly int DEFAULT_MAX_BITS_PER_BLOCK = 26;
     /// <summary>
-    /// Smallest {@code minBitsPerBlock} allowed
+    /// Smallest <c>minBitsPerBlock</c> allowed
     /// </summary>
     public static readonly int LIMIT_MIN_BITS_PER_BLOCK = 1;
     /// <summary>
-    /// Largest {@code maxBitsPerBlock} allowed
+    /// Largest <c>maxBitsPerBlock</c> allowed
     /// </summary>
     public static readonly int LIMIT_MAX_BITS_PER_BLOCK = 31;
     /// <summary>
-    /// Maximum number of blocks at the current {@link #blockBits} block size before we increase the
+    /// Maximum number of blocks at the current <c>BlockBits</c> block size before we increase the
     /// block size (and thus decrease the number of blocks).
     /// </summary>
     internal static readonly int MAX_BLOCKS_BEFORE_BLOCK_EXPANSION = 100;
     /// <summary>
-    /// Maximum block size: {@code 2^bits}.
+    /// Maximum block size: <c>2^bits</c>.
     /// </summary>
     private readonly int maxBitsPerBlock;
     /// <summary>
-    /// {@link ByteBuffer} supplier.
+    /// <see cref="ByteBuffer"/> supplier.
     /// </summary>
     private readonly IntFunction<ByteBuffer> blockAllocate;
     /// <summary>
-    /// {@link ByteBuffer} recycler on {@link #reset}.
+    /// <see cref="ByteBuffer"/> recycler on <see cref="Reset"/>.
     /// </summary>
     private readonly Action<ByteBuffer> blockReuse;
     /// <summary>
-    /// Current block size: {@code 2^bits}.
+    /// Current block size: <c>2^bits</c>.
     /// </summary>
     private int blockBits;
     /// <summary>
@@ -103,12 +106,15 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     /// </summary>
     private ByteBuffer currentBlock = EMPTY;
     /// <summary>
-    /// Create a new output, suitable for writing a file of around {@code expectedSize} bytes.
-    ///
-    /// <p>Memory allocation will be optimized based on the {@code expectedSize} hint, so that there is
+    /// <para>
+    /// Create a new output, suitable for writing a file of around <c>expectedSize</c> bytes.
+    /// </para>
+    /// <para>
+    /// Memory allocation will be optimized based on the <c>expectedSize</c> hint, so that there is
     /// less overhead for larger files.
+    /// </para>
     /// </summary>
-    /// <param name = "expectedSize">estimated size of the output file</param>
+    /// <param name="expectedSize">estimated size of the output file</param>
     public ByteBuffersDataOutput(long expectedSize) : this(ComputeBlockSizeBitsFor(expectedSize), DEFAULT_MAX_BITS_PER_BLOCK, ALLOCATE_BB_ON_HEAP, NO_REUSE)
     {
     }
@@ -207,7 +213,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
-    /// Return a list of read-only view of {@link ByteBuffer} blocks over the current content written
+    /// Return a list of read-only view of <see cref="ByteBuffer"/> blocks over the current content written
     /// to the output.
     /// </summary>
     public List<ByteBuffer> ToBufferList()
@@ -231,16 +237,19 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a list of writable blocks over the (source) content buffers.
-    ///
-    /// <p>This method returns the raw content of source buffers that may change over the lifetime of
+    /// </para>
+    /// <para>
+    /// This method returns the raw content of source buffers that may change over the lifetime of
     /// this object (blocks can be recycled or discarded, for example). Most applications should favor
-    /// calling {@link #toBufferList()} which returns a read-only <i>view</i> over the content of the
+    /// calling <see cref="ToBufferList()"/> which returns a read-only <i>view</i> over the content of the
     /// source buffers.
-    ///
-    /// <p>The difference between {@link #toBufferList()} and {@link #toWritableBufferList()} is that
-    /// read-only view of source buffers will always return {@code false} from {@link
-    /// ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
+    /// </para>
+    /// <para>
+    /// The difference between <see cref="ToBufferList()"/> and <see cref="ToWritableBufferList()"/> is that
+    /// read-only view of source buffers will always return <c>false</c> from <c>ByteBuffer.HasArray()</c> (which sometimes may be required to avoid double copying).
+    /// </para>
     /// </summary>
     public List<ByteBuffer> ToWritableBufferList()
     {
@@ -263,7 +272,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
-    /// Return a {@link ByteBuffersDataInput} for the set of current buffers ({@link #toBufferList()}).
+    /// Return a <see cref="ByteBuffersDataInput"/> for the set of current buffers (<see cref="ToBufferList()"/>).
     /// </summary>
     public ByteBuffersDataInput ToDataInput()
     {
@@ -271,11 +280,14 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Return a contiguous array with the current content written to the output. The returned array is
     /// always a copy (can be mutated).
-    ///
-    /// <p>If the {@link #size()} of the underlying buffers exceeds maximum size of Java array, an
-    /// {@link RuntimeException} will be thrown.
+    /// </para>
+    /// <para>
+    /// If the <see cref="Size()"/> of the underlying buffers exceeds maximum size of Java array, an
+    /// <see cref="Exception"/> will be thrown.
+    /// </para>
     /// </summary>
     public byte[] ToArrayCopy()
     {
@@ -336,7 +348,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
-    /// Copy the current content of this object into another {@link DataOutput}.
+    /// Copy the current content of this object into another <see cref="DataOutput"/>.
     /// </summary>
     public void CopyTo(DataOutput output)
     {
@@ -511,11 +523,14 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// This method resets this object to a clean (zero-size) state and publishes any currently
     /// allocated buffers for reuse to the reuse strategy provided in the constructor.
-    ///
-    /// <p>Sharing byte buffers for reads and writes is dangerous and will very likely lead to
+    /// </para>
+    /// <para>
+    /// Sharing byte buffers for reads and writes is dangerous and will very likely lead to
     /// hard-to-debug issues, use with great care.
+    /// </para>
     /// </summary>
     public void Reset()
     {
@@ -529,11 +544,9 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
         currentBlock = EMPTY;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>Returns a new {@link ByteBuffersDataOutput} with the {@link #reset()} capability.</returns>
-     // TODO: perhaps we can move it out to an utility class (as a supplier of preconfigured
+    // TODO: perhaps we can move it out to an utility class (as a supplier of preconfigured
     // instances?)
+    /// <returns>Returns a new <see cref="Lucene.Store.ByteBuffersDataOutput"/> with the <see cref="Reset()"/> capability.</returns>
     public static ByteBuffersDataOutput NewResettableInstance()
     {
         ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP);

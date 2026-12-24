@@ -6,18 +6,22 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Information about a segment such as its name, directory, and files related to the segment.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SegmentInfo
 {
     // TODO: remove these from this class, for now this is the representation
+    // e.g. no norms; no deletes;
     /// <summary>
     /// Used by some member fields to mean not present (e.g., norms, deletions).
     /// </summary>
-     // e.g. no norms; no deletes;
     public static readonly int NO = -1;
+    // e.g. have norms; have deletes;
     /// <summary>
     /// Used by some member fields to mean present (e.g., norms, deletions).
     /// </summary>
-     // e.g. have norms; have deletes;
     public static readonly int YES = 1;
     /// <summary>
     /// Unique segment name in the directory.
@@ -56,12 +60,15 @@ public sealed class SegmentInfo
     }
 
     /// <summary>
+    /// <para>
     /// Adds or modifies this segment's diagnostics.
-    ///
-    /// <p>Entries in the given map whose keys are not present in the current diagnostics are added.
+    /// </para>
+    /// <para>
+    /// Entries in the given map whose keys are not present in the current diagnostics are added.
     /// Otherwise, existing entries are modified with the given map's value.
+    /// </para>
     /// </summary>
-    /// <param name = "diagnostics">the additional diagnostics</param>
+    /// <param name="diagnostics">the additional diagnostics</param>
     public void AddDiagnostics(IDictionary<string, string> diagnostics)
     {
         Objects.RequireNonNull(diagnostics);
@@ -79,9 +86,12 @@ public sealed class SegmentInfo
     }
 
     /// <summary>
+    /// <para>
     /// Construct a new complete SegmentInfo instance from input.
-    ///
-    /// <p>Note: this is public only to allow access from the codecs package.
+    /// </para>
+    /// <para>
+    /// Note: this is public only to allow access from the codecs package.
+    /// </para>
     /// </summary>
     public SegmentInfo(Directory dir, Version version, Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, IDictionary<string, string> diagnostics, byte[] id, IDictionary<string, string> attributes, Sort indexSort)
     {
@@ -126,7 +136,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Returns true if this segment contains documents written as blocks.
     /// </summary>
-    /// <remarks>@seeLeafMetaData#hasBlocks()</remarks>
+    /// <remarks>See <c>LeafMetaData.HasBlocks()</c></remarks>
     public bool GetHasBlocks()
     {
         return hasBlocks;
@@ -156,7 +166,7 @@ public sealed class SegmentInfo
     }
 
     /// <summary>
-    /// Return {@link Codec} that wrote this segment.
+    /// Return <see cref="Codec"/> that wrote this segment.
     /// </summary>
     public Codec GetCodec()
     {
@@ -201,15 +211,19 @@ public sealed class SegmentInfo
     }
 
     /// <summary>
+    /// <para>
     /// Used for debugging. Format may suddenly change.
-    ///
-    /// <p>Current format looks like <code>_a(3.1):c45/4</code>, which means the segment's name is
-    /// <code>_a</code>; it was created with Lucene 3.1 (or '?' if it's unknown); it's using compound
-    /// file format (would be <code>C</code> if not compound); it has 45 documents; it has 4 deletions
+    /// </para>
+    /// <para>
+    /// Current format looks like <c>_a(3.1):c45/4</c>, which means the segment's name is
+    /// <c>_a</c>; it was created with Lucene 3.1 (or '?' if it's unknown); it's using compound
+    /// file format (would be <c>C</c> if not compound); it has 45 documents; it has 4 deletions
     /// (this part is left off when there are no deletions).
-    ///
-    /// <p>There is also {@link #toStringVerbose()} that includes more info about the segment. It is be
+    /// </para>
+    /// <para>
+    /// There is also <see cref="ToStringVerbose()"/> that includes more info about the segment. It is be
     /// used to print detailed info when the segment is first written or read.
+    /// </para>
     /// </summary>
     public string ToString(int delCount)
     {
@@ -295,7 +309,7 @@ public sealed class SegmentInfo
     }
 
     /// <summary>
-    /// Return the minimum Lucene version that contributed documents to this segment, or {@code null}
+    /// Return the minimum Lucene version that contributed documents to this segment, or <c>null</c>
     /// if it is unknown.
     /// </summary>
     public Version GetMinVersion()
@@ -381,14 +395,17 @@ public sealed class SegmentInfo
     }
 
     /// <summary>
+    /// <para>
     /// Puts a codec attribute value.
-    ///
-    /// <p>This is a key-value mapping for the field that the codec can use to store additional
-    /// metadata, and will be available to the codec when reading the segment via {@link
-    /// #getAttribute(String)}
-    ///
-    /// <p>If a value already exists for the field, it will be replaced with the new value. This method
+    /// </para>
+    /// <para>
+    /// This is a key-value mapping for the field that the codec can use to store additional
+    /// metadata, and will be available to the codec when reading the segment via <see cref="GetAttribute(string)"/>
+    /// </para>
+    /// <para>
+    /// If a value already exists for the field, it will be replaced with the new value. This method
     /// make a copy on write for every attribute change.
+    /// </para>
     /// </summary>
     public string PutAttribute(string key, string value)
     {

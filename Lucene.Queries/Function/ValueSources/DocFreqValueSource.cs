@@ -6,6 +6,10 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>DocFreqValueSource</c> returns the number of documents containing the term.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class DocFreqValueSource : ValueSource
 {
     protected readonly string field;

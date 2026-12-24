@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds core readers that are shared (unchanged) when SegmentReader is cloned or reopened
+/// </summary>
 internal sealed class SegmentCoreReaders
 {
     // Counts how many other readers share the core objects

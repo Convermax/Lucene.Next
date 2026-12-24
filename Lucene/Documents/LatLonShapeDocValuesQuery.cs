@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Bounding Box query for <see cref="ShapeDocValuesField"/> representing <see cref="XYShape"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
 {
     internal LatLonShapeDocValuesQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, geometries)

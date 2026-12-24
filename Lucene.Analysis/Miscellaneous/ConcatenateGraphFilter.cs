@@ -5,6 +5,14 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Concatenates/Joins every incoming token with a separator into one output token for every path
+/// through the token stream (which is a graph). In simple cases this yields one token, but in the
+/// presence of any tokens with a zero positionIncrement (e.g. synonyms) it will be more. This filter
+/// uses the token bytes, position increment, and position length of the incoming stream. Other
+/// attributes are not used or manipulated.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class ConcatenateGraphFilter : TokenStream
 {
     /*
@@ -34,30 +42,32 @@ public sealed class ConcatenateGraphFilter : TokenStream
     private bool wasReset = false;
     private int endOffset;
     /// <summary>
-    /// Creates a token stream to convert <code>input</code> to a token stream of accepted strings by
+    /// <para>
+    /// Creates a token stream to convert <c>input</c> to a token stream of accepted strings by
     /// its token stream graph.
-    ///
-    /// <p>This constructor uses the default settings of the constants in this class.
+    /// </para>
+    /// <para>
+    /// This constructor uses the default settings of the constants in this class.
+    /// </para>
     /// </summary>
     public ConcatenateGraphFilter(TokenStream inputTokenStream) : this(inputTokenStream, DEFAULT_TOKEN_SEPARATOR, DEFAULT_PRESERVE_POSITION_INCREMENTS, DEFAULT_MAX_GRAPH_EXPANSIONS)
     {
     }
 
     /// <summary>
-    /// Creates a token stream to convert <code>input</code> to a token stream of accepted strings by
+    /// Creates a token stream to convert <c>input</c> to a token stream of accepted strings by
     /// its token stream graph.
     /// </summary>
-    /// <param name = "inputTokenStream">The input/incoming TokenStream</param>
-    /// <param name = "tokenSeparator">Separator to use for concatenation. Can be null, in this case tokens will
+    /// <param name="inputTokenStream">The input/incoming TokenStream</param>
+    /// <param name="tokenSeparator">Separator to use for concatenation. Can be null, in this case tokens will
     ///     be concatenated without any separators.</param>
-    /// <param name = "preservePositionIncrements">Whether to add an empty token for missing positions. The
-    ///     effect is a consecutive {@link #SEP_LABEL}. When false, it's as if there were no missing
+    /// <param name="preservePositionIncrements">Whether to add an empty token for missing positions. The
+    ///     effect is a consecutive <see cref="SEP_LABEL"/>. When false, it's as if there were no missing
     ///     positions (we pretend the surrounding tokens were adjacent).</param>
-    /// <param name = "maxGraphExpansions">If the tokenStream graph has more than this many possible paths
-    ///     through, then we'll throw {@link TooComplexToDeterminizeException} to preserve the
+    /// <param name="maxGraphExpansions">If the tokenStream graph has more than this many possible paths
+    ///     through, then we'll throw <see cref="TooComplexToDeterminizeException"/> to preserve the
     ///     stability and memory of the machine.</param>
-    /// <exception cref = "TooComplexToDeterminizeException">if the tokenStream graph has more than {@code
-    ///     maxGraphExpansions} expansions</exception>
+    /// <exception cref="TooComplexToDeterminizeException">if the tokenStream graph has more than <c>maxGraphExpansions</c> expansions</exception>
     public ConcatenateGraphFilter(TokenStream inputTokenStream, Rune? tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
     {
         bytesAtt = AddAttribute<BytesRefBuilderTermAttribute>(typeof(BytesRefBuilderTermAttribute));
@@ -72,15 +82,28 @@ public sealed class ConcatenateGraphFilter : TokenStream
         this.maxGraphExpansions = maxGraphExpansions;
     }
 
+    /// <summary>
+    /// Creates a token stream to convert <c>input</c> to a token stream of accepted strings by
+    /// its token stream graph.
+    /// </summary>
+    /// <param name="inputTokenStream">The input/incoming TokenStream</param>
+    /// <param name="tokenSeparator">Separator to use for concatenation. Can be null, in this case tokens will
+    ///     be concatenated without any separators.</param>
+    /// <param name="preservePositionIncrements">Whether to add an empty token for missing positions. The
+    ///     effect is a consecutive <see cref="SEP_LABEL"/>. When false, it's as if there were no missing
+    ///     positions (we pretend the surrounding tokens were adjacent).</param>
+    /// <param name="maxGraphExpansions">If the tokenStream graph has more than this many possible paths
+    ///     through, then we'll throw <see cref="TooComplexToDeterminizeException"/> to preserve the
+    ///     stability and memory of the machine.</param>
+    /// <exception cref="TooComplexToDeterminizeException">if the tokenStream graph has more than <c>maxGraphExpansions</c> expansions</exception>
     public ConcatenateGraphFilter(TokenStream inputTokenStream, char tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, (Rune)tokenSeparator, preservePositionIncrements, maxGraphExpansions)
     {
     }
 
     /// <summary>
-    /// Calls {@link #ConcatenateGraphFilter(org.apache.lucene.analysis.TokenStream,
-    /// java.lang.Character, boolean, int)}
+    /// Calls <see cref="ConcatenateGraphFilter(TokenStream)"/>
     /// </summary>
-    /// <param name = "preserveSep">Whether {@link #SEP_LABEL} should separate the input tokens in the
+    /// <param name="preserveSep">Whether <see cref="SEP_LABEL"/> should separate the input tokens in the
     ///     concatenated token</param>
     public ConcatenateGraphFilter(TokenStream inputTokenStream, bool preserveSep, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, preserveSep ? DEFAULT_TOKEN_SEPARATOR : null, preservePositionIncrements, maxGraphExpansions)
     {
@@ -214,7 +237,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     }
 
     /// <summary>
-    /// Just escapes the {@link #SEP_LABEL} byte with an extra.
+    /// Just escapes the <see cref="SEP_LABEL"/> byte with an extra.
     /// </summary>
     private sealed class EscapingTokenStreamToAutomaton : TokenStreamToAutomaton
     {
@@ -316,7 +339,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <summary>
     /// Attribute providing access to the term builder and UTF-16 conversion
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public interface BytesRefBuilderTermAttribute : TermToBytesRefAttribute
     {
         /// <summary>
@@ -330,9 +353,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
     }
 
     /// <summary>
-    /// Implementation of {@link BytesRefBuilderTermAttribute}
+    /// Implementation of <see cref="BytesRefBuilderTermAttribute"/>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public sealed class BytesRefBuilderTermAttributeImpl : AttributeImpl, BytesRefBuilderTermAttribute, TermToBytesRefAttribute
     {
         /*required*/

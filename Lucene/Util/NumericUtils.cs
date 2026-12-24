@@ -2,6 +2,18 @@ using System.Numerics;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Helper APIs to encode numeric values as sortable bytes and vice-versa.
+/// </para>
+/// <para>
+/// To also index floating point numbers, this class supplies two methods to convert them to
+/// integer values by changing their bit layout: <c>DoubleToSortableLong</c>, <c>FloatToSortableInt</c>. You will have no precision loss by converting floating point numbers to
+/// integers and back (only that the integer form is not usable). Other data types like dates can
+/// easily converted to longs or ints (e.g. date to long: <c>java.util.Date.GetTime</c>).
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class NumericUtils
 {
     // no instance!
@@ -10,51 +22,52 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Converts a <code>double</code> value to a sortable signed <code>long</code>. The value is
+    /// Converts a <c>double</c> value to a sortable signed <c>long</c>. The value is
     /// converted by getting their IEEE 754 floating-point &quot;double format&quot; bit layout and
     /// then some bits are swapped, to be able to compare the result as long. By this the precision is
-    /// not reduced, but the value can easily used as a long. The sort order (including {@link
-    /// Double#NaN}) is defined by {@link Double#compareTo}; {@code NaN} is greater than positive
+    /// not reduced, but the value can easily used as a long. The sort order (including <c>double.NaN</c>) is defined by <c>double.CompareTo</c>; <c>NaN</c> is greater than positive
     /// infinity.
     /// </summary>
-    /// <remarks>@see#sortableLongToDouble</remarks>
+    /// <seealso cref="SortableLongToDouble"/>
     public static long DoubleToSortableLong(double value)
     {
         return SortableDoubleBits(DoubleUtils.DoubleToInt64Bits(value));
     }
 
+    /// <summary>
+    /// Converts IEEE 754 representation of a double to sortable order (or back to the original)
+    /// </summary>
     private static long SortableDoubleBits(object value)
     {
         throw new NotImplementedException();
     }
 
     /// <summary>
-    /// Converts a sortable <code>long</code> back to a <code>double</code>.
+    /// Converts a sortable <c>long</c> back to a <c>double</c>.
     /// </summary>
-    /// <remarks>@see#doubleToSortableLong</remarks>
+    /// <seealso cref="DoubleToSortableLong"/>
     public static double SortableLongToDouble(long encoded)
     {
         return BitConverter.Int64BitsToDouble(SortableDoubleBits(encoded));
     }
 
     /// <summary>
-    /// Converts a <code>float</code> value to a sortable signed <code>int</code>. The value is
+    /// Converts a <c>float</c> value to a sortable signed <c>int</c>. The value is
     /// converted by getting their IEEE 754 floating-point &quot;float format&quot; bit layout and then
     /// some bits are swapped, to be able to compare the result as int. By this the precision is not
-    /// reduced, but the value can easily be used as an int. The sort order (including {@link
-    /// Float#NaN}) is defined by {@link Float#compareTo}; {@code NaN} is greater than positive
+    /// reduced, but the value can easily be used as an int. The sort order (including <c>float.NaN</c>) is defined by <c>float.CompareTo</c>; <c>NaN</c> is greater than positive
     /// infinity.
     /// </summary>
-    /// <remarks>@see#sortableIntToFloat</remarks>
+    /// <seealso cref="SortableIntToFloat"/>
     public static int FloatToSortableInt(float value)
     {
         return SortableFloatBits(FloatUtils.FloatToIntBits(value));
     }
 
     /// <summary>
-    /// Converts a sortable <code>int</code> back to a <code>float</code>.
+    /// Converts a sortable <c>int</c> back to a <c>float</c>.
     /// </summary>
-    /// <remarks>@see#floatToSortableInt</remarks>
+    /// <seealso cref="FloatToSortableInt"/>
     public static float SortableIntToFloat(int encoded)
     {
         return FloatUtils.IntBitsToFloat(SortableFloatBits(encoded));
@@ -77,7 +90,7 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Result = a - b, where a &gt;= b, else {@code IllegalArgumentException} is thrown.
+    /// Result = a - b, where a &gt;= b, else <c>IllegalArgumentException</c> is thrown.
     /// </summary>
     public static void Subtract(int bytesPerDim, int dim, byte[] a, byte[] b, byte[] result)
     {
@@ -125,8 +138,7 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Result = a + b, where a and b are unsigned. If there is an overflow, {@code
-    /// IllegalArgumentException} is thrown.
+    /// Result = a + b, where a and b are unsigned. If there is an overflow, <c>IllegalArgumentException</c> is thrown.
     /// </summary>
     public static void Add(int bytesPerDim, int dim, byte[] a, byte[] b, byte[] result)
     {
@@ -174,10 +186,10 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Encodes an integer {@code value} such that unsigned byte order comparison is consistent with
-    /// {@link Integer#compare(int, int)}
+    /// Encodes an integer <c>value</c> such that unsigned byte order comparison is consistent with
+    /// <c>int.Compare(int, int)</c>
     /// </summary>
-    /// <remarks>@see#sortableBytesToInt(byte[], int)</remarks>
+    /// <seealso cref="SortableBytesToInt(byte[], int)"/>
     public static void IntToSortableBytes(int value, byte[] result, int offset)
     {
         // Flip the sign bit, so negative ints sort before positive ints correctly:
@@ -186,9 +198,9 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Decodes an integer value previously written with {@link #intToSortableBytes}
+    /// Decodes an integer value previously written with <see cref="IntToSortableBytes"/>
     /// </summary>
-    /// <remarks>@see#intToSortableBytes(int, byte[], int)</remarks>
+    /// <seealso cref="IntToSortableBytes(int, byte[], int)"/>
     public static int SortableBytesToInt(byte[] encoded, int offset)
     {
         int x = (int)BitUtil.VH_BE_INT.Get(encoded, offset);
@@ -197,10 +209,10 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Encodes an long {@code value} such that unsigned byte order comparison is consistent with
-    /// {@link Long#compare(long, long)}
+    /// Encodes an long <c>value</c> such that unsigned byte order comparison is consistent with
+    /// <c>long.Compare(long, long)</c>
     /// </summary>
-    /// <remarks>@see#sortableBytesToLong(byte[], int)</remarks>
+    /// <seealso cref="SortableBytesToLong(byte[], int)"/>
     public static void LongToSortableBytes(long value, byte[] result, int offset)
     {
         // Flip the sign bit so negative longs sort before positive longs:
@@ -209,9 +221,9 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Decodes a long value previously written with {@link #longToSortableBytes}
+    /// Decodes a long value previously written with <see cref="LongToSortableBytes"/>
     /// </summary>
-    /// <remarks>@see#longToSortableBytes(long, byte[], int)</remarks>
+    /// <seealso cref="LongToSortableBytes(long, byte[], int)"/>
     public static long SortableBytesToLong(byte[] encoded, int offset)
     {
         long v = (long)BitUtil.VH_BE_LONG.Get(encoded, offset);
@@ -221,11 +233,10 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Encodes a BigInteger {@code value} such that unsigned byte order comparison is consistent with
-    /// {@link BigInteger#compareTo(BigInteger)}. This also sign-extends the value to {@code
-    /// bigIntSize} bytes if necessary: useful to create a fixed-width size.
+    /// Encodes a BigInteger <c>value</c> such that unsigned byte order comparison is consistent with
+    /// <c>BigInteger.CompareTo(BigInteger)</c>. This also sign-extends the value to <c>bigIntSize</c> bytes if necessary: useful to create a fixed-width size.
     /// </summary>
-    /// <remarks>@see#sortableBytesToBigInt(byte[], int, int)</remarks>
+    /// <seealso cref="SortableBytesToBigInt(byte[], int, int)"/>
     public static void BigIntToSortableBytes(BigInteger bigInt, int bigIntSize, byte[] result, int offset)
     {
         byte[] bigIntBytes = bigInt.ToByteArray(isBigEndian: true);
@@ -257,9 +268,9 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Decodes a BigInteger value previously written with {@link #bigIntToSortableBytes}
+    /// Decodes a BigInteger value previously written with <see cref="BigIntToSortableBytes"/>
     /// </summary>
-    /// <remarks>@see#bigIntToSortableBytes(BigInteger, int, byte[], int)</remarks>
+    /// <seealso cref="BigIntToSortableBytes(BigInteger, int, byte[], int)"/>
     public static BigInteger SortableBytesToBigInt(byte[] encoded, int offset, int length)
     {
         byte[] bigIntBytes = ArrayUtil.CopyOfSubArray(encoded, offset, offset + length);

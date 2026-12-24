@@ -3,6 +3,19 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Provides a single <see cref="Fields"/> term index view over an <see cref="IndexReader"/>. This is useful when
+/// you're interacting with an <see cref="IndexReader"/> implementation that consists of sequential
+/// sub-readers (eg <see cref="DirectoryReader"/> or <see cref="MultiReader"/>) and you must treat it as a <see cref="LeafReader"/>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: for composite readers, you'll get better performance by gathering the sub readers
+/// using <see cref="IndexReader.GetContext()"/> to get the atomic leaves and then operate per-LeafReader,
+/// instead of using this class.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class MultiFields : Fields
 {
     private readonly Fields[] subs;

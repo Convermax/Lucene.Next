@@ -6,6 +6,31 @@ using System.Text;
 
 namespace Lucene.Misc.Util.Fst;
 
+/// <summary>
+/// <para>
+/// Wraps another Outputs implementation and encodes one or more of its output values. You can use
+/// this when a single input may need to map to more than one output, maintaining order: pass the
+/// same input with a different output by calling <c>FSTCompiler.Add(IntsRef, object)</c> multiple
+/// times. The builder will then combine the outputs using the <c>Outputs.Merge(object, object)</c>
+/// method.
+/// </para>
+/// <para>
+/// The resulting FST may not be minimal when an input has more than one output, as this requires
+/// pushing all multi-output values to a final state.
+/// </para>
+/// <para>
+/// NOTE: the only way to create multiple outputs is to add the same input to the FST multiple
+/// times in a row. This is how the FST maps a single input to multiple outputs (e.g. you cannot pass
+/// a List&lt;Object&gt; to <c>FSTCompiler.Add</c>). If your outputs are longs, and you need at most
+/// 2, then use <see cref="UpToTwoPositiveIntOutputs"/> instead since it stores the outputs more compactly
+/// (by stealing a bit from each long value).
+/// </para>
+/// <para>
+/// NOTE: this cannot wrap itself (ie you cannot make an FST with List&lt;List&lt;Object&gt;&gt;
+/// outputs using this).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class ListOfOutputs<T> : Outputs<object>
 {
     private readonly Outputs<T> outputs;

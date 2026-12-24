@@ -9,6 +9,10 @@ using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Buffers up pending byte[]s per doc, deref and sorting via int ord, then flushes when segment
+/// flushes.
+/// </summary>
 internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 {
     internal readonly BytesRefHash hash;
@@ -67,12 +71,15 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     }
 
     /// <summary>
-    /// Bulk-adds dictionary-encoded values from a tuple cursor. Each {@code (docID, ordinal)} pair is
+    /// <para>
+    /// Bulk-adds dictionary-encoded values from a tuple cursor. Each <c>(docID, ordinal)</c> pair is
     /// translated to the writer's internal hash term ID on first sight per distinct ordinal;
     /// subsequent docs that use the same ordinal pay only an array lookup.
-    ///
-    /// <p>All ordinals must be in {@code [0, dictionary.length)}. Doc-ids from the cursor are
-    /// batch-local and are offset by {@code baseDocID} to produce segment-level ids.
+    /// </para>
+    /// <para>
+    /// All ordinals must be in <c>[0, dictionary.length)</c>. Doc-ids from the cursor are
+    /// batch-local and are offset by <c>baseDocID</c> to produce segment-level ids.
+    /// </para>
     /// </summary>
     internal virtual void AddOrdinalTuples(int baseDocID, IList<BytesRef> dictionary, OrdinalsTupleCursor cursor)
     {

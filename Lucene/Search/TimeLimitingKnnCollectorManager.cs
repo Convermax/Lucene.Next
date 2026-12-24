@@ -3,6 +3,9 @@ using Lucene.Search.Knn;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="KnnCollectorManager"/> that collects results with a timeout.
+/// </summary>
 public class TimeLimitingKnnCollectorManager : KnnCollectorManager
 {
     private readonly KnnCollectorManager @delegate;
@@ -14,7 +17,7 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
     }
 
     /// <summary>
-    /// Get the configured {@link QueryTimeout} for terminating graph and exact searches.
+    /// Get the configured <see cref="QueryTimeout"/> for terminating graph and exact searches.
     /// </summary>
     public virtual QueryTimeout GetQueryTimeout()
     {

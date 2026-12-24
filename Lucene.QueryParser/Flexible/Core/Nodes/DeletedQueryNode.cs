@@ -14,6 +14,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="DeletedQueryNode"/> represents a node that was deleted from the query node tree. It can be
+/// removed from the tree using the <see cref="RemoveDeletedQueryNodesProcessor"/> processor.
+/// </summary>
 public class DeletedQueryNode : QueryNodeImpl
 {
     public DeletedQueryNode()

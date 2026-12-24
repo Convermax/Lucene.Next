@@ -7,14 +7,31 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// <para>
+/// Factory functions for creating <see cref="IntervalsSource">interval sources</see>.
+/// </para>
+/// <para>
+/// These sources implement minimum-interval algorithms taken from the paper <see href="https://vigna.di.unimi.it/ftp/papers/EfficientLazy.pdf">Efficient Optimally Lazy Algorithms
+/// for Minimal-Interval Semantics</see>
+/// </para>
+/// <para>
+/// <i>Note:</i> by default, sources that are sensitive to internal gaps (e.g. <c>PHRASE</c>
+/// and <c>MAXGAPS</c>) will rewrite their sub-sources so that disjunctions of different lengths are
+/// pulled up to the top of the interval tree. For example, <c>PHRASE(or(PHRASE("a", "b", "c"), "b"), "c")</c> will automatically rewrite itself to <c>OR(PHRASE("a", "b", "c", "c"), PHRASE("b", "c"))</c> to ensure that documents containing <c>"b c"</c> are matched. This can lead
+/// to less efficient queries, as more terms need to be loaded (for example, the <c>"c"</c> iterator
+/// above is loaded twice), so if you care more about speed than about accuracy you can use the
+/// <c>Or(bool, IntervalsSource[])</c> factory method to prevent rewriting.
+/// </para>
+/// </summary>
 public sealed class Intervals
 {
     /// <summary>
     /// The default number of expansions in:
     ///
-    /// <ul>
-    ///   <li>{@link #multiterm(CompiledAutomaton, String)}
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description><see cref="Multiterm(CompiledAutomaton, string)"/></description></item>
+    /// </list>
     /// </summary>
     public static readonly int DEFAULT_MAX_EXPANSIONS = 128;
     private Intervals()
@@ -22,7 +39,7 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} exposing intervals for a term
+    /// Return an <see cref="IntervalsSource"/> exposing intervals for a term
     /// </summary>
     public static IntervalsSource Term(BytesRef term)
     {
@@ -30,7 +47,7 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} exposing intervals for a term
+    /// Return an <see cref="IntervalsSource"/> exposing intervals for a term
     /// </summary>
     public static IntervalsSource Term(string term)
     {
@@ -38,7 +55,7 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} exposing intervals for a term, filtered by the value of the
+    /// Return an <see cref="IntervalsSource"/> exposing intervals for a term, filtered by the value of the
     /// term's payload at each position
     /// </summary>
     public static IntervalsSource Term(string term, Predicate<BytesRef> payloadFilter)
@@ -47,7 +64,7 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} exposing intervals for a term, filtered by the value of the
+    /// Return an <see cref="IntervalsSource"/> exposing intervals for a term, filtered by the value of the
     /// term's payload at each position
     /// </summary>
     public static IntervalsSource Term(BytesRef term, Predicate<BytesRef> payloadFilter)
@@ -56,7 +73,7 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} exposing intervals for a phrase consisting of a list of terms
+    /// Return an <see cref="IntervalsSource"/> exposing intervals for a phrase consisting of a list of terms
     /// </summary>
     public static IntervalsSource Phrase(params string[] terms)
     {
@@ -77,8 +94,8 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} exposing intervals for a phrase consisting of a list of
-    /// {@link IntervalsSource interval sources}
+    /// Return an <see cref="IntervalsSource"/> exposing intervals for a phrase consisting of a list of
+    /// <see cref="IntervalsSource">interval sources</see>
     /// </summary>
     public static IntervalsSource Phrase(params IntervalsSource[] subSources)
     {
@@ -86,9 +103,12 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of a set of sub-sources
-    ///
-    /// <p>Automatically rewrites if wrapped by an interval source that is sensitive to internal gaps
+    /// <para>
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of a set of sub-sources
+    /// </para>
+    /// <para>
+    /// Automatically rewrites if wrapped by an interval source that is sensitive to internal gaps
+    /// </para>
     /// </summary>
     public static IntervalsSource Or(params IntervalsSource[] subSources)
     {
@@ -96,18 +116,18 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of a set of sub-sources
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of a set of sub-sources
     /// </summary>
-    /// <param name = "rewrite">if {@code false}, do not rewrite intervals that are sensitive to internal gaps;
+    /// <param name="rewrite">if <c>false</c>, do not rewrite intervals that are sensitive to internal gaps;
     ///     this may run more efficiently, but can miss valid hits due to minimization</param>
-    /// <param name = "subSources">the sources to combine</param>
+    /// <param name="subSources">the sources to combine</param>
     public static IntervalsSource Or(bool rewrite, params IntervalsSource[] subSources)
     {
         return Or(rewrite, Arrays.AsList(subSources));
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of a set of sub-sources
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of a set of sub-sources
     /// </summary>
     public static IntervalsSource Or(IList<IntervalsSource> subSources)
     {
@@ -115,36 +135,37 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of a set of sub-sources
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of a set of sub-sources
     /// </summary>
-    /// <param name = "rewrite">if {@code false}, do not rewrite intervals that are sensitive to internal gaps;
+    /// <param name="rewrite">if <c>false</c>, do not rewrite intervals that are sensitive to internal gaps;
     ///     this may run more efficiently, but can miss valid hits due to minimization</param>
-    /// <param name = "subSources">the sources to combine</param>
+    /// <param name="subSources">the sources to combine</param>
     public static IntervalsSource Or(bool rewrite, IList<IntervalsSource> subSources)
     {
         return DisjunctionIntervalsSource.Create(subSources, rewrite);
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of all terms that begin with a prefix
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of all terms that begin with a prefix
     /// </summary>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the prefix expands to more than {@link
-    ///     #DEFAULT_MAX_EXPANSIONS} terms</exception>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the prefix expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/> terms</exception>
     public static IntervalsSource Prefix(BytesRef prefix)
     {
         return Prefix(prefix, DEFAULT_MAX_EXPANSIONS);
     }
 
     /// <summary>
-    /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that begin with a
+    /// <para>
+    /// Expert: Return an <see cref="IntervalsSource"/> over the disjunction of all terms that begin with a
     /// prefix
-    ///
-    /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
-    /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
+    /// </para>
+    /// <para>
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// </para>
     /// </summary>
-    /// <param name = "prefix">the prefix to expand</param>
-    /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the prefix expands to more than {@code maxExpansions} terms</exception>
+    /// <param name="prefix">the prefix to expand</param>
+    /// <param name="maxExpansions">the maximum number of terms to expand to</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the prefix expands to more than <c>maxExpansions</c> terms</exception>
     public static IntervalsSource Prefix(BytesRef prefix, int maxExpansions)
     {
         CompiledAutomaton ca = new CompiledAutomaton(PrefixQuery.ToAutomaton(prefix), false, true, true);
@@ -152,28 +173,29 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of all terms that match a wildcard glob
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of all terms that match a wildcard glob
     /// </summary>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the wildcard glob expands to more than {@link
-    ///     #DEFAULT_MAX_EXPANSIONS} terms</exception>
-    /// <remarks>@seeWildcardQuery for glob format</remarks>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the wildcard glob expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/> terms</exception>
+    /// <seealso cref="WildcardQuery">for glob format</seealso>
     public static IntervalsSource Wildcard(BytesRef wildcard)
     {
         return Wildcard(wildcard, DEFAULT_MAX_EXPANSIONS);
     }
 
     /// <summary>
-    /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that match a
+    /// <para>
+    /// Expert: Return an <see cref="IntervalsSource"/> over the disjunction of all terms that match a
     /// wildcard glob
-    ///
-    /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
-    /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
+    /// </para>
+    /// <para>
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// </para>
     /// </summary>
-    /// <param name = "wildcard">the glob to expand</param>
-    /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the wildcard glob expands to more than {@code maxExpansions}
+    /// <param name="wildcard">the glob to expand</param>
+    /// <param name="maxExpansions">the maximum number of terms to expand to</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the wildcard glob expands to more than <c>maxExpansions</c>
     ///     terms</exception>
-    /// <remarks>@seeWildcardQuery for glob format</remarks>
+    /// <seealso cref="WildcardQuery">for glob format</seealso>
     public static IntervalsSource Wildcard(BytesRef wildcard, int maxExpansions)
     {
         CompiledAutomaton ca = new CompiledAutomaton(WildcardQuery.ToAutomaton(new Term("", wildcard)));
@@ -181,30 +203,32 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of all terms that match a regular
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of all terms that match a regular
     /// expression
     /// </summary>
-    /// <param name = "regexp">regular expression</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the regex expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
+    /// <param name="regexp">regular expression</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the regex expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/>
     ///     terms</exception>
-    /// <remarks>@seeRegexpQuery for regexp format</remarks>
+    /// <seealso cref="RegexpQuery">for regexp format</seealso>
     public static IntervalsSource Regexp(BytesRef regexp)
     {
         return Regexp(regexp, DEFAULT_MAX_EXPANSIONS);
     }
 
     /// <summary>
-    /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that match a
+    /// <para>
+    /// Expert: Return an <see cref="IntervalsSource"/> over the disjunction of all terms that match a
     /// regular expression
-    ///
-    /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
-    /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
+    /// </para>
+    /// <para>
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// </para>
     /// </summary>
-    /// <param name = "regexp">regular expression</param>
-    /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the regex expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
+    /// <param name="regexp">regular expression</param>
+    /// <param name="maxExpansions">the maximum number of terms to expand to</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the regex expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/>
     ///     terms</exception>
-    /// <remarks>@seeRegexpQuery for regexp format</remarks>
+    /// <seealso cref="RegexpQuery">for regexp format</seealso>
     public static IntervalsSource Regexp(BytesRef regexp, int maxExpansions)
     {
         Automaton automaton = new RegExp(new Term("", regexp).Text()).ToAutomaton();
@@ -214,16 +238,16 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Return an {@link IntervalsSource} over the disjunction of all terms that fall within the given
+    /// Return an <see cref="IntervalsSource"/> over the disjunction of all terms that fall within the given
     /// range
     /// </summary>
-    /// <param name = "lowerTerm">The term text at the lower end of the range; can be {@code null} to indicate
+    /// <param name="lowerTerm">The term text at the lower end of the range; can be <c>null</c> to indicate
     ///     an open-ended range at this end</param>
-    /// <param name = "upperTerm">The term text at the upper end of the range; can be {@code null} to indicate
+    /// <param name="upperTerm">The term text at the upper end of the range; can be <c>null</c> to indicate
     ///     an open-ended range at this end</param>
-    /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range</param>
-    /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the range expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
+    /// <param name="includeLower">If true, the <c>lowerTerm</c> is included in the range</param>
+    /// <param name="includeUpper">If true, the <c>upperTerm</c> is included in the range</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the range expands to more than <see cref="DEFAULT_MAX_EXPANSIONS"/>
     ///     terms</exception>
     public static IntervalsSource Range(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper)
     {
@@ -231,20 +255,22 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that fall within
+    /// <para>
+    /// Expert: Return an <see cref="IntervalsSource"/> over the disjunction of all terms that fall within
     /// the given range
-    ///
-    /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
-    /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
+    /// </para>
+    /// <para>
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// </para>
     /// </summary>
-    /// <param name = "lowerTerm">The term text at the lower end of the range; can be {@code null} to indicate
+    /// <param name="lowerTerm">The term text at the lower end of the range; can be <c>null</c> to indicate
     ///     an open-ended range at this end</param>
-    /// <param name = "upperTerm">The term text at the upper end of the range; can be {@code null} to indicate
+    /// <param name="upperTerm">The term text at the upper end of the range; can be <c>null</c> to indicate
     ///     an open-ended range at this end</param>
-    /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range</param>
-    /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range</param>
-    /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the wildcard glob expands to more than {@code maxExpansions}
+    /// <param name="includeLower">If true, the <c>lowerTerm</c> is included in the range</param>
+    /// <param name="includeUpper">If true, the <c>upperTerm</c> is included in the range</param>
+    /// <param name="maxExpansions">the maximum number of terms to expand to</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the wildcard glob expands to more than <c>maxExpansions</c>
     ///     terms</exception>
     public static IntervalsSource Range(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper, int maxExpansions)
     {
@@ -260,31 +286,36 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// A fuzzy term {@link IntervalsSource} matches the disjunction of intervals of terms that are
-    /// within the specified {@code maxEdits} from the provided term.
+    /// A fuzzy term <see cref="IntervalsSource"/> matches the disjunction of intervals of terms that are
+    /// within the specified <c>maxEdits</c> from the provided term.
     /// </summary>
-    /// <param name = "term">the term to search for</param>
-    /// <param name = "maxEdits">must be {@code >= 0} and {@code <  =  } { @ link  ///LevenshteinAutomata # MAXIMUM_SUPPORTED_DISTANCE } , use { @ link  FuzzyQuery # defaultMaxEdits } for  ///the  default , if  needed. </param>
-    /// <remarks>@see#fuzzyTerm(String, int, int, boolean, int)</remarks>
+    /// <param name="term">the term to search for</param>
+    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c>, use <c>FuzzyQuery.DefaultMaxEdits</c> for
+    ///     the default, if needed.</param>
+    /// <seealso cref="FuzzyTerm(string, int, int, bool, int)"/>
     public static IntervalsSource FuzzyTerm(string term, int maxEdits)
     {
         return FuzzyTerm(term, maxEdits, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, DEFAULT_MAX_EXPANSIONS);
     }
 
     /// <summary>
-    /// A fuzzy term {@link IntervalsSource} matches the disjunction of intervals of terms that are
-    /// within the specified {@code maxEdits} from the provided term.
-    ///
-    /// <p>The implementation is delegated to a {@link #multiterm(CompiledAutomaton, int, String)}
-    /// interval source, with an automaton sourced from {@link org.apache.lucene.search.FuzzyQuery}.
+    /// <para>
+    /// A fuzzy term <see cref="IntervalsSource"/> matches the disjunction of intervals of terms that are
+    /// within the specified <c>maxEdits</c> from the provided term.
+    /// </para>
+    /// <para>
+    /// The implementation is delegated to a <see cref="Multiterm(CompiledAutomaton, int, string)"/>
+    /// interval source, with an automaton sourced from <c>Lucene.Search.FuzzyQuery</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "term">the term to search for</param>
-    /// <param name = "maxEdits">must be {@code >= 0} and {@code <  =  } { @ link  ///LevenshteinAutomata # MAXIMUM_SUPPORTED_DISTANCE } , use { @ link  FuzzyQuery # defaultMaxEdits } for  ///the  default , if  needed. </param>
-    /// <param name = "prefixLength">length of common (non-fuzzy) prefix</param>
-    /// <param name = "maxExpansions">the maximum number of terms to match. Setting {@code maxExpansions} to
-    ///     higher than the default value of {@link #DEFAULT_MAX_EXPANSIONS} can be both slow and
+    /// <param name="term">the term to search for</param>
+    /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE</c>, use <c>FuzzyQuery.DefaultMaxEdits</c> for
+    ///     the default, if needed.</param>
+    /// <param name="prefixLength">length of common (non-fuzzy) prefix</param>
+    /// <param name="maxExpansions">the maximum number of terms to match. Setting <c>maxExpansions</c> to
+    ///     higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and
     ///     memory-intensive</param>
-    /// <param name = "transpositions">true if transpositions should be treated as a primitive edit operation.
+    /// <param name="transpositions">true if transpositions should be treated as a primitive edit operation.
     ///     If this is false, comparisons will implement the classic Levenshtein algorithm.</param>
     public static IntervalsSource FuzzyTerm(string term, int maxEdits, int prefixLength, bool transpositions, int maxExpansions)
     {
@@ -292,105 +323,118 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that are accepted
+    /// Expert: Return an <see cref="IntervalsSource"/> over the disjunction of all terms that are accepted
     /// by the given automaton
     /// </summary>
-    /// <param name = "ca">an automaton accepting matching terms</param>
-    /// <param name = "pattern">string representation of the given automaton, mostly used in exception messages</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the automaton accepts more than {@link
-    ///     #DEFAULT_MAX_EXPANSIONS} terms</exception>
+    /// <param name="ca">an automaton accepting matching terms</param>
+    /// <param name="pattern">string representation of the given automaton, mostly used in exception messages</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the automaton accepts more than <see cref="DEFAULT_MAX_EXPANSIONS"/> terms</exception>
     public static IntervalsSource Multiterm(CompiledAutomaton ca, string pattern)
     {
         return Multiterm(ca, DEFAULT_MAX_EXPANSIONS, pattern);
     }
 
     /// <summary>
-    /// Expert: Return an {@link IntervalsSource} over the disjunction of all terms that are accepted
+    /// <para>
+    /// Expert: Return an <see cref="IntervalsSource"/> over the disjunction of all terms that are accepted
     /// by the given automaton
-    ///
-    /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
-    /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
+    /// </para>
+    /// <para>
+    /// WARNING: Setting <c>maxExpansions</c> to higher than the default value of <see cref="DEFAULT_MAX_EXPANSIONS"/> can be both slow and memory-intensive
+    /// </para>
     /// </summary>
-    /// <param name = "ca">an automaton accepting matching terms</param>
-    /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
-    /// <param name = "pattern">string representation of the given automaton, mostly used in exception messages</param>
-    /// <exception cref = "IndexSearcher.TooManyClauses">if the automaton accepts more than {@code maxExpansions} terms</exception>
+    /// <param name="ca">an automaton accepting matching terms</param>
+    /// <param name="maxExpansions">the maximum number of terms to expand to</param>
+    /// <param name="pattern">string representation of the given automaton, mostly used in exception messages</param>
+    /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the automaton accepts more than <c>maxExpansions</c> terms</exception>
     public static IntervalsSource Multiterm(CompiledAutomaton ca, int maxExpansions, string pattern)
     {
         return new MultiTermIntervalsSource(ca, maxExpansions, pattern);
     }
 
     /// <summary>
-    /// Create an {@link IntervalsSource} that filters a sub-source by the width of its intervals
+    /// Create an <see cref="IntervalsSource"/> that filters a sub-source by the width of its intervals
     /// </summary>
-    /// <param name = "width">the maximum width of intervals in the sub-source to filter</param>
-    /// <param name = "subSource">the sub-source to filter</param>
+    /// <param name="width">the maximum width of intervals in the sub-source to filter</param>
+    /// <param name="subSource">the sub-source to filter</param>
     public static IntervalsSource Maxwidth(int width, IntervalsSource subSource)
     {
         return FilteredIntervalsSource.MaxWidth(subSource, width);
     }
 
     /// <summary>
-    /// Create an {@link IntervalsSource} that filters a sub-source by its gaps
+    /// Create an <see cref="IntervalsSource"/> that filters a sub-source by its gaps
     /// </summary>
-    /// <param name = "gaps">the maximum number of gaps in the sub-source to filter</param>
-    /// <param name = "subSource">the sub-source to filter</param>
+    /// <param name="gaps">the maximum number of gaps in the sub-source to filter</param>
+    /// <param name="subSource">the sub-source to filter</param>
     public static IntervalsSource Maxgaps(int gaps, IntervalsSource subSource)
     {
         return FilteredIntervalsSource.MaxGaps(subSource, gaps);
     }
 
     /// <summary>
-    /// Create an {@link IntervalsSource} that wraps another source, extending its intervals by a
+    /// <para>
+    /// Create an <see cref="IntervalsSource"/> that wraps another source, extending its intervals by a
     /// number of positions before and after.
-    ///
-    /// <p>This can be useful for adding defined gaps in a block query; for example, to find 'a b [2
+    /// </para>
+    /// <para>
+    /// This can be useful for adding defined gaps in a block query; for example, to find 'a b [2
     /// arbitrary terms] c', you can call:
-    ///
-    /// <pre>
+    /// </para>
+    /// <code>
     ///   Intervals.phrase(Intervals.term("a"), Intervals.extend(Intervals.term("b"), 0, 2), Intervals.term("c"));
-    /// </pre>
-    ///
-    /// Note that calling {@link IntervalIterator#gaps()} on iterators returned by this source
+    /// </code>
+    /// <para>
+    /// Note that calling <see cref="IntervalIterator.Gaps()"/> on iterators returned by this source
     /// delegates directly to the wrapped iterator, and does not include the extensions.
+    /// </para>
     /// </summary>
-    /// <param name = "source">the source to extend</param>
-    /// <param name = "before">how many positions to extend before the delegated interval</param>
-    /// <param name = "after">how many positions to extend after the delegated interval</param>
+    /// <param name="source">the source to extend</param>
+    /// <param name="before">how many positions to extend before the delegated interval</param>
+    /// <param name="after">how many positions to extend after the delegated interval</param>
     public static IntervalsSource Extend(IntervalsSource source, int before, int after)
     {
         return new ExtendedIntervalsSource(source, before, after);
     }
 
     /// <summary>
-    /// Create an ordered {@link IntervalsSource}
-    ///
-    /// <p>Returns intervals in which the subsources all appear in the given order
+    /// <para>
+    /// Create an ordered <see cref="IntervalsSource"/>
+    /// </para>
+    /// <para>
+    /// Returns intervals in which the subsources all appear in the given order
+    /// </para>
     /// </summary>
-    /// <param name = "subSources">an ordered set of {@link IntervalsSource} objects</param>
+    /// <param name="subSources">an ordered set of <see cref="IntervalsSource"/> objects</param>
     public static IntervalsSource Ordered(params IntervalsSource[] subSources)
     {
         return OrderedIntervalsSource.Build(Arrays.AsList(subSources));
     }
 
     /// <summary>
-    /// Create an unordered {@link IntervalsSource}. Note that if there are multiple intervals ends at
+    /// <para>
+    /// Create an unordered <see cref="IntervalsSource"/>. Note that if there are multiple intervals ends at
     /// the same position are eligible, only the narrowest one will be returned. For example if asking
-    /// for <code>unordered(term("apple"), term("banana"))</code> on field of "apple wolf apple orange
+    /// for <c>unordered(term("apple"), term("banana"))</c> on field of "apple wolf apple orange
     /// banana", only the "apple orange banana" will be returned.
-    ///
-    /// <p>Returns intervals in which all the subsources appear. The subsources may overlap
+    /// </para>
+    /// <para>
+    /// Returns intervals in which all the subsources appear. The subsources may overlap
+    /// </para>
     /// </summary>
-    /// <param name = "subSources">an unordered set of {@link IntervalsSource}s</param>
+    /// <param name="subSources">an unordered set of <see cref="IntervalsSource"/>s</param>
     public static IntervalsSource Unordered(params IntervalsSource[] subSources)
     {
         return UnorderedIntervalsSource.Build(Arrays.AsList(subSources));
     }
 
     /// <summary>
-    /// Create an unordered {@link IntervalsSource} allowing no overlaps between subsources
-    ///
-    /// <p>Returns intervals in which both the subsources appear and do not overlap.
+    /// <para>
+    /// Create an unordered <see cref="IntervalsSource"/> allowing no overlaps between subsources
+    /// </para>
+    /// <para>
+    /// Returns intervals in which both the subsources appear and do not overlap.
+    /// </para>
     /// </summary>
     public static IntervalsSource UnorderedNoOverlaps(IntervalsSource a, IntervalsSource b)
     {
@@ -398,10 +442,13 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Create an {@link IntervalsSource} that always returns intervals from a specific field
-    ///
-    /// <p>This is useful for comparing intervals across multiple fields, for example fields that have
+    /// <para>
+    /// Create an <see cref="IntervalsSource"/> that always returns intervals from a specific field
+    /// </para>
+    /// <para>
+    /// This is useful for comparing intervals across multiple fields, for example fields that have
     /// been analyzed differently, allowing you to search for stemmed terms near unstemmed terms, etc.
+    /// </para>
     /// </summary>
     public static IntervalsSource FixField(string field, IntervalsSource source)
     {
@@ -409,12 +456,15 @@ public sealed class Intervals
     }
 
     /// <summary>
+    /// <para>
     /// Create a non-overlapping IntervalsSource
-    ///
-    /// <p>Returns intervals of the minuend that do not overlap with intervals from the subtrahend
+    /// </para>
+    /// <para>
+    /// Returns intervals of the minuend that do not overlap with intervals from the subtrahend
+    /// </para>
     /// </summary>
-    /// <param name = "minuend">the {@link IntervalsSource} to filter</param>
-    /// <param name = "subtrahend">the {@link IntervalsSource} to filter by</param>
+    /// <param name="minuend">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="subtrahend">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource NonOverlapping(IntervalsSource minuend, IntervalsSource subtrahend)
     {
         return new NonOverlappingIntervalsSource(minuend, subtrahend);
@@ -431,15 +481,18 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Create a not-within {@link IntervalsSource}
-    ///
-    /// <p>Returns intervals of the minuend that do not appear within a set number of positions of
+    /// <para>
+    /// Create a not-within <see cref="IntervalsSource"/>
+    /// </para>
+    /// <para>
+    /// Returns intervals of the minuend that do not appear within a set number of positions of
     /// intervals from the subtrahend query
+    /// </para>
     /// </summary>
-    /// <param name = "minuend">the {@link IntervalsSource} to filter</param>
-    /// <param name = "positions">the minimum distance that intervals from the minuend may occur from intervals
+    /// <param name="minuend">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="positions">the minimum distance that intervals from the minuend may occur from intervals
     ///     of the subtrahend</param>
-    /// <param name = "subtrahend">the {@link IntervalsSource} to filter by</param>
+    /// <param name="subtrahend">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource NotWithin(IntervalsSource minuend, int positions, IntervalsSource subtrahend)
     {
         return new NonOverlappingIntervalsSource(minuend, Intervals.Extend(subtrahend, positions, positions));
@@ -449,67 +502,79 @@ public sealed class Intervals
     /// Returns intervals of the source that appear within a set number of positions of intervals from
     /// the reference
     /// </summary>
-    /// <param name = "source">the {@link IntervalsSource} to filter</param>
-    /// <param name = "positions">the maximum distance that intervals of the source may occur from intervals of
+    /// <param name="source">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="positions">the maximum distance that intervals of the source may occur from intervals of
     ///     the reference</param>
-    /// <param name = "reference">the {@link IntervalsSource} to filter by</param>
+    /// <param name="reference">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource Within(IntervalsSource source, int positions, IntervalsSource reference)
     {
         return ContainedBy(source, Intervals.Extend(reference, positions, positions));
     }
 
     /// <summary>
-    /// Create a not-containing {@link IntervalsSource}
-    ///
-    /// <p>Returns intervals from the minuend that do not contain intervals of the subtrahend
+    /// <para>
+    /// Create a not-containing <see cref="IntervalsSource"/>
+    /// </para>
+    /// <para>
+    /// Returns intervals from the minuend that do not contain intervals of the subtrahend
+    /// </para>
     /// </summary>
-    /// <param name = "minuend">the {@link IntervalsSource} to filter</param>
-    /// <param name = "subtrahend">the {@link IntervalsSource} to filter by</param>
+    /// <param name="minuend">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="subtrahend">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource NotContaining(IntervalsSource minuend, IntervalsSource subtrahend)
     {
         return NotContainingIntervalsSource.Build(minuend, subtrahend);
     }
 
     /// <summary>
-    /// Create a containing {@link IntervalsSource}
-    ///
-    /// <p>Returns intervals from the big source that contain one or more intervals from the small
+    /// <para>
+    /// Create a containing <see cref="IntervalsSource"/>
+    /// </para>
+    /// <para>
+    /// Returns intervals from the big source that contain one or more intervals from the small
     /// source
+    /// </para>
     /// </summary>
-    /// <param name = "big">the {@link IntervalsSource} to filter</param>
-    /// <param name = "small">the {@link IntervalsSource} to filter by</param>
+    /// <param name="big">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="small">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource Containing(IntervalsSource big, IntervalsSource small)
     {
         return ContainingIntervalsSource.Build(big, small);
     }
 
     /// <summary>
-    /// Create a not-contained-by {@link IntervalsSource}
-    ///
-    /// <p>Returns intervals from the small {@link IntervalsSource} that do not appear within intervals
-    /// from the big {@link IntervalsSource}.
+    /// <para>
+    /// Create a not-contained-by <see cref="IntervalsSource"/>
+    /// </para>
+    /// <para>
+    /// Returns intervals from the small <see cref="IntervalsSource"/> that do not appear within intervals
+    /// from the big <see cref="IntervalsSource"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "small">the {@link IntervalsSource} to filter</param>
-    /// <param name = "big">the {@link IntervalsSource} to filter by</param>
+    /// <param name="small">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="big">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource NotContainedBy(IntervalsSource small, IntervalsSource big)
     {
         return NotContainedByIntervalsSource.Build(small, big);
     }
 
     /// <summary>
-    /// Create a contained-by {@link IntervalsSource}
-    ///
-    /// <p>Returns intervals from the small query that appear within intervals of the big query
+    /// <para>
+    /// Create a contained-by <see cref="IntervalsSource"/>
+    /// </para>
+    /// <para>
+    /// Returns intervals from the small query that appear within intervals of the big query
+    /// </para>
     /// </summary>
-    /// <param name = "small">the {@link IntervalsSource} to filter</param>
-    /// <param name = "big">the {@link IntervalsSource} to filter by</param>
+    /// <param name="small">the <see cref="IntervalsSource"/> to filter</param>
+    /// <param name="big">the <see cref="IntervalsSource"/> to filter by</param>
     public static IntervalsSource ContainedBy(IntervalsSource small, IntervalsSource big)
     {
         return ContainedByIntervalsSource.Build(small, big);
     }
 
     /// <summary>
-    /// Return intervals that span combinations of intervals from {@code minShouldMatch} of the sources
+    /// Return intervals that span combinations of intervals from <c>minShouldMatch</c> of the sources
     /// </summary>
     public static IntervalsSource AtLeast(int minShouldMatch, params IntervalsSource[] sources)
     {
@@ -552,19 +617,17 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Returns intervals that correspond to tokens from a {@link TokenStream} returned for {@code
-    /// text} by applying the provided {@link Analyzer} as if {@code text} was the content of the given
-    /// {@code field}. The intervals can be ordered or unordered and can have optional gaps inside.
+    /// Returns intervals that correspond to tokens from a <see cref="TokenStream"/> returned for <c>text</c> by applying the provided <see cref="Analyzer"/> as if <c>text</c> was the content of the given
+    /// <c>field</c>. The intervals can be ordered or unordered and can have optional gaps inside.
     /// </summary>
-    /// <param name = "text">The text to analyze.</param>
-    /// <param name = "analyzer">The {@link Analyzer} to use to acquire a {@link TokenStream} which is then
+    /// <param name="text">The text to analyze.</param>
+    /// <param name="analyzer">The <see cref="Analyzer"/> to use to acquire a <see cref="TokenStream"/> which is then
     ///     converted into intervals.</param>
-    /// <param name = "field">The field {@code text} should be parsed as.</param>
-    /// <param name = "maxGaps">Maximum number of allowed gaps between sub-intervals resulting from tokens.</param>
-    /// <param name = "ordered">Whether sub-intervals should enforce token ordering or not.</param>
-    /// <returns>Returns an {@link IntervalsSource} that matches tokens acquired from analysis of {@code
-    ///     text}. Possibly an empty interval source, never {@code null}.</returns>
-    /// <exception cref = "IOException">If an I/O exception occurs.</exception>
+    /// <param name="field">The field <c>text</c> should be parsed as.</param>
+    /// <param name="maxGaps">Maximum number of allowed gaps between sub-intervals resulting from tokens.</param>
+    /// <param name="ordered">Whether sub-intervals should enforce token ordering or not.</param>
+    /// <returns>Returns an <see cref="IntervalsSource"/> that matches tokens acquired from analysis of <c>text</c>. Possibly an empty interval source, never <c>null</c>.</returns>
+    /// <exception cref="IOException">If an I/O exception occurs.</exception>
     public static IntervalsSource AnalyzedText(string text, Analyzer analyzer, string field, int maxGaps, bool ordered)
     {
         TokenStream ts = analyzer.TokenStream(field, text);
@@ -584,17 +647,16 @@ public sealed class Intervals
     }
 
     /// <summary>
-    /// Returns intervals that correspond to tokens from the provided {@link TokenStream}. This is a
-    /// low-level counterpart to {@link #analyzedText(String, Analyzer, String, int, boolean)}. The
+    /// Returns intervals that correspond to tokens from the provided <see cref="TokenStream"/>. This is a
+    /// low-level counterpart to <see cref="AnalyzedText(string, Analyzer, string, int, bool)"/>. The
     /// intervals can be ordered or unordered and can have optional gaps inside.
     /// </summary>
-    /// <param name = "tokenStream">The token stream to produce intervals for. The token stream may be fully or
+    /// <param name="tokenStream">The token stream to produce intervals for. The token stream may be fully or
     ///     partially consumed after returning from this method.</param>
-    /// <param name = "maxGaps">Maximum number of allowed gaps between sub-intervals resulting from tokens.</param>
-    /// <param name = "ordered">Whether sub-intervals should enforce token ordering or not.</param>
-    /// <returns>Returns an {@link IntervalsSource} that matches tokens acquired from analysis of {@code
-    ///     text}. Possibly an empty interval source, never {@code null}.</returns>
-    /// <exception cref = "IOException">If an I/O exception occurs.</exception>
+    /// <param name="maxGaps">Maximum number of allowed gaps between sub-intervals resulting from tokens.</param>
+    /// <param name="ordered">Whether sub-intervals should enforce token ordering or not.</param>
+    /// <returns>Returns an <see cref="IntervalsSource"/> that matches tokens acquired from analysis of <c>text</c>. Possibly an empty interval source, never <c>null</c>.</returns>
+    /// <exception cref="IOException">If an I/O exception occurs.</exception>
     public static IntervalsSource AnalyzedText(TokenStream tokenStream, int maxGaps, bool ordered)
     {
         CachingTokenFilter stream = tokenStream is CachingTokenFilter ? (CachingTokenFilter)tokenStream : new CachingTokenFilter(tokenStream);

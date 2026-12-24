@@ -3,6 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Standard;
 
+/// <summary>
+/// <para>
+/// A grammar-based tokenizer constructed with JFlex.
+/// </para>
+/// <para>
+/// This class implements the Word Break rules from the Unicode Text Segmentation algorithm, as
+/// specified in <see href="http://unicode.org/reports/tr29/">Unicode Standard Annex #29</see>.
+/// </para>
+/// <para>
+/// Many applications have specific tokenizer needs. If this tokenizer does not suit your
+/// application, please consider copying this source code directory to your project and maintaining
+/// your own grammar-based tokenizer.
+/// </para>
+/// </summary>
 public sealed class StandardTokenizer : Tokenizer
 {
     /// <summary>
@@ -64,11 +78,10 @@ public sealed class StandardTokenizer : Tokenizer
     /// <summary>
     /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
-    /// increase this max length, and then use {@code LengthFilter} to remove long tokens. The default
-    /// is {@link StandardAnalyzer#DEFAULT_MAX_TOKEN_LENGTH}.
+    /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
+    /// is <see cref="StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH"/>.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the given length is outside of the range [1, {@value
-    ///     #MAX_TOKEN_LENGTH_LIMIT}].</exception>
+    /// <exception cref="ArgumentException">if the given length is outside of the range [1, <see cref="MAX_TOKEN_LENGTH_LIMIT"/>].</exception>
     public void SetMaxTokenLength(int length)
     {
         if (length < 1)
@@ -90,17 +103,20 @@ public sealed class StandardTokenizer : Tokenizer
     /// <summary>
     /// Returns the current maximum token length
     /// </summary>
-    /// <remarks>@see#setMaxTokenLength</remarks>
+    /// <seealso cref="SetMaxTokenLength"/>
     public int GetMaxTokenLength()
     {
         return maxTokenLength;
     }
 
     /// <summary>
-    /// Creates a new instance of the {@link lucene.analysis.standard.StandardTokenizer}.
-    /// Attaches the <code>input</code> to the newly created JFlex scanner.
-    ///
-    /// <p>See http://issues.apache.org/jira/browse/LUCENE-1068
+    /// <para>
+    /// Creates a new instance of the <c>lucene.analysis.standard.StandardTokenizer</c>.
+    /// Attaches the <c>input</c> to the newly created JFlex scanner.
+    /// </para>
+    /// <para>
+    /// See http://issues.apache.org/jira/browse/LUCENE-1068
+    /// </para>
     /// </summary>
     public StandardTokenizer()
     {
@@ -108,7 +124,7 @@ public sealed class StandardTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new StandardTokenizer with a given {@link lucene.util.AttributeFactory}
+    /// Creates a new StandardTokenizer with a given <c>lucene.util.AttributeFactory</c>
     /// </summary>
     public StandardTokenizer(AttributeFactory factory) : base(factory)
     {

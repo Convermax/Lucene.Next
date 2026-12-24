@@ -2,6 +2,13 @@ using Lucene.Search.Knn;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="Lucene.Search.KnnCollector.Decorator"/> that early exits when nearest neighbor queue keeps saturating
+/// beyond a 'patience' parameter. This records the rate of collection of new nearest neighbors in
+/// the <c>delegate</c> KnnCollector queue, at each HNSW node candidate visit. Once it saturates for
+/// a number of consecutive node visits (e.g., the patience parameter), this early terminates.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class HnswQueueSaturationCollector : KnnCollector.Decorator
 {
     private readonly KnnCollector @delegate;

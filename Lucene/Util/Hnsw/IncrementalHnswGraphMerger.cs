@@ -7,6 +7,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// This merges multiple graphs in a single thread in incremental fashion.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class IncrementalHnswGraphMerger : HnswGraphMerger
 {
     protected readonly FieldInfo fieldInfo;
@@ -19,12 +23,15 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     protected internal GraphReader largestGraphReader;
     private int numReaders = 0;
     /// <summary>
+    /// <para>
     /// The maximum acceptable deletion percentage for a graph to be considered as the base graph.
     /// Graphs with deletion percentages above this threshold are not used for initialization as they
     /// may have degraded connectivity.
-    ///
-    /// <p>A value of 40 means that if more than 40% of the graph's original vectors have been deleted,
+    /// </para>
+    /// <para>
+    /// A value of 40 means that if more than 40% of the graph's original vectors have been deleted,
     /// the graph will not be selected as the base.
+    /// </para>
     /// </summary>
     internal static readonly int DELETE_PCT_THRESHOLD = 40;
     /// <summary>
@@ -45,9 +52,9 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     {
     }
 
-    /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
-    /// <param name = "abortCheck">optional check invoked before every node insertion during graph construction;
-    /// may throw {@link org.apache.lucene.index.MergePolicy.MergeAbortedException} to abort the
+    /// <param name="fieldInfo">FieldInfo for the field being merged</param>
+    /// <param name="abortCheck">optional check invoked before every node insertion during graph construction;
+    /// may throw <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to abort the
     /// build when the surrounding merge has been aborted, or null</param>
     public IncrementalHnswGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, IORunnable abortCheck)
     {
@@ -122,12 +129,12 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     }
 
     /// <summary>
-    /// Orders {@link #graphReaders} so that {@link #largestGraphReader} comes first, adding it if it
+    /// Orders <c>GraphReaders</c> so that <c>LargestGraphReader</c> comes first, adding it if it
     /// has deletions, and returns the graphs of the readers in that order. Must be called at most
-    /// once, and only when {@link #largestGraphReader} is not null.
+    /// once, and only when <c>LargestGraphReader</c> is not null.
     /// </summary>
     /// <returns>the graphs to merge, starting with the graph to initialize the merged graph from</returns>
-    /// <exception cref = "IOException">If an error occurs while reading a graph</exception>
+    /// <exception cref="IOException">If an error occurs while reading a graph</exception>
     protected HnswGraph[] OrderGraphReaders()
     {
         if (!graphReaders.Contains(largestGraphReader))
@@ -242,6 +249,10 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         return count;
     }
 
+    /// <summary>
+    /// Adds a reader to the graph merger if it meets the following criteria: 1. does not contain any
+    /// deleted vector 2. is a HnswGraphProvider
+    /// </summary>
     HnswGraphMerger HnswGraphMerger.AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, Bits liveDocs)
     {
         return AddReader(reader, docMap, liveDocs);

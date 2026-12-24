@@ -1,5 +1,9 @@
 namespace Lucene.Analysis.Cjk;
 
+/// <summary>
+/// Factory for <see cref="CJKWidthCharFilter"/>.
+/// </summary>
+/// <remarks>@lucene.spi <c>NAME</c></remarks>
 public class CJKWidthCharFilterFactory : CharFilterFactory
 {
     /// <summary>

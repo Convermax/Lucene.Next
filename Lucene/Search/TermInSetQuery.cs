@@ -5,6 +5,38 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Specialization for a disjunction over many terms that, by default, behaves like a <see cref="ConstantScoreQuery"/> over a <see cref="BooleanQuery"/> containing only <c>Lucene.Search.BooleanClause.Occur.SHOULD</c> clauses.
+/// </para>
+/// <para>
+/// For instance in the following example, both <c>q1</c> and <c>q2</c> would yield the same
+/// scores:
+/// </para>
+/// <code>
+/// Query q1 = new TermInSetQuery("field", new BytesRef("foo"), new BytesRef("bar"));
+///
+/// BooleanQuery bq = new BooleanQuery();
+/// bq.add(new TermQuery(new Term("field", "foo")), Occur.SHOULD);
+/// bq.add(new TermQuery(new Term("field", "bar")), Occur.SHOULD);
+/// Query q2 = new ConstantScoreQuery(bq);
+/// </code>
+/// <para>
+/// Unless a custom <see cref="Lucene.Search.MultiTermQuery.RewriteMethod"/> is provided, this query executes like a
+/// regular disjunction where there are few terms. However, when there are many terms, instead of
+/// merging iterators on the fly, it will populate a bit set with matching docs for the least-costly
+/// terms and maintain a size-limited set of more costly iterators that are merged on the fly. For
+/// more details, see <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/>.
+/// </para>
+/// <para>
+/// Users may also provide a custom <see cref="Lucene.Search.MultiTermQuery.RewriteMethod"/> to define different
+/// execution behavior, such as relying on doc values (see: <see cref="MultiTermQuery.DOC_VALUES_REWRITE"/>), or if scores are required (see: <see cref="MultiTermQuery.SCORING_BOOLEAN_REWRITE"/>). See <see cref="MultiTermQuery"/> documentation for more
+/// rewrite options.
+/// </para>
+/// <para>
+/// NOTE: This query produces scores that are equal to its boost
+/// </para>
+/// </summary>
 public class TermInSetQuery : MultiTermQuery, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
@@ -17,7 +49,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     }
 
     /// <summary>
-    /// Creates a new {@link TermInSetQuery} from the given collection of terms.
+    /// Creates a new <see cref="Lucene.Search.TermInSetQuery"/> from the given collection of terms.
     /// </summary>
     public TermInSetQuery(MultiTermQuery.RewriteMethod rewriteMethod, string field, ICollection<BytesRef> terms) : base(field, rewriteMethod)
     {
@@ -27,13 +59,12 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     }
 
     /// <summary>
-    /// Creates a new {@link IndexOrDocValuesQuery} combining two {@link TermInSetQuery} with the same
-    /// terms allowing to pack them only once that's faster. Doc Values query always uses {@link
-    /// MultiTermQuery#DOC_VALUES_REWRITE}.
+    /// Creates a new <see cref="IndexOrDocValuesQuery"/> combining two <see cref="Lucene.Search.TermInSetQuery"/> with the same
+    /// terms allowing to pack them only once that's faster. Doc Values query always uses <see cref="MultiTermQuery.DOC_VALUES_REWRITE"/>.
     /// </summary>
-    /// <param name = "field">field name for indexed and doc values queries.</param>
-    /// <param name = "indexRewriteMethod">rewrite method used for indexed query.</param>
-    /// <param name = "terms">collection of {@link BytesRef}. Note: passing {@link SortedSet} with default
+    /// <param name="field">field name for indexed and doc values queries.</param>
+    /// <param name="indexRewriteMethod">rewrite method used for indexed query.</param>
+    /// <param name="terms">collection of <see cref="BytesRef"/>. Note: passing <see cref="SortedSet{T}"/> with default
     ///     comparator let to bypass terms sorting.</param>
     public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(MultiTermQuery.RewriteMethod indexRewriteMethod, string field, ICollection<BytesRef> terms)
     {
@@ -117,7 +148,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <summary>
     /// Get an iterator over the encoded terms for query inspection.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual BytesRefIterator GetBytesRefIterator()
     {
         PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
@@ -214,7 +245,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     }
 
     /// <summary>
-    /// Like a baby {@link lucene.index.AutomatonTermsEnum}, ping-pong intersects the terms
+    /// Like a baby <c>lucene.index.AutomatonTermsEnum</c>, ping-pong intersects the terms
     /// dict against our encoded query terms.
     /// </summary>
     private class SetEnum : FilteredTermsEnum

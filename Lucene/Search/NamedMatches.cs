@@ -3,12 +3,22 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Utility class to help extract the set of sub queries that have matched from a larger query.
+/// </para>
+/// <para>
+/// Individual subqueries may be wrapped using <c>WrapQuery(string, Query)</c>, and the matching
+/// queries for a particular document can then be pulled from the parent Query's <see cref="Matches"/>
+/// object by calling <c>FindNamedMatches(Matches)</c>
+/// </para>
+/// </summary>
 public class NamedMatches : Matches
 {
     private readonly Matches @in;
     private readonly string name;
     /// <summary>
-    /// Wraps a {@link Matches} object and associates a name with it
+    /// Wraps a <see cref="Matches"/> object and associates a name with it
     /// </summary>
     public NamedMatches(string name, Matches @in)
     {
@@ -17,7 +27,7 @@ public class NamedMatches : Matches
     }
 
     /// <summary>
-    /// Returns the name of this {@link Matches}
+    /// Returns the name of this <see cref="Matches"/>
     /// </summary>
     public virtual string GetName()
     {
@@ -40,7 +50,7 @@ public class NamedMatches : Matches
     }
 
     /// <summary>
-    /// Wrap a Query so that it associates a name with its {@link Matches}
+    /// Wrap a Query so that it associates a name with its <see cref="Matches"/>
     /// </summary>
     public static Query WrapQuery(string name, Query @in)
     {
@@ -48,7 +58,7 @@ public class NamedMatches : Matches
     }
 
     /// <summary>
-    /// Finds all {@link NamedMatches} in a {@link Matches} tree
+    /// Finds all <see cref="NamedMatches"/> in a <see cref="Matches"/> tree
     /// </summary>
     public static IList<NamedMatches> FindNamedMatches(Matches matches)
     {

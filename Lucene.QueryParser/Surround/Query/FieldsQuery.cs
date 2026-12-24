@@ -2,6 +2,9 @@ using System.Text;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Forms an OR query of the provided query across multiple fields.
+/// </summary>
 public class FieldsQuery : SrndQuery
 {
     /* mostly untested */

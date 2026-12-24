@@ -3,6 +3,9 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// An automaton allowing to achieve the same results as non-weighted <see cref="GeneratingSuggester.NgramScore"/>, but faster (in O(s2.length) time).
+/// </summary>
 internal class TrigramAutomaton
 {
     private static readonly int N = 3;

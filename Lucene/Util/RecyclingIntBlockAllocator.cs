@@ -1,5 +1,15 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// A <c>Allocator</c> implementation that recycles unused int blocks in a buffer and reuses them in
+/// subsequent calls to <c>GetIntBlock()</c>.
+/// </para>
+/// <para>
+/// Note: This class is not thread-safe
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
 {
     private int[][] freeByteBlocks;
@@ -8,11 +18,11 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     private readonly Counter bytesUsed;
     public static readonly int DEFAULT_BUFFERED_BLOCKS = 64;
     /// <summary>
-    /// Creates a new {@link RecyclingIntBlockAllocator}
+    /// Creates a new <see cref="Lucene.Util.RecyclingIntBlockAllocator"/>
     /// </summary>
-    /// <param name = "blockSize">the block size in bytes</param>
-    /// <param name = "maxBufferedBlocks">maximum number of buffered int block</param>
-    /// <param name = "bytesUsed">{@link Counter} reference counting internally allocated bytes</param>
+    /// <param name="blockSize">the block size in bytes</param>
+    /// <param name="maxBufferedBlocks">maximum number of buffered int block</param>
+    /// <param name="bytesUsed"><see cref="Counter"/> reference counting internally allocated bytes</param>
     public RecyclingIntBlockAllocator(int blockSize, int maxBufferedBlocks, Counter bytesUsed) : base(blockSize)
     {
         freeByteBlocks = new int[maxBufferedBlocks][];
@@ -21,18 +31,17 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     }
 
     /// <summary>
-    /// Creates a new {@link RecyclingIntBlockAllocator}.
+    /// Creates a new <see cref="Lucene.Util.RecyclingIntBlockAllocator"/>.
     /// </summary>
-    /// <param name = "blockSize">the size of each block returned by this allocator</param>
-    /// <param name = "maxBufferedBlocks">maximum number of buffered int blocks</param>
+    /// <param name="blockSize">the size of each block returned by this allocator</param>
+    /// <param name="maxBufferedBlocks">maximum number of buffered int blocks</param>
     public RecyclingIntBlockAllocator(int blockSize, int maxBufferedBlocks) : this(blockSize, maxBufferedBlocks, Counter.NewCounter(false))
     {
     }
 
     /// <summary>
-    /// Creates a new {@link RecyclingIntBlockAllocator} with a block size of {@link
-    /// IntBlockPool#INT_BLOCK_SIZE}, upper buffered docs limit of {@link #DEFAULT_BUFFERED_BLOCKS}
-    /// ({@value #DEFAULT_BUFFERED_BLOCKS}).
+    /// Creates a new <see cref="Lucene.Util.RecyclingIntBlockAllocator"/> with a block size of <see cref="IntBlockPool.INT_BLOCK_SIZE"/>, upper buffered docs limit of <see cref="DEFAULT_BUFFERED_BLOCKS"/>
+    /// (<see cref="DEFAULT_BUFFERED_BLOCKS"/>).
     /// </summary>
     public RecyclingIntBlockAllocator() : this(IntBlockPool.INT_BLOCK_SIZE, 64, Counter.NewCounter(false))
     {
@@ -87,9 +96,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
         return freeBlocks;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>the number of bytes currently allocated by this {@link Allocator}</returns>
+    /// <returns>the number of bytes currently allocated by this <c>Allocator</c></returns>
     public long BytesUsed()
     {
         return bytesUsed.Get();

@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Encodes/decodes indexed points.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class PointsFormat
 {
     /// <summary>
@@ -24,7 +28,7 @@ public abstract class PointsFormat
     /// </summary>
     public abstract PointsReader FieldsReader(SegmentReadState state);
     /// <summary>
-    /// A {@code PointsFormat} that has nothing indexed
+    /// A <c>PointsFormat</c> that has nothing indexed
     /// </summary>
     public static readonly PointsFormat EMPTY = new AnonymousPointsFormat();
     private sealed class AnonymousPointsReader : PointsReader

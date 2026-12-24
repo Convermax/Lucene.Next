@@ -1,5 +1,11 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// <see cref="DocIdSetIterator"/> that skips non-competitive docs thanks to the indexed impacts. Call
+/// <c>SetMinCompetitiveScore(float)</c> in order to give this iterator the ability to skip
+/// low-scoring documents.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ImpactsDISI : FilterDocIdSetIterator
 {
     private readonly MaxScoreCache maxScoreCache;
@@ -17,7 +23,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     }
 
     /// <summary>
-    /// Get the {@link MaxScoreCache}.
+    /// Get the <see cref="MaxScoreCache"/>.
     /// </summary>
     public MaxScoreCache GetMaxScoreCache()
     {
@@ -27,7 +33,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     /// <summary>
     /// Set the minimum competitive score.
     /// </summary>
-    /// <remarks>@seeScorer#setMinCompetitiveScore(float)</remarks>
+    /// <remarks>See <c>Scorer.SetMinCompetitiveScore(float)</c></remarks>
     public void SetMinCompetitiveScore(float minCompetitiveScore)
     {
         if (Asserts.Enabled && !(minCompetitiveScore >= this.minCompetitiveScore))

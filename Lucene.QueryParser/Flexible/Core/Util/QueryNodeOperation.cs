@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Util;
 
+/// <summary>
+/// Allow joining 2 QueryNode Trees, into one.
+/// </summary>
 public sealed class QueryNodeOperation
 {
     private QueryNodeOperation()

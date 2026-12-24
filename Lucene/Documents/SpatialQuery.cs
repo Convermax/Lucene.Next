@@ -9,6 +9,10 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Base query class for all spatial geometries: <see cref="LatLonShape"/>, <see cref="LatLonPoint"/> and <see cref="XYShape"/>. In order to create a query, use the factory methods on those classes.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal abstract class SpatialQuery : Query
 {
     /// <summary>
@@ -16,9 +20,7 @@ internal abstract class SpatialQuery : Query
     /// </summary>
     internal readonly string field;
     /// <summary>
-    /// query relation disjoint: {@link QueryRelation#DISJOINT}, intersects: {@link
-    /// QueryRelation#INTERSECTS}, within: {@link QueryRelation#DISJOINT}, contains: {@link
-    /// QueryRelation#CONTAINS}
+    /// query relation disjoint: <c>QueryRelation.DISJOINT</c>, intersects: <c>QueryRelation.INTERSECTS</c>, within: <c>QueryRelation.DISJOINT</c>, contains: <c>QueryRelation.CONTAINS</c>
     /// </summary>
     internal readonly ShapeField.QueryRelation queryRelation;
     internal readonly Geometry[] geometries;
@@ -39,7 +41,7 @@ internal abstract class SpatialQuery : Query
     protected abstract Component2D CreateComponent2D(params Geometry[] geometries);
     /// <summary>
     /// returns the spatial visitor to be used for this query. Called before generating the query
-    /// {@link Weight}
+    /// <see cref="Weight"/>
     /// </summary>
     protected abstract SpatialVisitor GetSpatialVisitor();
     /// <summary>
@@ -52,15 +54,15 @@ internal abstract class SpatialQuery : Query
         /// </summary>
         protected abstract PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue);
         /// <summary>
-        /// Gets a intersects predicate. Called when constructing a {@link Scorer}
+        /// Gets a intersects predicate. Called when constructing a <see cref="Scorer"/>
         /// </summary>
         protected abstract Predicate<byte[]> Intersects();
         /// <summary>
-        /// Gets a within predicate. Called when constructing a {@link Scorer}
+        /// Gets a within predicate. Called when constructing a <see cref="Scorer"/>
         /// </summary>
         protected abstract Predicate<byte[]> Within();
         /// <summary>
-        /// Gets a contains function. Called when constructing a {@link Scorer}
+        /// Gets a contains function. Called when constructing a <see cref="Scorer"/>
         /// </summary>
         internal abstract Func<byte[], Component2D.WithinRelation> Contains();
         private Predicate<byte[]> ContainsPredicate()
@@ -463,7 +465,7 @@ internal abstract class SpatialQuery : Query
 
     /// <summary>
     /// create a visitor that adds documents that match the query using a sparse bitset. (Used by
-    /// INTERSECT when the number of docs <  =  4 * number  of  points )
+    /// INTERSECT when the number of docs &lt;= 4 * number of points)
     /// </summary>
     private static PointValues.IntersectVisitor GetSparseVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, DocIdSetBuilder result)
     {
@@ -600,7 +602,7 @@ internal abstract class SpatialQuery : Query
 
     /// <summary>
     /// create a visitor that adds documents that match the query using a dense bitset; used with
-    /// WITHIN & DISJOINT
+    /// WITHIN &amp; DISJOINT
     /// </summary>
     private static PointValues.IntersectVisitor GetDenseVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, FixedBitSet result, FixedBitSet excluded, long[] cost)
     {
@@ -768,7 +770,7 @@ internal abstract class SpatialQuery : Query
 
     /// <summary>
     /// create a visitor that clears documents that do not match the polygon query using a dense
-    /// bitset; used with WITHIN & DISJOINT
+    /// bitset; used with WITHIN &amp; DISJOINT
     /// </summary>
     private static PointValues.IntersectVisitor GetInverseDenseVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, FixedBitSet result, long[] cost)
     {
@@ -840,7 +842,7 @@ internal abstract class SpatialQuery : Query
 
     /// <summary>
     /// create a visitor that clears documents that do not match the polygon query using a dense
-    /// bitset; used with WITHIN & DISJOINT. This visitor only takes into account inner nodes
+    /// bitset; used with WITHIN &amp; DISJOINT. This visitor only takes into account inner nodes
     /// </summary>
     private static PointValues.IntersectVisitor GetShallowInverseDenseVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, FixedBitSet result)
     {

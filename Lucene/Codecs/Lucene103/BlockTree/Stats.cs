@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// BlockTree statistics for a single field returned by <see cref="FieldReader.GetStats()"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class Stats
 {
     /// <summary>
@@ -22,7 +26,7 @@ public class Stats
     /// </summary>
     public int nonFloorBlockCount;
     /// <summary>
-    /// The number of floor blocks (meta-blocks larger than the allowed {@code maxItemsPerBlock}) in
+    /// The number of floor blocks (meta-blocks larger than the allowed <c>maxItemsPerBlock</c>) in
     /// the terms file.
     /// </summary>
     public int floorBlockCount;
@@ -66,12 +70,11 @@ public class Stats
     /// </summary>
     public long totalUncompressedBlockSuffixBytes;
     /// <summary>
-    /// Total number of bytes used to store term stats (not including what the {@link
-    /// PostingsReaderBase} stores).
+    /// Total number of bytes used to store term stats (not including what the <see cref="Lucene.Codecs.PostingsReaderBase"/> stores).
     /// </summary>
     public long totalBlockStatsBytes;
     /// <summary>
-    /// Total bytes stored by the {@link PostingsReaderBase}, plus the other few vInts stored in the
+    /// Total bytes stored by the <see cref="Lucene.Codecs.PostingsReaderBase"/>, plus the other few vInts stored in the
     /// frame.
     /// </summary>
     public long totalBlockOtherBytes;

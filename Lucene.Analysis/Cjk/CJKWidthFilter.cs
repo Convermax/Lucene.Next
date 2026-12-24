@@ -3,6 +3,19 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Cjk;
 
+/// <summary>
+/// <para>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that normalizes CJK width differences:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Folds fullwidth ASCII variants into the equivalent basic latin</description></item>
+/// <item><description>Folds halfwidth Katakana variants into the equivalent kana</description></item>
+/// </list>
+/// <para>
+/// NOTE: this filter can be viewed as a (practical) subset of NFKC/NFKD Unicode normalization.
+/// See the normalization support in the ICU package for full normalization.
+/// </para>
+/// </summary>
 public sealed class CJKWidthFilter : TokenFilter
 {
     private CharTermAttribute termAtt;

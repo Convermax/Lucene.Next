@@ -3,10 +3,27 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Estimates <see cref="BayesianScoreQuery"/> parameters (alpha, beta, base rate) from corpus statistics
+/// via pseudo-query sampling.
+/// </para>
+/// <para>
+/// The estimation algorithm:
+/// </para>
+/// <list type="number">
+/// <item><description>Reservoir-sample terms from the target field's indexed vocabulary</description></item>
+/// <item><description>Partition the sampled terms into pseudo-queries</description></item>
+/// <item><description>Run each pseudo-query via BM25 and collect the score distribution</description></item>
+/// <item><description>Estimate: beta = median(scores), alpha = 1 / std(scores)</description></item>
+/// <item><description>Estimate base rate: mean fraction of documents scoring above the 95th percentile</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BayesianScoreEstimator
 {
     /// <summary>
-    /// Estimated parameters for {@link BayesianScoreQuery}.
+    /// Estimated parameters for <see cref="BayesianScoreQuery"/>.
     /// </summary>
     public record Parameters(float alpha, float beta, float baseRate)
     {

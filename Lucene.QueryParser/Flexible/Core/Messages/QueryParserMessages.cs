@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Messages;
 
+/// <summary>
+/// Flexible Query Parser message bundle class
+/// </summary>
 public class QueryParserMessages : NLS
 {
     private static readonly string BUNDLE_NAME = typeof(QueryParserMessages).GetName();

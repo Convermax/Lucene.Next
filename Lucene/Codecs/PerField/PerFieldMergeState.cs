@@ -2,12 +2,15 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.PerField;
 
+/// <summary>
+/// Utility class creating a new <see cref="MergeState"/> to be restricted to a set of fields.
+/// </summary>
 internal sealed class PerFieldMergeState
 {
     /// <summary>
-    /// Create a new MergeState from the given {@link MergeState} instance with restricted fields.
+    /// Create a new MergeState from the given <see cref="MergeState"/> instance with restricted fields.
     /// </summary>
-    /// <param name = "fields">The fields to keep in the new instance.</param>
+    /// <param name="fields">The fields to keep in the new instance.</param>
     /// <returns>The new MergeState with restricted fields</returns>
     internal static MergeState RestrictFields(MergeState @in, ICollection<string> fields)
     {

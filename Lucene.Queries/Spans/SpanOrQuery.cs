@@ -5,6 +5,9 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Matches the union of its clauses.
+/// </summary>
 public sealed class SpanOrQuery : SpanQuery
 {
     private IList<SpanQuery> clauses;
@@ -128,7 +131,7 @@ public sealed class SpanOrQuery : SpanQuery
     /// <summary>
     /// Creates SpanOrQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanOrWeight : SpanWeight
     {
         internal readonly IList<SpanWeight> subWeights;

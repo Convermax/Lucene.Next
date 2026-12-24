@@ -2,6 +2,9 @@ using System.Text;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Internal class to enable reuse of the string reader by <see cref="Analyzer.TokenStream(string, string)"/>
+/// </summary>
 internal sealed class ReusableStringReader : TextReader
 {
     private int pos = 0, size = 0;

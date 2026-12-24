@@ -4,6 +4,13 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Maintains a <see cref="IndexReader"/> <see cref="TermState"/> view over <see cref="IndexReader"/> instances
+/// containing a single term. The <see cref="TermStates"/> doesn't track if the given <see cref="TermState"/>
+/// objects are valid, neither if the <see cref="TermState"/> instances refer to the same terms in the
+/// associated readers.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class TermStates
 {
     private static readonly TermState EMPTY_TERMSTATE = new AnonymousTermState();
@@ -33,24 +40,23 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Creates an empty {@link TermStates} from a {@link IndexReaderContext}
+    /// Creates an empty <see cref="Lucene.Index.TermStates"/> from a <see cref="IndexReaderContext"/>
     /// </summary>
     public TermStates(IndexReaderContext context) : this(null, context)
     {
     }
 
     /// <summary>
-    /// Expert: Return whether this {@link TermStates} was built for the given {@link
-    /// IndexReaderContext}. This is typically used for assertions.
+    /// Expert: Return whether this <see cref="Lucene.Index.TermStates"/> was built for the given <see cref="IndexReaderContext"/>. This is typically used for assertions.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public bool WasBuiltFor(IndexReaderContext context)
     {
         return topReaderContextIdentity == context.identity;
     }
 
     /// <summary>
-    /// Creates a {@link TermStates} with an initial {@link TermState}, {@link IndexReader} pair.
+    /// Creates a <see cref="Lucene.Index.TermStates"/> with an initial <see cref="TermState"/>, <see cref="IndexReader"/> pair.
     /// </summary>
     public TermStates(IndexReaderContext context, TermState state, int ord, int docFreq, long totalTermFreq) : this(null, context)
     {
@@ -62,15 +68,17 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Creates a {@link TermStates} from a top-level {@link IndexReaderContext} and the given {@link
-    /// Term}. This method will lookup the given term in all context's leaf readers and register each
-    /// of the readers containing the term in the returned {@link TermStates} using the leaf reader's
+    /// <para>
+    /// Creates a <see cref="Lucene.Index.TermStates"/> from a top-level <see cref="IndexReaderContext"/> and the given <see cref="Term"/>. This method will lookup the given term in all context's leaf readers and register each
+    /// of the readers containing the term in the returned <see cref="Lucene.Index.TermStates"/> using the leaf reader's
     /// ordinal.
-    ///
-    /// <p>Note: the given context must be a top-level context.
+    /// </para>
+    /// <para>
+    /// Note: the given context must be a top-level context.
+    /// </para>
     /// </summary>
-    /// <param name = "needsStats">if {@code true} then all leaf contexts will be visited up-front to collect
-    ///     term statistics. Otherwise, the {@link TermState} objects will be built only when requested</param>
+    /// <param name="needsStats">if <c>true</c> then all leaf contexts will be visited up-front to collect
+    ///     term statistics. Otherwise, the <see cref="TermState"/> objects will be built only when requested</param>
     public static TermStates Build(IndexSearcher indexSearcher, Term term, bool needsStats)
     {
         IndexReaderContext context = indexSearcher.GetTopReaderContext();
@@ -113,7 +121,7 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Clears the {@link TermStates} internal state and removes all registered {@link TermState}s
+    /// Clears the <see cref="Lucene.Index.TermStates"/> internal state and removes all registered <see cref="TermState"/>s
     /// </summary>
     public void Clear()
     {
@@ -123,8 +131,8 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Registers and associates a {@link TermState} with an leaf ordinal. The leaf ordinal should be
-    /// derived from a {@link IndexReaderContext}'s leaf ord.
+    /// Registers and associates a <see cref="TermState"/> with an leaf ordinal. The leaf ordinal should be
+    /// derived from a <see cref="IndexReaderContext"/>'s leaf ord.
     /// </summary>
     public void Register(TermState state, int ord, int docFreq, long totalTermFreq)
     {
@@ -133,9 +141,8 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Expert: Registers and associates a {@link TermState} with an leaf ordinal. The leaf ordinal
-    /// should be derived from a {@link IndexReaderContext}'s leaf ord. On the contrary to {@link
-    /// #register(TermState, int, int, long)} this method does NOT update term statistics.
+    /// Expert: Registers and associates a <see cref="TermState"/> with an leaf ordinal. The leaf ordinal
+    /// should be derived from a <see cref="IndexReaderContext"/>'s leaf ord. On the contrary to <see cref="Register(TermState, int, int, long)"/> this method does NOT update term statistics.
     /// </summary>
     public void Register(TermState state, int ord)
     {
@@ -164,15 +171,18 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Returns a {@link Supplier} for a {@link TermState} for the given {@link LeafReaderContext}.
-    /// This may return {@code null} if some cheap checks help figure out that this term doesn't exist
-    /// in this leaf. The {@link Supplier} may then also return {@code null} if the term doesn't exist.
-    ///
-    /// <p>Calling this method typically schedules some I/O in the background, so it is recommended to
-    /// retrieve {@link Supplier}s across all required terms first before calling {@link Supplier#get}
-    /// on all {@link Supplier}s so that the I/O for these terms can be performed in parallel.
+    /// <para>
+    /// Returns a <see cref="Func{TResult}"/> for a <see cref="TermState"/> for the given <see cref="LeafReaderContext"/>.
+    /// This may return <c>null</c> if some cheap checks help figure out that this term doesn't exist
+    /// in this leaf. The <see cref="Func{TResult}"/> may then also return <c>null</c> if the term doesn't exist.
+    /// </para>
+    /// <para>
+    /// Calling this method typically schedules some I/O in the background, so it is recommended to
+    /// retrieve <see cref="Func{TResult}"/>s across all required terms first before calling <c>Func.Get</c>
+    /// on all <see cref="Func{TResult}"/>s so that the I/O for these terms can be performed in parallel.
+    /// </para>
     /// </summary>
-    /// <param name = "ctx">the {@link LeafReaderContext} to get the {@link TermState} for.</param>
+    /// <param name="ctx">the <see cref="LeafReaderContext"/> to get the <see cref="TermState"/> for.</param>
     /// <returns>a Supplier for a TermState.</returns>
     public IOSupplier<TermState> Get(LeafReaderContext ctx)
     {
@@ -241,11 +251,9 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Returns the accumulated document frequency of all {@link TermState} instances passed to {@link
-    /// #register(TermState, int, int, long)}.
+    /// Returns the accumulated document frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.
     /// </summary>
-    /// <returns>the accumulated document frequency of all {@link TermState} instances passed to {@link
-    ///     #register(TermState, int, int, long)}.</returns>
+    /// <returns>the accumulated document frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.</returns>
     public int DocFreq()
     {
         if (term != null)
@@ -257,11 +265,9 @@ public sealed class TermStates
     }
 
     /// <summary>
-    /// Returns the accumulated term frequency of all {@link TermState} instances passed to {@link
-    /// #register(TermState, int, int, long)}.
+    /// Returns the accumulated term frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.
     /// </summary>
-    /// <returns>the accumulated term frequency of all {@link TermState} instances passed to {@link
-    ///     #register(TermState, int, int, long)}.</returns>
+    /// <returns>the accumulated term frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.</returns>
     public long TotalTermFreq()
     {
         if (term != null)

@@ -7,6 +7,16 @@ using static Lucene.Codecs.SimpleText.SimpleTextSkipWriter;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// This class reads skip lists with multiple levels.
+/// </para>
+/// <para>
+/// See <see cref="SimpleTextFieldsWriter"/> for the information about the encoding of the multi level
+/// skip lists.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class SimpleTextSkipReader : MultiLevelSkipListReader
 {
     private readonly CharsRefBuilder scratchUTF16 = new CharsRefBuilder();

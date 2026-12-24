@@ -2,6 +2,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// An FST <see cref="Outputs{T}"/> implementation where each output is a sequence of ints.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class IntSequenceOutputs : Outputs<IntsRef>
 {
     private static readonly IntsRef NO_OUTPUT = new IntsRef();

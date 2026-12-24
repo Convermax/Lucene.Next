@@ -4,6 +4,18 @@ using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// <para>
+/// An array-backed list of <c>int</c>.
+/// </para>
+/// <para>
+/// Mostly forked and trimmed from com.carrotsearch.hppc.IntArrayList
+/// </para>
+/// <para>
+/// github: https://github.com/carrotsearch/hppc release 0.10.0
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayList));
@@ -12,12 +24,11 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     /// </summary>
     public static readonly int[] EMPTY_ARRAY = new int[0];
     /// <summary>
-    /// Internal array for storing the list. The array may be larger than the current size ({@link
-    /// #size()}).
+    /// Internal array for storing the list. The array may be larger than the current size (<see cref="Size()"/>).
     /// </summary>
     public int[] buffer;
     /// <summary>
-    /// Current number of elements stored in {@link #buffer}.
+    /// Current number of elements stored in <c>Buffer</c>.
     /// </summary>
     public int elementsCount;
     /// <summary>
@@ -63,12 +74,18 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
         elementsCount += length;
     }
 
-    /// <summary>
-    /// Vararg-signature method for adding elements at the end of the list.
-    ///
-    /// <p><b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
-    /// </summary>
+    // Vararg-signature method for adding elements at the end of the list.
+    //
+    // <p><b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
      /*  */
+    /// <summary>
+    /// <para>
+    /// Vararg-signature method for adding elements at the end of the list.
+    /// </para>
+    /// <para>
+    /// <b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
+    /// </para>
+    /// </summary>
     public void Add(params int[] elements)
     {
         Add(elements, 0, elements.Length);
@@ -153,8 +170,8 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Removes from this list all the elements with indexes between <code>fromIndex</code>, inclusive,
-    /// and <code>toIndex</code>, exclusive.
+    /// Removes from this list all the elements with indexes between <c>fromIndex</c>, inclusive,
+    /// and <c>toIndex</c>, exclusive.
     /// </summary>
     public virtual void RemoveRange(int fromIndex, int toIndex)
     {
@@ -170,7 +187,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Removes the first element that equals <code>e</code>, returning whether an element has been
+    /// Removes the first element that equals <c>e</c>, returning whether an element has been
     /// removed.
     /// </summary>
     public virtual bool RemoveElement(int e)
@@ -179,8 +196,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Removes the first element that equals <code>e1</code>, returning its deleted position or <code>
-    /// -1</code> if the element was not found.
+    /// Removes the first element that equals <c>e1</c>, returning its deleted position or <c>-1</c> if the element was not found.
     /// </summary>
     public virtual int RemoveFirst(int e1)
     {
@@ -191,8 +207,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Removes the last element that equals <code>e1</code>, returning its deleted position or <code>
-    /// -1</code> if the element was not found.
+    /// Removes the last element that equals <c>e1</c>, returning its deleted position or <c>-1</c> if the element was not found.
     /// </summary>
     public virtual int RemoveLast(int e1)
     {
@@ -203,9 +218,9 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Removes all occurrences of <code>e</code> from this collection.
+    /// Removes all occurrences of <c>e</c> from this collection.
     /// </summary>
-    /// <param name = "e">Element to be removed from this collection, if present.</param>
+    /// <param name="e">Element to be removed from this collection, if present.</param>
     /// <returns>The number of removed elements as a result of this call.</returns>
     public virtual int RemoveAll(int e)
     {
@@ -280,7 +295,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Ensures the internal buffer has enough free slots to store <code>expectedAdditions</code>.
+    /// Ensures the internal buffer has enough free slots to store <c>expectedAdditions</c>.
     /// Increases internal buffer size if needed.
     /// </summary>
     protected virtual void EnsureBufferSpace(int expectedAdditions)
@@ -293,9 +308,9 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
 
     /// <summary>
     /// Truncate or expand the list to the new size. If the list is truncated, the buffer will not be
-    /// reallocated (use {@link #trimToSize()} if you need a truncated buffer), but the truncated
+    /// reallocated (use <see cref="TrimToSize()"/> if you need a truncated buffer), but the truncated
     /// values will be reset to the default value (zero). If the list is expanded, the elements beyond
-    /// the current size are initialized with JVM-defaults (zero or <code>null</code> values).
+    /// the current size are initialized with JVM-defaults (zero or <c>null</c> values).
     /// </summary>
     public virtual void Resize(int newSize)
     {
@@ -336,7 +351,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
 
     /// <summary>
     /// Sets the number of stored elements to zero. Initializes the internal storage array to default
-    /// values. To clear the list without cleaning the buffer, simply set the {@link #elementsCount}
+    /// values. To clear the list without cleaning the buffer, simply set the <c>ElementsCount</c>
     /// field to zero.
     /// </summary>
     public virtual void Clear()
@@ -392,7 +407,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Returns <code>true</code> only if the other object is an instance of the same class and with
+    /// Returns <c>true</c> only if the other object is an instance of the same class and with
     /// the same elements.
     /// </summary>
     public override bool Equals(object obj)
@@ -401,7 +416,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Compare index-aligned elements against another {@link IntArrayList}.
+    /// Compare index-aligned elements against another <see cref="Lucene.Internal.Hppc.IntArrayList"/>.
     /// </summary>
     public virtual bool EqualElements(IntArrayList other)
     {
@@ -468,7 +483,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// An iterator implementation for {@link IntArrayList#iterator}.
+    /// An iterator implementation for <see cref="Lucene.Internal.Hppc.IntArrayList.GetEnumerator"/>.
     /// </summary>
     internal sealed class ValueIterator : AbstractIterator<IntCursor>
     {
@@ -507,11 +522,13 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
         return GetEnumerator();
     }
     /*  */
+    // Create a list from a variable number of arguments or an array of <code>int</code>. The elements
+    // are copied from the argument to the internal buffer.
+     /*  */
     /// <summary>
-    /// Create a list from a variable number of arguments or an array of <code>int</code>. The elements
+    /// Create a list from a variable number of arguments or an array of <c>int</c>. The elements
     /// are copied from the argument to the internal buffer.
     /// </summary>
-     /*  */
     public static IntArrayList From(params int[] elements)
     {
         IntArrayList list = new IntArrayList(elements.Length);
@@ -519,6 +536,10 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
         return list;
     }
 
+    /// <summary>
+    /// Clone this object. The returned clone will reuse the same hash function and array resizing
+    /// strategy.
+    /// </summary>
     object ICloneable.Clone()
     {
         return Clone();

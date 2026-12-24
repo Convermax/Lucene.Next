@@ -3,6 +3,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Returns the value of <c>IndexReader.MaxDoc()</c> for every document. This is the number of
+/// documents including deletions.
+/// </summary>
 public class MaxDocValueSource : ValueSource
 {
     public virtual string Name()

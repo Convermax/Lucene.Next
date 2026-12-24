@@ -2,17 +2,20 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Removes tokens whose types appear in a set of blocked types from a token stream.
+/// </summary>
 public sealed class TypeTokenFilter : FilteringTokenFilter
 {
     private readonly ISet<string> stopTypes;
     private readonly TypeAttribute typeAttribute;
     private readonly bool useWhiteList;
     /// <summary>
-    /// Create a new {@link TypeTokenFilter}.
+    /// Create a new <see cref="Lucene.Analysis.Core.TypeTokenFilter"/>.
     /// </summary>
-    /// <param name = "input">the {@link TokenStream} to consume</param>
-    /// <param name = "stopTypes">the types to filter</param>
-    /// <param name = "useWhiteList">if true, then tokens whose type is in stopTypes will be kept, otherwise
+    /// <param name="input">the <see cref="Lucene.Analysis.TokenStream"/> to consume</param>
+    /// <param name="stopTypes">the types to filter</param>
+    /// <param name="useWhiteList">if true, then tokens whose type is in stopTypes will be kept, otherwise
     ///     they will be filtered out</param>
     public TypeTokenFilter(TokenStream input, ISet<string> stopTypes, bool useWhiteList) : base(input)
     {
@@ -22,7 +25,7 @@ public sealed class TypeTokenFilter : FilteringTokenFilter
     }
 
     /// <summary>
-    /// Create a new {@link TypeTokenFilter} that filters tokens out (useWhiteList=false).
+    /// Create a new <see cref="Lucene.Analysis.Core.TypeTokenFilter"/> that filters tokens out (useWhiteList=false).
     /// </summary>
     public TypeTokenFilter(TokenStream input, ISet<string> stopTypes) : this(input, stopTypes, false)
     {

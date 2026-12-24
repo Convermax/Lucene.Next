@@ -4,6 +4,15 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Subclass of TermsEnum for enumerating all terms that are similar to the specified filter term.
+/// </para>
+/// <para>
+/// Term enumerations are always ordered by <c>BytesRef.CompareTo</c>. Each term in the
+/// enumeration is greater than all that precede it.
+/// </para>
+/// </summary>
 public sealed class FuzzyTermsEnum : BaseTermsEnum
 {
     // NOTE: we can't subclass FilteredTermsEnum here because we need to sometimes change actualEnum:
@@ -32,38 +41,42 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     // collected terms are ed=1:
     private int maxEdits;
     /// <summary>
-    /// Constructor for enumeration of all terms from specified <code>reader</code> which share a
-    /// prefix of length <code>prefixLength</code> with <code>term</code> and which have at most {@code
-    /// maxEdits} edits.
-    ///
-    /// <p>After calling the constructor the enumeration is already pointing to the first valid term if
+    /// <para>
+    /// Constructor for enumeration of all terms from specified <c>reader</c> which share a
+    /// prefix of length <c>prefixLength</c> with <c>term</c> and which have at most <c>maxEdits</c> edits.
+    /// </para>
+    /// <para>
+    /// After calling the constructor the enumeration is already pointing to the first valid term if
     /// such a term exists.
+    /// </para>
     /// </summary>
-    /// <param name = "terms">Delivers terms.</param>
-    /// <param name = "term">Pattern term.</param>
-    /// <param name = "maxEdits">Maximum edit distance.</param>
-    /// <param name = "prefixLength">the length of the required common prefix</param>
-    /// <param name = "transpositions">whether transpositions should count as a single edit</param>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="terms">Delivers terms.</param>
+    /// <param name="term">Pattern term.</param>
+    /// <param name="maxEdits">Maximum edit distance.</param>
+    /// <param name="prefixLength">the length of the required common prefix</param>
+    /// <param name="transpositions">whether transpositions should count as a single edit</param>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     public FuzzyTermsEnum(Terms terms, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, new AttributeSource(), term, () => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions))
     {
     }
 
     /// <summary>
-    /// Constructor for enumeration of all terms from specified <code>reader</code> which share a
-    /// prefix of length <code>prefixLength</code> with <code>term</code> and which have at most {@code
-    /// maxEdits} edits.
-    ///
-    /// <p>After calling the constructor the enumeration is already pointing to the first valid term if
+    /// <para>
+    /// Constructor for enumeration of all terms from specified <c>reader</c> which share a
+    /// prefix of length <c>prefixLength</c> with <c>term</c> and which have at most <c>maxEdits</c> edits.
+    /// </para>
+    /// <para>
+    /// After calling the constructor the enumeration is already pointing to the first valid term if
     /// such a term exists.
+    /// </para>
     /// </summary>
-    /// <param name = "terms">Delivers terms.</param>
-    /// <param name = "atts">An AttributeSource used to share automata between segments</param>
-    /// <param name = "term">Pattern term.</param>
-    /// <param name = "maxEdits">Maximum edit distance.</param>
-    /// <param name = "prefixLength">the length of the required common prefix</param>
-    /// <param name = "transpositions">whether transpositions should count as a single edit</param>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <param name="terms">Delivers terms.</param>
+    /// <param name="atts">An AttributeSource used to share automata between segments</param>
+    /// <param name="term">Pattern term.</param>
+    /// <param name="maxEdits">Maximum edit distance.</param>
+    /// <param name="prefixLength">the length of the required common prefix</param>
+    /// <param name="transpositions">whether transpositions should count as a single edit</param>
+    /// <exception cref="IOException">if there is a low-level IO error</exception>
     internal FuzzyTermsEnum(Terms terms, AttributeSource atts, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, atts, term, () => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions))
     {
     }
@@ -307,12 +320,15 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     }
 
     /// <summary>
+    /// <para>
     /// Used for sharing automata between segments
-    ///
-    /// <p>Levenshtein automata are large and expensive to build; we don't want to build them directly
+    /// </para>
+    /// <para>
+    /// Levenshtein automata are large and expensive to build; we don't want to build them directly
     /// on the query because this can blow up caches that use queries as keys; we also don't want to
     /// rebuild them for every segment. This attribute allows the FuzzyTermsEnum to build the automata
     /// once for its first segment and then share them for subsequent segment calls.
+    /// </para>
     /// </summary>
     private interface AutomatonAttribute : Lucene.Util.Attribute
     {

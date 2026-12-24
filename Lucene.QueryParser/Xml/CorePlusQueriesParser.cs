@@ -15,6 +15,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml;
 
+/// <summary>
+/// Assembles a QueryBuilder which uses Query objects from Lucene's <c>queries</c> module in
+/// addition to core queries.
+/// </summary>
 public class CorePlusQueriesParser : CoreParser
 {
     /// <summary>

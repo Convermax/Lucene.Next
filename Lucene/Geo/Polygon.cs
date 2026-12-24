@@ -2,6 +2,27 @@ using System.Text;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Represents a closed polygon on the earth's surface. You can either construct the Polygon directly
+/// yourself with <c>double[]</c> coordinates, or use <see cref="Polygon.FromGeoJSON"/> if you have a
+/// polygon already encoded as a <see href="http://geojson.org/geojson-spec.html">GeoJSON</see> string.
+/// </para>
+/// <para>
+/// NOTES:
+/// </para>
+/// <list type="number">
+/// <item><description>Coordinates must be in clockwise order, except for holes. Holes must be in
+///       counter-clockwise order.</description></item>
+/// <item><description>The polygon must be closed: the first and last coordinates need to have the same values.</description></item>
+/// <item><description>The polygon must not be self-crossing, otherwise may result in unexpected behavior.</description></item>
+/// <item><description>All latitude/longitude values must be in decimal degrees.</description></item>
+/// <item><description>Polygons cannot cross the 180th meridian. Instead, use two polygons: one on each side.</description></item>
+/// <item><description>For more advanced GeoSpatial indexing and query operations see the <c>spatial-extras</c>
+///       module</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Polygon : LatLonGeometry
 {
     private readonly double[] polyLats;
@@ -265,11 +286,14 @@ public sealed class Polygon : LatLonGeometry
     }
 
     /// <summary>
+    /// <para>
     /// Parses a standard GeoJSON polygon string. The type of the incoming GeoJSON object must be a
     /// Polygon or MultiPolygon, optionally embedded under a "type: Feature". A Polygon will return as
     /// a length 1 array, while a MultiPolygon will be 1 or more in length.
-    ///
-    /// <p>See <a href="http://geojson.org/geojson-spec.html">the GeoJSON specification</a>.
+    /// </para>
+    /// <para>
+    /// See <see href="http://geojson.org/geojson-spec.html">the GeoJSON specification</see>.
+    /// </para>
     /// </summary>
     public static Polygon[] FromGeoJSON(string geojson)
     {

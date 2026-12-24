@@ -1,5 +1,8 @@
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>ConstNumberSource</c> is the base class for all constant numbers
+/// </summary>
 public abstract class ConstNumberSource : ValueSource
 {
     public abstract int GetInt();

@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// a wrapper of IndexWriter MergeContext. Try to cache the <c>NumDeletesToMerge(SegmentCommitInfo)</c> result in merge phase, to avoid duplicate calculation
+/// </summary>
 internal class CachingMergeContext : MergePolicy.MergeContext
 {
     internal readonly MergePolicy.MergeContext mergeContext;

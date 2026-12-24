@@ -4,6 +4,41 @@ using static Lucene.Util.SloppyMath;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Represents a rectangular bounding box on Earth's surface.
+/// </para>
+/// <para>
+/// A rectangle is defined by its minimum and maximum latitude/longitude coordinates. It can cross
+/// the dateline, in which case minLon &gt; maxLon.
+/// </para>
+/// <para>
+/// Key Features:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Handles dateline crossing automatically</description></item>
+/// <item><description>Supports point-in-box testing</description></item>
+/// <item><description>Can be used to create spatial queries</description></item>
+/// <item><description>Useful for creating bounding boxes around other shapes</description></item>
+/// </list>
+/// <para>
+/// Example usage:
+/// </para>
+/// <code>
+/// // Create a rectangle covering central London
+/// Rectangle bbox = new Rectangle(51.4, 51.6, -0.2, 0.0);
+///
+/// // Create a rectangle crossing the dateline
+/// Rectangle datelineBox = new Rectangle(20, 30, 170, -170);
+///
+/// // Create a bounding box around a point with given radius
+/// Rectangle circle = Rectangle.fromPointDistance(lat, lon, radiusMeters);
+/// </code>
+/// <para>
+/// Note: When working with areas near poles, consider that rectangles become highly distorted and
+/// may not provide accurate representation of the actual area.
+/// </para>
+/// </summary>
 public class Rectangle : LatLonGeometry
 {
     /// <summary>
@@ -125,16 +160,19 @@ public class Rectangle : LatLonGeometry
     }
 
     /// <summary>
-    /// maximum error from {@link #axisLat(double, double)}. logic must be prepared to handle this
+    /// maximum error from <see cref="AxisLat(double, double)"/>. logic must be prepared to handle this
     /// </summary>
     public static readonly double AXISLAT_ERROR = MathUtils.ToDegrees(0.1D / EARTH_MEAN_RADIUS_METERS);
     /// <summary>
+    /// <para>
     /// Calculate the latitude of a circle's intersections with its bbox meridians.
-    ///
-    /// <p><b>NOTE:</b> the returned value will be +/- {@link #AXISLAT_ERROR} of the actual value.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> the returned value will be +/- <see cref="AXISLAT_ERROR"/> of the actual value.
+    /// </para>
     /// </summary>
-    /// <param name = "centerLat">The latitude of the circle center</param>
-    /// <param name = "radiusMeters">The radius of the circle in meters</param>
+    /// <param name="centerLat">The latitude of the circle center</param>
+    /// <param name="radiusMeters">The radius of the circle in meters</param>
     /// <returns>A latitude</returns>
     public static double AxisLat(double centerLat, double radiusMeters)
     {

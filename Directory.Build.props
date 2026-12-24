@@ -23,7 +23,7 @@
     <!-- dotnet pack Lucene.Next -p:PackageVersion=...: every assembly carries the version of the package, and its documentation comes along -->
     <Version>$(PackageVersion)</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591;CS1570;CS1571;CS1572;CS1573;CS1574;CS1580;CS1584;CS1587;CS1658;CS1734</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
   </PropertyGroup>
   <ItemGroup Condition="$(MSBuildProjectName.StartsWith('Lucene'))">
     <!-- The classes of the JDK that the ported code calls, where .NET has nothing like them. In every file, as Java has java.lang. -->

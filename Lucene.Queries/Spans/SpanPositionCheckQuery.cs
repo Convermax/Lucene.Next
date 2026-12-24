@@ -4,6 +4,9 @@ using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Base class for filtering a SpanQuery based on the position of a match.
+/// </summary>
 public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
 {
     protected SpanQuery match;
@@ -26,15 +29,18 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Implementing classes are required to return whether the current position is a match for the
-    /// passed in "match" {@link SpanQuery}.
-    ///
-    /// <p>This is only called if the underlying last {@link Spans#nextStartPosition()} for the match
+    /// passed in "match" <see cref="SpanQuery"/>.
+    /// </para>
+    /// <para>
+    /// This is only called if the underlying last <see cref="Spans.NextStartPosition()"/> for the match
     /// indicated a valid start position.
+    /// </para>
     /// </summary>
-    /// <param name = "spans">The {@link Spans} instance, positioned at the spot to check</param>
+    /// <param name="spans">The <see cref="Spans"/> instance, positioned at the spot to check</param>
     /// <returns>whether the match is accepted, rejected, or rejected and should move to the next doc.</returns>
-    /// <remarks>@seeSpans#nextDoc()</remarks>
+    /// <remarks>See <c>Spans.NextDoc()</c></remarks>
     protected abstract AcceptStatus AcceptPosition(Spans spans);
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
@@ -45,7 +51,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     /// <summary>
     /// Creates SpanPositionCheckQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanPositionCheckWeight : SpanWeight
     {
         internal readonly SpanWeight matchWeight;
@@ -117,7 +123,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     }
 
     /// <summary>
-    /// Returns true iff <code>other</code> is equal to this.
+    /// Returns true iff <c>other</c> is equal to this.
     /// </summary>
     public override bool Equals(Query other)
     {

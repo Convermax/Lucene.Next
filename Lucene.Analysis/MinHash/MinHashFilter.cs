@@ -4,6 +4,25 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.MinHash;
 
+/// <summary>
+/// <para>
+/// Generate min hash tokens from an incoming stream of tokens. The incoming tokens would typically
+/// be 5 word shingles.
+/// </para>
+/// <para>
+/// The number of hashes used and the number of minimum values for each hash can be set. You could
+/// have 1 hash and keep the 100 lowest values or 100 hashes and keep the lowest one for each. Hashes
+/// can also be bucketed in ranges over the 128-bit hash space,
+/// </para>
+/// <para>
+/// A 128-bit hash is used internally. 5 word shingles from 10e5 words generate 10e25 combinations
+/// So a 64 bit hash would have collisions (1.8e19)
+/// </para>
+/// <para>
+/// When using different hashes 32 bits are used for the hash position leaving scope for 8e28
+/// unique hashes. A single hash will use all 128 bits.
+/// </para>
+/// </summary>
 public class MinHashFilter : TokenFilter
 {
     private static readonly int HASH_CACHE_SIZE = 512;

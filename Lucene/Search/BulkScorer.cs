@@ -2,34 +2,43 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// This class is used to score a range of documents at once, and is returned by <see cref="Weight.BulkScorer"/>. Only queries that have a more optimized means of scoring across a range of
+/// documents need to override this. Otherwise, a default implementation is wrapped around the <see cref="Scorer"/> returned by <see cref="Weight.Scorer"/>.
+/// </summary>
 public abstract class BulkScorer
 {
     /// <summary>
+    /// <para>
     /// Collects matching documents in a range and return an estimation of the next matching document
-    /// which is on or after {@code max}.
-    ///
-    /// <p>The return value must be:
-    ///
-    /// <ul>
-    ///   <li>&gt;= {@code max},
-    ///   <li>{@link DocIdSetIterator#NO_MORE_DOCS} if there are no more matches,
-    ///   <li>&lt;= the first matching document that is &gt;= {@code max} otherwise.
-    /// </ul>
-    ///
-    /// <p>{@code min} is the minimum document to be considered for matching. All documents strictly
+    /// which is on or after <c>max</c>.
+    /// </para>
+    /// <para>
+    /// The return value must be:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>&gt;= <c>max</c>,</description></item>
+    /// <item><description><see cref="DocIdSetIterator.NO_MORE_DOCS"/> if there are no more matches,</description></item>
+    /// <item><description>&lt;= the first matching document that is &gt;= <c>max</c> otherwise.</description></item>
+    /// </list>
+    /// <para>
+    /// <c>min</c> is the minimum document to be considered for matching. All documents strictly
     /// before this value must be ignored.
-    ///
-    /// <p>This method may be called several times on the same bulk scorer with increasing ranges of
-    /// doc IDs, where {@code min} is greater than or equal to the {@code max} of the previous call.
+    /// </para>
+    /// <para>
+    /// This method may be called several times on the same bulk scorer with increasing ranges of
+    /// doc IDs, where <c>min</c> is greater than or equal to the <c>max</c> of the previous call.
     /// Implementations must keep their position between calls instead of scoring from the start, like
     /// the example below does.
-    ///
-    /// <p>Although {@code max} would be a legal return value for this method, higher values might help
+    /// </para>
+    /// <para>
+    /// Although <c>max</c> would be a legal return value for this method, higher values might help
     /// callers skip more efficiently over non-matching portions of the docID space.
-    ///
-    /// <p>For instance, a {@link Scorer}-based implementation could look like below:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// For instance, a <see cref="Scorer"/>-based implementation could look like below:
+    /// </para>
+    /// <code>
     /// private final Scorer scorer; // set via constructor
     ///
     /// public int score(LeafCollector collector, Bits acceptDocs, int min, int max) throws IOException {
@@ -46,17 +55,17 @@ public abstract class BulkScorer
     ///   }
     ///   return doc;
     /// }
-    /// </code></pre>
+    /// </code>
     /// </summary>
-    /// <param name = "collector">The collector to which all matching documents are passed.</param>
-    /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
+    /// <param name="collector">The collector to which all matching documents are passed.</param>
+    /// <param name="acceptDocs"><see cref="Bits"/> that represents the allowed documents to match, or <c>null</c>
     ///     if they are all allowed to match.</param>
-    /// <param name = "min">Score starting at, including, this document</param>
-    /// <param name = "max">Score up to, but not including, this doc</param>
+    /// <param name="min">Score starting at, including, this document</param>
+    /// <param name="max">Score up to, but not including, this doc</param>
     /// <returns>an under-estimation of the next matching doc after max</returns>
     public abstract int Score(LeafCollector collector, Bits acceptDocs, int min, int max);
     /// <summary>
-    /// Same as {@link DocIdSetIterator#cost()} for bulk scorers.
+    /// Same as <see cref="DocIdSetIterator.Cost()"/> for bulk scorers.
     /// </summary>
     public abstract long Cost();
 }

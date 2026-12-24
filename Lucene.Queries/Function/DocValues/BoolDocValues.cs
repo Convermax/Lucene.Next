@@ -2,6 +2,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.FunctionValues"/> implementation which supports retrieving boolean values.
+/// Implementations can control how the boolean values are loaded through <c>BoolVal(int)</c>}
+/// </summary>
 public abstract class BoolDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

@@ -2,6 +2,17 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This class efficiently buffers numeric and binary field updates and stores terms, values and
+/// metadata in a memory efficient way without creating large amounts of objects. Update terms are
+/// stored without de-duplicating the update term. In general we try to optimize for several
+/// use-cases. For instance we try to use constant space for update terms field since the common case
+/// always updates on the same field. Also for docUpTo we try to optimize for the case when updates
+/// should be applied to all docs ie. docUpTo=Integer.MAX_VALUE. In other cases each update will
+/// likely have a different docUpTo. Along the same lines this impl optimizes the case when all
+/// updates have a value. Lastly, if all updates share the same value for a numeric field we only
+/// store the value once.
+/// </summary>
 internal sealed class FieldUpdatesBuffer
 {
     private static readonly long SELF_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldUpdatesBuffer));
@@ -342,7 +353,7 @@ internal sealed class FieldUpdatesBuffer
         /// </summary>
         internal BytesRef binaryValue;
         /// <summary>
-        /// <code>true</code> if this update has a value
+        /// <c>true</c> if this update has a value
         /// </summary>
         internal bool hasValue;
         /// <summary>

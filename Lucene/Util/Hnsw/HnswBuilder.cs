@@ -2,12 +2,16 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Interface for builder building the <see cref="OnHeapHnswGraph"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface HnswBuilder
 {
     /// <summary>
-    /// Adds all nodes to the graph up to the provided {@code maxOrd}.
+    /// Adds all nodes to the graph up to the provided <c>maxOrd</c>.
     /// </summary>
-    /// <param name = "maxOrd">The maximum ordinal (excluded) of the nodes to be added.</param>
+    /// <param name="maxOrd">The maximum ordinal (excluded) of the nodes to be added.</param>
     OnHeapHnswGraph Build(int maxOrd);
     /// <summary>
     /// Inserts a doc with a vector value to the graph
@@ -23,14 +27,16 @@ public interface HnswBuilder
     void SetInfoStream(InfoStream infoStream);
 
     /// <summary>
+    /// <para>
     /// Sets a check that is invoked before every node insertion during graph construction. The check
-    /// may throw an exception to abort the build promptly, e.g. {@link
-    /// org.apache.lucene.index.MergePolicy.MergeAbortedException} when the merge that triggered the
+    /// may throw an exception to abort the build promptly, e.g. <c>Lucene.Index.MergePolicy.MergeAbortedException</c> when the merge that triggered the
     /// build has been aborted.
-    ///
-    /// <p>The check must be non-null and can be set at most once.
+    /// </para>
+    /// <para>
+    /// The check must be non-null and can be set at most once.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalStateException">if the check was already set</exception>
+    /// <exception cref="InvalidOperationException">if the check was already set</exception>
     void SetAbortCheck(IORunnable abortCheck);
 
     OnHeapHnswGraph GetGraph();

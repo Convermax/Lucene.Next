@@ -2,15 +2,28 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Cz;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Czech.
+/// </para>
+/// <para>
+/// Implements the algorithm described in: <i> Indexing and stemming approaches for the Czech
+/// language </i> http://portal.acm.org/citation.cfm?id=1598600
+/// </para>
+/// </summary>
 internal class CzechStemmer
 {
     /// <summary>
     /// Stem an input buffer of Czech text.
     /// </summary>
-    /// <param name = "s">input buffer</param>
-    /// <param name = "len">length of input buffer</param>
-    /// <returns>length of input buffer after normalization
-    ///     <p><b>NOTE</b>: Input is expected to be in lowercase, but with diacritical marks</returns>
+    /// <param name="s">input buffer</param>
+    /// <param name="len">length of input buffer</param>
+    /// <returns><para>
+    /// length of input buffer after normalization
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: Input is expected to be in lowercase, but with diacritical marks
+    /// </para></returns>
     internal virtual int Stem(char[] s, int len)
     {
         len = RemoveCase(s, len);

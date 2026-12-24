@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Abstract API to write points
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class PointsWriter : IDisposable
 {
     /// <summary>

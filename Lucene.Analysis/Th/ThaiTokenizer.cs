@@ -4,6 +4,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Th;
 
+/// <summary>
+/// <para>
+/// Tokenizer that uses <see cref="BreakIterator"/> to tokenize Thai text.
+/// </para>
+/// <para>
+/// Supports an optional user dictionary (<see cref="Lucene.Analysis.CharArraySet"/>) for custom or domain-specific
+/// words. When a user dictionary word matches, it takes precedence over default segmentation
+/// boundaries.
+/// </para>
+/// <para>
+/// WARNING: this tokenizer may not be supported by all JREs. It is known to work with Sun/Oracle
+/// and Harmony JREs. If your application needs to be fully portable, consider using ICUTokenizer
+/// instead, which uses an ICU Thai BreakIterator that will always be available.
+/// </para>
+/// </summary>
 public class ThaiTokenizer : SegmentingTokenizerBase
 {
     /// <summary>
@@ -12,6 +27,9 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// </summary>
     public static readonly bool DBBI_AVAILABLE;
     private static readonly BreakIterator proto = BreakIterator.GetWordInstance(new Locale.Builder().SetLanguageTag("th").Build());
+    /// <summary>
+    /// Creates a new ThaiTokenizer
+    /// </summary>
     static ThaiTokenizer()
     {
         // check that we have a working dictionary-based break iterator for thai

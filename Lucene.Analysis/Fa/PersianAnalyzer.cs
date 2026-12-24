@@ -6,13 +6,27 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// <para>
+/// <see cref="Lucene.Analysis.Analyzer"/> for Persian.
+/// </para>
+/// <para>
+/// This Analyzer uses <see cref="PersianCharFilter"/> which implies tokenizing around zero-width
+/// non-joiner in addition to whitespace. Some persian-specific variant forms (such as farsi yeh and
+/// keheh) are standardized. "Stemming" is accomplished via stopwords.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class PersianAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
+    /// <para>
     /// File containing default Persian stopwords.
-    ///
-    /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
+    /// </para>
+    /// <para>
+    /// Default stopword list is from http://members.unine.ch/jacques.savoy/clef/index.html The
     /// stopword list is BSD-Licensed.
+    /// </para>
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Fa.stopwords.txt";
     /// <summary>
@@ -52,7 +66,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
 
     private readonly CharArraySet stemExclusionSet;
     /// <summary>
-    /// Builds an analyzer with the default stop words: {@link #DEFAULT_STOPWORD_FILE}.
+    /// Builds an analyzer with the default stop words: <see cref="DEFAULT_STOPWORD_FILE"/>.
     /// </summary>
     public PersianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
     {
@@ -68,23 +82,22 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
 
     /// <summary>
     /// Builds an analyzer with the given stop word. If a none-empty stem exclusion set is provided
-    /// this analyzer will add a {@link SetKeywordMarkerFilter} before {@link PersianStemFilter}.
+    /// this analyzer will add a <see cref="SetKeywordMarkerFilter"/> before <see cref="PersianStemFilter"/>.
     /// </summary>
-    /// <param name = "stopwords">a stopword set</param>
-    /// <param name = "stemExclusionSet">a set of terms not to be stemmed</param>
+    /// <param name="stopwords">a stopword set</param>
+    /// <param name="stemExclusionSet">a set of terms not to be stemmed</param>
     public PersianAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
     {
         this.stemExclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));
     }
 
     /// <summary>
-    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
-    /// the text in the provided {@link Reader}.
+    /// Creates <c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> used to tokenize all
+    /// the text in the provided <see cref="TextReader"/>.
     /// </summary>
-    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
-    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter},
-    ///     {@link ArabicNormalizationFilter}, {@link PersianNormalizationFilter}, Persian Stop words,
-    ///     and {@link PersianStemFilter}.</returns>
+    /// <returns><c>Lucene.Analysis.Analyzer.TokenStreamComponents</c> built from a <see cref="StandardTokenizer"/> filtered with <see cref="LowerCaseFilter"/>, <see cref="DecimalDigitFilter"/>,
+    ///     <see cref="ArabicNormalizationFilter"/>, <see cref="PersianNormalizationFilter"/>, Persian Stop words,
+    ///     and <see cref="PersianStemFilter"/>.</returns>
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
@@ -117,7 +130,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Wraps the Reader with {@link PersianCharFilter}
+    /// Wraps the Reader with <see cref="PersianCharFilter"/>
     /// </summary>
     public override TextReader InitReader(string fieldName, TextReader reader)
     {

@@ -20,6 +20,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml;
 
+/// <summary>
+/// Assembles a QueryBuilder which uses only core Lucene Query objects
+/// </summary>
 public class CoreParser : SpanQueryBuilder
 {
     protected string defaultField;
@@ -95,7 +98,7 @@ public class CoreParser : SpanQueryBuilder
     }
 
     /// <summary>
-    /// Parses the given stream as XML file and returns a {@link Query}. By default this disallows
+    /// Parses the given stream as XML file and returns a <see cref="Query"/>. By default this disallows
     /// external entities for security reasons.
     /// </summary>
     public virtual Query Parse(System.IO.Stream xmlStream)
@@ -126,10 +129,10 @@ public class CoreParser : SpanQueryBuilder
     }
 
     /// <summary>
-    /// Returns a SAX {@link EntityResolver} to be used by {@link DocumentBuilder}. By default this
-    /// returns {@link #DISALLOW_EXTERNAL_ENTITY_RESOLVER}, which disallows the expansion of external
+    /// Returns a SAX <c>EntityResolver</c> to be used by <c>DocumentBuilder</c>. By default this
+    /// returns <see cref="DISALLOW_EXTERNAL_ENTITY_RESOLVER"/>, which disallows the expansion of external
     /// entities (for security reasons). To restore legacy behavior, override this method to return
-    /// {@code null}.
+    /// <c>null</c>.
     /// </summary>
     protected virtual EntityResolver GetEntityResolver()
     {
@@ -137,8 +140,7 @@ public class CoreParser : SpanQueryBuilder
     }
 
     /// <summary>
-    /// Subclass and override to return a SAX {@link ErrorHandler} to be used by {@link
-    /// DocumentBuilder}. By default this returns {@code null} so no error handler is used. This method
+    /// Subclass and override to return a SAX <c>ErrorHandler</c> to be used by <c>DocumentBuilder</c>. By default this returns <c>null</c> so no error handler is used. This method
     /// can be used to redirect XML parse errors/warnings to a custom logger.
     /// </summary>
     protected virtual ErrorHandler GetErrorHandler()

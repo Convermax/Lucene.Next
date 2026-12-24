@@ -4,6 +4,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.FunctionValues"/> implementation which supports retrieving int values.
+/// Implementations can control how the int values are loaded through <c>IntVal(int)</c>
+/// </summary>
 public abstract class IntDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

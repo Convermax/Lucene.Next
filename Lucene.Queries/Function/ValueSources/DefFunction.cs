@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <see cref="Lucene.Queries.Function.ValueSource"/> implementation which only returns the values from the provided ValueSources
+/// which are available for a particular docId. Consequently, when combined with a <see cref="ConstValueSource"/>, this function serves as a way to return a default value when the values for a
+/// field are unavailable.
+/// </summary>
 public class DefFunction : MultiFunction
 {
     public DefFunction(IList<ValueSource> sources) : base(sources)

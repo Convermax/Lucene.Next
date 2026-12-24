@@ -7,6 +7,9 @@ using static Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs;
 
 namespace Lucene.Codecs.BlockTreeOrds;
 
+/// <summary>
+/// BlockTree's implementation of <see cref="Terms"/>.
+/// </summary>
 internal sealed class OrdsFieldReader : Terms
 {
     internal readonly long numTerms;

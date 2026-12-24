@@ -2,6 +2,23 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Compound;
 
+/// <summary>
+/// Factory for <see cref="DictionaryCompoundWordTokenFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_dictcomp" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.DictionaryCompoundWordTokenFilterFactory" dictionary="dictionary.txt"
+///         minWordSize="5" minSubwordSize="2" maxSubwordSize="15" onlyLongestMatch="true"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     private static readonly Logger LOG = Logger.GetLogger(typeof(DictionaryCompoundWordTokenFilterFactory).GetName());

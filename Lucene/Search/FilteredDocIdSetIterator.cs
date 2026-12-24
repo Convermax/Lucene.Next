@@ -1,5 +1,9 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Abstract decorator class of a DocIdSetIterator implementation that provides on-demand
+/// filter/validation mechanism on an underlying DocIdSetIterator.
+/// </summary>
 public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
 {
     protected DocIdSetIterator _innerIter;
@@ -19,7 +23,7 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
     }
 
     /// <summary>
-    /// Return the wrapped {@link DocIdSetIterator}.
+    /// Return the wrapped <see cref="DocIdSetIterator"/>.
     /// </summary>
     public virtual DocIdSetIterator GetDelegate()
     {
@@ -29,9 +33,9 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Validation method to determine whether a docid should be in the result set.
     /// </summary>
-    /// <param name = "doc">docid to be tested</param>
+    /// <param name="doc">docid to be tested</param>
     /// <returns>true if input docid should be in the result set, false otherwise.</returns>
-    /// <remarks>@see#FilteredDocIdSetIterator(DocIdSetIterator)</remarks>
+    /// <remarks>See <c>FilteredDocIdSetIterator(DocIdSetIterator)</c></remarks>
     protected abstract bool Match(int doc);
     public override int NextDoc()
     {

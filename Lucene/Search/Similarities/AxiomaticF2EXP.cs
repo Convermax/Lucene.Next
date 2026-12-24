@@ -1,5 +1,10 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// F2EXP is defined as Sum(tfln(term_doc_freq, docLen)*IDF(term)) where IDF(t) = pow((N+1)/df(t), k)
+/// N=total num of docs, df=doc freq
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AxiomaticF2EXP : Axiomatic
 {
     /// <summary>

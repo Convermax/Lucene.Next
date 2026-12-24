@@ -13,6 +13,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="NoTokenFoundQueryNode"/> is used if a term is convert into no tokens by the
+/// tokenizer/lemmatizer/analyzer (null).
+/// </summary>
 public class NoTokenFoundQueryNode : DeletedQueryNode
 {
     public NoTokenFoundQueryNode() : base()

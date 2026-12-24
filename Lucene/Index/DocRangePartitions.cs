@@ -4,19 +4,17 @@ namespace Lucene.Index;
 
 /// <summary>
 /// How a partitioned merge splits its inputs: for every input segment, the doc range each output
-/// takes from it. Returned by {@link MergePolicy.OneMerge#getDocRangePartitions(List)}.
+/// takes from it. Returned by <see cref="Lucene.Index.MergePolicy.OneMerge.GetDocRangePartitions(IList{CodecReader})"/>.
 /// </summary>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class DocRangePartitions
 {
     private readonly int[][] boundaries;
 
     /// <summary>
-    /// Builds a partitioning from one boundary array per input segment, in the order of {@link
-    /// MergePolicy.OneMerge#segments}. Each array holds {@code outputCount + 1} non-decreasing doc ids
-    /// starting at {@code 0}, so output {@code o} takes docs {@code [b[o], b[o + 1])}; every array
-    /// must have the same length, and the last entry must be that input's {@code maxDoc}, which {@link
-    /// IndexWriter} checks against the readers.
+    /// Builds a partitioning from one boundary array per input segment, in the order of <c>MergePolicy.OneMerge.Segments</c>. Each array holds <c>outputCount + 1</c> non-decreasing doc ids
+    /// starting at <c>0</c>, so output <c>o</c> takes docs <c>[b[o], b[o + 1])</c>; every array
+    /// must have the same length, and the last entry must be that input's <c>maxDoc</c>, which <see cref="IndexWriter"/> checks against the readers.
     /// </summary>
     public static DocRangePartitions Of(int[][] boundariesPerInput)
     {
@@ -65,7 +63,7 @@ public sealed class DocRangePartitions
     }
 
     /// <summary>
-    /// Number of input segments, matching {@link MergePolicy.OneMerge#segments}.
+    /// Number of input segments, matching <c>MergePolicy.OneMerge.Segments</c>.
     /// </summary>
     public int InputCount()
     {
@@ -81,7 +79,7 @@ public sealed class DocRangePartitions
     }
 
     /// <summary>
-    /// First doc of {@code input} that {@code output} takes.
+    /// First doc of <c>input</c> that <c>output</c> takes.
     /// </summary>
     public int Start(int input, int output)
     {
@@ -89,7 +87,7 @@ public sealed class DocRangePartitions
     }
 
     /// <summary>
-    /// Doc after the last one of {@code input} that {@code output} takes.
+    /// Doc after the last one of <c>input</c> that <c>output</c> takes.
     /// </summary>
     public int End(int input, int output)
     {
@@ -97,7 +95,7 @@ public sealed class DocRangePartitions
     }
 
     /// <summary>
-    /// The boundaries of {@code input}, as {@link #of} takes them. Returns a copy, so a policy
+    /// The boundaries of <c>input</c>, as <see cref="Of"/> takes them. Returns a copy, so a policy
     /// deriving a partitioning from another one can adjust them in place.
     /// </summary>
     public int[] Boundaries(int input)

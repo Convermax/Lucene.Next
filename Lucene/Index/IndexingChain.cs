@@ -13,6 +13,9 @@ using static Lucene.Util.BytesRefHash;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Default general purpose indexing chain, which handles indexing of all types of fields.
+/// </summary>
 internal sealed class IndexingChain : Accountable
 {
     internal readonly Counter bytesUsed = Counter.NewCounter();
@@ -390,7 +393,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Writes all buffered doc values (called from {@link #flush}).
+    /// Writes all buffered doc values (called from <see cref="Flush"/>).
     /// </summary>
     private void WriteDocValues(SegmentWriteState state, Sorter.DocMap sortMap)
     {
@@ -895,14 +898,12 @@ internal sealed class IndexingChain : Accountable
 
     /// <summary>
     /// Processes row-oriented features (stored fields and term inversion) for columns that have stored
-    /// or indexed fields. The outer loop iterates every batch-local doc-id in {@code [0, numDocs)} for
+    /// or indexed fields. The outer loop iterates every batch-local doc-id in <c>[0, numDocs)</c> for
     /// row-eligible columns. Per-doc framing for stored fields and term inversion is gated on whether
-    /// the batch actually has any stored / indexed columns: {@code hasStored} gates {@code
-    /// startStoredFields}/{@code finishStoredFields} (parallel to {@code hasInverted} gating {@code
-    /// termsHash}), so an indexed-only batch never forces the segment's {@code StoredFieldsWriter}
-    /// into existence. {@link StoredFieldsConsumer#startDocument(int)} retroactively fills empty
+    /// the batch actually has any stored / indexed columns: <c>hasStored</c> gates <c>startStoredFields</c>/<c>finishStoredFields</c> (parallel to <c>hasInverted</c> gating <c>termsHash</c>), so an indexed-only batch never forces the segment's <c>StoredFieldsWriter</c>
+    /// into existence. <see cref="StoredFieldsConsumer.StartDocument(int)"/> retroactively fills empty
     /// frames for skipped doc-ids when a later doc actually writes a stored field, preserving doc
-    /// alignment across the {@code addDocument}/{@code addBatch} boundary. Doc values and points are
+    /// alignment across the <c>addDocument</c>/<c>addBatch</c> boundary. Doc values and points are
     /// handled separately in the column-oriented pass.
     /// </summary>
     private void ProcessRowColumns(int baseDocID, int numDocs, IEnumerable<Column> columns)
@@ -1168,11 +1169,14 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Bulk-feeds DV and/or points from a {@link LongValuesCursor} for a DENSE {@link LongColumn}.
+    /// <para>
+    /// Bulk-feeds DV and/or points from a <see cref="LongValuesCursor"/> for a DENSE <see cref="LongColumn"/>.
     /// Handles every {DV, points} combination; each consumer takes its own fresh cursor.
-    ///
-    /// <p>Process the DV pass first: it does minimal transformation on the backing values, so the
+    /// </para>
+    /// <para>
+    /// Process the DV pass first: it does minimal transformation on the backing values, so the
     /// cursor's source array stays warm in cache for the heavier points pass that follows.
+    /// </para>
     /// </summary>
     private static void ProcessDenseLongColumn(int baseDocID, int numDocs, LongColumn column, PerField pf, DocValuesType dvType, bool hasPoints)
     {
@@ -1462,10 +1466,8 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Feeds a DENSE {@link VectorColumn} to the field's vectors writer through a single {@link
-    /// KnnFieldVectorsWriter#addDenseValues} call. The count and dimension are checked once per batch;
-    /// the per-value checks run as the writer consumes vectors from the cursor, through {@link
-    /// ValidatingVectorValuesCursor}.
+    /// Feeds a DENSE <c>VectorColumn</c> to the field's vectors writer through a single <c>KnnFieldVectorsWriter.AddDenseValues</c> call. The count and dimension are checked once per batch;
+    /// the per-value checks run as the writer consumes vectors from the cursor, through <see cref="ValidatingVectorValuesCursor{T}"/>.
     /// </summary>
     private static void ProcessDenseVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IndexableFieldType fieldType)
     {
@@ -1564,7 +1566,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Index each field Returns {@code true}, if we are indexing a unique field with postings
+    /// Index each field Returns <c>true</c>, if we are indexing a unique field with postings
     /// </summary>
     private bool ProcessField(int docID, IndexableField field, PerField pf)
     {
@@ -1590,9 +1592,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Inverts indexed fields and writes stored fields. Shared by the single-doc row path ({@link
-    /// #processField}) and the column-batch row pass ({@link #processRowColumns}). Returns {@code
-    /// true} if this is a unique indexed field with postings.
+    /// Inverts indexed fields and writes stored fields. Shared by the single-doc row path (<see cref="ProcessField"/>) and the column-batch row pass (<see cref="ProcessRowColumns"/>). Returns <c>true</c> if this is a unique indexed field with postings.
     /// </summary>
     private bool InvertAndStore(int docID, IndexableField field, PerField pf)
     {
@@ -1640,8 +1640,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Returns a previously created {@link PerField}, absorbing the type information from {@link
-    /// FieldType}, and creates a new {@link PerField} if this field name wasn't seen yet.
+    /// Returns a previously created <see cref="PerField"/>, absorbing the type information from <see cref="FieldType"/>, and creates a new <see cref="PerField"/> if this field name wasn't seen yet.
     /// </summary>
     private PerField GetOrAddPerField(string fieldName)
     {
@@ -1879,7 +1878,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     /// <summary>
-    /// Returns a previously created {@link PerField}, or null if this field name wasn't seen yet.
+    /// Returns a previously created <see cref="PerField"/>, or null if this field name wasn't seen yet.
     /// </summary>
     private PerField GetPerField(string name)
     {
@@ -1927,12 +1926,12 @@ internal sealed class IndexingChain : Accountable
         /// </summary>
         internal long fieldGen = -1;
         /// <summary>
-        /// Bit set of indexing features (as returned by {@link ColumnValidation#featureMask}) already
-        /// claimed for this field name within the current {@code addBatch} call. A column batch may
+        /// Bit set of indexing features (as returned by <c>ColumnValidation.FeatureMask</c>) already
+        /// claimed for this field name within the current <c>addBatch</c> call. A column batch may
         /// carry several columns for one field name to combine distinct features (e.g. a stored column
         /// plus an inverted column), but each feature — inversion, stored, doc values, points, vectors —
         /// must come from a single column. Reset to 0 on the first sighting of the name in a batch
-        /// (keyed off {@code fieldGen}).
+        /// (keyed off <c>fieldGen</c>).
         /// </summary>
         internal byte columnFeatures;
         // Used by the hash table

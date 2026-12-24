@@ -3,6 +3,9 @@ using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// Represents a x/y cartesian rectangle.
+/// </summary>
 public sealed class XYRectangle : XYGeometry
 {
     /// <summary>

@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.Phrase(string[])</c>.
+/// </summary>
 public class Phrase : IntervalFunction
 {
     private readonly IList<IntervalFunction> sources;

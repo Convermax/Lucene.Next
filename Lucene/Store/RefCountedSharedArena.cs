@@ -1,5 +1,27 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// A reference counted shared Arena.
+/// </para>
+/// <para>
+/// The purpose of this class is to allow a number of mmapped memory segments to be associated
+/// with a single underlying arena in order to avoid closing the underlying arena until all segments
+/// are closed. Typically, these memory segments belong to the same logical group, e.g. individual
+/// files of the same index segment. We do this to avoid the expensive cost of closing a shared
+/// Arena.
+/// </para>
+/// <para>
+/// The reference count is increased by <c>Acquire()</c>, and decreased by <c>Release()</c>.
+/// When the reference count reaches 0, then the underlying arena is closed and the given <c>onClose</c> consumer is called with this arena. No more references can be acquired.
+/// </para>
+/// <para>
+/// The total number of acquires that can be obtained for the lifetime of an instance of this
+/// class is 1024. When the total number of acquires is exhausted, then no more acquires are
+/// permitted and <c>Acquire()</c> returns false. This is independent of the actual number of the
+/// ref count.
+/// </para>
+/// </summary>
 internal sealed class RefCountedSharedArena : Arena
 {
     // default maximum permits

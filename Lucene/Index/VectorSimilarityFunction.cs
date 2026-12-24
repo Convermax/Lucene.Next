@@ -2,11 +2,14 @@ using static Lucene.Util.VectorUtil;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Vector similarity function; used in search to return top K most similar vectors to a target
+/// vector. This is a label describing the method used during indexing and searching of the vectors
+/// in order to determine the nearest neighbors.
+/// </summary>
 public enum VectorSimilarityFunction
 {
-    /// <summary>
-    /// Euclidean distance
-    /// </summary>
+    // Euclidean distance
      // /**
     //  * Euclidean distance
     //  */
@@ -23,14 +26,15 @@ public enum VectorSimilarityFunction
     //     }
     // }
     //
-    EUCLIDEAN,
     /// <summary>
-    /// Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
-    /// similarity. In order to use it, all vectors must be normalized, including both document and
-    /// query vectors. Using dot product with vectors that are not normalized can result in errors or
-    /// poor search results. Floating point vectors must be normalized to be of unit length, while byte
-    /// vectors should simply all have the same norm.
+    /// Euclidean distance
     /// </summary>
+    EUCLIDEAN,
+    // Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
+    // similarity. In order to use it, all vectors must be normalized, including both document and
+    // query vectors. Using dot product with vectors that are not normalized can result in errors or
+    // poor search results. Floating point vectors must be normalized to be of unit length, while byte
+    // vectors should simply all have the same norm.
      // /**
     //  * Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
     //  * similarity. In order to use it, all vectors must be normalized, including both document and
@@ -51,13 +55,18 @@ public enum VectorSimilarityFunction
     //     }
     // }
     //
-    DOT_PRODUCT,
     /// <summary>
-    /// Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
-    /// vectors to unit length, and instead use {@link VectorSimilarityFunction#DOT_PRODUCT}. You
-    /// should only use this function if you need to preserve the original vectors and cannot normalize
-    /// them in advance. The similarity score is normalised to assure it is positive.
+    /// Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
+    /// similarity. In order to use it, all vectors must be normalized, including both document and
+    /// query vectors. Using dot product with vectors that are not normalized can result in errors or
+    /// poor search results. Floating point vectors must be normalized to be of unit length, while byte
+    /// vectors should simply all have the same norm.
     /// </summary>
+    DOT_PRODUCT,
+    // Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
+    // vectors to unit length, and instead use {@link VectorSimilarityFunction#DOT_PRODUCT}. You
+    // should only use this function if you need to preserve the original vectors and cannot normalize
+    // them in advance. The similarity score is normalised to assure it is positive.
      // /**
     //  * Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
     //  * vectors to unit length, and instead use {@link VectorSimilarityFunction#DOT_PRODUCT}. You
@@ -76,17 +85,23 @@ public enum VectorSimilarityFunction
     //     }
     // }
     //
-    COSINE,
     /// <summary>
-    /// Maximum inner product. This is like {@link VectorSimilarityFunction#DOT_PRODUCT}, but does not
-    /// require normalization of the inputs. Should be used when the embedding vectors store useful
-    /// information within the vector magnitude
+    /// Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
+    /// vectors to unit length, and instead use <see cref="VectorSimilarityFunction.DOT_PRODUCT"/>. You
+    /// should only use this function if you need to preserve the original vectors and cannot normalize
+    /// them in advance. The similarity score is normalised to assure it is positive.
     /// </summary>
-     // /**
+    COSINE,
+    // /**
     //  * Maximum inner product. This is like {@link VectorSimilarityFunction#DOT_PRODUCT}, but does not
     //  * require normalization of the inputs. Should be used when the embedding vectors store useful
     //  * information within the vector magnitude
     //  */
+    /// <summary>
+    /// Maximum inner product. This is like <see cref="VectorSimilarityFunction.DOT_PRODUCT"/>, but does not
+    /// require normalization of the inputs. Should be used when the embedding vectors store useful
+    /// information within the vector magnitude
+    /// </summary>
     MAXIMUM_INNER_PRODUCT
 }
 

@@ -21,6 +21,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor makes sure that <c>ConfigurationKeys.ANALYZER</c> is defined in the <see cref="QueryConfigHandler"/> and injects this analyzer into <c>Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalQueryNode</c>s.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.ANALYZER</c></remarks>
 public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private Analyzer analyzer;

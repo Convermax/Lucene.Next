@@ -3,147 +3,153 @@ using System.Reflection;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Use by certain classes to match version compatibility across releases of Lucene.
+/// </para>
+/// <para>
+/// <b>WARNING</b>: When changing the version parameter that you supply to components in Lucene,
+/// do not simply change the version at search-time, but instead also adjust your indexing code to
+/// match, and re-index.
+/// </para>
+/// </summary>
 public sealed class Version
 {
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_0_0 = new Version(9, 0, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_1_0 = new Version(9, 1, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_2_0 = new Version(9, 2, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_3_0 = new Version(9, 3, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_4_0 = new Version(9, 4, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_4_1 = new Version(9, 4, 1);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_4_2 = new Version(9, 4, 2);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_5_0 = new Version(9, 5, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_6_0 = new Version(9, 6, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_7_0 = new Version(9, 7, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_8_0 = new Version(9, 8, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_9_0 = new Version(9, 9, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_9_1 = new Version(9, 9, 1);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_9_2 = new Version(9, 9, 2);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_10_0 = new Version(9, 10, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_11_0 = new Version(9, 11, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_11_1 = new Version(9, 11, 1);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_12_0 = new Version(9, 12, 0);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_12_1 = new Version(9, 12, 1);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_12_2 = new Version(9, 12, 2);
 
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_9_12_3 = new Version(9, 12, 3);
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_0_0 = new Version(10, 0, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.1.0 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_1_0 = new Version(10, 1, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.0 release.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse latest
-    /// @deprecated(10.3.0) Use latest
+    /// <para>Deprecated: Use latest</para>
+    /// <para>Deprecated: (10.3.0) Use latest</para>
     /// </remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_2_0 = new Version(10, 2, 0);
-    /// <summary>
-    /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_2_1 = new Version(10, 2, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.2 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_2_2 = new Version(10, 2, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.0 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_3_0 = new Version(10, 3, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.1 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_3_1 = new Version(10, 3, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.2 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_3_2 = new Version(10, 3, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.4.0 release.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse latest
-    /// @deprecated(10.5.0) Use latest
+    /// <para>Deprecated: Use latest</para>
+    /// <para>Deprecated: (10.5.0) Use latest</para>
     /// </remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_4_0 = new Version(10, 4, 0);
@@ -151,8 +157,8 @@ public sealed class Version
     /// Match settings and bugs in Lucene's 10.5.0 release.
     /// </summary>
     /// <remarks>
-    /// @deprecatedUse latest
-    /// @deprecated(10.6.0) Use latest
+    /// <para>Deprecated: Use latest</para>
+    /// <para>Deprecated: (10.6.0) Use latest</para>
     /// </remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_5_0 = new Version(10, 5, 0);
@@ -160,116 +166,129 @@ public sealed class Version
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.1 release.
     /// </summary>
-    /// <remarks>@deprecated Use latest</remarks>
-    /// <remarks>@deprecated (10.5.2) Use latest</remarks>
+    /// <remarks>
+    /// <para>Deprecated: Use latest</para>
+    /// <para>Deprecated: (10.5.2) Use latest</para>
+    /// </remarks>
     [Obsolete]
     public static readonly Version LUCENE_10_5_1 = new Version(10, 5, 1);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.2 release.
     /// </summary>
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_10_5_2 = new Version(10, 5, 2);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.0 release.
     /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_10_6_0 = new Version(10, 6, 0);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.1 release.
     /// </summary>
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_10_6_1 = new Version(10, 6, 1);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.2 release.
     /// </summary>
-    /// <remarks>@deprecated Use latest</remarks>
+    /// <remarks>Deprecated: Use latest</remarks>
     [Obsolete]
     public static readonly Version LUCENE_10_6_2 = new Version(10, 6, 2);
 
     /// <summary>
+    /// <para>
     /// Match settings and bugs in Lucene's 11.0.0 release.
-    ///
-    /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
+    /// </para>
+    /// <para>
+    /// Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
+    /// </para>
     /// </summary>
     public static readonly Version LUCENE_11_0_0 = new Version(11, 0, 0);
     // To add a new version:
     //  * Only add above this comment
     //  * If the new version is the newest, change LATEST below and deprecate the previous LATEST
     /// <summary>
+    /// <para>
     /// <b>WARNING</b>: if you use this setting, and then upgrade to a newer release of Lucene, sizable
     /// changes may happen. If backwards compatibility is important then you should instead explicitly
     /// specify an actual version.
-    ///
-    /// <p>If you use this constant then you may need to <b>re-index all of your documents</b> when
+    /// </para>
+    /// <para>
+    /// If you use this constant then you may need to <b>re-index all of your documents</b> when
     /// upgrading Lucene, as the way text is indexed may have changed. Additionally, you may need to
     /// <b>re-test your entire application</b> to ensure it behaves as expected, as some defaults may
     /// have changed and may break functionality in your application.
+    /// </para>
     /// </summary>
     public static readonly Version LATEST = LUCENE_11_0_0;
     /// <summary>
     /// Constant for backwards compatibility.
     /// </summary>
-    /// <remarks>@deprecatedUse {@link #LATEST}</remarks>
+    /// <remarks>Deprecated: Use <see cref="LATEST"/></remarks>
     [Obsolete("Use LATEST")]
     public static readonly Version LUCENE_CURRENT = LATEST;
     /// <summary>
+    /// <para>
     /// Constant for the minimal supported major version number of an index. This version is defined by
     /// the major version number that initially created the index. Segment codecs from this constant
-    /// through {@link #LATEST} are built-in.
-    ///
-    /// <p>This constant is manually controlled and should only be bumped when format changes make it
+    /// through <see cref="LATEST"/> are built-in.
+    /// </para>
+    /// <para>
+    /// This constant is manually controlled and should only be bumped when format changes make it
     /// impossible to safely read older indexes. Examples include:
-    ///
-    /// <ul>
-    ///   <li>Lossy encoding changes (e.g., norms format changes that cannot be recovered)
-    ///   <li>Index-level format changes that prevent reading (e.g., segments_N file format)
-    ///   <li>Critical corruption bugs that make older indexes potentially invalid
-    /// </ul>
-    ///
-    /// <p>This constant should NOT be bumped automatically with major version number releases. The
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>Lossy encoding changes (e.g., norms format changes that cannot be recovered)</description></item>
+    /// <item><description>Index-level format changes that prevent reading (e.g., segments_N file format)</description></item>
+    /// <item><description>Critical corruption bugs that make older indexes potentially invalid</description></item>
+    /// </list>
+    /// <para>
+    /// This constant should NOT be bumped automatically with major version number releases. The
     /// goal is to allow users to upgrade across multiple major version numbers when safe to do so.
-    ///
-    /// <p><b>When to bump this constant:</b>
-    ///
-    /// <ul>
-    ///   <li>When introducing an incompatible on-disk format change
-    ///   <li>When fixing a critical bug that makes older indexes potentially corrupt
-    ///   <li>When the maintenance burden of supporting older creation versions becomes too high
-    /// </ul>
-    ///
-    /// <p><b>How to bump this constant:</b>
-    ///
-    /// <ol>
-    ///   <li>Set the value to the last major version number before the breaking change
-    ///   <li>Update tests to reflect the new minimum
-    ///   <li>Update CHANGES.txt and MIGRATE.md with upgrade instructions
-    ///   <li>Ensure IndexFormatTooOldException messages reference the new minimum
-    /// </ol>
-    ///
-    /// <p><b>Example:</b> If a breaking change is introduced in version 15.0.0, set this constant to
+    /// </para>
+    /// <para>
+    /// <b>When to bump this constant:</b>
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>When introducing an incompatible on-disk format change</description></item>
+    /// <item><description>When fixing a critical bug that makes older indexes potentially corrupt</description></item>
+    /// <item><description>When the maintenance burden of supporting older creation versions becomes too high</description></item>
+    /// </list>
+    /// <para>
+    /// <b>How to bump this constant:</b>
+    /// </para>
+    /// <list type="number">
+    /// <item><description>Set the value to the last major version number before the breaking change</description></item>
+    /// <item><description>Update tests to reflect the new minimum</description></item>
+    /// <item><description>Update CHANGES.txt and MIGRATE.md with upgrade instructions</description></item>
+    /// <item><description>Ensure IndexFormatTooOldException messages reference the new minimum</description></item>
+    /// </list>
+    /// <para>
+    /// <b>Example:</b> If a breaking change is introduced in version 15.0.0, set this constant to
     /// 14, which will prevent indexes created with major version numbers 13 and earlier from being
     /// opened.
+    /// </para>
     /// </summary>
-    /// <remarks>@since11.0.0</remarks>
+    /// <remarks>Since: 11.0.0</remarks>
     public static readonly int MIN_SUPPORTED_MAJOR = 9;
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#getPackageImplementationVersion()</remarks>
+    /// <seealso cref="GetPackageImplementationVersion()"/>
     private static string implementationVersion;
     /// <summary>
-    /// Parse a version number of the form {@code "major.minor.bugfix.prerelease"}.
-    ///
-    /// <p>Part {@code ".bugfix"} and part {@code ".prerelease"} are optional. Note that this is
+    /// <para>
+    /// Parse a version number of the form <c>"major.minor.bugfix.prerelease"</c>.
+    /// </para>
+    /// <para>
+    /// Part <c>".bugfix"</c> and part <c>".prerelease"</c> are optional. Note that this is
     /// forwards compatible: the parsed version does not have to exist as a constant.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static Version Parse(string version)
     {
         StrictStringTokenizer tokens = new StrictStringTokenizer(version, '.');
@@ -360,12 +379,15 @@ public sealed class Version
     }
 
     /// <summary>
+    /// <para>
     /// Parse the given version number as a constant or dot based version.
-    ///
-    /// <p>This method allows to use {@code "LUCENE_X_Y"} constant names, or version numbers in the
-    /// format {@code "x.y.z"}.
+    /// </para>
+    /// <para>
+    /// This method allows to use <c>"LUCENE_X_Y"</c> constant names, or version numbers in the
+    /// format <c>"x.y.z"</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static Version ParseLeniently(string version)
     {
         string versionOrig = version;
@@ -392,7 +414,7 @@ public sealed class Version
     /// <summary>
     /// Returns a new version based on raw numbers
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static Version FromBits(int major, int minor, int bugfix)
     {
         return new Version(major, minor, bugfix);
@@ -504,10 +526,10 @@ public sealed class Version
 
     /// <summary>
     /// Return Lucene's full implementation version. This version is saved in Lucene's metadata at
-    /// build time (JAR manifest, module info). If it is not available, an {@code unknown}
+    /// build time (JAR manifest, module info). If it is not available, an <c>unknown</c>
     /// implementation version is returned.
     /// </summary>
-    /// <returns>Lucene implementation version string, never {@code null}.</returns>
+    /// <returns>Lucene implementation version string, never <c>null</c>.</returns>
     public static string GetPackageImplementationVersion()
     {
         // Initialize the lazy value.

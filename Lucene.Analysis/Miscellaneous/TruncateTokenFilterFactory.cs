@@ -1,5 +1,39 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Factory for <c>Lucene.Analysis.Miscellaneous.TruncateTokenFilter</c>.
+/// </para>
+/// <para>
+/// Fixed prefix truncation, as a stemming method, produces good results on Turkish language. It
+/// is reported that F5, using first 5 characters, produced best results in <see href="https://doi.org/10.1002/asi.20750">Information Retrieval on Turkish Texts</see>
+/// </para>
+/// <para>
+/// Since Lucene 10.5, the filter correctly handles codepoints and truncates after <c>truncateAfterCodePoints</c> codepoints, no longer producing incomplete surrogate pairs. If no
+/// parameter is given, it uses a prefix length of 5. In case you change to the more modern codepoint
+/// behaviour, reindexing may be required if your documents contain surrogate pairs (like emojis).
+/// </para>
+/// <para>
+/// The following type is recommended for "<i>diacritics-insensitive search</i>" for Turkish:
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_tr_ascii_f5" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.ApostropheFilterFactory"/&gt;
+///     &lt;filter class="solr.TurkishLowerCaseFilterFactory"/&gt;
+///     &lt;filter class="solr.ASCIIFoldingFilterFactory" preserveOriginal="true"/&gt;
+///     &lt;filter class="solr.KeywordRepeatFilterFactory"/&gt;
+///     &lt;filter class="solr.TruncateTokenFilterFactory" truncateAfterCodePoints="5"/&gt;
+///     &lt;filter class="solr.RemoveDuplicatesTokenFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.8.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class TruncateTokenFilterFactory : TokenFilterFactory
 {
     /// <summary>

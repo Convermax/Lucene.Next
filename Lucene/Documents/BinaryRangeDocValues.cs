@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// A binary representation of a range that wraps a BinaryDocValues field
+/// </summary>
 public class BinaryRangeDocValues : BinaryDocValues
 {
     private readonly BinaryDocValues @in;

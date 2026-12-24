@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds buffered deletes and updates, by docID, term or query for a single segment. This is used to
+/// hold buffered pending deletes and updates against the to-be-flushed segment. Once the deletes and
+/// updates are pushed (on flush in DocumentsWriter), they are converted to a <see cref="FrozenBufferedUpdates"/> instance and pushed to the <see cref="BufferedUpdatesStream"/>.
+/// </summary>
 public class BufferedUpdates : Accountable
 {
     /* Rough logic: HashMap has an array[Entry] w/ varying
@@ -217,11 +222,14 @@ public class BufferedUpdates : Accountable
         public delegate void DeletedTermConsumer<E>(Term term, int docId);
 
         /// <summary>
+        /// <para>
         /// Consume all terms in a sorted order.
-        ///
-        /// <p>Note: This is a destructive operation as it calls {@link BytesRefHash#sort()}.
+        /// </para>
+        /// <para>
+        /// Note: This is a destructive operation as it calls <c>BytesRefHash.Sort()</c>.
+        /// </para>
         /// </summary>
-        /// <remarks>@seeBytesRefHash#sort</remarks>
+        /// <remarks>See <c>BytesRefHash.Sort</c></remarks>
         internal virtual void ForEachOrdered<E>(DeletedTermConsumer<E> consumer)
         {
             IList<KeyValuePair<string, BytesRefIntMap>> deleteFields = new List<KeyValuePair<string, BytesRefIntMap>>(deleteTerms.EntrySet());
@@ -255,7 +263,7 @@ public class BufferedUpdates : Accountable
         }
 
         /// <summary>
-        /// Used for {@link BufferedUpdates#VERBOSE_DELETES}.
+        /// Used for <see cref="BufferedUpdates.VERBOSE_DELETES"/>.
         /// </summary>
         public override string ToString()
         {

@@ -7,6 +7,10 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Synonym;
 
+/// <summary>
+/// A map of synonyms, keys and values are phrases.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SynonymMap
 {
     /// <summary>
@@ -33,11 +37,14 @@ public class SynonymMap
     }
 
     /// <summary>
+    /// <para>
     /// Builds an FSTSynonymMap.
-    ///
-    /// <p>Call add() until you have added all the mappings, then call build() to get an FSTSynonymMap
+    /// </para>
+    /// <para>
+    /// Call add() until you have added all the mappings, then call build() to get an FSTSynonymMap
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Builder
     {
         private readonly Dictionary<CharsRef, MapEntry> workingSet = new Dictionary<CharsRef, MapEntry>();
@@ -46,7 +53,7 @@ public class SynonymMap
         private int maxHorizontalContext;
         private readonly bool dedup;
         /// <summary>
-        /// Default constructor, passes {@code dedup=true}.
+        /// Default constructor, passes <c>dedup=true</c>.
         /// </summary>
         public Builder() : this(true)
         {
@@ -68,7 +75,7 @@ public class SynonymMap
         }
 
         /// <summary>
-        /// Sugar: just joins the provided terms with {@link SynonymMap#WORD_SEPARATOR}. reuse and its
+        /// Sugar: just joins the provided terms with <see cref="SynonymMap.WORD_SEPARATOR"/>. reuse and its
         /// chars must not be null.
         /// </summary>
         public static CharsRef Join(string[] words, CharsRefBuilder reuse)
@@ -240,7 +247,7 @@ public class SynonymMap
         }
 
         /// <summary>
-        /// Builds an {@link SynonymMap} and returns it.
+        /// Builds an <see cref="SynonymMap"/> and returns it.
         /// </summary>
         public virtual SynonymMap Build()
         {
@@ -321,7 +328,7 @@ public class SynonymMap
     /// <summary>
     /// Abstraction for parsing synonym files.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public abstract class Parser : Builder
     {
         private readonly Analyzer analyzer;
@@ -331,13 +338,12 @@ public class SynonymMap
         }
 
         /// <summary>
-        /// Parse the given input, adding synonyms to the inherited {@link Builder}.
+        /// Parse the given input, adding synonyms to the inherited <see cref="Builder"/>.
         /// </summary>
-        /// <param name = "in">The input to parse</param>
+        /// <param name="in">The input to parse</param>
         public abstract void Parse(TextReader @in);
         /// <summary>
-        /// Sugar: analyzes the text with the analyzer and separates by {@link
-        /// SynonymMap#WORD_SEPARATOR}. reuse and its chars must not be null.
+        /// Sugar: analyzes the text with the analyzer and separates by <see cref="SynonymMap.WORD_SEPARATOR"/>. reuse and its chars must not be null.
         /// </summary>
         public virtual CharsRef Analyze(string text, CharsRefBuilder reuse)
         {

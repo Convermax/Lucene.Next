@@ -2,6 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Common super class for multiple sub spans required in a document.
+/// </summary>
 public abstract class ConjunctionSpans : Spans
 {
     // in query order
@@ -65,7 +68,7 @@ public abstract class ConjunctionSpans : Spans
 
     internal abstract bool TwoPhaseCurrentDocMatches();
     /// <summary>
-    /// Return a {@link TwoPhaseIterator} view of this ConjunctionSpans.
+    /// Return a <see cref="TwoPhaseIterator"/> view of this ConjunctionSpans.
     /// </summary>
     public override TwoPhaseIterator AsTwoPhaseIterator()
     {

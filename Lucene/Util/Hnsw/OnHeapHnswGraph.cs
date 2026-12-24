@@ -3,6 +3,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// An <see cref="HnswGraph"/> where all nodes and connections are held in memory. This class is used to
+/// construct the HNSW graph before it's written to the index.
+/// </summary>
 public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 {
     // shallow estimate of the statically used on-heap memory.
@@ -54,10 +58,10 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     }
 
     /// <summary>
-    /// Returns the {@link NeighborArray} connected to the given node.
+    /// Returns the <see cref="NeighborArray"/> connected to the given node.
     /// </summary>
-    /// <param name = "level">level of the graph</param>
-    /// <param name = "node">the node whose neighbors are returned, represented as an ordinal on the level 0.</param>
+    /// <param name="level">level of the graph</param>
+    /// <param name="node">the node whose neighbors are returned, represented as an ordinal on the level 0.</param>
     public NeighborArray GetNeighbors(int level, int node)
     {
         if (Asserts.Enabled && !(node < graph.Length))
@@ -75,7 +79,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     }
 
     /// <summary>
-    /// When we initialize from another graph, the max node id is different from {@link #size()},
+    /// When we initialize from another graph, the max node id is different from <see cref="Size()"/>,
     /// because we will add nodes out of order, such that we need two method for each
     /// </summary>
     /// <returns>max node id (inclusive)</returns>
@@ -97,13 +101,16 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// Add node on the given level. Nodes can be inserted out of order, but it requires that the nodes
     /// preceded by the node inserted out of order are eventually added.
-    ///
-    /// <p>NOTE: You must add a node starting from the node's top level
+    /// </para>
+    /// <para>
+    /// NOTE: You must add a node starting from the node's top level
+    /// </para>
     /// </summary>
-    /// <param name = "level">level to add a node on</param>
-    /// <param name = "node">the node to add, represented as an ordinal on the level 0.</param>
+    /// <param name="level">level to add a node on</param>
+    /// <param name="node">the node to add, represented as an ordinal on the level 0.</param>
     public void AddNode(int level, int node)
     {
         if (node >= graph.Length)
@@ -227,12 +234,15 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     }
 
     /// <summary>
+    /// <para>
     /// WARN: calling this method will essentially iterate through all nodes at level 0 (even if you're
     /// not getting node at level 0), we have built some caching mechanism such that if graph is not
     /// changed only the first non-zero level call will pay the cost. So it is highly NOT recommended
     /// to call this method while the graph is still building.
-    ///
-    /// <p>NOTE: calling this method while the graph is still building is prohibited
+    /// </para>
+    /// <para>
+    /// NOTE: calling this method while the graph is still building is prohibited
+    /// </para>
     /// </summary>
     public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
     {

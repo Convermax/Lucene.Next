@@ -1,5 +1,20 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// <para>
+/// Iterates all accepted strings.
+/// </para>
+/// <para>
+/// If the <see cref="Automaton"/> has cycles then this iterator may throw an <c>IllegalArgumentException</c>, but this is not guaranteed!
+/// </para>
+/// <para>
+/// Be aware that the iteration order is implementation dependent and may change across releases.
+/// </para>
+/// <para>
+/// If the automaton is not determinized then it's possible this iterator will return duplicates.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FiniteStringsIterator
 {
     /// <summary>

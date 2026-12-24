@@ -6,6 +6,23 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// <para>
+/// Abstract API that consumes numeric, binary and sorted docvalues. Concrete implementations of this
+/// actually do "something" with the docvalues (write it into the index in a specific format).
+/// </para>
+/// <para>
+/// The lifecycle is:
+/// </para>
+/// <list type="number">
+/// <item><description>DocValuesConsumer is created by <see cref="DocValuesFormat.FieldsConsumer(SegmentWriteState)"/>.</description></item>
+/// <item><description><c>AddNumericField</c>, <c>AddBinaryField</c>, <c>AddSortedField</c>, <c>AddSortedSetField</c>, or <c>AddSortedNumericField</c> are called for each Numeric, Binary,
+///       Sorted, SortedSet, or SortedNumeric docvalues field. The API is a "pull" rather than
+///       "push", and the implementation is free to iterate over the values multiple times (<c>IEnumerable.GetEnumerator()</c>).</description></item>
+/// <item><description>After all fields are added, the consumer is <c>Dispose</c>d.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class DocValuesConsumer : IDisposable
 {
     /// <summary>
@@ -51,9 +68,8 @@ public abstract class DocValuesConsumer : IDisposable
     /// <exception cref = "IOException">if an I/O error occurred.</exception>
     public abstract void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer);
     /// <summary>
-    /// Merges in the fields from the readers in <code>mergeState</code>. The default implementation
-    /// calls {@link #mergeNumericField}, {@link #mergeBinaryField}, {@link #mergeSortedField}, {@link
-    /// #mergeSortedSetField}, or {@link #mergeSortedNumericField} for each field, depending on its
+    /// Merges in the fields from the readers in <c>mergeState</c>. The default implementation
+    /// calls <see cref="MergeNumericField"/>, <see cref="MergeBinaryField"/>, <see cref="MergeSortedField"/>, <see cref="MergeSortedSetField"/>, or <see cref="MergeSortedNumericField"/> for each field, depending on its
     /// type. Implementations can override this method for more sophisticated merging (bulk-byte
     /// copying, etc).
     /// </summary>
@@ -121,10 +137,13 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// Merges the numeric docvalues from <code>MergeState</code>.
-    ///
-    /// <p>The default implementation calls {@link #addNumericField}, passing a DocValuesProducer that
+    /// <para>
+    /// Merges the numeric docvalues from <c>MergeState</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddNumericField"/>, passing a DocValuesProducer that
     /// merges and filters deleted documents on the fly.
+    /// </para>
     /// </summary>
     public virtual void MergeNumericField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
@@ -156,7 +175,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Returns a merged numeric doc values instance from all producers in the provided merge state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static NumericDocValues GetMergedNumericDocValues(MergeState mergeState, FieldInfo mergeFieldInfo)
     {
         IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
@@ -270,10 +289,13 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// Merges the binary docvalues from <code>MergeState</code>.
-    ///
-    /// <p>The default implementation calls {@link #addBinaryField}, passing a DocValuesProducer that
+    /// <para>
+    /// Merges the binary docvalues from <c>MergeState</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddBinaryField"/>, passing a DocValuesProducer that
     /// merges and filters deleted documents on the fly.
+    /// </para>
     /// </summary>
     public virtual void MergeBinaryField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
@@ -305,7 +327,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Returns a merged binary doc values instance from all producers in the provided merge state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static BinaryDocValues GetMergedBinaryDocValues(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
         IList<BinaryDocValuesSub> subs = new List<BinaryDocValuesSub>();
@@ -408,10 +430,13 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// Merges the sorted docvalues from <code>toMerge</code>.
-    ///
-    /// <p>The default implementation calls {@link #addSortedNumericField}, passing iterables that
+    /// <para>
+    /// Merges the sorted docvalues from <c>toMerge</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddSortedNumericField"/>, passing iterables that
     /// filter deleted documents.
+    /// </para>
     /// </summary>
     public virtual void MergeSortedNumericField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
@@ -444,7 +469,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// Returns a merged sorted numeric doc values instance from all producers in the provided merge
     /// state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static SortedNumericDocValues GetMergedSortedNumericDocValues(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
         // We must make new iterators + DocIDMerger for each iterator:
@@ -559,9 +584,9 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// A merged {@link TermsEnum}. This helps avoid relying on the default terms enum, which calls
-    /// {@link SortedDocValues#lookupOrd(int)} or {@link SortedSetDocValues#lookupOrd(long)} on every
-    /// call to {@link TermsEnum#next()}.
+    /// A merged <see cref="TermsEnum"/>. This helps avoid relying on the default terms enum, which calls
+    /// <c>SortedDocValues.LookupOrd(int)</c> or <c>SortedSetDocValues.LookupOrd(long)</c> on every
+    /// call to <c>TermsEnum.Next()</c>.
     /// </summary>
     private class MergedTermsEnum : BaseTermsEnum
     {
@@ -670,10 +695,13 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// Merges the sorted docvalues from <code>toMerge</code>.
-    ///
-    /// <p>The default implementation calls {@link #addSortedField}, passing an Iterable that merges
+    /// <para>
+    /// Merges the sorted docvalues from <c>toMerge</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddSortedField"/>, passing an Iterable that merges
     /// ordinals and values and filters deleted documents .
+    /// </para>
     /// </summary>
     public virtual void MergeSortedField(FieldInfo fieldInfo, MergeState mergeState)
     {
@@ -711,7 +739,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Returns a merged sorted doc values instance from all producers in the provided merge state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static OrdinalMap CreateOrdinalMapForSortedDV(FieldInfo fieldInfo, MergeState mergeState)
     {
         IList<SortedDocValues> toMerge = new List<SortedDocValues>();
@@ -776,7 +804,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Returns a merged sorted doc values instance from all producers in the provided merge state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static SortedDocValues GetMergedSortedSetDocValues(FieldInfo fieldInfo, MergeState mergeState, OrdinalMap map)
     {
         // We must make new iterators + DocIDMerger for each iterator:
@@ -808,7 +836,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Returns a merged sorted doc values instance from all producers in the provided merge state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static SortedDocValues MergeSortedValues(IList<SortedDocValuesSub> subs, MergeState mergeState, OrdinalMap map)
     {
         long cost = 0;
@@ -932,10 +960,13 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// Merges the sortedset docvalues from <code>toMerge</code>.
-    ///
-    /// <p>The default implementation calls {@link #addSortedSetField}, passing an Iterable that merges
+    /// <para>
+    /// Merges the sortedset docvalues from <c>toMerge</c>.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="AddSortedSetField"/>, passing an Iterable that merges
     /// ordinals and values and filters deleted documents .
+    /// </para>
     /// </summary>
     public virtual void MergeSortedSetField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
@@ -976,7 +1007,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Creates an ordinal map based on the provided sorted set doc values to merges
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static OrdinalMap CreateOrdinalMapForSortedSetDV(IList<SortedSetDocValues> toMerge, MergeState mergeState)
     {
         TermsEnum[] liveTerms = new TermsEnum[toMerge.Count];
@@ -1016,7 +1047,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Selects the sorted set doc values to merge.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static IList<SortedSetDocValues> SelectLeavesToMerge(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
         IList<SortedSetDocValues> toMerge = new List<SortedSetDocValues>();
@@ -1047,7 +1078,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Returns a sorted set doc values instance from all producers in the provided merge state.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected static SortedSetDocValues GetMergedSortedSetDocValues(FieldInfo mergeFieldInfo, MergeState mergeState, OrdinalMap map, IList<SortedSetDocValues> toMerge)
     {
         // We must make new iterators + DocIDMerger for each iterator:
@@ -1230,7 +1261,7 @@ public abstract class DocValuesConsumer : IDisposable
     }
 
     /// <summary>
-    /// Helper: returns single-valued view, using {@code missingValue} when count is zero
+    /// Helper: returns single-valued view, using <c>missingValue</c> when count is zero
     /// </summary>
     public static IEnumerable<Number> SingletonView(IEnumerable<Number> docToValueCount, IEnumerable<Number> values, Number missingValue)
     {

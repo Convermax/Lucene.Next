@@ -19,6 +19,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// Processes <see cref="TermRangeQuery"/>s with open ranges.
+/// </summary>
 public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
 {
     public static readonly string OPEN_RANGE_TOKEN = "*";

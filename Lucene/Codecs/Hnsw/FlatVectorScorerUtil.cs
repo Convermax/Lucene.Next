@@ -2,6 +2,10 @@ using Lucene.Internal.Vectorization;
 
 namespace Lucene.Codecs.Hnsw;
 
+/// <summary>
+/// Utilities for <see cref="FlatVectorsScorer"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FlatVectorScorerUtil
 {
     private static readonly VectorizationProvider IMPL = VectorizationProvider.GetInstance();

@@ -4,11 +4,15 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// Folds all Unicode digits in <c>[:General_Category=Decimal_Number:]</c> to Basic Latin digits
+/// (<c>0-9</c>).
+/// </summary>
 public sealed class DecimalDigitFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
     /// <summary>
-    /// Creates a new DecimalDigitFilter over {@code input}
+    /// Creates a new DecimalDigitFilter over <c>input</c>
     /// </summary>
     public DecimalDigitFilter(TokenStream input) : base(input)
     {

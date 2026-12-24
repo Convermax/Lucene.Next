@@ -2,13 +2,23 @@ using System.Text;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="Query"/> wrapper that allows to give a boost to the wrapped query. Boost values that are
+/// less than one will give less importance to this query compared to other ones while values that
+/// are greater than one will give more importance to the scores returned by this query.
+/// </para>
+/// <para>
+/// More complex boosts can be applied by using FunctionScoreQuery in the lucene-queries module
+/// </para>
+/// </summary>
 public sealed class BoostQuery : Query
 {
     private readonly Query query;
     private readonly float boost;
     /// <summary>
-    /// Sole constructor: wrap {@code query} in such a way that the produced scores will be boosted by
-    /// {@code boost}.
+    /// Sole constructor: wrap <c>query</c> in such a way that the produced scores will be boosted by
+    /// <c>boost</c>.
     /// </summary>
     public BoostQuery(Query query, float boost)
     {
@@ -22,7 +32,7 @@ public sealed class BoostQuery : Query
     }
 
     /// <summary>
-    /// Return the wrapped {@link Query}.
+    /// Return the wrapped <see cref="Query"/>.
     /// </summary>
     public Query GetQuery()
     {

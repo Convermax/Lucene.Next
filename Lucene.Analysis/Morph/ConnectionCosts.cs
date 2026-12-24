@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// n-gram connection cost data
+/// </summary>
 public abstract class ConnectionCosts
 {
     public static readonly string FILENAME_SUFFIX = ".dat";

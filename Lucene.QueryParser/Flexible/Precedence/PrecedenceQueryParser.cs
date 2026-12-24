@@ -16,19 +16,27 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Precedence;
 
+/// <summary>
+/// <para>
+/// This query parser works exactly as the standard query parser ( <see cref="StandardQueryParser"/> ),
+/// except that it respect the boolean precedence, so &lt;a AND b OR c AND d&gt; is parsed to &lt;(+a
+/// +b) (+c +d)&gt; instead of &lt;+a +b +c +d&gt;.
+/// </para>
+/// <para>
+/// EXPERT: This class extends <see cref="StandardQueryParser"/>, but uses <see cref="PrecedenceQueryNodeProcessorPipeline"/> instead of <see cref="StandardQueryNodeProcessorPipeline"/> to
+/// process the query tree.
+/// </para>
+/// </summary>
+/// <seealso cref="StandardQueryParser"/>
 public class PrecedenceQueryParser : StandardQueryParser
 {
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeStandardQueryParser#StandardQueryParser()</remarks>
+    /// <seealso cref="Lucene.QueryParsers.Flexible.Standard.StandardQueryParser.StandardQueryParser()"/>
     public PrecedenceQueryParser()
     {
         SetQueryNodeProcessor(new PrecedenceQueryNodeProcessorPipeline(GetQueryConfigHandler()));
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeStandardQueryParser#StandardQueryParser(Analyzer)</remarks>
+    /// <seealso cref="Lucene.QueryParsers.Flexible.Standard.StandardQueryParser.StandardQueryParser(Analyzer)"/>
     public PrecedenceQueryParser(Analyzer analyzer) : base(analyzer)
     {
         SetQueryNodeProcessor(new PrecedenceQueryNodeProcessorPipeline(GetQueryConfigHandler()));

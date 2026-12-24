@@ -3,6 +3,23 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ckb;
 
+/// <summary>
+/// <para>
+/// Normalizes the Unicode representation of Sorani text.
+/// </para>
+/// <para>
+/// Normalization consists of:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Alternate forms of 'y' (0064, 0649) are converted to 06CC (FARSI YEH)</description></item>
+/// <item><description>Alternate form of 'k' (0643) is converted to 06A9 (KEHEH)</description></item>
+/// <item><description>Alternate forms of vowel 'e' (0647+200C, word-final 0647, 0629) are converted to 06D5 (AE)</description></item>
+/// <item><description>Alternate (joining) form of 'h' (06BE) is converted to 0647</description></item>
+/// <item><description>Alternate forms of 'rr' (0692, word-initial 0631) are converted to 0695 (REH WITH SMALL V
+///       BELOW)</description></item>
+/// <item><description>Harakat, tatweel, and formatting characters such as directional controls are removed.</description></item>
+/// </list>
+/// </summary>
 internal class SoraniNormalizer
 {
     internal const char YEH = 'ي';

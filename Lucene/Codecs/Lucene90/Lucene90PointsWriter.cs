@@ -6,6 +6,9 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// Writes dimensional values
+/// </summary>
 public class Lucene90PointsWriter : PointsWriter
 {
     /// <summary>
@@ -52,7 +55,7 @@ public class Lucene90PointsWriter : PointsWriter
     }
 
     /// <summary>
-    /// Uses the defaults values for {@code maxPointsInLeafNode} (512) and {@code maxMBSortInHeap}
+    /// Uses the defaults values for <c>maxPointsInLeafNode</c> (512) and <c>maxMBSortInHeap</c>
     /// (16.0)
     /// </summary>
     public Lucene90PointsWriter(SegmentWriteState writeState) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, Lucene90PointsFormat.VERSION_CURRENT)

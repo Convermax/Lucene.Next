@@ -5,6 +5,26 @@ using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="WordDelimiterGraphFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_wd" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.WordDelimiterGraphFilterFactory" protected="protectedword.txt"
+///             preserveOriginal="0" splitOnNumerics="1" splitOnCaseChange="1"
+///             catenateWords="0" catenateNumbers="0" catenateAll="0"
+///             generateWordParts="1" generateNumberParts="1" stemEnglishPossessive="1"
+///             types="wdfftypes.txt" ignoreKeywords="0" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 6.5.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

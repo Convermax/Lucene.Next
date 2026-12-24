@@ -2,6 +2,22 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Lv;
 
+/// <summary>
+/// <para>
+/// Light stemmer for Latvian.
+/// </para>
+/// <para>
+/// This is a light version of the algorithm in Karlis Kreslin's PhD thesis <i>A stemming
+/// algorithm for Latvian</i> with the following modifications:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Only explicitly stems noun and adjective morphology</description></item>
+/// <item><description>Stricter length/vowel checks for the resulting stems (verb etc suffix stripping is removed)</description></item>
+/// <item><description>Removes only the primary inflectional suffixes: case and number for nouns ; case, number,
+///       gender, and definitiveness for adjectives.</description></item>
+/// <item><description>Palatalization is only handled when a declension II,V,VI noun suffix is removed.</description></item>
+/// </list>
+/// </summary>
 internal class LatvianStemmer
 {
     /// <summary>
@@ -83,12 +99,12 @@ internal class LatvianStemmer
     /// <summary>
     /// Most cases are handled except for the ambiguous ones:
     ///
-    /// <ul>
-    ///   <li>s -&gt; š
-    ///   <li>t -&gt; š
-    ///   <li>d -&gt; ž
-    ///   <li>z -&gt; ž
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>s -&gt; š</description></item>
+    /// <item><description>t -&gt; š</description></item>
+    /// <item><description>d -&gt; ž</description></item>
+    /// <item><description>z -&gt; ž</description></item>
+    /// </list>
     /// </summary>
     private int Unpalatalize(char[] s, int len)
     {

@@ -3,13 +3,19 @@ using System.Globalization;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// A <see cref="DataInput"/> wrapper to read unaligned, variable-length packed integers. This API is much
+/// slower than the <see cref="PackedInts"/> fixed-length API but can be convenient to save space.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="PackedDataOutput"/>
 public sealed class PackedDataInput
 {
     internal readonly DataInput @in;
     internal long current;
     internal int remainingBits;
     /// <summary>
-    /// Create a new instance that wraps <code>in</code>.
+    /// Create a new instance that wraps <c>in</c>.
     /// </summary>
     public PackedDataInput(DataInput @in)
     {
@@ -18,7 +24,7 @@ public sealed class PackedDataInput
     }
 
     /// <summary>
-    /// Read the next long using exactly <code>bitsPerValue</code> bits.
+    /// Read the next long using exactly <c>bitsPerValue</c> bits.
     /// </summary>
     public long ReadLong(int bitsPerValue)
     {

@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="WildcardQuery"/> object from a <see cref="WildcardQueryNode"/> object.
+/// </summary>
 public class WildcardQueryNodeBuilder : StandardQueryBuilder
 {
     public WildcardQueryNodeBuilder()

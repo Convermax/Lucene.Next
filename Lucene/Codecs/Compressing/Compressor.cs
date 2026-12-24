@@ -2,6 +2,9 @@ using Lucene.Store;
 
 namespace Lucene.Codecs.Compressing;
 
+/// <summary>
+/// A data compressor.
+/// </summary>
 public abstract class Compressor : IDisposable
 {
     /// <summary>
@@ -12,8 +15,8 @@ public abstract class Compressor : IDisposable
     }
 
     /// <summary>
-    /// Compress bytes into <code>out</code>. It is the responsibility of the compressor to add all
-    /// necessary information so that a {@link Decompressor} will know when to stop decompressing bytes
+    /// Compress bytes into <c>out</c>. It is the responsibility of the compressor to add all
+    /// necessary information so that a <see cref="Decompressor"/> will know when to stop decompressing bytes
     /// from the stream.
     /// </summary>
     public abstract void Compress(ByteBuffersDataInput buffersInput, DataOutput @out);

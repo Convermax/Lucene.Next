@@ -1,5 +1,11 @@
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// NeighborQueue uses a <see cref="Lucene.Util.TernaryLongHeap"/> to store lists of arcs in an HNSW graph, represented
+/// as a neighbor node id with an associated score packed together as a sortable long, which is
+/// sorted primarily by score. The queue provides both fixed-size and unbounded operations via <c>InsertWithOverflow(int, float)</c> and <c>Add(int, float)</c>, and provides MIN and MAX heap
+/// subclasses.
+/// </summary>
 public class NeighborQueue
 {
     internal enum Order
@@ -74,23 +80,29 @@ public class NeighborQueue
     }
 
     /// <summary>
+    /// <para>
     /// Encodes the node ID and its similarity score as long, preserving the Lucene tie-breaking rule
     /// that when two scores are equal, the smaller node ID must win.
-    ///
-    /// <p>The most significant 32 bits represent the float score, encoded as a sortable int.
-    ///
-    /// <p>The least significant 32 bits represent the node ID.
-    ///
-    /// <p>The bits representing the node ID are complemented to guarantee the win for the smaller node
+    /// </para>
+    /// <para>
+    /// The most significant 32 bits represent the float score, encoded as a sortable int.
+    /// </para>
+    /// <para>
+    /// The least significant 32 bits represent the node ID.
+    /// </para>
+    /// <para>
+    /// The bits representing the node ID are complemented to guarantee the win for the smaller node
     /// Id.
-    ///
-    /// <p>The AND with 0xFFFFFFFFL (a long with first 32 bits as 1) is necessary to obtain a long that
+    /// </para>
+    /// <para>
+    /// The AND with 0xFFFFFFFFL (a long with first 32 bits as 1) is necessary to obtain a long that
     /// has:
-    /// <li>The most significant 32 bits set to 0
-    /// <li>The least significant 32 bits represent the node ID.
+    /// &lt;li&gt;The most significant 32 bits set to 0
+    /// &lt;li&gt;The least significant 32 bits represent the node ID.
+    /// </para>
     /// </summary>
-    /// <param name = "node">the node ID</param>
-    /// <param name = "score">the node score</param>
+    /// <param name="node">the node ID</param>
+    /// <param name="score">the node score</param>
     /// <returns>the encoded score, node ID</returns>
     private long Encode(int node, float score)
     {

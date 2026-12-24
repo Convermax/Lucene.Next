@@ -223,12 +223,15 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     }
 
     /// <summary>
-    /// Returns the primary sort field if it is safe to use the {@link SortedSkipperScorerSupplier}
-    /// range shortcuts for this query, or {@code null} if the shortcut cannot be applied.
-    ///
-    /// <p>The shortcuts ({@code skipperMinDocId=0} and {@code skipperMaxDocId=docCount}) assume that
+    /// <para>
+    /// Returns the primary sort field if it is safe to use the <see cref="SortedSkipperScorerSupplier"/>
+    /// range shortcuts for this query, or <c>null</c> if the shortcut cannot be applied.
+    /// </para>
+    /// <para>
+    /// The shortcuts (<c>skipperMinDocId=0</c> and <c>skipperMaxDocId=docCount</c>) assume that
     /// docs without a value do not appear within or before the matching doc-ID range. This requires
-    /// that the field is dense (every doc has a value, {@code docCount == reader.maxDoc()}).
+    /// that the field is dense (every doc has a value, <c>docCount == reader.maxDoc()</c>).
+    /// </para>
     /// </summary>
     private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, DocValuesSkipper skipper)
     {

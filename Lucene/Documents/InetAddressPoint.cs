@@ -5,6 +5,31 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed 128-bit <c>InetAddress</c> field.
+/// </para>
+/// <para>
+/// Finding all documents within a range at search time is efficient. Multiple values for the same
+/// field in one document is allowed.
+/// </para>
+/// <para>
+/// This field defines static factory methods for creating common queries:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>NewExactQuery(string, InetAddress)</c> for matching an exact network address.</description></item>
+/// <item><description><c>NewPrefixQuery(string, InetAddress, int)</c> for matching a network based on CIDR
+///       prefix.</description></item>
+/// <item><description><c>NewRangeQuery(string, InetAddress, InetAddress)</c> for matching arbitrary network
+///       address ranges.</description></item>
+/// <item><description><c>NewSetQuery(string, InetAddress[])</c> for matching a set of network addresses.</description></item>
+/// </list>
+/// <para>
+/// This field supports both IPv4 and IPv6 addresses: IPv4 addresses are converted to <see href="https://tools.ietf.org/html/rfc4291#section-2.5.5">IPv4-Mapped IPv6 Addresses</see>: indexing
+/// <c>1.2.3.4</c> is the same as indexing <c>::FFFF:1.2.3.4</c>.
+/// </para>
+/// </summary>
+/// <seealso cref="Lucene.Index.PointValues"/>
 public class InetAddressPoint : Field
 {
     // implementation note: we convert all addresses to IPv6: we expect prefix compression of values,
@@ -55,10 +80,9 @@ public class InetAddressPoint : Field
     }
 
     /// <summary>
-    /// Return the {@link InetAddress} that compares immediately greater than {@code address}.
+    /// Return the <c>InetAddress</c> that compares immediately greater than <c>address</c>.
     /// </summary>
-    /// <exception cref = "OverflowException">if the provided address is the {@link #MAX_VALUE maximum ip
-    ///     address}</exception>
+    /// <exception cref="OverflowException">if the provided address is the <see cref="MAX_VALUE">maximum ip address</see></exception>
     public static IPAddress NextUp(IPAddress address)
     {
         if (address.Equals(MAX_VALUE))
@@ -74,10 +98,9 @@ public class InetAddressPoint : Field
     }
 
     /// <summary>
-    /// Return the {@link InetAddress} that compares immediately less than {@code address}.
+    /// Return the <c>InetAddress</c> that compares immediately less than <c>address</c>.
     /// </summary>
-    /// <exception cref = "OverflowException">if the provided address is the {@link #MIN_VALUE minimum ip
-    ///     address}</exception>
+    /// <exception cref="OverflowException">if the provided address is the <see cref="MIN_VALUE">minimum ip address</see></exception>
     public static IPAddress NextDown(IPAddress address)
     {
         if (address.Equals(MIN_VALUE))
@@ -113,9 +136,9 @@ public class InetAddressPoint : Field
     /// <summary>
     /// Creates a new InetAddressPoint, indexing the provided address.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "point">InetAddress value</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="point">InetAddress value</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public InetAddressPoint(string name, IPAddress point) : base(name, TYPE)
     {
         SetInetAddressValue(point);
@@ -189,9 +212,9 @@ public class InetAddressPoint : Field
     /// <summary>
     /// Create a query for matching a network address.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">exact value</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">exact value</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, IPAddress value)
     {
@@ -201,11 +224,11 @@ public class InetAddressPoint : Field
     /// <summary>
     /// Create a prefix query for matching a CIDR network range.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">any host address</param>
-    /// <param name = "prefixLength">the network prefix length for this address. This is also known as the
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">any host address</param>
+    /// <param name="prefixLength">the network prefix length for this address. This is also known as the
     ///     subnet mask in the context of IPv4 addresses.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, or prefixLength is invalid.</exception>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, or prefixLength is invalid.</exception>
     /// <returns>a query matching documents with addresses contained within this network</returns>
     public static Query NewPrefixQuery(string field, IPAddress value, int prefixLength)
     {
@@ -242,20 +265,23 @@ public class InetAddressPoint : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for network addresses.
-    ///
-    /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = InetAddressPoint.MIN_VALUE} or {@code upperValue =
-    /// InetAddressPoint.MAX_VALUE}.
-    ///
-    /// <p>Ranges are inclusive. For exclusive ranges, pass {@code InetAddressPoint#nextUp(lowerValue)}
-    /// or {@code InetAddressPoint#nexDown(upperValue)}.
+    /// </para>
+    /// <para>
+    /// You can have half-open ranges (which are in fact &lt;/≤ or &gt;/≥ queries) by setting
+    /// <c>lowerValue = InetAddressPoint.MIN_VALUE</c> or <c>upperValue = InetAddressPoint.MAX_VALUE</c>.
+    /// </para>
+    /// <para>
+    /// Ranges are inclusive. For exclusive ranges, pass <c>InetAddressPoint#nextUp(lowerValue)</c>
+    /// or <c>InetAddressPoint#nexDown(upperValue)</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive). must not be null.</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive). must not be null.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code lowerValue} is null, or
-    ///     {@code upperValue} is null</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive). must not be null.</param>
+    /// <param name="upperValue">upper portion of the range (inclusive). must not be null.</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>lowerValue</c> is null, or
+    ///     <c>upperValue</c> is null</exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, IPAddress lowerValue, IPAddress upperValue)
     {
@@ -277,11 +303,10 @@ public class InetAddressPoint : Field
     }
 
     /// <summary>
-    /// Create a query matching any of the specified 1D values. This is the points equivalent of {@code
-    /// TermsQuery}.
+    /// Create a query matching any of the specified 1D values. This is the points equivalent of <c>TermsQuery</c>.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">all values to match</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">all values to match</param>
     public static Query NewSetQuery(string field, params IPAddress[] values)
     {
         // We must compare the encoded form (InetAddress doesn't implement Comparable, and even if it

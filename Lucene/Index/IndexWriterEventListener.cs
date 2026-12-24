@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// A callback event listener for recording key events happened inside IndexWriter
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface IndexWriterEventListener
 {
     /// <summary>
@@ -19,8 +23,8 @@ public interface IndexWriterEventListener
     void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge);
     /// <summary>
     /// Invoked at the end of merge on commit, due to either merge completed, or merge timed out
-    /// according to {@link IndexWriterConfig#setMaxFullFlushMergeWaitMillis(long)}
+    /// according to <see cref="IndexWriterConfig.SetMaxFullFlushMergeWaitMillis(long)"/>
     /// </summary>
-    /// <param name = "merge">specification to be tracked</param>
+    /// <param name="merge">specification to be tracked</param>
     void EndMergeOnFullFlush(MergePolicy.MergeSpecification merge);
 }

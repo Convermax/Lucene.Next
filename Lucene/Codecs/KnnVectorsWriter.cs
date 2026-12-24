@@ -5,6 +5,9 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Writes vectors to an index.
+/// </summary>
 public abstract class KnnVectorsWriter : Accountable, IDisposable
 {
     /// <summary>
@@ -27,18 +30,21 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// </summary>
     public abstract void Finish();
     /// <summary>
+    /// <para>
     /// Merges vectors for a single field, returning a runnable for any deferred work (e.g., HNSW graph
-    /// construction). The default implementation merges naively the vectors and returns {@code null}
+    /// construction). The default implementation merges naively the vectors and returns <c>null</c>
     /// (no deferred work).
-    ///
-    /// <p>Subclasses should override this method may implement a two-phase merge strategy where flat
+    /// </para>
+    /// <para>
+    /// Subclasses should override this method may implement a two-phase merge strategy where flat
     /// vectors are written in the first phase and additional indexing structures (like HNSW graphs)
     /// are built in the second phase using the already-written flat vector data.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldInfo">the field to merge</param>
-    /// <param name = "mergeState">the merge state</param>
-    /// <returns>a runnable to execute in phase 2, or {@code null} if there is no deferred work</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <param name="fieldInfo">the field to merge</param>
+    /// <param name="mergeState">the merge state</param>
+    /// <returns>a runnable to execute in phase 2, or <c>null</c> if there is no deferred work</returns>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     public virtual IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
         switch (fieldInfo.GetVectorEncoding())
@@ -86,12 +92,11 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Merges the segment vectors for all fields using a two-phase strategy:
     ///
-    /// <ol>
-    ///   <li>Phase 1: Merge flat vectors for all fields by calling {@link #mergeOneField(FieldInfo,
-    ///       MergeState)}, collecting deferred work (runnables) for each field.
-    ///   <li>Phase 2: Execute the deferred runnables (e.g., HNSW graph construction) using the flat
-    ///       vector data written in phase 1.
-    /// </ol>
+    /// <list type="number">
+    /// <item><description>Phase 1: Merge flat vectors for all fields by calling <see cref="MergeOneField(FieldInfo, MergeState)"/>, collecting deferred work (runnables) for each field.</description></item>
+    /// <item><description>Phase 2: Execute the deferred runnables (e.g., HNSW graph construction) using the flat
+    ///       vector data written in phase 1.</description></item>
+    /// </list>
     /// </summary>
     public void Merge(MergeState mergeState)
     {
@@ -152,7 +157,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Tracks state of one sub-reader of float vectors that we are merging.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal class FloatVectorValuesSub : DocIDMerger<FloatVectorValuesSub>.Sub
     {
         internal readonly FloatVectorValues values;
@@ -184,7 +189,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Tracks state of one sub-reader of float16 vectors that we are merging.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal class Float16VectorValuesSub : DocIDMerger<Float16VectorValuesSub>.Sub
     {
         internal readonly Float16VectorValues values;
@@ -212,7 +217,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Tracks state of one sub-reader of byte vectors that we are merging.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal class ByteVectorValuesSub : DocIDMerger<ByteVectorValuesSub>.Sub
     {
         internal readonly ByteVectorValues values;
@@ -361,7 +366,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         }
 
         /// <summary>
-        /// Returns a merged view over all the segment's {@link FloatVectorValues}.
+        /// Returns a merged view over all the segment's <see cref="FloatVectorValues"/>.
         /// </summary>
         public static FloatVectorValues MergeFloatVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
@@ -370,7 +375,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         }
 
         /// <summary>
-        /// Returns a merged view over all the segment's {@link Float16VectorValues}.
+        /// Returns a merged view over all the segment's <see cref="Float16VectorValues"/>.
         /// </summary>
         public static Float16VectorValues MergeFloat16VectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
@@ -379,7 +384,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         }
 
         /// <summary>
-        /// Returns a merged view over all the segment's {@link ByteVectorValues}.
+        /// Returns a merged view over all the segment's <see cref="ByteVectorValues"/>.
         /// </summary>
         public static ByteVectorValues MergeByteVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
@@ -390,7 +395,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         /// <summary>
         /// Unified view over several segments containing float vector values.
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         internal class MergedFloat32VectorValues : FloatVectorValues
         {
             private readonly IList<FloatVectorValuesSub> subs;
@@ -611,7 +616,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         /// <summary>
         /// Unified view over several segments containing byte vector values.
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         internal class MergedByteVectorValues : ByteVectorValues
         {
             private readonly IList<ByteVectorValuesSub> subs;

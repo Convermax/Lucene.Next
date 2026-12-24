@@ -8,6 +8,23 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A binary doc values format representation for <see cref="LatLonShape"/> and <see cref="XYShape"/>
+/// </para>
+/// <para>
+/// Note that this class cannot be instantiated directly due to different encodings <c>Lucene.Geo.XYEncodingUtils</c> and <c>Lucene.Geo.GeoEncodingUtils</c>
+/// </para>
+/// <para>
+/// Concrete Implementations include: <see cref="LatLonShapeDocValues"/> and <see cref="XYShapeDocValues"/>
+/// </para>
+/// <para>
+/// ShapeDocValues also does not support Multi Geometries because the area of the original
+/// geometries must be included to compute an accurate centroid. To support multi geometries binary
+/// doc values will need to be updated to support multi values (see: <c>Lucene.Index.NumericDocValues</c> and <c>Lucene.Index.SortedNumericDocValues</c>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class ShapeDocValues
 {
     /// <summary>
@@ -31,9 +48,9 @@ public abstract class ShapeDocValues
     /// </summary>
     protected readonly Geometry boundingBox;
     /// <summary>
-    /// Creates a {@ShapeDocValues} instance from a shape tessellation
+    /// Creates a <see cref="ShapeDocValues"/> instance from a shape tessellation
     /// </summary>
-    /// <param name = "tessellation">The tessellation (must not be null)</param>
+    /// <param name="tessellation">The tessellation (must not be null)</param>
     internal ShapeDocValues(IList<ShapeField.DecodedTriangle> tessellation)
     {
         this.data = ComputeBinaryValue(tessellation);
@@ -51,7 +68,7 @@ public abstract class ShapeDocValues
     }
 
     /// <summary>
-    /// Creates a {@code ShapeDocValues} instance from a given serialized value
+    /// Creates a <c>ShapeDocValues</c> instance from a given serialized value
     /// </summary>
     internal ShapeDocValues(BytesRef binaryValue)
     {
@@ -70,7 +87,7 @@ public abstract class ShapeDocValues
     }
 
     /// <summary>
-    /// returns the encoded doc values field as a {@link BytesRef}
+    /// returns the encoded doc values field as a <see cref="BytesRef"/>
     /// </summary>
     internal virtual BytesRef BinaryValue()
     {
@@ -408,12 +425,13 @@ public abstract class ShapeDocValues
     }
 
     /// <summary>
-    /// Builds an in memory binary tree of tessellated triangles. This logic comes from {@code
-    /// lucene.geo.ComponentTree} which originated from {@code
-    /// lucene.geo.EdgeTree}
-    ///
-    /// <p>The tree is serialized on disk in a variable format which becomes a compressed
+    /// <para>
+    /// Builds an in memory binary tree of tessellated triangles. This logic comes from <c>lucene.geo.ComponentTree</c> which originated from <c>lucene.geo.EdgeTree</c>
+    /// </para>
+    /// <para>
+    /// The tree is serialized on disk in a variable format which becomes a compressed
     /// representation of the doc value format for the Geometry Component Tree
+    /// </para>
     /// </summary>
     private sealed class TreeNode
     {
@@ -661,6 +679,9 @@ public abstract class ShapeDocValues
         /// data input array to read the docvalue data
         /// </summary>
         internal readonly ShapeDocValues pclass;
+        /// <summary>
+        /// data input array to read the docvalue data
+        /// </summary>
         internal readonly ByteArrayDataInput data;
         // scratch classes
         // scratch bbox instance

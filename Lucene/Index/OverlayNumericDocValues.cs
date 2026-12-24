@@ -3,17 +3,19 @@ using Lucene.Search;
 namespace Lucene.Index;
 
 /// <summary>
-/// Merges several {@link NumericDocValues} layers (newest first, base last) into one view: a doc's
+/// <para>
+/// Merges several <see cref="NumericDocValues"/> layers (newest first, base last) into one view: a doc's
 /// value comes from the newest layer that has it, else the base. The delta layers are set-only
 /// (removals go through the dense rewrite), so a doc has a value iff some layer has it and the
 /// newest wins, which makes iteration a plain union-merge.
-///
-/// <p>The deltas are sparse and the base usually dense, so the two are kept apart: the deltas are
-/// union-merged by a {@link DocValuesOverlayMerger} whose position is cached here, and the base is
+/// </para>
+/// <para>
+/// The deltas are sparse and the base usually dense, so the two are kept apart: the deltas are
+/// union-merged by a <see cref="DocValuesOverlayMerger"/> whose position is cached here, and the base is
 /// read directly. A doc that no delta holds then costs one int comparison on top of the base's own
-/// {@code advanceExact}, instead of a heap step over every layer. Random access positions the base
-/// with {@code advanceExact} and iteration with {@code advance}; {@code baseDoc} and {@code
-/// baseHasValue} record where it stands, so the two access patterns can still be interleaved.
+/// <c>advanceExact</c>, instead of a heap step over every layer. Random access positions the base
+/// with <c>advanceExact</c> and iteration with <c>advance</c>; <c>baseDoc</c> and <c>baseHasValue</c> record where it stands, so the two access patterns can still be interleaved.
+/// </para>
 /// </summary>
 internal sealed class OverlayNumericDocValues : NumericDocValues
 {

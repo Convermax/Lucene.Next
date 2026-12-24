@@ -3,6 +3,13 @@ using System.Globalization;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Write monotonically-increasing sequences of integers. This writer splits data into blocks and
+/// then for each block, computes the average slope, the minimum value and only encode the delta from
+/// the expected value using a <see cref="DirectWriter"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="DirectMonotonicReader"/>
 public sealed class DirectMonotonicWriter
 {
     public static readonly int MIN_BLOCK_SHIFT = 2;
@@ -90,10 +97,10 @@ public sealed class DirectMonotonicWriter
 
     internal long previous = long.MinValue;
     /// <summary>
-    /// Write a new value. Note that data might not make it to storage until {@link #finish()} is
+    /// Write a new value. Note that data might not make it to storage until <see cref="Finish()"/> is
     /// called.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if values don't come in order</exception>
+    /// <exception cref="ArgumentException">if values don't come in order</exception>
     public void Add(long v)
     {
         if (v < previous)
@@ -112,7 +119,7 @@ public sealed class DirectMonotonicWriter
     }
 
     /// <summary>
-    /// This must be called exactly once after all values have been {@link #add(long) added}.
+    /// This must be called exactly once after all values have been <see cref="Add(long)">added</see>.
     /// </summary>
     public void Finish()
     {
@@ -135,9 +142,9 @@ public sealed class DirectMonotonicWriter
     }
 
     /// <summary>
-    /// Returns an instance suitable for encoding {@code numValues} into monotonic blocks of
-    /// 2<sup>{@code blockShift}</sup> values. Metadata will be written to {@code metaOut} and actual
-    /// data to {@code dataOut}.
+    /// Returns an instance suitable for encoding <c>numValues</c> into monotonic blocks of
+    /// 2^<c>blockShift</c> values. Metadata will be written to <c>metaOut</c> and actual
+    /// data to <c>dataOut</c>.
     /// </summary>
     public static DirectMonotonicWriter GetInstance(IndexOutput metaOut, IndexOutput dataOut, long numValues, int blockShift)
     {

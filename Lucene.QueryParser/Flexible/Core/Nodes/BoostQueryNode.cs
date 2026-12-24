@@ -16,6 +16,15 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// <para>
+/// A <see cref="BoostQueryNode"/> boosts the QueryNode tree which is under this node. So, it must only and
+/// always have one child.
+/// </para>
+/// <para>
+/// The boost value may vary from 0.0 to 1.0.
+/// </para>
+/// </summary>
 public class BoostQueryNode : QueryNodeImpl
 {
     private float value;

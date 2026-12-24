@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Information about upcoming impacts, ie. (freq, norm) pairs.
+/// </summary>
 public abstract class Impacts
 {
     /// <summary>
@@ -16,14 +19,12 @@ public abstract class Impacts
     /// </summary>
     public abstract int NumLevels();
     /// <summary>
-    /// Return the maximum inclusive doc ID until which the list of impacts returned by {@link
-    /// #getImpacts(int)} is valid. This is a non-decreasing function of {@code level}.
+    /// Return the maximum inclusive doc ID until which the list of impacts returned by <see cref="GetImpacts(int)"/> is valid. This is a non-decreasing function of <c>level</c>.
     /// </summary>
     public abstract int GetDocIdUpTo(int level);
     /// <summary>
     /// Return impacts on the given level. These impacts are sorted by increasing frequency and
-    /// increasing unsigned norm, and only valid until the doc ID returned by {@link
-    /// #getDocIdUpTo(int)} for the same level, included. The returned buffer is never empty. NOTE:
+    /// increasing unsigned norm, and only valid until the doc ID returned by <see cref="GetDocIdUpTo(int)"/> for the same level, included. The returned buffer is never empty. NOTE:
     /// There is no guarantee that these impacts actually appear in postings, only that they trigger
     /// scores that are greater than or equal to the impacts that actually appear in postings.
     /// </summary>

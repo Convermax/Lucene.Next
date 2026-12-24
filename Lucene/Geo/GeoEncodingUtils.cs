@@ -5,6 +5,10 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// reusable geopoint encoding methods
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class GeoEncodingUtils
 {
     /// <summary>
@@ -25,9 +29,9 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// Quantizes double (64 bit) latitude into 32 bits (rounding down: in the direction of -90)
     /// </summary>
-    /// <param name = "latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
-    /// <returns>encoded value as a 32-bit {@code int}</returns>
-    /// <exception cref = "IllegalArgumentException">if latitude is out of bounds</exception>
+    /// <param name="latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
+    /// <returns>encoded value as a 32-bit <c>int</c></returns>
+    /// <exception cref="ArgumentException">if latitude is out of bounds</exception>
     public static int EncodeLatitude(double latitude)
     {
         CheckLatitude(latitude);
@@ -43,9 +47,9 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// Quantizes double (64 bit) latitude into 32 bits (rounding up: in the direction of +90)
     /// </summary>
-    /// <param name = "latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
-    /// <returns>encoded value as a 32-bit {@code int}</returns>
-    /// <exception cref = "IllegalArgumentException">if latitude is out of bounds</exception>
+    /// <param name="latitude">latitude value: must be within standard +/-90 coordinate bounds.</param>
+    /// <returns>encoded value as a 32-bit <c>int</c></returns>
+    /// <exception cref="ArgumentException">if latitude is out of bounds</exception>
     public static int EncodeLatitudeCeil(double latitude)
     {
         GeoUtils.CheckLatitude(latitude);
@@ -61,9 +65,9 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// Quantizes double (64 bit) longitude into 32 bits (rounding down: in the direction of -180)
     /// </summary>
-    /// <param name = "longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
-    /// <returns>encoded value as a 32-bit {@code int}</returns>
-    /// <exception cref = "IllegalArgumentException">if longitude is out of bounds</exception>
+    /// <param name="longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
+    /// <returns>encoded value as a 32-bit <c>int</c></returns>
+    /// <exception cref="ArgumentException">if longitude is out of bounds</exception>
     public static int EncodeLongitude(double longitude)
     {
         CheckLongitude(longitude);
@@ -79,9 +83,9 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// Quantizes double (64 bit) longitude into 32 bits (rounding up: in the direction of +180)
     /// </summary>
-    /// <param name = "longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
-    /// <returns>encoded value as a 32-bit {@code int}</returns>
-    /// <exception cref = "IllegalArgumentException">if longitude is out of bounds</exception>
+    /// <param name="longitude">longitude value: must be within standard +/-180 coordinate bounds.</param>
+    /// <returns>encoded value as a 32-bit <c>int</c></returns>
+    /// <exception cref="ArgumentException">if longitude is out of bounds</exception>
     public static int EncodeLongitudeCeil(double longitude)
     {
         GeoUtils.CheckLongitude(longitude);
@@ -95,9 +99,9 @@ public sealed class GeoEncodingUtils
     }
 
     /// <summary>
-    /// Turns quantized value from {@link #encodeLatitude} back into a double.
+    /// Turns quantized value from <see cref="EncodeLatitude"/> back into a double.
     /// </summary>
-    /// <param name = "encoded">encoded value: 32-bit quantized value.</param>
+    /// <param name="encoded">encoded value: 32-bit quantized value.</param>
     /// <returns>decoded latitude value.</returns>
     public static double DecodeLatitude(int encoded)
     {
@@ -110,8 +114,8 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// Turns quantized value from byte array back into a double.
     /// </summary>
-    /// <param name = "src">byte array containing 4 bytes to decode at {@code offset}</param>
-    /// <param name = "offset">offset into {@code src} to decode from.</param>
+    /// <param name="src">byte array containing 4 bytes to decode at <c>offset</c></param>
+    /// <param name="offset">offset into <c>src</c> to decode from.</param>
     /// <returns>decoded latitude value.</returns>
     public static double DecodeLatitude(byte[] src, int offset)
     {
@@ -119,9 +123,9 @@ public sealed class GeoEncodingUtils
     }
 
     /// <summary>
-    /// Turns quantized value from {@link #encodeLongitude} back into a double.
+    /// Turns quantized value from <see cref="EncodeLongitude"/> back into a double.
     /// </summary>
-    /// <param name = "encoded">encoded value: 32-bit quantized value.</param>
+    /// <param name="encoded">encoded value: 32-bit quantized value.</param>
     /// <returns>decoded longitude value.</returns>
     public static double DecodeLongitude(int encoded)
     {
@@ -134,8 +138,8 @@ public sealed class GeoEncodingUtils
     /// <summary>
     /// Turns quantized value from byte array back into a double.
     /// </summary>
-    /// <param name = "src">byte array containing 4 bytes to decode at {@code offset}</param>
-    /// <param name = "offset">offset into {@code src} to decode from.</param>
+    /// <param name="src">byte array containing 4 bytes to decode at <c>offset</c></param>
+    /// <param name="offset">offset into <c>src</c> to decode from.</param>
     /// <returns>decoded longitude value.</returns>
     public static double DecodeLongitude(byte[] src, int offset)
     {
@@ -151,7 +155,7 @@ public sealed class GeoEncodingUtils
     /// distance computation will need to be performed since all points from the sub box will either be
     /// in or out of the circle.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static DistancePredicate CreateDistancePredicate(double lat, double lon, double radiusMeters)
     {
         Rectangle boundingBox = Rectangle.FromPointDistance(lat, lon, radiusMeters);
@@ -164,9 +168,9 @@ public sealed class GeoEncodingUtils
 
     /// <summary>
     /// Create a predicate that checks whether points are within a geometry. It works the same way as
-    /// {@link #createDistancePredicate}.
+    /// <see cref="CreateDistancePredicate"/>.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static Component2DPredicate CreateComponentPredicate(Component2D tree)
     {
         Func<Rectangle, PointValues.Relation> boxToRelation = (box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat);
@@ -233,8 +237,7 @@ public sealed class GeoEncodingUtils
     }
 
     /// <summary>
-    /// Compute the minimum shift value so that {@code (b>>>shift)-(a>>>shift)} is less that {@code
-    /// ARITY}.
+    /// Compute the minimum shift value so that <c>(b&gt;&gt;&gt;shift)-(a&gt;&gt;&gt;shift)</c> is less that <c>ARITY</c>.
     /// </summary>
     private static int ComputeShift(long a, long b)
     {

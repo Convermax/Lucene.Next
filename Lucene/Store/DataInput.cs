@@ -4,31 +4,42 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Abstract base class for performing read operations of Lucene's low-level data types.
+/// </para>
+/// <para>
+/// <c>DataInput</c> may only be used from one thread, because it is not thread safe (it keeps
+/// internal state like file position). To allow multithreaded use, every <c>DataInput</c> instance
+/// must be cloned before used in another thread. Subclasses must therefore implement <c>Clone()</c>, returning a new <c>DataInput</c> which operates on the same underlying resource, but
+/// positioned independently.
+/// </para>
+/// </summary>
 public abstract class DataInput : ICloneable
 {
     /// <summary>
     /// Reads and returns a single byte.
     /// </summary>
-    /// <remarks>@seeDataOutput#writeByte(byte)</remarks>
+    /// <seealso cref="DataOutput.WriteByte(byte)"/>
     public abstract byte ReadByte();
     /// <summary>
     /// Reads a specified number of bytes into an array at the specified offset.
     /// </summary>
-    /// <param name = "b">the array to read bytes into</param>
-    /// <param name = "offset">the offset in the array to start storing bytes</param>
-    /// <param name = "len">the number of bytes to read</param>
-    /// <remarks>@seeDataOutput#writeBytes(byte[],int)</remarks>
+    /// <param name="b">the array to read bytes into</param>
+    /// <param name="offset">the offset in the array to start storing bytes</param>
+    /// <param name="len">the number of bytes to read</param>
+    /// <seealso cref="DataOutput.WriteBytes(byte[], int)"/>
     public abstract void ReadBytes(byte[] b, int offset, int len);
     /// <summary>
     /// Reads a specified number of bytes into an array at the specified offset with control over
     /// whether the read should be buffered (callers who have their own buffer should pass in "false"
-    /// for useBuffer). Currently only {@link BufferedIndexInput} respects this parameter.
+    /// for useBuffer). Currently only <see cref="BufferedIndexInput"/> respects this parameter.
     /// </summary>
-    /// <param name = "b">the array to read bytes into</param>
-    /// <param name = "offset">the offset in the array to start storing bytes</param>
-    /// <param name = "len">the number of bytes to read</param>
-    /// <param name = "useBuffer">set to false if the caller will handle buffering.</param>
-    /// <remarks>@seeDataOutput#writeBytes(byte[],int)</remarks>
+    /// <param name="b">the array to read bytes into</param>
+    /// <param name="offset">the offset in the array to start storing bytes</param>
+    /// <param name="len">the number of bytes to read</param>
+    /// <param name="useBuffer">set to false if the caller will handle buffering.</param>
+    /// <seealso cref="DataOutput.WriteBytes(byte[], int)"/>
     public virtual void ReadBytes(byte[] b, int offset, int len, bool useBuffer)
     {
         // Default to ignoring useBuffer entirely
@@ -38,10 +49,8 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads two bytes and returns a short (LE byte order).
     /// </summary>
-    /// <remarks>
-    /// @seeDataOutput#writeShort(short)
-    /// @seeBitUtil#VH_LE_SHORT
-    /// </remarks>
+    /// <seealso cref="DataOutput.WriteShort(short)"/>
+    /// <remarks>See <c>BitUtil.VH_LE_SHORT</c></remarks>
     public virtual short ReadShort()
     {
         byte b1 = ReadByte();
@@ -67,10 +76,8 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads four bytes and returns an int (LE byte order).
     /// </summary>
-    /// <remarks>
-    /// @seeDataOutput#writeInt(int)
-    /// @seeBitUtil#VH_LE_INT
-    /// </remarks>
+    /// <seealso cref="DataOutput.WriteInt(int)"/>
+    /// <remarks>See <c>BitUtil.VH_LE_INT</c></remarks>
     public virtual int ReadInt()
     {
         byte b1 = ReadByte();
@@ -81,12 +88,15 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Reads an int stored in variable-length format. Reads between one and five bytes. Smaller values
     /// take fewer bytes. Negative numbers are supported, but should be avoided.
-    ///
-    /// <p>The format is described further in {@link DataOutput#writeVInt(int)}.
+    /// </para>
+    /// <para>
+    /// The format is described further in <see cref="DataOutput.WriteVInt(int)"/>.
+    /// </para>
     /// </summary>
-    /// <remarks>@seeDataOutput#writeVInt(int)</remarks>
+    /// <seealso cref="DataOutput.WriteVInt(int)"/>
     public virtual int ReadVInt()
     {
         int i = 0;
@@ -104,10 +114,10 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Read a {@link BitUtil#zigZagDecode(int) zig-zag}-encoded {@link #readVInt() variable-length}
+    /// Read a zig-zag-encoded <see cref="ReadVInt()">variable-length</see>
     /// integer.
     /// </summary>
-    /// <remarks>@seeDataOutput#writeZInt(int)</remarks>
+    /// <seealso cref="DataOutput.WriteZInt(int)"/>
     public virtual int ReadZInt()
     {
         return BitUtil.ZigZagDecode(ReadVInt());
@@ -116,10 +126,8 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads eight bytes and returns a long (LE byte order).
     /// </summary>
-    /// <remarks>
-    /// @seeDataOutput#writeLong(long)
-    /// @seeBitUtil#VH_LE_LONG
-    /// </remarks>
+    /// <seealso cref="DataOutput.WriteLong(long)"/>
+    /// <remarks>See <c>BitUtil.VH_LE_LONG</c></remarks>
     public virtual long ReadLong()
     {
         return (ReadInt() & 0xFFFFFFFFL) | (((long)ReadInt()) << 32);
@@ -128,7 +136,7 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Read a specified number of longs.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual void ReadLongs(long[] dst, int offset, int length)
     {
         Objects.CheckFromIndexSize(offset, length, dst.Length);
@@ -169,12 +177,15 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Reads a long stored in variable-length format. Reads between one and nine bytes. Smaller values
     /// take fewer bytes. Negative numbers are not supported.
-    ///
-    /// <p>The format is described further in {@link DataOutput#writeVInt(int)}.
+    /// </para>
+    /// <para>
+    /// The format is described further in <see cref="DataOutput.WriteVInt(int)"/>.
+    /// </para>
     /// </summary>
-    /// <remarks>@seeDataOutput#writeVLong(long)</remarks>
+    /// <seealso cref="DataOutput.WriteVLong(long)"/>
     public virtual long ReadVLong()
     {
         long i = 0;
@@ -193,10 +204,10 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Read a {@link BitUtil#zigZagDecode(long) zig-zag}-encoded {@link #readVLong() variable-length}
+    /// Read a zig-zag-encoded <see cref="ReadVLong()">variable-length</see>
     /// integer. Reads between one and ten bytes.
     /// </summary>
-    /// <remarks>@seeDataOutput#writeZLong(long)</remarks>
+    /// <seealso cref="DataOutput.WriteZLong(long)"/>
     public virtual long ReadZLong()
     {
         return BitUtil.ZigZagDecode(ReadVLong());
@@ -205,7 +216,7 @@ public abstract class DataInput : ICloneable
     /// <summary>
     /// Reads a string.
     /// </summary>
-    /// <remarks>@seeDataOutput#writeString(String)</remarks>
+    /// <seealso cref="DataOutput.WriteString(string)"/>
     public virtual string ReadString()
     {
         int length = ReadVInt();
@@ -217,13 +228,17 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a clone of this stream.
-    ///
-    /// <p>Clones of a stream access the same data, and are positioned at the same point as the stream
+    /// </para>
+    /// <para>
+    /// Clones of a stream access the same data, and are positioned at the same point as the stream
     /// they were cloned from.
-    ///
-    /// <p>Expert: Subclasses must ensure that clones may be positioned at different points in the
+    /// </para>
+    /// <para>
+    /// Expert: Subclasses must ensure that clones may be positioned at different points in the
     /// input from each other and from the stream they were cloned from.
+    /// </para>
     /// </summary>
     public virtual DataInput Clone()
     {
@@ -238,8 +253,7 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Reads a Map&lt;String,String&gt; previously written with {@link
-    /// DataOutput#writeMapOfStrings(Map)}.
+    /// Reads a Map&lt;String,String&gt; previously written with <see cref="DataOutput.WriteMapOfStrings(IDictionary{string, string})"/>.
     /// </summary>
     /// <returns>An immutable map containing the written contents.</returns>
     public virtual IDictionary<string, string> ReadMapOfStrings()
@@ -266,7 +280,7 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Reads a Set&lt;String&gt; previously written with {@link DataOutput#writeSetOfStrings(Set)}.
+    /// Reads a Set&lt;String&gt; previously written with <see cref="DataOutput.WriteSetOfStrings(ISet{string})"/>.
     /// </summary>
     /// <returns>An immutable set containing the written contents.</returns>
     public virtual ISet<string> ReadSetOfStrings()
@@ -293,11 +307,24 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Skip over <code>numBytes</code> bytes. This method may skip bytes in whatever way is most
+    /// Skip over <c>numBytes</c> bytes. This method may skip bytes in whatever way is most
     /// optimal, and may not have the same behavior as reading the skipped bytes. In general, negative
-    /// <code>numBytes</code> are not supported.
+    /// <c>numBytes</c> are not supported.
     /// </summary>
     public abstract void SkipBytes(long numBytes);
+    /// <summary>
+    /// <para>
+    /// Returns a clone of this stream.
+    /// </para>
+    /// <para>
+    /// Clones of a stream access the same data, and are positioned at the same point as the stream
+    /// they were cloned from.
+    /// </para>
+    /// <para>
+    /// Expert: Subclasses must ensure that clones may be positioned at different points in the
+    /// input from each other and from the stream they were cloned from.
+    /// </para>
+    /// </summary>
     object ICloneable.Clone()
     {
         return Clone();

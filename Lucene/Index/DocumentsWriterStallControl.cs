@@ -1,5 +1,19 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Controls the health status of a <see cref="DocumentsWriter"/> sessions. This class used to block
+/// incoming indexing threads if flushing significantly slower than indexing to ensure the <see cref="DocumentsWriter"/>s healthiness. If flushing is significantly slower than indexing the net memory
+/// used within an <see cref="IndexWriter"/> session can increase very quickly and easily exceed the JVM's
+/// available memory.
+/// </para>
+/// <para>
+/// To prevent OOM Errors and ensure IndexWriter's stability this class blocks incoming threads
+/// from indexing once 2 x number of available <see cref="DocumentsWriterPerThread"/>s in <see cref="DocumentsWriterPerThreadPool"/> is exceeded. Once flushing catches up and the number of flushing
+/// DWPT is equal or lower than the number of active <see cref="DocumentsWriterPerThread"/>s threads are
+/// released and can continue indexing.
+/// </para>
+/// </summary>
 public sealed class DocumentsWriterStallControl
 {
     private volatile bool stalled;
@@ -10,11 +24,9 @@ public sealed class DocumentsWriterStallControl
     // only with assert
     private readonly Dictionary<ThreadWrapper, bool> waiting = new IdentityHashMap<ThreadWrapper, bool>();
     /// <summary>
-    /// Update the stalled flag status. This method will set the stalled flag to <code>true</code> iff
-    /// the number of flushing {@link DocumentsWriterPerThread} is greater than the number of active
-    /// {@link DocumentsWriterPerThread}. Otherwise it will reset the {@link
-    /// DocumentsWriterStallControl} to healthy and release all threads waiting on {@link
-    /// #waitIfStalled()}
+    /// Update the stalled flag status. This method will set the stalled flag to <c>true</c> iff
+    /// the number of flushing <see cref="DocumentsWriterPerThread"/> is greater than the number of active
+    /// <see cref="DocumentsWriterPerThread"/>. Otherwise it will reset the <see cref="DocumentsWriterStallControl"/> to healthy and release all threads waiting on <see cref="WaitIfStalled()"/>
     /// </summary>
     internal void UpdateStalled(bool stalled)
     {

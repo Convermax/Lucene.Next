@@ -3,6 +3,11 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// BitSet of fixed length (numBits), backed by accessible (<c>GetBits</c>) long[], accessed with
+/// an int index, implementing <see cref="BitSet"/>. If you need to manage more than 2.1B bits, use <see cref="LongBitSet"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FixedBitSet : BitSet, Bits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
@@ -16,24 +21,22 @@ public sealed class FixedBitSet : BitSet, Bits
     // The exact number of longs needed to hold numBits (<= bits.length)
     private readonly int numWords;
     /// <summary>
-    /// /// Ensure the given `bits` can store a value at `desiredBit` index. If the current [#length()] is
-    ///  /// sufficient, `bits` is simply returned. Otherwise, a new, larger bitset is allocated, with
-    ///  /// contents of `bits` copied.
-    ///  ///
-    ///  /// @see #ensureCapacityAndClear(FixedBitSet, int)
+    /// Ensure the given `bits` can store a value at `desiredBit` index. If the current [#length()] is
+    /// sufficient, `bits` is simply returned. Otherwise, a new, larger bitset is allocated, with
+    /// contents of `bits` copied.
     /// </summary>
+    /// <seealso cref="EnsureCapacityAndClear(FixedBitSet, int)"/>
     public static FixedBitSet EnsureCapacity(FixedBitSet bits, int desiredBit)
     {
         return EnsureCapacityInternal(bits, desiredBit, true);
     }
 
     /// <summary>
-    /// /// Clear the given `bits` and ensure it can store a value at `desiredBit` index. If the current
-    ///  /// [#length()] is sufficient, `bits` is simply cleared and returned. Otherwise, a new, larger
-    ///  /// bitset is allocated.
-    ///  ///
-    ///  /// @see #ensureCapacity(FixedBitSet, int)
+    /// Clear the given `bits` and ensure it can store a value at `desiredBit` index. If the current
+    /// [#length()] is sufficient, `bits` is simply cleared and returned. Otherwise, a new, larger
+    /// bitset is allocated.
     /// </summary>
+    /// <seealso cref="EnsureCapacity(FixedBitSet, int)"/>
     public static FixedBitSet EnsureCapacityAndClear(FixedBitSet bits, int desiredBit)
     {
         return EnsureCapacityInternal(bits, desiredBit, false);
@@ -239,7 +242,7 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Return the number of set bits between indexes {@code from} inclusive and {@code to} exclusive.
+    /// Return the number of set bits between indexes <c>from</c> inclusive and <c>to</c> exclusive.
     /// </summary>
     public int Cardinality(int from, int to)
     {
@@ -323,13 +326,13 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// ORs a small mask of consecutive bits starting at {@code startBit}. The mask must have at most
-    /// {@code maskLen} significant bits. This is useful for bulk-setting bits from a SIMD comparison
+    /// ORs a small mask of consecutive bits starting at <c>startBit</c>. The mask must have at most
+    /// <c>maskLen</c> significant bits. This is useful for bulk-setting bits from a SIMD comparison
     /// result without per-bit extraction.
     /// </summary>
-    /// <param name = "startBit">the first bit position to set (inclusive)</param>
-    /// <param name = "mask">the bitmask to OR in, where bit 0 corresponds to startBit</param>
-    /// <param name = "maskLen">the number of significant bits in the mask (e.g., 2, 4, or 8)</param>
+    /// <param name="startBit">the first bit position to set (inclusive)</param>
+    /// <param name="mask">the bitmask to OR in, where bit 0 corresponds to startBit</param>
+    /// <param name="maskLen">the number of significant bits in the mask (e.g., 2, 4, or 8)</param>
     public void OrMask(int startBit, long mask, int maskLen)
     {
         if (Asserts.Enabled && !(startBit >= 0 && startBit + maskLen <= numBits))
@@ -511,7 +514,7 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Read {@code numBits} (between 1 and 63) bits from {@code bitSet} at {@code from}.
+    /// Read <c>numBits</c> (between 1 and 63) bits from <c>bitSet</c> at <c>from</c>.
     /// </summary>
     private static long ReadNBits(long[] bitSet, int from, int numBits)
     {
@@ -528,8 +531,8 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Or {@code length} bits starting at {@code sourceFrom} from {@code source} into {@code dest}
-    /// starting at {@code destFrom}.
+    /// Or <c>length</c> bits starting at <c>sourceFrom</c> from <c>source</c> into <c>dest</c>
+    /// starting at <c>destFrom</c>.
     /// </summary>
     public static void OrRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
@@ -595,8 +598,8 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// And {@code length} bits starting at {@code sourceFrom} from {@code source} into {@code dest}
-    /// starting at {@code destFrom}.
+    /// And <c>length</c> bits starting at <c>sourceFrom</c> from <c>source</c> into <c>dest</c>
+    /// starting at <c>destFrom</c>.
     /// </summary>
     public static void AndRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
@@ -1017,10 +1020,8 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Convert this instance to read-only {@link Bits}. This is useful in the case that this {@link
-    /// FixedBitSet} is returned as a {@link Bits} instance, to make sure that consumers may not get
-    /// write access back by casting to a {@link FixedBitSet}. NOTE: Changes to this {@link
-    /// FixedBitSet} will be reflected on the returned {@link Bits}.
+    /// Convert this instance to read-only <see cref="Bits"/>. This is useful in the case that this <see cref="FixedBitSet"/> is returned as a <see cref="Bits"/> instance, to make sure that consumers may not get
+    /// write access back by casting to a <see cref="FixedBitSet"/>. NOTE: Changes to this <see cref="FixedBitSet"/> will be reflected on the returned <see cref="Bits"/>.
     /// </summary>
     public Bits AsReadOnlyBits()
     {
@@ -1044,8 +1045,8 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// For each set bit from {@code from} inclusive to {@code to} exclusive, add {@code base} to the
-    /// bit index and call {@code consumer} on it. This is internally used by queries that use bit sets
+    /// For each set bit from <c>from</c> inclusive to <c>to</c> exclusive, add <c>base</c> to the
+    /// bit index and call <c>consumer</c> on it. This is internally used by queries that use bit sets
     /// as intermediate representations of their matches.
     /// </summary>
     public void ForEach(int from, int to, int @base, IOIntConsumer consumer)
@@ -1094,12 +1095,15 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
+    /// <para>
     /// Converts set bits in this bitset to an array of document IDs. Only processes bits from index
-    /// {@code from} (inclusive) to {@code to} (exclusive) and returns the number of bits copied.
-    ///
-    /// <p>Each set bit's position is converted to a document ID by adding the {@code base} value and
-    /// stored in the provided {@code array}. This method stops when there are no more set bits before
-    /// {@code to} or when there is no capacity left in the given {@code array}, whichever comes first.
+    /// <c>from</c> (inclusive) to <c>to</c> (exclusive) and returns the number of bits copied.
+    /// </para>
+    /// <para>
+    /// Each set bit's position is converted to a document ID by adding the <c>base</c> value and
+    /// stored in the provided <c>array</c>. This method stops when there are no more set bits before
+    /// <c>to</c> or when there is no capacity left in the given <c>array</c>, whichever comes first.
+    /// </para>
     /// </summary>
     public int IntoArray(int from, int to, int @base, int[] array)
     {

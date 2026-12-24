@@ -13,6 +13,13 @@ using System.Diagnostics;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// Simple standalone server that must be running when you use <see cref="VerifyingLockFactory"/>. This
+/// server simply verifies at most one process holds the lock at a time. Run without any args to see
+/// usage.
+/// </summary>
+/// <seealso cref="VerifyingLockFactory"/>
+/// <seealso cref="LockStressTest"/>
 [SuppressForbidden(reason: "System.out required: command line tool")]
 public class LockVerifyServer
 {

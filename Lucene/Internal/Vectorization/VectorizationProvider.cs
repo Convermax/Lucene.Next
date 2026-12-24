@@ -7,6 +7,18 @@ using Lucene.Store;
 
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// <para>
+/// A provider of vectorization implementations. Depending on the Java version and availability of
+/// vectorization modules in the Java runtime this class provides optimized implementations (using
+/// SIMD) of several algorithms used throughout Apache Lucene.
+/// </para>
+/// <para>
+/// Expert: set the <c>UPPER_JAVA_FEATURE_VERSION_SYSPROP</c> system property to increase the
+/// set of Java versions this class will provide optimized implementations for.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class VectorizationProvider
 {
     internal static readonly Optional<int> TESTS_VECTOR_SIZE;
@@ -67,8 +79,7 @@ public abstract class VectorizationProvider
     }
 
     /// <summary>
-    /// Returns a singleton (stateless) {@link VectorUtilSupport} to support SIMD usage in {@link
-    /// VectorUtil}.
+    /// Returns a singleton (stateless) <see cref="VectorUtilSupport"/> to support SIMD usage in <see cref="Lucene.Util.VectorUtil"/>.
     /// </summary>
     public abstract VectorUtilSupport GetVectorUtilSupport();
     /// <summary>
@@ -80,17 +91,17 @@ public abstract class VectorizationProvider
     /// </summary>
     public abstract FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer();
     /// <summary>
-    /// Create a new {@link PostingDecodingUtil} for the given {@link IndexInput}.
+    /// Create a new <see cref="PostingDecodingUtil"/> for the given <see cref="IndexInput"/>.
     /// </summary>
     public abstract PostingDecodingUtil NewPostingDecodingUtil(IndexInput input);
     /// <summary>
-    /// Returns a {@link DocValuesRangeSupport} instance for bulk numeric range evaluation. The
+    /// Returns a <see cref="DocValuesRangeSupport"/> instance for bulk numeric range evaluation. The
     /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
     /// otherwise.
     /// </summary>
     public abstract DocValuesRangeSupport GetDocValuesRangeSupport();
     /// <summary>
-    /// Returns a {@link DocValuesBulkDecodeSupport} instance for bulk numeric value decode. The
+    /// Returns a <see cref="DocValuesBulkDecodeSupport"/> instance for bulk numeric value decode. The
     /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
     /// otherwise.
     /// </summary>
@@ -201,7 +212,7 @@ public abstract class VectorizationProvider
     }
 
     /// <summary>
-    /// Looks up the vector module from Lucene's {@link ModuleLayer} or the root layer (if unnamed).
+    /// Looks up the vector module from Lucene's <see cref="ModuleLayer"/> or the root layer (if unnamed).
     /// </summary>
     private static Optional<Module> LookupVectorModule()
     {

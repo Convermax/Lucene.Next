@@ -1,5 +1,9 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// The Indri parent scorer that stores the boost so that IndriScorers can use the boost outside of
+/// the term.
+/// </summary>
 public abstract class IndriScorer : Scorer
 {
     private float boost;

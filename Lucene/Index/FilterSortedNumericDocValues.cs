@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Delegates all methods to a wrapped <see cref="SortedNumericDocValues"/>.
+/// </summary>
 public abstract class FilterSortedNumericDocValues : SortedNumericDocValues
 {
     /// <summary>

@@ -3,6 +3,41 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// This class converts alphabetic, numeric, and symbolic Unicode characters which are not in the
+/// first 127 ASCII characters (the "Basic Latin" Unicode block) into their ASCII equivalents, if one
+/// exists.
+/// </para>
+/// <para>
+/// Characters from the following Unicode blocks are converted; however, only those characters
+/// with reasonable ASCII alternatives are converted:
+/// </para>
+/// <list type="bullet">
+/// <item><description>C1 Controls and Latin-1 Supplement: <see href="http://www.unicode.org/charts/PDF/U0080.pdf">http://www.unicode.org/charts/PDF/U0080.pdf</see></description></item>
+/// <item><description>Latin Extended-A: <see href="http://www.unicode.org/charts/PDF/U0100.pdf">http://www.unicode.org/charts/PDF/U0100.pdf</see></description></item>
+/// <item><description>Latin Extended-B: <see href="http://www.unicode.org/charts/PDF/U0180.pdf">http://www.unicode.org/charts/PDF/U0180.pdf</see></description></item>
+/// <item><description>Latin Extended Additional: <see href="http://www.unicode.org/charts/PDF/U1E00.pdf">http://www.unicode.org/charts/PDF/U1E00.pdf</see></description></item>
+/// <item><description>Latin Extended-C: <see href="http://www.unicode.org/charts/PDF/U2C60.pdf">http://www.unicode.org/charts/PDF/U2C60.pdf</see></description></item>
+/// <item><description>Latin Extended-D: <see href="http://www.unicode.org/charts/PDF/UA720.pdf">http://www.unicode.org/charts/PDF/UA720.pdf</see></description></item>
+/// <item><description>IPA Extensions: <see href="http://www.unicode.org/charts/PDF/U0250.pdf">http://www.unicode.org/charts/PDF/U0250.pdf</see></description></item>
+/// <item><description>Phonetic Extensions: <see href="http://www.unicode.org/charts/PDF/U1D00.pdf">http://www.unicode.org/charts/PDF/U1D00.pdf</see></description></item>
+/// <item><description>Phonetic Extensions Supplement: <see href="http://www.unicode.org/charts/PDF/U1D80.pdf">http://www.unicode.org/charts/PDF/U1D80.pdf</see></description></item>
+/// <item><description>General Punctuation: <see href="http://www.unicode.org/charts/PDF/U2000.pdf">http://www.unicode.org/charts/PDF/U2000.pdf</see></description></item>
+/// <item><description>Superscripts and Subscripts: <see href="http://www.unicode.org/charts/PDF/U2070.pdf">http://www.unicode.org/charts/PDF/U2070.pdf</see></description></item>
+/// <item><description>Enclosed Alphanumerics: <see href="http://www.unicode.org/charts/PDF/U2460.pdf">http://www.unicode.org/charts/PDF/U2460.pdf</see></description></item>
+/// <item><description>Dingbats: <see href="http://www.unicode.org/charts/PDF/U2700.pdf">http://www.unicode.org/charts/PDF/U2700.pdf</see></description></item>
+/// <item><description>Supplemental Punctuation: <see href="http://www.unicode.org/charts/PDF/U2E00.pdf">http://www.unicode.org/charts/PDF/U2E00.pdf</see></description></item>
+/// <item><description>Alphabetic Presentation Forms: <see href="http://www.unicode.org/charts/PDF/UFB00.pdf">http://www.unicode.org/charts/PDF/UFB00.pdf</see></description></item>
+/// <item><description>Halfwidth and Fullwidth Forms: <see href="http://www.unicode.org/charts/PDF/UFF00.pdf">http://www.unicode.org/charts/PDF/UFF00.pdf</see></description></item>
+/// </list>
+/// <para>
+/// See: <see href="http://en.wikipedia.org/wiki/Latin_characters_in_Unicode">http://en.wikipedia.org/wiki/Latin_characters_in_Unicode</see>
+/// </para>
+/// <para>
+/// For example, 'à' will be replaced by 'a'.
+/// </para>
+/// </summary>
 public sealed class ASCIIFoldingFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
@@ -16,10 +51,10 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     }
 
     /// <summary>
-    /// Create a new {@link ASCIIFoldingFilter}.
+    /// Create a new <see cref="Lucene.Analysis.Miscellaneous.ASCIIFoldingFilter"/>.
     /// </summary>
-    /// <param name = "input">TokenStream to filter</param>
-    /// <param name = "preserveOriginal">should the original tokens be kept on the input stream with a 0
+    /// <param name="input">TokenStream to filter</param>
+    /// <param name="preserveOriginal">should the original tokens be kept on the input stream with a 0
     ///     position increment from the folded tokens?</param>
     public ASCIIFoldingFilter(TokenStream input, bool preserveOriginal) : base(input)
     {
@@ -129,13 +164,13 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     /// Converts characters above ASCII to their ASCII equivalents. For example, accents are removed
     /// from accented characters.
     /// </summary>
-    /// <param name = "input">The characters to fold</param>
-    /// <param name = "inputPos">Index of the first character to fold</param>
-    /// <param name = "output">The result of the folding. Should be of size &gt;= {@code length * 4}.</param>
-    /// <param name = "outputPos">Index of output where to put the result of the folding</param>
-    /// <param name = "length">The number of characters to fold</param>
+    /// <param name="input">The characters to fold</param>
+    /// <param name="inputPos">Index of the first character to fold</param>
+    /// <param name="output">The result of the folding. Should be of size &gt;= <c>length * 4</c>.</param>
+    /// <param name="outputPos">Index of output where to put the result of the folding</param>
+    /// <param name="length">The number of characters to fold</param>
     /// <returns>length of output</returns>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int FoldToASCII(char[] input, int inputPos, char[] output, int outputPos, int length)
     {
         int end = inputPos + length;

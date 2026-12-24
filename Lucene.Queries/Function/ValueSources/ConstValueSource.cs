@@ -3,6 +3,9 @@ using Lucene.Queries.Function.DocValues;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>ConstValueSource</c> returns a constant for all documents
+/// </summary>
 public class ConstValueSource : ConstNumberSource
 {
     internal readonly float constant;

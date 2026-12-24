@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Misc.Search;
 
+/// <summary>
+/// A simple query wrapper for debug purposes. Behaves like the given query, but when printing to a
+/// string, it will prepend the description parameter to the query output.
+/// </summary>
 public sealed class HumanReadableQuery : Query
 {
     private readonly Query @in;

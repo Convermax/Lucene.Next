@@ -4,6 +4,10 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// Static helper methods.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Util
 {
     private Util()
@@ -78,7 +82,7 @@ public sealed class Util
     /// <summary>
     /// Represents a path in TopNSearcher.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class FSTPath<T>
          where T : class
     {
@@ -154,10 +158,10 @@ public sealed class Util
         /// <summary>
         /// Creates an unbounded TopNSearcher
         /// </summary>
-        /// <param name = "fst">the {@link lucene.util.FST<T>.FST} to search on</param>
-        /// <param name = "topN">the number of top scoring entries to retrieve</param>
-        /// <param name = "maxQueueDepth">the maximum size of the queue of possible top entries</param>
-        /// <param name = "comparator">the comparator to select the top N</param>
+        /// <param name="fst">the <c>lucene.util.FST&lt;T&gt;.FST</c> to search on</param>
+        /// <param name="topN">the number of top scoring entries to retrieve</param>
+        /// <param name="maxQueueDepth">the maximum size of the queue of possible top entries</param>
+        /// <param name="comparator">the comparator to select the top N</param>
         public TopNSearcher(FST<T> fst, int topN, int maxQueueDepth, IComparer<T> comparator) : this(fst, topN, maxQueueDepth, comparator, new TieBreakByInputComparator<T>(comparator))
         {
         }
@@ -416,21 +420,20 @@ public sealed class Util
     }
 
     /// <summary>
-    /// Holds a single input (IntsRef) + output, returned by {@link #shortestPaths shortestPaths()}.
+    /// Holds a single input (IntsRef) + output, returned by <see cref="ShortestPaths">shortestPaths()</see>.
     /// </summary>
     public record Result<T>(IntsRef input, T output)
     {
     }
 
     /// <summary>
-    /// Holds the results for a top N search using {@link TopNSearcher}
+    /// Holds the results for a top N search using <see cref="TopNSearcher{T}"/>
     /// </summary>
     public sealed class TopResults<T> : IEnumerable<Result<T>>
     {
         /// <summary>
-        /// <code>true</code> iff this is a complete result ie. if the specified queue size was large
-        /// enough to find the complete list of results. This might be <code>false</code> if the {@link
-        /// TopNSearcher} rejected too many results.
+        /// <c>true</c> iff this is a complete result ie. if the specified queue size was large
+        /// enough to find the complete list of results. This might be <c>false</c> if the <see cref="Lucene.Util.Fst.Util.TopNSearcher{T}"/> rejected too many results.
         /// </summary>
         public readonly bool isComplete;
         /// <summary>
@@ -470,29 +473,31 @@ public sealed class Util
     }
 
     /// <summary>
-    /// Dumps an {@link FST} to a GraphViz's <code>dot</code> language description for visualization.
+    /// <para>
+    /// Dumps an <c>FST</c> to a GraphViz's <c>dot</c> language description for visualization.
     /// Example of use:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <code>
     /// PrintWriter pw = new PrintWriter(&quot;out.dot&quot;);
     /// Util.toDot(fst, pw, true, true);
     /// pw.close();
-    /// </code></pre>
-    ///
+    /// </code>
+    /// <para>
     /// and then, from command line:
-    ///
-    /// <pre>
+    /// </para>
+    /// <code>
     /// dot -Tpng -o out.png out.dot
-    /// </pre>
-    ///
-    /// <p>Note: larger FSTs (a few thousand nodes) won't even render, don't bother.
+    /// </code>
+    /// <para>
+    /// Note: larger FSTs (a few thousand nodes) won't even render, don't bother.
+    /// </para>
     /// </summary>
-    /// <param name = "sameRank">If <code>true</code>, the resulting <code>dot</code> file will try to order
+    /// <param name="sameRank">If <c>true</c>, the resulting <c>dot</c> file will try to order
     ///     states in layers of breadth-first traversal. This may mess up arcs, but makes the output
     ///     FST's structure a bit clearer.</param>
-    /// <param name = "labelStates">If <code>true</code> states will have labels equal to their offsets in their
+    /// <param name="labelStates">If <c>true</c> states will have labels equal to their offsets in their
     ///     binary format. Expands the graph considerably.</param>
-    /// <remarks>@see<a href="http://www.graphviz.org/">graphviz project</a></remarks>
+    /// <seealso href="http://www.graphviz.org/">graphviz project</seealso>
     public static void ToDot<T>(FST<T> fst, TextWriter @out, bool sameRank, bool labelStates)
         where T : class
     {
@@ -685,7 +690,7 @@ public sealed class Util
     }
 
     /// <summary>
-    /// Emit a single state in the <code>dot</code> language.
+    /// Emit a single state in the <c>dot</c> language.
     /// </summary>
     private static void EmitDotState(TextWriter @out, string name, string shape, string color, string label)
     {
@@ -812,13 +817,13 @@ public sealed class Util
      */
     /// <summary>
     /// Reads the first arc greater or equal than the given label into the provided arc in place and
-    /// returns it iff found, otherwise return <code>null</code>.
+    /// returns it iff found, otherwise return <c>null</c>.
     /// </summary>
-    /// <param name = "label">the label to ceil on</param>
-    /// <param name = "fst">the fst to operate on</param>
-    /// <param name = "follow">the arc to follow reading the label from</param>
-    /// <param name = "arc">the arc to read into in place</param>
-    /// <param name = "in">the fst's {@link BytesReader}</param>
+    /// <param name="label">the label to ceil on</param>
+    /// <param name="fst">the fst to operate on</param>
+    /// <param name="follow">the arc to follow reading the label from</param>
+    /// <param name="arc">the arc to read into in place</param>
+    /// <param name="in">the fst's <see cref="Lucene.Util.Fst.FST.BytesReader"/></param>
     public static FST.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST.Arc<T> follow, FST.Arc<T> arc, FST.BytesReader @in)
         where T : class
     {
@@ -930,15 +935,15 @@ public sealed class Util
     /// <summary>
     /// Perform a binary search of Arcs encoded as a packed array
     /// </summary>
-    /// <param name = "fst">the FST from which to read</param>
-    /// <param name = "arc">the starting arc; sibling arcs greater than this will be searched. Usually the first
+    /// <param name="fst">the FST from which to read</param>
+    /// <param name="arc">the starting arc; sibling arcs greater than this will be searched. Usually the first
     ///     arc in the array.</param>
-    /// <param name = "targetLabel">the label to search for</param>
-    /// <param name = "<T>">the output type of the FST</param>
+    /// <param name="targetLabel">the label to search for</param>
+    /// <remarks>"&gt;the output type of the FST</remarks>
     /// <returns>the index of the Arc having the target label, or if no Arc has the matching label,
-    ///     {@code -1 - idx)}, where {@code idx} is the index of the Arc with the next highest label,
+    ///     <c>-1 - idx)</c>, where <c>idx</c> is the index of the Arc with the next highest label,
     ///     or the total number of arcs if the target label exceeds the maximum.</returns>
-    /// <exception cref = "IOException">when the FST reader does</exception>
+    /// <exception cref="IOException">when the FST reader does</exception>
     internal static int BinarySearch<T>(FST<T> fst, FST.Arc<T> arc, int targetLabel)
         where T : class
     {

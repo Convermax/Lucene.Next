@@ -5,6 +5,19 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 
+/// <summary>
+/// <para>
+/// Efficient index format for block-based <see cref="Lucene.Codecs.Codec"/>s.
+/// </para>
+/// <para>
+/// For each block of compressed stored fields, this stores the first document of the block and
+/// the start pointer of the block in a <see cref="DirectMonotonicWriter"/>. At read time, the docID is
+/// binary-searched in the <see cref="DirectMonotonicReader"/> that records doc IDS, and the returned index
+/// is used to look up the start pointer in the <see cref="DirectMonotonicReader"/> that records start
+/// pointers.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class FieldsIndexWriter : IDisposable
 {
     internal static readonly int VERSION_START = 0;

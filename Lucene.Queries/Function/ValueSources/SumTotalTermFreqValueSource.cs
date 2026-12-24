@@ -4,6 +4,11 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>SumTotalTermFreqValueSource</c> returns the number of tokens. (sum of term freqs across
+/// all documents, across all terms).
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SumTotalTermFreqValueSource : ValueSource
 {
     protected readonly string indexedField;

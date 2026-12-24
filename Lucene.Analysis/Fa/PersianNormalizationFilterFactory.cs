@@ -1,5 +1,22 @@
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// Factory for <see cref="PersianNormalizationFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_fanormal" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;charFilter class="solr.PersianCharFilterFactory"/&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.PersianNormalizationFilterFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class PersianNormalizationFilterFactory : TokenFilterFactory
 {
     /// <summary>

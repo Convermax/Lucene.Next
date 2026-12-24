@@ -6,6 +6,14 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A generalized version of <see cref="PhraseQuery"/>, with the possibility of adding more than one term
+/// at the same position that are treated as a disjunction (OR). To use this class to search for the
+/// phrase "Microsoft app*" first create a Builder and use <c>Builder.Add(Term)</c> on the term
+/// "microsoft" (assuming lowercase analysis), then find all terms that have "app" as prefix using
+/// <c>LeafReader.Terms(string)</c>, seeking to "app" then iterating and collecting terms until
+/// there is no longer that prefix, and finally use <c>Builder.Add(Term[])</c> to add them. <c>Builder.Build()</c> returns the fully constructed (and immutable) MultiPhraseQuery.
+/// </summary>
 public class MultiPhraseQuery : Query
 {
     /// <summary>
@@ -51,7 +59,7 @@ public class MultiPhraseQuery : Query
         /// <summary>
         /// Sets the phrase slop for this query.
         /// </summary>
-        /// <remarks>@seePhraseQuery#getSlop()</remarks>
+        /// <seealso cref="PhraseQuery.GetSlop()"/>
         public virtual Builder SetSlop(int s)
         {
             if (s < 0)
@@ -107,7 +115,7 @@ public class MultiPhraseQuery : Query
         }
 
         /// <summary>
-        /// Builds a {@link MultiPhraseQuery}.
+        /// Builds a <see cref="MultiPhraseQuery"/>.
         /// </summary>
         public virtual MultiPhraseQuery Build()
         {
@@ -132,7 +140,7 @@ public class MultiPhraseQuery : Query
     /// <summary>
     /// Sets the phrase slop for this query.
     /// </summary>
-    /// <remarks>@seePhraseQuery#getSlop()</remarks>
+    /// <seealso cref="PhraseQuery.GetSlop()"/>
     public virtual int GetSlop()
     {
         return slop;
@@ -375,7 +383,7 @@ public class MultiPhraseQuery : Query
     }
 
     /// <summary>
-    /// Returns true if <code>o</code> is equal to this.
+    /// Returns true if <c>o</c> is equal to this.
     /// </summary>
     public override bool Equals(Query other)
     {
@@ -429,11 +437,14 @@ public class MultiPhraseQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Takes the logical union of multiple PostingsEnum iterators.
-    ///
-    /// <p>Note: positions are merged during freq()
+    /// </para>
+    /// <para>
+    /// Note: positions are merged during freq()
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class UnionPostingsEnum : PostingsEnum
     {
         /// <summary>
@@ -621,7 +632,7 @@ public class MultiPhraseQuery : Query
     /// Slower version of UnionPostingsEnum that delegates offsets and positions, for use by
     /// MatchesIterator
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class UnionFullPostingsEnum : UnionPostingsEnum
     {
         internal int freq = -1;

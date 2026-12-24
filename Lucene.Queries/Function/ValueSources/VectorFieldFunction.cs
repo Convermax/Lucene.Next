@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// An implementation for retrieving <see cref="Lucene.Queries.Function.FunctionValues"/> instances for knn vectors fields.
+/// </summary>
 public abstract class VectorFieldFunction : FunctionValues
 {
     protected readonly ValueSource valueSource;
@@ -38,12 +41,10 @@ public abstract class VectorFieldFunction : FunctionValues
     /// <summary>
     /// Checks the Vector Encoding of a field
     /// </summary>
-    /// <exception cref = "IllegalStateException">if {@code field} exists, but was not indexed with vectors.</exception>
-    /// <exception cref = "IllegalStateException">if {@code field} has vectors, but using a different encoding</exception>
-    /// <remarks>
-    /// @lucene.internal
-    /// @lucene.experimental
-    /// </remarks>
+    /// <exception cref="InvalidOperationException">if <c>field</c> exists, but was not indexed with vectors.</exception>
+    /// <exception cref="InvalidOperationException">if <c>field</c> has vectors, but using a different encoding</exception>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.
+    /// This API is experimental and might change in incompatible ways in the next release.</remarks>
     internal static void CheckField(LeafReader @in, string field, VectorEncoding expectedEncoding)
     {
         FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);

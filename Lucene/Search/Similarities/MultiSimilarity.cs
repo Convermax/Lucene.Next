@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Implements the CombSUM method for combining evidence from multiple similarity values described
+/// in: Joseph A. Shaw, Edward A. Fox. In Text REtrieval Conference (1993), pp. 243-252
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class MultiSimilarity : Similarity
 {
     /// <summary>
@@ -9,7 +14,7 @@ public class MultiSimilarity : Similarity
     /// </summary>
     protected readonly Similarity[] sims;
     /// <summary>
-    /// Creates a MultiSimilarity which will sum the scores of the provided <code>sims</code>.
+    /// Creates a MultiSimilarity which will sum the scores of the provided <c>sims</c>.
     /// </summary>
     public MultiSimilarity(Similarity[] sims)
     {

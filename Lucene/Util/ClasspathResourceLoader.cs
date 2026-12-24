@@ -1,5 +1,18 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Simple <see cref="ResourceLoader"/> that uses <c>ClassLoader.GetResourceAsStream(string)</c> and
+/// <c>Class.ForName(string, bool, ClassLoader)</c> to open resources and classes, respectively.
+/// </para>
+/// <para>
+/// To use this class with the Java Module System, you must open all modules on classpath that
+/// contain resources to the <c>org.apache.lucene.core</c> module, otherwise resources can't be
+/// looked up. It is recommended to use <see cref="ModuleResourceLoader"/> for such use cases as this would
+/// limit to certain modules.
+/// </para>
+/// </summary>
+/// <seealso cref="ModuleResourceLoader"/>
 public sealed class ClasspathResourceLoader : ResourceLoader
 {
     private readonly Type clazz;

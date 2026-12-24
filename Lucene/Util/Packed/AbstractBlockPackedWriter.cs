@@ -31,7 +31,7 @@ public abstract class AbstractBlockPackedWriter
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "blockSize">the number of values of a single block, must be a multiple of <code>64</code></param>
+    /// <param name="blockSize">the number of values of a single block, must be a multiple of <c>64</c></param>
     protected AbstractBlockPackedWriter(DataOutput @out, int blockSize)
     {
         CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
@@ -40,7 +40,7 @@ public abstract class AbstractBlockPackedWriter
     }
 
     /// <summary>
-    /// Reset this writer to wrap <code>out</code>. The block size remains unchanged.
+    /// Reset this writer to wrap <c>out</c>. The block size remains unchanged.
     /// </summary>
     public virtual void Reset(DataOutput @out)
     {
@@ -96,7 +96,7 @@ public abstract class AbstractBlockPackedWriter
 
     /// <summary>
     /// Flush all buffered data to disk. This instance is not usable anymore after this method has been
-    /// called until {@link #reset(DataOutput)} has been called.
+    /// called until <see cref="Reset(DataOutput)"/> has been called.
     /// </summary>
     public virtual void Finish()
     {

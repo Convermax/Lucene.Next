@@ -5,6 +5,24 @@ using Lucene.Search.Comparators;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// SortField for <see cref="SortedSetDocValues"/>.
+/// </para>
+/// <para>
+/// A SortedSetDocValues contains multiple values for a field, so sorting with this technique
+/// "selects" a value as the representative sort value for the document.
+/// </para>
+/// <para>
+/// By default, the minimum value in the set is selected as the sort value, but this can be
+/// customized. Selectors other than the default do have some limitations to ensure that all
+/// selections happen in constant-time for performance.
+/// </para>
+/// <para>
+/// Like sorting by string, this also supports sorting missing values as first or last, via <see cref="SortField.STRING_FIRST"/> or <see cref="SortField.STRING_LAST"/>.
+/// </para>
+/// </summary>
+/// <seealso cref="SortedSetSelector"/>
 public class SortedSetSortField : SortField
 {
     private readonly SortedSetSelector.Type selector;
@@ -25,11 +43,15 @@ public class SortedSetSortField : SortField
     /// Creates a sort, possibly in reverse, specifying how the sort value from the document's set is
     /// selected.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Must not be null.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.
-    ///     <p>NOTE: selectors other than {@link SortedSetSelector.Type#MIN} require optional codec
-    ///     support.</param>
+    /// <param name="field">Name of field to sort by. Must not be null.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
+    /// <param name="selector"><para>
+    /// custom selector type for choosing the sort value from the set.
+    /// </para>
+    /// <para>
+    /// NOTE: selectors other than <see cref="Lucene.Search.SortedSetSelector.Type.MIN"/> require optional codec
+    ///     support.
+    /// </para></param>
     public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
     {
         this.selector = selector;

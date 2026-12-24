@@ -2,6 +2,19 @@ using Lucene.Store;
 
 namespace Lucene.Misc.Store;
 
+/// <summary>
+/// <para>
+/// This directory wrapper overrides <c>Directory.CopyFrom(Directory, string, string, IOContext)</c>
+/// in order to optionally use a hard-link instead of a full byte by byte file copy if applicable.
+/// Hard-links are only used if the underlying filesystem supports it and if the <c>java.nio.file.LinkPermission</c> "hard" is granted.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Using hard-links changes the copy semantics of <c>Directory.CopyFrom(Directory, string, string, IOContext)</c>. When hard-links are used changes to
+/// the source file will be reflected in the target file and vice-versa. Within Lucene, files are
+/// write once and should not be modified after they have been written. This directory should not be
+/// used in situations where files change after they have been written.
+/// </para>
+/// </summary>
 public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
 {
     /// <summary>

@@ -1,5 +1,9 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// Signals that no index was found in the Directory. Possibly because the directory is empty,
+/// however can also indicate an index corruption.
+/// </summary>
 public sealed class IndexNotFoundException : FileNotFoundException
 {
     /// <summary>

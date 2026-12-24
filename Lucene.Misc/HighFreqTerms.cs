@@ -5,6 +5,16 @@ using Lucene.Util;
 
 namespace Lucene.Misc;
 
+/// <summary>
+/// <para>
+/// <c>HighFreqTerms</c> class extracts the top n most frequent terms (by document frequency)
+/// from an existing Lucene index and reports their document frequency.
+/// </para>
+/// <para>
+/// If the -t flag is given, both document frequency and total tf (total number of occurrences)
+/// are reported, ordered by descending total tf.
+/// </para>
+/// </summary>
 public class HighFreqTerms
 {
     // The top numTerms will be displayed
@@ -98,7 +108,7 @@ public class HighFreqTerms
     }
 
     /// <summary>
-    /// Compares terms by {@link TermStats#docFreq}
+    /// Compares terms by <c>TermStats.DocFreq</c>
     /// </summary>
     public sealed class DocFreqComparator : IComparer<TermStats>
     {

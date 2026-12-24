@@ -7,11 +7,9 @@ namespace Lucene.Index;
 /// their docs and tracks which layer supplies the current value: the newest layer positioned on the
 /// current doc. Backed by a binary min-heap keyed by (docID, layer index), so advancing only
 /// re-positions the layers sitting on the current doc (the rest keep their place) instead of
-/// scanning every layer per doc. Shared by {@link OverlayNumericDocValues}, {@link
-/// OverlayBinaryDocValues} and {@link OverlaySortedNumericDocValues}; layers are advanced with
-/// {@code advance} only (never {@code advanceExact}) so iteration and random access can be
-/// interleaved on the same instance; {@link OverlaySortedNumericDocValues} additionally calls {@code
-/// advanceExact} on a layer's current doc, which does not move it.
+/// scanning every layer per doc. Shared by <see cref="OverlayNumericDocValues"/>, <see cref="OverlayBinaryDocValues"/> and <see cref="OverlaySortedNumericDocValues"/>; layers are advanced with
+/// <c>advance</c> only (never <c>advanceExact</c>) so iteration and random access can be
+/// interleaved on the same instance; <see cref="OverlaySortedNumericDocValues"/> additionally calls <c>advanceExact</c> on a layer's current doc, which does not move it.
 /// </summary>
 internal sealed class DocValuesOverlayMerger
 {

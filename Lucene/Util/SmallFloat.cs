@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Floating point numbers smaller than 32 bits.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SmallFloat
 {
     /// <summary>
@@ -10,15 +14,15 @@ public class SmallFloat
     }
 
     /// <summary>
-    /// Converts a 32 bit float to an 8 bit float. <br>
-    /// Values less than zero are all mapped to zero. <br>
-    /// Values are truncated (rounded down) to the nearest 8 bit value. <br>
+    /// Converts a 32 bit float to an 8 bit float. <br/>
+    /// Values less than zero are all mapped to zero. <br/>
+    /// Values are truncated (rounded down) to the nearest 8 bit value. <br/>
     /// Values between zero and the smallest representable value are rounded up.
     /// </summary>
-    /// <param name = "f">the 32 bit float to be converted to an 8 bit float (byte)</param>
-    /// <param name = "numMantissaBits">the number of mantissa bits to use in the byte, with the remainder to be
+    /// <param name="f">the 32 bit float to be converted to an 8 bit float (byte)</param>
+    /// <param name="numMantissaBits">the number of mantissa bits to use in the byte, with the remainder to be
     ///     used in the exponent</param>
-    /// <param name = "zeroExp">the zero-point in the range of exponent values</param>
+    /// <param name="zeroExp">the zero-point in the range of exponent values</param>
     /// <returns>the 8 bit float representation</returns>
     public static byte FloatToByte(float f, int numMantissaBits, int zeroExp)
     {
@@ -62,9 +66,9 @@ public class SmallFloat
     // -server JVMs, but still slower with client JVMs.
     //
     /// <summary>
-    /// floatToByte(b, mantissaBits=3, zeroExponent=15) <br>
-    /// smallest non-zero value = 5.820766E-10 <br>
-    /// largest value = 7.5161928E9 <br>
+    /// floatToByte(b, mantissaBits=3, zeroExponent=15) <br/>
+    /// smallest non-zero value = 5.820766E-10 <br/>
+    /// largest value = 7.5161928E9 <br/>
     /// epsilon = 0.125
     /// </summary>
     public static byte FloatToByte315(float f)
@@ -129,7 +133,7 @@ public class SmallFloat
     }
 
     /// <summary>
-    /// Decode values encoded with {@link #longToInt4(long)}.
+    /// Decode values encoded with <see cref="LongToInt4(long)"/>.
     /// </summary>
     public static long Int4ToLong(int i)
     {
@@ -153,8 +157,8 @@ public class SmallFloat
     private static readonly int MAX_INT4 = LongToInt4(int.MaxValue);
     private static readonly int NUM_FREE_VALUES = 255 - MAX_INT4;
     /// <summary>
-    /// Encode an integer to a byte. It is built upon {@link #longToInt4(long)} and leverages the fact
-    /// that {@code longToInt4(int.MaxValue)} is less than 255 to encode low values more
+    /// Encode an integer to a byte. It is built upon <see cref="LongToInt4(long)"/> and leverages the fact
+    /// that <c>longToInt4(int.MaxValue)</c> is less than 255 to encode low values more
     /// accurately.
     /// </summary>
     public static byte IntToByte4(int i)
@@ -175,7 +179,7 @@ public class SmallFloat
     }
 
     /// <summary>
-    /// Decode values that have been encoded with {@link #intToByte4(int)}.
+    /// Decode values that have been encoded with <see cref="IntToByte4(int)"/>.
     /// </summary>
     public static int Byte4ToInt(byte b)
     {

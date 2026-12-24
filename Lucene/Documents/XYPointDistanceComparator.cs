@@ -5,6 +5,16 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Compares documents by distance from an origin point
+/// </para>
+/// <para>
+/// When the least competitive item on the priority queue changes (setBottom), we recompute a
+/// bounding box representing competitive distance to the top-N. Then in compareBottom, we can
+/// quickly reject hits based on bounding box alone without computing distance for every element.
+/// </para>
+/// </summary>
 internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldComparator
 {
     internal readonly string field;

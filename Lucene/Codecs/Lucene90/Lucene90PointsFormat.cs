@@ -3,6 +3,27 @@ using Lucene.Util.Bkd;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// <para>
+/// Lucene 9.0 point format, which encodes dimensional values in a block KD-tree structure for fast
+/// 1D range and N dimensional shape intersection filtering. See <see href="https://www.cs.duke.edu/~pankaj/publications/papers/bkd-sstd.pdf">this paper</see> for
+/// details.
+/// </para>
+/// <para>
+/// Data is stored across three files
+/// </para>
+/// <list type="bullet">
+/// <item><description>A .kdm file that records metadata about the fields, such as numbers of dimensions or
+///       numbers of bytes per dimension.</description></item>
+/// <item><description>A .kdi file that stores inner nodes of the tree.</description></item>
+/// <item><description>A .kdd file that stores leaf nodes, where most of the data lives.</description></item>
+/// </list>
+/// <para>
+/// See <see href="https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=173081898">this
+/// wiki</see> for detailed data structures of the three files.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90PointsFormat : PointsFormat
 {
     internal static readonly string DATA_CODEC_NAME = "Lucene90PointsFormatData";

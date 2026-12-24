@@ -2,6 +2,16 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.En;
 
+/// <summary>
+/// <para>
+/// Stemmer, implementing the Porter Stemming Algorithm
+/// </para>
+/// <para>
+/// The Stemmer class transforms a word into its root form. The input word can be provided a
+/// character at time (by calling add()), or at once by calling one of the various stem(something)
+/// methods.
+/// </para>
+/// </summary>
 internal class PorterStemmer
 {
     private char[] b;

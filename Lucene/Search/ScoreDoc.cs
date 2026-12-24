@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Holds one hit in <see cref="TopDocs"/>.
+/// </summary>
 public class ScoreDoc
 {
     /// <summary>
@@ -9,10 +12,10 @@ public class ScoreDoc
     /// <summary>
     /// A hit document's number.
     /// </summary>
-    /// <remarks>@seeStoredFields#document(int)</remarks>
+    /// <seealso cref="Lucene.Index.StoredFields.Document(int)"/>
     public int doc;
     /// <summary>
-    /// Only set by {@link TopDocs#merge}
+    /// Only set by <see cref="TopDocs.Merge(int, TopDocs[])"/>
     /// </summary>
     public int shardIndex;
     /// <summary>

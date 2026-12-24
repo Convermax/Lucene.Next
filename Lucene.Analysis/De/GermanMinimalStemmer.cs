@@ -1,5 +1,14 @@
 namespace Lucene.Analysis.De;
 
+/// <summary>
+/// <para>
+/// Minimal Stemmer for German.
+/// </para>
+/// <para>
+/// This stemmer implements the following algorithm: <i>Morphologie et recherche d'information</i>
+/// Jacques Savoy.
+/// </para>
+/// </summary>
 internal class GermanMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)

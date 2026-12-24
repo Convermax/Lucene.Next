@@ -4,6 +4,11 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>LinearFloatFunction</c> implements a linear function over another <see cref="Lucene.Queries.Function.ValueSource"/>.
+/// <br/>
+/// Normally Used as an argument to a <c>Lucene.Queries.Function.FunctionQuery</c>
+/// </summary>
 public class LinearFloatFunction : ValueSource
 {
     protected readonly ValueSource source;

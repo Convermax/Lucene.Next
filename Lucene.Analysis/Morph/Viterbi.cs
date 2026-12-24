@@ -6,6 +6,12 @@ using static Lucene.Analysis.Morph.Viterbi;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Performs <see href="https://en.wikipedia.org/wiki/Viterbi_algorithm">Viterbi algorithm</see> for
+/// morphological Tokenizers, which split texts by Hidden Markov Model or Conditional Random Fields.
+/// </summary>
+/// <typeparam name="T">output token class</typeparam>
+/// <typeparam name="U">position class</typeparam>
 public abstract class Viterbi<T, U>
     where T : Token
     where U : Viterbi.Position
@@ -390,8 +396,7 @@ public abstract class Viterbi<T, U>
     }
 
     /// <summary>
-    /// Remove duplicated tokens from the pending list; this is needed because {@link
-    /// #backtrace(Position, int)} and {@link #backtraceNBest(Position, boolean)} can add same tokens
+    /// Remove duplicated tokens from the pending list; this is needed because <see cref="Backtrace(Position, int)"/> and <see cref="BacktraceNBest(Position, bool)"/> can add same tokens
     /// to the list. Subclasses that support n-best paths should implement this method.
     /// </summary>
     protected virtual void FixupPendingList()
@@ -509,12 +514,19 @@ public abstract class Viterbi<T, U>
     }
 }
 
+/// <summary>
+/// Performs <see href="https://en.wikipedia.org/wiki/Viterbi_algorithm">Viterbi algorithm</see> for
+/// morphological Tokenizers, which split texts by Hidden Markov Model or Conditional Random Fields.
+/// </summary>
 public abstract class Viterbi
 {
     /// <summary>
+    /// <para>
     /// Holds all back pointers arriving to this position.
-    ///
-    /// <p>NOTE: This and subclasses must have no-arg constructor. See {@link WrappedPositionArray}.
+    /// </para>
+    /// <para>
+    /// NOTE: This and subclasses must have no-arg constructor. See <see cref="WrappedPositionArray{T}"/>.
+    /// </para>
     /// </summary>
     public class Position
     {

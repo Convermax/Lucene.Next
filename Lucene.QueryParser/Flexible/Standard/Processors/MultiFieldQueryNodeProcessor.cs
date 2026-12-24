@@ -17,6 +17,18 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor is used to expand terms so the query looks for the same term in different fields.
+/// It also boosts a query based on its field. <br/>
+/// <br/>
+/// This processor looks for every <see cref="FieldableNode"/> contained in the query node tree. If a
+/// <see cref="FieldableNode"/> is found, it checks if there is a <c>ConfigurationKeys.MULTI_FIELDS</c>
+/// defined in the <see cref="QueryConfigHandler"/>. If there is, the <see cref="FieldableNode"/> is cloned N
+/// times and the clones are added to a <see cref="BooleanQueryNode"/> together with the original node. N
+/// is defined by the number of fields that it will be expanded to. The <see cref="BooleanQueryNode"/> is
+/// returned.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.MULTI_FIELDS</c></remarks>
 public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private bool processChildren = true;

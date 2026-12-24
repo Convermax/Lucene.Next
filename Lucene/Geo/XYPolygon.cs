@@ -3,6 +3,9 @@ using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// Represents a polygon in cartesian space. You can construct the Polygon directly with <c>float[]</c>, <c>float[]</c> x, y arrays coordinates.
+/// </summary>
 public sealed class XYPolygon : XYGeometry
 {
     private readonly float[] x;

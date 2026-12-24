@@ -6,6 +6,17 @@ using static Lucene.Util.Hnsw.HnswUtil;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// Builder for HNSW graph. See <see cref="HnswGraph"/> for a gloss on the algorithm and the meaning of the
+/// hyper-parameters.
+/// </para>
+/// <para>
+/// Thread-safety: This class is NOT thread safe, it cannot be shared across threads, however, it
+/// IS safe for multiple HnswGraphBuilder to build the same graph, if the graph's size is known in
+/// the beginning (like when doing merge)
+/// </para>
+/// </summary>
 public class HnswGraphBuilder : HnswBuilder
 {
     /// <summary>
@@ -255,8 +266,8 @@ public class HnswGraphBuilder : HnswBuilder
     /// graph level has changed as well), we need to reinsert the node to the newly introduced levels
     /// (repeating step 2,3 for new levels) and again try to promote the node to entry node.
     /// </summary>
-    /// <param name = "eps0">If specified, we will use it as the entry points of search on level 0, is useful
-    ///     when you have some prior knowledge, e.g. in {@link MergingHnswGraphBuilder}</param>
+    /// <param name="eps0">If specified, we will use it as the entry points of search on level 0, is useful
+    ///     when you have some prior knowledge, e.g. in <see cref="MergingHnswGraphBuilder"/></param>
     private void AddGraphNodeInternal(int node, UpdateableRandomVectorScorer scorer, IntHashSet eps0)
     {
         if (frozen)
@@ -716,27 +727,31 @@ public class HnswGraphBuilder : HnswBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Fixes disconnected nodes at a specific level by performing graph searches from their existing
     /// neighbors to find additional connections.
-    ///
-    /// <p>For each disconnected node:
-    ///
-    /// <ol>
-    ///   <li>Use existing neighbors as entry points for graph search
-    ///   <li>Search the level to find candidate neighbors
-    ///   <li>Add diverse neighbors using the HNSW heuristic selection algorithm
-    /// </ol>
-    ///
-    /// <p>A node with no neighbors is instead connected from scratch via {@link #addConnections}.
-    ///
-    /// <p>When {@link #hnswLock} is set (concurrent repair) each node's existing neighbors are
+    /// </para>
+    /// <para>
+    /// For each disconnected node:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>Use existing neighbors as entry points for graph search</description></item>
+    /// <item><description>Search the level to find candidate neighbors</description></item>
+    /// <item><description>Add diverse neighbors using the HNSW heuristic selection algorithm</description></item>
+    /// </list>
+    /// <para>
+    /// A node with no neighbors is instead connected from scratch via <see cref="AddConnections"/>.
+    /// </para>
+    /// <para>
+    /// When <c>HnswLock</c> is set (concurrent repair) each node's existing neighbors are
     /// snapshot under its read lock, since another worker may be adding a reciprocal link into the
     /// same array.
+    /// </para>
     /// </summary>
-    /// <param name = "disconnectedNodes">node ordinals that need additional neighbors</param>
-    /// <param name = "level">the level at which to repair connections</param>
-    /// <param name = "scorer">vector similarity scorer for distance calculations</param>
-    /// <exception cref = "IOException">if an I/O error occurs during search operations</exception>
+    /// <param name="disconnectedNodes">node ordinals that need additional neighbors</param>
+    /// <param name="level">the level at which to repair connections</param>
+    /// <param name="scorer">vector similarity scorer for distance calculations</param>
+    /// <exception cref="IOException">if an I/O error occurs during search operations</exception>
     internal virtual void FixDisconnectedNodes(IntsRef disconnectedNodes, int level, UpdateableRandomVectorScorer scorer)
     {
         int beamWidth = beamCandidates.K();
@@ -795,20 +810,22 @@ public class HnswGraphBuilder : HnswBuilder
     }
 
     /// <summary>
+    /// <para>
     /// Adds connections for an existing node at a specific level in the graph hierarchy.
-    ///
-    /// <p>The process involves:
-    ///
-    /// <ol>
-    ///   <li>Navigate down from the top level to find the closest node at the target level
-    ///   <li>Perform a full search at the target level to find neighbors
-    ///   <li>Add diverse neighbors using the HNSW heuristic selection
-    /// </ol>
+    /// </para>
+    /// <para>
+    /// The process involves:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>Navigate down from the top level to find the closest node at the target level</description></item>
+    /// <item><description>Perform a full search at the target level to find neighbors</description></item>
+    /// <item><description>Add diverse neighbors using the HNSW heuristic selection</description></item>
+    /// </list>
     /// </summary>
-    /// <param name = "node">the node ordinal to add connections for</param>
-    /// <param name = "targetLevel">the level to add connections at</param>
-    /// <param name = "scorer">vector similarity scorer for distance calculations</param>
-    /// <exception cref = "IOException">if an I/O error occurs during search or neighbor addition</exception>
+    /// <param name="node">the node ordinal to add connections for</param>
+    /// <param name="targetLevel">the level to add connections at</param>
+    /// <param name="scorer">vector similarity scorer for distance calculations</param>
+    /// <exception cref="IOException">if an I/O error occurs during search or neighbor addition</exception>
     internal virtual void AddConnections(int node, int targetLevel, UpdateableRandomVectorScorer scorer)
     {
         int beamWidth = beamCandidates.K();
@@ -834,9 +851,12 @@ public class HnswGraphBuilder : HnswBuilder
     }
 
     /// <summary>
+    /// <para>
     /// A restricted, specialized knnCollector that can be used when building a graph.
-    ///
-    /// <p>Does not support TopDocs
+    /// </para>
+    /// <para>
+    /// Does not support TopDocs
+    /// </para>
     /// </summary>
     public sealed class GraphBuilderKnnCollector : KnnCollector
     {

@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Normalizes token text to lower case.
+/// </summary>
 public class LowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

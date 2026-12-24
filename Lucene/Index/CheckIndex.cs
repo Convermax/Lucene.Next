@@ -15,6 +15,17 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Basic tool and API to check the health of an index and write a new segments file that removes
+/// reference to problematic segments.
+/// </para>
+/// <para>
+/// As this tool checks every byte in the index, on a large index it can take quite a long time to
+/// run.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class CheckIndex : IDisposable
 {
     private readonly Directory dir;
@@ -23,9 +34,9 @@ public sealed class CheckIndex : IDisposable
     private TextWriter infoStream;
     private volatile bool closed;
     /// <summary>
-    /// Returned from {@link #checkIndex()} detailing the health and status of the index.
+    /// Returned from <see cref="CheckIndex"/> detailing the health and status of the index.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Status
     {
         internal Status()
@@ -42,8 +53,7 @@ public sealed class CheckIndex : IDisposable
         public bool missingSegments;
 
         /// <summary>
-        /// Name of the segment whose {@code .si} file could not be read, when that is why {@link
-        /// #missingSegments} is set; null when the commit point itself could not be parsed far enough to
+        /// Name of the segment whose <c>.si</c> file could not be read, when that is why <c>MissingSegments</c> is set; null when the commit point itself could not be parsed far enough to
         /// name a segment.
         /// </summary>
         public string brokenSegmentName;
@@ -59,14 +69,14 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Empty unless you passed specific segments list to check as optional 3rd argument.
         /// </summary>
-        /// <remarks>@seeCheckIndex#checkIndex(List)</remarks>
+        /// <seealso cref="CheckIndex.CheckIndex(Directory)"/>
         public IList<string> segmentsChecked = new List<string>();
         /// <summary>
         /// True if the index was created with a newer version of Lucene than the CheckIndex tool.
         /// </summary>
         public bool toolOutOfDate;
         /// <summary>
-        /// List of {@link SegmentInfoStatus} instances, detailing status of each segment.
+        /// List of <see cref="SegmentInfoStatus"/> instances, detailing status of each segment.
         /// </summary>
         public IList<SegmentInfoStatus> segmentInfos = new List<SegmentInfoStatus>();
         /// <summary>
@@ -75,7 +85,7 @@ public sealed class CheckIndex : IDisposable
         public Directory dir;
         /// <summary>
         /// SegmentInfos instance containing only segments that had no problems (this is used with the
-        /// {@link CheckIndex#exorciseIndex} method to repair the index).
+        /// <see cref="CheckIndex.ExorciseIndex"/> method to repair the index).
         /// </summary>
         internal SegmentInfos newSegments;
         /// <summary>
@@ -87,7 +97,7 @@ public sealed class CheckIndex : IDisposable
         /// </summary>
         public int numBadSegments;
         /// <summary>
-        /// True if we checked only specific segments ({@link #checkIndex(List)} was called with non-null
+        /// True if we checked only specific segments (<c>CheckIndex(IList)</c> was called with non-null
         /// argument).
         /// </summary>
         public bool partial;
@@ -104,9 +114,9 @@ public sealed class CheckIndex : IDisposable
         /// </summary>
         public IDictionary<string, string> userData;
         /// <summary>
-        /// Holds the status of each segment in the index. See {@link #segmentInfos}.
+        /// Holds the status of each segment in the index. See <c>SegmentInfos</c>.
         /// </summary>
-        /// <remarks>@lucene.experimental</remarks>
+        /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public class SegmentInfoStatus
         {
             internal SegmentInfoStatus()
@@ -300,7 +310,7 @@ public sealed class CheckIndex : IDisposable
             public Exception error;
             /// <summary>
             /// Holds details of block allocations in the block tree terms dictionary (this is only set if
-            /// the {@link PostingsFormat} for this segment uses block tree).
+            /// the <see cref="PostingsFormat"/> for this segment uses block tree).
             /// </summary>
             public Dictionary<string, object> blockTreeStats = null;
         }
@@ -547,7 +557,7 @@ public sealed class CheckIndex : IDisposable
     private int level;
     /// <summary>
     /// Sets Level, the higher the value, the more additional checks are performed. This will likely
-    /// drastically increase time it takes to run CheckIndex! See {@link Level}
+    /// drastically increase time it takes to run CheckIndex! See <see cref="Level"/>
     /// </summary>
     public void SetLevel(int v)
     {
@@ -556,7 +566,7 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// See {@link #setLevel}.
+    /// See <see cref="SetLevel"/>.
     /// </summary>
     public int GetLevel()
     {
@@ -574,7 +584,7 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// See {@link #setFailFast}.
+    /// See <see cref="SetFailFast"/>.
     /// </summary>
     public bool GetFailFast()
     {
@@ -607,7 +617,7 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// Set infoStream where messages should go. See {@link #setInfoStream(PrintStream,boolean)}.
+    /// Set infoStream where messages should go. See <see cref="SetInfoStream(TextWriter, bool)"/>.
     /// </summary>
     public void SetInfoStream(TextWriter @out)
     {
@@ -631,12 +641,16 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// Returns a {@link Status} instance detailing the state of the index.
-    ///
-    /// <p>As this method checks every byte in the index, on a large index it can take quite a long
+    /// <para>
+    /// Returns a <see cref="Status"/> instance detailing the state of the index.
+    /// </para>
+    /// <para>
+    /// As this method checks every byte in the index, on a large index it can take quite a long
     /// time to run.
-    ///
-    /// <p><b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
+    /// </para>
     /// </summary>
     public Status DoCheckIndex()
     {
@@ -644,11 +658,15 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// Returns a {@link Status} instance detailing the state of the index.
+    /// Returns a <see cref="Status"/> instance detailing the state of the index.
     /// </summary>
-    /// <param name = "onlySegments">list of specific segment names to check
-    ///     <p>As this method checks every byte in the specified segments, on a large index it can take
-    ///     quite a long time to run.</param>
+    /// <param name="onlySegments"><para>
+    /// list of specific segment names to check
+    /// </para>
+    /// <para>
+    /// As this method checks every byte in the specified segments, on a large index it can take
+    ///     quite a long time to run.
+    /// </para></param>
     public Status DoCheckIndex(IList<string> onlySegments)
     {
         ExecutorService executorService = null;
@@ -688,11 +706,15 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// Returns a {@link Status} instance detailing the state of the index.
-    ///
-    /// <p>This method allows caller to pass in customized ExecutorService to speed up the check.
-    ///
-    /// <p><b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
+    /// <para>
+    /// Returns a <see cref="Status"/> instance detailing the state of the index.
+    /// </para>
+    /// <para>
+    /// This method allows caller to pass in customized ExecutorService to speed up the check.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
+    /// </para>
     /// </summary>
     public Status DoCheckIndex(IList<string> onlySegments, ExecutorService executorService)
     {
@@ -1424,10 +1446,12 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// Returns the cardinality of the given {@code Bits}.
-    ///
-    /// <p>This method processes bits in batches of 1024 using {@link Bits#applyMask} and {@link
-    /// FixedBitSet#cardinality}, which is faster than checking bits one by one.
+    /// <para>
+    /// Returns the cardinality of the given <c>Bits</c>.
+    /// </para>
+    /// <para>
+    /// This method processes bits in batches of 1024 using <c>Bits.ApplyMask</c> and <c>FixedBitSet.Cardinality</c>, which is faster than checking bits one by one.
+    /// </para>
     /// </summary>
     internal static int BitsCardinality(Bits bits)
     {
@@ -2547,7 +2571,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// For use in tests only.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal static void CheckImpacts(Impacts impacts, int lastTarget)
     {
         int numLevels = impacts.NumLevels();
@@ -3153,7 +3177,7 @@ public sealed class CheckIndex : IDisposable
     /// Walks the entire N-dimensional points space, verifying that all points fall within the last
     /// cell's boundaries.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class VerifyPointsVisitor : PointValues.IntersectVisitor
     {
         private long pointCountSeen;
@@ -4222,12 +4246,15 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
-    /// Repairs the index using previously returned result from {@link #checkIndex}. Note that this
+    /// <para>
+    /// Repairs the index using previously returned result from <see cref="CheckIndex"/>. Note that this
     /// does not remove any of the unreferenced files after it's done; you must separately open an
-    /// {@link IndexWriter}, which deletes unreferenced files when it's created.
-    ///
-    /// <p><b>WARNING</b>: this writes a new segments file into the index, effectively removing all
+    /// <see cref="IndexWriter"/>, which deletes unreferenced files when it's created.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: this writes a new segments file into the index, effectively removing all
     /// documents in broken segments from the index. BE CAREFUL.
+    /// </para>
     /// </summary>
     public void ExorciseIndex(Status result)
     {
@@ -4259,36 +4286,34 @@ public sealed class CheckIndex : IDisposable
         return assertsOn;
     }
 
-    /// <summary>
-    /// Command-line interface to check and exorcise corrupt segments from an index.
-    ///
-    /// <p>Run it like this:
-    ///
-    /// <pre>
-    /// java -ea:lucene... lucene.index.CheckIndex pathToIndex [-exorcise] [-verbose] [-segment X] [-segment Y]
-    /// </pre>
-    ///
-    /// <ul>
-    ///   <li><code>-exorcise</code>: actually write a new segments_N file, removing any problematic
-    ///       segments. *LOSES DATA*
-    ///   <li><code>-segment X</code>: only check the specified segment(s). This can be specified
-    ///       multiple times, to check more than one segment: <code>-segment _2 * -segment _a</code>.
-    ///       You can't use this with the -exorcise option.
-    /// </ul>
-    ///
-    /// <p><b>WARNING</b>: <code>-exorcise</code> should only be used on an emergency basis as it will
-    /// cause documents (perhaps many) to be permanently removed from the index. Always make a backup
-    /// copy of your index before running this! Do not run this tool on an index that is actively being
-    /// written to. You have been warned!
-    ///
-    /// <p>Run without -exorcise, this tool will open the index, report version information and report
-    /// any exceptions it hits and what action it would take if -exorcise were specified. With
-    /// -exorcise, this tool will remove any segments that have issues and write a new segments_N file.
-    /// This means all documents contained in the affected segments will be removed.
-    ///
-    /// <p>This tool exits with exit code 1 if the index cannot be opened or has any corruption, else
-    /// 0.
-    /// </summary>
+    // Command-line interface to check and exorcise corrupt segments from an index.
+    //
+    // <p>Run it like this:
+    //
+    // <pre>
+    // java -ea:lucene... lucene.index.CheckIndex pathToIndex [-exorcise] [-verbose] [-segment X] [-segment Y]
+    // </pre>
+    //
+    // <ul>
+    //   <li><code>-exorcise</code>: actually write a new segments_N file, removing any problematic
+    //       segments. *LOSES DATA*
+    //   <li><code>-segment X</code>: only check the specified segment(s). This can be specified
+    //       multiple times, to check more than one segment: <code>-segment _2 * -segment _a</code>.
+    //       You can't use this with the -exorcise option.
+    // </ul>
+    //
+    // <p><b>WARNING</b>: <code>-exorcise</code> should only be used on an emergency basis as it will
+    // cause documents (perhaps many) to be permanently removed from the index. Always make a backup
+    // copy of your index before running this! Do not run this tool on an index that is actively being
+    // written to. You have been warned!
+    //
+    // <p>Run without -exorcise, this tool will open the index, report version information and report
+    // any exceptions it hits and what action it would take if -exorcise were specified. With
+    // -exorcise, this tool will remove any segments that have issues and write a new segments_N file.
+    // This means all documents contained in the affected segments will be removed.
+    //
+    // <p>This tool exits with exit code 1 if the index cannot be opened or has any corruption, else
+    // 0.
     //public static void Main(string[] args)
     //{
     //    int exitCode = DoMain(args);
@@ -4437,9 +4462,9 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Parse command line args into fields
     /// </summary>
-    /// <param name = "args">The command line arguments</param>
+    /// <param name="args">The command line arguments</param>
     /// <returns>An Options struct</returns>
-    /// <exception cref = "IllegalArgumentException">if any of the CLI args are invalid</exception>
+    /// <exception cref="ArgumentException">if any of the CLI args are invalid</exception>
     [SuppressForbidden(reason: "System.err required: command line tool")]
     public static Options ParseOptions(string[] args)
     {

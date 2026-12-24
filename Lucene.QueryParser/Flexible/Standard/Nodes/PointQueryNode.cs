@@ -16,18 +16,21 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// This query node represents a field query that holds a point value. It is similar to <see cref="FieldQueryNode"/>, however the <c>GetValue()</c> returns a <see cref="Number"/>.
+/// </summary>
+/// <seealso cref="PointsConfig"/>
 public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
 {
     private NumberFormat numberFormat;
     private ICharSequence field;
     private Number value;
     /// <summary>
-    /// Creates a {@link PointQueryNode} object using the given field, {@link Number} value and {@link
-    /// NumberFormat} used to convert the value to {@link String}.
+    /// Creates a <see cref="Lucene.QueryParsers.Flexible.Standard.Nodes.PointQueryNode"/> object using the given field, <see cref="Number"/> value and <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
     /// </summary>
-    /// <param name = "field">the field associated with this query node</param>
-    /// <param name = "value">the value hold by this node</param>
-    /// <param name = "numberFormat">the {@link NumberFormat} used to convert the value to {@link String}</param>
+    /// <param name="field">the field associated with this query node</param>
+    /// <param name="value">the value hold by this node</param>
+    /// <param name="numberFormat">the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></param>
     public PointQueryNode(ICharSequence field, Number value, NumberFormat numberFormat) : base()
     {
         SetNumberFormat(numberFormat);
@@ -71,25 +74,25 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
     }
 
     /// <summary>
-    /// Sets the {@link NumberFormat} used to convert the value to {@link String}.
+    /// Sets the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
     /// </summary>
-    /// <param name = "format">the {@link NumberFormat} used to convert the value to {@link String}</param>
+    /// <param name="format">the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></param>
     public virtual void SetNumberFormat(NumberFormat format)
     {
         this.numberFormat = format;
     }
 
     /// <summary>
-    /// Returns the {@link NumberFormat} used to convert the value to {@link String}.
+    /// Returns the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
     /// </summary>
-    /// <returns>the {@link NumberFormat} used to convert the value to {@link String}</returns>
+    /// <returns>the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></returns>
     public virtual NumberFormat GetNumberFormat()
     {
         return this.numberFormat;
     }
 
     /// <summary>
-    /// Returns the numeric value as {@link Number}.
+    /// Returns the numeric value as <see cref="Number"/>.
     /// </summary>
     /// <returns>the numeric value</returns>
     public virtual Number GetValue()

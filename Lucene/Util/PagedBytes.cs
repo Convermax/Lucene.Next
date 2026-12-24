@@ -3,6 +3,11 @@ using Lucene.Store;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Represents a logical byte[] as a series of pages. You can write-once into the logical byte[]
+/// (append only), using copy, and then retrieve slices (BytesRef) into it using fill.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class PagedBytes : Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
@@ -21,7 +26,7 @@ public sealed class PagedBytes : Accountable
     /// <summary>
     /// Provides methods to read BytesRefs from a frozen PagedBytes.
     /// </summary>
-    /// <remarks>@see#freeze</remarks>
+    /// <seealso cref="Freeze"/>
     public sealed class Reader : Accountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Reader));
@@ -40,13 +45,16 @@ public sealed class PagedBytes : Accountable
         }
 
         /// <summary>
-        /// Gets a slice out of {@link PagedBytes} starting at <i>start</i> with a given length. Iff the
+        /// <para>
+        /// Gets a slice out of <see cref="PagedBytes"/> starting at <i>start</i> with a given length. Iff the
         /// slice spans across a block border this method will allocate sufficient resources and copy the
         /// paged data.
-        ///
-        /// <p>Slices spanning more than two blocks are not supported.
+        /// </para>
+        /// <para>
+        /// Slices spanning more than two blocks are not supported.
+        /// </para>
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         public void FillSlice(BytesRef b, long start, int length)
         {
             if (Asserts.Enabled && !(length >= 0))
@@ -80,7 +88,7 @@ public sealed class PagedBytes : Accountable
         /// <summary>
         /// Get the byte at the given offset.
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         public byte GetByte(long o)
         {
             int index = (int)(o >> blockBits);
@@ -88,13 +96,16 @@ public sealed class PagedBytes : Accountable
             return blocks[index][offset];
         }
 
+        // TODO: this really needs to be refactored into fieldcacheimpl
         /// <summary>
+        /// <para>
         /// Reads length as 1 or 2 byte vInt prefix, starting at <i>start</i>.
-        ///
-        /// <p><b>Note:</b> this method does not support slices spanning across block borders.
+        /// </para>
+        /// <para>
+        /// <b>Note:</b> this method does not support slices spanning across block borders.
+        /// </para>
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
-         // TODO: this really needs to be refactored into fieldcacheimpl
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         public void Fill(BytesRef b, long start)
         {
             int index = (int)(start >> blockBits);
@@ -277,10 +288,10 @@ public sealed class PagedBytes : Accountable
         return size;
     }
 
+    // TODO: this really needs to be refactored into fieldcacheimpl!
     /// <summary>
     /// Copy bytes in, writing the length as a 1 or 2 byte vInt prefix.
     /// </summary>
-     // TODO: this really needs to be refactored into fieldcacheimpl!
     public long CopyUsingLengthPrefix(BytesRef bytes)
     {
         if (bytes.length >= 32768)
@@ -323,7 +334,7 @@ public sealed class PagedBytes : Accountable
     /// <summary>
     /// Input that transparently iterates over pages
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public sealed class PagedBytesDataInput : DataInput
     {
         private int currentBlockIndex;
@@ -351,7 +362,7 @@ public sealed class PagedBytes : Accountable
         }
 
         /// <summary>
-        /// Seek to a position previously obtained from {@link #getPosition}.
+        /// Seek to a position previously obtained from <see cref="GetPosition"/>.
         /// </summary>
         public void SetPosition(long pos)
         {
@@ -419,7 +430,7 @@ public sealed class PagedBytes : Accountable
     /// <summary>
     /// Output that transparently spills to new pages as necessary
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public sealed class PagedBytesDataOutput : DataOutput
     {
         public override void WriteByte(byte b)

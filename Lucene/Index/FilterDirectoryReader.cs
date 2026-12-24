@@ -1,10 +1,22 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A FilterDirectoryReader wraps another DirectoryReader, allowing implementations to transform or
+/// extend it.
+/// </para>
+/// <para>
+/// Subclasses should implement doWrapDirectoryReader to return an instance of the subclass.
+/// </para>
+/// <para>
+/// If the subclass wants to wrap the DirectoryReader's subreaders, it should also implement a
+/// SubReaderWrapper subclass, and pass an instance to its super constructor.
+/// </para>
+/// </summary>
 public abstract class FilterDirectoryReader : DirectoryReader
 {
     /// <summary>
-    /// Get the wrapped instance by <code>reader</code> as long as this reader is an instance of {@link
-    /// FilterDirectoryReader}.
+    /// Get the wrapped instance by <c>reader</c> as long as this reader is an instance of <see cref="Lucene.Index.FilterDirectoryReader"/>.
     /// </summary>
     public static DirectoryReader Unwrap(DirectoryReader reader)
     {
@@ -74,12 +86,15 @@ public abstract class FilterDirectoryReader : DirectoryReader
     }
 
     /// <summary>
+    /// <para>
     /// Called by the doOpenIfChanged() methods to return a new wrapped DirectoryReader.
-    ///
-    /// <p>Implementations should just return an instantiation of themselves, wrapping the passed in
+    /// </para>
+    /// <para>
+    /// Implementations should just return an instantiation of themselves, wrapping the passed in
     /// DirectoryReader.
+    /// </para>
     /// </summary>
-    /// <param name = "in">the DirectoryReader to wrap</param>
+    /// <param name="in">the DirectoryReader to wrap</param>
     /// <returns>the wrapped DirectoryReader</returns>
     protected abstract DirectoryReader DoWrapDirectoryReader(DirectoryReader @in);
     private DirectoryReader WrapDirectoryReader(DirectoryReader @in)
@@ -138,7 +153,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
     }
 
     /// <summary>
-    /// Returns the wrapped {@link DirectoryReader}.
+    /// Returns the wrapped <see cref="Lucene.Index.DirectoryReader"/>.
     /// </summary>
     public virtual DirectoryReader GetDelegate()
     {

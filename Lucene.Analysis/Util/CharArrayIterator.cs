@@ -1,5 +1,9 @@
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// A CharacterIterator used internally for use with <see cref="BreakIterator"/>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class CharArrayIterator : CharacterIterator
 {
     private char[] array;
@@ -118,8 +122,7 @@ public abstract class CharArrayIterator : CharacterIterator
     }
 
     /// <summary>
-    /// Create a new CharArrayIterator that works around JRE bugs in a manner suitable for {@link
-    /// BreakIterator#getSentenceInstance()}
+    /// Create a new CharArrayIterator that works around JRE bugs in a manner suitable for <c>BreakIterator.GetSentenceInstance()</c>
     /// </summary>
     public static CharArrayIterator NewSentenceInstance()
     {
@@ -154,8 +157,7 @@ public abstract class CharArrayIterator : CharacterIterator
     }
 
     /// <summary>
-    /// Create a new CharArrayIterator that works around JRE bugs in a manner suitable for {@link
-    /// BreakIterator#getWordInstance()}
+    /// Create a new CharArrayIterator that works around JRE bugs in a manner suitable for <c>BreakIterator.GetWordInstance()</c>
     /// </summary>
     public static CharArrayIterator NewWordInstance()
     {

@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A constant-scoring <see cref="Scorer"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class ConstantScoreScorer : Scorer
 {
     private class DocIdSetIteratorWrapper : DocIdSetIterator
@@ -68,12 +72,12 @@ public sealed class ConstantScoreScorer : Scorer
     private readonly TwoPhaseIterator twoPhaseIterator;
     private readonly DocIdSetIterator disi;
     /// <summary>
-    /// Constructor based on a {@link DocIdSetIterator} which will be used to drive iteration. Two
+    /// Constructor based on a <see cref="DocIdSetIterator"/> which will be used to drive iteration. Two
     /// phase iteration will not be supported.
     /// </summary>
-    /// <param name = "score">the score to return on each document</param>
-    /// <param name = "scoreMode">the score mode</param>
-    /// <param name = "disi">the iterator that defines matching documents</param>
+    /// <param name="score">the score to return on each document</param>
+    /// <param name="scoreMode">the score mode</param>
+    /// <param name="disi">the iterator that defines matching documents</param>
     public ConstantScoreScorer(float score, ScoreMode scoreMode, DocIdSetIterator disi)
     {
         this.score = score;
@@ -86,12 +90,12 @@ public sealed class ConstantScoreScorer : Scorer
     }
 
     /// <summary>
-    /// Constructor based on a {@link TwoPhaseIterator}. In that case the {@link Scorer} will support
+    /// Constructor based on a <see cref="Lucene.Search.TwoPhaseIterator"/>. In that case the <see cref="Scorer"/> will support
     /// two-phase iteration.
     /// </summary>
-    /// <param name = "score">the score to return on each document</param>
-    /// <param name = "scoreMode">the score mode</param>
-    /// <param name = "twoPhaseIterator">the iterator that defines matching documents</param>
+    /// <param name="score">the score to return on each document</param>
+    /// <param name="scoreMode">the score mode</param>
+    /// <param name="twoPhaseIterator">the iterator that defines matching documents</param>
     public ConstantScoreScorer(float score, ScoreMode scoreMode, TwoPhaseIterator twoPhaseIterator)
     {
         this.score = score;

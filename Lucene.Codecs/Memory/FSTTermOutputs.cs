@@ -5,6 +5,10 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Memory;
 
+/// <summary>
+/// An FST <see cref="Outputs{T}"/> implementation for <see cref="FSTTermsWriter"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 {
     private static readonly TermData NO_OUTPUT = new TermData();

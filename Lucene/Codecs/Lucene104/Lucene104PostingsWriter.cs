@@ -7,6 +7,9 @@ using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Writer for <see cref="Lucene104PostingsFormat"/>.
+/// </summary>
 public class Lucene104PostingsWriter : PushPostingsWriterBase
 {
     internal static readonly IntBlockTermState EMPTY_STATE = new IntBlockTermState();
@@ -58,21 +61,21 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     /// <summary>
     /// Output for a single block. This is useful to be able to prepend skip data before each block,
     /// which can only be computed once the block is encoded. The content is then typically copied to
-    /// {@link #level1Output}.
+    /// <c>Level1Output</c>.
     /// </summary>
     private readonly ByteBuffersDataOutput level0Output = ByteBuffersDataOutput.NewResettableInstance();
     /// <summary>
     /// Output for groups of 32 blocks. This is useful to prepend skip data for these 32 blocks, which
     /// can only be done once we have encoded these 32 blocks. The content is then typically copied to
-    /// {@link #docCount}.
+    /// <c>DocCount</c>.
     /// </summary>
     private readonly ByteBuffersDataOutput level1Output = ByteBuffersDataOutput.NewResettableInstance();
+    // Since we use a bit set when it's more storage-efficient, the bit set cannot have more than
+    // BLOCK_SIZE*32 bits, which is the maximum possible storage requirement with FOR.
     /// <summary>
     /// Reusable FixedBitSet, for dense blocks that are more efficiently stored by storing them as a
     /// bit set than as packed deltas.
     /// </summary>
-     // Since we use a bit set when it's more storage-efficient, the bit set cannot have more than
-    // BLOCK_SIZE*32 bits, which is the maximum possible storage requirement with FOR.
     private readonly FixedBitSet spareBitSet = new FixedBitSet(BLOCK_SIZE * (sizeof(int) * 8));
     /// <summary>
     /// Sole public constructor.
@@ -336,9 +339,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         WriteVLong15(@out, v);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#writeVInt15(DataOutput, int)</remarks>
+    /// <seealso cref="WriteVInt15(DataOutput, int)"/>
     internal static void WriteVLong15(DataOutput @out, long v)
     {
         if (Asserts.Enabled && !(v >= 0))

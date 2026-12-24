@@ -2,6 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Factory for prohibited clauses
+/// </summary>
 public class NotQuery : ComposedQuery
 {
     public NotQuery(IList<SrndQuery> queries, string opName) : base(queries, true, opName)

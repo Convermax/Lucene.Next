@@ -13,6 +13,11 @@ using System.Diagnostics;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// Simple standalone tool that forever acquires and releases a lock using a specific <see cref="LockFactory"/>. Run without any args to see usage.
+/// </summary>
+/// <seealso cref="VerifyingLockFactory"/>
+/// <seealso cref="LockVerifyServer"/>
 public class LockStressTest
 {
     internal static readonly string LOCK_FILE_NAME = "test.lock";

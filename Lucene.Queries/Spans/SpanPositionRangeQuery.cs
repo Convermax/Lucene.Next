@@ -4,6 +4,15 @@ using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// <para>
+/// Checks to see if the <c>GetMatch()</c> lies between a start and end position
+/// </para>
+/// <para>
+/// See <see cref="SpanFirstQuery"/> for a derivation that is optimized for the case where start
+/// position is 0.
+/// </para>
+/// </summary>
 public class SpanPositionRangeQuery : SpanPositionCheckQuery
 {
     protected int start;

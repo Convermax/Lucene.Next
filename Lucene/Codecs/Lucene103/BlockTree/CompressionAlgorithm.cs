@@ -3,6 +3,9 @@ using Lucene.Util.Compress;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// Compression algorithm used for suffixes of a block of terms.
+/// </summary>
 internal enum CompressionAlgorithm
 {
     // NO_COMPRESSION(0x00) {
@@ -44,10 +47,10 @@ internal static class CompressionAlgorithmStatics
             BY_CODE[(int)alg] = alg;
         }
     }
-    /**
-     * Look up a {@link CompressionAlgorithm} by its {@link CompressionAlgorithm#code}.
-     */
-
+    /// <summary>
+    /// /**
+    /// Look up a <see cref="CompressionAlgorithm"/> by its <c>CompressionAlgorithm.Code</c>.
+    /// </summary>
     public static CompressionAlgorithm ByCode(int code)
     {
         if (code < 0 || code >= BY_CODE.Length)

@@ -4,6 +4,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.FunctionValues"/> implementation which supports retrieving double values.
+/// Implementations can control how the double values are loaded through <c>DoubleVal(int)</c>}
+/// </summary>
 public abstract class DoubleDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

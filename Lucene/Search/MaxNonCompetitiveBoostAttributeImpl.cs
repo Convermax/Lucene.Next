@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Implementation class for <see cref="MaxNonCompetitiveBoostAttribute"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class MaxNonCompetitiveBoostAttributeImpl : AttributeImpl, MaxNonCompetitiveBoostAttribute
 {
     private float maxNonCompetitiveBoost = float.NegativeInfinity;

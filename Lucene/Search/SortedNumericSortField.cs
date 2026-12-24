@@ -12,6 +12,23 @@ using FloatComparator = Lucene.Search.Comparators.FloatComparator;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// SortField for <see cref="SortedNumericDocValues"/>.
+/// </para>
+/// <para>
+/// A SortedNumericDocValues contains multiple values for a field, so sorting with this technique
+/// "selects" a value as the representative sort value for the document.
+/// </para>
+/// <para>
+/// By default, the minimum value in the list is selected as the sort value, but this can be
+/// customized.
+/// </para>
+/// <para>
+/// Like sorting by string, this also supports sorting missing values as first or last, via <see cref="SortField.STRING_FIRST"/> or <see cref="SortField.STRING_LAST"/>.
+/// </para>
+/// </summary>
+/// <seealso cref="SortedNumericSelector"/>
 public class SortedNumericSortField : SortField
 {
     private readonly SortedNumericSelector.Type selector;

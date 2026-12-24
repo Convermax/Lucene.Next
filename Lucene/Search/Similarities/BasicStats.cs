@@ -1,5 +1,9 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Stores all statistics commonly used ranking methods.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BasicStats
 {
     internal readonly string field;
@@ -57,7 +61,7 @@ public class BasicStats
     /// <summary>
     /// Returns the total number of tokens in the field.
     /// </summary>
-    /// <remarks>@seeTerms#getSumTotalTermFreq()</remarks>
+    /// <seealso cref="Lucene.Index.Terms.GetSumTotalTermFreq()"/>
     public virtual long GetNumberOfFieldTokens()
     {
         return numberOfFieldTokens;
@@ -66,7 +70,7 @@ public class BasicStats
     /// <summary>
     /// Sets the total number of tokens in the field.
     /// </summary>
-    /// <remarks>@seeTerms#getSumTotalTermFreq()</remarks>
+    /// <seealso cref="Lucene.Index.Terms.GetSumTotalTermFreq()"/>
     public virtual void SetNumberOfFieldTokens(long numberOfFieldTokens)
     {
         this.numberOfFieldTokens = numberOfFieldTokens;

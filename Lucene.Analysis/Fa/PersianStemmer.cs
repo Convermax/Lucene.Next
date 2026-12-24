@@ -2,6 +2,21 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// <para>
+/// Stemmer for Persian.
+/// </para>
+/// <para>
+/// Stemming is done in-place for efficiency, operating on a termbuffer.
+/// </para>
+/// <para>
+/// Stemming is defined as:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Removal of attached definite article, conjunction, and prepositions.</description></item>
+/// <item><description>Stemming of common suffixes.</description></item>
+/// </list>
+/// </summary>
 internal class PersianStemmer
 {
     private static readonly char ALEF = 'ا';

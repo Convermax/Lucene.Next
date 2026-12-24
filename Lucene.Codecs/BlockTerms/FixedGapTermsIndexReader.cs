@@ -5,6 +5,11 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// TermsIndexReader for simple every Nth terms indexes.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="FixedGapTermsIndexWriter"/>
 public class FixedGapTermsIndexReader : TermsIndexReaderBase
 {
     // NOTE: long is overkill here, but we use this in a

@@ -2,16 +2,20 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// A wrapper for <see cref="MergePolicy"/> instances.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
 {
     /// <summary>
-    /// The wrapped {@link MergePolicy}.
+    /// The wrapped <see cref="MergePolicy"/>.
     /// </summary>
     protected readonly MergePolicy @in;
     /// <summary>
     /// Creates a new filter merge policy instance wrapping another.
     /// </summary>
-    /// <param name = "in">the wrapped {@link MergePolicy}</param>
+    /// <param name="in">the wrapped <see cref="MergePolicy"/></param>
     public FilterMergePolicy(MergePolicy @in)
     {
         this.@in = @in;

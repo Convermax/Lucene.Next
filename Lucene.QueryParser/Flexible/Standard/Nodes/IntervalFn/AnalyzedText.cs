@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.AnalyzedText(string, Analyzer, string, int, bool)</c>.
+/// </summary>
 public class AnalyzedText : IntervalFunction
 {
     private readonly string term;

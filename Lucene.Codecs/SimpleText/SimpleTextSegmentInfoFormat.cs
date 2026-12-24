@@ -7,6 +7,15 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// plain text segments file format.
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 {
     internal static readonly BytesRef SI_VERSION = new BytesRef("    version ");

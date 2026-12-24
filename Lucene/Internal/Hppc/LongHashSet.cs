@@ -4,6 +4,19 @@ using static Lucene.Internal.Hppc.HashContainers;
 
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// <para>
+/// A hash set of <c>long</c>s, implemented using open addressing with linear probing for
+/// collision resolution.
+/// </para>
+/// <para>
+/// Mostly forked and trimmed from com.carrotsearch.hppc.LongHashSet
+/// </para>
+/// <para>
+/// github: https://github.com/carrotsearch/hppc release 0.10.0
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongHashSet));
@@ -14,17 +27,15 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any.
     /// </summary>
-    /// <remarks>
-    /// @see#size()
-    /// @see#hasEmptyKey
-    /// </remarks>
+    /// <seealso cref="Size()"/>
+    /// <remarks>See <c>HasEmptyKey</c></remarks>
     protected int assigned;
     /// <summary>
-    /// Mask for slot scans in {@link #keys}.
+    /// Mask for slot scans in <c>Keys</c>.
     /// </summary>
     protected int mask;
     /// <summary>
-    /// Expand (rehash) {@link #keys} when {@link #assigned} hits this value.
+    /// Expand (rehash) <c>Keys</c> when <c>Assigned</c> hits this value.
     /// </summary>
     protected int resizeAt;
     /// <summary>
@@ -32,7 +43,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// </summary>
     protected bool hasEmptyKey;
     /// <summary>
-    /// The load factor for {@link #keys}.
+    /// The load factor for <c>Keys</c>.
     /// </summary>
     protected double loadFactor;
     /// <summary>
@@ -58,10 +69,10 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// <summary>
     /// New instance with the provided defaults.
     /// </summary>
-    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
+    /// <param name="expectedElements">The expected number of elements guaranteed not to cause a rehash
     ///     (inclusive).</param>
-    /// <param name = "loadFactor">The load factor for internal buffers. Insane load factors (zero, full
-    ///     capacity) are rejected by {@link #verifyLoadFactor(double)}.</param>
+    /// <param name="loadFactor">The load factor for internal buffers. Insane load factors (zero, full
+    ///     capacity) are rejected by <see cref="VerifyLoadFactor(double)"/>.</param>
     public LongHashSet(int expectedElements, double loadFactor)
     {
         this.loadFactor = VerifyLoadFactor(loadFactor);
@@ -192,7 +203,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
-    /// An alias for the (preferred) {@link #removeAll}.
+    /// An alias for the (preferred) <see cref="RemoveAll"/>.
     /// </summary>
     public virtual bool Remove(long key)
     {
@@ -412,7 +423,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
-    /// An iterator implementation for {@link #iterator}.
+    /// An iterator implementation for <see cref="GetEnumerator"/>.
     /// </summary>
     protected sealed class EntryIterator : AbstractIterator<LongCursor>
     {
@@ -458,11 +469,13 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         private readonly LongHashSet pclass;
     }
 
+    // Create a set from a variable number of arguments or an array of <code>long</code>. The elements
+    // are copied from the argument to the internal buffer.
+     /*  */
     /// <summary>
-    /// Create a set from a variable number of arguments or an array of <code>long</code>. The elements
+    /// Create a set from a variable number of arguments or an array of <c>long</c>. The elements
     /// are copied from the argument to the internal buffer.
     /// </summary>
-     /*  */
     public static LongHashSet From(params long[] elements)
     {
         LongHashSet set = new LongHashSet(elements.Length);
@@ -471,9 +484,12 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a hash code for the given key.
-    ///
-    /// <p>The output from this function should evenly distribute keys across the entire integer range.
+    /// </para>
+    /// <para>
+    /// The output from this function should evenly distribute keys across the entire integer range.
+    /// </para>
     /// </summary>
     protected virtual int HashKey(long key)
     {
@@ -484,24 +500,26 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a logical "index" of a given key that can be used to speed up follow-up logic in
     /// certain scenarios (conditional logic).
-    ///
-    /// <p>The semantics of "indexes" are not strictly defined. Indexes may (and typically won't be)
+    /// </para>
+    /// <para>
+    /// The semantics of "indexes" are not strictly defined. Indexes may (and typically won't be)
     /// contiguous.
-    ///
-    /// <p>The index is valid only between modifications (it will not be affected by read-only
+    /// </para>
+    /// <para>
+    /// The index is valid only between modifications (it will not be affected by read-only
     /// operations).
+    /// </para>
     /// </summary>
-    /// <param name = "key">The key to locate in the set.</param>
+    /// <param name="key">The key to locate in the set.</param>
     /// <returns>A non-negative value of the logical "index" of the key in the set or a negative value
     ///     if the key did not exist.</returns>
-    /// <remarks>
-    /// @see#indexExists
-    /// @see#indexGet
-    /// @see#indexInsert
-    /// @see#indexReplace
-    /// </remarks>
+    /// <seealso cref="IndexExists"/>
+    /// <seealso cref="IndexGet"/>
+    /// <seealso cref="IndexInsert"/>
+    /// <seealso cref="IndexReplace"/>
     public virtual int IndexOf(long key)
     {
         int mask = this.mask;
@@ -528,13 +546,11 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         }
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "index">The index of a given key, as returned from {@link #indexOf}.</param>
-    /// <returns>Returns <code>true</code> if the index corresponds to an existing key or false
+    /// <param name="index">The index of a given key, as returned from <see cref="IndexOf"/>.</param>
+    /// <returns>Returns <c>true</c> if the index corresponds to an existing key or false
     ///     otherwise. This is equivalent to checking whether the index is a positive value (existing
     ///     keys) or a negative value (non-existing keys).</returns>
-    /// <remarks>@see#indexOf</remarks>
+    /// <seealso cref="IndexOf"/>
     public virtual bool IndexExists(int index)
     {
         if (Asserts.Enabled && !(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
@@ -546,11 +562,11 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// Returns the exact value of the existing key. This method makes sense for sets of objects which
     /// define custom key-equality relationship.
     /// </summary>
-    /// <param name = "index">The index of an existing key.</param>
+    /// <param name="index">The index of an existing key.</param>
     /// <returns>Returns the equivalent key currently stored in the set.</returns>
-    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    /// <exception cref="InvalidOperationException">If assertions are enabled and the index does not correspond to an
     ///     existing key.</exception>
-    /// <remarks>@see#indexOf</remarks>
+    /// <seealso cref="IndexOf"/>
     public virtual long IndexGet(int index)
     {
         if (Asserts.Enabled && !(index >= 0))
@@ -564,13 +580,13 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// Replaces the existing equivalent key with the given one and returns any previous value stored
     /// for that key.
     /// </summary>
-    /// <param name = "index">The index of an existing key.</param>
-    /// <param name = "equivalentKey">The key to put in the set as a replacement. Must be equivalent to the key
+    /// <param name="index">The index of an existing key.</param>
+    /// <param name="equivalentKey">The key to put in the set as a replacement. Must be equivalent to the key
     ///     currently stored at the provided index.</param>
     /// <returns>Returns the previous key stored in the set.</returns>
-    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    /// <exception cref="InvalidOperationException">If assertions are enabled and the index does not correspond to an
     ///     existing key.</exception>
-    /// <remarks>@see#indexOf</remarks>
+    /// <seealso cref="IndexOf"/>
     public virtual long IndexReplace(int index, long equivalentKey)
     {
         if (Asserts.Enabled && !(index >= 0))
@@ -588,10 +604,10 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// Inserts a key for an index that is not present in the set. This method may help in avoiding
     /// double recalculation of the key's hash.
     /// </summary>
-    /// <param name = "index">The index of a previously non-existing key, as returned from {@link #indexOf}.</param>
-    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    /// <param name="index">The index of a previously non-existing key, as returned from <see cref="IndexOf"/>.</param>
+    /// <exception cref="InvalidOperationException">If assertions are enabled and the index does not correspond to an
     ///     existing key.</exception>
-    /// <remarks>@see#indexOf</remarks>
+    /// <seealso cref="IndexOf"/>
     public virtual void IndexInsert(int index, long key)
     {
         if (Asserts.Enabled && !(index < 0))
@@ -623,12 +639,12 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
-    /// Removes a key at an index previously acquired from {@link #indexOf}.
+    /// Removes a key at an index previously acquired from <see cref="IndexOf"/>.
     /// </summary>
-    /// <param name = "index">The index of the key to remove, as returned from {@link #indexOf}.</param>
-    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    /// <param name="index">The index of the key to remove, as returned from <see cref="IndexOf"/>.</param>
+    /// <exception cref="InvalidOperationException">If assertions are enabled and the index does not correspond to an
     ///     existing key.</exception>
-    /// <remarks>@see#indexOf</remarks>
+    /// <seealso cref="IndexOf"/>
     public virtual void IndexRemove(int index)
     {
         if (Asserts.Enabled && !(index >= 0))
@@ -707,12 +723,15 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// This method is invoked when there is a new key to be inserted into the buffer but there is not
     /// enough empty slots to do so.
-    ///
-    /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
+    /// </para>
+    /// <para>
+    /// New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
     /// assign the pending element to the previous buffer (possibly violating the invariant of having
     /// at least one empty slot) and rehash all keys, substituting new buffers at the end.
+    /// </para>
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, long pendingKey)
     {
@@ -731,7 +750,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     }
 
     /// <summary>
-    /// Shift all the slot-conflicting keys allocated to (and including) <code>slot</code>.
+    /// Shift all the slot-conflicting keys allocated to (and including) <c>slot</c>.
     /// </summary>
     protected virtual void ShiftConflictingKeys(int gapSlot)
     {

@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// Iterates through terms in this field.
+/// </summary>
 internal sealed class SegmentTermsEnum : BaseTermsEnum
 {
     // Lazy init:

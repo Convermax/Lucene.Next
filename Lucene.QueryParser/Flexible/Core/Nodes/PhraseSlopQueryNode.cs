@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// Query node for <see cref="PhraseQuery"/>'s slop factor.
+/// </summary>
 public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
 {
     private int value;

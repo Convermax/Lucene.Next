@@ -1,5 +1,16 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// An object whose JVM heap memory usage can be computed.
+/// </para>
+/// <para>
+/// Implementations should only account for memory allocated on the Java heap (i.e. memory managed
+/// by the JVM garbage collector). Off-heap resources such as memory-mapped files or native direct
+/// buffers should not be included; those should be tracked separately if needed (see e.g. <c>Lucene.Codecs.KnnVectorsReader.GetOffHeapByteSize</c>).
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface Accountable
 {
     /// <summary>
@@ -13,7 +24,7 @@ public interface Accountable
     /// Returns nested resources of this class. The result should be a point-in-time snapshot (to avoid
     /// race conditions).
     /// </summary>
-    /// <remarks>@seeAccountables</remarks>
+    /// <seealso cref="Accountables"/>
     ICollection<Accountable> GetChildResources()
     {
         return Collections.EmptyList<Accountable>();

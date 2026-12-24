@@ -1,5 +1,9 @@
 namespace Lucene.Internal.Vectorization;
 
+/// <summary>
+/// Interface for implementations of VectorUtil support.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public interface VectorUtilSupport
 {
     /// <summary>
@@ -49,8 +53,7 @@ public interface VectorUtilSupport
 
     /// <summary>
     /// Unpacks a uint4 "packed" vector (two values per byte) into one value per byte: the high nibble
-    /// of {@code packed[i]} lands at {@code unpacked[i]}, the low nibble at {@code
-    /// unpacked[packed.length + i]}.
+    /// of <c>packed[i]</c> lands at <c>unpacked[i]</c>, the low nibble at <c>unpacked[packed.length + i]</c>.
     /// </summary>
     void Int4Unpack(byte[] packed, byte[] unpacked);
 
@@ -84,67 +87,61 @@ public interface VectorUtilSupport
     /// </summary>
     int Uint8SquareDistance(byte[] a, byte[] b);
     /// <summary>
-    /// Given an array {@code buffer} that is sorted between indexes {@code 0} inclusive and {@code to}
-    /// exclusive, find the first array index whose value is greater than or equal to {@code target}.
-    /// This index is guaranteed to be at least {@code from}. If there is no such array index, {@code
-    /// to} is returned.
+    /// Given an array <c>buffer</c> that is sorted between indexes <c>0</c> inclusive and <c>to</c>
+    /// exclusive, find the first array index whose value is greater than or equal to <c>target</c>.
+    /// This index is guaranteed to be at least <c>from</c>. If there is no such array index, <c>to</c> is returned.
     /// </summary>
     int FindNextGEQ(int[] buffer, int target, int from, int to);
     /// <summary>
     /// Compute the dot product between a quantized int4 vector and a binary quantized vector. It is
-    /// assumed that the int4 quantized bits are packed in the byte array in the same way as the {@link
-    /// Lucene.util.quantization.OptimizedScalarQuantizer#transposeHalfByte(byte[], byte[])}
-    /// and that the binary bits are packed the same way as {@link
-    /// Lucene.util.quantization.OptimizedScalarQuantizer#packAsBinary(byte[], byte[])}.
+    /// assumed that the int4 quantized bits are packed in the byte array in the same way as the <c>Lucene.util.quantization.OptimizedScalarQuantizer.TransposeHalfByte(byte[], byte[])</c>
+    /// and that the binary bits are packed the same way as <c>Lucene.util.quantization.OptimizedScalarQuantizer.PackAsBinary(byte[], byte[])</c>.
     /// </summary>
-    /// <param name = "int4Quantized">half byte packed int4 quantized vector</param>
-    /// <param name = "binaryQuantized">byte packed binary quantized vector</param>
+    /// <param name="int4Quantized">half byte packed int4 quantized vector</param>
+    /// <param name="binaryQuantized">byte packed binary quantized vector</param>
     /// <returns>the dot product</returns>
     long Int4BitDotProduct(byte[] int4Quantized, byte[] binaryQuantized);
     /// <summary>
     /// Compute the dot product between a quantized int4 vector and a dibit (2-bit) quantized vector.
     /// It is assumed that the int4 quantized bits are packed in the byte array in the same way as the
-    /// {@link Lucene.util.quantization.OptimizedScalarQuantizer#transposeHalfByte(byte[],
-    /// byte[])} and that the dibit bits are packed the same way as {@link
-    /// Lucene.util.quantization.OptimizedScalarQuantizer#transposeDibit(byte[], byte[])}.
+    /// <c>Lucene.util.quantization.OptimizedScalarQuantizer.TransposeHalfByte(byte[], byte[])</c> and that the dibit bits are packed the same way as <c>Lucene.util.quantization.OptimizedScalarQuantizer.TransposeDibit(byte[], byte[])</c>.
     /// </summary>
-    /// <param name = "int4Quantized">half byte packed int4 quantized vector (4 stripes)</param>
-    /// <param name = "dibitQuantized">dibit packed quantized vector (2 stripes)</param>
+    /// <param name="int4Quantized">half byte packed int4 quantized vector (4 stripes)</param>
+    /// <param name="dibitQuantized">dibit packed quantized vector (2 stripes)</param>
     /// <returns>the dot product</returns>
     long Int4DibitDotProduct(byte[] int4Quantized, byte[] dibitQuantized);
     /// <summary>
-    /// Quantizes {@code vector}, putting the result into {@code dest}.
+    /// Quantizes <c>vector</c>, putting the result into <c>dest</c>.
     /// </summary>
-    /// <param name = "vector">the vector to quantize</param>
-    /// <param name = "dest">the destination vector</param>
-    /// <param name = "scale">the scaling factor</param>
-    /// <param name = "alpha">the alpha value</param>
-    /// <param name = "minQuantile">the lower quantile of the distribution</param>
-    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
+    /// <param name="vector">the vector to quantize</param>
+    /// <param name="dest">the destination vector</param>
+    /// <param name="scale">the scaling factor</param>
+    /// <param name="alpha">the alpha value</param>
+    /// <param name="minQuantile">the lower quantile of the distribution</param>
+    /// <param name="maxQuantile">the upper quantile of the distribution</param>
     /// <returns>the corrective offset that needs to be applied to the score</returns>
     float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile);
     /// <summary>
-    /// Recalculates the offset for {@code vector}.
+    /// Recalculates the offset for <c>vector</c>.
     /// </summary>
-    /// <param name = "vector">the vector to quantize</param>
-    /// <param name = "oldAlpha">the previous alpha value</param>
-    /// <param name = "oldMinQuantile">the previous lower quantile</param>
-    /// <param name = "scale">the scaling factor</param>
-    /// <param name = "alpha">the alpha value</param>
-    /// <param name = "minQuantile">the lower quantile of the distribution</param>
-    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
+    /// <param name="vector">the vector to quantize</param>
+    /// <param name="oldAlpha">the previous alpha value</param>
+    /// <param name="oldMinQuantile">the previous lower quantile</param>
+    /// <param name="scale">the scaling factor</param>
+    /// <param name="alpha">the alpha value</param>
+    /// <param name="minQuantile">the lower quantile of the distribution</param>
+    /// <param name="maxQuantile">the upper quantile of the distribution</param>
     /// <returns>the new corrective offset</returns>
     float RecalculateScalarQuantizationOffset(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile);
     /// <summary>
-    /// filter both {@code docBuffer} and {@code scoreBuffer} with {@code minScoreInclusive}, each
-    /// {@code docBuffer} and {@code scoreBuffer} of the same index forms a pair, pairs with score not
-    /// greater than or equal to {@code minScoreInclusive} will be filtered out from the array.
+    /// filter both <c>docBuffer</c> and <c>scoreBuffer</c> with <c>minScoreInclusive</c>, each
+    /// <c>docBuffer</c> and <c>scoreBuffer</c> of the same index forms a pair, pairs with score not
+    /// greater than or equal to <c>minScoreInclusive</c> will be filtered out from the array.
     /// </summary>
-    /// <param name = "docBuffer">doc buffer contains docs (or some other value forms a pair with {@code
-    ///     scoreBuffer})</param>
-    /// <param name = "scoreBuffer">score buffer contains scores to be compared with {@code minScoreInclusive}</param>
-    /// <param name = "minScoreInclusive">minimal required score to not be filtered out</param>
-    /// <param name = "upTo">where the filter should end</param>
+    /// <param name="docBuffer">doc buffer contains docs (or some other value forms a pair with <c>scoreBuffer</c>)</param>
+    /// <param name="scoreBuffer">score buffer contains scores to be compared with <c>minScoreInclusive</c></param>
+    /// <param name="minScoreInclusive">minimal required score to not be filtered out</param>
+    /// <param name="upTo">where the filter should end</param>
     /// <returns>how many pairs left after filter</returns>
     int FilterByScore(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo);
     float[] L2normalize(float[] v, bool throwOnZero);

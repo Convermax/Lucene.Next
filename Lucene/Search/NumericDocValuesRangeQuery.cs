@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A Query over a range of long values
+/// </summary>
 public abstract class NumericDocValuesRangeQuery : Query
 {
     protected readonly string field;

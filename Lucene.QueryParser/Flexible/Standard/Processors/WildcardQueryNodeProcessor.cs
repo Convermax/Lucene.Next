@@ -22,6 +22,13 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// The <see cref="StandardSyntaxParser"/> creates <see cref="PrefixWildcardQueryNode"/> nodes which have values
+/// containing the prefixed wildcard. However, Lucene <see cref="PrefixQuery"/> cannot contain the prefixed
+/// wildcard. So, this processor basically removed the prefixed wildcard from the <see cref="PrefixWildcardQueryNode"/> value.
+/// </summary>
+/// <seealso cref="PrefixQuery"/>
+/// <seealso cref="PrefixWildcardQueryNode"/>
 public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private static readonly Regex WILDCARD_PATTERN = Pattern.Compile("(\\.)|([?*]+)");

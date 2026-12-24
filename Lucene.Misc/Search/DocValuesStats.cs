@@ -11,6 +11,9 @@ public partial interface IDocValuesStats
     bool Init(LeafReaderContext context);
 }
 
+/// <summary>
+/// Holds statistics for a DocValues field.
+/// </summary>
 public abstract partial class DocValuesStats<T> : IDocValuesStats
 {
     protected int missing = 0;
@@ -26,11 +29,11 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     }
 
     /// <summary>
-    /// Called after {@link #accumulate(int)} was processed and verified that the document has a value
+    /// Called after <see cref="Accumulate(int)"/> was processed and verified that the document has a value
     /// for the field. Implementations should update the statistics based on the value of the current
     /// document.
     /// </summary>
-    /// <param name = "count">the updated number of documents with value for this field.</param>
+    /// <param name="count">the updated number of documents with value for this field.</param>
     protected abstract void DoAccumulate(int count);
     /// <summary>
     /// Initializes this object with the given reader context. Returns whether stats can be computed
@@ -60,12 +63,12 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     }
 
     /// <summary>
-    /// Merges the statistics from {@code other} into this instance. After the call, this instance
+    /// Merges the statistics from <c>other</c> into this instance. After the call, this instance
     /// reflects the combined statistics of both segments as if they had been collected together.
     /// Subclasses that track additional statistics (e.g. mean, variance, sum) must override this
-    /// method, call {@code super.merge(other)}, and combine their own fields accordingly.
+    /// method, call <c>super.merge(other)</c>, and combine their own fields accordingly.
     /// </summary>
-    /// <param name = "other">the stats instance to merge into this one; must be of the same concrete type</param>
+    /// <param name="other">the stats instance to merge into this one; must be of the same concrete type</param>
     protected internal virtual void Merge(DocValuesStats<T> other)
     {
         count += other.count;
@@ -106,7 +109,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     }
 
     /// <summary>
-    /// The minimum value of the field. Undefined when {@link #count()} is zero.
+    /// The minimum value of the field. Undefined when <see cref="Count()"/> is zero.
     /// </summary>
     public T Min()
     {
@@ -114,7 +117,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     }
 
     /// <summary>
-    /// The maximum value of the field. Undefined when {@link #count()} is zero.
+    /// The maximum value of the field. Undefined when <see cref="Count()"/> is zero.
     /// </summary>
     public T Max()
     {
@@ -170,7 +173,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         }
 
         /// <summary>
-        /// Returns the sum of values of the field. Note that if the values are large, the {@code sum}
+        /// Returns the sum of values of the field. Note that if the values are large, the <c>sum</c>
         /// might overflow.
         /// </summary>
         public abstract T Sum();
@@ -216,7 +219,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
 public partial interface IDocValuesStats
 {
     /// <summary>
-    /// Holds DocValues statistics for a numeric field storing {@code long} values.
+    /// Holds DocValues statistics for a numeric field storing <c>long</c> values.
     /// </summary>
     public sealed class LongDocValuesStats : DocValuesStats<long>.NumericDocValuesStats<long>
     {
@@ -258,7 +261,7 @@ public partial interface IDocValuesStats
     }
 
     /// <summary>
-    /// Holds DocValues statistics for a numeric field storing {@code double} values.
+    /// Holds DocValues statistics for a numeric field storing <c>double</c> values.
     /// </summary>
     public sealed class DoubleDocValuesStats : DocValuesStats<double>.NumericDocValuesStats<double>
     {
@@ -361,7 +364,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         }
 
         /// <summary>
-        /// Returns the sum of values of the field. Note that if the values are large, the {@code sum}
+        /// Returns the sum of values of the field. Note that if the values are large, the <c>sum</c>
         /// might overflow.
         /// </summary>
         public abstract T Sum();
@@ -409,7 +412,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
 public partial interface IDocValuesStats
 {
     /// <summary>
-    /// Holds DocValues statistics for a sorted-numeric field storing {@code long} values.
+    /// Holds DocValues statistics for a sorted-numeric field storing <c>long</c> values.
     /// </summary>
     public sealed class SortedLongDocValuesStats : DocValuesStats<long>.SortedNumericDocValuesStats<long>
     {
@@ -459,7 +462,7 @@ public partial interface IDocValuesStats
     }
 
     /// <summary>
-    /// Holds DocValues statistics for a sorted-numeric field storing {@code double} values.
+    /// Holds DocValues statistics for a sorted-numeric field storing <c>double</c> values.
     /// </summary>
     public sealed class SortedDoubleDocValuesStats : DocValuesStats<double>.SortedNumericDocValuesStats<double>
     {

@@ -5,6 +5,10 @@ using Lucene.Util.Quantization;
 
 namespace Lucene.Codecs.Hnsw;
 
+/// <summary>
+/// Default scalar quantized implementation of <see cref="FlatVectorsScorer"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     public static float QuantizeQuery(float[] query, byte[] quantizedQuery, VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer)
@@ -96,7 +100,7 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
     /// <summary>
     /// Quantized vector scorer supplier
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class ScalarQuantizedRandomVectorScorerSupplier : RandomVectorScorerSupplier
     {
         private readonly LegacyQuantizedByteVectorValues values;

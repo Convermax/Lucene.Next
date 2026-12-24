@@ -5,6 +5,10 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Matches spans containing a term. This should not be used for terms that are indexed at position
+/// Integer.MAX_VALUE.
+/// </summary>
 public class SpanTermQuery : SpanQuery
 {
     protected readonly Term term;
@@ -37,9 +41,9 @@ public class SpanTermQuery : SpanQuery
     }
 
     /// <summary>
-    /// Returns the {@link TermStates} passed to the constructor, or null if it was not passed.
+    /// Returns the <see cref="TermStates"/> passed to the constructor, or null if it was not passed.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual TermStates GetTermStates()
     {
         return termStates;
@@ -77,7 +81,7 @@ public class SpanTermQuery : SpanQuery
     /// <summary>
     /// Creates SpanTermQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanTermWeight : SpanWeight
     {
         internal readonly TermStates termStates;
@@ -139,10 +143,14 @@ public class SpanTermQuery : SpanQuery
     /// Returns an expected cost in simple operations of processing the occurrences of a term in a
     /// document that contains the term.
     /// </summary>
-    /// <param name = "termsEnum">The term is the term at which this TermsEnum is positioned.
-    ///     <p>This is a copy of org.apache.lucene.search.PhraseQuery.termPositionsCost(). <br>
+    /// <param name="termsEnum"><para>
+    /// The term is the term at which this TermsEnum is positioned.
+    /// </para>
+    /// <para>
+    /// This is a copy of org.apache.lucene.search.PhraseQuery.termPositionsCost(). <br/>
     ///     TODO: keep only a single copy of this method and the constants used in it when
-    ///     SpanTermQuery moves to the o.a.l.search package.</param>
+    ///     SpanTermQuery moves to the o.a.l.search package.
+    /// </para></param>
     internal static float TermPositionsCost(TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();

@@ -13,6 +13,11 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="OpaqueQueryNode"/> is used for specify values that are not supposed to be parsed by the
+/// parser. For example: and XPATH query in the middle of a query string a
+/// b @xpath:'/bookstore/book[1]/title' c d
+/// </summary>
 public class OpaqueQueryNode : QueryNodeImpl
 {
     private ICharSequence schema;

@@ -1,9 +1,15 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A convenient class which offers a semi-immutable object wrapper implementation which allows one
+/// to set the value of an object exactly once, and retrieve it many times. If <c>Set(object)</c>
+/// is called more than once, <see cref="InvalidOperationException"/> is thrown and the operation will fail.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SetOnce
 {
     /// <summary>
-    /// Thrown when {@link SetOnce#set(Object)} is called more than once.
+    /// Thrown when <c>SetOnce.Set(object)</c> is called more than once.
     /// </summary>
     public sealed class AlreadySetException : InvalidOperationException
     {
@@ -13,6 +19,12 @@ public sealed class SetOnce
     }
 }
 
+/// <summary>
+/// A convenient class which offers a semi-immutable object wrapper implementation which allows one
+/// to set the value of an object exactly once, and retrieve it many times. If <see cref="Set(T)"/>
+/// is called more than once, <see cref="InvalidOperationException"/> is thrown and the operation will fail.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SetOnce<T> : ICloneable
     where T : notnull
 {
@@ -31,7 +43,7 @@ public sealed class SetOnce<T> : ICloneable
     private readonly AtomicReference<Wrapper<T>> set;
     /// <summary>
     /// A default constructor which does not set the internal object, and allows setting it by calling
-    /// {@link #set(Object)}.
+    /// <see cref="Set(T)"/>.
     /// </summary>
     public SetOnce()
     {
@@ -40,10 +52,10 @@ public sealed class SetOnce<T> : ICloneable
 
     /// <summary>
     /// Creates a new instance with the internal object set to the given object. Note that any calls to
-    /// {@link #set(Object)} afterwards will result in {@link AlreadySetException}
+    /// <see cref="Set(T)"/> afterwards will result in <c>AlreadySetException</c>
     /// </summary>
-    /// <exception cref = "AlreadySetException">if called more than once</exception>
-    /// <remarks>@see#set(Object)</remarks>
+    /// <exception cref="InvalidOperationException">if called more than once</exception>
+    /// <seealso cref="Set(T)"/>
     public SetOnce(T obj)
     {
         set = new AtomicReference<Wrapper<T>>(new Wrapper<T>(obj));
@@ -70,7 +82,7 @@ public sealed class SetOnce<T> : ICloneable
     }
 
     /// <summary>
-    /// Returns the object set by {@link #set(Object)}.
+    /// Returns the object set by <see cref="Set(T)"/>.
     /// </summary>
     public K? TryGet<K>(out K? val)
         where K : struct, T

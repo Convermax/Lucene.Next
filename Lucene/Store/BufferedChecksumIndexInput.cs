@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Simple implementation of <see cref="ChecksumIndexInput"/> that wraps another input and delegates calls.
+/// </summary>
 public class BufferedChecksumIndexInput : ChecksumIndexInput
 {
     internal readonly IndexInput main;

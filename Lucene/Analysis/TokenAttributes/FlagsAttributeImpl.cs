@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="FlagsAttribute"/>.
+/// </summary>
 public class FlagsAttributeImpl : AttributeImpl, FlagsAttribute
 {
     private int flags = 0;

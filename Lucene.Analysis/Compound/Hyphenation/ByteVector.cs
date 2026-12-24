@@ -1,5 +1,10 @@
 namespace Lucene.Analysis.Compound.Hyphenation;
 
+/// <summary>
+/// This class implements a simple byte vector with access to the underlying array. This class has
+/// been taken from the Apache FOP project (http://xmlgraphics.apache.org/fop/). They have been
+/// slightly modified.
+/// </summary>
 public class ByteVector
 {
     /// <summary>

@@ -2,13 +2,30 @@ using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// <para>
+/// Retrieves an instance previously written by <see cref="DirectWriter"/>
+/// </para>
+/// <para>
+/// Example usage:
+/// </para>
+/// <code>
+///   int bitsPerValue = DirectWriter.bitsRequired(100);
+///   IndexInput in = dir.openInput("packed", IOContext.DEFAULT);
+///   LongValues values = DirectReader.getInstance(in.randomAccessSlice(start, end), bitsPerValue);
+///   for (int i = 0; i &lt; numValues; i++) {
+///     long value = values.get(i);
+///   }
+/// </code>
+/// </summary>
+/// <seealso cref="DirectWriter"/>
 public class DirectReader
 {
     internal static readonly int MERGE_BUFFER_SHIFT = 7;
     private static readonly int MERGE_BUFFER_SIZE = 1 << MERGE_BUFFER_SHIFT;
     private static readonly int MERGE_BUFFER_MASK = MERGE_BUFFER_SIZE - 1;
     /// <summary>
-    /// Retrieves an instance from the specified slice written decoding {@code bitsPerValue} for each
+    /// Retrieves an instance from the specified slice written decoding <c>bitsPerValue</c> for each
     /// value
     /// </summary>
     public static LongValues GetInstance(RandomAccessInput slice, int bitsPerValue)
@@ -17,8 +34,7 @@ public class DirectReader
     }
 
     /// <summary>
-    /// Retrieves an instance from the specified {@code offset} of the given slice decoding {@code
-    /// bitsPerValue} for each value
+    /// Retrieves an instance from the specified <c>offset</c> of the given slice decoding <c>bitsPerValue</c> for each value
     /// </summary>
     public static LongValues GetInstance(RandomAccessInput slice, int bitsPerValue, long offset)
     {

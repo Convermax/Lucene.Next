@@ -4,6 +4,19 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Constant-score supplier that uses a <see cref="DocValuesSkipper"/> to approximate the document interval
+/// matching a numeric or ordinal range when the leaf's primary <see cref="SortField"/> aligns with that
+/// field.
+/// </para>
+/// <para>
+/// The skipper yields coarse min/max doc IDs that contain all matching documents. When the
+/// skipper interval at a boundary is not exact for the query range, <c>NextDoc</c> scans forward
+/// from that doc to the first document whose value satisfies the appropriate comparison, producing a
+/// tight <c>DocIdSetIterator.Range</c> iterator.
+/// </para>
+/// </summary>
 internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
 {
     private readonly DocValuesSkipper skipper;
@@ -12,13 +25,11 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     private readonly float score;
     private int skipperMinDocId = -1, skipperMaxDocId = -1;
     private bool skipperMinDocIdExact = false, skipperMaxDocIdExact = false;
-    /// <summary>
-    /// </summary>
-    /// <param name = "skipper">skipper for the doc values range field (same field as {@code sortField})</param>
-    /// <param name = "sortField">leaf primary sort; {@link SortField#getReverse()} controls how range endpoints
+    /// <param name="skipper">skipper for the doc values range field (same field as <c>sortField</c>)</param>
+    /// <param name="sortField">leaf primary sort; <c>SortField.GetReverse()</c> controls how range endpoints
     ///     map to ordinal or value predicates</param>
-    /// <param name = "score">constant score assigned to hits</param>
-    /// <param name = "scoreMode">scoring mode passed to {@link RangeBulkScorer}</param>
+    /// <param name="score">constant score assigned to hits</param>
+    /// <param name="scoreMode">scoring mode passed to <see cref="RangeBulkScorer"/></param>
     internal SortedSkipperScorerSupplier(DocValuesSkipper skipper, SortField sortField, float score, ScoreMode scoreMode)
     {
         this.scoreMode = scoreMode;
@@ -36,12 +47,12 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     /// </summary>
     protected abstract long GetUpperValue();
     /// <summary>
-    /// Advance doc values from {@code startDocID} and return the first document whose value makes
-    /// {@code predicate} true, or {@link DocIdSetIterator#NO_MORE_DOCS} if there is none. Used to
+    /// Advance doc values from <c>startDocID</c> and return the first document whose value makes
+    /// <c>predicate</c> true, or <c>DocIdSetIterator.NO_MORE_DOCS</c> if there is none. Used to
     /// refine skipper-derived boundaries when the interval min/max is not exact for the range.
     /// </summary>
-    /// <param name = "startDocID">first doc ID to examine (inclusive)</param>
-    /// <param name = "predicate">tests the per-document value (ordinal or numeric) at the current doc</param>
+    /// <param name="startDocID">first doc ID to examine (inclusive)</param>
+    /// <param name="predicate">tests the per-document value (ordinal or numeric) at the current doc</param>
     protected abstract int NextDoc(int startDocID, LongPredicate predicate);
     public override Scorer Get(long leadCost)
     {

@@ -2,6 +2,12 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds shared SegmentReader instances. IndexWriter uses SegmentReaders for 1) applying deletes/DV
+/// updates, 2) doing merges, 3) handing out a real-time reader. This pool reuses instances of the
+/// SegmentReaders in all these places if it is in "near real-time mode" (getReader() has been called
+/// on this instance).
+/// </summary>
 internal sealed class ReaderPool : IDisposable
 {
     private readonly Dictionary<SegmentCommitInfo, ReadersAndUpdates> readerMap = new Dictionary<SegmentCommitInfo, ReadersAndUpdates>();
@@ -72,9 +78,9 @@ internal sealed class ReaderPool : IDisposable
     }
 
     /// <summary>
-    /// Drops reader for the given {@link SegmentCommitInfo} if it's pooled
+    /// Drops reader for the given <see cref="SegmentCommitInfo"/> if it's pooled
     /// </summary>
-    /// <returns><code>true</code> if a reader is pooled</returns>
+    /// <returns><c>true</c> if a reader is pooled</returns>
     internal bool Drop(SegmentCommitInfo info)
     {
         lock (this)
@@ -111,7 +117,7 @@ internal sealed class ReaderPool : IDisposable
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff any of the buffered readers and updates has at least one pending
+    /// Returns <c>true</c> iff any of the buffered readers and updates has at least one pending
     /// delete
     /// </summary>
     internal bool AnyDeletions()
@@ -132,10 +138,7 @@ internal sealed class ReaderPool : IDisposable
 
     /// <summary>
     /// Enables reader pooling for this pool. This should be called once the readers in this pool are
-    /// shared with an outside resource like an NRT reader. Once reader pooling is enabled a {@link
-    /// ReadersAndUpdates} will be kept around in the reader pool on calling {@link
-    /// #release(ReadersAndUpdates, boolean)} until the segment get dropped via calls to {@link
-    /// #drop(SegmentCommitInfo)} or {@link #dropAll()} or {@link #close()}. Reader pooling is disabled
+    /// shared with an outside resource like an NRT reader. Once reader pooling is enabled a <see cref="ReadersAndUpdates"/> will be kept around in the reader pool on calling <see cref="Release(ReadersAndUpdates, bool)"/> until the segment get dropped via calls to <see cref="Drop(SegmentCommitInfo)"/> or <see cref="DropAll()"/> or <see cref="Dispose()"/>. Reader pooling is disabled
     /// upon construction but can't be disabled again once it's enabled.
     /// </summary>
     internal void EnableReaderPooling()
@@ -149,10 +152,9 @@ internal sealed class ReaderPool : IDisposable
     }
 
     /// <summary>
-    /// Releases the {@link ReadersAndUpdates}. This should only be called if the {@link
-    /// #get(SegmentCommitInfo, boolean)} is called with the 'create' parameter set to true.
+    /// Releases the <see cref="ReadersAndUpdates"/>. This should only be called if the <see cref="Get(SegmentCommitInfo, bool)"/> is called with the 'create' parameter set to true.
     /// </summary>
-    /// <returns><code>true</code> if any files were written by this release call.</returns>
+    /// <returns><c>true</c> if any files were written by this release call.</returns>
     internal bool Release(ReadersAndUpdates rld, bool assertInfoLive)
     {
         lock (this)
@@ -225,7 +227,7 @@ internal sealed class ReaderPool : IDisposable
     /// <summary>
     /// Writes all doc values updates to disk if there are any.
     /// </summary>
-    /// <returns><code>true</code> iff any files where written</returns>
+    /// <returns><c>true</c> iff any files where written</returns>
     internal bool WriteAllDocValuesUpdates()
     {
         ICollection<ReadersAndUpdates> copy;
@@ -248,7 +250,7 @@ internal sealed class ReaderPool : IDisposable
     /// <summary>
     /// Writes all doc values updates to disk if there are any.
     /// </summary>
-    /// <returns><code>true</code> iff any files where written</returns>
+    /// <returns><c>true</c> iff any files where written</returns>
     internal bool WriteDocValuesUpdatesForMerge(IList<SegmentCommitInfo> infos)
     {
         bool any = false;
@@ -391,8 +393,7 @@ internal sealed class ReaderPool : IDisposable
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff there are any buffered doc values updates. Otherwise <code>false
-    /// </code>.
+    /// Returns <c>true</c> iff there are any buffered doc values updates. Otherwise <c>false</c>.
     /// </summary>
     internal bool AnyDocValuesChanges()
     {
@@ -413,7 +414,7 @@ internal sealed class ReaderPool : IDisposable
 
     /// <summary>
     /// Obtain a ReadersAndLiveDocs instance from the readerPool. If create is true, you must later
-    /// call {@link #release(ReadersAndUpdates, boolean)}.
+    /// call <see cref="Release(ReadersAndUpdates, bool)"/>.
     /// </summary>
     internal ReadersAndUpdates? Get(SegmentCommitInfo info, bool create)
     {

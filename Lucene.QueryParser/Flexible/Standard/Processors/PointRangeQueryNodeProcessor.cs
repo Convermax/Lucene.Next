@@ -22,10 +22,19 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
+/// <summary>
+/// This processor is used to convert <see cref="TermRangeQueryNode"/>s to <see cref="PointRangeQueryNode"/>s. It
+/// looks for <c>ConfigurationKeys.POINTS_CONFIG</c> set in the <see cref="FieldConfig"/> of every <see cref="TermRangeQueryNode"/> found. If <c>ConfigurationKeys.POINTS_CONFIG</c> is found, it considers that
+/// <see cref="TermRangeQueryNode"/> to be a numeric range query and convert it to <see cref="PointRangeQueryNode"/>.
+/// </summary>
+/// <remarks>See <c>ConfigurationKeys.POINTS_CONFIG</c></remarks>
+/// <seealso cref="TermRangeQueryNode"/>
+/// <seealso cref="PointsConfig"/>
+/// <seealso cref="PointRangeQueryNode"/>
 public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
 {
     /// <summary>
-    /// Constructs an empty {@link PointRangeQueryNodeProcessor} object.
+    /// Constructs an empty <see cref="PointRangeQueryNodeProcessor"/> object.
     /// </summary>
     public PointRangeQueryNodeProcessor()
     {

@@ -1,13 +1,15 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Scorer for conjunctions, sets of queries, all of which are required.
+/// </summary>
 internal class ConjunctionScorer : Scorer
 {
     internal readonly DocIdSetIterator disi;
     internal readonly Scorer[] scorers;
     internal readonly ICollection<Scorer> required;
     /// <summary>
-    /// Create a new {@link ConjunctionScorer}, note that {@code scorers} must be a subset of {@code
-    /// required}.
+    /// Create a new <see cref="ConjunctionScorer"/>, note that <c>scorers</c> must be a subset of <c>required</c>.
     /// </summary>
     internal ConjunctionScorer(ICollection<Scorer> required, ICollection<Scorer> scorers)
     {

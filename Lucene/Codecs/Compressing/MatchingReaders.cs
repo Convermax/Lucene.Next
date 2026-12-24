@@ -2,15 +2,20 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.Compressing;
 
+/// <summary>
+/// Computes which segments have identical field name to number mappings, which allows stored fields
+/// and term vectors in this codec to be bulk-merged.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class MatchingReaders
 {
     /// <summary>
-    /// {@link SegmentReader}s that have identical field name/number mapping, so their stored fields
+    /// <see cref="SegmentReader"/>s that have identical field name/number mapping, so their stored fields
     /// and term vectors may be bulk merged.
     /// </summary>
     public readonly bool[] matchingReaders;
     /// <summary>
-    /// How many {@link #matchingReaders} are set.
+    /// How many <c>MatchingReaders</c> are set.
     /// </summary>
     internal readonly int count;
     public MatchingReaders(MergeState mergeState)

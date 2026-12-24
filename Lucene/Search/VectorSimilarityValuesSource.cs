@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// An abstract class that provides the vector similarity scores between the query vector and the
+/// <c>Lucene.Documents.KnnFloatVectorField</c> or <c>Lucene.Documents.KnnByteVectorField</c> for documents.
+/// </summary>
 internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
 {
     protected readonly string fieldName;

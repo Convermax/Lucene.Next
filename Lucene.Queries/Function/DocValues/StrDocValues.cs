@@ -2,6 +2,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.DocValues;
 
+/// <summary>
+/// Abstract <see cref="Lucene.Queries.Function.FunctionValues"/> implementation which supports retrieving String values.
+/// Implementations can control how the String values are loaded through <c>StrVal(int)</c>}
+/// </summary>
 public abstract class StrDocValues : FunctionValues
 {
     protected readonly ValueSource vs;

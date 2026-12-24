@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
+/// <summary>
+/// Token Manager.
+/// </summary>
 public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
 {
     // Debug output.

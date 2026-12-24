@@ -10,46 +10,137 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Mlt;
 
+/// <summary>
+/// <para>
+/// Generate "more like this" similarity queries. Based on this mail:
+/// </para>
+/// <code>
+/// Lucene does let you access the document frequency of terms, with IndexReader.docFreq().
+/// Term frequencies can be computed by re-tokenizing the text, which, for a single document,
+/// is usually fast enough.  But looking up the docFreq() of every term in the document is
+/// probably too slow.
+///
+/// You can use some heuristics to prune the set of terms, to avoid calling docFreq() too much,
+/// or at all.  Since you're trying to maximize a tf*idf score, you're probably most interested
+/// in terms with a high tf. Choosing a tf threshold even as low as two or three will radically
+/// reduce the number of terms under consideration.  Another heuristic is that terms with a
+/// high idf (i.e., a low df) tend to be longer.  So you could threshold the terms by the
+/// number of characters, not selecting anything less than, e.g., six or seven characters.
+/// With these sorts of heuristics you can usually find small set of, e.g., ten or fewer terms
+/// that do a pretty good job of characterizing a document.
+///
+/// It all depends on what you're trying to do.  If you're trying to eek out that last percent
+/// of precision and recall regardless of computational difficulty so that you can win a TREC
+/// competition, then the techniques I mention above are useless.  But if you're trying to
+/// provide a "more like this" button on a search results page that does a decent job and has
+/// good performance, such techniques might be useful.
+///
+/// An efficient, effective "more-like-this" query generator would be a great contribution, if
+/// anyone's interested.  I'd imagine that it would take a Reader or a String (the document's
+/// text), analyzer Analyzer, and return a set of representative terms using heuristics like those
+/// above.  The frequency and length thresholds could be parameters, etc.
+///
+/// Doug
+/// </code>
+/// <para>
+/// <para><b>Initial Usage</b></para>
+/// </para>
+/// <para>
+/// This class has lots of options to try to make it efficient and flexible. The simplest possible
+/// usage is as follows. The bold fragment is specific to this class. <br/>
+/// </para>
+/// <code>
+/// IndexReader ir = ...
+/// IndexSearcher is = ...
+///
+/// MoreLikeThis mlt = new MoreLikeThis(ir);
+/// Reader target = ... // orig source of doc you want to find similarities to
+/// Query query = mlt.like( target);
+///
+/// TopDocs topDocs = is.search(query, 10);
+/// // now the usual iteration thru 'topDocs' - the only thing to watch for is to make sure
+/// // you ignore the doc if it matches your 'target' document, as it should be similar to itself
+/// </code>
+/// <para>
+/// Thus you:
+/// </para>
+/// <list type="number">
+/// <item><description>do your normal, Lucene setup for searching,</description></item>
+/// <item><description>create a MoreLikeThis,</description></item>
+/// <item><description>get the text of the doc you want to find similarities to</description></item>
+/// <item><description>then call one of the like() calls to generate a similarity query</description></item>
+/// <item><description>call the searcher to find the similar docs</description></item>
+/// </list>
+/// <para>
+/// <br/>
+///
+/// <para><b>More Advanced Usage</b></para>
+/// </para>
+/// <para>
+/// You may want to use setFieldNames(...) so you can examine multiple
+/// fields (e.g. body and title) for similarity.
+/// </para>
+/// <para>
+/// Depending on the size of your index and the size and makeup of your documents you may want to
+/// call the other set methods to control how the similarity queries are generated:
+/// </para>
+/// <list type="bullet">
+/// <item><description>setMinTermFreq(...)</description></item>
+/// <item><description>setMinDocFreq(...)</description></item>
+/// <item><description>setMaxDocFreq(...)</description></item>
+/// <item><description>setMaxDocFreqPct(...)</description></item>
+/// <item><description>setMinWordLen(...)</description></item>
+/// <item><description>setMaxWordLen(...)</description></item>
+/// <item><description>setMaxQueryTerms(...)</description></item>
+/// <item><description>setMaxNumTokensParsed(...)</description></item>
+/// <item><description>setStopWord(...)</description></item>
+/// </list>
+/// <para>
+/// <br/>
+/// &lt;hr&gt;
+/// </para>
+/// <code>
+/// Changes: Mark Harwood 29/02/04
+/// Some bugfixing, some refactoring, some optimisation.
+/// - bugfix: retrieveTerms(int docNum) was not working for indexes without a termvector -added missing code
+/// - bugfix: No significant terms being created for fields with a termvector - because
+/// was only counting one occurrence per term/field pair in calculations(ie not including frequency info from TermVector)
+/// - refactor: moved common code into isNoiseWord()
+/// - optimise: when no termvector support available - used maxNumTermsParsed to limit amount of tokenization
+/// </code>
+/// </summary>
 public sealed class MoreLikeThis
 {
     /// <summary>
     /// Default maximum number of tokens to parse in each example doc field that is not stored with
     /// TermVector support.
     /// </summary>
-    /// <remarks>@see#getMaxNumTokensParsed</remarks>
+    /// <seealso cref="GetMaxNumTokensParsed"/>
     public static readonly int DEFAULT_MAX_NUM_TOKENS_PARSED = 5000;
     /// <summary>
     /// Ignore terms with less than this frequency in the source doc.
     /// </summary>
-    /// <remarks>
-    /// @see#getMinTermFreq
-    /// @see#setMinTermFreq
-    /// </remarks>
+    /// <seealso cref="GetMinTermFreq"/>
+    /// <seealso cref="SetMinTermFreq"/>
     public static readonly int DEFAULT_MIN_TERM_FREQ = 2;
     /// <summary>
     /// Ignore words which do not occur in at least this many docs.
     /// </summary>
-    /// <remarks>
-    /// @see#getMinDocFreq
-    /// @see#setMinDocFreq
-    /// </remarks>
+    /// <seealso cref="GetMinDocFreq"/>
+    /// <seealso cref="SetMinDocFreq"/>
     public static readonly int DEFAULT_MIN_DOC_FREQ = 5;
     /// <summary>
     /// Ignore words which occur in more than this many docs.
     /// </summary>
-    /// <remarks>
-    /// @see#getMaxDocFreq
-    /// @see#setMaxDocFreq
-    /// @see#setMaxDocFreqPct
-    /// </remarks>
+    /// <seealso cref="GetMaxDocFreq"/>
+    /// <seealso cref="SetMaxDocFreq"/>
+    /// <seealso cref="SetMaxDocFreqPct"/>
     public static readonly int DEFAULT_MAX_DOC_FREQ = int.MaxValue;
     /// <summary>
     /// Boost terms in query based on score.
     /// </summary>
-    /// <remarks>
-    /// @see#isBoost
-    /// @see#setBoost
-    /// </remarks>
+    /// <seealso cref="IsBoost"/>
+    /// <seealso cref="SetBoost"/>
     public static readonly bool DEFAULT_BOOST = false;
     /// <summary>
     /// Default field names. Null is used to specify that the field names should be looked up at
@@ -62,26 +153,20 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Ignore words less than this length or if 0 then this has no effect.
     /// </summary>
-    /// <remarks>
-    /// @see#getMinWordLen
-    /// @see#setMinWordLen
-    /// </remarks>
+    /// <seealso cref="GetMinWordLen"/>
+    /// <seealso cref="SetMinWordLen"/>
     public static readonly int DEFAULT_MIN_WORD_LENGTH = 0;
     /// <summary>
     /// Ignore words greater than this length or if 0 then this has no effect.
     /// </summary>
-    /// <remarks>
-    /// @see#getMaxWordLen
-    /// @see#setMaxWordLen
-    /// </remarks>
+    /// <seealso cref="GetMaxWordLen"/>
+    /// <seealso cref="SetMaxWordLen"/>
     public static readonly int DEFAULT_MAX_WORD_LENGTH = 0;
     /// <summary>
     /// Default set of stopwords. If null means to allow stop words.
     /// </summary>
-    /// <remarks>
-    /// @see#setStopWords
-    /// @see#getStopWords
-    /// </remarks>
+    /// <seealso cref="SetStopWords"/>
+    /// <seealso cref="GetStopWords"/>
     public static readonly HashSet<object> DEFAULT_STOP_WORDS = null;
     /// <summary>
     /// Current set of stop words.
@@ -90,11 +175,9 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Return a Query with no more than this many terms.
     /// </summary>
-    /// <remarks>
-    /// @seeIndexSearcher#getMaxClauseCount
-    /// @see#getMaxQueryTerms
-    /// @see#setMaxQueryTerms
-    /// </remarks>
+    /// <remarks>See <c>IndexSearcher.GetMaxClauseCount</c></remarks>
+    /// <seealso cref="GetMaxQueryTerms"/>
+    /// <seealso cref="SetMaxQueryTerms"/>
     public static readonly int DEFAULT_MAX_QUERY_TERMS = 25;
     /// <summary>
     /// Analyzer that will be used to parse the doc.
@@ -137,10 +220,10 @@ public sealed class MoreLikeThis
     /// Don't return a query longer than this.
     /// </summary>
     private int maxQueryTerms = DEFAULT_MAX_QUERY_TERMS;
+    // = new DefaultSimilarity();
     /// <summary>
     /// For idf() calculations.
     /// </summary>
-     // = new DefaultSimilarity();
     private TFIDFSimilarity similarity;
     /// <summary>
     /// IndexReader to use
@@ -154,7 +237,7 @@ public sealed class MoreLikeThis
     /// Returns the boost factor used when boosting terms
     /// </summary>
     /// <returns>the boost factor used when boosting terms</returns>
-    /// <remarks>@see#setBoostFactor(float)</remarks>
+    /// <seealso cref="SetBoostFactor(float)"/>
     public float GetBoostFactor()
     {
         return boostFactor;
@@ -163,7 +246,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Sets the boost factor to use when boosting terms
     /// </summary>
-    /// <remarks>@see#getBoostFactor()</remarks>
+    /// <seealso cref="GetBoostFactor()"/>
     public void SetBoostFactor(float boostFactor)
     {
         this.boostFactor = boostFactor;
@@ -203,10 +286,9 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Sets the analyzer to use. An analyzer is not required for generating a query with the {@link
-    /// #like(int)} method, all other 'like' methods require an analyzer.
+    /// Sets the analyzer to use. An analyzer is not required for generating a query with the <see cref="Like(int)"/> method, all other 'like' methods require an analyzer.
     /// </summary>
-    /// <param name = "analyzer">the analyzer to use to tokenize text.</param>
+    /// <param name="analyzer">the analyzer to use to tokenize text.</param>
     public void SetAnalyzer(Analyzer analyzer)
     {
         this.analyzer = analyzer;
@@ -214,7 +296,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the frequency below which terms will be ignored in the source doc. The default
-    /// frequency is the {@link #DEFAULT_MIN_TERM_FREQ}.
+    /// frequency is the <see cref="DEFAULT_MIN_TERM_FREQ"/>.
     /// </summary>
     /// <returns>the frequency below which terms will be ignored in the source doc.</returns>
     public int GetMinTermFreq()
@@ -233,7 +315,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the frequency at which words will be ignored which do not occur in at least this many
-    /// docs. The default frequency is {@link #DEFAULT_MIN_DOC_FREQ}.
+    /// docs. The default frequency is <see cref="DEFAULT_MIN_DOC_FREQ"/>.
     /// </summary>
     /// <returns>the frequency at which words will be ignored which do not occur in at least this many
     ///     docs.</returns>
@@ -255,7 +337,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the maximum frequency in which words may still appear. Words that appear in more than
-    /// this many docs will be ignored. The default frequency is {@link #DEFAULT_MAX_DOC_FREQ}.
+    /// this many docs will be ignored. The default frequency is <see cref="DEFAULT_MAX_DOC_FREQ"/>.
     /// </summary>
     /// <returns>get the maximum frequency at which words are still allowed, words which occur in more
     ///     docs than this are ignored.</returns>
@@ -276,13 +358,16 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
+    /// <para>
     /// Set the maximum percentage in which words may still appear. Words that appear in more than this
     /// many percent of all docs will be ignored.
-    ///
-    /// <p>This method calls {@link #setMaxDocFreq(int)} internally (both conditions cannot be used at
+    /// </para>
+    /// <para>
+    /// This method calls <see cref="SetMaxDocFreq(int)"/> internally (both conditions cannot be used at
     /// the same time).
+    /// </para>
     /// </summary>
-    /// <param name = "maxPercentage">the maximum percentage of documents (0-100) that a term may appear in to
+    /// <param name="maxPercentage">the maximum percentage of documents (0-100) that a term may appear in to
     ///     be still considered relevant.</param>
     public void SetMaxDocFreqPct(int maxPercentage)
     {
@@ -290,11 +375,10 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Returns whether to boost terms in query based on "score" or not. The default is {@link
-    /// #DEFAULT_BOOST}.
+    /// Returns whether to boost terms in query based on "score" or not. The default is <see cref="DEFAULT_BOOST"/>.
     /// </summary>
     /// <returns>whether to boost terms in query based on "score" or not.</returns>
-    /// <remarks>@see#setBoost</remarks>
+    /// <seealso cref="SetBoost"/>
     public bool IsBoost()
     {
         return boost;
@@ -303,8 +387,8 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Sets whether to boost terms in query based on "score" or not.
     /// </summary>
-    /// <param name = "boost">true to boost terms in query based on "score", false otherwise.</param>
-    /// <remarks>@see#isBoost</remarks>
+    /// <param name="boost">true to boost terms in query based on "score", false otherwise.</param>
+    /// <seealso cref="IsBoost"/>
     public void SetBoost(bool boost)
     {
         this.boost = boost;
@@ -312,7 +396,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the field names that will be used when generating the 'More Like This' query. The
-    /// default field names that will be used is {@link #DEFAULT_FIELD_NAMES}.
+    /// default field names that will be used is <see cref="DEFAULT_FIELD_NAMES"/>.
     /// </summary>
     /// <returns>the field names that will be used when generating the 'More Like This' query.</returns>
     public string[] GetFieldNames()
@@ -333,7 +417,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the minimum word length below which words will be ignored. Set this to 0 for no minimum
-    /// word length. The default is {@link #DEFAULT_MIN_WORD_LENGTH}.
+    /// word length. The default is <see cref="DEFAULT_MIN_WORD_LENGTH"/>.
     /// </summary>
     /// <returns>the minimum word length below which words will be ignored.</returns>
     public int GetMinWordLen()
@@ -352,7 +436,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the maximum word length above which words will be ignored. Set this to 0 for no maximum
-    /// word length. The default is {@link #DEFAULT_MAX_WORD_LENGTH}.
+    /// word length. The default is <see cref="DEFAULT_MAX_WORD_LENGTH"/>.
     /// </summary>
     /// <returns>the maximum word length above which words will be ignored.</returns>
     public int GetMaxWordLen()
@@ -375,8 +459,8 @@ public sealed class MoreLikeThis
     /// as for the purposes of document similarity it seems reasonable to assume that "a stop word is
     /// never interesting".
     /// </summary>
-    /// <param name = "stopWords">set of stopwords, if null it means to allow stop words</param>
-    /// <remarks>@see#getStopWords</remarks>
+    /// <param name="stopWords">set of stopwords, if null it means to allow stop words</param>
+    /// <seealso cref="GetStopWords"/>
     public void SetStopWords(HashSet<object> stopWords)
     {
         this.stopWords = stopWords;
@@ -385,7 +469,7 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Get the current stop words being used.
     /// </summary>
-    /// <remarks>@see#setStopWords</remarks>
+    /// <seealso cref="SetStopWords"/>
     public HashSet<object> GetStopWords()
     {
         return stopWords;
@@ -393,7 +477,7 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Returns the maximum number of query terms that will be included in any generated query. The
-    /// default is {@link #DEFAULT_MAX_QUERY_TERMS}.
+    /// default is <see cref="DEFAULT_MAX_QUERY_TERMS"/>.
     /// </summary>
     /// <returns>the maximum number of query terms that will be included in any generated query.</returns>
     public int GetMaxQueryTerms()
@@ -411,11 +495,9 @@ public sealed class MoreLikeThis
         this.maxQueryTerms = maxQueryTerms;
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>The maximum number of tokens to parse in each example doc field that is not stored with
     ///     TermVector support</returns>
-    /// <remarks>@see#DEFAULT_MAX_NUM_TOKENS_PARSED</remarks>
+    /// <seealso cref="DEFAULT_MAX_NUM_TOKENS_PARSED"/>
     public int GetMaxNumTokensParsed()
     {
         return maxNumTokensParsed;
@@ -811,25 +893,24 @@ public sealed class MoreLikeThis
     /// Find words for a more-like-this query former. The result is a priority queue of arrays with one
     /// entry for <b>every word</b> in the document. Each array has 6 elements. The elements are:
     ///
-    /// <ol>
-    ///   <li>The word (String)
-    ///   <li>The top field that this word comes from (String)
-    ///   <li>The score for this word (Float)
-    ///   <li>The IDF value (Float)
-    ///   <li>The frequency of this word in the index (Integer)
-    ///   <li>The frequency of this word in the source document (Integer)
-    /// </ol>
+    /// <list type="number">
+    /// <item><description>The word (String)</description></item>
+    /// <item><description>The top field that this word comes from (String)</description></item>
+    /// <item><description>The score for this word (Float)</description></item>
+    /// <item><description>The IDF value (Float)</description></item>
+    /// <item><description>The frequency of this word in the index (Integer)</description></item>
+    /// <item><description>The frequency of this word in the source document (Integer)</description></item>
+    /// </list>
     ///
     /// This is a somewhat "advanced" routine, and in general only the 1st entry in the array is of
     /// interest. This method is exposed so that you can identify the "interesting words" in a
-    /// document. For an easier method to call see {@link #retrieveInterestingTerms
-    /// retrieveInterestingTerms()}.
+    /// document. For an easier method to call see <see cref="RetrieveInterestingTerms(int)">retrieveInterestingTerms()</see>.
     /// </summary>
-    /// <param name = "r">the reader that has the content of the document</param>
-    /// <param name = "fieldName">field passed to the analyzer to use when analyzing the content</param>
+    /// <param name="r">the reader that has the content of the document</param>
+    /// <param name="fieldName">field passed to the analyzer to use when analyzing the content</param>
     /// <returns>the most interesting words in the document ordered by score, with the highest scoring,
     ///     or best entry, first</returns>
-    /// <remarks>@see#retrieveInterestingTerms</remarks>
+    /// <seealso cref="RetrieveInterestingTerms(int)"/>
     private PriorityQueue<ScoreTerm> RetrieveTerms(TextReader r, string fieldName)
     {
         Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
@@ -837,9 +918,7 @@ public sealed class MoreLikeThis
         return CreateQueue(field2termFreqMap);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#retrieveInterestingTerms(java.io.Reader, String)</remarks>
+    /// <seealso cref="RetrieveInterestingTerms(TextReader, string)"/>
     public string[] RetrieveInterestingTerms(int docNum)
     {
         List<string> al = new List<string>(maxQueryTerms);
@@ -861,15 +940,13 @@ public sealed class MoreLikeThis
 
     /// <summary>
     /// Convenience routine to make it easy to return the most interesting words in a document. More
-    /// advanced users will call {@link #retrieveTerms(Reader, String) retrieveTerms()} directly.
+    /// advanced users will call <see cref="RetrieveTerms(TextReader, string)">retrieveTerms()</see> directly.
     /// </summary>
-    /// <param name = "r">the source document</param>
-    /// <param name = "fieldName">field passed to analyzer to use when analyzing the content</param>
+    /// <param name="r">the source document</param>
+    /// <param name="fieldName">field passed to analyzer to use when analyzing the content</param>
     /// <returns>the most interesting words in the document</returns>
-    /// <remarks>
-    /// @see#retrieveTerms(java.io.Reader, String)
-    /// @see#setMaxQueryTerms
-    /// </remarks>
+    /// <seealso cref="RetrieveTerms(TextReader, string)"/>
+    /// <seealso cref="SetMaxQueryTerms"/>
     public string[] RetrieveInterestingTerms(TextReader r, string fieldName)
     {
         List<string> al = new List<string>(maxQueryTerms);

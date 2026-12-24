@@ -2,6 +2,9 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ckb;
 
+/// <summary>
+/// Light stemmer for Sorani
+/// </summary>
 internal class SoraniStemmer
 {
     /// <summary>

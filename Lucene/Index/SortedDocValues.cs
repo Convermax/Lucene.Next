@@ -3,6 +3,17 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A per-document byte[] with presorted values. This is fundamentally an iterator over the int ord
+/// values per document, with random access APIs to resolve an int ord to BytesRef.
+/// </para>
+/// <para>
+/// Per-Document values in a SortedDocValues are deduplicated, dereferenced, and sorted into a
+/// dictionary of unique values. A pointer to the dictionary value (ordinal) can be retrieved for
+/// each document. Ordinals are dense and in increasing sorted order.
+/// </para>
+/// </summary>
 public abstract class SortedDocValues : DocValuesIterator
 {
     /// <summary>
@@ -13,19 +24,17 @@ public abstract class SortedDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Returns the ordinal for the current docID. It is illegal to call this method after {@link
-    /// #advanceExact(int)} returned {@code false}.
+    /// Returns the ordinal for the current docID. It is illegal to call this method after <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>
     /// <returns>ordinal for the document: this is dense, starts at 0, then increments by 1 for the next
     ///     value in sorted order.</returns>
     public abstract int OrdValue();
     /// <summary>
-    /// Retrieves the value for the specified ordinal. The returned {@link BytesRef} may be re-used
-    /// across calls to {@link #lookupOrd(int)} so make sure to {@link BytesRef#deepCopyOf(BytesRef)
-    /// copy it} if you want to keep it around.
+    /// Retrieves the value for the specified ordinal. The returned <see cref="BytesRef"/> may be re-used
+    /// across calls to <see cref="LookupOrd(int)"/> so make sure to copy it if you want to keep it around.
     /// </summary>
-    /// <param name = "ord">ordinal to lookup (must be &gt;= 0 and &lt; {@link #getValueCount()})</param>
-    /// <remarks>@see#ordValue()</remarks>
+    /// <param name="ord">ordinal to lookup (must be &gt;= 0 and &lt; <see cref="GetValueCount()"/>)</param>
+    /// <seealso cref="OrdValue()"/>
     public abstract BytesRef LookupOrd(int ord);
     /// <summary>
     /// Returns the number of unique values.
@@ -34,10 +43,9 @@ public abstract class SortedDocValues : DocValuesIterator
     ///     the maximum ordinal.</returns>
     public abstract int GetValueCount();
     /// <summary>
-    /// If {@code key} exists, returns its ordinal, else returns {@code -insertionPoint-1}, like {@code
-    /// Arrays.binarySearch}.
+    /// If <c>key</c> exists, returns its ordinal, else returns <c>-insertionPoint-1</c>, like <c>Arrays.binarySearch</c>.
     /// </summary>
-    /// <param name = "key">Key to look up</param>
+    /// <param name="key">Key to look up</param>
     public virtual int LookupTerm(BytesRef key)
     {
         int low = 0;
@@ -67,8 +75,8 @@ public abstract class SortedDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Returns a {@link TermsEnum} over the values. The enum supports {@link TermsEnum#ord()} and
-    /// {@link TermsEnum#seekExact(long)}.
+    /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values. The enum supports <see cref="Lucene.Index.TermsEnum.Ord()"/> and
+    /// <see cref="Lucene.Index.TermsEnum.SeekExact(long)"/>.
     /// </summary>
     public virtual TermsEnum TermsEnum()
     {
@@ -76,19 +84,21 @@ public abstract class SortedDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Fills {@code bitSet} with the doc IDs in {@code [fromDoc, toDoc)} whose ordinals are in {@code
-    /// [minOrd, maxOrd]}. This is a bulk operation that avoids per-doc virtual dispatch overhead.
-    ///
-    /// <p>The default implementation falls back to per-doc evaluation via {@link #advanceExact} and
-    /// {@link #ordValue}. Subclasses with random-access storage (e.g., dense fixed-bitsPerValue
+    /// <para>
+    /// Fills <c>bitSet</c> with the doc IDs in <c>[fromDoc, toDoc)</c> whose ordinals are in <c>[minOrd, maxOrd]</c>. This is a bulk operation that avoids per-doc virtual dispatch overhead.
+    /// </para>
+    /// <para>
+    /// The default implementation falls back to per-doc evaluation via <c>AdvanceExact</c> and
+    /// <see cref="OrdValue"/>. Subclasses with random-access storage (e.g., dense fixed-bitsPerValue
     /// fields) can override this for significantly better performance.
+    /// </para>
     /// </summary>
-    /// <param name = "fromDoc">first doc ID to evaluate (inclusive)</param>
-    /// <param name = "toDoc">last doc ID to evaluate (exclusive)</param>
-    /// <param name = "minOrd">lower bound of the ordinal range (inclusive)</param>
-    /// <param name = "maxOrd">upper bound of the ordinal range (inclusive)</param>
-    /// <param name = "bitSet">the bitset to fill</param>
-    /// <param name = "offset">subtracted from each doc ID before setting the bit</param>
+    /// <param name="fromDoc">first doc ID to evaluate (inclusive)</param>
+    /// <param name="toDoc">last doc ID to evaluate (exclusive)</param>
+    /// <param name="minOrd">lower bound of the ordinal range (inclusive)</param>
+    /// <param name="maxOrd">upper bound of the ordinal range (inclusive)</param>
+    /// <param name="bitSet">the bitset to fill</param>
+    /// <param name="offset">subtracted from each doc ID before setting the bit</param>
     public virtual void OrdinalRangeIntoBitSet(int fromDoc, int toDoc, long minOrd, long maxOrd, FixedBitSet bitSet, int offset)
     {
         for (int doc = DocID() >= fromDoc ? DocID() : Advance(fromDoc); doc < toDoc; doc = NextDoc())
@@ -102,8 +112,8 @@ public abstract class SortedDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Returns a {@link TermsEnum} over the values, filtered by a {@link CompiledAutomaton} The enum
-    /// supports {@link TermsEnum#ord()}.
+    /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values, filtered by a <see cref="CompiledAutomaton"/> The enum
+    /// supports <see cref="Lucene.Index.TermsEnum.Ord()"/>.
     /// </summary>
     public virtual TermsEnum Intersect(CompiledAutomaton automaton)
     {

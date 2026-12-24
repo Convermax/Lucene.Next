@@ -2,6 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Executor wrapper responsible for the execution of concurrent tasks. Used to parallelize search
+/// across segments as well as query rewrite in some cases. Exposes a single <c>InvokeAll(ICollection)</c> method that takes a collection of <see cref="Callable{T}"/>s and executes them
+/// concurrently. Once all but one task have been submitted to the executor, it tries to run as many
+/// tasks as possible on the calling thread, then waits for all tasks that have been executed in
+/// parallel on the executor to be completed and then returns a list with the obtained results.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class TaskExecutor
 {
     private readonly Executor executor;
@@ -35,9 +43,9 @@ public sealed class TaskExecutor
     /// throws an exception, all other tasks from the same group are cancelled, to avoid needless
     /// computation as their results would not be exposed anyways.
     /// </summary>
-    /// <param name = "callables">the callables to execute</param>
+    /// <param name="callables">the callables to execute</param>
     /// <returns>a list containing the results from the tasks execution</returns>
-    /// <param name = "<T>">the return type of the task execution</param>
+    /// <remarks>"&gt;the return type of the task execution</remarks>
     public IList<T> InvokeAll<T>(ICollection<Callable<T>> callables)
     {
         List<RunnableFuture<T>> futures = new List<RunnableFuture<T>>(callables.Count);

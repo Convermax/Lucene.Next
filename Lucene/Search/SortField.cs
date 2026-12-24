@@ -7,6 +7,27 @@ using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Stores information about how to sort documents by terms in an individual field. Fields must be
+/// indexed in order to sort by them.
+/// </para>
+/// <para>
+/// Sorting on a numeric field that is indexed with both doc values and points may use an
+/// optimization to skip non-competitive documents. This optimization relies on the assumption that
+/// the same data is stored in these points and doc values.
+/// </para>
+/// <para>
+/// Sorting on a SORTED(_SET) field that is indexed with both doc values and term index may use an
+/// optimization to skip non-competitive documents. This optimization relies on the assumption that
+/// the same data is stored in these term index and doc values.
+/// </para>
+/// <para>
+/// Created: Feb 11, 2004 1:25:29 PM
+/// </para>
+/// </summary>
+/// <remarks>Since: lucene 1.4</remarks>
+/// <seealso cref="Sort"/>
 public class SortField : IEquatable<object>
 {
     /// <summary>
@@ -29,22 +50,22 @@ public class SortField : IEquatable<object>
         STRING,
         /// <summary>
         /// Sort using term values as encoded Integers. Sort values are Integer and lower values are at
-        /// the front. Fields must either be not indexed, or indexed with {@link IntPoint}.
+        /// the front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.IntPoint"/>.
         /// </summary>
         INT,
         /// <summary>
         /// Sort using term values as encoded Floats. Sort values are Float and lower values are at the
-        /// front. Fields must either be not indexed, or indexed with {@link FloatPoint}.
+        /// front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.FloatPoint"/>.
         /// </summary>
         FLOAT,
         /// <summary>
         /// Sort using term values as encoded Longs. Sort values are Long and lower values are at the
-        /// front. Fields must either be not indexed, or indexed with {@link LongPoint}.
+        /// front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.LongPoint"/>.
         /// </summary>
         LONG,
         /// <summary>
         /// Sort using term values as encoded Doubles. Sort values are Double and lower values are at the
-        /// front. Fields must either be not indexed, or indexed with {@link DoublePoint}.
+        /// front. Fields must either be not indexed, or indexed with <see cref="Lucene.Documents.DoublePoint"/>.
         /// </summary>
         DOUBLE,
         /// <summary>
@@ -54,12 +75,12 @@ public class SortField : IEquatable<object>
         CUSTOM,
         /// <summary>
         /// Sort using term values as Strings, but comparing by value (using String.compareTo) for all
-        /// comparisons. This is typically slower than {@link #STRING}, which uses ordinals to do the
+        /// comparisons. This is typically slower than <see cref="STRING"/>, which uses ordinals to do the
         /// sorting.
         /// </summary>
         STRING_VAL,
         /// <summary>
-        /// Force rewriting of SortField using {@link SortField#rewrite(IndexSearcher)} before it can be
+        /// Force rewriting of SortField using <see cref="SortField.Rewrite(IndexSearcher)"/> before it can be
         /// used for sorting
         /// </summary>
         REWRITEABLE
@@ -85,9 +106,9 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Creates a sort by terms in the given field with the type of term values explicitly given.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Can be <code>null</code> if <code>type</code> is SCORE
+    /// <param name="field">Name of field to sort by. Can be <c>null</c> if <c>type</c> is SCORE
     ///     or DOC.</param>
-    /// <param name = "type">Type of values in the terms.</param>
+    /// <param name="type">Type of values in the terms.</param>
     public SortField(string field, Type type) : this(field, type, false, null)
     {
     }
@@ -95,9 +116,9 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Creates a sort by terms in the given field with the type of term values explicitly given.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Can be <code>null</code> if <code>type</code> is SCORE
+    /// <param name="field">Name of field to sort by. Can be <c>null</c> if <c>type</c> is SCORE
     ///     or DOC.</param>
-    /// <param name = "type">Type of values in the terms.</param>
+    /// <param name="type">Type of values in the terms.</param>
     public SortField(string field, Type type, bool reverse) : this(field, type, reverse, null)
     {
     }
@@ -106,10 +127,10 @@ public class SortField : IEquatable<object>
     /// Creates a sort, possibly in reverse, by terms in the given field with the type of term values
     /// explicitly given.
     /// </summary>
-    /// <param name = "field">Name of field to sort by. Can be <code>null</code> if <code>type</code> is SCORE
+    /// <param name="field">Name of field to sort by. Can be <c>null</c> if <c>type</c> is SCORE
     ///     or DOC.</param>
-    /// <param name = "type">Type of values in the terms.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name="type">Type of values in the terms.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
     public SortField(string field, Type type, bool reverse, object missingValue)
     {
         this.field = field;
@@ -122,8 +143,8 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Creates a sort with a custom comparison function.
     /// </summary>
-    /// <param name = "field">Name of field to sort by; cannot be <code>null</code>.</param>
-    /// <param name = "comparator">Returns a comparator for sorting hits.</param>
+    /// <param name="field">Name of field to sort by; cannot be <c>null</c>.</param>
+    /// <param name="comparator">Returns a comparator for sorting hits.</param>
     public SortField(string field, FieldComparatorSource comparator) : this(field, comparator, false)
     {
     }
@@ -131,9 +152,9 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Creates a sort, possibly in reverse, with a custom comparison function.
     /// </summary>
-    /// <param name = "field">Name of field to sort by; cannot be <code>null</code>.</param>
-    /// <param name = "comparator">Returns a comparator for sorting hits.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name="field">Name of field to sort by; cannot be <c>null</c>.</param>
+    /// <param name="comparator">Returns a comparator for sorting hits.</param>
+    /// <param name="reverse">True if natural order should be reversed.</param>
     public SortField(string field, FieldComparatorSource comparator, bool reverse)
     {
         this.field = field;
@@ -158,15 +179,18 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns a SortField that sorts like {@code sortField} but never uses indexed data (points,
+    /// <para>
+    /// Returns a SortField that sorts like <c>sortField</c> but never uses indexed data (points,
     /// terms or doc-values skippers) to skip non-competitive documents.
-    ///
-    /// <p>Pruning is enabled by default. Its requirements include that the same data is indexed with
+    /// </para>
+    /// <para>
+    /// Pruning is enabled by default. Its requirements include that the same data is indexed with
     /// points or terms and with doc values, and that the SortField type matches the way the field was
     /// indexed. Use this to disable it where those requirements can't be met. Early termination when
     /// the sort is a prefix of the index sort is not affected.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static SortField WithoutPruning(SortField sortField)
     {
         return sortField is NonPruningSortField ? sortField : new NonPruningSortField(sortField);
@@ -326,7 +350,7 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Return the value to use for documents that don't have a value. A value of {@code null}
+    /// Return the value to use for documents that don't have a value. A value of <c>null</c>
     /// indicates that default should be used.
     /// </summary>
     public virtual object GetMissingValue()
@@ -356,9 +380,9 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns the name of the field. Could return <code>null</code> if the sort is by SCORE or DOC.
+    /// Returns the name of the field. Could return <c>null</c> if the sort is by SCORE or DOC.
     /// </summary>
-    /// <returns>Name of field, possibly <code>null</code>.</returns>
+    /// <returns>Name of field, possibly <c>null</c>.</returns>
     public virtual string GetField()
     {
         return field;
@@ -383,7 +407,7 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns the {@link FieldComparatorSource} used for custom sorting
+    /// Returns the <see cref="FieldComparatorSource"/> used for custom sorting
     /// </summary>
     public virtual FieldComparatorSource GetComparatorSource()
     {
@@ -442,7 +466,7 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns true if <code>o</code> is equal to this. If a {@link FieldComparatorSource} was
+    /// Returns true if <c>o</c> is equal to this. If a <see cref="FieldComparatorSource"/> was
     /// provided, it must properly implement equals (unless a singleton is always used).
     /// </summary>
     public override bool Equals(object o)
@@ -459,7 +483,7 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns a hash code for this {@link SortField} instance. If a {@link FieldComparatorSource} was
+    /// Returns a hash code for this <see cref="Lucene.Search.SortField"/> instance. If a <see cref="FieldComparatorSource"/> was
     /// provided, it must properly implement hashCode (unless a singleton is always used).
     /// </summary>
     public override int GetHashCode()
@@ -468,13 +492,12 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns the {@link FieldComparator} to use for sorting.
+    /// Returns the <c>FieldComparator</c> to use for sorting.
     /// </summary>
-    /// <param name = "numHits">number of top hits the queue will store</param>
-    /// <param name = "pruning">controls how can the comparator to skip documents via {@link
-    ///     LeafFieldComparator#competitiveIterator()}</param>
-    /// <returns>{@link FieldComparator} to use when sorting</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="numHits">number of top hits the queue will store</param>
+    /// <param name="pruning">controls how can the comparator to skip documents via <c>LeafFieldComparator.CompetitiveIterator()</c></param>
+    /// <returns><c>FieldComparator</c> to use when sorting</returns>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         FieldComparator fieldComparator;
@@ -520,13 +543,12 @@ public class SortField : IEquatable<object>
 
     /// <summary>
     /// Rewrites this SortField, returning a new SortField if a change is made. Subclasses should
-    /// override this define their rewriting behavior when this SortField is of type {@link
-    /// SortField.Type#REWRITEABLE}
+    /// override this define their rewriting behavior when this SortField is of type <see cref="Lucene.Search.SortField.Type.REWRITEABLE"/>
     /// </summary>
-    /// <param name = "searcher">IndexSearcher to use during rewriting</param>
-    /// <returns>New rewritten SortField, or {@code this} if nothing has changed.</returns>
-    /// <exception cref = "IOException">Can be thrown by the rewriting</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="searcher">IndexSearcher to use during rewriting</param>
+    /// <returns>New rewritten SortField, or <c>this</c> if nothing has changed.</returns>
+    /// <exception cref="IOException">Can be thrown by the rewriting</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual SortField Rewrite(IndexSearcher searcher)
     {
         return this;
@@ -541,15 +563,18 @@ public class SortField : IEquatable<object>
     }
 
     /// <summary>
-    /// Returns an {@link IndexSorter} used for sorting index segments by this SortField.
-    ///
-    /// <p>If the SortField cannot be used for index sorting (for example, if it uses scores or other
-    /// query-dependent values) then this method should return {@code null}
-    ///
-    /// <p>SortFields that implement this method should also implement a companion {@link
-    /// SortFieldProvider} to serialize and deserialize the sort in index segment headers
+    /// <para>
+    /// Returns an <see cref="IndexSorter"/> used for sorting index segments by this SortField.
+    /// </para>
+    /// <para>
+    /// If the SortField cannot be used for index sorting (for example, if it uses scores or other
+    /// query-dependent values) then this method should return <c>null</c>
+    /// </para>
+    /// <para>
+    /// SortFields that implement this method should also implement a companion <see cref="SortFieldProvider"/> to serialize and deserialize the sort in index segment headers
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual IndexSorter GetIndexSorter()
     {
         switch (type)

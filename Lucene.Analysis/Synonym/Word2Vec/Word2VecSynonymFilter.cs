@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym.Word2Vec;
 
+/// <summary>
+/// Applies single-token synonyms from a Word2Vec trained network to an incoming <see cref="Lucene.Analysis.TokenStream"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Word2VecSynonymFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

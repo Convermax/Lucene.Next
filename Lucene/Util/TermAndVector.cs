@@ -2,6 +2,10 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Word2Vec unit composed by a term with the associated vector
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public record TermAndVector(BytesRef term, float[] vector)
 {
     public virtual int Size()
@@ -10,7 +14,7 @@ public record TermAndVector(BytesRef term, float[] vector)
     }
 
     /// <summary>
-    /// Return a {@link TermAndVector} whose vector is normalized according to the L2 norm.
+    /// Return a <see cref="Lucene.Util.TermAndVector"/> whose vector is normalized according to the L2 norm.
     /// </summary>
     public virtual TermAndVector NormalizeVector()
     {

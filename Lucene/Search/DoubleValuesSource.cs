@@ -5,6 +5,23 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Base class for producing <see cref="DoubleValues"/>
+/// </para>
+/// <para>
+/// To obtain a <see cref="DoubleValues"/> object for a leaf reader, clients should call <c>Rewrite(IndexSearcher)</c> against the top-level searcher, and then call <c>GetValues(LeafReaderContext, DoubleValues)</c> on the resulting DoubleValuesSource.
+/// </para>
+/// <para>
+/// DoubleValuesSource objects for NumericDocValues fields can be obtained by calling <c>FromDoubleField(string)</c>, <c>FromFloatField(string)</c>, <c>FromIntField(string)</c> or
+/// <c>FromLongField(string)</c>, or from <c>FromField(string, LongToDoubleFunction)</c> if
+/// special long-to-double encoding is required.
+/// </para>
+/// <para>
+/// Scores may be used as a source for value calculations by wrapping a <see cref="Scorer"/> using
+/// <c>FromScorer(Scorable)</c> and passing the resulting DoubleValues to <c>GetValues(LeafReaderContext, DoubleValues)</c>. The scores can then be accessed using the <c>SCORES</c> DoubleValuesSource.
+/// </para>
+/// </summary>
 public abstract class DoubleValuesSource /* : SegmentCacheable*/
 {
     /// <summary>
@@ -19,10 +36,13 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
-    /// Returns a {@link DoubleValues} instance for the passed-in LeafReaderContext and scores
-    ///
-    /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
-    /// callers may safely pass {@code null} for the {@code scores} parameter.
+    /// <para>
+    /// Returns a <see cref="DoubleValues"/> instance for the passed-in LeafReaderContext and scores
+    /// </para>
+    /// <para>
+    /// If scores are not needed to calculate the values (ie <see cref="NeedsScores()">returns false</see>,
+    /// callers may safely pass <c>null</c> for the <c>scores</c> parameter.
+    /// </para>
     /// </summary>
     public abstract DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores);
     /// <summary>
@@ -32,10 +52,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// <summary>
     /// An explanation of the value for the named document.
     /// </summary>
-    /// <param name = "ctx">the readers context to create the {@link Explanation} for.</param>
-    /// <param name = "docId">the document's id relative to the given context's reader</param>
+    /// <param name="ctx">the readers context to create the <see cref="Explanation"/> for.</param>
+    /// <param name="docId">the document's id relative to the given context's reader</param>
     /// <returns>an Explanation for the value</returns>
-    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    /// <exception cref="IOException">if an <see cref="IOException"/> occurs</exception>
     public virtual Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
     {
         DoubleValues dv = GetValues(ctx, DoubleValuesSource.Constant(scoreExplanation.GetValue().DoubleValue()).GetValues(ctx, null));
@@ -45,17 +65,20 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
+    /// <para>
     /// Return a DoubleValuesSource specialised for the given IndexSearcher
-    ///
-    /// <p>Implementations should assume that this will only be called once. IndexReader-independent
-    /// implementations can just return {@code this}
-    ///
-    /// <p>Queries that use DoubleValuesSource objects should call rewrite() during {@link
-    /// Query#createWeight(IndexSearcher, ScoreMode, float)} rather than during {@link
-    /// Query#rewrite(IndexSearcher)} to avoid IndexReader reference leakage.
-    ///
-    /// <p>For the same reason, implementations that cache references to the IndexSearcher should
+    /// </para>
+    /// <para>
+    /// Implementations should assume that this will only be called once. IndexReader-independent
+    /// implementations can just return <c>this</c>
+    /// </para>
+    /// <para>
+    /// Queries that use DoubleValuesSource objects should call rewrite() during <see cref="Query.CreateWeight(IndexSearcher, ScoreMode, float)"/> rather than during <see cref="Query.Rewrite(IndexSearcher)"/> to avoid IndexReader reference leakage.
+    /// </para>
+    /// <para>
+    /// For the same reason, implementations that cache references to the IndexSearcher should
     /// return a new object from this method.
+    /// </para>
     /// </summary>
     public abstract DoubleValuesSource Rewrite(IndexSearcher reader);
     /// <summary>
@@ -89,7 +112,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
-    /// Convert to {@link LongValuesSource} by calling {@link NumericUtils#doubleToSortableLong}
+    /// Convert to <see cref="LongValuesSource"/> by calling <c>NumericUtils.DoubleToSortableLong</c>
     /// </summary>
     public LongValuesSource ToSortableLongDoubleValuesSource()
     {
@@ -238,11 +261,11 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// Returns a DoubleValues instance for computing the vector similarity score per document against
     /// the byte query vector
     /// </summary>
-    /// <param name = "ctx">the context for which to return the DoubleValues</param>
-    /// <param name = "queryVector">byte query vector</param>
-    /// <param name = "vectorField">knn byte field name</param>
+    /// <param name="ctx">the context for which to return the DoubleValues</param>
+    /// <param name="queryVector">byte query vector</param>
+    /// <param name="vectorField">knn byte field name</param>
     /// <returns>DoubleValues instance</returns>
-    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    /// <exception cref="IOException">if an <see cref="IOException"/> occurs</exception>
     public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, byte[] queryVector, string vectorField)
     {
         return new ByteVectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
@@ -252,11 +275,11 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// Returns a DoubleValues instance for computing the vector similarity score per document against
     /// the float query vector
     /// </summary>
-    /// <param name = "ctx">the context for which to return the DoubleValues</param>
-    /// <param name = "queryVector">float query vector</param>
-    /// <param name = "vectorField">knn float field name</param>
+    /// <param name="ctx">the context for which to return the DoubleValues</param>
+    /// <param name="queryVector">float query vector</param>
+    /// <param name="vectorField">knn float field name</param>
     /// <returns>DoubleValues instance</returns>
-    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    /// <exception cref="IOException">if an <see cref="IOException"/> occurs</exception>
     public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, float[] queryVector, string vectorField)
     {
         return new FloatVectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
@@ -266,11 +289,11 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// Returns a DoubleValues instance for computing the vector similarity score per document against
     /// the float16 query vector
     /// </summary>
-    /// <param name = "ctx">the context for which to return the DoubleValues</param>
-    /// <param name = "queryVector">float16 query vector</param>
-    /// <param name = "vectorField">knn float16 field name</param>
+    /// <param name="ctx">the context for which to return the DoubleValues</param>
+    /// <param name="queryVector">float16 query vector</param>
+    /// <param name="vectorField">knn float16 field name</param>
     /// <returns>DoubleValues instance</returns>
-    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    /// <exception cref="IOException">if an <see cref="IOException"/> occurs</exception>
     public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, short[] queryVector, string vectorField)
     {
         return new Float16VectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
@@ -331,13 +354,13 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
+    /// <para>
     /// A DoubleValuesSource that exposes a document's score
-    ///
-    /// <p>If this source is used as part of a values calculation, then callers must not pass {@code
-    /// null} as the {@link DoubleValues} parameter on {@link #getValues(LeafReaderContext,
-    /// DoubleValues)}
+    /// </para>
+    /// <para>
+    /// If this source is used as part of a values calculation, then callers must not pass <c>null</c> as the <see cref="DoubleValues"/> parameter on <see cref="GetValues(LeafReaderContext, DoubleValues)"/>
+    /// </para>
     /// </summary>
-    ///
     public static readonly DoubleValuesSource SCORES;
     static DoubleValuesSource()
     {
@@ -473,12 +496,14 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     }
 
     /// <summary>
+    /// <para>
     /// Returns a DoubleValues instance that wraps scores returned by a Scorer.
-    ///
-    /// <p>Note: If you intend to call {@link Scorable#score()} on the provided {@code scorer}
-    /// separately, you may want to consider wrapping the collector with {@link
-    /// ScoreCachingWrappingScorer#wrap(LeafCollector)} to avoid computing the actual score multiple
+    /// </para>
+    /// <para>
+    /// Note: If you intend to call <see cref="Scorable.Score()"/> on the provided <c>scorer</c>
+    /// separately, you may want to consider wrapping the collector with <see cref="ScoreCachingWrappingScorer.Wrap(LeafCollector)"/> to avoid computing the actual score multiple
     /// times.
+    /// </para>
     /// </summary>
     public static DoubleValues FromScorer(Scorable scorer)
     {
@@ -572,7 +597,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             }
 
             /// <summary>
-            /// Return the first level that includes all doc IDs up to {@code upTo}, or -1 if there is no
+            /// Return the first level that includes all doc IDs up to <c>upTo</c>, or -1 if there is no
             /// such level.
             /// </summary>
             private int GetLevel(int upTo)

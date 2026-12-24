@@ -2,6 +2,11 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Represents int[], as a slice (offset + length) into an existing int[]. The <c>Ints</c> member
+/// should never be null; use <c>EMPTY_INTS</c> if necessary.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class IntsRef : IComparable<IntsRef>, ICloneable
 {
     /// <summary>
@@ -9,7 +14,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public static readonly int[] EMPTY_INTS = new int[0];
     /// <summary>
-    /// The contents of the IntsRef. Should never be {@code null}.
+    /// The contents of the IntsRef. Should never be <c>null</c>.
     /// </summary>
     public int[] ints;
     /// <summary>
@@ -21,7 +26,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public int length;
     /// <summary>
-    /// Create a IntsRef with {@link #EMPTY_INTS}
+    /// Create a IntsRef with <see cref="EMPTY_INTS"/>
     /// </summary>
     public IntsRef()
     {
@@ -29,7 +34,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     }
 
     /// <summary>
-    /// Create a IntsRef pointing to a new array of size <code>capacity</code>. Offset and length will
+    /// Create a IntsRef pointing to a new array of size <c>capacity</c>. Offset and length will
     /// both be zero.
     /// </summary>
     public IntsRef(int capacity)
@@ -53,7 +58,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// Returns a shallow clone of this instance (the underlying ints are <b>not</b> copied and will be
     /// shared by both the returned object and this object.
     /// </summary>
-    /// <remarks>@see#deepCopyOf</remarks>
+    /// <seealso cref="DeepCopyOf"/>
     public IntsRef Clone()
     {
         return new IntsRef(ints, offset, length);
@@ -120,9 +125,12 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     }
 
     /// <summary>
-    /// Creates a new IntsRef that points to a copy of the ints from <code>other</code>
-    ///
-    /// <p>The returned IntsRef will have a length of other.length and an offset of zero.
+    /// <para>
+    /// Creates a new IntsRef that points to a copy of the ints from <c>other</c>
+    /// </para>
+    /// <para>
+    /// The returned IntsRef will have a length of other.length and an offset of zero.
+    /// </para>
     /// </summary>
     public static IntsRef DeepCopyOf(IntsRef other)
     {
@@ -172,6 +180,11 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
         return true;
     }
 
+    /// <summary>
+    /// Returns a shallow clone of this instance (the underlying ints are <b>not</b> copied and will be
+    /// shared by both the returned object and this object.
+    /// </summary>
+    /// <seealso cref="DeepCopyOf"/>
     object ICloneable.Clone()
     {
         return Clone();

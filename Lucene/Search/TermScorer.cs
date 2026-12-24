@@ -5,6 +5,10 @@ using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: A <c>Scorer</c> for documents matching a <c>Term</c>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class TermScorer : Scorer
 {
     private readonly PostingsEnum postingsEnum;
@@ -16,7 +20,7 @@ public sealed class TermScorer : Scorer
     private readonly MaxScoreCache maxScoreCache;
     private long[] normValues = LongsRef.EMPTY_LONGS;
     /// <summary>
-    /// Construct a {@link TermScorer} that will iterate all documents.
+    /// Construct a <see cref="TermScorer"/> that will iterate all documents.
     /// </summary>
     public TermScorer(PostingsEnum postingsEnum, Similarity.SimScorer scorer, NumericDocValues norms)
     {
@@ -30,7 +34,7 @@ public sealed class TermScorer : Scorer
     }
 
     /// <summary>
-    /// Construct a {@link TermScorer} that will use impacts to skip blocks of non-competitive
+    /// Construct a <see cref="TermScorer"/> that will use impacts to skip blocks of non-competitive
     /// documents.
     /// </summary>
     public TermScorer(ImpactsEnum impactsEnum, Similarity.SimScorer scorer, NumericDocValues norms, bool topLevelScoringClause)

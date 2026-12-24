@@ -3,6 +3,10 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
 
+/// <summary>
+/// Default implementation of <see cref="FlatVectorsScorer"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class DefaultFlatVectorScorer : FlatVectorsScorer
 {
     public static readonly DefaultFlatVectorScorer INSTANCE = new DefaultFlatVectorScorer();
@@ -220,7 +224,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     }
 
     /// <summary>
-    /// A {@link RandomVectorScorer} for float vectors.
+    /// A <see cref="RandomVectorScorer"/> for float vectors.
     /// </summary>
     private class FloatVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
     {
@@ -260,7 +264,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     }
 
     /// <summary>
-    /// A {@link RandomVectorScorer} for byte vectors.
+    /// A <see cref="RandomVectorScorer"/> for byte vectors.
     /// </summary>
     private class ByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
     {

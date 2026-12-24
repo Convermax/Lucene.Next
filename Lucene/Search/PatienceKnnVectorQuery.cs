@@ -3,6 +3,18 @@ using Lucene.Search.Knn;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// This is a version of knn vector query that exits early when HNSW queue saturates over a <c>#saturationThreshold</c> for more than <c>#patience</c> times.
+/// </para>
+/// <para>
+/// See <see href="https://cs.uwaterloo.ca/~jimmylin/publications/Teofili_Lin_ECIR2025.pdf">"Patience in
+/// Proximity: A Simple Early Termination Strategy for HNSW Graph Traversal in Approximate k-Nearest
+/// Neighbor Search"</see> (Teofili and Lin). In ECIR '25: Proceedings of the 47th European Conference
+/// on Information Retrieval.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 {
     private static readonly double DEFAULT_SATURATION_THRESHOLD = 0.995D;
@@ -16,7 +28,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <param name = "saturationThreshold">the early exit saturation threshold</param>
     /// <param name = "patience">the patience parameter</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery, double saturationThreshold, int patience)
     {
         return new PatienceKnnVectorQuery(knnQuery, saturationThreshold, patience);
@@ -27,7 +39,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// </summary>
     /// <param name = "knnQuery">the knn query to be wrapped</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery)
     {
         return new PatienceKnnVectorQuery(knnQuery, DEFAULT_SATURATION_THRESHOLD, DefaultPatience(knnQuery));
@@ -40,7 +52,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <param name = "saturationThreshold">the early exit saturation threshold</param>
     /// <param name = "patience">the patience parameter</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery, double saturationThreshold, int patience)
     {
         return new PatienceKnnVectorQuery(knnQuery, saturationThreshold, patience);
@@ -51,7 +63,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// </summary>
     /// <param name = "knnQuery">the knn query to be seeded</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery)
     {
         return new PatienceKnnVectorQuery(knnQuery, DEFAULT_SATURATION_THRESHOLD, DefaultPatience(knnQuery));
@@ -64,7 +76,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// <param name = "saturationThreshold">the early exit saturation threshold</param>
     /// <param name = "patience">the patience parameter</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromSeededQuery(SeededKnnVectorQuery knnQuery, double saturationThreshold, int patience)
     {
         return new PatienceKnnVectorQuery(knnQuery, saturationThreshold, patience);
@@ -75,7 +87,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     /// </summary>
     /// <param name = "knnQuery">the knn query to be seeded</param>
     /// <returns>a new PatienceKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static PatienceKnnVectorQuery FromSeededQuery(SeededKnnVectorQuery knnQuery)
     {
         return new PatienceKnnVectorQuery(knnQuery, DEFAULT_SATURATION_THRESHOLD, DefaultPatience(knnQuery));

@@ -5,6 +5,22 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Synonym;
 
+/// <summary>
+/// <para>
+/// Applies single- or multi-token synonyms from a <see cref="SynonymMap"/> to an incoming <see cref="Lucene.Analysis.TokenStream"/>, producing a fully correct graph output. This is a replacement for <see cref="SynonymFilter"/>, which produces incorrect graphs for multi-token synonyms.
+/// </para>
+/// <para>
+/// However, if you use this during indexing, you must follow it with <see cref="Lucene.Analysis.Core.FlattenGraphFilter"/>
+/// to squash tokens on top of one another like <see cref="SynonymFilter"/>, because the indexer can't
+/// directly consume a graph. To get fully correct positional queries when your synonym replacements
+/// are multiple tokens, you should instead apply synonyms using this <c>TokenFilter</c> at query
+/// time and translate the resulting graph to a <c>TermAutomatonQuery</c> e.g. using <c>TokenStreamToTermAutomatonQuery</c>.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: this cannot consume an incoming graph; results will be undefined.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SynonymGraphFilter : TokenFilter
 {
     public static readonly string TYPE_SYNONYM = "SYNONYM";
@@ -74,11 +90,11 @@ public sealed class SynonymGraphFilter : TokenFilter
     /// <summary>
     /// Apply previously built synonyms to incoming tokens.
     /// </summary>
-    /// <param name = "input">input tokenstream</param>
-    /// <param name = "synonyms">synonym map</param>
-    /// <param name = "ignoreCase">case-folds input for matching with {@link Character#toLowerCase(int)}. Note,
+    /// <param name="input">input tokenstream</param>
+    /// <param name="synonyms">synonym map</param>
+    /// <param name="ignoreCase">case-folds input for matching with <c>char.ToLowerCase(int)</c>. Note,
     ///     if you set this to true, it's your responsibility to lowercase the input entries when you
-    ///     create the {@link SynonymMap}</param>
+    ///     create the <see cref="SynonymMap"/></param>
     public SynonymGraphFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

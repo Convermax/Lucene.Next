@@ -5,6 +5,15 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// Writes plain-text stored fields.
+/// </para>
+/// <para>
+/// <b>FOR RECREATIONAL USE ONLY</b>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
 {
     private int numDocsWritten = 0;

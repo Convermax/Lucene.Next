@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Base class for Scorers that score disjunctions.
+/// </summary>
 internal abstract class DisjunctionScorer : Scorer
 {
     private readonly int numClauses;

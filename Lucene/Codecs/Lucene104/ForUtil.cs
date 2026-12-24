@@ -4,6 +4,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Inspired from https://fulmicoton.com/posts/bitpacking/ Encodes multiple integers in one to get
+/// SIMD-like speedups. If bitsPerValue &lt;= 8 then we pack 4 ints per Java int else if bitsPerValue
+/// &lt;= 16 we pack 2 ints per Java int else we do scalar operations.
+/// </summary>
 public sealed class ForUtil
 {
     /// <summary>
@@ -69,7 +74,7 @@ public sealed class ForUtil
 
     private readonly int[] tmp = new int[BLOCK_SIZE];
     /// <summary>
-    /// Encode 256 integers from {@code ints} into {@code out}.
+    /// Encode 256 integers from <c>ints</c> into <c>out</c>.
     /// </summary>
     internal void Encode(int[] ints, int bitsPerValue, DataOutput @out)
     {
@@ -172,7 +177,7 @@ public sealed class ForUtil
     }
 
     /// <summary>
-    /// Number of bytes required to encode 256 integers of {@code bitsPerValue} bits per value.
+    /// Number of bytes required to encode 256 integers of <c>bitsPerValue</c> bits per value.
     /// </summary>
     internal static int NumBytes(int bitsPerValue)
     {
@@ -257,7 +262,7 @@ public sealed class ForUtil
     internal static readonly int MASK32_15 = MASKS32[15];
     internal static readonly int MASK32_16 = MASKS32[16];
     /// <summary>
-    /// Decode 256 integers into {@code ints}.
+    /// Decode 256 integers into <c>ints</c>.
     /// </summary>
     internal void Decode(int bitsPerValue, PostingDecodingUtil pdu, int[] ints)
     {

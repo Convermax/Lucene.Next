@@ -2,6 +2,15 @@ using Lucene.Analysis.En;
 
 namespace Lucene.Analysis.Classic;
 
+/// <summary>
+/// <para>
+/// Filters <see cref="ClassicTokenizer"/> with <see cref="ClassicFilter"/>, <c>LowerCaseFilter</c> and <c>StopFilter</c>, using a list of English stop words.
+/// </para>
+/// <para>
+/// ClassicAnalyzer was named StandardAnalyzer in Lucene versions prior to 3.1. As of 3.1, <see cref="Lucene.Analysis.Standard.StandardAnalyzer"/> implements Unicode text segmentation, as specified by UAX#29.
+/// </para>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class ClassicAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>
@@ -23,7 +32,7 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer with the default stop words ({@link #STOP_WORDS_SET}).
+    /// Builds an analyzer with the default stop words (<see cref="STOP_WORDS_SET"/>).
     /// </summary>
     public ClassicAnalyzer() : this(STOP_WORDS_SET)
     {
@@ -32,8 +41,8 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Builds an analyzer with the stop words from the given reader.
     /// </summary>
-    /// <param name = "stopwords">Reader to read stop words from</param>
-    /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
+    /// <param name="stopwords">Reader to read stop words from</param>
+    /// <seealso cref="Lucene.Analysis.WordlistLoader.GetWordSet(TextReader)"/>
     public ClassicAnalyzer(TextReader stopwords) : this(LoadStopwordSet(stopwords))
     {
     }
@@ -47,9 +56,7 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
         maxTokenLength = length;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setMaxTokenLength</remarks>
+    /// <seealso cref="SetMaxTokenLength"/>
     public int GetMaxTokenLength()
     {
         return maxTokenLength;

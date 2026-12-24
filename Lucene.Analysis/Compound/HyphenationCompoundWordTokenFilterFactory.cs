@@ -3,6 +3,42 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Compound;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="HyphenationCompoundWordTokenFilter"/>.
+/// </para>
+/// <para>
+/// This factory accepts the following parameters:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>hyphenator</c> (mandatory): path to the FOP xml hyphenation pattern. See <see href="http://offo.sourceforge.net/hyphenation/">http://offo.sourceforge.net/hyphenation/</see>.</description></item>
+/// <item><description><c>encoding</c> (optional): encoding of the xml hyphenation file. defaults to UTF-8.</description></item>
+/// <item><description><c>dictionary</c> (optional): dictionary of words. defaults to no dictionary.</description></item>
+/// <item><description><c>minWordSize</c> (optional): minimal word length that gets decomposed. defaults to
+///       5.</description></item>
+/// <item><description><c>minSubwordSize</c> (optional): minimum length of subwords. defaults to 2.</description></item>
+/// <item><description><c>maxSubwordSize</c> (optional): maximum length of subwords. defaults to 15.</description></item>
+/// <item><description><c>onlyLongestMatch</c> (optional): if true, adds only the longest matching subword
+///       to the stream. defaults to false.</description></item>
+/// </list>
+/// <para>
+/// <br/>
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_hyphncomp" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.HyphenationCompoundWordTokenFilterFactory" hyphenator="hyphenator.xml" encoding="UTF-8"
+///         dictionary="dictionary.txt" minWordSize="5" minSubwordSize="2" maxSubwordSize="15" onlyLongestMatch="false"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
+/// <seealso cref="HyphenationCompoundWordTokenFilter"/>
 public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

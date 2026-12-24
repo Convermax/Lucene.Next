@@ -5,6 +5,23 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <see cref="Query"/> that will match terms against a finite-state machine.
+/// </para>
+/// <para>
+/// This query will match documents that contain terms accepted by a given finite-state machine.
+/// The automaton can be constructed with the <c>Lucene.Util.Automaton</c> API.
+/// Alternatively, it can be created from a regular expression with <see cref="RegexpQuery"/> or from the
+/// standard Lucene wildcard syntax with <see cref="WildcardQuery"/>.
+/// </para>
+/// <para>
+/// When the query is executed, it will enumerate the term dictionary in an intelligent way to
+/// reduce the number of comparisons. For example: the regular expression of <c>[dl]og?</c>
+/// will make approximately four comparisons: do, dog, lo, and log.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AutomatonQuery : MultiTermQuery, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery));
@@ -21,36 +38,36 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     // cache
     private readonly long ramBytesUsed;
     /// <summary>
-    /// Create a new AutomatonQuery from an {@link Automaton}.
+    /// Create a new AutomatonQuery from an <see cref="Automaton"/>.
     /// </summary>
-    /// <param name = "term">Term containing field and possibly some pattern structure. The term text is
+    /// <param name="term">Term containing field and possibly some pattern structure. The term text is
     ///     ignored.</param>
-    /// <param name = "automaton">Automaton to run, terms that are accepted are considered a match.</param>
+    /// <param name="automaton">Automaton to run, terms that are accepted are considered a match.</param>
     public AutomatonQuery(Term term, Automaton automaton) : this(term, automaton, false)
     {
     }
 
     /// <summary>
-    /// Create a new AutomatonQuery from an {@link Automaton}.
+    /// Create a new AutomatonQuery from an <see cref="Automaton"/>.
     /// </summary>
-    /// <param name = "term">Term containing field and possibly some pattern structure. The term text is
+    /// <param name="term">Term containing field and possibly some pattern structure. The term text is
     ///     ignored.</param>
-    /// <param name = "automaton">Automaton to run, terms that are accepted are considered a match.</param>
-    /// <param name = "isBinary">if true, this automaton is already binary and will not go through the
+    /// <param name="automaton">Automaton to run, terms that are accepted are considered a match.</param>
+    /// <param name="isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
     public AutomatonQuery(Term term, Automaton automaton, bool isBinary) : this(term, automaton, isBinary, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
     /// <summary>
-    /// Create a new AutomatonQuery from an {@link Automaton}.
+    /// Create a new AutomatonQuery from an <see cref="Automaton"/>.
     /// </summary>
-    /// <param name = "term">Term containing field and possibly some pattern structure. The term text is
+    /// <param name="term">Term containing field and possibly some pattern structure. The term text is
     ///     ignored.</param>
-    /// <param name = "automaton">Automaton to run, terms that are accepted are considered a match.</param>
-    /// <param name = "isBinary">if true, this automaton is already binary and will not go through the
+    /// <param name="automaton">Automaton to run, terms that are accepted are considered a match.</param>
+    /// <param name="isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
-    /// <param name = "rewriteMethod">the rewriteMethod to use to build the final query from the automaton</param>
+    /// <param name="rewriteMethod">the rewriteMethod to use to build the final query from the automaton</param>
     public AutomatonQuery(Term term, Automaton automaton, bool isBinary, MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
     {
         this.term = term;

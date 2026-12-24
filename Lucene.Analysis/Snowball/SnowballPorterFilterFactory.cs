@@ -4,6 +4,27 @@ using Snowball;
 
 namespace Lucene.Analysis.Snowball;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="SnowballFilter"/>, with configurable language
+/// </para>
+/// <para>
+/// Note: Use of the "Lovins" stemmer is not recommended, as it is implemented with reflection.
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_snowballstem" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory"/&gt;
+///     &lt;filter class="solr.LowerCaseFilterFactory"/&gt;
+///     &lt;filter class="solr.SnowballPorterFilterFactory" protected="protectedkeyword.txt" language="English"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

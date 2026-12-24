@@ -2,14 +2,17 @@ using System.Text;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: Describes the score computation for document and query.
+/// </summary>
 public sealed class Explanation
 {
     /// <summary>
     /// Create a new explanation for a match.
     /// </summary>
-    /// <param name = "value">the contribution to the score of the document</param>
-    /// <param name = "description">how {@code value} was computed</param>
-    /// <param name = "details">sub explanations that contributed to this explanation</param>
+    /// <param name="value">the contribution to the score of the document</param>
+    /// <param name="description">how <c>value</c> was computed</param>
+    /// <param name="details">sub explanations that contributed to this explanation</param>
     public static Explanation Match(Number value, string description, ICollection<Explanation> details)
     {
         return new Explanation(true, value, description, details);
@@ -18,9 +21,9 @@ public sealed class Explanation
     /// <summary>
     /// Create a new explanation for a match.
     /// </summary>
-    /// <param name = "value">the contribution to the score of the document</param>
-    /// <param name = "description">how {@code value} was computed</param>
-    /// <param name = "details">sub explanations that contributed to this explanation</param>
+    /// <param name="value">the contribution to the score of the document</param>
+    /// <param name="description">how <c>value</c> was computed</param>
+    /// <param name="details">sub explanations that contributed to this explanation</param>
     public static Explanation Match(Number value, string description, params Explanation[] details)
     {
         return new Explanation(true, value, description, Arrays.AsList(details));
@@ -144,5 +147,4 @@ public sealed class Explanation
         return Objects.Hash(match.GetHashCode(), value?.GetHashCode() ?? 0, description?.GetHashCode() ?? 0, details is null ? 0 : Objects.Hash(details.Select(v => v?.GetHashCode() ?? 0)));
     }
 
-    /// <summary>
 }

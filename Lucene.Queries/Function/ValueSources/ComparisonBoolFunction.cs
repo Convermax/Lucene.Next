@@ -4,6 +4,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Base class for comparison operators useful within an "if"/conditional.
+/// </summary>
 public abstract class ComparisonBoolFunction : BoolFunction
 {
     private readonly ValueSource lhs;

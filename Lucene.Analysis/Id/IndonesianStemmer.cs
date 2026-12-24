@@ -2,6 +2,16 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Id;
 
+/// <summary>
+/// <para>
+/// Stemmer for Indonesian.
+/// </para>
+/// <para>
+/// Stems Indonesian words with the algorithm presented in: <i>A Study of Stemming Effects on
+/// Information Retrieval in Bahasa Indonesia</i>, Fadillah Z Tala.
+/// http://www.illc.uva.nl/Publications/ResearchReports/MoL-2003-02.text.pdf
+/// </para>
+/// </summary>
 internal class IndonesianStemmer
 {
     private int numSyllables;
@@ -14,10 +24,13 @@ internal class IndonesianStemmer
     private static readonly int REMOVED_BER = 32;
     private static readonly int REMOVED_PE = 64;
     /// <summary>
+    /// <para>
     /// Stem a term (returning its new length).
-    ///
-    /// <p>Use <code>stemDerivational</code> to control whether full stemming or only light
+    /// </para>
+    /// <para>
+    /// Use <c>stemDerivational</c> to control whether full stemming or only light
     /// inflectional stemming is done.
+    /// </para>
     /// </summary>
     internal virtual int Stem(char[] text, int length, bool stemDerivational)
     {

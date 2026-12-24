@@ -1,5 +1,10 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A default <see cref="ThreadFactory"/> implementation that accepts the name prefix of the created
+/// threads as a constructor argument. Otherwise, this factory yields the same semantics as the
+/// thread factory returned by <c>Executors.DefaultThreadFactory()</c>.
+/// </summary>
 public class NamedThreadFactory : ThreadFactory
 {
     private static readonly AtomicInt32 threadPoolNumber = new AtomicInt32(1);
@@ -8,9 +13,9 @@ public class NamedThreadFactory : ThreadFactory
     private static readonly string NAME_PATTERN = "{0}-{1}-thread";
     private readonly string threadNamePrefix;
     /// <summary>
-    /// Creates a new {@link NamedThreadFactory} instance
+    /// Creates a new <see cref="NamedThreadFactory"/> instance
     /// </summary>
-    /// <param name = "threadNamePrefix">the name prefix assigned to each thread created.</param>
+    /// <param name="threadNamePrefix">the name prefix assigned to each thread created.</param>
     public NamedThreadFactory(string threadNamePrefix)
     {
         group = GetThreadGroup();
@@ -28,7 +33,7 @@ public class NamedThreadFactory : ThreadFactory
     }
 
     /// <summary>
-    /// Creates a new {@link Thread}
+    /// Creates a new <see cref="ThreadWrapper"/>
     /// </summary>
     /// <remarks>@seejava.util.concurrent.ThreadFactory#newThread(java.lang.Runnable)</remarks>
     public override ThreadWrapper NewThread(Runnable r)

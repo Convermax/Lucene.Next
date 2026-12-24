@@ -1,5 +1,8 @@
 namespace Lucene.Geo;
 
+/// <summary>
+/// Base class for <see cref="LatLonGeometry"/> and <see cref="XYGeometry"/>
+/// </summary>
 public abstract class Geometry : IEquatable<object>
 {
     /// <summary>

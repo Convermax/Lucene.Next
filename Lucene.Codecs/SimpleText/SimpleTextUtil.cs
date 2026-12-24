@@ -95,7 +95,7 @@ internal class SimpleTextUtil
     }
 
     /// <summary>
-    /// Inverse of {@link BytesRef#toString}.
+    /// Inverse of <c>BytesRef.ToString</c>.
     /// </summary>
     public static BytesRef FromBytesRefString(string s)
     {

@@ -4,6 +4,16 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <para>
+/// Retrieves <see cref="Lucene.Queries.Function.FunctionValues"/> instances for multi-valued string based fields.
+/// </para>
+/// <para>
+/// A SortedSetDocValues contains multiple values for a field, so this technique "selects" a value
+/// as the representative value for the document.
+/// </para>
+/// </summary>
+/// <seealso cref="SortedSetSelector"/>
 public class SortedSetFieldSource : FieldCacheSource
 {
     protected readonly SortedSetSelector.Type selector;

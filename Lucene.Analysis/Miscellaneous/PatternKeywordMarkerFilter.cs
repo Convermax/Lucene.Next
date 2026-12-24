@@ -3,16 +3,20 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Marks terms as keywords via the <see cref="KeywordAttribute"/>. Each token that matches the provided
+/// pattern is marked as a keyword by setting <c>KeywordAttribute.SetKeyword(bool)</c> to <c>true</c>.
+/// </summary>
 public sealed class PatternKeywordMarkerFilter : KeywordMarkerFilter
 {
     private readonly CharTermAttribute termAtt;
     private readonly Matcher matcher;
     /// <summary>
-    /// Create a new {@link PatternKeywordMarkerFilter}, that marks the current token as a keyword if
-    /// the tokens term buffer matches the provided {@link Pattern} via the {@link KeywordAttribute}.
+    /// Create a new <see cref="Lucene.Analysis.Miscellaneous.PatternKeywordMarkerFilter"/>, that marks the current token as a keyword if
+    /// the tokens term buffer matches the provided <c>Pattern</c> via the <see cref="KeywordAttribute"/>.
     /// </summary>
-    /// <param name = "in">TokenStream to filter</param>
-    /// <param name = "pattern">the pattern to apply to the incoming term buffer</param>
+    /// <param name="in">TokenStream to filter</param>
+    /// <param name="pattern">the pattern to apply to the incoming term buffer</param>
     public PatternKeywordMarkerFilter(TokenStream @in, Regex pattern) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

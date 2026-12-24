@@ -2,6 +2,10 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// A builder for <see cref="CharsRef"/> instances.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class CharsRefBuilder : IAppendable
 {
     private static readonly string NULL_STRING = "null";
@@ -96,7 +100,7 @@ public class CharsRefBuilder : IAppendable
     }
 
     /// <summary>
-    /// Copies the given {@link CharsRef} referenced content into this instance.
+    /// Copies the given <see cref="CharsRef"/> referenced content into this instance.
     /// </summary>
     public virtual void CopyChars(CharsRef other)
     {
@@ -151,8 +155,8 @@ public class CharsRefBuilder : IAppendable
     }
 
     /// <summary>
-    /// Return a {@link CharsRef} that points to the internal content of this builder. Any update to
-    /// the content of this builder might invalidate the provided <code>ref</code> and vice-versa.
+    /// Return a <see cref="CharsRef"/> that points to the internal content of this builder. Any update to
+    /// the content of this builder might invalidate the provided <c>ref</c> and vice-versa.
     /// </summary>
     public virtual CharsRef Get()
     {
@@ -162,7 +166,7 @@ public class CharsRefBuilder : IAppendable
     }
 
     /// <summary>
-    /// Build a new {@link CharsRef} that has the same content as this builder.
+    /// Build a new <see cref="CharsRef"/> that has the same content as this builder.
     /// </summary>
     public virtual CharsRef ToCharsRef()
     {
@@ -227,6 +231,9 @@ public class CharsRefBuilder : IAppendable
         return Append(value);
     }
 
+    /// <summary>
+    /// Appends the given array to this CharsRef
+    /// </summary>
     IAppendable IAppendable.Append(char[]? value, int startIndex, int count)
     {
         return Append(value, startIndex, count);

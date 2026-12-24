@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Manages reference counting for a given object. Extensions can override <c>Release()</c> to do
+/// custom logic when reference counting hits 0.
+/// </summary>
 public class RefCount<T>
 {
     private readonly AtomicInt32 refCount = new AtomicInt32(1);
@@ -18,8 +22,7 @@ public class RefCount<T>
     }
 
     /// <summary>
-    /// Decrements the reference counting of this object. When reference counting hits 0, calls {@link
-    /// #release()}.
+    /// Decrements the reference counting of this object. When reference counting hits 0, calls <see cref="Release()"/>.
     /// </summary>
     public void DecRef()
     {
@@ -57,8 +60,7 @@ public class RefCount<T>
     }
 
     /// <summary>
-    /// Increments the reference count. Calls to this method must be matched with calls to {@link
-    /// #decRef()}.
+    /// Increments the reference count. Calls to this method must be matched with calls to <see cref="DecRef()"/>.
     /// </summary>
     public void IncRef()
     {

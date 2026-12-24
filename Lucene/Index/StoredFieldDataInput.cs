@@ -2,6 +2,12 @@ using Lucene.Store;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// A fixed size DataInput which includes the length of the input. For use as a StoredField.
+/// </summary>
+/// <param name="in">the data input</param>
+/// <param name="length">the length of the data input</param>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public record StoredFieldDataInput(DataInput @in, int length)
 {
     /// <summary>

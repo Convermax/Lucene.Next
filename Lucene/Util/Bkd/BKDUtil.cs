@@ -1,5 +1,8 @@
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Utility functions to build BKD trees.
+/// </summary>
 internal sealed class BKDUtil
 {
     private BKDUtil()
@@ -7,7 +10,7 @@ internal sealed class BKDUtil
     }
 
     /// <summary>
-    /// Return a comparator that computes the common prefix length across the next {@code numBytes} of
+    /// Return a comparator that computes the common prefix length across the next <c>numBytes</c> of
     /// the provided arrays.
     /// </summary>
     public static ArrayUtil.ByteArrayComparator GetPrefixLengthComparator(int numBytes)
@@ -72,7 +75,7 @@ internal sealed class BKDUtil
     public delegate bool ByteArrayPredicate(byte[] a, int aOffset, byte[] b, int bOffset);
 
     /// <summary>
-    /// Return a predicate that tells whether the next {@code numBytes} bytes are equal.
+    /// Return a predicate that tells whether the next <c>numBytes</c> bytes are equal.
     /// </summary>
     public static BKDUtil.ByteArrayPredicate GetEqualsPredicate(int numBytes)
     {

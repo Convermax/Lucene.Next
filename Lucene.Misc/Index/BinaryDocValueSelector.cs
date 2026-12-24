@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// Use this selector to rearrange an index where documents can be uniquely identified based on
+/// <see cref="BinaryDocValues"/>
+/// </summary>
 public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serializable*/
 {
     private readonly string field;
@@ -31,9 +35,9 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serial
     /// <summary>
     /// Create a selector for the deletes in an index, which can then be applied to a rearranged index
     /// </summary>
-    /// <param name = "field">tells which {@link BinaryDocValues} are the unique key</param>
-    /// <param name = "directory">where the original index is present</param>
-    /// <returns>a deletes selector to be passed to {@link IndexRearranger}</returns>
+    /// <param name="field">tells which <see cref="BinaryDocValues"/> are the unique key</param>
+    /// <param name="directory">where the original index is present</param>
+    /// <returns>a deletes selector to be passed to <see cref="IndexRearranger"/></returns>
     public static IndexRearranger.DocumentSelector CreateDeleteSelectorFromIndex(string field, Directory directory)
     {
         HashSet<BytesRef> keySet = new HashSet<BytesRef>();
@@ -71,12 +75,11 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serial
     }
 
     /// <summary>
-    /// Create a list of selectors that will reproduce the index geometry when used with {@link
-    /// IndexRearranger}
+    /// Create a list of selectors that will reproduce the index geometry when used with <see cref="IndexRearranger"/>
     /// </summary>
-    /// <param name = "field">tells which {@link BinaryDocValues} are the unique key</param>
-    /// <param name = "directory">where the original index is present</param>
-    /// <returns>a list of selectors to be passed to {@link IndexRearranger}</returns>
+    /// <param name="field">tells which <see cref="BinaryDocValues"/> are the unique key</param>
+    /// <param name="directory">where the original index is present</param>
+    /// <returns>a list of selectors to be passed to <see cref="IndexRearranger"/></returns>
     public static IList<IndexRearranger.DocumentSelector> CreateLiveSelectorsFromIndex(string field, Directory directory)
     {
         IList<IndexRearranger.DocumentSelector> selectors = new List<IndexRearranger.DocumentSelector>();

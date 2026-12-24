@@ -1,5 +1,10 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// F1EXP is defined as Sum(tf(term_doc_freq)*ln(docLen)*IDF(term)) where IDF(t) = pow((N+1)/df(t),
+/// k) N=total num of docs, df=doc freq
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AxiomaticF1EXP : Axiomatic
 {
     /// <summary>

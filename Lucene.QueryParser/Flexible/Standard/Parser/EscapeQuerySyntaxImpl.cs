@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
+/// <summary>
+/// Implementation of <see cref="EscapeQuerySyntax"/> for the standard lucene syntax.
+/// </summary>
 public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
 {
     private static readonly char[] wildcardChars = new[]
@@ -128,15 +131,13 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
     }
 
     /// <summary>
-    /// Prepend every case-insensitive occurrence of the {@code sequence1} in the {@code string} with
-    /// the {@code escapeChar}. When the {@code sequence1} is empty, every character in the {@code
-    /// string} is escaped.
+    /// Prepend every case-insensitive occurrence of the <c>sequence1</c> in the <c>string</c> with
+    /// the <c>escapeChar</c>. When the <c>sequence1</c> is empty, every character in the <c>string</c> is escaped.
     /// </summary>
-    /// <param name = "string">string to apply escaping to</param>
-    /// <param name = "sequence1">the old character sequence in lowercase</param>
-    /// <param name = "escapeChar">the escape character to prefix sequence1 in the returned string</param>
-    /// <returns>ICharSequence with every occurrence of {@code sequence1} prepended with {@code
-    ///     escapeChar}</returns>
+    /// <param name="string">string to apply escaping to</param>
+    /// <param name="sequence1">the old character sequence in lowercase</param>
+    /// <param name="escapeChar">the escape character to prefix sequence1 in the returned string</param>
+    /// <returns>ICharSequence with every occurrence of <c>sequence1</c> prepended with <c>escapeChar</c></returns>
     private static ICharSequence EscapeIgnoringCase(ICharSequence @string, ICharSequence sequence1, ICharSequence escapeChar, Locale locale)
     {
         if (escapeChar == null || sequence1 == null || @string == null)
@@ -244,10 +245,13 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
     }
 
     /// <summary>
+    /// <para>
     /// Returns a String where the escape char has been removed, or kept only once if there was a
     /// double escape.
-    ///
-    /// <p>Supports escaped Unicode characters, e.g. translates {@code \u005Cu0041} to {@code A}.
+    /// </para>
+    /// <para>
+    /// Supports escaped Unicode characters, e.g. translates <c>\u005Cu0041</c> to <c>A</c>.
+    /// </para>
     /// </summary>
     public static UnescapedCharSequence DiscardEscapeChar(ICharSequence input)
     {

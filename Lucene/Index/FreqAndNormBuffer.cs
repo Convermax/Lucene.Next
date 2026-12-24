@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Wrapper around parallel arrays storing term frequencies and length normalization factors.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FreqAndNormBuffer
 {
     /// <summary>

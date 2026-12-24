@@ -20,6 +20,11 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// This query configuration handler is used for almost every processor defined in the <see cref="StandardQueryNodeProcessorPipeline"/> processor pipeline. It holds configuration methods that
+/// reproduce the configuration methods that could be set on the old lucene 2.4 QueryParser class.
+/// </summary>
+/// <seealso cref="StandardQueryNodeProcessorPipeline"/>
 public class StandardQueryConfigHandler : QueryConfigHandler
 {
     /// <summary>
@@ -31,126 +36,124 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// Key used to set whether position increments is enabled
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setEnablePositionIncrements(boolean)
-        /// @seeStandardQueryParser#getEnablePositionIncrements()
+        /// <para>See <c>StandardQueryParser.SetEnablePositionIncrements(bool)</c></para>
+        /// <para>See <c>StandardQueryParser.GetEnablePositionIncrements()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<bool> ENABLE_POSITION_INCREMENTS = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set whether leading wildcards are supported
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setAllowLeadingWildcard(boolean)
-        /// @seeStandardQueryParser#getAllowLeadingWildcard()
+        /// <para>See <c>StandardQueryParser.SetAllowLeadingWildcard(bool)</c></para>
+        /// <para>See <c>StandardQueryParser.GetAllowLeadingWildcard()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<bool> ALLOW_LEADING_WILDCARD = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the {@link Analyzer} used for terms found in the query
+        /// Key used to set the <see cref="Analyzer"/> used for terms found in the query
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setAnalyzer(Analyzer)
-        /// @seeStandardQueryParser#getAnalyzer()
+        /// <para>See <c>StandardQueryParser.SetAnalyzer(Analyzer)</c></para>
+        /// <para>See <c>StandardQueryParser.GetAnalyzer()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Analyzer> ANALYZER = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set the default boolean operator
         /// </summary>
         /// <remarks>
-        /// @see
-        ///     StandardQueryParser#setDefaultOperator(org.apache.lucene.queryparser.flexible.standard.config.StandardQueryConfigHandler.Operator)
-        /// @seeStandardQueryParser#getDefaultOperator()
+        /// <para>See <c>StandardQueryParser.SetDefaultOperator(Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler.Operator)</c></para>
+        /// <para>See <c>StandardQueryParser.GetDefaultOperator()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Operator> DEFAULT_OPERATOR = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set the default phrase slop
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setPhraseSlop(int)
-        /// @seeStandardQueryParser#getPhraseSlop()
+        /// <para>See <c>StandardQueryParser.SetPhraseSlop(int)</c></para>
+        /// <para>See <c>StandardQueryParser.GetPhraseSlop()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<int> PHRASE_SLOP = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the {@link Locale} used when parsing the query
+        /// Key used to set the <see cref="Locale"/> used when parsing the query
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setLocale(Locale)
-        /// @seeStandardQueryParser#getLocale()
+        /// <para>See <c>StandardQueryParser.SetLocale(Locale)</c></para>
+        /// <para>See <c>StandardQueryParser.GetLocale()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Locale> LOCALE = ConfigurationKey.NewInstance();
         public static readonly ConfigurationKey<TimeZone> TIMEZONE = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the {@link RewriteMethod} used when creating queries
+        /// Key used to set the <see cref="RewriteMethod"/> used when creating queries
         /// </summary>
         /// <remarks>
-        /// @see
-        ///     StandardQueryParser#setMultiTermRewriteMethod(org.apache.lucene.search.MultiTermQuery.RewriteMethod)
-        /// @seeStandardQueryParser#getMultiTermRewriteMethod()
+        /// <para>See <c>StandardQueryParser.SetMultiTermRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod)</c></para>
+        /// <para>See <c>StandardQueryParser.GetMultiTermRewriteMethod()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<MultiTermQuery.RewriteMethod> MULTI_TERM_REWRITE_METHOD = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the fields a query should be expanded to when the field is <code>null</code>
+        /// Key used to set the fields a query should be expanded to when the field is <c>null</c>
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setMultiFields(ICharSequence[])
-        /// @seeStandardQueryParser#getMultiFields()
+        /// <para>See <c>StandardQueryParser.SetMultiFields(ICharSequence[])</c></para>
+        /// <para>See <c>StandardQueryParser.GetMultiFields()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<ICharSequence[]> MULTI_FIELDS = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set a field to boost map that is used to set the boost for each field
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setFieldsBoost(Map)
-        /// @seeStandardQueryParser#getFieldsBoost()
+        /// <para>See <c>StandardQueryParser.SetFieldsBoost(Dictionary)</c></para>
+        /// <para>See <c>StandardQueryParser.GetFieldsBoost()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Dictionary<string, float>> FIELD_BOOST_MAP = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set a field to {@link Resolution} map that is used to normalize each date field
+        /// Key used to set a field to <see cref="Resolution"/> map that is used to normalize each date field
         /// value.
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setDateResolutionMap(Map)
-        /// @seeStandardQueryParser#getDateResolutionMap()
+        /// <para>See <c>StandardQueryParser.SetDateResolutionMap(Dictionary)</c></para>
+        /// <para>See <c>StandardQueryParser.GetDateResolutionMap()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Dictionary<ICharSequence, DateTools.Resolution>> FIELD_DATE_RESOLUTION_MAP = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the {@link FuzzyConfig} used to create fuzzy queries.
+        /// Key used to set the <see cref="FuzzyConfig"/> used to create fuzzy queries.
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setFuzzyMinSim(float)
-        /// @seeStandardQueryParser#setFuzzyPrefixLength(int)
-        /// @seeStandardQueryParser#getFuzzyMinSim()
-        /// @seeStandardQueryParser#getFuzzyPrefixLength()
+        /// <para>See <c>StandardQueryParser.SetFuzzyMinSim(float)</c></para>
+        /// <para>See <c>StandardQueryParser.SetFuzzyPrefixLength(int)</c></para>
+        /// <para>See <c>StandardQueryParser.GetFuzzyMinSim()</c></para>
+        /// <para>See <c>StandardQueryParser.GetFuzzyPrefixLength()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<FuzzyConfig> FUZZY_CONFIG = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set default {@link Resolution}.
+        /// Key used to set default <see cref="Resolution"/>.
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setDateResolution(org.apache.lucene.document.DateTools.Resolution)
-        /// @seeStandardQueryParser#getDateResolution()
+        /// <para>See <c>StandardQueryParser.SetDateResolution(Lucene.Documents.DateTools.Resolution)</c></para>
+        /// <para>See <c>StandardQueryParser.GetDateResolution()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<DateTools.Resolution> DATE_RESOLUTION = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the boost value in {@link FieldConfig} objects.
+        /// Key used to set the boost value in <see cref="FieldConfig"/> objects.
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setFieldsBoost(Map)
-        /// @seeStandardQueryParser#getFieldsBoost()
+        /// <para>See <c>StandardQueryParser.SetFieldsBoost(Dictionary)</c></para>
+        /// <para>See <c>StandardQueryParser.GetFieldsBoost()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<float> BOOST = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set a field to its {@link PointsConfig}.
+        /// Key used to set a field to its <see cref="PointsConfig"/>.
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setPointsConfigMap(Map)
-        /// @seeStandardQueryParser#getPointsConfigMap()
+        /// <para>See <c>StandardQueryParser.SetPointsConfigMap(Dictionary)</c></para>
+        /// <para>See <c>StandardQueryParser.GetPointsConfigMap()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<PointsConfig> POINTS_CONFIG = ConfigurationKey.NewInstance();
         /// <summary>
-        /// Key used to set the {@link PointsConfig} in {@link FieldConfig} for point fields.
+        /// Key used to set the <see cref="PointsConfig"/> in <see cref="FieldConfig"/> for point fields.
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setPointsConfigMap(Map)
-        /// @seeStandardQueryParser#getPointsConfigMap()
+        /// <para>See <c>StandardQueryParser.SetPointsConfigMap(Dictionary)</c></para>
+        /// <para>See <c>StandardQueryParser.GetPointsConfigMap()</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Dictionary<string, PointsConfig>> POINTS_CONFIG_MAP = ConfigurationKey.NewInstance();
     }

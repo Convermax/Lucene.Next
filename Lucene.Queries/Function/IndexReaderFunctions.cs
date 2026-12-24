@@ -3,6 +3,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// Class exposing static helper methods for generating DoubleValuesSource instances over some
+/// IndexReader statistics
+/// </summary>
 public sealed class IndexReaderFunctions
 {
     // non-instantiable class
@@ -13,7 +17,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the docFreq of a given term
     /// </summary>
-    /// <remarks>@seeIndexReader#docFreq(Term)</remarks>
+    /// <remarks>See <c>IndexReader.DocFreq(Term)</c></remarks>
     public static DoubleValuesSource DocFreq(Term term)
     {
         return new IndexReaderDoubleValuesSource((r) => (double)r.DocFreq(term), "docFreq(" + term.ToString() + ")");
@@ -22,7 +26,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the index's maxDoc
     /// </summary>
-    /// <remarks>@seeIndexReader#maxDoc()</remarks>
+    /// <remarks>See <c>IndexReader.MaxDoc()</c></remarks>
     public static DoubleValuesSource MaxDoc()
     {
         return new IndexReaderDoubleValuesSource(v => v.MaxDoc(), "maxDoc()");
@@ -31,7 +35,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the index's numDocs
     /// </summary>
-    /// <remarks>@seeIndexReader#numDocs()</remarks>
+    /// <remarks>See <c>IndexReader.NumDocs()</c></remarks>
     public static DoubleValuesSource NumDocs()
     {
         return new IndexReaderDoubleValuesSource(v => v.NumDocs(), "numDocs()");
@@ -40,7 +44,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the number of deleted docs in the index
     /// </summary>
-    /// <remarks>@seeIndexReader#numDeletedDocs()</remarks>
+    /// <remarks>See <c>IndexReader.NumDeletedDocs()</c></remarks>
     public static DoubleValuesSource NumDeletedDocs()
     {
         return new IndexReaderDoubleValuesSource(v => v.NumDeletedDocs(), "numDeletedDocs()");
@@ -49,7 +53,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the sumTotalTermFreq for a field
     /// </summary>
-    /// <remarks>@seeIndexReader#getSumTotalTermFreq(String)</remarks>
+    /// <remarks>See <c>IndexReader.GetSumTotalTermFreq(string)</c></remarks>
     public static LongValuesSource SumTotalTermFreq(string field)
     {
         return new SumTotalTermFreqValuesSource(field);
@@ -176,7 +180,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a value source that returns the term freq of a given term for each document
     /// </summary>
-    /// <remarks>@seePostingsEnum#freq()</remarks>
+    /// <remarks>See <c>PostingsEnum.Freq()</c></remarks>
     public static DoubleValuesSource TermFreq(Term term)
     {
         return new TermFreqDoubleValuesSource(term);
@@ -268,7 +272,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the totalTermFreq for a given term
     /// </summary>
-    /// <remarks>@seeIndexReader#totalTermFreq(Term)</remarks>
+    /// <remarks>See <c>IndexReader.TotalTermFreq(Term)</c></remarks>
     public static DoubleValuesSource TotalTermFreq(Term term)
     {
         return new IndexReaderDoubleValuesSource((r) => r.TotalTermFreq(term), "totalTermFreq(" + term.ToString() + ")");
@@ -277,7 +281,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the sumDocFreq for a given field
     /// </summary>
-    /// <remarks>@seeIndexReader#getSumDocFreq(String)</remarks>
+    /// <remarks>See <c>IndexReader.GetSumDocFreq(string)</c></remarks>
     public static DoubleValuesSource SumDocFreq(string field)
     {
         return new IndexReaderDoubleValuesSource((r) => r.GetSumDocFreq(field), "sumDocFreq(" + field + ")");
@@ -286,7 +290,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a constant value source returning the docCount for a given field
     /// </summary>
-    /// <remarks>@seeIndexReader#getDocCount(String)</remarks>
+    /// <remarks>See <c>IndexReader.GetDocCount(string)</c></remarks>
     public static DoubleValuesSource DocCount(string field)
     {
         return new IndexReaderDoubleValuesSource((r) => r.GetDocCount(field), "docCount(" + field + ")");

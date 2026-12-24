@@ -156,9 +156,9 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     }
 
     /// <summary>
-    /// Atomically reserves capacity for {@code n} docs.
+    /// Atomically reserves capacity for <c>n</c> docs.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if reserving {@code n} docs would exceed the maximum number of
+    /// <exception cref="ArgumentException">if reserving <c>n</c> docs would exceed the maximum number of
     ///     documents allowed in the index</exception>
     private void ReserveDocs(int n)
     {
@@ -368,7 +368,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     }
 
     /// <summary>
-    /// Returns the number of RAM resident documents in this {@link DocumentsWriterPerThread}
+    /// Returns the number of RAM resident documents in this <see cref="DocumentsWriterPerThread"/>
     /// </summary>
     public int GetNumDocsInRAM()
     {
@@ -377,8 +377,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     }
 
     /// <summary>
-    /// Prepares this DWPT for flushing. This method will freeze and return the {@link
-    /// DocumentsWriterDeleteQueue}s global buffer and apply all pending deletes to this DWPT.
+    /// Prepares this DWPT for flushing. This method will freeze and return the <see cref="DocumentsWriterDeleteQueue"/>s global buffer and apply all pending deletes to this DWPT.
     /// </summary>
     internal FrozenBufferedUpdates PrepareFlush()
     {
@@ -565,8 +564,8 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     }
 
     /// <summary>
-    /// Seals the {@link SegmentInfo} for the new flushed segment and persists the deleted documents
-    /// {@link FixedBitSet}.
+    /// Seals the <see cref="SegmentInfo"/> for the new flushed segment and persists the deleted documents
+    /// <see cref="FixedBitSet"/>.
     /// </summary>
     internal void SealFlushedSegment(DocumentsWriterPerThread.FlushedSegment flushedSegment, Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
     {
@@ -692,8 +691,8 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     }
 
     /// <summary>
-    /// Commits the current {@link #ramBytesUsed()} and stores its value for later reuse. The last
-    /// committed bytes used can be retrieved via {@link #getLastCommittedBytesUsed()}
+    /// Commits the current <see cref="RamBytesUsed()"/> and stores its value for later reuse. The last
+    /// committed bytes used can be retrieved via <see cref="GetLastCommittedBytesUsed()"/>
     /// </summary>
     internal void CommitLastBytesUsed(long delta)
     {
@@ -707,9 +706,8 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// <summary>
     /// Calculates the delta between the last committed bytes used and the currently used ram.
     /// </summary>
-    /// <returns>the delta between the current {@link #ramBytesUsed()} and the current {@link
-    ///     #getLastCommittedBytesUsed()}</returns>
-    /// <remarks>@see#commitLastBytesUsed(long)</remarks>
+    /// <returns>the delta between the current <see cref="RamBytesUsed()"/> and the current <see cref="GetLastCommittedBytesUsed()"/></returns>
+    /// <seealso cref="CommitLastBytesUsed(long)"/>
     internal long GetCommitLastBytesUsedDelta()
     {
         if (Asserts.Enabled && !IsHeldByCurrentThread())
@@ -741,7 +739,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// <summary>
     /// Returns true if the DWPT's lock is held by the current thread
     /// </summary>
-    /// <remarks>@seeReentrantLock#isHeldByCurrentThread()</remarks>
+    /// <remarks>See <c>ReentrantLock.IsHeldByCurrentThread()</c></remarks>
     internal bool IsHeldByCurrentThread()
     {
         return @lock.IsHeldByCurrentThread();
@@ -758,7 +756,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff this DWPT has been flushed
+    /// Returns <c>true</c> iff this DWPT has been flushed
     /// </summary>
     internal bool HasFlushed()
     {

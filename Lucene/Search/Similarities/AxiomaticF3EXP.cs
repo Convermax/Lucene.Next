@@ -1,5 +1,12 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// F3EXP is defined as Sum(tf(term_doc_freq)*IDF(term)-gamma(docLen, queryLen)) where IDF(t) =
+/// pow((N+1)/df(t), k) N=total num of docs, df=doc freq gamma(docLen, queryLen) =
+/// (docLen-queryLen)*queryLen*s/avdl NOTE: the gamma function of this similarity creates negative
+/// scores
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AxiomaticF3EXP : Axiomatic
 {
     /// <summary>

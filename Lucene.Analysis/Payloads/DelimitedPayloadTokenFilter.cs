@@ -2,6 +2,23 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// <para>
+/// Characters before the delimiter are the "token", those after are the payload.
+/// </para>
+/// <para>
+/// For example, if the delimiter is '|', then for the string "foo|bar", foo is the token and
+/// "bar" is a payload.
+/// </para>
+/// <para>
+/// Note, you can also include a <c>Lucene.Analysis.Payloads.PayloadEncoder</c> to
+/// convert the payload in an appropriate way (from characters to bytes).
+/// </para>
+/// <para>
+/// Note make sure your Tokenizer doesn't split on the delimiter, or this won't work
+/// </para>
+/// </summary>
+/// <seealso cref="PayloadEncoder"/>
 public sealed class DelimitedPayloadTokenFilter : TokenFilter
 {
     public static readonly char DEFAULT_DELIMITER = '|';

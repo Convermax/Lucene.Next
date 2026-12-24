@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Abstract parent class for analysis factories that create <see cref="Tokenizer"/> instances.
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public abstract class TokenizerFactory : AbstractAnalysisFactory
 {
     /// <summary>
@@ -70,14 +74,18 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     }
 
     /// <summary>
-    /// Reloads the factory list from the given {@link ClassLoader}. Changes to the factories are
-    /// visible after the method ends, all iterators ({@link #availableTokenizers()},...) stay
+    /// <para>
+    /// Reloads the factory list from the given <see cref="ClassLoader"/>. Changes to the factories are
+    /// visible after the method ends, all iterators (<see cref="AvailableTokenizers()"/>,...) stay
     /// consistent.
-    ///
-    /// <p><b>NOTE:</b> Only new factories are added, existing ones are never removed or replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new factories on the
-    /// given classpath/classloader!</em>
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new factories are added, existing ones are never removed or replaced.
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new factories on the
+    /// given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public static void ReloadTokenizers(ClassLoader classloader)
     {

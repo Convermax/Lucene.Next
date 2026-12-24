@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.En;
 
+/// <summary>
+/// TokenFilter that removes possessives (trailing 's) from words.
+/// </summary>
 public sealed class EnglishPossessiveFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

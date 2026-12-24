@@ -3,6 +3,12 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// Represents a term and its details stored in the <see cref="Lucene.Codecs.BlockTermState"/>. It is an extension of
+/// <see cref="Lucene.Codecs.UniformSplit.BlockLine"/> for the Shared Terms format. This means the line contains a term and all its
+/// fields <c>Lucene.Index.TermState</c>s.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class STBlockLine : BlockLine
 {
     /// <summary>
@@ -17,9 +23,9 @@ public class STBlockLine : BlockLine
     }
 
     /// <summary>
-    /// Collects the {@link FieldMetadata} of all fields listed in this line.
+    /// Collects the <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> of all fields listed in this line.
     /// </summary>
-    /// <param name = "collector">Receives the collected {@link FieldMetadata}.</param>
+    /// <param name="collector">Receives the collected <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>.</param>
     public virtual void CollectFields(ICollection<FieldMetadata> collector)
     {
         foreach (FieldMetadataTermState fieldTermState in termStates)
@@ -29,15 +35,18 @@ public class STBlockLine : BlockLine
     }
 
     /// <summary>
+    /// <para>
     /// Reads block lines encoded incrementally, with all fields corresponding to the term of the line.
-    ///
-    /// <p>This class extends {@link lucene.codecs.uniformsplit.BlockLine.Serializer}, so it
+    /// </para>
+    /// <para>
+    /// This class extends <c>lucene.codecs.uniformsplit.BlockLine.Serializer</c>, so it
     /// keeps a state of the previous term read to decode the next term.
+    /// </para>
     /// </summary>
     public new class Serializer : BlockLine.Serializer
     {
         /// <summary>
-        /// Writes all the {@link BlockTermState} of the provided {@link STBlockLine} to the given
+        /// Writes all the <see cref="Lucene.Codecs.BlockTermState"/> of the provided <see cref="STBlockLine"/> to the given
         /// output.
         /// </summary>
         public virtual void WriteLineTermStates(DataOutput termStatesOutput, STBlockLine line, DeltaBaseTermStateSerializer encoder)
@@ -73,13 +82,13 @@ public class STBlockLine : BlockLine
         }
 
         /// <summary>
-        /// Reads a single {@link BlockTermState} for the provided field in the current block line of the
+        /// Reads a single <see cref="Lucene.Codecs.BlockTermState"/> for the provided field in the current block line of the
         /// provided input.
         /// </summary>
-        /// <param name = "termStatesInput">Data input to read the {@link BlockTermState} from.</param>
-        /// <param name = "blockHeader">Current block header.</param>
-        /// <param name = "reuse">A previous {@link BlockTermState} to reuse; or null to create a new one.</param>
-        /// <returns>The {@link BlockTermState} corresponding to the provided field id; or null if the
+        /// <param name="termStatesInput">Data input to read the <see cref="Lucene.Codecs.BlockTermState"/> from.</param>
+        /// <param name="blockHeader">Current block header.</param>
+        /// <param name="reuse">A previous <see cref="Lucene.Codecs.BlockTermState"/> to reuse; or null to create a new one.</param>
+        /// <returns>The <see cref="Lucene.Codecs.BlockTermState"/> corresponding to the provided field id; or null if the
         ///     field does not occur in the line.</returns>
         public virtual BlockTermState ReadTermStateForField(int fieldId, DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, BlockTermState reuse)
         {
@@ -131,12 +140,12 @@ public class STBlockLine : BlockLine
         }
 
         /// <summary>
-        /// Reads all the {@link BlockTermState} of all the field in the current block line of the
+        /// Reads all the <see cref="Lucene.Codecs.BlockTermState"/> of all the field in the current block line of the
         /// provided input.
         /// </summary>
-        /// <param name = "fieldTermStatesMap">Map filled with the term states for each field. It is cleared
+        /// <param name="fieldTermStatesMap">Map filled with the term states for each field. It is cleared
         ///     first.</param>
-        /// <remarks>@see#readTermStateForField</remarks>
+        /// <seealso cref="ReadTermStateForField"/>
         public virtual void ReadFieldTermStatesMap(DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, Dictionary<string, BlockTermState> fieldTermStatesMap)
         {
             fieldTermStatesMap.Clear();

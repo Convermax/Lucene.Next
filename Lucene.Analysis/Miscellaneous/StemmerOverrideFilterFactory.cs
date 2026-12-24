@@ -3,6 +3,22 @@ using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="StemmerOverrideFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_dicstem" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.StemmerOverrideFilterFactory" dictionary="dictionary.txt" ignoreCase="false"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class StemmerOverrideFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>

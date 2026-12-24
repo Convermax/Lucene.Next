@@ -1,11 +1,17 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="Multiset{T}"/> is a set that allows for duplicate elements. Two <see cref="Multiset{T}"/>s are equal
+/// if they contain the same unique elements and if each unique element has as many occurrences in
+/// both multisets. Iteration order is not specified.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class Multiset<T> : AbstractCollection<T>
 {
     private readonly Dictionary<T, int> map = new Dictionary<T, int>();
     private int size;
     /// <summary>
-    /// Create an empty {@link Multiset}.
+    /// Create an empty <see cref="Lucene.Search.Multiset{T}"/>.
     /// </summary>
     public Multiset() : base()
     {

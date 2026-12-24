@@ -4,13 +4,16 @@ using Lucene.Util;
 namespace Lucene.Index;
 
 /// <summary>
-/// Exposes only documents in {@code [start, end)} of the wrapped reader, by treating everything
-/// outside that range as deleted. Used by {@link IndexWriter} to build one output of a partitioned
-/// merge (see {@link MergePolicy.OneMerge#getDocRangePartitions(java.util.List)}).
-///
-/// <p>Documents outside the range map to {@code -1} in the resulting {@link MergeState.DocMap},
+/// <para>
+/// Exposes only documents in <c>[start, end)</c> of the wrapped reader, by treating everything
+/// outside that range as deleted. Used by <see cref="IndexWriter"/> to build one output of a partitioned
+/// merge (see <see cref="Lucene.Index.MergePolicy.OneMerge.GetDocRangePartitions(IList{CodecReader})"/>).
+/// </para>
+/// <para>
+/// Documents outside the range map to <c>-1</c> in the resulting <see cref="Lucene.Index.MergeState.DocMap"/>,
 /// which is what lets the existing delete carry-over logic route each concurrently-arriving delete
 /// to exactly the one output that owns the document, with no additional bookkeeping.
+/// </para>
 /// </summary>
 internal sealed class DocRangeCodecReader : FilterCodecReader
 {
@@ -49,11 +52,14 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     }
 
     /// <summary>
-    /// The documents of one output: those of the wrapped reader, restricted to {@code [start, end)}.
-    ///
-    /// <p>A view rather than a copy. A partitioned merge builds one of these for every input of every
+    /// <para>
+    /// The documents of one output: those of the wrapped reader, restricted to <c>[start, end)</c>.
+    /// </para>
+    /// <para>
+    /// A view rather than a copy. A partitioned merge builds one of these for every input of every
     /// output, and the ranges of one input partition its documents, so materialising a bit per
     /// document would cost the whole segment's worth of bits once per output.
+    /// </para>
     /// </summary>
     internal sealed class RangeLiveDocs : Bits
     {
@@ -134,13 +140,16 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     }
 
     /// <summary>
+    /// <para>
     /// Doc values restricted to the range rather than merely masked.
-    ///
-    /// <p>Masking is enough for correctness but not for cost: a merge reads a field's values with
-    /// {@link DocValuesIterator#nextDoc()} and discards whatever the document map sends to {@code -1},
+    /// </para>
+    /// <para>
+    /// Masking is enough for correctness but not for cost: a merge reads a field's values with
+    /// <c>DocValuesIterator.NextDoc()</c> and discards whatever the document map sends to <c>-1</c>,
     /// having already decoded it. Each output of a partitioned merge would therefore read every
     /// document's values to keep its own share, and k outputs would read the segment k times. Seeking
     /// to the range instead makes the outputs together read it once.
+    /// </para>
     /// </summary>
     public override DocValuesProducer GetDocValuesReader()
     {

@@ -6,6 +6,9 @@ using static Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs;
 
 namespace Lucene.Codecs.BlockTreeOrds;
 
+/// <summary>
+/// Iterates through terms in this field.
+/// </summary>
 public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 {
     // Lazy init:

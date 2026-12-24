@@ -8,16 +8,49 @@ using static Lucene.Util.ArrayUtil;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A range query that can take advantage of the fact that the index is sorted to speed up execution.
+/// If the index is sorted on the same field as the query, it performs binary search on the field's
+/// numeric doc values to find the documents at the lower and upper ends of the range.
+/// </para>
+/// <para>
+/// This optimized execution strategy is only used if the following conditions hold:
+/// </para>
+/// <list type="bullet">
+/// <item><description>The index is sorted, and its primary sort is on the same field as the query.</description></item>
+/// <item><description>The query field has either <see cref="SortedNumericDocValues"/> or <see cref="NumericDocValues"/>.</description></item>
+/// <item><description>The sort field is of type <c>SortField.Type.LONG</c> or <c>SortField.Type.INT</c>.</description></item>
+/// <item><description>The segments must have at most one field value per document (otherwise we cannot easily
+///       determine the matching document IDs through a binary search).</description></item>
+/// </list>
+/// <para>
+/// If any of these conditions isn't met, the search is delegated to <c>fallbackQuery</c>.
+/// </para>
+/// <para>
+/// This fallback must be an equivalent range query -- it should produce the same documents and
+/// give constant scores. As an example, an <see cref="IndexSortSortedNumericDocValuesRangeQuery"/> might
+/// be constructed as follows:
+/// </para>
+/// <code>
+///   String field = "field";
+///   long lowerValue = 0, long upperValue = 10;
+///   Query fallbackQuery = LongPoint.newRangeQuery(field, lowerValue, upperValue);
+///   Query rangeQuery = new IndexSortSortedNumericDocValuesRangeQuery(
+///       field, lowerValue, upperValue, fallbackQuery);
+/// </code>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
 {
     private readonly Query fallbackQuery;
     /// <summary>
-    /// Creates a new {@link IndexSortSortedNumericDocValuesRangeQuery}.
+    /// Creates a new <see cref="Lucene.Search.IndexSortSortedNumericDocValuesRangeQuery"/>.
     /// </summary>
-    /// <param name = "field">The field name.</param>
-    /// <param name = "lowerValue">The lower end of the range (inclusive).</param>
-    /// <param name = "upperValue">The upper end of the range (exclusive).</param>
-    /// <param name = "fallbackQuery">A query to fall back to if the optimization cannot be applied.</param>
+    /// <param name="field">The field name.</param>
+    /// <param name="lowerValue">The lower end of the range (inclusive).</param>
+    /// <param name="upperValue">The upper end of the range (exclusive).</param>
+    /// <param name="fallbackQuery">A query to fall back to if the optimization cannot be applied.</param>
     public IndexSortSortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue, Query fallbackQuery) : base(field, lowerValue, upperValue)
     {
         this.fallbackQuery = fallbackQuery;
@@ -193,8 +226,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     /// <summary>
     /// Move to the minimum leaf node that has at least one value that is greater than (or equal to if
-    /// {@code allowEqual}) {@code value}, and return the next greater value on this block. Upon
-    /// returning, the {@code pointTree} must be on the leaf node where the value was found.
+    /// <c>allowEqual</c>) <c>value</c>, and return the next greater value on this block. Upon
+    /// returning, the <c>pointTree</c> must be on the leaf node where the value was found.
     /// </summary>
     private static ValueAndDoc FindNextValue(PointValues.PointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
@@ -290,8 +323,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     }
 
     /// <summary>
-    /// Find the next value that is greater than (or equal to if {@code allowEqual}) and return either
-    /// its first doc ID or last doc ID depending on {@code lastDoc}. This method returns -1 if there
+    /// Find the next value that is greater than (or equal to if <c>allowEqual</c>) and return either
+    /// its first doc ID or last doc ID depending on <c>lastDoc</c>. This method returns -1 if there
     /// is no greater value in the dataset.
     /// </summary>
     private static int NextDoc(PointValues.PointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
@@ -322,8 +355,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     /// <summary>
     /// Compute the last doc ID that matches the given value and is stored on a leaf node that compares
-    /// greater than the current leaf node that the provided {@link PointTree} is positioned on. This
-    /// returns -1 if no other leaf node contains the provided {@code value}.
+    /// greater than the current leaf node that the provided <see cref="PointTree"/> is positioned on. This
+    /// returns -1 if no other leaf node contains the provided <c>value</c>.
     /// </summary>
     private static int LastDoc(PointValues.PointTree pointTree, byte[] value, ArrayUtil.ByteArrayComparator comparator)
     {
@@ -591,16 +624,20 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     }
 
     /// <summary>
+    /// <para>
     /// Computes the document IDs that lie within the range [lowerValue, upperValue] by performing
     /// binary search on the field's doc values.
-    ///
-    /// <p>Because doc values only allow forward iteration, we need to reload the field comparator
+    /// </para>
+    /// <para>
+    /// Because doc values only allow forward iteration, we need to reload the field comparator
     /// every time the binary search accesses an earlier element.
-    ///
-    /// <p>We must also account for missing values when performing the binary search. For this reason,
-    /// we load the {@link FieldComparator} instead of checking the docvalues directly. The returned
-    /// {@link DocIdSetIterator} makes sure to wrap the original docvalues to skip over documents with
+    /// </para>
+    /// <para>
+    /// We must also account for missing values when performing the binary search. For this reason,
+    /// we load the <c>FieldComparator</c> instead of checking the docvalues directly. The returned
+    /// <see cref="DocIdSetIterator"/> makes sure to wrap the original docvalues to skip over documents with
     /// no value.
+    /// </para>
     /// </summary>
     private IteratorAndCount GetDocIdSetIterator(SortField sortField, SortField.Type sortFieldType, LeafReaderContext context, DocIdSetIterator @delegate)
     {
@@ -708,8 +745,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     }
 
     /// <summary>
-    /// Provides a {@code DocIdSetIterator} along with an accurate count of documents provided by the
-    /// iterator (or {@code -1} if an accurate count is unknown).
+    /// Provides a <c>DocIdSetIterator</c> along with an accurate count of documents provided by the
+    /// iterator (or <c>-1</c> if an accurate count is unknown).
     /// </summary>
     private record IteratorAndCount(DocIdSetIterator it, int count)
     {

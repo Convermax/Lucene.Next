@@ -1,11 +1,14 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Automaton representation for matching char[].
+/// </summary>
 public class CharacterRunAutomaton : RunAutomaton
 {
     /// <summary>
     /// Construct from a DFA
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    /// <exception cref="ArgumentException">if the automaton is not deterministic</exception>
     public CharacterRunAutomaton(Automaton a) : base(a, Character.MaxCodePoint + 1)
     {
     }

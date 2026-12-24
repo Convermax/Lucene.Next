@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Bulk iterator over a <see cref="DocIdSetIterator"/>.
+/// </summary>
 public abstract class DocIdSetBulkIterator
 {
     /// <summary>
@@ -12,7 +15,7 @@ public abstract class DocIdSetBulkIterator
     }
 
     /// <summary>
-    /// Iterate over documents contained in this iterator and call {@link LeafCollector#collect} on
+    /// Iterate over documents contained in this iterator and call <c>LeafCollector.Collect</c> on
     /// them.
     /// </summary>
     public abstract void Iterate(LeafCollector collector, Bits acceptDocs, int min, int max);

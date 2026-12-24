@@ -1,5 +1,8 @@
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// Wraps an <see cref="IntervalIterator"/> and passes through those intervals that match the <c>Accept()</c> function
+/// </summary>
 public abstract class IntervalFilter : IntervalIterator
 {
     protected readonly IntervalIterator @in;
@@ -51,9 +54,7 @@ public abstract class IntervalFilter : IntervalIterator
         return @in.MatchCost();
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>{@code true} if the wrapped iterator's interval should be passed on</returns>
+    /// <returns><c>true</c> if the wrapped iterator's interval should be passed on</returns>
     protected abstract bool Accept();
     public override int NextInterval()
     {

@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="QueryCachingPolicy"/> that tracks usage statistics of recently-used filters in order to
+/// decide on which filters are worth caching.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 {
     // the hash code that we use as a sentinel in the ring buffer.
@@ -78,21 +83,24 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 
     /// <summary>
     /// Recently used hash codes. The history is striped so that concurrent searches on different
-    /// queries do not contend on a single lock, see {@link StripedFrequencyTracker}.
+    /// queries do not contend on a single lock, see <see cref="StripedFrequencyTracker"/>.
     /// </summary>
     private readonly StripedFrequencyTracker recentlyUsedFilters;
     /// <summary>
+    /// <para>
     /// Expert: Create a new instance with a configurable history size. Beware of passing too large
-    /// values for the size of the history, either {@link #minFrequencyToCache} returns low values and
+    /// values for the size of the history, either <see cref="MinFrequencyToCache"/> returns low values and
     /// this means some filters that are rarely used will be cached, which would hurt performance. Or
-    /// {@link #minFrequencyToCache} returns high values that are function of the size of the history
+    /// <see cref="MinFrequencyToCache"/> returns high values that are function of the size of the history
     /// but then filters will be slow to make it to the cache.
-    ///
-    /// <p>Internally the history is split into stripes of 32 to 64 entries (a single stripe is used
+    /// </para>
+    /// <para>
+    /// Internally the history is split into stripes of 32 to 64 entries (a single stripe is used
     /// for histories smaller than 64), and a query only competes for history slots with the queries of
     /// its own stripe. The default history of 256 is split into 8 stripes.
+    /// </para>
     /// </summary>
-    /// <param name = "historySize">the number of recently used filters to track</param>
+    /// <param name="historySize">the number of recently used filters to track</param>
     public UsageTrackingQueryCachingPolicy(int historySize)
     {
         this.recentlyUsedFilters = new StripedFrequencyTracker(historySize, SENTINEL);
@@ -109,8 +117,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     /// <summary>
     /// For a given filter, return how many times it should appear in the history before being cached.
     /// The default implementation returns 2 for filters that need to evaluate against the entire index
-    /// to build a {@link DocIdSetIterator}, like {@link MultiTermQuery}, point-based queries or {@link
-    /// TermInSetQuery}, and 5 for other filters.
+    /// to build a <see cref="DocIdSetIterator"/>, like <see cref="MultiTermQuery"/>, point-based queries or <see cref="TermInSetQuery"/>, and 5 for other filters.
     /// </summary>
     protected internal virtual int MinFrequencyToCache(Query query)
     {

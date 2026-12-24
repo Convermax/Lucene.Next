@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// Adds the <c>OffsetAttribute.StartOffset()</c> and <c>OffsetAttribute.EndOffset()</c> First 4
+/// bytes are the start
+/// </summary>
 public class TokenOffsetPayloadTokenFilter : TokenFilter
 {
     private readonly OffsetAttribute offsetAtt;

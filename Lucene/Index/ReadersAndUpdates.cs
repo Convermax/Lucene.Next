@@ -45,9 +45,12 @@ internal sealed class ReadersAndUpdates
     }
 
     /// <summary>
+    /// <para>
     /// Init from a previously opened SegmentReader.
-    ///
-    /// <p>NOTE: steals incoming ref from reader.
+    /// </para>
+    /// <para>
+    /// NOTE: steals incoming ref from reader.
+    /// </para>
     /// </summary>
     internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentReader reader, PendingDeletes pendingDeletes, LiveIndexWriterConfig config) : this(indexCreatedVersionMajor, reader.GetOriginalSegmentInfo(), pendingDeletes, config)
     {
@@ -158,7 +161,7 @@ internal sealed class ReadersAndUpdates
     }
 
     /// <summary>
-    /// Returns a {@link SegmentReader}.
+    /// Returns a <see cref="SegmentReader"/>.
     /// </summary>
     public SegmentReader GetReader(IOContext context)
     {
@@ -1276,7 +1279,7 @@ internal sealed class ReadersAndUpdates
     }
 
     /// <summary>
-    /// Returns a new reader and releases the caller's reference to {@code stale}.
+    /// Returns a new reader and releases the caller's reference to <c>stale</c>.
     /// </summary>
     private SegmentReader ReplaceWithNewReaderWithLatestLiveDocs(SegmentReader stale)
     {

@@ -19,6 +19,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="RegexpQuery"/> object from a <see cref="RegexpQueryNode"/> object.
+/// </summary>
 public class RegexpQueryNodeBuilder : StandardQueryBuilder
 {
     public RegexpQueryNodeBuilder()

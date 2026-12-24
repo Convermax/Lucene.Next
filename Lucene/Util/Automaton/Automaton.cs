@@ -3,6 +3,17 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Represents an automaton and all its states and transitions. States are integers and must be
+/// created using <c>CreateState</c>. Mark a state as an accept state using <c>SetAccept</c>. Add
+/// transitions using <c>AddTransition</c>. Each state must have all of its transitions added at
+/// once; if this is too restrictive then use <see cref="Lucene.Util.Automaton.Automaton.Builder"/> instead. State 0 is always
+/// the initial state. Once a state is finished, either because you've starting adding transitions to
+/// another state or you call <c>FinishState</c>, then that states transitions are sorted (first by
+/// min, then max, then dest) and reduced (transitions with adjacent labels going to the same dest
+/// are combined).
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Automaton : Accountable, TransitionAccessor
 {
     /// <summary>
@@ -101,11 +112,14 @@ public class Automaton : Accountable, TransitionAccessor
     }
 
     /// <summary>
+    /// <para>
     /// Returns accept states. If the bit is set then that state is an accept state.
-    ///
-    /// <p>expert: Use {@link #isAccept(int)} instead, unless you really need to scan bits.
+    /// </para>
+    /// <para>
+    /// expert: Use <see cref="IsAccept(int)"/> instead, unless you really need to scan bits.
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.internal This method signature may change in the future</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release. This method signature may change in the future</remarks>
     public virtual JavaBitSet GetAcceptStates()
     {
         return isAccept;
@@ -791,17 +805,19 @@ public class Automaton : Accountable, TransitionAccessor
     }
 
     /// <summary>
+    /// <para>
     /// Looks for the next transition that matches the provided label, assuming determinism.
-    ///
-    /// <p>This method is similar to {@link #step(int, int)} but is used more efficiently when
+    /// </para>
+    /// <para>
+    /// This method is similar to <see cref="Step(int, int)"/> but is used more efficiently when
     /// iterating over multiple transitions from the same source state. It keeps the latest reached
-    /// transition index in {@code transition.transitionUpto} so the next call to this method can
+    /// transition index in <c>transition.transitionUpto</c> so the next call to this method can
     /// continue from there instead of restarting from the first transition.
+    /// </para>
     /// </summary>
-    /// <param name = "transition">The transition to start the lookup from (inclusive, using its {@link
-    ///     Transition#source} and {@link Transition#transitionUpto}). It is updated with the matched
-    ///     transition; or with {@link Transition#dest} = -1 if no match.</param>
-    /// <param name = "label">The codepoint to look up.</param>
+    /// <param name="transition">The transition to start the lookup from (inclusive, using its <c>Transition.Source</c> and <c>Transition.TransitionUpto</c>). It is updated with the matched
+    ///     transition; or with <c>Transition.Dest</c> = -1 if no match.</param>
+    /// <param name="label">The codepoint to look up.</param>
     /// <returns>The destination state; or -1 if no matching outgoing transition.</returns>
     public virtual int Next(Transition transition, int label)
     {
@@ -904,7 +920,7 @@ public class Automaton : Accountable, TransitionAccessor
     }
 
     /// <summary>
-    /// Records new states and transitions and then {@link #finish} creates the {@link Automaton}. Use
+    /// Records new states and transitions and then <c>Finish</c> creates the <see cref="Lucene.Util.Automaton.Automaton"/>. Use
     /// this when you cannot create the Automaton directly because it's too restrictive to have to add
     /// all transitions leaving each state at once.
     /// </summary>
@@ -1088,7 +1104,7 @@ public class Automaton : Accountable, TransitionAccessor
         }
 
         /// <summary>
-        /// Compiles all added states and transitions into a new {@code Automaton} and returns it.
+        /// Compiles all added states and transitions into a new <c>Automaton</c> and returns it.
         /// </summary>
         public virtual Automaton Finish()
         {

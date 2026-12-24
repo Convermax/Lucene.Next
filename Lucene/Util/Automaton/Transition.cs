@@ -1,5 +1,9 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Holds one transition from an <see cref="Automaton"/>. This is typically used temporarily when iterating
+/// through transitions by invoking <see cref="Automaton.InitTransition"/> and <see cref="Automaton.GetNextTransition"/>.
+/// </summary>
 public class Transition : Accountable
 {
     /// <summary>

@@ -3,6 +3,19 @@ using Lucene.Index;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// A <see cref="ByteBuffer"/>-based <see cref="Directory"/> implementation that can be used to store index files
+/// on the heap.
+/// </para>
+/// <para>
+/// Important: Note that <see cref="MMapDirectory"/> is nearly always a better choice as it uses OS
+/// caches more effectively (through memory-mapped buffers). A heap-based directory like this one can
+/// have the advantage in case of ephemeral, small, short-lived indexes when disk syncs provide an
+/// additional overhead.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class ByteBuffersDirectory : BaseDirectory
 {
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = (fileName, output) =>
@@ -34,7 +47,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     /// </summary>
     private readonly Func<string, ByteBuffersDataOutput, IndexInput> outputToInput;
     /// <summary>
-    /// A supplier of {@link ByteBuffersDataOutput} instances used to buffer up the content of written
+    /// A supplier of <see cref="ByteBuffersDataOutput"/> instances used to buffer up the content of written
     /// files.
     /// </summary>
     private readonly Func<ByteBuffersDataOutput> bbOutputSupplier;

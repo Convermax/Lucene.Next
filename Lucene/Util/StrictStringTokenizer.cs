@@ -1,5 +1,9 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// Used for parsing Version strings so we don't have to use overkill String.split nor
+/// StringTokenizer (which silently skips empty tokens).
+/// </summary>
 internal sealed class StrictStringTokenizer
 {
     public StrictStringTokenizer(string s, char delimiter)

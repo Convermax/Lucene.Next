@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Classic;
 
+/// <summary>
+/// Normalizes tokens extracted with <see cref="ClassicTokenizer"/>.
+/// </summary>
 public class ClassicFilter : TokenFilter
 {
     /// <summary>
@@ -19,11 +22,15 @@ public class ClassicFilter : TokenFilter
     private readonly TypeAttribute typeAtt;
     private readonly CharTermAttribute termAtt;
     /// <summary>
+    /// <para>
     /// Returns the next token in the stream, or null at EOS.
-    ///
-    /// <p>Removes <code>'s</code> from the end of words.
-    ///
-    /// <p>Removes dots from acronyms.
+    /// </para>
+    /// <para>
+    /// Removes <c>'s</c> from the end of words.
+    /// </para>
+    /// <para>
+    /// Removes dots from acronyms.
+    /// </para>
     /// </summary>
     public override bool IncrementToken()
     {

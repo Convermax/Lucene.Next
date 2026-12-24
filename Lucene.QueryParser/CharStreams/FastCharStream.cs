@@ -1,5 +1,14 @@
 namespace Lucene.QueryParsers.CharStreams;
 
+/// <summary>
+/// <para>
+/// An efficient implementation of JavaCC's CharStream interface.
+/// </para>
+/// <para>
+/// Note that this does not do line-number counting, but instead keeps track of the character
+/// position of the token in the input, as required by Lucene's <c>Lucene.Analysis.TokenAttributes.OffsetAttribute</c> API.
+/// </para>
+/// </summary>
 public sealed class FastCharStream : CharStream
 {
     // See SOLR-11314

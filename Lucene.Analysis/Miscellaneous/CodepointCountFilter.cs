@@ -2,19 +2,26 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// Removes words that are too long or too short from the stream.
+/// </para>
+/// <para>
+/// Note: Length is calculated as the number of Unicode codepoints.
+/// </para>
+/// </summary>
 public sealed class CodepointCountFilter : FilteringTokenFilter
 {
     private readonly int min;
     private readonly int max;
     private readonly CharTermAttribute termAtt;
     /// <summary>
-    /// Create a new {@link CodepointCountFilter}. This will filter out tokens whose {@link
-    /// CharTermAttribute} is either too short ({@link Character#codePointCount(char[], int, int)} &lt;
-    /// min) or too long ({@link Character#codePointCount(char[], int, int)} &gt; max).
+    /// Create a new <see cref="Lucene.Analysis.Miscellaneous.CodepointCountFilter"/>. This will filter out tokens whose <see cref="CharTermAttribute"/> is either too short (<c>char.CodePointCount(char[], int, int)</c> &lt;
+    /// min) or too long (<c>char.CodePointCount(char[], int, int)</c> &gt; max).
     /// </summary>
-    /// <param name = "in">the {@link TokenStream} to consume</param>
-    /// <param name = "min">the minimum length</param>
-    /// <param name = "max">the maximum length</param>
+    /// <param name="in">the <see cref="Lucene.Analysis.TokenStream"/> to consume</param>
+    /// <param name="min">the minimum length</param>
+    /// <param name="max">the maximum length</param>
     public CodepointCountFilter(TokenStream @in, int min, int max) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

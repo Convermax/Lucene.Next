@@ -2,6 +2,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Standard;
 
+/// <summary>
+/// Factory for <see cref="StandardTokenizer"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_stndrd" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.StandardTokenizerFactory" maxTokenLength="255"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class StandardTokenizerFactory : TokenizerFactory
 {
     /// <summary>

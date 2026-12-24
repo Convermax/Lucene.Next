@@ -3,33 +3,38 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
 
+/// <summary>
+/// Provides mechanisms to score vectors that are stored in a flat file The purpose of this class is
+/// for providing flexibility to the codec utilizing the vectors
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface FlatVectorsScorer
 {
     /// <summary>
-    /// Returns a {@link RandomVectorScorerSupplier} that can be used to score vectors
+    /// Returns a <see cref="RandomVectorScorerSupplier"/> that can be used to score vectors
     /// </summary>
-    /// <param name = "similarityFunction">the similarity function to use</param>
-    /// <param name = "vectorValues">the vector values to score</param>
-    /// <returns>a {@link RandomVectorScorerSupplier} that can be used to score vectors</returns>
-    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    /// <param name="similarityFunction">the similarity function to use</param>
+    /// <param name="vectorValues">the vector values to score</param>
+    /// <returns>a <see cref="RandomVectorScorerSupplier"/> that can be used to score vectors</returns>
+    /// <exception cref="IOException">if an I/O error occurs</exception>
     RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues);
     /// <summary>
-    /// Returns a {@link RandomVectorScorer} for the given set of vectors and target vector.
+    /// Returns a <see cref="RandomVectorScorer"/> for the given set of vectors and target vector.
     /// </summary>
-    /// <param name = "similarityFunction">the similarity function to use</param>
-    /// <param name = "vectorValues">the vector values to score</param>
-    /// <param name = "target">the target vector</param>
-    /// <returns>a {@link RandomVectorScorer} for the given field and target vector.</returns>
-    /// <exception cref = "IOException">if an I/O error occurs when reading from the index.</exception>
+    /// <param name="similarityFunction">the similarity function to use</param>
+    /// <param name="vectorValues">the vector values to score</param>
+    /// <param name="target">the target vector</param>
+    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
     RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target);
     /// <summary>
-    /// Returns a {@link RandomVectorScorer} for the given set of vectors and target vector.
+    /// Returns a <see cref="RandomVectorScorer"/> for the given set of vectors and target vector.
     /// </summary>
-    /// <param name = "similarityFunction">the similarity function to use</param>
-    /// <param name = "vectorValues">the vector values to score</param>
-    /// <param name = "target">the target vector</param>
-    /// <returns>a {@link RandomVectorScorer} for the given field and target vector.</returns>
-    /// <exception cref = "IOException">if an I/O error occurs when reading from the index.</exception>
+    /// <param name="similarityFunction">the similarity function to use</param>
+    /// <param name="vectorValues">the vector values to score</param>
+    /// <param name="target">the target vector</param>
+    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
     RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target);
 
     RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target);

@@ -15,6 +15,12 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// An interval function equivalent to <see cref="FuzzyQuery"/>. A fuzzy term expands to a disjunction of
+/// intervals of terms that are within the specified <c>maxEdits</c> from the provided term. A limit
+/// of <c>maxExpansions</c> prevents the internal implementation from blowing up on too many
+/// potential candidate terms.
+/// </summary>
 public class FuzzyTerm : IntervalFunction
 {
     private readonly string term;

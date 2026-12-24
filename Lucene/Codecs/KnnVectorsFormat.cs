@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Encodes/decodes per-document vector and any associated indexing structures required to support
+/// nearest-neighbor search
+/// </summary>
 public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedSPI
 {
     /// <summary>
@@ -48,13 +52,17 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
     }
 
     /// <summary>
-    /// Reloads the KnnVectorsFormat list from the given {@link ClassLoader}.
-    ///
-    /// <p><b>NOTE:</b> Only new KnnVectorsFormat are added, existing ones are never removed or
+    /// <para>
+    /// Reloads the KnnVectorsFormat list from the given <see cref="ClassLoader"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new KnnVectorsFormat are added, existing ones are never removed or
     /// replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new KnnVectorsFormat
-    /// on the given classpath/classloader!</em>
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new KnnVectorsFormat
+    /// on the given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public static void ReloadKnnVectorsFormat(ClassLoader classloader)
     {
@@ -78,20 +86,23 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
     }
 
     /// <summary>
-    /// Returns a {@link KnnVectorsWriter} to write the vectors to the index.
+    /// Returns a <see cref="KnnVectorsWriter"/> to write the vectors to the index.
     /// </summary>
     public abstract KnnVectorsWriter FieldsWriter(SegmentWriteState state);
     /// <summary>
-    /// Returns a {@link KnnVectorsReader} to read the vectors from the index.
+    /// Returns a <see cref="KnnVectorsReader"/> to read the vectors from the index.
     /// </summary>
     public abstract KnnVectorsReader FieldsReader(SegmentReadState state);
     /// <summary>
+    /// <para>
     /// Returns the maximum number of vector dimensions supported by this codec for the given field
     /// name
-    ///
-    /// <p>Codecs implement this method to specify the maximum number of dimensions they support.
+    /// </para>
+    /// <para>
+    /// Codecs implement this method to specify the maximum number of dimensions they support.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldName">the field name</param>
+    /// <param name="fieldName">the field name</param>
     /// <returns>the maximum number of vector dimensions.</returns>
     public abstract int GetMaxDimensions(string fieldName);
     /// <summary>

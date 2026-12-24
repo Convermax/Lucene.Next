@@ -4,6 +4,9 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// Converts an Automaton into a TokenStream.
+/// </summary>
 public class AutomatonToTokenStream
 {
     private AutomatonToTokenStream()

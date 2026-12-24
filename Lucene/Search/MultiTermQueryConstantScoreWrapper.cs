@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// This class provides the functionality behind <see cref="MultiTermQuery.CONSTANT_SCORE_REWRITE"/>. It
+/// tries to rewrite per-segment as a boolean query that returns a constant score and otherwise fills
+/// a bit set with matches and builds a Scorer on top of this bit set.
+/// </summary>
 internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
     where Q : MultiTermQuery
 {

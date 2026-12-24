@@ -11,6 +11,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene99;
 
+/// <summary>
+/// Writes vector values to index segments.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
@@ -25,28 +29,30 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private bool finished;
     /// <summary>
     /// Constructs a writer that uses the default factory to build per-field vector storage. This
-    /// default factory creates instances of {@link FlatFieldVectorsWriter} that store vector data as a
-    /// List of on-heap arrays, one per-vector (see {@code DefaultFieldWriter}).
+    /// default factory creates instances of <c>FlatFieldVectorsWriter</c> that store vector data as a
+    /// List of on-heap arrays, one per-vector (see <c>DefaultFieldWriter</c>).
     /// </summary>
-    /// <param name = "state">the segment write state</param>
-    /// <param name = "scorer">the flat vectors scorer used to score vectors at index-build time</param>
+    /// <param name="state">the segment write state</param>
+    /// <param name="scorer">the flat vectors scorer used to score vectors at index-build time</param>
     public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer) : this(state, scorer, DefaultFieldWriter<object>.Create)
     {
     }
 
     /// <summary>
-    /// Constructs a writer that uses the supplied {@code strategyFactory} to build per-field vector
-    /// storage. The factory is consulted on every {@link #addField(FieldInfo)} call and returns a
-    /// user-defined {@link FlatFieldVectorsWriter}.
-    ///
-    /// <p>Note: the strategy is only consulted during indexing (i.e. via {@link #addField(FieldInfo)}
-    /// and the subsequent {@link #flush}). Merges write directly to the new segment via {@link
-    /// #mergeOneFlatVectorField} and do not go through the strategy.
+    /// <para>
+    /// Constructs a writer that uses the supplied <c>strategyFactory</c> to build per-field vector
+    /// storage. The factory is consulted on every <see cref="AddField(FieldInfo)"/> call and returns a
+    /// user-defined <c>FlatFieldVectorsWriter</c>.
+    /// </para>
+    /// <para>
+    /// Note: the strategy is only consulted during indexing (i.e. via <see cref="AddField(FieldInfo)"/>
+    /// and the subsequent <see cref="Flush"/>). Merges write directly to the new segment via <see cref="MergeOneFlatVectorField"/> and do not go through the strategy.
+    /// </para>
     /// </summary>
-    /// <param name = "state">the segment write state</param>
-    /// <param name = "scorer">the flat vectors scorer used to score vectors at index-build time</param>
-    /// <param name = "strategyFactory">the per-field storage factory; receives the {@link FieldInfo} for the
-    ///     field being added and returns the {@link FlatFieldVectorsWriter} that will back it</param>
+    /// <param name="state">the segment write state</param>
+    /// <param name="scorer">the flat vectors scorer used to score vectors at index-build time</param>
+    /// <param name="strategyFactory">the per-field storage factory; receives the <see cref="FieldInfo"/> for the
+    ///     field being added and returns the <c>FlatFieldVectorsWriter</c> that will back it</param>
     public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer, IOFunction<FieldInfo, FlatFieldVectorsWriter> strategyFactory) : base(scorer)
     {
         segmentWriteState = state;
@@ -267,16 +273,18 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
+    /// <para>
     /// Merges a field by copying the stored bytes of each source segment's vectors, without decoding
     /// and re-encoding them. Every source must expose the field through one of the off-heap value
-    /// classes that this format's reader creates, which read vector {@code ord} as the {@code
-    /// vectorByteLength} little-endian bytes at {@code ord * vectorByteLength} of their slice: exactly
+    /// classes that this format's reader creates, which read vector <c>ord</c> as the <c>vectorByteLength</c> little-endian bytes at <c>ord * vectorByteLength</c> of their slice: exactly
     /// what the per-vector path would write.
-    ///
-    /// <p>Sources are copied whole, in the same order as {@code KnnVectorsWriter.MergedVectorValues},
+    /// </para>
+    /// <para>
+    /// Sources are copied whole, in the same order as <c>KnnVectorsWriter.MergedVectorValues</c>,
     /// so a source must not have deletions.
+    /// </para>
     /// </summary>
-    /// <returns>the merged documents with a vector, or {@code null}, having written nothing, if the
+    /// <returns>the merged documents with a vector, or <c>null</c>, having written nothing, if the
     /// merge sorts documents or any source does not qualify</returns>
     private DocsWithFieldSet CopyRawVectorData(FieldInfo fieldInfo, MergeState mergeState)
     {
@@ -352,12 +360,10 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Returns whether the stored bytes of {@code values} can be copied as they are. {@code reader}
-    /// must read this format, directly or through {@link Lucene99HnswVectorsReader}, from files
-    /// written with the current version. {@code values} must be one of the value classes declared in
-    /// {@link OffHeapFloatVectorValues}, {@link OffHeapFloat16VectorValues} and {@link
-    /// OffHeapByteVectorValues}, which read vector {@code ord} as the bytes at {@code ord *
-    /// vectorByteLength} of their slice; the slice length proves that vectors are stored back to back
+    /// Returns whether the stored bytes of <c>values</c> can be copied as they are. <c>reader</c>
+    /// must read this format, directly or through <see cref="Lucene99HnswVectorsReader"/>, from files
+    /// written with the current version. <c>values</c> must be one of the value classes declared in
+    /// <see cref="OffHeapFloatVectorValues"/>, <see cref="OffHeapFloat16VectorValues"/> and <see cref="OffHeapByteVectorValues"/>, which read vector <c>ord</c> as the bytes at <c>ord * vectorByteLength</c> of their slice; the slice length proves that vectors are stored back to back
     /// without padding.
     /// </summary>
     private static bool CanCopyRaw(KnnVectorsReader reader, KnnVectorValues values, int dimension, long vectorByteLength)
@@ -457,9 +463,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     }
 
     /// <summary>
-    /// Default {@link FlatFieldVectorsWriter} implementation: stores vectors on-heap in an {@link
-    /// ArrayList}, copying each value via {@link #copyValue} on {@link #addValue}. This is the
-    /// implementation used when {@link Lucene99FlatVectorsWriter} is constructed without a strategy
+    /// Default <c>FlatFieldVectorsWriter</c> implementation: stores vectors on-heap in an <see cref="List{T}"/>, copying each value via <c>CopyValue</c> on <c>AddValue</c>. This is the
+    /// implementation used when <see cref="Lucene.Codecs.Lucene99.Lucene99FlatVectorsWriter"/> is constructed without a strategy
     /// factory.
     /// </summary>
     private abstract class DefaultFieldWriter<T> : FlatFieldVectorsWriter<T>
@@ -567,7 +572,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
         /// <summary>
         /// Fills each vector straight into a newly allocated array, so a vector is copied once. Doc IDs
-        /// and vectors are recorded only after every {@code fill} has returned, so the writer is
+        /// and vectors are recorded only after every <c>fill</c> has returned, so the writer is
         /// unchanged if the cursor throws.
         /// </summary>
         public override void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)

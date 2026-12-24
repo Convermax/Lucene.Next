@@ -3,6 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// An abstract TokenFilter that exposes its input stream as a graph
+/// </para>
+/// <para>
+/// Call <c>IncrementBaseToken()</c> to move the root of the graph to the next position in the
+/// TokenStream, <c>IncrementGraphToken()</c> to move along the current graph, and <c>IncrementGraph()</c> to reset to the next graph based at the current root.
+/// </para>
+/// <para>
+/// For example, given the stream 'a b/c:2 d e`, then with the base token at 'a',
+/// incrementGraphToken() will produce the stream 'a b d e', and then after calling incrementGraph()
+/// will produce the stream 'a c e'.
+/// </para>
+/// </summary>
 public abstract class GraphTokenFilter : TokenFilter
 {
     private readonly ArrayDeque<Token> tokenPool = new ArrayDeque<Token>();
@@ -36,7 +50,7 @@ public abstract class GraphTokenFilter : TokenFilter
     /// <summary>
     /// Move the root of the graph to the next token in the wrapped TokenStream
     /// </summary>
-    /// <returns>{@code false} if the underlying stream is exhausted</returns>
+    /// <returns><c>false</c> if the underlying stream is exhausted</returns>
     public bool IncrementBaseToken()
     {
         stackSize = 0;
@@ -59,7 +73,7 @@ public abstract class GraphTokenFilter : TokenFilter
     /// <summary>
     /// Move to the next token in the current route through the graph
     /// </summary>
-    /// <returns>{@code false} if there are not more tokens in the current graph</returns>
+    /// <returns><c>false</c> if there are not more tokens in the current graph</returns>
     public bool IncrementGraphToken()
     {
         if (graphPos < graphDepth)
@@ -119,10 +133,12 @@ public abstract class GraphTokenFilter : TokenFilter
     }
 
     /// <summary>
+    /// <para>
     /// Return the number of trailing positions at the end of the graph
-    ///
-    /// <p>NB this should only be called after {@link #incrementGraphToken()} has returned {@code
-    /// false}
+    /// </para>
+    /// <para>
+    /// NB this should only be called after <see cref="IncrementGraphToken()"/> has returned <c>false</c>
+    /// </para>
     /// </summary>
     public virtual int GetTrailingPositions()
     {

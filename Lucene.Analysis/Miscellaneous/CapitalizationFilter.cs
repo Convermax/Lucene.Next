@@ -2,6 +2,16 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// A filter to apply normal capitalization rules to Tokens. It will make the first letter capital
+/// and the rest lower case.
+/// </para>
+/// <para>
+/// This filter is particularly useful to build nice looking facet parameters. This filter is not
+/// appropriate if you intend to use a prefix query.
+/// </para>
+/// </summary>
 public sealed class CapitalizationFilter : TokenFilter
 {
     public static readonly int DEFAULT_MAX_WORD_COUNT = int.MaxValue;
@@ -15,11 +25,12 @@ public sealed class CapitalizationFilter : TokenFilter
     private readonly int maxTokenLength;
     private readonly CharTermAttribute termAtt;
     /// <summary>
+    /// <para>
     /// Creates a CapitalizationFilter with the default parameters.
-    ///
-    /// <p>Calls {@link #CapitalizationFilter(TokenStream, boolean, CharArraySet, boolean, Collection,
-    /// int, int, int) CapitalizationFilter(in, true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT,
-    /// DEFAULT_MAX_TOKEN_LENGTH)}
+    /// </para>
+    /// <para>
+    /// Calls <see cref="CapitalizationFilter(TokenStream, bool, CharArraySet, bool, ICollection{char[]}, int, int, int)">CapitalizationFilter(in, true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH)</see>
+    /// </para>
     /// </summary>
     public CapitalizationFilter(TokenStream @in) : this(@in, true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH)
     {

@@ -1,13 +1,23 @@
 namespace Lucene.Analysis.Compound;
 
+/// <summary>
+/// <para>
+/// A <c>Lucene.Analysis.TokenFilter</c> that decomposes compound words found in many
+/// Germanic languages.
+/// </para>
+/// <para>
+/// "Donaudampfschiff" becomes Donau, dampf, schiff so that you can find "Donaudampfschiff" even
+/// when you only enter "schiff". It uses a brute-force algorithm to achieve this.
+/// </para>
+/// </summary>
 public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
 {
     private bool onlyLongestMatchNoSubwords = false;
     /// <summary>
-    /// Creates a new {@link DictionaryCompoundWordTokenFilter}
+    /// Creates a new <see cref="Lucene.Analysis.Compound.DictionaryCompoundWordTokenFilter"/>
     /// </summary>
-    /// <param name = "input">the {@link org.apache.lucene.analysis.TokenStream} to process</param>
-    /// <param name = "dictionary">the word dictionary to match against.</param>
+    /// <param name="input">the <c>Lucene.Analysis.TokenStream</c> to process</param>
+    /// <param name="dictionary">the word dictionary to match against.</param>
     public DictionaryCompoundWordTokenFilter(TokenStream input, CharArraySet dictionary) : base(input, dictionary)
     {
         if (dictionary == null)
@@ -17,14 +27,14 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
     }
 
     /// <summary>
-    /// Creates a new {@link DictionaryCompoundWordTokenFilter}
+    /// Creates a new <see cref="Lucene.Analysis.Compound.DictionaryCompoundWordTokenFilter"/>
     /// </summary>
-    /// <param name = "input">the {@link org.apache.lucene.analysis.TokenStream} to process</param>
-    /// <param name = "dictionary">the word dictionary to match against.</param>
-    /// <param name = "minWordSize">only words longer than this get processed</param>
-    /// <param name = "minSubwordSize">only subwords longer than this get to the output stream</param>
-    /// <param name = "maxSubwordSize">only subwords shorter than this get to the output stream</param>
-    /// <param name = "onlyLongestMatchIgnoreSubwords">Subwords are ignored, e.g. if a word contains 'schwein',
+    /// <param name="input">the <c>Lucene.Analysis.TokenStream</c> to process</param>
+    /// <param name="dictionary">the word dictionary to match against.</param>
+    /// <param name="minWordSize">only words longer than this get processed</param>
+    /// <param name="minSubwordSize">only subwords longer than this get to the output stream</param>
+    /// <param name="maxSubwordSize">only subwords shorter than this get to the output stream</param>
+    /// <param name="onlyLongestMatchIgnoreSubwords">Subwords are ignored, e.g. if a word contains 'schwein',
     ///     only the longer word 'schwein' will be extracted, the subword 'wein' will be ignored.
     ///     Supersede parameter onlyLongestMatch</param>
     public DictionaryCompoundWordTokenFilter(TokenStream input, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatchIgnoreSubwords) : base(input, dictionary, minWordSize, minSubwordSize, maxSubwordSize, false)

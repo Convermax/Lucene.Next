@@ -2,17 +2,22 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: Priority queue containing hit docs
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class HitQueue : PriorityQueue<ScoreDoc>
 {
     /// <summary>
-    /// Creates a new instance with <code>size</code> elements. If <code>prePopulate</code> is set to
-    /// true, the queue will pre-populate itself with sentinel objects and set its {@link #size()} to
-    /// <code>size</code>. In that case, you should not rely on {@link #size()} to get the number of
-    /// actual elements that were added to the queue, but keep track yourself.<br>
-    /// <b>NOTE:</b> in case <code>prePopulate</code> is true, you should pop elements from the queue
+    /// <para>
+    /// Creates a new instance with <c>size</c> elements. If <c>prePopulate</c> is set to
+    /// true, the queue will pre-populate itself with sentinel objects and set its <c>Size()</c> to
+    /// <c>size</c>. In that case, you should not rely on <c>Size()</c> to get the number of
+    /// actual elements that were added to the queue, but keep track yourself.<br/>
+    /// <b>NOTE:</b> in case <c>prePopulate</c> is true, you should pop elements from the queue
     /// using the following code example:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <code>
     /// PriorityQueue&lt;ScoreDoc&gt; pq = new HitQueue(10, true); // pre-populate.
     /// ScoreDoc top = pq.top();
     ///
@@ -31,12 +36,13 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     /// for (int i = totalHits - 1; i &gt;= 0; i--) {
     ///   results[i] = (ScoreDoc) pq.pop();
     /// }
-    /// </code></pre>
-    ///
-    /// <p><b>NOTE</b>: This class pre-allocate a full array of length <code>size</code>.
+    /// </code>
+    /// <para>
+    /// <b>NOTE</b>: This class pre-allocate a full array of length <c>size</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "size">the requested size of this queue.</param>
-    /// <param name = "prePopulate">specifies whether to pre-populate the queue with sentinel values.</param>
+    /// <param name="size">the requested size of this queue.</param>
+    /// <param name="prePopulate">specifies whether to pre-populate the queue with sentinel values.</param>
     public HitQueue(int size, bool prePopulate) : base(size, HitQueue.LessThan, prePopulate ? new Func<ScoreDoc>(() =>
     {
         // Always set the doc Id to MAX_VALUE so that it won't be favored by

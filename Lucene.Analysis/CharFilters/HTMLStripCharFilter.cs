@@ -4,6 +4,9 @@ using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.CharFilters;
 
+/// <summary>
+/// A CharFilter that wraps another Reader and attempts to strip out HTML constructs.
+/// </summary>
 public sealed class HTMLStripCharFilter : BaseCharFilter
 {
     /// <summary>
@@ -266,12 +269,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// </summary>
     private static readonly int ZZ_PUSHBACK_2BIG = 2;
     /// <summary>
-    /// Error messages for {@link #ZZ_UNKNOWN_ERROR}, {@link #ZZ_NO_MATCH}, and
-    /// {@link #ZZ_PUSHBACK_2BIG} respectively.
+    /// Error messages for <see cref="ZZ_UNKNOWN_ERROR"/>, <see cref="ZZ_NO_MATCH"/>, and
+    /// <see cref="ZZ_PUSHBACK_2BIG"/> respectively.
     /// </summary>
     private static readonly string[] ZZ_ERROR_MSG = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
     /// <summary>
-    /// ZZ_ATTRIBUTE[aState] contains the attributes of state {@code aState}
+    /// ZZ_ATTRIBUTE[aState] contains the attributes of state <c>aState</c>
     /// </summary>
     private static readonly int[] ZZ_ATTRIBUTE = ZzUnpackAttribute();
     private const string ZZ_ATTRIBUTE_PACKED_0 = "\u0017\0\u0004\t-\u0001\u0001\t\u0001\u0001\u0002\t\u000f\u0001\u0001\t" + "\u0001\u0001\u0001\t\u0001\u0001\u0001\t\u0003\u0001\u0002\t\u0013\u0001\u0001\t" + "\u0001\u0001\u0002\t\u0001\u0001\u0001\t\u0002\u0001\u0001\t\u0002\u0001\u0001\t" + "\u0006\u0001\u0001\t\u0003\u0001\u0001\t\u0001\u0001\u0002\t\u0002\u0001\u0014\0" + "\u0001\t>\0\u0001\u0001\u0003\0\u0001\u0001\u0014\0\u0001\u0001\u0004\0" + "\u0016\u0001\u0001\t\a\0\u0016\u0001N\0\u0001\u0001\v\0\u0002\u0001" + "\v\0\u0002\u0001\u0002\0\u0001\t\v\u0001\u0001\0\u0001\t\u0003\0" + "\u0001\t\u0001\0\u0002\u0001\u0001\0\u0001\t\t\u0001\u0002\t\v\0" + "\u0001\t\u001c\0\u0002\u0001\u0002\0\a\u0001\u0002\0\u0001\t\u0002\0" + "\a\u0001\f\0\u0001\t\a\0\u0002\u0001\u0002\0\u0001\u0001\u0003\0" + "\u0003\u0001\u0001\0\u0001\t\u0001\0\u0001\t\u0002\u0001\u0002\0\u0001\u0001" + "\u0003\0\u0001\u0001\u0004\0\u0001\u0001\u0003\0\u0001\u0001\u0004\0\u0001\u0001" + "\u0003\0\u0001\u0001\u0003\0\u0001\t\b\0\u0001\u0001\u0002\0\u0001\t" + "\u0001\u0001\u0002\0\u0001\u0001'\0\u0001\u0001\u0003\0\u0001\u0001\u0004\0" + "\u0001\t\u0002\0\u0001\u0001\u0001\t\u0001\0\u0001\u0001G\0\u0001\t" + "\u0012\0\u0001\t\u0002\0\u0001\u0001\n\0\u0001\u0001\u0002\0\u0001\u0001" + "\n\0\u0001\u0001\u0002\0\u0001\u0001\n\0\u0001\u0001\u0012\0\u0001\u0001" + "\u0003\0\u0001\u0001\u0012\0\u0001\u0001\u0003\0\u0001\u0001\u0012\0\u0001\u0001" + "\u0003\0\u0001\u0001\u0012\0\u0001\u0001\u0003\0\u0001\u0001\b\0\u0001\u0001" + "\n\0\u0001\u0001\u0002\0\u0001\u0001\u0003\0\u0001\u0001 \0\u0001\u0001" + "\u0013\0\u0001\u0001\u0013\0\u0001\u0001\u0014\0\u0001\u0001\u0003\0\u0001\u0001" + "\u001d\0\u0001\u0001\u0006\0\u0001\u0001\u0005\0\u0001\u0001\u0002\0\u0001\u0001" + "\u000f\0\u0001\u0001\u0006\0\u0001\u0001\u0005\0\u0001\u0001\u0002\0\u0001\u0001" + "\u000f\0\u0001\u0001\u0006\0\u0001\u0001\u0005\0\u0001\u0001\u0002\0\u0001\u0001" + "\u001f\0\u0001\u0001\u0014\0\u0001\u0001\u0005\0\u0001\u0001\n\0\u0001\u0001" + "\u0003\0\u0001\u0001\n\0\u0001\u0001\v\0\u0001\u0001\u0005\0\u0001\u0001" + "\n\0\u0001\u0001\u0003\0\u0001\u0001\n\0\u0001\u0001\v\0\u0001\u0001" + "\u0005\0\u0001\u0001\n\0\u0001\u0001\u0003\0\u0001\u0001\n\0\u0001\u0001" + "\u0013\0\u0001\u0001\u0006\0\u0001\u0001\u0005\0\u0001\u0001\u0002\0\u0001\u0001" + "\u0012\0\u0001\u0001\n\0\u0001\u0001\u000f\0\u0001\u0001\u000e\0\u0001\u0001" + "\a\0\u0001\u0001\u0003\0\u0001\u0001\u000f\0\u0001\u0001\u000e\0\u0001\u0001" + "\a\0\u0001\u0001\u0003\0\u0001\u0001\u000f\0\u0001\u0001\u000e\0\u0001\u0001" + "\a\0\u0001\u0001\u0003\0\u0001\u0001\u0004\t\u0003\0\u0001\u0001\u0005\0" + "\u0001\u0001\n\0\u0001\u0001\u0003\0\u0001\u0001\n\0\u0001\u0001\n\0" + "\u0001\u0001\n\0\u0001\u0001\u0010\0\u0001\u0001\u0003\0\u0001\u0001\n\0" + "\u0001\u0001\u0003\0\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u0006\0" + "\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u000f\0\u0001\u0001\u0003\0" + "\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u0006\0\u0001\u0001\u0004\0" + "\u0001\u0001\t\0\u0001\u0001\u000f\0\u0001\u0001\u0003\0\u0001\u0001\u0004\0" + "\u0001\u0001\t\0\u0001\u0001\u0006\0\u0001\u0001\u0004\0\u0001\u0001\t\0" + "\u0001\u0001\u0016\0\u0001\u0001\u000e\0\u0001\u0001\a\0\u0001\u0001\u0003\0" + "\u0001\u0001\u0010\0\u0001\u0001\u0003\0\u0001\u0001\u0015\0\u0001\u0001\u0003\0" + "\u0001\u0001\u0003\0\u0001\u0001\u000e\0\u0001\u0001\u000e\0\u0001\u0001\b\0" + "\u0001\u0001\u0003\0\u0001\u0001\u000e\0\u0001\u0001\u000e\0\u0001\u0001\b\0" + "\u0001\u0001\u0003\0\u0001\u0001\u000e\0\u0001\u0001\u000e\0\u0001\u0001\r\0" + "\u0001\u0001\u0003\0\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u0006\0" + "\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u001a\0\u0001\u0001\a\0" + "\u0001\u0001\u0006\0\u0001\u0001\u0005\0\u0001\u0001\u0002\0\u0001\u0001\n\0" + "\u0001\u0001\u000e\0\u0001\u0001\u0006\0\u0001\u0001\n\0\u0001\u0001\u0004\0" + "\u0001\u0001\u0005\0\u0001\u0001\u0002\0\u0001\u0001\u000e\0\u0001\u0001\u0006\0" + "\u0001\u0001\n\0\u0001\u0001\u0004\0\u0001\u0001\u0005\0\u0001\u0001\u0002\0" + "\u0001\u0001\u000e\0\u0001\u0001\u0006\0\u0001\u0001\n\0\u0001\u0001\u0004\0" + "\u0001\u0001\u0005\0\u0001\u0001\u0003\0\u0001\u0001\u0003\0\u0001\u0001\u000e\0" + "\u0001\u0001\u000e\0\u0001\u0001\f\0\u0001\u0001\u0006\0\u0001\u0001\u0005\0" + "\u0001\u0001\u0002\0\u0001\u0001\v\0\u0001\u0001\u0005\0\u0001\u0001\n\0" + "\u0001\u0001\u0003\0\u0001\u0001\n\0\u0001\u0001\u0010\0\u0001\u0001\a\0" + "\u0001\u0001\v\0\u0001\u0001\u0013\0\u0001\u0001\a\0\u0001\u0001\v\0" + "\u0001\u0001\u0013\0\u0001\u0001\a\0\u0001\u0001\v\0\u0001\u0001\r\0" + "\u0001\u0001\u000e\0\u0001\u0001\u0006\0\u0001\u0001\n\0\u0001\u0001\u0004\0" + "\u0001\u0001\u0005\0\u0001\u0001\u0003\0\u0001\u0001\u0005\0\u0001\u0001\n\0" + "\u0001\u0001\u0003\0\u0001\u0001\n\0\u0001\u0001\u0017\0\u0001\u0001\u000e\0" + "\u0001\u0001\a\0\u0001\u0001\u0003\0\u0001\u0001\u0003\0\u0001\u0001\u0010\0" + "\u0001\u0001\t\0\u0001\u0001\u0003\0\u0001\u0001\u0010\0\u0001\u0001\t\0" + "\u0001\u0001\u0003\0\u0001\u0001\u0010\0\u0001\u0001\t\0\u0001\u0001\b\0" + "\u0001\u0001\a\0\u0001\u0001\v\0\u0001\u0001\u001a\0\u0001\u0001\u000e\0" + "\u0001\u0001\a\0\u0001\u0001\u0003\0\u0001\u0001\b\0\u0001\u0001\u0003\0" + "\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u0006\0\u0001\u0001\u0004\0" + "\u0001\u0001\t\0\u0001\u0001\f\0\u0001\u0001\u0004\0\u0001\u0001\t\0" + "\u0001\u0001\b\0\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\b\0" + "\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u0006\0\u0001\u0001\u0010\0" + "\u0001\u0001\t\0\u0001\u0001\b\0\u0001\u0001\u0003\0\u0001\u0001\u0004\0" + "\u0001\u0001\t\0\u0001\u0001\u0006\0\u0001\u0001\u0004\0\u0001\u0001\t\0" + "\u0001\u0001\n\0\u0001\u0001\u0003\0\u0001\u0001\u000e\0\u0001\u0001\u000e\0" + "\u0001\u0001(\0\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\u0006\0" + "\u0001\u0001\u0003\0\u0001\u0001\u000e\0\u0001\u0001\u000e\0\u0001\u0001\a\0" + "\u0001\u0001\u000e\0\u0001\u0001\u0006\0\u0001\u0001\n\0\u0001\u0001\u0004\0" + "\u0001\u0001\u0005\0\u0001\u0001\u0003\0\u0001\u0001\u0004\0\u0001\u0001\u0004\0" + "\u0001\u0001\r\0\u0001\u0001\u000e\0\u0001\u0001\u0006\0\u0001\u0001\n\0" + "\u0001\u0001\u0004\0\u0001\u0001\u0005\0\u0001\u0001\b\0\u0001\u0001\a\0" + "\u0001\u0001\v\0\u0001\u0001\u0014\0\u0001\u0001\t\0\u0001\u0001\a\0" + "\u0001\u0001\v\0\u0001\u0001\u000e\0\u0001\u0001\u0010\0\u0001\u0001\t\0" + "\u0001\u0001\u0005\0\u0001\u0001\u0010\0\u0001\u0001\t\0\u0001\u0001\u0005\0" + "\u0001\u0001\u0004\0\u0001\u0001\t\0\u0001\u0001\b\0\u0001\u0001\u0004\0" + "\u0001\u0001\t\0\u0001\u0001\u001a\0\u0001\u0001\u0004\0\u0001\u0001\u0005\0";
@@ -314,7 +317,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// </summary>
     private int zzLexicalState = YYINITIAL;
     /// <summary>
-    /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
+    /// This buffer contains the current text to be matched and is the source of the <see cref="Yytext()"/>
     /// string.
     /// </summary>
     private char[] zzBuffer = new char[Math.Min(ZZ_BUFFERSIZE, ZzMaxBufferLen())];
@@ -327,7 +330,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// </summary>
     private int zzCurrentPos;
     /// <summary>
-    /// Marks the beginning of the {@link #yytext()} string in the buffer.
+    /// Marks the beginning of the <see cref="Yytext()"/> string in the buffer.
     /// </summary>
     private int zzStartRead;
     /// <summary>
@@ -337,14 +340,17 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Whether the scanner is at the end of file.
     /// </summary>
-    /// <remarks>@see#yyatEOF</remarks>
+    /// <seealso cref="YyatEOF"/>
     private bool zzAtEOF;
     /// <summary>
-    /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
-    ///
-    /// <p>When the last char read from the input is a lead/high surrogate, {@link #zzRefill} will hold
-    /// it back at {@code zzBuffer[zzEndRead]} until the next refill, and {@code zzFinalHighSurrogate}
+    /// <para>
+    /// The number of occupied positions in <c>ZzBuffer</c> beyond <c>ZzEndRead</c>.
+    /// </para>
+    /// <para>
+    /// When the last char read from the input is a lead/high surrogate, <see cref="ZzRefill"/> will hold
+    /// it back at <c>zzBuffer[zzEndRead]</c> until the next refill, and <c>zzFinalHighSurrogate</c>
     /// will be 1. Otherwise, it will be 0.
+    /// </para>
     /// </summary>
     private int zzFinalHighSurrogate = 0;
     /// <summary>
@@ -1062,7 +1068,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Creates a new scanner
     /// </summary>
-    /// <param name = "">in  the java.io.Reader to read input from.</param>
+    /// <param name="in">the java.io.Reader to read input from.</param>
     public HTMLStripCharFilter(TextReader @in) : base(@in)
     {
         outputSegment = inputSegment;
@@ -1097,8 +1103,8 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Refills the input buffer.
     /// </summary>
-    /// <returns>{@code false} iff there was new input.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs</exception>
+    /// <returns><c>false</c> iff there was new input.</returns>
+    /// <exception cref="IOException">if any I/O-Error occurs</exception>
     private bool ZzRefill()
     {
         /* a high surrogate held back by the previous refill is part of the input again */
@@ -1162,7 +1168,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Closes the input reader.
     /// </summary>
-    /// <exception cref = "java.io.IOException">if the reader could not be closed.</exception>
+    /// <exception cref="IOException">if the reader could not be closed.</exception>
     private void Yyclose()
     {
         // indicate end of file
@@ -1176,16 +1182,21 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     }
 
     /// <summary>
+    /// <para>
     /// Resets the scanner to read from a new input stream.
-    ///
-    /// <p>Does not close the old reader.
-    ///
-    /// <p>All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
-    /// buffer is discarded and lost). Lexical state is set to {@code YYINITIAL}.
-    ///
-    /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
+    /// <para>
+    /// Does not close the old reader.
+    /// </para>
+    /// <para>
+    /// All internal variables are reset, the old input stream <b>cannot</b> be reused (internal
+    /// buffer is discarded and lost). Lexical state is set to <c>YYINITIAL</c>.
+    /// </para>
+    /// <para>
+    /// Internal scan buffer is resized down to its initial length, if it has grown.
+    /// </para>
     /// </summary>
-    /// <param name = "reader">The new input stream.</param>
+    /// <param name="reader">The new input stream.</param>
     private void Yyreset(TextReader reader)
     {
         zzReader = reader;
@@ -1253,12 +1264,15 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     }
 
     /// <summary>
+    /// <para>
     /// Returns the character at the given position from the matched text.
-    ///
-    /// <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
+    /// </para>
+    /// <para>
+    /// It is equivalent to <c>yytext().charAt(pos)</c>, but faster.
+    /// </para>
     /// </summary>
-    /// <param name = "position">the position of the character to fetch. A value from 0 to {@code yylength()-1}.</param>
-    /// <returns>the character at {@code position}.</returns>
+    /// <param name="position">the position of the character to fetch. A value from 0 to <c>yylength()-1</c>.</param>
+    /// <returns>the character at <c>position</c>.</returns>
     private char Yycharat(int position)
     {
         return zzBuffer[zzStartRead + position];
@@ -1274,18 +1288,23 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     }
 
     /// <summary>
+    /// <para>
     /// Reports an error that occurred while scanning.
-    ///
-    /// <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
+    /// </para>
+    /// <para>
+    /// In a well-formed scanner (no or only correct usage of <c>yypushback(int)</c> and a
     /// match-all fallback rule) this method will only be called with things that
     /// "Can't Possibly Happen".
-    ///
-    /// <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
+    /// </para>
+    /// <para>
+    /// If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
     /// scanner etc.).
-    ///
-    /// <p>Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
+    /// <para>
+    /// Usual syntax/scanner level error handling should be done in error fallback rules.
+    /// </para>
     /// </summary>
-    /// <param name = "errorCode">the code of the error message to display.</param>
+    /// <param name="errorCode">the code of the error message to display.</param>
     private static void ZzScanError(int errorCode)
     {
         string message;
@@ -1302,12 +1321,15 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     }
 
     /// <summary>
+    /// <para>
     /// Pushes the specified amount of characters back into the input stream.
-    ///
-    /// <p>They will be read again by then next call of the scanning method.
+    /// </para>
+    /// <para>
+    /// They will be read again by then next call of the scanning method.
+    /// </para>
     /// </summary>
-    /// <param name = "number">the number of characters to be read again. This number must not be greater than
-    ///     {@link #yylength()}.</param>
+    /// <param name="number">the number of characters to be read again. This number must not be greater than
+    ///     <see cref="Yylength()"/>.</param>
     private void Yypushback(int number)
     {
         if (number > Yylength())
@@ -1392,7 +1414,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// or an I/O-Error occurs.
     /// </summary>
     /// <returns>the next token.</returns>
-    /// <exception cref = "java.io.IOException">if any I/O-Error occurs.</exception>
+    /// <exception cref="IOException">if any I/O-Error occurs.</exception>
     private int NextChar()
     {
         int zzInput;

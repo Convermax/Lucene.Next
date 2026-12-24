@@ -3,6 +3,12 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// The <see cref="TimeLimitingBulkScorer"/> is used to timeout search requests that take longer than the
+/// maximum allowed search time limit. After this time is exceeded, the search thread is stopped by
+/// throwing a <see cref="Lucene.Search.TimeLimitingBulkScorer.TimeExceededException"/>.
+/// </summary>
+/// <remarks>See <c>Lucene.Index.ExitableDirectoryReader</c></remarks>
 internal sealed class TimeLimitingBulkScorer : BulkScorer
 {
     // We score chunks of documents at a time so as to avoid the cost of checking the timeout for
@@ -27,12 +33,11 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
     private readonly BulkScorer @in;
     private readonly QueryTimeout queryTimeout;
     /// <summary>
-    /// Create a TimeLimitingBulkScorer wrapper over another {@link BulkScorer} with a specified
+    /// Create a TimeLimitingBulkScorer wrapper over another <see cref="BulkScorer"/> with a specified
     /// timeout.
     /// </summary>
-    /// <param name = "bulkScorer">the wrapped {@link BulkScorer}</param>
-    /// <param name = "queryTimeout">max time allowed for collecting hits after which {@link
-    ///     TimeLimitingBulkScorer.TimeExceededException} is thrown</param>
+    /// <param name="bulkScorer">the wrapped <see cref="BulkScorer"/></param>
+    /// <param name="queryTimeout">max time allowed for collecting hits after which <see cref="Lucene.Search.TimeLimitingBulkScorer.TimeExceededException"/> is thrown</param>
     public TimeLimitingBulkScorer(BulkScorer bulkScorer, QueryTimeout queryTimeout)
     {
         this.@in = Objects.RequireNonNull(bulkScorer);

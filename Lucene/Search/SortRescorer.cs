@@ -3,6 +3,9 @@ using static Lucene.Search.TotalHits;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="Rescorer"/> that re-sorts according to a provided Sort.
+/// </summary>
 public class SortRescorer : Rescorer
 {
     private readonly Sort sort;

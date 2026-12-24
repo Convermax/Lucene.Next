@@ -4,10 +4,58 @@ using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene99;
 
+/// <summary>
+/// <para>
+/// Lucene 9.9 Segment info format.
+/// </para>
+/// <para>
+/// Files:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>.si</c>: Header, SegVersion, SegSize, IsCompoundFile, Diagnostics, Files,
+///       Attributes, IndexSort, Footer</description></item>
+/// </list>
+/// <para>
+/// Data types:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteIndexHeader">IndexHeader</see></description></item>
+/// <item><description>SegSize --&gt; Int32</description></item>
+/// <item><description>SegVersion --&gt; String</description></item>
+/// <item><description>SegMinVersion --&gt; String</description></item>
+/// <item><description>Files --&gt; Set&lt;String&gt;</description></item>
+/// <item><description>Diagnostics,Attributes --&gt; Map&lt;String,String&gt;</description></item>
+/// <item><description>IsCompoundFile --&gt; Int8</description></item>
+/// <item><description>HasBlocks --&gt; Int8</description></item>
+/// <item><description>IndexSort --&gt; Int32 count, followed by <c>count</c>
+///       SortField</description></item>
+/// <item><description>SortField --&gt; String sort class, followed by a per-sort
+///       bytestream (see <c>SortFieldProvider.ReadSortField(DataInput)</c>)</description></item>
+/// <item><description>Footer --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteFooter">CodecFooter</see></description></item>
+/// </list>
+/// <para>
+/// Field Descriptions:
+/// </para>
+/// <list type="bullet">
+/// <item><description>SegVersion is the code version that created the segment.</description></item>
+/// <item><description>SegMinVersion is the minimum code version that contributed documents to the segment.</description></item>
+/// <item><description>SegSize is the number of documents contained in the segment index.</description></item>
+/// <item><description>IsCompoundFile records whether the segment is written as a compound file or not. If this is
+///       -1, the segment is not a compound file. If it is 1, the segment is a compound file.</description></item>
+/// <item><description>HasBlocks records whether the segment contains documents written as a block and guarantees
+///       consecutive document ids for all documents in the block</description></item>
+/// <item><description>The Diagnostics Map is privately written by <see cref="IndexWriter"/>, as a debugging aid, for
+///       each segment it creates. It includes metadata like the current Lucene version, OS, Java
+///       version, why the segment was created (merge, flush, addIndexes), etc.</description></item>
+/// <item><description>Files is a list of files referred to by this segment.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="SegmentInfos"/>
 public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 {
     /// <summary>
-    /// File extension used to store {@link SegmentInfo}.
+    /// File extension used to store <see cref="SegmentInfo"/>.
     /// </summary>
     public static readonly string SI_EXTENSION = "si";
     internal static readonly string CODEC_NAME = "Lucene90SegmentInfo";

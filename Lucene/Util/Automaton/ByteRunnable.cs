@@ -1,5 +1,8 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// A runnable automaton accepting byte array as input
+/// </summary>
 public interface ByteRunnable
 {
     /// <summary>
@@ -28,8 +31,7 @@ public interface ByteRunnable
     }
 
     /// <summary>
-    /// Returns true if this automaton can report match-all-suffix states via {@link
-    /// #isMatchAllSuffix(int)}.
+    /// Returns true if this automaton can report match-all-suffix states via <c>IsMatchAllSuffix(int)</c>.
     /// </summary>
     bool HasMatchAllSuffixStates()
     {

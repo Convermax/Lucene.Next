@@ -17,6 +17,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <c>FuzzyLikeThisQuery</c>
+/// </summary>
 public class FuzzyLikeThisQueryBuilder : QueryBuilder
 {
     private static readonly int DEFAULT_MAX_NUM_TERMS = 50;

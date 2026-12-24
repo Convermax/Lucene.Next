@@ -6,6 +6,31 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed XY position field.
+/// </para>
+/// <para>
+/// Finding all documents within a range at search time is efficient. Multiple values for the same
+/// field in one document is allowed.
+/// </para>
+/// <para>
+/// This field defines static factory methods for common operations:
+/// </para>
+/// <list type="bullet">
+/// <item><description>newBoxQuery() for matching points within a bounding box.</description></item>
+/// <item><description>newDistanceQuery() for matching points within a specified
+///       distance.</description></item>
+/// <item><description>newPolygonQuery() for matching points within an arbitrary polygon.</description></item>
+/// <item><description>newGeometryQuery() for matching points within an arbitrary
+///       geometry collection.</description></item>
+/// </list>
+/// <para>
+/// If you also need per-document operations such as sort by distance, add a separate <see cref="XYDocValuesField"/> instance. If you also need to store the value, you should add a separate <see cref="StoredField"/> instance.
+/// </para>
+/// </summary>
+/// <seealso cref="PointValues"/>
+/// <seealso cref="XYDocValuesField"/>
 public class XYPointField : Field
 {
     /// <summary>
@@ -13,9 +38,12 @@ public class XYPointField : Field
     /// </summary>
     public static readonly int BYTES = sizeof(int);
     /// <summary>
+    /// <para>
     /// Type for an indexed XYPoint
-    ///
-    /// <p>Each point stores two dimensions with 4 bytes per dimension.
+    /// </para>
+    /// <para>
+    /// Each point stores two dimensions with 4 bytes per dimension.
+    /// </para>
     /// </summary>
     public static readonly FieldType TYPE = new FieldType();
     static XYPointField()
@@ -96,13 +124,13 @@ public class XYPointField : Field
     /// <summary>
     /// Create a query for matching a bounding box.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "minX">x lower bound.</param>
-    /// <param name = "maxX">x upper bound.</param>
-    /// <param name = "minY">y lower bound.</param>
-    /// <param name = "maxY">y upper bound.</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="minX">x lower bound.</param>
+    /// <param name="maxX">x upper bound.</param>
+    /// <param name="minY">y lower bound.</param>
+    /// <param name="maxY">y upper bound.</param>
     /// <returns>query matching points within this box</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, or the box has invalid coordinates.</exception>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, or the box has invalid coordinates.</exception>
     public static Query NewBoxQuery(string field, float minX, float maxX, float minY, float maxY)
     {
         XYRectangle rectangle = new XYRectangle(minX, maxX, minY, maxY);
@@ -112,13 +140,13 @@ public class XYPointField : Field
     /// <summary>
     /// Create a query for matching points within the specified distance of the supplied location.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "x">x at the center.</param>
-    /// <param name = "y">y at the center.</param>
-    /// <param name = "radius">maximum distance from the center in cartesian units: must be non-negative and
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="x">x at the center.</param>
+    /// <param name="y">y at the center.</param>
+    /// <param name="radius">maximum distance from the center in cartesian units: must be non-negative and
     ///     finite.</param>
     /// <returns>query matching points within this distance</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, location has invalid coordinates, or
+    /// <exception cref="ArgumentException">if <c>field</c> is null, location has invalid coordinates, or
     ///     radius is invalid.</exception>
     public static Query NewDistanceQuery(string field, float x, float y, float radius)
     {
@@ -129,11 +157,11 @@ public class XYPointField : Field
     /// <summary>
     /// Create a query for matching one or more polygons.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "polygons">array of polygons. must not be null or empty</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="polygons">array of polygons. must not be null or empty</param>
     /// <returns>query matching points within this polygon</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code polygons} is null or empty</exception>
-    /// <remarks>@seePolygon</remarks>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>polygons</c> is null or empty</exception>
+    /// <seealso cref="Polygon"/>
     public static Query NewPolygonQuery(string field, params XYPolygon[] polygons)
     {
         return NewGeometryQuery(field, polygons);
@@ -143,12 +171,12 @@ public class XYPointField : Field
     /// create a query to find all indexed shapes that intersect a provided geometry collection. XYLine
     /// geometries are not supported.
     /// </summary>
-    /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "xyGeometries">array of geometries. must not be null or empty.</param>
+    /// <param name="field">field name. must not be null.</param>
+    /// <param name="xyGeometries">array of geometries. must not be null or empty.</param>
     /// <returns>query matching points within this geometry collection.</returns>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code polygons} is null, empty or
+    /// <exception cref="ArgumentException">if <c>field</c> is null, <c>polygons</c> is null, empty or
     ///     contains a null or XYLine geometry.</exception>
-    /// <remarks>@seeXYGeometry</remarks>
+    /// <seealso cref="XYGeometry"/>
     public static Query NewGeometryQuery(string field, params XYGeometry[] xyGeometries)
     {
         return new XYPointInGeometryQuery(field, xyGeometries);

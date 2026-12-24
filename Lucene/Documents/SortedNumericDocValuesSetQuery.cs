@@ -4,6 +4,9 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Similar to SortedNumericDocValuesRangeQuery but for a set
+/// </summary>
 internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(SortedNumericDocValuesSetQuery));

@@ -5,6 +5,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Removes matches which overlap with another SpanQuery or which are within x tokens before or y
+/// tokens after another SpanQuery.
+/// </summary>
 public sealed class SpanNotQuery : SpanQuery
 {
     private SpanQuery include;
@@ -12,17 +16,17 @@ public sealed class SpanNotQuery : SpanQuery
     private readonly int pre;
     private readonly int post;
     /// <summary>
-    /// Construct a SpanNotQuery matching spans from <code>include</code> which have no overlap with
-    /// spans from <code>exclude</code>.
+    /// Construct a SpanNotQuery matching spans from <c>include</c> which have no overlap with
+    /// spans from <c>exclude</c>.
     /// </summary>
     public SpanNotQuery(SpanQuery include, SpanQuery exclude) : this(include, exclude, 0, 0)
     {
     }
 
     /// <summary>
-    /// Construct a SpanNotQuery matching spans from <code>include</code> which have no overlap with
-    /// spans from <code>exclude</code> within <code>dist</code> tokens of <code>include</code>.
-    /// Inversely, a negative <code>dist</code> value may be used to specify a certain amount of
+    /// Construct a SpanNotQuery matching spans from <c>include</c> which have no overlap with
+    /// spans from <c>exclude</c> within <c>dist</c> tokens of <c>include</c>.
+    /// Inversely, a negative <c>dist</c> value may be used to specify a certain amount of
     /// allowable overlap.
     /// </summary>
     public SpanNotQuery(SpanQuery include, SpanQuery exclude, int dist) : this(include, exclude, dist, dist)
@@ -30,10 +34,9 @@ public sealed class SpanNotQuery : SpanQuery
     }
 
     /// <summary>
-    /// Construct a SpanNotQuery matching spans from <code>include</code> which have no overlap with
-    /// spans from <code>exclude</code> within <code>pre</code> tokens before or <code>post</code>
-    /// tokens of <code>include</code>. Inversely, negative values for <code>pre</code> and/or <code>
-    /// post</code> allow a certain amount of overlap to occur.
+    /// Construct a SpanNotQuery matching spans from <c>include</c> which have no overlap with
+    /// spans from <c>exclude</c> within <c>pre</c> tokens before or <c>post</c>
+    /// tokens of <c>include</c>. Inversely, negative values for <c>pre</c> and/or <c>post</c> allow a certain amount of overlap to occur.
     /// </summary>
     public SpanNotQuery(SpanQuery include, SpanQuery exclude, int pre, int post)
     {
@@ -91,7 +94,7 @@ public sealed class SpanNotQuery : SpanQuery
     /// <summary>
     /// Creates SpanNotQuery scorer instances
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class SpanNotWeight : SpanWeight
     {
         internal readonly SpanWeight includeWeight;
@@ -235,7 +238,7 @@ public sealed class SpanNotQuery : SpanQuery
     }
 
     /// <summary>
-    /// Returns true iff <code>o</code> is equal to this.
+    /// Returns true iff <c>o</c> is equal to this.
     /// </summary>
     public override bool Equals(Query other)
     {

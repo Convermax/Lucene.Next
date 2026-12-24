@@ -6,6 +6,13 @@ using static Lucene.Index.ExitableDirectoryReader;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// This is used to implement efficient <c>Terms.Intersect</c> for block-tree. Note that it cannot
+/// seek, except for the initial term on init. It just "nexts" through the intersection of the
+/// automaton and the terms. It does not use the terms index at all: on init, it loads the root
+/// block, and scans its way to the initial term. Likewise, in next it scans until it finds a term
+/// that matches the current automaton transition.
+/// </summary>
 internal sealed class IntersectTermsEnum : BaseTermsEnum
 {
     internal readonly IndexInput @in;

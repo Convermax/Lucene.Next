@@ -3,6 +3,15 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Tr;
 
+/// <summary>
+/// <para>
+/// Normalizes Turkish token text to lower case.
+/// </para>
+/// <para>
+/// Turkish and Azeri have unique casing behavior for some characters. This filter applies Turkish
+/// lowercase rules. For more information, see <see href="http://en.wikipedia.org/wiki/Turkish_dotted_and_dotless_I">http://en.wikipedia.org/wiki/Turkish_dotted_and_dotless_I</see>
+/// </para>
+/// </summary>
 public sealed class TurkishLowerCaseFilter : TokenFilter
 {
     private const int LATIN_CAPITAL_LETTER_I = 'I';

@@ -13,6 +13,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="TokenizedPhraseQueryNode"/> represents a node created by a code that
+/// tokenizes/lemmatizes/analyzes.
+/// </summary>
 public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
 {
     public TokenizedPhraseQueryNode()

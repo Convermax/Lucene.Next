@@ -2,6 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// A function with a single argument
+/// </summary>
 public abstract class SingleFunction : ValueSource
 {
     protected readonly ValueSource source;

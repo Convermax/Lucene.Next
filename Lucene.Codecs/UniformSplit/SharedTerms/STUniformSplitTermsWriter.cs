@@ -5,6 +5,32 @@ using static Lucene.Codecs.UniformSplit.SharedTerms.STUniformSplitPostingsFormat
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
 
+/// <summary>
+/// <para>
+/// Extends <see cref="Lucene.Codecs.UniformSplit.UniformSplitTermsWriter"/> by sharing all the fields terms in the same dictionary
+/// and by writing all the fields of a term in the same block line.
+/// </para>
+/// <para>
+/// The <see cref="STUniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see> contains all the
+/// term blocks for all fields. Each block line, for a single term, may have multiple fields <c>Lucene.Index.TermState</c>. The block file also contains the fields metadata at the end
+/// of the file.
+/// </para>
+/// <para>
+/// The <see cref="STUniformSplitPostingsFormat.TERMS_DICTIONARY_EXTENSION">dictionary file</see> contains a
+/// single trie (<c>Lucene.Util.Fst.FST</c> bytes) for all fields.
+/// </para>
+/// <para>
+/// This structure is adapted when there are lots of fields. In this case the shared-terms
+/// dictionary trie is much smaller.
+/// </para>
+/// <para>
+/// This <c>Lucene.Codecs.FieldsConsumer</c> requires a custom <c>Merge(MergeState, NormsProducer)</c> method for efficiency. The regular merge would scan all the
+/// fields sequentially, which internally would scan the whole shared-terms dictionary as many times
+/// as there are fields. Whereas the custom merge directly scans the internal shared-terms dictionary
+/// of all segments to merge, thus scanning once whatever the number of fields is.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 {
     public STUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, BlockEncoder blockEncoder) : this(postingsWriter, state, DEFAULT_TARGET_NUM_BLOCK_LINES, DEFAULT_DELTA_NUM_LINES, blockEncoder)
@@ -25,7 +51,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     }
 
     /// <summary>
-    /// Writes the new segment with the provided {@link SharedTermsWriter}, which can be either a
+    /// Writes the new segment with the provided <see cref="SharedTermsWriter"/>, which can be either a
     /// single segment writer, or a multiple segment merging writer.
     /// </summary>
     private void WriteSegment(SharedTermsWriter termsWriter)

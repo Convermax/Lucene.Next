@@ -2,6 +2,13 @@ using Lucene.Store;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Utility class to safely share instances of a certain type across multiple threads, while
+/// periodically refreshing them. This class ensures each reference is closed only once all threads
+/// have finished using it. It is recommended to consult the documentation of <see cref="ReferenceManager{T}"/> implementations for their <c>MaybeRefresh()</c> semantics.
+/// </summary>
+/// <typeparam name="G">the concrete type that will be acquired and released.</typeparam>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class ReferenceManager<G> : IDisposable
     where G : class
 {
@@ -34,24 +41,23 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <exception cref = "IOException">if reference decrement on the given resource failed.</exception>
     protected abstract void DecRef(G reference);
     /// <summary>
-    /// Refresh the given reference if needed. Returns {@code null} if no refresh was needed, otherwise
+    /// Refresh the given reference if needed. Returns <c>null</c> if no refresh was needed, otherwise
     /// a new refreshed reference.
     /// </summary>
-    /// <exception cref = "AlreadyClosedException">if the reference manager has been {@link #close() closed}.</exception>
-    /// <exception cref = "IOException">if the refresh operation failed</exception>
+    /// <exception cref="ObjectDisposedException">if the reference manager has been <see cref="Dispose()">closed</see>.</exception>
+    /// <exception cref="IOException">if the refresh operation failed</exception>
     protected abstract G RefreshIfNeeded(G referenceToRefresh);
     /// <summary>
     /// Try to increment reference counting on the given reference. Return true if the operation was
     /// successful.
     /// </summary>
-    /// <exception cref = "AlreadyClosedException">if the reference manager has been {@link #close() closed}.</exception>
+    /// <exception cref="ObjectDisposedException">if the reference manager has been <see cref="Dispose()">closed</see>.</exception>
     protected abstract bool TryIncRef(G reference);
     /// <summary>
-    /// Obtain the current reference. You must match every call to acquire with one call to {@link
-    /// #release}; it's best to do so in a finally clause, and set the reference to {@code null} to
+    /// Obtain the current reference. You must match every call to acquire with one call to <see cref="Release"/>; it's best to do so in a finally clause, and set the reference to <c>null</c> to
     /// prevent accidental usage after it has been released.
     /// </summary>
-    /// <exception cref = "AlreadyClosedException">if the reference manager has been {@link #close() closed}.</exception>
+    /// <exception cref="ObjectDisposedException">if the reference manager has been <see cref="Dispose()">closed</see>.</exception>
     public G Acquire()
     {
         G @ref;
@@ -87,19 +93,21 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// Closes this ReferenceManager to prevent future {@link #acquire() acquiring}. A reference
+    /// <para>
+    /// Closes this ReferenceManager to prevent future <see cref="Acquire()">acquiring</see>. A reference
     /// manager should be closed if the reference to the managed resource should be disposed or the
-    /// application using the {@link ReferenceManager} is shutting down. The managed resource might not
-    /// be released immediately, if the {@link ReferenceManager} user is holding on to a previously
-    /// {@link #acquire() acquired} reference. The resource will be released once when the last
-    /// reference is {@link #release(Object) released}. Those references can still be used as if the
+    /// application using the <see cref="ReferenceManager{T}"/> is shutting down. The managed resource might not
+    /// be released immediately, if the <see cref="ReferenceManager{T}"/> user is holding on to a previously
+    /// <see cref="Acquire()">acquired</see> reference. The resource will be released once when the last
+    /// reference is <see cref="Release(G)">released</see>. Those references can still be used as if the
     /// manager was still active.
-    ///
-    /// <p>Applications should not {@link #acquire() acquire} new references from this manager once
-    /// this method has been called. {@link #acquire() Acquiring} a resource on a closed {@link
-    /// ReferenceManager} will throw an {@link AlreadyClosedException}.
+    /// </para>
+    /// <para>
+    /// Applications should not <see cref="Acquire()">acquire</see> new references from this manager once
+    /// this method has been called. <see cref="Acquire()">Acquiring</see> a resource on a closed <see cref="ReferenceManager{T}"/> will throw an <see cref="ObjectDisposedException"/>.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IOException">if the underlying reader of the current reference could not be closed</exception>
+    /// <exception cref="IOException">if the underlying reader of the current reference could not be closed</exception>
     public void Dispose()
     {
         lock (this)
@@ -122,7 +130,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <summary>
     /// Called after close(), so subclass can free any resources.
     /// </summary>
-    /// <exception cref = "IOException">if the after close operation in a sub-class throws an {@link IOException}</exception>
+    /// <exception cref="IOException">if the after close operation in a sub-class throws an <see cref="IOException"/></exception>
     protected virtual void AfterClose()
     {
     }
@@ -177,20 +185,23 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// You must call this (or {@link #maybeRefreshBlocking()}), periodically, if you want that {@link
-    /// #acquire()} will return refreshed instances.
-    ///
-    /// <p><b>Threads</b>: it's fine for more than one thread to call this at once. Only the first
+    /// <para>
+    /// You must call this (or <see cref="MaybeRefreshBlocking()"/>), periodically, if you want that <see cref="Acquire()"/> will return refreshed instances.
+    /// </para>
+    /// <para>
+    /// <b>Threads</b>: it's fine for more than one thread to call this at once. Only the first
     /// thread will attempt the refresh; subsequent threads will see that another thread is already
     /// handling refresh and will return immediately. Note that this means if another thread is already
     /// refreshing then subsequent threads will return right away without waiting for the refresh to
     /// complete.
-    ///
-    /// <p>If this method returns true it means the calling thread either refreshed or that there were
+    /// </para>
+    /// <para>
+    /// If this method returns true it means the calling thread either refreshed or that there were
     /// no changes to refresh. If it returns false it means another thread is currently refreshing.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IOException">if refreshing the resource causes an {@link IOException}</exception>
-    /// <exception cref = "AlreadyClosedException">if the reference manager has been {@link #close() closed}.</exception>
+    /// <exception cref="IOException">if refreshing the resource causes an <see cref="IOException"/></exception>
+    /// <exception cref="ObjectDisposedException">if the reference manager has been <see cref="Dispose()">closed</see>.</exception>
     public bool MaybeRefresh()
     {
         EnsureOpen();
@@ -212,16 +223,18 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// You must call this (or {@link #maybeRefresh()}), periodically, if you want that {@link
-    /// #acquire()} will return refreshed instances.
-    ///
-    /// <p><b>Threads</b>: unlike {@link #maybeRefresh()}, if another thread is currently refreshing,
+    /// <para>
+    /// You must call this (or <see cref="MaybeRefresh()"/>), periodically, if you want that <see cref="Acquire()"/> will return refreshed instances.
+    /// </para>
+    /// <para>
+    /// <b>Threads</b>: unlike <see cref="MaybeRefresh()"/>, if another thread is currently refreshing,
     /// this method blocks until that thread completes. It is useful if you want to guarantee that the
-    /// next call to {@link #acquire()} will return a refreshed instance. Otherwise, consider using the
-    /// non-blocking {@link #maybeRefresh()}.
+    /// next call to <see cref="Acquire()"/> will return a refreshed instance. Otherwise, consider using the
+    /// non-blocking <see cref="MaybeRefresh()"/>.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IOException">if refreshing the resource causes an {@link IOException}</exception>
-    /// <exception cref = "AlreadyClosedException">if the reference manager has been {@link #close() closed}.</exception>
+    /// <exception cref="IOException">if refreshing the resource causes an <see cref="IOException"/></exception>
+    /// <exception cref="ObjectDisposedException">if the reference manager has been <see cref="Dispose()">closed</see>.</exception>
     public void MaybeRefreshBlocking()
     {
         EnsureOpen();
@@ -247,12 +260,14 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// Release the reference previously obtained via {@link #acquire()}.
-    ///
-    /// <p><b>NOTE:</b> it's safe to call this after {@link #close()}.
+    /// <para>
+    /// Release the reference previously obtained via <see cref="Acquire()"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> it's safe to call this after <see cref="Dispose()"/>.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IOException">if the release operation on the given resource throws an {@link
-    ///     IOException}</exception>
+    /// <exception cref="IOException">if the release operation on the given resource throws an <see cref="IOException"/></exception>
     public void Release(G reference)
     {
         if (Asserts.Enabled && !(reference != null))
@@ -290,7 +305,7 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// Remove a listener added with {@link #addListener(RefreshListener)}.
+    /// Remove a listener added with <see cref="AddListener(RefreshListener)"/>.
     /// </summary>
     public virtual void RemoveListener(RefreshListener listener)
     {
@@ -303,7 +318,7 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// Use to receive notification when a refresh has finished. See {@link #addListener}.
+    /// Use to receive notification when a refresh has finished. See <see cref="AddListener"/>.
     /// </summary>
     public interface RefreshListener
     {
@@ -313,7 +328,7 @@ public abstract class ReferenceManager<G> : IDisposable
         void BeforeRefresh();
         /// <summary>
         /// Called after the attempted refresh; if the refresh did open a new reference then didRefresh
-        /// will be true and {@link #acquire()} is guaranteed to return the new reference.
+        /// will be true and <c>Acquire()</c> is guaranteed to return the new reference.
         /// </summary>
         void AfterRefresh(bool didRefresh);
     }

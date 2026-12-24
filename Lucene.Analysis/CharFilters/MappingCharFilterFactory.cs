@@ -3,6 +3,22 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.CharFilters;
 
+/// <summary>
+/// Factory for <see cref="MappingCharFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_map" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;charFilter class="solr.MappingCharFilterFactory" mapping="mapping.txt"/&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: Solr 1.4</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
 {
     /// <summary>

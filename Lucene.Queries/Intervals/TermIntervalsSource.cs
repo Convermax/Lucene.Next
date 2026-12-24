@@ -271,28 +271,28 @@ internal class TermIntervalsSource : IntervalsSource
     }
 
     /// <summary>
+    /// <para>
     /// A guess of the average number of simple operations for the initial seek and buffer refill per
-    /// document for the positions of a term. See also {@link
-    /// Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}.
-    ///
-    /// <p>Aside: Instead of being constant this could depend among others on {@link
-    /// Lucene104PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
-    /// TermsEnum#totalTermFreq()}, {@link DocIdSetIterator#cost()} (expected number of matching docs),
-    /// {@link LeafReader#maxDoc()} (total number of docs in the segment), and the seek time and block
+    /// document for the positions of a term. See also <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>.
+    /// </para>
+    /// <para>
+    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BLOCK_SIZE"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <c>DocIdSetIterator.Cost()</c> (expected number of matching docs),
+    /// <c>LeafReader.MaxDoc()</c> (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
+    /// </para>
     /// </summary>
     private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 256;
     /// <summary>
-    /// Number of simple operations in {@link Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}
+    /// Number of simple operations in <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>
     /// when no seek or buffer refill is done.
     /// </summary>
     private static readonly int TERM_OPS_PER_POS = 7;
     /// <summary>
     /// Returns an expected cost in simple operations of processing the occurrences of a term in a
-    /// document that contains the term. This is for use by {@link TwoPhaseIterator#matchCost}
+    /// document that contains the term. This is for use by <c>TwoPhaseIterator.MatchCost</c>
     /// implementations.
     /// </summary>
-    /// <param name = "termsEnum">The term is the term at which this TermsEnum is positioned.</param>
+    /// <param name="termsEnum">The term is the term at which this TermsEnum is positioned.</param>
     internal static float TermPositionsCost(TermsEnum termsEnum)
     {
         // TODO: When intervals move to core, refactor to use the copy of this in PhraseQuery

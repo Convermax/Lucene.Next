@@ -3,6 +3,10 @@ using System.Text;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A Basic abstract query that all IndriQueries can extend to implement toString, equals,
+/// getClauses, and iterator.
+/// </summary>
 public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 {
     private IList<BooleanClause> clauses;

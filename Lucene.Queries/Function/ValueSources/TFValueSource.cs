@@ -6,6 +6,15 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <para>
+/// Function that returns <c>TFIDFSimilarity.Tf(float)</c> for every document.
+/// </para>
+/// <para>
+/// Note that the configured Similarity for the field must be a subclass of <see cref="TFIDFSimilarity"/>
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class TFValueSource : TermFreqValueSource
 {
     public TFValueSource(string field, string val, string indexedField, BytesRef indexedBytes) : base(field, val, indexedField, indexedBytes)

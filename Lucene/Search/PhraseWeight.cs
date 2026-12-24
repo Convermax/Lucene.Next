@@ -3,6 +3,9 @@ using Lucene.Search.Similarities;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Expert: Weight class for phrase matching
+/// </summary>
 public abstract class PhraseWeight : Weight
 {
     internal readonly ScoreMode scoreMode;
@@ -14,7 +17,7 @@ public abstract class PhraseWeight : Weight
     /// <summary>
     /// Expert: Creates PhraseWeight instance
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected PhraseWeight(Query query, string field, IndexSearcher searcher, ScoreMode scoreMode) : base(query)
     {
         this.scoreMode = scoreMode;

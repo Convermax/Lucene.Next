@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.BlockTreeOrds;
 
+/// <summary>
+/// See <see cref="OrdsBlockTreeTermsWriter"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class OrdsBlockTreeTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tio)
@@ -119,7 +123,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
     }
 
     /// <summary>
-    /// Seek {@code input} to the directory offset.
+    /// Seek <c>input</c> to the directory offset.
     /// </summary>
     private void SeekDir(IndexInput input)
     {

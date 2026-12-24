@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Returns the value of <c>IndexReader.NumDocs()</c> for every document. This is the number of
+/// documents excluding deletions.
+/// </summary>
 public class NumDocsValueSource : ValueSource
 {
     public virtual string Name()

@@ -3,6 +3,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// Tracks a reference intervals source, and produces a pseudo-interval that appears either one
+/// position before or one position after each interval from the reference
+/// </summary>
 internal class OffsetIntervalsSource : IntervalsSource
 {
     private readonly IntervalsSource @in;

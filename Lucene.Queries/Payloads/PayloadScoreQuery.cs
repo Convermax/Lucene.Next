@@ -7,6 +7,10 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Payloads;
 
+/// <summary>
+/// A Query class that uses a <see cref="PayloadFunction"/> to modify the score of a wrapped <see cref="SpanQuery"/>. A wrapped span query is used due to the way that payload values are indexed, see
+/// <c>PostingsEnum.PAYLOADS</c>.
+/// </summary>
 public class PayloadScoreQuery : SpanQuery
 {
     private readonly SpanQuery wrappedQuery;

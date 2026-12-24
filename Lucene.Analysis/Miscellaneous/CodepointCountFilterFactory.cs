@@ -1,5 +1,21 @@
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Factory for <see cref="CodepointCountFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_lngth" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.CodepointCountFilterFactory" min="0" max="1" /&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.5.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class CodepointCountFilterFactory : TokenFilterFactory
 {
     /// <summary>

@@ -6,6 +6,9 @@ using Lucene.Util.Bkd;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Buffers up pending byte[][] value(s) per doc, then flushes when segment flushes.
+/// </summary>
 internal class PointValuesWriter
 {
     private readonly FieldInfo fieldInfo;

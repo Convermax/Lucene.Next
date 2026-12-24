@@ -7,6 +7,10 @@ using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingTermVectorsWr
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 
+/// <summary>
+/// <see cref="Lucene.Codecs.TermVectorsReader"/> for <see cref="Lucene90CompressingTermVectorsFormat"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 {
     private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
@@ -211,9 +215,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return numDocs;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <exception cref = "AlreadyClosedException">if this TermVectorsReader is closed</exception>
+    /// <exception cref="ObjectDisposedException">if this TermVectorsReader is closed</exception>
     private void EnsureOpen()
     {
         if (closed)

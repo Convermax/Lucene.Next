@@ -6,6 +6,11 @@ using Lucene.Util;
 
 namespace Lucene.Misc.Documents;
 
+/// <summary>
+/// Defers actually loading a field's value until you ask for it. You must not use the returned Field
+/// instances after the provided reader has been closed.
+/// </summary>
+/// <remarks>See <c>GetField</c></remarks>
 public class LazyDocument
 {
     private readonly IndexReader reader;
@@ -21,14 +26,18 @@ public class LazyDocument
     }
 
     /// <summary>
+    /// <para>
     /// Creates a StorableField whose value will be lazy loaded if and when it is used.
-    ///
-    /// <p><b>NOTE:</b> This method must be called once for each value of the field name specified in
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> This method must be called once for each value of the field name specified in
     /// sequence that the values exist. This method may not be used to generate multiple, lazy,
     /// StorableField instances referring to the same underlying StorableField instance.
-    ///
-    /// <p>The lazy loading of field values from all instances of StorableField objects returned by
+    /// </para>
+    /// <para>
+    /// The lazy loading of field values from all instances of StorableField objects returned by
     /// this method are all backed by a single StoredDocument per LazyDocument instance.
+    /// </para>
     /// </summary>
     public virtual IndexableField GetField(FieldInfo fieldInfo)
     {
@@ -57,7 +66,7 @@ public class LazyDocument
     /// <summary>
     /// non-private for test only access
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal virtual Document GetDocument()
     {
         lock (this)
@@ -99,7 +108,7 @@ public class LazyDocument
     /// <summary>
     /// Lazy-loaded field
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public class LazyField : IndexableField
     {
         private string name;
@@ -115,7 +124,7 @@ public class LazyDocument
         /// <summary>
         /// non-private for test only access
         /// </summary>
-        /// <remarks>@lucene.internal</remarks>
+        /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
         public virtual bool HasBeenLoaded()
         {
             return null != realValue;

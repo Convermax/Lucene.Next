@@ -2,6 +2,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Spans;
 
+/// <summary>
+/// Wrapper used in <see cref="SpanDisiPriorityQueue"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SpanDisiWrapper
 {
     public readonly DocIdSetIterator iterator;

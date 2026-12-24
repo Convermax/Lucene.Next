@@ -7,6 +7,80 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.QueryParsers.Simple;
 
+/// <summary>
+/// <para>
+/// SimpleQueryParser is used to parse human readable query syntax.
+/// </para>
+/// <para>
+/// The main idea behind this parser is that a person should be able to type whatever they want to
+/// represent a query, and this parser will do its best to interpret what to search for no matter how
+/// poorly composed the request may be. Tokens are considered to be any of a term, phrase, or
+/// subquery for the operations described below. Whitespace including ' ' '\n' '\r' and '\t' and
+/// certain operators may be used to delimit tokens ( ) + | " .
+/// </para>
+/// <para>
+/// Any errors in query syntax will be ignored and the parser will attempt to decipher what it
+/// can; however, this may mean odd or unexpected results.
+/// </para>
+/// <para>
+/// <b>Query Operators</b>
+/// </para>
+/// <list type="bullet">
+/// <item><description>'<c>+</c>' specifies <c>AND</c> operation: <c>token1+token2</c></description></item>
+/// <item><description>'<c>|</c>' specifies <c>OR</c> operation: <c>token1|token2</c></description></item>
+/// <item><description>'<c>-</c>' negates a single token: <c>-token0</c></description></item>
+/// <item><description>'<c>"</c>' creates phrases of terms: <c>"term1 term2 ..."</c></description></item>
+/// <item><description>'<c>*</c>' at the end of terms specifies prefix query: <c>term*</c></description></item>
+/// <item><description>'<c>~</c>N' at the end of terms specifies fuzzy query: <c>term~1</c></description></item>
+/// <item><description>'<c>~</c>N' at the end of phrases specifies near query: <c>"term1 term2"~5</c></description></item>
+/// <item><description>'<c>(</c>' and '<c>)</c>' specifies precedence: <c>token1 + (token2 | token3)</c></description></item>
+/// </list>
+/// <para>
+/// The default operator is <c>OR</c> if no other operator is
+/// specified. For example, the following will <c>OR</c> <c>token1</c> and <c>token2</c> together:
+/// <c>token1 token2</c>
+/// </para>
+/// <para>
+/// Normal operator precedence will be simple order from right to left. For example, the following
+/// will evaluate <c>token1 OR token2</c> first, then <c>AND</c> with <c>token3</c>:
+///
+/// &lt;blockquote&gt;
+/// token1 | token2 + token3
+/// &lt;/blockquote&gt;
+///
+/// <b>Escaping</b>
+/// </para>
+/// <para>
+/// An individual term may contain any possible character with certain characters requiring
+/// escaping using a '<c>\</c>'. The following characters will need to be escaped in terms and
+/// phrases: <c>+ | " ( ) ' \</c>
+/// </para>
+/// <para>
+/// The '<c>-</c>' operator is a special case. On individual terms (not phrases) the first
+/// character of a term that is <c>-</c> must be escaped; however, any '<c>-</c>' characters beyond
+/// the first character do not need to be escaped. For example:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>-term1</c> -- Specifies <c>NOT</c> operation against <c>term1</c></description></item>
+/// <item><description><c>\-term1</c> -- Searches for the term <c>-term1</c>.</description></item>
+/// <item><description><c>term-1</c> -- Searches for the term <c>term-1</c>.</description></item>
+/// <item><description><c>term\-1</c> -- Searches for the term <c>term-1</c>.</description></item>
+/// </list>
+/// <para>
+/// The '<c>*</c>' operator is a special case. On individual terms (not phrases) the last
+/// character of a term that is '<c>*</c>' must be escaped; however, any '<c>*</c>' characters
+/// before the last character do not need to be escaped:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>term1*</c> -- Searches for the prefix <c>term1</c></description></item>
+/// <item><description><c>term1\*</c> -- Searches for the term <c>term1*</c></description></item>
+/// <item><description><c>term*1</c> -- Searches for the term <c>term*1</c></description></item>
+/// <item><description><c>term\*1</c> -- Searches for the term <c>term*1</c></description></item>
+/// </list>
+/// <para>
+/// Note that above examples consider the terms before text processing.
+/// </para>
+/// </summary>
 public class SimpleQueryParser : QueryBuilder
 {
     /// <summary>
@@ -18,43 +92,43 @@ public class SimpleQueryParser : QueryBuilder
     /// </summary>
     protected readonly int flags;
     /// <summary>
-    /// Enables {@code AND} operator (+)
+    /// Enables <c>AND</c> operator (+)
     /// </summary>
     public static readonly int AND_OPERATOR = 1 << 0;
     /// <summary>
-    /// Enables {@code NOT} operator (-)
+    /// Enables <c>NOT</c> operator (-)
     /// </summary>
     public static readonly int NOT_OPERATOR = 1 << 1;
     /// <summary>
-    /// Enables {@code OR} operator (|)
+    /// Enables <c>OR</c> operator (|)
     /// </summary>
     public static readonly int OR_OPERATOR = 1 << 2;
     /// <summary>
-    /// Enables {@code PREFIX} operator (*)
+    /// Enables <c>PREFIX</c> operator (*)
     /// </summary>
     public static readonly int PREFIX_OPERATOR = 1 << 3;
     /// <summary>
-    /// Enables {@code PHRASE} operator (")
+    /// Enables <c>PHRASE</c> operator (")
     /// </summary>
     public static readonly int PHRASE_OPERATOR = 1 << 4;
     /// <summary>
-    /// Enables {@code PRECEDENCE} operators: {@code (} and {@code )}
+    /// Enables <c>PRECEDENCE</c> operators: <c>(</c> and <c>)</c>
     /// </summary>
     public static readonly int PRECEDENCE_OPERATORS = 1 << 5;
     /// <summary>
-    /// Enables {@code ESCAPE} operator (\)
+    /// Enables <c>ESCAPE</c> operator (\)
     /// </summary>
     public static readonly int ESCAPE_OPERATOR = 1 << 6;
     /// <summary>
-    /// Enables {@code WHITESPACE} operators: ' ' '\n' '\r' '\t'
+    /// Enables <c>WHITESPACE</c> operators: ' ' '\n' '\r' '\t'
     /// </summary>
     public static readonly int WHITESPACE_OPERATOR = 1 << 7;
     /// <summary>
-    /// Enables {@code FUZZY} operators: (~) on single terms
+    /// Enables <c>FUZZY</c> operators: (~) on single terms
     /// </summary>
     public static readonly int FUZZY_OPERATOR = 1 << 8;
     /// <summary>
-    /// Enables {@code NEAR} operators: (~) on phrases
+    /// Enables <c>NEAR</c> operators: (~) on phrases
     /// </summary>
     public static readonly int NEAR_OPERATOR = 1 << 9;
     private BooleanClause.Occur defaultOperator = BooleanClause.Occur.SHOULD;
@@ -668,7 +742,7 @@ public class SimpleQueryParser : QueryBuilder
     }
 
     /// <summary>
-    /// Returns the implicit operator setting, which will be either {@code SHOULD} or {@code MUST}.
+    /// Returns the implicit operator setting, which will be either <c>SHOULD</c> or <c>MUST</c>.
     /// </summary>
     public virtual BooleanClause.Occur GetDefaultOperator()
     {
@@ -676,7 +750,7 @@ public class SimpleQueryParser : QueryBuilder
     }
 
     /// <summary>
-    /// Sets the implicit operator setting, which must be either {@code SHOULD} or {@code MUST}.
+    /// Sets the implicit operator setting, which must be either <c>SHOULD</c> or <c>MUST</c>.
     /// </summary>
     public virtual void SetDefaultOperator(BooleanClause.Occur @operator)
     {

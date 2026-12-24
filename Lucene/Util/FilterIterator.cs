@@ -1,5 +1,15 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// An <see cref="IEnumerator{T}"/> implementation that filters elements with a boolean predicate.
+/// </summary>
+/// <typeparam name="T">generic parameter for this iterator instance: this iterator implements <see cref="IEnumerator{T}">Iterator&lt;T&gt;</see></typeparam>
+/// <typeparam name="InnerT">generic parameter of the wrapped iterator, must be <c>T</c> or extend
+///     <c>T</c></typeparam>
+/// <remarks>
+/// <para>See <c>PredicateFunction</c></para>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public abstract class FilterIterator<T, InnerT> : JavaIteratorAdapter<T>, IPeekableEnumerator<T>
     where InnerT : T
     where T : notnull
@@ -9,7 +19,7 @@ public abstract class FilterIterator<T, InnerT> : JavaIteratorAdapter<T>, IPeeka
     private bool nextIsSet = false;
 
     /// <summary>
-    /// returns true, if this element should be returned by {@link #next()}.
+    /// returns true, if this element should be returned by <see cref="Next()"/>.
     /// </summary>
     protected abstract bool PredicateFunction(InnerT @object);
     public FilterIterator(IEnumerator<InnerT> baseIterator)

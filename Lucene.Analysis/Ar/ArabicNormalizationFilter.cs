@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Ar;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="ArabicNormalizer"/> to normalize the orthography.
+/// </summary>
 public sealed class ArabicNormalizationFilter : TokenFilter
 {
     private readonly ArabicNormalizer normalizer = new ArabicNormalizer();

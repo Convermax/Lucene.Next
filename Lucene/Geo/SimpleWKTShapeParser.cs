@@ -2,6 +2,15 @@ using System.Globalization;
 
 namespace Lucene.Geo;
 
+/// <summary>
+/// <para>
+/// Parses shape geometry represented in WKT format
+/// </para>
+/// <para>
+/// complies with OGC® document: 12-063r5 and ISO/IEC 13249-3:2016 standard located at
+/// http://docs.opengeospatial.org/is/12-063r5/12-063r5.html
+/// </para>
+/// </summary>
 public class SimpleWKTShapeParser
 {
     public static readonly string EMPTY = "EMPTY";

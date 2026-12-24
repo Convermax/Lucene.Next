@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="QueryNode"/> is a interface implemented by all nodes on a QueryNode tree.
+/// </summary>
 public interface QueryNode
 {
     /// <summary>

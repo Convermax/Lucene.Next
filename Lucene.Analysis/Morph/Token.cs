@@ -1,5 +1,8 @@
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Analyzed token with morphological data.
+/// </summary>
 public abstract class Token
 {
     protected readonly char[] surfaceForm;

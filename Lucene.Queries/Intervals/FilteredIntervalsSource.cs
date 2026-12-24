@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
+/// <summary>
+/// An IntervalsSource that filters the intervals from another IntervalsSource
+/// </summary>
 public abstract class FilteredIntervalsSource : IntervalsSource
 {
     public static IntervalsSource MaxGaps(IntervalsSource @in, int maxGaps)
@@ -74,9 +77,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         this.@in = @in;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>{@code false} if the current interval should be filtered out</returns>
+    /// <returns><c>false</c> if the current interval should be filtered out</returns>
     protected abstract bool Accept(IntervalIterator it);
     public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
     {

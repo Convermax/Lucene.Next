@@ -5,6 +5,11 @@ using static Lucene.Codecs.UniformSplit.UniformSplitPostingsFormat;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// A block-based terms index and dictionary based on the Uniform Split technique.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="UniformSplitTermsWriter"/>
 public class UniformSplitTermsReader : FieldsProducer
 {
     protected readonly PostingsReaderBase postingsReader;
@@ -26,9 +31,7 @@ public class UniformSplitTermsReader : FieldsProducer
     {
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#UniformSplitTermsReader(PostingsReaderBase, SegmentReadState, BlockDecoder, boolean)</remarks>
+    /// <seealso cref="UniformSplitTermsReader(PostingsReaderBase, SegmentReadState, BlockDecoder, bool)"/>
     protected UniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap, FieldMetadata.Serializer fieldMetadataReader, string codecName, int versionStart, int versionCurrent, string termsBlocksExtension, string dictionaryExtension)
     {
         IndexInput dictionaryInput = null;
@@ -77,11 +80,9 @@ public class UniformSplitTermsReader : FieldsProducer
         return new FSTDictionary.BrowserSupplier(dictionaryInput, fieldMetadata.GetDictionaryStartFP(), blockDecoder, dictionaryOnHeap).Get;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "indexInput">{@link IndexInput} must be positioned to the fields metadata details by
-    ///     calling {@link #seekFieldsMetadata(IndexInput)} before this call.</param>
-    /// <param name = "blockDecoder">Optional block decoder, may be null if none.</param>
+    /// <param name="indexInput"><see cref="IndexInput"/> must be positioned to the fields metadata details by
+    ///     calling <see cref="SeekFieldsMetadata(IndexInput)"/> before this call.</param>
+    /// <param name="blockDecoder">Optional block decoder, may be null if none.</param>
     protected virtual ICollection<FieldMetadata> ReadFieldsMetadata(IndexInput indexInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         int numFields = indexInput.ReadVInt();
@@ -154,7 +155,7 @@ public class UniformSplitTermsReader : FieldsProducer
     }
 
     /// <summary>
-    /// Positions the given {@link IndexInput} at the beginning of the fields metadata.
+    /// Positions the given <see cref="IndexInput"/> at the beginning of the fields metadata.
     /// </summary>
     protected virtual void SeekFieldsMetadata(IndexInput indexInput)
     {

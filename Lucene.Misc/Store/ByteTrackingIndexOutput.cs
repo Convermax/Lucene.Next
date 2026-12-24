@@ -2,6 +2,9 @@ using Lucene.Store;
 
 namespace Lucene.Misc.Store;
 
+/// <summary>
+/// An <see cref="IndexOutput"/> that wraps another instance and tracks the number of bytes written
+/// </summary>
 public class ByteTrackingIndexOutput : FilterIndexOutput
 {
     private readonly AtomicInt64 byteTracker;

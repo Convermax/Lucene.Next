@@ -2,13 +2,17 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Implementation of the <see cref="DocIdSet"/> interface on top of a <see cref="BitSet"/>.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class BitDocIdSet : DocIdSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(BitDocIdSet));
     private readonly BitSet set;
     private readonly long cost;
     /// <summary>
-    /// Wrap the given {@link BitSet} as a {@link DocIdSet}. The provided {@link BitSet} must not be
+    /// Wrap the given <see cref="BitSet"/> as a <see cref="DocIdSet"/>. The provided <see cref="BitSet"/> must not be
     /// modified afterwards.
     /// </summary>
     public BitDocIdSet(BitSet set, long cost)
@@ -23,8 +27,7 @@ public class BitDocIdSet : DocIdSet
     }
 
     /// <summary>
-    /// Same as {@link #BitDocIdSet(BitSet, long)} but uses the set's {@link
-    /// BitSet#approximateCardinality() approximate cardinality} as a cost.
+    /// Same as <see cref="BitDocIdSet"/> but uses the set's <see cref="BitSet.ApproximateCardinality()">approximate cardinality</see> as a cost.
     /// </summary>
     public BitDocIdSet(BitSet set) : this(set, set.ApproximateCardinality())
     {

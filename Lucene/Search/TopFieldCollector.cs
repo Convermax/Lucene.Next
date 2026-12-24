@@ -3,6 +3,16 @@ using static Lucene.Search.TotalHits;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A <c>Collector</c> that sorts by <see cref="SortField"/> using <c>FieldComparator</c>s.
+/// </para>
+/// <para>
+/// See the constructor of <see cref="TopFieldCollectorManager"/> for instantiating a
+/// TopFieldCollectorManager with support for concurrency in IndexSearcher.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>, IDocCollectorBase
 {
     private abstract class TopFieldLeafCollector : LeafCollector
@@ -350,14 +360,14 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     }
 
     /// <summary>
-    /// Populate {@link ScoreDoc#score scores} of the given {@code topDocs}.
+    /// Populate scores of the given <c>topDocs</c>.
     /// </summary>
-    /// <param name = "topDocs">the top docs to populate</param>
-    /// <param name = "searcher">the index searcher that has been used to compute {@code topDocs}</param>
-    /// <param name = "query">the query that has been used to compute {@code topDocs}</param>
-    /// <exception cref = "IllegalArgumentException">if there is evidence that {@code topDocs} have been computed
+    /// <param name="topDocs">the top docs to populate</param>
+    /// <param name="searcher">the index searcher that has been used to compute <c>topDocs</c></param>
+    /// <param name="query">the query that has been used to compute <c>topDocs</c></param>
+    /// <exception cref="ArgumentException">if there is evidence that <c>topDocs</c> have been computed
     ///     against a different searcher or a different query.</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static void PopulateScores(ScoreDoc[] topDocs, IndexSearcher searcher, Query query)
     {
         // Get the score docs sorted in doc id order

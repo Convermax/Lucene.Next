@@ -19,6 +19,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a BooleanQuery of SHOULD clauses, possibly with some minimum number to match.
+/// </summary>
 public class AnyQueryNodeBuilder : StandardQueryBuilder
 {
     public AnyQueryNodeBuilder()

@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Fa;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="PersianNormalizer"/> to normalize the orthography.
+/// </summary>
 public sealed class PersianNormalizationFilter : TokenFilter
 {
     private readonly PersianNormalizer normalizer = new PersianNormalizer();

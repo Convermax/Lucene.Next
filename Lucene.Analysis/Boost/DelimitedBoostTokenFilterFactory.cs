@@ -1,5 +1,18 @@
 namespace Lucene.Analysis.Boost;
 
+/// <summary>
+/// Factory for <see cref="DelimitedBoostTokenFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_dlmtd" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.DelimitedBoostTokenFilterFactory" delimiter="|"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>@lucene.spi <c>NAME</c></remarks>
 public class DelimitedBoostTokenFilterFactory : TokenFilterFactory
 {
     /// <summary>

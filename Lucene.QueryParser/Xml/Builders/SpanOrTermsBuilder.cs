@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder that analyzes the text into a <see cref="SpanOrQuery"/>
+/// </summary>
 public class SpanOrTermsBuilder : SpanBuilderBase
 {
     private readonly Analyzer analyzer;

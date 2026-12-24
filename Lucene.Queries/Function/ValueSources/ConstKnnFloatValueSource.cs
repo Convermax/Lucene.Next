@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Function that returns a constant float vector value for every document.
+/// </summary>
 public class ConstKnnFloatValueSource : ValueSource
 {
     private readonly float[] vector;

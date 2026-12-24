@@ -7,21 +7,42 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A <see cref="MergeScheduler"/> that runs each merge using a separate thread.
+/// </para>
+/// <para>
+/// Specify the max number of threads that may run at once, and the maximum number of simultaneous
+/// merges with <c>SetMaxMergesAndThreads</c>.
+/// </para>
+/// <para>
+/// If the number of merges exceeds the max number of threads then the largest merges are paused
+/// until one of the smaller merges completes.
+/// </para>
+/// <para>
+/// If more than <c>GetMaxMergeCount</c> merges are requested then this class will forcefully
+/// throttle the incoming threads by pausing until one more merges complete.
+/// </para>
+/// <para>
+/// This class sets defaults based on Java's view of the cpu count, and it assumes a solid state
+/// disk (or similar). If you have a spinning disk and want to maximize performance, use <c>SetDefaultMaxMergesAndThreads(bool)</c>.
+/// </para>
+/// </summary>
 public class ConcurrentMergeScheduler : MergeScheduler
 {
     /// <summary>
-    /// Dynamic default for {@code maxThreadCount} and {@code maxMergeCount}, based on CPU core count.
-    /// {@code maxThreadCount} is set to {@code max(1, min(4, cpuCoreCount/2))}. {@code maxMergeCount}
-    /// is set to {@code maxThreadCount + 5}.
+    /// Dynamic default for <c>maxThreadCount</c> and <c>maxMergeCount</c>, based on CPU core count.
+    /// <c>maxThreadCount</c> is set to <c>max(1, min(4, cpuCoreCount/2))</c>. <c>maxMergeCount</c>
+    /// is set to <c>maxThreadCount + 5</c>.
     /// </summary>
     public static readonly int AUTO_DETECT_MERGES_AND_THREADS = -1;
     /// <summary>
     /// Used for testing.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static readonly string DEFAULT_CPU_CORE_COUNT_PROPERTY = "lucene.cms.override_core_count";
     /// <summary>
-    /// List of currently active {@link MergeThread}s.
+    /// List of currently active <see cref="MergeThread"/>s.
     /// </summary>
     internal readonly IList<MergeThread> mergeThreads = new List<MergeThread>();
     // Max number of merge threads allowed to be running at
@@ -35,7 +56,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     // throttling the incoming threads
     private int maxMergeCount = AUTO_DETECT_MERGES_AND_THREADS;
     /// <summary>
-    /// How many {@link MergeThread}s have kicked off (this is use to name them).
+    /// How many <see cref="MergeThread"/>s have kicked off (this is use to name them).
     /// </summary>
     protected int mergeThreadCounter;
     /// <summary>
@@ -78,12 +99,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Expert: directly set the maximum number of merge threads and simultaneous merges allowed.
     /// </summary>
-    /// <param name = "maxMergeCount">the max # simultaneous merges that are allowed. If a merge is necessary
+    /// <param name="maxMergeCount">the max # simultaneous merges that are allowed. If a merge is necessary
     ///     yet we already have this many threads running, the incoming thread (that is calling
     ///     add/updateDocument) will block until a merge thread has completed. Note that we will only
-    ///     run the smallest <code>maxThreadCount</code> merges at a time.</param>
-    /// <param name = "maxThreadCount">the max # simultaneous merge threads that should be running at once. This
-    ///     must be &lt;= <code>maxMergeCount</code></param>
+    ///     run the smallest <c>maxThreadCount</c> merges at a time.</param>
+    /// <param name="maxThreadCount">the max # simultaneous merge threads that should be running at once. This
+    ///     must be &lt;= <c>maxMergeCount</c></param>
     public virtual void SetMaxMergesAndThreads(int maxMergeCount, int maxThreadCount)
     {
         lock (this)
@@ -163,8 +184,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// Set the per-merge IO throttle rate for forced merges (default: {@code
-    /// double.PositiveInfinity}).
+    /// Set the per-merge IO throttle rate for forced merges (default: <c>double.PositiveInfinity</c>).
     /// </summary>
     public virtual void SetForceMergeMBPerSec(double v)
     {
@@ -204,7 +224,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Turn off auto IO throttling.
     /// </summary>
-    /// <remarks>@see#enableAutoIOThrottle</remarks>
+    /// <seealso cref="EnableAutoIOThrottle"/>
     public virtual void DisableAutoIOThrottle()
     {
         lock (this)
@@ -226,8 +246,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// Returns the currently set per-merge IO writes rate limit, if {@link #enableAutoIOThrottle} was
-    /// called, else {@code double.PositiveInfinity}.
+    /// Returns the currently set per-merge IO writes rate limit, if <see cref="EnableAutoIOThrottle"/> was
+    /// called, else <c>double.PositiveInfinity</c>.
     /// </summary>
     public virtual double GetIORateLimitMBPerSec()
     {
@@ -245,9 +265,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// Returns {@code maxThreadCount}.
+    /// Returns <c>maxThreadCount</c>.
     /// </summary>
-    /// <remarks>@see#setMaxMergesAndThreads(int, int)</remarks>
+    /// <seealso cref="SetMaxMergesAndThreads(int, int)"/>
     public virtual int GetMaxThreadCount()
     {
         lock (this)
@@ -257,7 +277,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// See {@link #setMaxMergesAndThreads}.
+    /// See <see cref="SetMaxMergesAndThreads"/>.
     /// </summary>
     public virtual int GetMaxMergeCount()
     {
@@ -534,8 +554,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// Wait for any running merge threads to finish. This call is not interruptible as used by {@link
-    /// #close()}.
+    /// Wait for any running merge threads to finish. This call is not interruptible as used by <see cref="Dispose()"/>.
     /// </summary>
     public virtual void Sync()
     {
@@ -587,9 +606,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     /// <summary>
     /// Returns the number of merge threads that are alive, ignoring the calling thread if it is a
-    /// merge thread. Note that this number is &le; {@link #mergeThreads} size.
+    /// merge thread. Note that this number is ≤ <c>MergeThreads</c> size.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual int MergeThreadCount()
     {
         lock (this)
@@ -680,14 +699,17 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// This is invoked by {@link #merge} to possibly stall the incoming thread when there are too many
+    /// <para>
+    /// This is invoked by <see cref="Merge"/> to possibly stall the incoming thread when there are too many
     /// merges running or pending. The default behavior is to force this thread, which is producing too
     /// many segments for merging to keep up, to wait until merges catch up. Applications that can take
     /// other less drastic measures, such as limiting how many threads are allowed to index, can do
     /// nothing here and throttle elsewhere.
-    ///
-    /// <p>If this method wants to stall but the calling thread is a merge thread, it should return
+    /// </para>
+    /// <para>
+    /// If this method wants to stall but the calling thread is a merge thread, it should return
     /// false to tell caller not to kick off any new merges.
+    /// </para>
     /// </summary>
     protected virtual bool MaybeStall(MergeSource mergeSource)
     {
@@ -726,7 +748,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// Called from {@link #maybeStall} to pause the calling thread for a bit.
+    /// Called from <see cref="MaybeStall"/> to pause the calling thread for a bit.
     /// </summary>
     protected virtual void DoStall()
     {
@@ -745,8 +767,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// Does the actual merge, by calling {@link
-    /// lucene.index.MergeScheduler.MergeSource#merge}
+    /// Does the actual merge, by calling <c>lucene.index.MergeScheduler.MergeSource.Merge</c>
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     protected virtual void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
@@ -771,7 +792,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Called when a merge thread finishes.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     protected virtual void RunOnMergeFinished(MergeSource mergeSource, MergePolicy.OneMerge merge, MergeRateLimiter rateLimiter)
     {
         lock (this)
@@ -1063,6 +1084,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
         return merge.info != null ? merge.info.info.name : "_na_";
     }
 
+    /// <summary>
+    /// Sole constructor, with all settings set to default values.
+    /// </summary>
     static ConcurrentMergeScheduler()
     {
         TestSecrets.SetConcurrentMergeSchedulerAccess(v => v.SetSuppressExceptions());

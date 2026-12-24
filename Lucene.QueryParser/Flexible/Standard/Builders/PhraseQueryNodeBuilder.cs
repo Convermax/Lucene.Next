@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="PhraseQuery"/> object from a <see cref="TokenizedPhraseQueryNode"/> object.
+/// </summary>
 public class PhraseQueryNodeBuilder : StandardQueryBuilder
 {
     public PhraseQueryNodeBuilder()

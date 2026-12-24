@@ -4,6 +4,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Shingle;
 
+/// <summary>
+/// <para>
+/// A ShingleFilter constructs shingles (token n-grams) from a token stream. In other words, it
+/// creates combinations of tokens as a single token.
+/// </para>
+/// <para>
+/// For example, the sentence "please divide this sentence into shingles" might be tokenized into
+/// shingles "please divide", "divide this", "this sentence", "sentence into", and "into shingles".
+/// </para>
+/// <para>
+/// This filter handles position increments &gt; 1 by inserting filler tokens (tokens with
+/// termtext "_"). It does not handle a position increment of 0.
+/// </para>
+/// </summary>
 public sealed class ShingleFilter : TokenFilter
 {
     /// <summary>
@@ -101,12 +115,11 @@ public sealed class ShingleFilter : TokenFilter
     private readonly PositionLengthAttribute posLenAtt;
     private readonly TypeAttribute typeAtt;
     /// <summary>
-    /// Constructs a ShingleFilter with the specified shingle size from the {@link TokenStream} <code>
-    /// input</code>
+    /// Constructs a ShingleFilter with the specified shingle size from the <see cref="Lucene.Analysis.TokenStream"/> <c>input</c>
     /// </summary>
-    /// <param name = "input">input stream</param>
-    /// <param name = "minShingleSize">minimum shingle size produced by the filter.</param>
-    /// <param name = "maxShingleSize">maximum shingle size produced by the filter.</param>
+    /// <param name="input">input stream</param>
+    /// <param name="minShingleSize">minimum shingle size produced by the filter.</param>
+    /// <param name="maxShingleSize">maximum shingle size produced by the filter.</param>
     public ShingleFilter(TokenStream input, int minShingleSize, int maxShingleSize) : base(input)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
@@ -119,11 +132,10 @@ public sealed class ShingleFilter : TokenFilter
     }
 
     /// <summary>
-    /// Constructs a ShingleFilter with the specified shingle size from the {@link TokenStream} <code>
-    /// input</code>
+    /// Constructs a ShingleFilter with the specified shingle size from the <see cref="Lucene.Analysis.TokenStream"/> <c>input</c>
     /// </summary>
-    /// <param name = "input">input stream</param>
-    /// <param name = "maxShingleSize">maximum shingle size produced by the filter.</param>
+    /// <param name="input">input stream</param>
+    /// <param name="maxShingleSize">maximum shingle size produced by the filter.</param>
     public ShingleFilter(TokenStream input, int maxShingleSize) : this(input, DEFAULT_MIN_SHINGLE_SIZE, maxShingleSize)
     {
     }
@@ -169,14 +181,17 @@ public sealed class ShingleFilter : TokenFilter
     }
 
     /// <summary>
+    /// <para>
     /// Shall we override the behavior of outputUnigrams==false for those times when no shingles are
     /// available (because there are fewer than minShingleSize tokens in the input stream)? (default:
     /// false.)
-    ///
-    /// <p>Note that if outputUnigrams==true, then unigrams are always output, regardless of whether
+    /// </para>
+    /// <para>
+    /// Note that if outputUnigrams==true, then unigrams are always output, regardless of whether
     /// any shingles are available.
+    /// </para>
     /// </summary>
-    /// <param name = "outputUnigramsIfNoShingles">Whether or not to output a single unigram when no shingles
+    /// <param name="outputUnigramsIfNoShingles">Whether or not to output a single unigram when no shingles
     ///     are available.</param>
     public void SetOutputUnigramsIfNoShingles(bool outputUnigramsIfNoShingles)
     {
@@ -198,14 +213,18 @@ public sealed class ShingleFilter : TokenFilter
     }
 
     /// <summary>
+    /// <para>
     /// Set the min shingle size (default: 2).
-    ///
-    /// <p>This method requires that the passed in minShingleSize is not greater than maxShingleSize,
+    /// </para>
+    /// <para>
+    /// This method requires that the passed in minShingleSize is not greater than maxShingleSize,
     /// so make sure that maxShingleSize is set before calling this method.
-    ///
-    /// <p>The unigram output option is independent of the min shingle size.
+    /// </para>
+    /// <para>
+    /// The unigram output option is independent of the min shingle size.
+    /// </para>
     /// </summary>
-    /// <param name = "minShingleSize">min size of output shingles</param>
+    /// <param name="minShingleSize">min size of output shingles</param>
     public void SetMinShingleSize(int minShingleSize)
     {
         if (minShingleSize < 2)
@@ -321,14 +340,16 @@ public sealed class ShingleFilter : TokenFilter
 
     private bool exhausted;
     /// <summary>
+    /// <para>
     /// Get the next token from the input stream.
-    ///
-    /// <p>If the next token has <code>positionIncrement &gt; 1</code>, <code>positionIncrement - 1
-    /// </code> {@link #fillerToken}s are inserted first.
+    /// </para>
+    /// <para>
+    /// If the next token has <c>positionIncrement &gt; 1</c>, <c>positionIncrement - 1</c> <c>FillerToken</c>s are inserted first.
+    /// </para>
     /// </summary>
-    /// <param name = "target">Where to put the new token; if null, a new instance is created.</param>
+    /// <param name="target">Where to put the new token; if null, a new instance is created.</param>
     /// <returns>On success, the populated token; null otherwise</returns>
-    /// <exception cref = "IOException">if the input stream has a problem</exception>
+    /// <exception cref="IOException">if the input stream has a problem</exception>
     private InputWindowToken GetNextToken(InputWindowToken target)
     {
         InputWindowToken newTarget = target;
@@ -445,12 +466,15 @@ public sealed class ShingleFilter : TokenFilter
     }
 
     /// <summary>
-    /// Fills {@link #inputWindow} with input stream tokens, if available, shifting to the right if the
+    /// <para>
+    /// Fills <c>InputWindow</c> with input stream tokens, if available, shifting to the right if the
     /// window was previously full.
-    ///
-    /// <p>Resets {@link #gramSize} to its minimum value.
+    /// </para>
+    /// <para>
+    /// Resets <c>GramSize</c> to its minimum value.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IOException">if there's a problem getting the next token</exception>
+    /// <exception cref="IOException">if there's a problem getting the next token</exception>
     private void ShiftInputWindow()
     {
         InputWindowToken firstToken = null;
@@ -520,13 +544,16 @@ public sealed class ShingleFilter : TokenFilter
     }
 
     /// <summary>
+    /// <para>
     /// An instance of this class is used to maintain the number of input stream tokens that will be
-    /// used to compose the next unigram or shingle: {@link #gramSize}.
-    ///
-    /// <p><code>gramSize</code> will take on values from the circular sequence <b>{ [ 1, ] {@link
-    /// #minShingleSize} [ , ... , {@link #maxShingleSize} ] }</b>.
-    ///
-    /// <p>1 is included in the circular sequence only if {@link #outputUnigrams} = true.
+    /// used to compose the next unigram or shingle: <c>GramSize</c>.
+    /// </para>
+    /// <para>
+    /// <c>gramSize</c> will take on values from the circular sequence <b>{ [ 1, ] <c>MinShingleSize</c> [ , ... , <c>MaxShingleSize</c> ] }</b>.
+    /// </para>
+    /// <para>
+    /// 1 is included in the circular sequence only if <c>OutputUnigrams</c> = true.
+    /// </para>
     /// </summary>
     private class CircularSequence
     {
@@ -540,21 +567,20 @@ public sealed class ShingleFilter : TokenFilter
             Reset();
         }
 
-        /// <summary>
-        /// </summary>
         /// <returns>the current value.</returns>
-        /// <remarks>@see#advance()</remarks>
+        /// <seealso cref="Advance()"/>
         public virtual int GetValue()
         {
             return value;
         }
 
         /// <summary>
-        /// Increments this circular number's value to the next member in the circular sequence <code>
-        /// gramSize</code> will take on values from the circular sequence <b>{ [ 1, ] {@link
-        /// #minShingleSize} [ , ... , {@link #maxShingleSize} ] }</b>.
-        ///
-        /// <p>1 is included in the circular sequence only if {@link #outputUnigrams} = true.
+        /// <para>
+        /// Increments this circular number's value to the next member in the circular sequence <c>gramSize</c> will take on values from the circular sequence <b>{ [ 1, ] <c>MinShingleSize</c> [ , ... , <c>MaxShingleSize</c> ] }</b>.
+        /// </para>
+        /// <para>
+        /// 1 is included in the circular sequence only if <c>OutputUnigrams</c> = true.
+        /// </para>
         /// </summary>
         public virtual void Advance()
         {
@@ -574,12 +600,15 @@ public sealed class ShingleFilter : TokenFilter
         }
 
         /// <summary>
+        /// <para>
         /// Sets this circular number's value to the first member of the circular sequence
-        ///
-        /// <p><code>gramSize</code> will take on values from the circular sequence <b>{ [ 1, ] {@link
-        /// #minShingleSize} [ , ... , {@link #maxShingleSize} ] }</b>.
-        ///
-        /// <p>1 is included in the circular sequence only if {@link #outputUnigrams} = true.
+        /// </para>
+        /// <para>
+        /// <c>gramSize</c> will take on values from the circular sequence <b>{ [ 1, ] <c>MinShingleSize</c> [ , ... , <c>MaxShingleSize</c> ] }</b>.
+        /// </para>
+        /// <para>
+        /// 1 is included in the circular sequence only if <c>OutputUnigrams</c> = true.
+        /// </para>
         /// </summary>
         public virtual void Reset()
         {
@@ -587,10 +616,13 @@ public sealed class ShingleFilter : TokenFilter
         }
 
         /// <summary>
+        /// <para>
         /// Returns true if the current value is the first member of the circular sequence.
-        ///
-        /// <p>If {@link #outputUnigrams} = true, the first member of the circular sequence will be 1;
-        /// otherwise, it will be {@link #minShingleSize}.
+        /// </para>
+        /// <para>
+        /// If <c>OutputUnigrams</c> = true, the first member of the circular sequence will be 1;
+        /// otherwise, it will be <c>MinShingleSize</c>.
+        /// </para>
         /// </summary>
         /// <returns>true if the current value is the first member of the circular sequence; false
         ///     otherwise</returns>

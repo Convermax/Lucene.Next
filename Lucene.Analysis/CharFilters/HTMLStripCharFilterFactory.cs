@@ -2,6 +2,22 @@ using System.Text.RegularExpressions;
 
 namespace Lucene.Analysis.CharFilters;
 
+/// <summary>
+/// Factory for <see cref="HTMLStripCharFilter"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_html" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;charFilter class="solr.HTMLStripCharFilterFactory" escapedTags="a, title" /&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 3.1</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class HTMLStripCharFilterFactory : CharFilterFactory
 {
     /// <summary>

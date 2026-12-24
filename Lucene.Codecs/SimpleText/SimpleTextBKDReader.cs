@@ -8,6 +8,9 @@ using static Lucene.Codecs.SimpleText.SimpleTextPointsWriter;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// Forked from <see cref="BKDReader"/> and simplified/specialized for SimpleText's usage
+/// </summary>
 internal sealed class SimpleTextBKDReader : PointValues
 {
     // Packed array of byte[] holding all split values in the full binary tree:

@@ -5,6 +5,9 @@ using static Lucene.Analysis.Morph.Viterbi;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// <c>Viterbi</c> subclass for n-best path calculation.
+/// </summary>
 public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.PositionNBest>
     where T : Token
     where U : MorphData
@@ -164,7 +167,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
     }
 
     /// <summary>
-    /// {@link Viterbi.Position} extension; this holds all forward pointers to calculate n-best path.
+    /// <see cref="Viterbi.Position"/> extension; this holds all forward pointers to calculate n-best path.
     /// </summary>
     public sealed class PositionNBest : Viterbi.Position
     {

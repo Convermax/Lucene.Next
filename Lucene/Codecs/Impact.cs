@@ -1,5 +1,8 @@
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Per-document scoring factors.
+/// </summary>
 public sealed class Impact
 {
     /// <summary>

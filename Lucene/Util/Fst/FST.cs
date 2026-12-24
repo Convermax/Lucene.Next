@@ -5,6 +5,19 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// <para>
+/// Represents an finite state machine (FST), using a compact byte[] format.
+/// </para>
+/// <para>
+/// The format is similar to what's used by Morfologik
+/// (https://github.com/morfologik/morfologik-stemming).
+/// </para>
+/// <para>
+/// See the package documentation for some simple examples.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed partial class FST<T> : FST, Accountable
     where T : class
 {
@@ -41,11 +54,11 @@ public partial class FST
     /// </summary>
     public const int BIT_ARC_HAS_OUTPUT = 1 << 4;
     internal const int BIT_ARC_HAS_FINAL_OUTPUT = 1 << 5;
+    // We use this as a marker because this one flag is illegal by itself.
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length (sparse) arcs designed for binary
     /// search.
     /// </summary>
-     // We use this as a marker because this one flag is illegal by itself.
     public const byte ARCS_FOR_BINARY_SEARCH = BIT_ARC_HAS_FINAL_OUTPUT;
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length dense arcs and bit table designed
@@ -54,7 +67,7 @@ public partial class FST
     internal const byte ARCS_FOR_DIRECT_ADDRESSING = 1 << 6;
     /// <summary>
     /// Value of the arc flags to declare a node with continuous arcs designed for pos the arc directly
-    /// with labelToPos - firstLabel. like {@link #ARCS_FOR_BINARY_SEARCH} we use flag combinations
+    /// with labelToPos - firstLabel. like <see cref="ARCS_FOR_BINARY_SEARCH"/> we use flag combinations
     /// that will not occur at the same time.
     /// </summary>
     internal const byte ARCS_FOR_CONTINUOUS = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
@@ -119,7 +132,7 @@ public partial class FST
         internal int numArcs;
         // *** Fields for a direct addressing node. nodeFlags == ARCS_FOR_DIRECT_ADDRESSING.
         /// <summary>
-        /// Start position in the {@link FST.BytesReader} of the presence bits for a direct addressing
+        /// Start position in the <see cref="Lucene.Util.Fst.FST.BytesReader"/> of the presence bits for a direct addressing
         /// node, aka the bit-table
         /// </summary>
         internal long bitTableStart;
@@ -128,10 +141,9 @@ public partial class FST
         /// </summary>
         internal int firstLabel;
         /// <summary>
-        /// Index of the current label of a direct addressing node. While {@link #arcIdx} is the current
-        /// index in the label range, {@link #presenceIndex} is its corresponding index in the list of
-        /// actually present labels. It is equal to the number of bits set before the bit at {@link
-        /// #arcIdx} in the bit-table. This field is a cache to avoid to count bits set repeatedly when
+        /// Index of the current label of a direct addressing node. While <see cref="ArcIdx"/> is the current
+        /// index in the label range, <c>PresenceIndex</c> is its corresponding index in the list of
+        /// actually present labels. It is equal to the number of bits set before the bit at <see cref="ArcIdx"/> in the bit-table. This field is a cache to avoid to count bits set repeatedly when
         /// iterating the next arcs.
         /// </summary>
         internal int presenceIndex;
@@ -251,7 +263,7 @@ public partial class FST
 
         /// <summary>
         /// Address (into the byte[]) of the next arc - only for list of variable length arc. Or
-        /// ord/address to the next node if label == {@link #END_LABEL}.
+        /// ord/address to the next node if label == <c>END_LABEL</c>.
         /// </summary>
         internal long NextArc()
         {
@@ -267,9 +279,7 @@ public partial class FST
         }
 
         /// <summary>
-        /// Node header flags. Only meaningful to check if the value is either {@link
-        /// #ARCS_FOR_BINARY_SEARCH} or {@link #ARCS_FOR_DIRECT_ADDRESSING} or {@link
-        /// #ARCS_FOR_CONTINUOUS} (other value when bytesPerArc == 0).
+        /// Node header flags. Only meaningful to check if the value is either <c>ARCS_FOR_BINARY_SEARCH</c> or <c>ARCS_FOR_DIRECT_ADDRESSING</c> or <c>ARCS_FOR_CONTINUOUS</c> (other value when bytesPerArc == 0).
         /// </summary>
         public byte NodeFlags()
         {
@@ -306,8 +316,7 @@ public partial class FST
         }
 
         /// <summary>
-        /// First label of a direct addressing node. Only valid if nodeFlags == {@link
-        /// #ARCS_FOR_DIRECT_ADDRESSING} or {@link #ARCS_FOR_CONTINUOUS}.
+        /// First label of a direct addressing node. Only valid if nodeFlags == <c>ARCS_FOR_DIRECT_ADDRESSING</c> or <c>ARCS_FOR_CONTINUOUS</c>.
         /// </summary>
         internal int FirstLabel()
         {
@@ -315,13 +324,13 @@ public partial class FST
         }
 
         /// <summary>
-        /// Helper methods to read the bit-table of a direct addressing node. Only valid for {@link Arc}
-        /// with {@link Arc#nodeFlags()} == {@code ARCS_FOR_DIRECT_ADDRESSING}.
+        /// Helper methods to read the bit-table of a direct addressing node. Only valid for <c>Arc</c>
+        /// with <c>Arc.NodeFlags()</c> == <c>ARCS_FOR_DIRECT_ADDRESSING</c>.
         /// </summary>
         internal class BitTable
         {
             /// <summary>
-            /// See {@link BitTableUtil#isBitSet(int, FST.BytesReader)}.
+            /// See <see cref="BitTableUtil.IsBitSet(int, FST.BytesReader)"/>.
             /// </summary>
             internal static bool IsBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
@@ -333,7 +342,7 @@ public partial class FST
             }
 
             /// <summary>
-            /// See {@link BitTableUtil#countBits(int, FST.BytesReader)}. The count of bit set is the
+            /// See <see cref="BitTableUtil.CountBits(int, FST.BytesReader)"/>. The count of bit set is the
             /// number of arcs of a direct addressing node.
             /// </summary>
             internal static int CountBits<T>(Arc<T> arc, FST.BytesReader @in)
@@ -346,7 +355,7 @@ public partial class FST
             }
 
             /// <summary>
-            /// See {@link BitTableUtil#countBitsUpTo(int, FST.BytesReader)}.
+            /// See <see cref="BitTableUtil.CountBitsUpTo(int, FST.BytesReader)"/>.
             /// </summary>
             internal static int CountBitsUpTo<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
@@ -358,7 +367,7 @@ public partial class FST
             }
 
             /// <summary>
-            /// See {@link BitTableUtil#nextBitSet(int, int, FST.BytesReader)}.
+            /// See <see cref="BitTableUtil.NextBitSet(int, int, FST.BytesReader)"/>.
             /// </summary>
             internal static int NextBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
@@ -370,7 +379,7 @@ public partial class FST
             }
 
             /// <summary>
-            /// See {@link BitTableUtil#previousBitSet(int, FST.BytesReader)}.
+            /// See <see cref="BitTableUtil.PreviousBitSet(int, FST.BytesReader)"/>.
             /// </summary>
             internal static int PreviousBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
                 where T : class
@@ -382,7 +391,7 @@ public partial class FST
             }
 
             /// <summary>
-            /// Asserts the bit-table of the provided {@link Arc} is valid.
+            /// Asserts the bit-table of the provided <c>Arc</c> is valid.
             /// </summary>
             internal static bool AssertIsValid<T>(Arc<T> arc, FST.BytesReader @in)
                 where T : class
@@ -417,8 +426,8 @@ public sealed partial class FST<T> : FST, Accountable
     where T : class
 {
     /// <summary>
-    /// Load a previously saved FST with a DataInput for metadata using an {@link OnHeapFSTStore} with
-    /// maxBlockBits set to {@link #DEFAULT_MAX_BLOCK_BITS}
+    /// Load a previously saved FST with a DataInput for metadata using an <see cref="OnHeapFSTStore"/> with
+    /// maxBlockBits set to <c>DEFAULT_MAX_BLOCK_BITS</c>
     /// </summary>
     public FST(FSTMetadata<T> metadata, DataInput @in) : this(metadata, new OnHeapFSTStore(FST.DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
     {
@@ -440,10 +449,10 @@ public sealed partial class FST<T> : FST, Accountable
 public partial class FST
 {
     /// <summary>
-    /// Create a FST from a {@link FSTReader}. Return null if the metadata is null.
+    /// Create a FST from a <see cref="FSTReader"/>. Return null if the metadata is null.
     /// </summary>
-    /// <param name = "fstMetadata">the metadata</param>
-    /// <param name = "fstReader">the FSTReader</param>
+    /// <param name="fstMetadata">the metadata</param>
+    /// <param name="fstReader">the FSTReader</param>
     /// <returns>the FST</returns>
     public static FST<T> FromFSTReader<T>(FST.FSTMetadata<T> fstMetadata, FSTReader fstReader)
         where T : class
@@ -460,11 +469,11 @@ public partial class FST
     /// <summary>
     /// Read the FST metadata from DataInput
     /// </summary>
-    /// <param name = "metaIn">the DataInput of the metadata</param>
-    /// <param name = "outputs">the FST outputs</param>
+    /// <param name="metaIn">the DataInput of the metadata</param>
+    /// <param name="outputs">the FST outputs</param>
     /// <returns>the FST metadata</returns>
-    /// <param name = "<T>">the output type</param>
-    /// <exception cref = "IOException">if exception occurred during parsing</exception>
+    /// <remarks>"&gt;the output type</remarks>
+    /// <exception cref="IOException">if exception occurred during parsing</exception>
     public static FSTMetadata<T> ReadMetadata<T>(DataInput metaIn, Outputs<T> outputs)
          where T : class
     {
@@ -576,7 +585,7 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Reads one BYTE1/2/4 label from the provided {@link DataInput}.
+    /// Reads one BYTE1/2/4 label from the provided <see cref="DataInput"/>.
     /// </summary>
     public int ReadLabel(DataInput @in)
     {
@@ -675,10 +684,10 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Follows the <code>follow</code> arc and reads the last arc of its target; this changes the
-    /// provided <code>arc</code> (2nd arg) in-place and returns it.
+    /// Follows the <c>follow</c> arc and reads the last arc of its target; this changes the
+    /// provided <c>arc</c> (2nd arg) in-place and returns it.
     /// </summary>
-    /// <returns>Returns the second argument (<code>arc</code>).</returns>
+    /// <returns>Returns the second argument (<c>arc</c>).</returns>
     internal Arc<T> ReadLastTargetArc(Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
     {
         // System.out.println("readLast");
@@ -777,10 +786,10 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Follow the <code>follow</code> arc and read the first arc of its target; this changes the
-    /// provided <code>arc</code> (2nd arg) in-place and returns it.
+    /// Follow the <c>follow</c> arc and read the first arc of its target; this changes the
+    /// provided <c>arc</c> (2nd arg) in-place and returns it.
     /// </summary>
-    /// <returns>Returns the second argument (<code>arc</code>).</returns>
+    /// <returns>Returns the second argument (<c>arc</c>).</returns>
     public Arc<T> ReadFirstTargetArc(Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
     {
         // int pos = address;
@@ -851,7 +860,7 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Returns whether <code>arc</code>'s target points to a node in expanded format (fixed length
+    /// Returns whether <c>arc</c>'s target points to a node in expanded format (fixed length
     /// arcs).
     /// </summary>
     internal bool IsExpandedTarget(Arc<T> follow, FST.BytesReader @in)
@@ -1013,9 +1022,7 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Reads the last arc of a direct addressing node. This method is equivalent to call {@link
-    /// #readArcByDirectAddressing(Arc, BytesReader, int)} with {@code rangeIndex} equal to {@code
-    /// arc.numArcs() - 1}, but it is faster.
+    /// Reads the last arc of a direct addressing node. This method is equivalent to call <see cref="ReadArcByDirectAddressing(Arc{T}, FST.BytesReader, int)"/> with <c>rangeIndex</c> equal to <c>arc.numArcs() - 1</c>, but it is faster.
     /// </summary>
     public Arc<T> ReadLastArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in)
     {
@@ -1070,7 +1077,7 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Reads an arc. <br>
+    /// Reads an arc. <br/>
     /// Precondition: The arc flags byte has already been read and set; the given BytesReader is
     /// positioned just after the arc flags byte.
     /// </summary>
@@ -1361,7 +1368,7 @@ public sealed partial class FST<T> : FST, Accountable
     }
 
     /// <summary>
-    /// Returns a {@link BytesReader} for this FST, positioned at position 0.
+    /// Returns a <c>BytesReader</c> for this FST, positioned at position 0.
     /// </summary>
     public FST.BytesReader GetBytesReader()
     {
@@ -1389,7 +1396,7 @@ public partial class FST
     /// <summary>
     /// Represents the FST metadata.
     /// </summary>
-    /// <param name = "<T>">the FST output type</param>
+    /// <remarks>"&gt;the FST output type</remarks>
     public sealed class FSTMetadata<T>
     {
         internal readonly INPUT_TYPE inputType;
@@ -1411,9 +1418,7 @@ public partial class FST
         }
 
         /// <summary>
-        /// Returns the version constant of the binary format this FST was written in. See the {@code
-        /// static final int VERSION} constants in FST's javadoc, e.g. {@link
-        /// FST#VERSION_CONTINUOUS_ARCS}.
+        /// Returns the version constant of the binary format this FST was written in. See the <c>static final int VERSION</c> constants in FST's javadoc, e.g. <c>FST.VERSION_CONTINUOUS_ARCS</c>.
         /// </summary>
         public int GetVersion()
         {

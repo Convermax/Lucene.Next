@@ -1,5 +1,8 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Similarity that returns the raw TF as score.
+/// </summary>
 public class RawTFSimilarity : Similarity
 {
     /// <summary>

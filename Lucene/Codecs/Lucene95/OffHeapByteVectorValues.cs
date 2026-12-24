@@ -9,6 +9,9 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene95;
 
+/// <summary>
+/// Read the vector values from the index input. This supports both iterated and random access.
+/// </summary>
 public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 {
     protected readonly int dimension;

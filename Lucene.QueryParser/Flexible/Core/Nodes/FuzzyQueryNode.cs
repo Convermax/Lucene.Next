@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="FuzzyQueryNode"/> represents a element that contains field/text/similarity tuple
+/// </summary>
 public class FuzzyQueryNode : FieldQueryNode
 {
     private float similarity;

@@ -2,6 +2,14 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Base IndexInput implementation that uses an array of MemorySegments to represent a file.
+/// </para>
+/// <para>
+/// For efficiency, this class requires that the segment size is a power of two (<c>chunkSizePower</c>).
+/// </para>
+/// </summary>
 internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAccessInput
 {
     internal static readonly ValueLayout.OfByte LAYOUT_BYTE = ValueLayout.JAVA_BYTE;
@@ -379,7 +387,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     /// <summary>
     /// Reads all of them in one call, or none and returns false when the segment may end before.
     /// </summary>
-    /// <remarks>@seeGroupVIntUtil#readGroupVInts</remarks>
+    /// <remarks>See <c>GroupVIntUtil.ReadGroupVInts</c></remarks>
     internal bool ReadGroupVInts(int[] dst, int limit)
     {
         MemorySegment segment = curSegment;

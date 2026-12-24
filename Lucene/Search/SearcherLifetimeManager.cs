@@ -4,6 +4,66 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Keeps track of current plus old IndexSearchers, closing the old ones once they have timed out.
+/// </para>
+/// <para>
+/// Use it like this:
+/// </para>
+/// <code>
+///   SearcherLifetimeManager mgr = new SearcherLifetimeManager();
+/// </code>
+/// <para>
+/// Per search-request, if it's a "new" search request, then obtain the latest searcher you have (for
+/// example, by using <see cref="SearcherManager"/>), and then record this searcher:
+/// </para>
+/// <code>
+///   // Record the current searcher, and save the returned
+///   // token into user's search results (eg as a  hidden
+///   // HTML form field):
+///   long token = mgr.record(searcher);
+/// </code>
+/// <para>
+/// When a follow-up search arrives, for example the user clicks next page, drills down/up, etc.,
+/// take the token that you saved from the previous search and:
+/// </para>
+/// <code>
+///   // If possible, obtain the same searcher as the last
+///   // search:
+///   IndexSearcher searcher = mgr.acquire(token);
+///   if (searcher != null) {
+///     // Searcher is still here
+///     try {
+///       // do searching...
+///     } finally {
+///       mgr.release(searcher);
+///       // Do not use searcher after this!
+///       searcher = null;
+///     }
+///   } else {
+///     // Searcher was pruned -- notify user session timed
+///     // out, or, pull fresh searcher again
+///   }
+/// </code>
+/// <para>
+/// Finally, in a separate thread, ideally the same thread that's periodically reopening your
+/// searchers, you should periodically prune old searchers:
+/// </para>
+/// <code>
+///   mgr.prune(new PruneByAge(600.0));
+/// </code>
+/// <para>
+/// <b>NOTE</b>: keeping many searchers around means you'll use more resources (open files, RAM)
+/// than a single searcher. However, as long as you are using <c>DirectoryReader.OpenIfChanged(DirectoryReader)</c>, the searchers will usually share almost all
+/// segments and the added resource usage is contained. When a large merge has completed, and you
+/// reopen, because that is a large change, the new searcher will use higher additional RAM than
+/// other searchers; but large merges don't complete very often and it's unlikely you'll hit two of
+/// them in your expiration window. Still you should budget plenty of heap in the JVM to have a good
+/// safety margin.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SearcherLifetimeManager : IDisposable
 {
     internal static readonly double NANOS_PER_SEC = 1000000000.0;
@@ -51,14 +111,17 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Records that you are now using this IndexSearcher. Always call this when you've obtained a
-    /// possibly new {@link IndexSearcher}, for example from {@link SearcherManager}. It's fine if you
+    /// possibly new <see cref="IndexSearcher"/>, for example from <see cref="SearcherManager"/>. It's fine if you
     /// already passed the same searcher to this method before.
-    ///
-    /// <p>This returns the long token that you can later pass to {@link #acquire} to retrieve the same
+    /// </para>
+    /// <para>
+    /// This returns the long token that you can later pass to <see cref="Acquire"/> to retrieve the same
     /// IndexSearcher. You should record this long token in the search results sent to your user, such
     /// that if the user performs a follow-on action (clicks next page, drills down, etc.) the token is
     /// returned.
+    /// </para>
     /// </summary>
     public virtual long Record(IndexSearcher searcher)
     {
@@ -88,14 +151,18 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     /// <summary>
-    /// Retrieve a previously recorded {@link IndexSearcher}, if it has not yet been closed
-    ///
-    /// <p><b>NOTE</b>: this may return null when the requested searcher has already timed out. When
+    /// <para>
+    /// Retrieve a previously recorded <see cref="IndexSearcher"/>, if it has not yet been closed
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: this may return null when the requested searcher has already timed out. When
     /// this happens you should notify your user that their session timed out and that they'll have to
     /// restart their search.
-    ///
-    /// <p>If this returns a non-null result, you must match later call {@link #release} on this
+    /// </para>
+    /// <para>
+    /// If this returns a non-null result, you must match later call <see cref="Release"/> on this
     /// searcher, best from a finally clause.
+    /// </para>
     /// </summary>
     public virtual IndexSearcher Acquire(long version)
     {
@@ -110,9 +177,12 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     /// <summary>
-    /// Release a searcher previously obtained from {@link #acquire}.
-    ///
-    /// <p><b>NOTE</b>: it's fine to call this after close.
+    /// <para>
+    /// Release a searcher previously obtained from <see cref="Acquire"/>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: it's fine to call this after close.
+    /// </para>
     /// </summary>
     public virtual void Release(IndexSearcher s)
     {
@@ -120,7 +190,7 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     /// <summary>
-    /// See {@link #prune}.
+    /// See <see cref="Prune"/>.
     /// </summary>
     public interface Pruner
     {
@@ -156,11 +226,14 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     /// <summary>
-    /// Calls provided {@link Pruner} to prune entries. The entries are passed to the Pruner in sorted
+    /// <para>
+    /// Calls provided <see cref="Pruner"/> to prune entries. The entries are passed to the Pruner in sorted
     /// (newest to oldest IndexSearcher) order.
-    ///
-    /// <p><b>NOTE</b>: you must periodically call this, ideally from the same background thread that
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: you must periodically call this, ideally from the same background thread that
     /// opens new searchers.
+    /// </para>
     /// </summary>
     public virtual void Prune(Pruner pruner)
     {
@@ -209,11 +282,14 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Close this to future searching; any searches still in process in other threads won't be
-    /// affected, and they should still call {@link #release} after they are done.
-    ///
-    /// <p><b>NOTE</b>: you must ensure no other threads are calling {@link #record} while you call
+    /// affected, and they should still call <see cref="Release"/> after they are done.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: you must ensure no other threads are calling <see cref="Record"/> while you call
     /// close(); otherwise it's possible not all searcher references will be freed.
+    /// </para>
     /// </summary>
     public virtual void Dispose()
     {

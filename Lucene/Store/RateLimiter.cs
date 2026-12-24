@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// Abstract base class to rate limit IO. Typically implementations are shared across multiple
+/// IndexInputs or IndexOutputs (for example those involved all merging). Those IndexInputs and
+/// IndexOutputs would call <c>Pause</c> whenever the have read or written more than <c>GetMinPauseCheckBytes</c> bytes.
+/// </summary>
 public abstract class RateLimiter
 {
     /// <summary>
@@ -14,14 +19,17 @@ public abstract class RateLimiter
     /// </summary>
     public abstract double GetMBPerSec();
     /// <summary>
+    /// <para>
     /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target.
-    ///
-    /// <p>Note: the implementation is thread-safe
+    /// </para>
+    /// <para>
+    /// Note: the implementation is thread-safe
+    /// </para>
     /// </summary>
     /// <returns>the pause time in nano seconds</returns>
     public abstract long Pause(long bytes);
     /// <summary>
-    /// How many bytes caller should add up itself before invoking {@link #pause}. NOTE: The value
+    /// How many bytes caller should add up itself before invoking <see cref="Pause"/>. NOTE: The value
     /// returned by this method may change over time and is not guaranteed to be constant throughout
     /// the lifetime of the RateLimiter. Users are advised to refresh their local values with calls to
     /// this method to ensure consistency.
@@ -69,7 +77,7 @@ public abstract class RateLimiter
 
         /// <summary>
         /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target. Be sure to
-        /// only call this method when bytes &gt; {@link #getMinPauseCheckBytes}, otherwise it will pause
+        /// only call this method when bytes &gt; <see cref="GetMinPauseCheckBytes"/>, otherwise it will pause
         /// way too long!
         /// </summary>
         /// <returns>the pause time in nano seconds</returns>

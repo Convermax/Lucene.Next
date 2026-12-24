@@ -1,9 +1,13 @@
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// An <see cref="Lucene.Analysis.Analyzer"/> that filters <see cref="LetterTokenizer"/> with <see cref="LowerCaseFilter"/>
+/// </summary>
+/// <remarks>Since: 3.1</remarks>
 public sealed class SimpleAnalyzer : Analyzer
 {
     /// <summary>
-    /// Creates a new {@link SimpleAnalyzer}
+    /// Creates a new <see cref="SimpleAnalyzer"/>
     /// </summary>
     public SimpleAnalyzer()
     {

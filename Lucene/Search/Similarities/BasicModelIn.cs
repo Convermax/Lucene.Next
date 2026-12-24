@@ -2,6 +2,10 @@ using static Lucene.Search.Similarities.SimilarityBase;
 
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// The basic tf-idf model of randomness.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class BasicModelIn : BasicModel
 {
     /// <summary>

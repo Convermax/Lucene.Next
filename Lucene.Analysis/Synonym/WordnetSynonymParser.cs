@@ -2,6 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
 
+/// <summary>
+/// <para>
+/// Parser for wordnet prolog format
+/// </para>
+/// <para>
+/// See https://wordnet.princeton.edu/documentation/prologdb5wn for a description of the format.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class WordnetSynonymParser : SynonymMap.Parser
 {
     private readonly bool expand;

@@ -3,6 +3,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// A <see cref="HnswGraphSearcher"/> that uses a set of seed ordinals to initiate the search.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class SeededHnswGraphSearcher : AbstractHnswGraphSearcher
 {
     private readonly AbstractHnswGraphSearcher @delegate;

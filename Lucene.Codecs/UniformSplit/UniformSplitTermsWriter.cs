@@ -5,6 +5,66 @@ using static Lucene.Codecs.UniformSplit.UniformSplitPostingsFormat;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// A block-based terms index and dictionary that assigns terms to nearly uniform length blocks. This
+/// technique is called Uniform Split.
+/// </para>
+/// <para>
+/// The block construction is driven by two parameters, <c>targetNumBlockLines</c> and <c>deltaNumLines</c>. Each block size (number of terms) is <c>targetNumBlockLines</c>+-<c>deltaNumLines</c>. The algorithm computes the minimal distinguishing prefix (MDP) between each term
+/// and its previous term (alphabetically ordered). Then it selects in the neighborhood of the <c>targetNumBlockLines</c>, and within the <c>deltaNumLines</c>, the term with the minimal MDP. This
+/// term becomes the first term of the next block and its MDP is the block key. This block key is
+/// added to the terms dictionary trie.
+/// </para>
+/// <para>
+/// We call dictionary the trie structure in memory, and block file the disk file containing the
+/// block lines, with one term and its corresponding term state details per line.
+/// </para>
+/// <para>
+/// When seeking a term, the dictionary seeks the floor leaf of the trie for the searched term and
+/// jumps to the corresponding file pointer in the block file. There, the block terms are scanned for
+/// the exact searched term.
+/// </para>
+/// <para>
+/// The terms inside a block do not need to share a prefix. Only the block key is used to find the
+/// block from the dictionary trie. And the block key is selected because it is the locally smallest
+/// MDP. This makes the dictionary trie very compact.
+/// </para>
+/// <para>
+/// An interesting property of the Uniform Split technique is the very linear balance between
+/// memory usage and lookup performance. By decreasing the target block size, the block scan becomes
+/// faster, and since there are more blocks, the dictionary trie memory usage increases.
+/// Additionally, small blocks are faster to read from disk. A good sweet spot for the target block
+/// size is 32 with delta of 3 (10%) (default values). This can be tuned in the constructor.
+/// </para>
+/// <para>
+/// There are additional optimizations:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Each block has a header that allows the lookup to jump directly to the middle term with a
+///       fast comparison. This reduces the linear scan by 2 for a small disk size increase.</description></item>
+/// <item><description>Each block term is incrementally encoded according to its previous term. This both reduces
+///       the disk size and speeds up the block scan.</description></item>
+/// <item><description>All term line details (the terms states) are written after all terms. This allows faster
+///       term scan without needing to decode the term states.</description></item>
+/// <item><description>All file pointers are base-encoded. Their value is relative to the block base file pointer
+///       (not to the previous file pointer), this allows to read the term state of any term
+///       independently.</description></item>
+/// </list>
+/// <para>
+/// Blocks can be compressed or encrypted with an optional <see cref="BlockEncoder"/> provided in the
+/// constructor.
+/// </para>
+/// <para>
+/// The <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see> contains all the term
+/// blocks for each field sequentially. It also contains the fields metadata at the end of the file.
+/// </para>
+/// <para>
+/// The <see cref="UniformSplitPostingsFormat.TERMS_DICTIONARY_EXTENSION">dictionary file</see> contains the
+/// trie (<c>Lucene.Util.Fst.FST</c> bytes) for each field sequentially.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class UniformSplitTermsWriter : FieldsConsumer
 {
     /// <summary>
@@ -45,17 +105,14 @@ public class UniformSplitTermsWriter : FieldsConsumer
     {
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.
-    ///     The parameters can be pre-validated with {@link #validateSettings(int, int)}. There is one
-    ///     term per block line, with its corresponding details ({@link
-    ///     lucene.index.TermState}).</param>
-    /// <param name = "deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
-    ///     greater than or equal to 0 and strictly less than {@code targetNumBlockLines}. The block
-    ///     size will be {@code targetNumBlockLines}+-{@code deltaNumLines}. The block size must always
-    ///     be less than or equal to {@link #MAX_NUM_BLOCK_LINES}.</param>
-    /// <param name = "blockEncoder">Optional block encoder, may be null if none. It can be used for compression
+    /// <param name="targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.
+    ///     The parameters can be pre-validated with <see cref="ValidateSettings(int, int)"/>. There is one
+    ///     term per block line, with its corresponding details (<c>lucene.index.TermState</c>).</param>
+    /// <param name="deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
+    ///     greater than or equal to 0 and strictly less than <c>targetNumBlockLines</c>. The block
+    ///     size will be <c>targetNumBlockLines</c>+-<c>deltaNumLines</c>. The block size must always
+    ///     be less than or equal to <see cref="MAX_NUM_BLOCK_LINES"/>.</param>
+    /// <param name="blockEncoder">Optional block encoder, may be null if none. It can be used for compression
     ///     or encryption.</param>
     protected UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, FieldMetadata.Serializer fieldMetadataWriter, string codecName, int versionCurrent, string termsBlocksExtension, string dictionaryExtension)
     {
@@ -89,14 +146,13 @@ public class UniformSplitTermsWriter : FieldsConsumer
     }
 
     /// <summary>
-    /// Validates the {@link #UniformSplitTermsWriter(PostingsWriterBase, SegmentWriteState, int, int,
-    /// BlockEncoder) constructor} settings.
+    /// Validates the <see cref="UniformSplitTermsWriter(PostingsWriterBase, SegmentWriteState, int, int, BlockEncoder)">constructor</see> settings.
     /// </summary>
-    /// <param name = "targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.</param>
-    /// <param name = "deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
-    ///     greater than or equal to 0 and strictly less than {@code targetNumBlockLines}.
-    ///     Additionally, {@code targetNumBlockLines} + {@code deltaNumLines} must be less than or
-    ///     equal to {@link #MAX_NUM_BLOCK_LINES}.</param>
+    /// <param name="targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.</param>
+    /// <param name="deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
+    ///     greater than or equal to 0 and strictly less than <c>targetNumBlockLines</c>.
+    ///     Additionally, <c>targetNumBlockLines</c> + <c>deltaNumLines</c> must be less than or
+    ///     equal to <see cref="MAX_NUM_BLOCK_LINES"/>.</param>
     internal static void ValidateSettings(int targetNumBlockLines, int deltaNumLines)
     {
         if (targetNumBlockLines <= 0)
@@ -205,10 +261,10 @@ public class UniformSplitTermsWriter : FieldsConsumer
     }
 
     /// <summary>
-    /// Writes the posting values for the current term in the given {@link TermsEnum} and updates the
-    /// {@link FieldMetadata} stats.
+    /// Writes the posting values for the current term in the given <see cref="TermsEnum"/> and updates the
+    /// <see cref="FieldMetadata"/> stats.
     /// </summary>
-    /// <returns>the written {@link BlockTermState}; or null if none.</returns>
+    /// <returns>the written <see cref="Lucene.Codecs.BlockTermState"/>; or null if none.</returns>
     protected virtual BlockTermState WritePostingLine(TermsEnum termsEnum, FieldMetadata fieldMetadata, NormsProducer normsProducer)
     {
         BlockTermState state = postingsWriter.WriteTerm(termsEnum.Term(), termsEnum, fieldMetadata.GetDocsSeen(), normsProducer);

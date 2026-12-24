@@ -4,6 +4,30 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Classic;
 
+/// <summary>
+/// <para>
+/// A grammar-based tokenizer constructed with JFlex
+/// </para>
+/// <para>
+/// This should be a good tokenizer for most European-language documents:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Splits words at punctuation characters, removing punctuation. However, a dot that's not
+///       followed by whitespace is considered part of a token.</description></item>
+/// <item><description>Splits words at hyphens, unless there's a number in the token, in which case the whole
+///       token is interpreted as a product number and is not split.</description></item>
+/// <item><description>Recognizes email addresses and internet hostnames as one token.</description></item>
+/// </list>
+/// <para>
+/// Many applications have specific tokenizer needs. If this tokenizer does not suit your
+/// application, please consider copying this source code directory to your project and maintaining
+/// your own grammar-based tokenizer.
+/// </para>
+/// <para>
+/// ClassicTokenizer was named StandardTokenizer in Lucene versions prior to 3.1. As of 3.1,
+/// <see cref="StandardTokenizer"/> implements Unicode text segmentation, as specified by UAX#29.
+/// </para>
+/// </summary>
 public sealed class ClassicTokenizer : Tokenizer
 {
     /// <summary>
@@ -49,19 +73,20 @@ public sealed class ClassicTokenizer : Tokenizer
         this.maxTokenLength = length;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setMaxTokenLength</remarks>
+    /// <seealso cref="SetMaxTokenLength"/>
     public int GetMaxTokenLength()
     {
         return maxTokenLength;
     }
 
     /// <summary>
-    /// Creates a new instance of the {@link ClassicTokenizer}. Attaches the <code>input</code> to the
+    /// <para>
+    /// Creates a new instance of the <see cref="Lucene.Analysis.Classic.ClassicTokenizer"/>. Attaches the <c>input</c> to the
     /// newly created JFlex scanner.
-    ///
-    /// <p>See http://issues.apache.org/jira/browse/LUCENE-1068
+    /// </para>
+    /// <para>
+    /// See http://issues.apache.org/jira/browse/LUCENE-1068
+    /// </para>
     /// </summary>
     public ClassicTokenizer()
     {
@@ -69,7 +94,7 @@ public sealed class ClassicTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new ClassicTokenizer with a given {@link org.apache.lucene.util.AttributeFactory}
+    /// Creates a new ClassicTokenizer with a given <c>Lucene.Util.AttributeFactory</c>
     /// </summary>
     public ClassicTokenizer(AttributeFactory factory) : base(factory)
     {

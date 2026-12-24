@@ -3,6 +3,20 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// <para>
+/// A Query wrapping a <see cref="ValueSource"/> that matches docs in which the values in the value source
+/// match a configured range. The score is the float value. This can be a slow query if run by itself
+/// since it must visit all docs; ideally it's combined with other queries. It's mostly a wrapper
+/// around <see cref="FunctionValues.GetRangeScorer(LeafReaderContext, string, string, bool, bool)"/>.
+/// </para>
+/// <para>
+/// A similar class is <c>org.apache.lucene.search.DocValuesRangeQuery</c> in the sandbox module.
+/// That one is constant scoring.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="FunctionQuery">(constant scoring)</seealso>
 public class FunctionRangeQuery : Query
 {
     private readonly ValueSource valueSource;

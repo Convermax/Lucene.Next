@@ -16,6 +16,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// This listener listens for every field configuration request and assign a <c>ConfigurationKeys.DATE_RESOLUTION</c> to the equivalent <see cref="FieldConfig"/> based on a defined map:
+/// fieldName -&gt; <see cref="Resolution"/> stored in <c>ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP</c>.
+/// </summary>
+/// <remarks>
+/// <para>See <c>ConfigurationKeys.DATE_RESOLUTION</c></para>
+/// <para>See <c>ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP</c></para>
+/// </remarks>
+/// <seealso cref="FieldConfig"/>
+/// <seealso cref="FieldConfigListener"/>
 public class FieldDateResolutionFCListener : FieldConfigListener
 {
     private readonly QueryConfigHandler config;

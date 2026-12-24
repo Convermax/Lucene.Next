@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="ConstantScoreQuery"/>
+/// </summary>
 public class ConstantScoreQueryBuilder : QueryBuilder
 {
     private readonly QueryBuilderFactory queryFactory;

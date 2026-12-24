@@ -1,11 +1,43 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Abstract base class for input from a file in a <see cref="Directory"/>. A random-access input stream.
+/// Used for all Lucene index input operations.
+/// </para>
+/// <para>
+/// <c>IndexInput</c> may only be used from one thread, because it is not thread safe (it keeps
+/// internal state like file position). To allow multithreaded use, every <c>IndexInput</c> instance
+/// must be cloned before it is used in another thread. Subclasses must therefore implement <c>Clone()</c>, returning a new <c>IndexInput</c> which operates on the same underlying resource, but
+/// positioned independently.
+/// </para>
+/// <para>
+/// <b>Warning:</b> Lucene never closes cloned <c>IndexInput</c>s, it will only call <c>Dispose()</c> on the original object.
+/// </para>
+/// <para>
+/// If you access the cloned IndexInput after closing the original object, any <c>readXXX</c> methods will throw <see cref="ObjectDisposedException"/>.
+/// </para>
+/// <para>
+/// If any read or seek goes beyond the end of the file, it will throw <see cref="EndOfStreamException"/>. If
+/// any read or seek throws an <see cref="IOException"/> (including <see cref="EndOfStreamException"/>), then the stream
+/// is in an undetermined state and it is recommended to close it.
+/// </para>
+/// <para>
+/// <b>Warning:</b> Casting an <c>IndexInput</c> directly to <see cref="RandomAccessInput"/> is not
+/// supported, although implementations may implement that interface. The only supported way to
+/// obtain <see cref="RandomAccessInput"/> is by calling <c>RandomAccessSlice(long, long)</c>, which
+/// always returns a <b>new</b> slice, independent from the original <c>IndexInput</c>. Casting the
+/// original input may modify the state of the <c>IndexInput</c> when doing random accesses and
+/// needs to be avoided.
+/// </para>
+/// </summary>
+/// <seealso cref="Directory"/>
 public abstract class IndexInput : DataInput, IDisposable
 {
     private readonly string resourceDescription;
     /// <summary>
     /// resourceDescription should be a non-null, opaque string describing this resource; it's returned
-    /// from {@link #toString}.
+    /// from <see cref="ToString"/>.
     /// </summary>
     protected IndexInput(string resourceDescription)
     {
@@ -24,25 +56,25 @@ public abstract class IndexInput : DataInput, IDisposable
     /// <summary>
     /// Returns the current position in this file, where the next read will occur.
     /// </summary>
-    /// <remarks>@see#seek(long)</remarks>
+    /// <seealso cref="Seek(long)"/>
     public abstract long GetFilePointer();
     /// <summary>
     /// Sets current position in this file, where the next read will occur. If this is beyond the end
-    /// of the file then this will throw {@link EOFException}. If this method throws any {@link
-    /// IOException} (including {@link EOFException}), then the stream is in an undetermined state and
+    /// of the file then this will throw <see cref="EndOfStreamException"/>. If this method throws any <see cref="IOException"/> (including <see cref="EndOfStreamException"/>), then the stream is in an undetermined state and
     /// it is recommended to close it.
     /// </summary>
-    /// <remarks>@see#getFilePointer()</remarks>
+    /// <seealso cref="GetFilePointer()"/>
     public abstract void Seek(long pos);
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p>Behavior is functionally equivalent to seeking to <code>getFilePointer() + numBytes</code>.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// Behavior is functionally equivalent to seeking to <c>getFilePointer() + numBytes</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>
-    /// @see#getFilePointer()
-    /// @see#seek(long)
-    /// </remarks>
+    /// <seealso cref="GetFilePointer()"/>
+    /// <seealso cref="Seek(long)"/>
     public override void SkipBytes(long numBytes)
     {
         if (numBytes < 0)
@@ -64,16 +96,19 @@ public abstract class IndexInput : DataInput, IDisposable
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p><b>Warning:</b> Lucene never closes cloned {@code IndexInput}s, it will only call {@link
-    /// #close()} on the original object.
-    ///
-    /// <p>If you access the cloned IndexInput after closing the original object, any <code>readXXX
-    /// </code> methods will throw {@link AlreadyClosedException}.
-    ///
-    /// <p>This method is NOT thread safe, so if the current {@code IndexInput} is being used by one
-    /// thread while {@code clone} is called by another, disaster could strike.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <b>Warning:</b> Lucene never closes cloned <c>IndexInput</c>s, it will only call <see cref="Dispose()"/> on the original object.
+    /// </para>
+    /// <para>
+    /// If you access the cloned IndexInput after closing the original object, any <c>readXXX</c> methods will throw <see cref="ObjectDisposedException"/>.
+    /// </para>
+    /// <para>
+    /// This method is NOT thread safe, so if the current <c>IndexInput</c> is being used by one
+    /// thread while <c>clone</c> is called by another, disaster could strike.
+    /// </para>
     /// </summary>
     public override IndexInput Clone()
     {
@@ -86,14 +121,18 @@ public abstract class IndexInput : DataInput, IDisposable
     /// </summary>
     public abstract IndexInput Slice(string sliceDescription, long offset, long length);
     /// <summary>
-    /// Create a slice with a new {@link IOContext}. This is typically used by {@link CompoundFormat}
-    /// implementations to modify the {@link IOContext} for specific files within the compound file.
-    ///
-    /// <p><b>NOTE</b>: only certain {@link IOContext} may be usable here, depending on how this
+    /// <para>
+    /// Create a slice with a new <see cref="IOContext"/>. This is typically used by <see cref="Lucene.Codecs.CompoundFormat"/>
+    /// implementations to modify the <see cref="IOContext"/> for specific files within the compound file.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: only certain <see cref="IOContext"/> may be usable here, depending on how this
     /// instance was opened.
-    ///
-    /// <p>The default implementation delegates to {@link #slice(String, long, long)} and ignores the
-    /// {@link IOContext}.
+    /// </para>
+    /// <para>
+    /// The default implementation delegates to <see cref="Slice(string, long, long)"/> and ignores the
+    /// <see cref="IOContext"/>.
+    /// </para>
     /// </summary>
     public virtual IndexInput Slice(string sliceDescription, long offset, long length, IOContext context)
     {
@@ -101,8 +140,7 @@ public abstract class IndexInput : DataInput, IDisposable
     }
 
     /// <summary>
-    /// Subclasses call this to get the String for resourceDescription of a slice of this {@code
-    /// IndexInput}.
+    /// Subclasses call this to get the String for resourceDescription of a slice of this <c>IndexInput</c>.
     /// </summary>
     protected virtual string GetFullSliceDescription(string sliceDescription)
     {
@@ -118,13 +156,14 @@ public abstract class IndexInput : DataInput, IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Creates a new random-access slice of this index input, independent from the original input with
-    /// the given offset and length. This is the only supported way to obtain a {@link
-    /// RandomAccessInput} from an {@code IndexInput}; casting an {@code IndexInput} directly to {@link
-    /// RandomAccessInput} is not supported.
-    ///
-    /// <p>The default implementation calls {@link #slice}, and if it doesn't support random access, it
+    /// the given offset and length. This is the only supported way to obtain a <see cref="RandomAccessInput"/> from an <c>IndexInput</c>; casting an <c>IndexInput</c> directly to <see cref="RandomAccessInput"/> is not supported.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="Slice(string, long, long)"/>, and if it doesn't support random access, it
     /// implements absolute reads as seek+read.
+    /// </para>
     /// </summary>
     public virtual RandomAccessInput RandomAccessSlice(long offset, long length)
     {
@@ -203,14 +242,17 @@ public abstract class IndexInput : DataInput, IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Optional method: Give a hint to this input that some bytes will be read in the near future.
     /// IndexInput implementations may take advantage of this hint to start fetching pages of data
     /// immediately from storage.
-    ///
-    /// <p>The default implementation is a no-op.
+    /// </para>
+    /// <para>
+    /// The default implementation is a no-op.
+    /// </para>
     /// </summary>
-    /// <param name = "offset">start offset</param>
-    /// <param name = "length">the number of bytes to prefetch</param>
+    /// <param name="offset">start offset</param>
+    /// <param name="length">the number of bytes to prefetch</param>
     /// <returns>true if prefetch actually prefetched something, hence user can benefit from deferring
     ///     reading the prefetched memory block.</returns>
     public virtual bool Prefetch(long offset, long length)
@@ -219,21 +261,27 @@ public abstract class IndexInput : DataInput, IDisposable
     }
 
     /// <summary>
-    /// Optional method: Updates the {@code IOContext} to specify a new read access pattern. IndexInput
+    /// <para>
+    /// Optional method: Updates the <c>IOContext</c> to specify a new read access pattern. IndexInput
     /// implementations may take advantage of this hint to optimize reads from storage.
-    ///
-    /// <p>The default implementation is a no-op.
+    /// </para>
+    /// <para>
+    /// The default implementation is a no-op.
+    /// </para>
     /// </summary>
     public virtual void UpdateIOContext(IOContext context)
     {
     }
 
     /// <summary>
-    /// Returns false if callers reading with the given {@code IOContext} should open the file again
+    /// <para>
+    /// Returns false if callers reading with the given <c>IOContext</c> should open the file again
     /// rather than read through this input. This is a hint based on the advice applied when this input
     /// was opened or sliced.
-    ///
-    /// <p>The default implementation returns {@code true}, so callers never open the file again.
+    /// </para>
+    /// <para>
+    /// The default implementation returns <c>true</c>, so callers never open the file again.
+    /// </para>
     /// </summary>
     public virtual bool IsEfficientFor(IOContext context)
     {
@@ -241,15 +289,19 @@ public abstract class IndexInput : DataInput, IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// Returns a hint whether all the contents of this input are resident in physical memory. It's a
     /// hint because the operating system may have paged out some of the data by the time this method
     /// returns. If the optional is true, then it's likely that the contents of this input are resident
     /// in physical memory. A value of false does not imply that the contents are not resident in
     /// physical memory. An empty optional is returned if it is not possible to determine.
-    ///
-    /// <p>This runs in linear time with the {@link #length()} of this input / page size.
-    ///
-    /// <p>The default implementation returns an empty optional.
+    /// </para>
+    /// <para>
+    /// This runs in linear time with the <see cref="Length()"/> of this input / page size.
+    /// </para>
+    /// <para>
+    /// The default implementation returns an empty optional.
+    /// </para>
     /// </summary>
     public virtual Optional<bool> IsLoaded()
     {

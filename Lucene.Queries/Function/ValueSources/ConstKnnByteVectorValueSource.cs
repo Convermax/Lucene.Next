@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Function that returns a constant byte vector value for every document.
+/// </summary>
 public class ConstKnnByteVectorValueSource : ValueSource
 {
     private readonly byte[] vector;

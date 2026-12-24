@@ -2,6 +2,18 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A holder of lazily-allocated, shared scratch buffers owned by <see cref="IndexingChain"/> and provided
+/// to per-field writers that need transient buffers during indexing.
+/// </para>
+/// <para>
+/// Because <see cref="IndexingChain"/> (and the <see cref="DocumentsWriterPerThread"/> it belongs to) indexes
+/// documents single-threadedly, these buffers are safe to reuse across all writers within the same
+/// chain. Callers must treat each buffer as transient scratch: fill it, drain it within the same
+/// call, and not retain a reference across calls.
+/// </para>
+/// </summary>
 internal sealed class SharedIndexingScratch
 {
     /// <summary>
@@ -21,10 +33,13 @@ internal sealed class SharedIndexingScratch
     }
 
     /// <summary>
+    /// <para>
     /// Returns the shared byte scratch buffer, allocating it on the first call and tracking its RAM
-    /// via the {@link Counter} supplied at construction.
-    ///
-    /// <p>Callers must treat the returned array as transient scratch.
+    /// via the <see cref="Counter"/> supplied at construction.
+    /// </para>
+    /// <para>
+    /// Callers must treat the returned array as transient scratch.
+    /// </para>
     /// </summary>
     internal byte[] BytesScratch()
     {
@@ -38,10 +53,13 @@ internal sealed class SharedIndexingScratch
     }
 
     /// <summary>
+    /// <para>
     /// Returns the shared int scratch buffer, allocating it on the first call and tracking its RAM via
-    /// the {@link Counter} supplied at construction.
-    ///
-    /// <p>Callers must treat the returned array as transient scratch.
+    /// the <see cref="Counter"/> supplied at construction.
+    /// </para>
+    /// <para>
+    /// Callers must treat the returned array as transient scratch.
+    /// </para>
     /// </summary>
     internal int[] IntsScratch()
     {

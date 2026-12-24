@@ -8,10 +8,19 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Finds all previously indexed geo points that comply the given <see cref="QueryRelation"/> with the
+/// specified array of <see cref="LatLonGeometry"/>.
+/// </para>
+/// <para>
+/// The field must be indexed using one or more <see cref="LatLonPoint"/> added per document.
+/// </para>
+/// </summary>
 internal sealed class LatLonPointQuery : SpatialQuery
 {
     /// <summary>
-    /// Creates a query that matches all indexed shapes to the provided array of {@link LatLonGeometry}
+    /// Creates a query that matches all indexed shapes to the provided array of <see cref="LatLonGeometry"/>
     /// </summary>
     internal LatLonPointQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometry(queryRelation, geometries))
     {

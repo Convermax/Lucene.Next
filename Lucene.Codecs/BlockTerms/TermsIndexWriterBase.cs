@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// Base class for terms index implementations to plug into <see cref="BlockTermsWriter"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="TermsIndexReaderBase"/>
 public abstract class TermsIndexWriterBase : IDisposable
 {
     /// <summary>

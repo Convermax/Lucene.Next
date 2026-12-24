@@ -19,7 +19,7 @@ internal enum WordContext
     /// </summary>
     COMPOUND_END,
     /// <summary>
-    /// The final root in a word with COMPOUNDRULE compounding. The difference to {@link #COMPOUND_END}
+    /// The final root in a word with COMPOUNDRULE compounding. The difference to <see cref="COMPOUND_END"/>
     /// is that this context doesn't require COMPOUNDFLAG/COMPOUNDEND flags, but allows ONLYINCOMPOUND.
     /// </summary>
     COMPOUND_RULE_END

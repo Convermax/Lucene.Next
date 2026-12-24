@@ -5,6 +5,33 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene103.BlockTree;
 
+/// <summary>
+/// <para>
+/// A block-based terms index and dictionary that assigns terms to variable length blocks according
+/// to how they share prefixes. The terms index is a prefix trie whose leaves are term blocks. The
+/// advantage of this approach is that seekExact is often able to determine a term cannot exist
+/// without doing any IO, and intersection with Automata is very fast. Note that this terms
+/// dictionary has its own fixed terms index (ie, it does not support a pluggable terms index
+/// implementation).
+/// </para>
+/// <para>
+/// <b>NOTE</b>: this terms dictionary supports min/maxItemsPerBlock during indexing to control
+/// how much memory the terms index uses.
+/// </para>
+/// <para>
+/// The data structure used by this implementation is very similar to a burst trie
+/// (http://citeseer.ist.psu.edu/viewdoc/summary?doi=10.1.1.18.3499), but with added logic to break
+/// up too-large blocks of all terms sharing a given prefix into smaller ones.
+/// </para>
+/// <para>
+/// Use <c>Lucene.Index.CheckIndex</c> with the <c>-verbose</c> option to see
+/// summary statistics on the blocks in the dictionary.
+/// </para>
+/// <para>
+/// See <see cref="Lucene103BlockTreeTermsWriter"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 {
     /// <summary>

@@ -5,6 +5,12 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene90;
 
+/// <summary>
+/// A compression mode that trades speed for compression ratio. Although compression and
+/// decompression might be slow, this compression mode should provide a good compression ratio. This
+/// mode might be interesting if/when your index size is much bigger than your OS cache.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks

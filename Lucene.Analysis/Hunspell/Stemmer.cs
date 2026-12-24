@@ -4,6 +4,11 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// Stemmer uses the affix rules declared in the Dictionary to generate one or more stems for a word.
+/// It conforms to the algorithm in the original hunspell algorithm, including recursive suffix
+/// stripping.
+/// </summary>
 internal sealed class Stemmer
 {
     private readonly Dictionary dictionary;
@@ -363,17 +368,14 @@ internal sealed class Stemmer
         return deduped;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "stem">the text of the found dictionary entry</param>
-    /// <param name = "formID">internal id of the dictionary entry, e.g. to be used in {@link
-    ///     Dictionary#hasFlag(int, char)}</param>
-    /// <param name = "morphDataId">the id of the custom morphological data (0 if none), to be used with
-    ///     {@link Dictionary#morphData}</param>
-    /// <param name = "outerPrefix">the id of the outer prefix applied to the stem, or -1 if none</param>
-    /// <param name = "innerPrefix">the id of the inner prefix applied to the stem, or -1 if none</param>
-    /// <param name = "outerSuffix">the id of the outer suffix applied to the stem, or -1 if none</param>
-    /// <param name = "innerSuffix">the id of the inner suffix applied to the stem, or -1 if none</param>
+    /// <param name="stem">the text of the found dictionary entry</param>
+    /// <param name="formID">internal id of the dictionary entry, e.g. to be used in <c>Dictionary{TKey, TValue}.HasFlag(int, char)</c></param>
+    /// <param name="morphDataId">the id of the custom morphological data (0 if none), to be used with
+    ///     <c>Dictionary.MorphData</c></param>
+    /// <param name="outerPrefix">the id of the outer prefix applied to the stem, or -1 if none</param>
+    /// <param name="innerPrefix">the id of the inner prefix applied to the stem, or -1 if none</param>
+    /// <param name="outerSuffix">the id of the outer suffix applied to the stem, or -1 if none</param>
+    /// <param name="innerSuffix">the id of the inner suffix applied to the stem, or -1 if none</param>
     /// <returns>whether the processing should be continued</returns>
     public delegate bool RootProcessor(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
 
@@ -428,11 +430,11 @@ internal sealed class Stemmer
 
     /// <summary>
     /// Generates a list of stems for the provided word. It's called recursively when applying affixes
-    /// one by one, setting {@code (inner/outer)(Suffix/Prefix)} parameters to non-negative values as
+    /// one by one, setting <c>(inner/outer)(Suffix/Prefix)</c> parameters to non-negative values as
     /// that happens.
     /// </summary>
-    /// <param name = "word">Word to generate the stems for</param>
-    /// <param name = "doPrefix">true if we should remove prefixes</param>
+    /// <param name="word">Word to generate the stems for</param>
+    /// <param name="doPrefix">true if we should remove prefixes</param>
     /// <returns>whether the processing should be continued</returns>
     internal bool RemoveAffixes(char[] word, int offset, int length, bool doPrefix, int outerPrefix, int innerPrefix, int outerSuffix, StemCandidateProcessor processor)
     {
@@ -621,14 +623,14 @@ internal sealed class Stemmer
 
     /// <summary>
     /// Applies the affix rule to the given word, producing a list of stems if any are found.
-    /// Non-negative {@code (inner/outer)(Suffix/Prefix)} parameters indicate the already applied
+    /// Non-negative <c>(inner/outer)(Suffix/Prefix)</c> parameters indicate the already applied
     /// affixes.
     /// </summary>
-    /// <param name = "word">Char array containing the word with the affix removed and the strip added</param>
-    /// <param name = "offset">where the word actually starts in the array</param>
-    /// <param name = "length">the length of the stripped word</param>
-    /// <param name = "affix">the id of the affix in {@link Dictionary#affixData}</param>
-    /// <param name = "prefix">true if we are removing a prefix (false if it's a suffix)</param>
+    /// <param name="word">Char array containing the word with the affix removed and the strip added</param>
+    /// <param name="offset">where the word actually starts in the array</param>
+    /// <param name="length">the length of the stripped word</param>
+    /// <param name="affix">the id of the affix in <c>Dictionary{TKey, TValue}.AffixData</c></param>
+    /// <param name="prefix">true if we are removing a prefix (false if it's a suffix)</param>
     /// <returns>whether the processing should be continued</returns>
     private bool ApplyAffix(char[] word, int offset, int length, int affix, bool prefix, int outerPrefix, int innerPrefix, int outerSuffix, StemCandidateProcessor processor)
     {

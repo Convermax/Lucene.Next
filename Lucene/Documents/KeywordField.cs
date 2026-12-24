@@ -4,6 +4,23 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Field that indexes a per-document String or <see cref="BytesRef"/> into an inverted index for fast
+/// filtering, stores values in a columnar fashion using <c>DocValuesType.SORTED_SET</c> doc values
+/// for sorting and faceting, and optionally stores values as stored fields for top-hits retrieval.
+/// This field does not support scoring: queries produce constant scores. If you need more
+/// fine-grained control you can use <see cref="StringField"/>, <see cref="SortedDocValuesField"/> or <see cref="SortedSetDocValuesField"/>, and <see cref="StoredField"/>.
+/// </para>
+/// <para>
+/// This field defines static factory methods for creating common query objects:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>NewExactQuery</c> for matching a value.</description></item>
+/// <item><description><c>NewSetQuery</c> for matching any of the values coming from a set.</description></item>
+/// <item><description><c>NewSortField</c> for matching a value.</description></item>
+/// </list>
+/// </summary>
 public class KeywordField : Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
@@ -25,10 +42,10 @@ public class KeywordField : Field
     /// <summary>
     /// Creates a new KeywordField.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">the BytesRef value</param>
-    /// <param name = "stored">whether to store the field</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="value">the BytesRef value</param>
+    /// <param name="stored">whether to store the field</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public KeywordField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = value;
@@ -45,10 +62,10 @@ public class KeywordField : Field
     /// <summary>
     /// Creates a new KeywordField from a String value, by indexing its UTF-8 representation.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "value">the BytesRef value</param>
-    /// <param name = "stored">whether to store the field</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="value">the BytesRef value</param>
+    /// <param name="stored">whether to store the field</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public KeywordField(string name, string value, Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = new BytesRef(value);
@@ -98,11 +115,11 @@ public class KeywordField : Field
     }
 
     /// <summary>
-    /// Create a query for matching an exact {@link BytesRef} value.
+    /// Create a query for matching an exact <see cref="BytesRef"/> value.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">exact value</param>
-    /// <exception cref = "NullPointerException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">exact value</param>
+    /// <exception cref="NullReferenceException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, BytesRef value)
     {
@@ -112,11 +129,11 @@ public class KeywordField : Field
     }
 
     /// <summary>
-    /// Create a query for matching an exact {@link String} value.
+    /// Create a query for matching an exact <see cref="string"/> value.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">exact value</param>
-    /// <exception cref = "NullPointerException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">exact value</param>
+    /// <exception cref="NullReferenceException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, string value)
     {
@@ -125,11 +142,11 @@ public class KeywordField : Field
     }
 
     /// <summary>
-    /// Create a query for matching any of a set of provided {@link BytesRef} values.
+    /// Create a query for matching any of a set of provided <see cref="BytesRef"/> values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">the set of values to match</param>
-    /// <exception cref = "NullPointerException">if {@code field} is null.</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">the set of values to match</param>
+    /// <exception cref="NullReferenceException">if <c>field</c> is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewSetQuery(string field, ICollection<BytesRef> values)
     {
@@ -139,11 +156,11 @@ public class KeywordField : Field
     }
 
     /// <summary>
-    /// Create a new {@link SortField} for {@link BytesRef} values.
+    /// Create a new <see cref="SortField"/> for <see cref="BytesRef"/> values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "reverse">true if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="reverse">true if natural order should be reversed.</param>
+    /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue)
     {
         Objects.RequireNonNull(field, "field must not be null");
@@ -152,11 +169,11 @@ public class KeywordField : Field
     }
 
     /// <summary>
-    /// Create a new {@link SortField} for {@link BytesRef} values.
+    /// Create a new <see cref="SortField"/> for <see cref="BytesRef"/> values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "reverse">true if natural order should be reversed.</param>
-    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="reverse">true if natural order should be reversed.</param>
+    /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedSetSelector.Type selector)
     {
         Objects.RequireNonNull(field, "field must not be null");

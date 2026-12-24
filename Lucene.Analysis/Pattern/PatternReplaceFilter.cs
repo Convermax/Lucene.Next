@@ -3,6 +3,17 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Pattern;
 
+/// <summary>
+/// <para>
+/// A TokenFilter which applies a Pattern to each token in the stream, replacing match occurrences
+/// with the specified replacement string.
+/// </para>
+/// <para>
+/// <b>Note:</b> Depending on the input and the pattern used and the input TokenStream, this
+/// TokenFilter may produce Tokens whose text is the empty string.
+/// </para>
+/// </summary>
+/// <remarks>See <c>Pattern</c></remarks>
 public sealed class PatternReplaceFilter : TokenFilter
 {
     private readonly string replacement;
@@ -14,13 +25,13 @@ public sealed class PatternReplaceFilter : TokenFilter
     /// <summary>
     /// Constructs an instance to replace either the first, or all occurrences
     /// </summary>
-    /// <param name = "in">the TokenStream to process</param>
-    /// <param name = "p">the patterm to apply to each Token</param>
-    /// <param name = "replacement">the "replacement string" to substitute, if null a blank string will be used.
+    /// <param name="in">the TokenStream to process</param>
+    /// <param name="p">the patterm to apply to each Token</param>
+    /// <param name="replacement">the "replacement string" to substitute, if null a blank string will be used.
     ///     Note that this is not the literal string that will be used, '$' and '\' have special
     ///     meaning.</param>
-    /// <param name = "all">if true, all matches will be replaced otherwise just the first match.</param>
-    /// <remarks>@seeMatcher#quoteReplacement</remarks>
+    /// <param name="all">if true, all matches will be replaced otherwise just the first match.</param>
+    /// <remarks>See <c>Matcher.QuoteReplacement</c></remarks>
     public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all) : this(@in, p, replacement, all, false)
     {
     }
@@ -28,14 +39,14 @@ public sealed class PatternReplaceFilter : TokenFilter
     /// <summary>
     /// Constructs an instance to replace either the first, or all occurrences
     /// </summary>
-    /// <param name = "in">the TokenStream to process</param>
-    /// <param name = "p">the patterm to apply to each Token</param>
-    /// <param name = "replacement">the "replacement string" to substitute, if null a blank string will be used.
+    /// <param name="in">the TokenStream to process</param>
+    /// <param name="p">the patterm to apply to each Token</param>
+    /// <param name="replacement">the "replacement string" to substitute, if null a blank string will be used.
     ///     Note that this is not the literal string that will be used, '$' and '\' have special
     ///     meaning.</param>
-    /// <param name = "all">if true, all matches will be replaced otherwise just the first match.</param>
-    /// <param name = "ignoreKeywords">if true, tokens with KeywordAttribute set to true will not be processed</param>
-    /// <remarks>@seeMatcher#quoteReplacement</remarks>
+    /// <param name="all">if true, all matches will be replaced otherwise just the first match.</param>
+    /// <param name="ignoreKeywords">if true, tokens with KeywordAttribute set to true will not be processed</param>
+    /// <remarks>See <c>Matcher.QuoteReplacement</c></remarks>
     public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all, bool ignoreKeywords) : base(@in)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));

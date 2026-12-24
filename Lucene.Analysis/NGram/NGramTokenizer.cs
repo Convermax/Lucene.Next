@@ -3,6 +3,78 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.NGram;
 
+/// <summary>
+/// <para>
+/// Tokenizes the input into n-grams of the given size(s).
+/// </para>
+/// <para>
+/// On the contrary to <see cref="NGramTokenFilter"/>, this class sets offsets so that characters
+/// between startOffset and endOffset in the original stream are the same as the term chars.
+/// </para>
+/// <para>
+/// For example, "abcde" would be tokenized as (minGram=2, maxGram=3):
+///
+/// <para><b>ngram tokens example</b></para>
+/// </para>
+/// <list type="table">
+/// <item>
+/// <term>Term</term>
+/// <description>ab</description>
+/// <description>abc</description>
+/// <description>bc</description>
+/// <description>bcd</description>
+/// <description>cd</description>
+/// <description>cde</description>
+/// <description>de</description>
+/// </item>
+/// <item>
+/// <term>Position increment</term>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// </item>
+/// <item>
+/// <term>Position length</term>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// <description>1</description>
+/// </item>
+/// <item>
+/// <term>Offsets</term>
+/// <description>[0,2[</description>
+/// <description>[0,3[</description>
+/// <description>[1,3[</description>
+/// <description>[1,4[</description>
+/// <description>[2,4[</description>
+/// <description>[2,5[</description>
+/// <description>[3,5[</description>
+/// </item>
+/// </list>
+/// <para>
+/// This tokenizer changed a lot in Lucene 4.4 in order to:
+/// </para>
+/// <list type="bullet">
+/// <item><description>tokenize in a streaming fashion to support streams which are larger than 1024 chars (limit
+///       of the previous version),</description></item>
+/// <item><description>count grams based on unicode code points instead of java chars (and never split in the
+///       middle of surrogate pairs),</description></item>
+/// <item><description>give the ability to pre-tokenize the stream before computing
+///       n-grams.</description></item>
+/// </list>
+/// <para>
+/// Additionally, this class doesn't trim trailing whitespaces and emits tokens in a different
+/// order, tokens are now emitted by increasing start offsets while they used to be emitted by
+/// increasing lengths (which prevented from supporting large input streams).
+/// </para>
+/// </summary>
 public class NGramTokenizer : Tokenizer
 {
     public static readonly int DEFAULT_MIN_NGRAM_SIZE = 1;
@@ -56,9 +128,9 @@ public class NGramTokenizer : Tokenizer
     /// <summary>
     /// Creates NGramTokenizer with given min and max n-grams.
     /// </summary>
-    /// <param name = "factory">{@link org.apache.lucene.util.AttributeFactory} to use</param>
-    /// <param name = "minGram">the smallest n-gram to generate</param>
-    /// <param name = "maxGram">the largest n-gram to generate</param>
+    /// <param name="factory"><c>Lucene.Util.AttributeFactory</c> to use</param>
+    /// <param name="minGram">the smallest n-gram to generate</param>
+    /// <param name="maxGram">the largest n-gram to generate</param>
     public NGramTokenizer(AttributeFactory factory, int minGram, int maxGram) : this(factory, minGram, maxGram, false)
     {
     }

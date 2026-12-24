@@ -4,6 +4,10 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.CharFilters;
 
+/// <summary>
+/// Holds a map of String input to String output, to be used with <see cref="MappingCharFilter"/>. Use the
+/// <c>Builder</c> to create this.
+/// </summary>
 public class NormalizeCharMap
 {
     internal readonly FST<CharsRef> map;
@@ -46,22 +50,25 @@ public class NormalizeCharMap
     }
 
     /// <summary>
+    /// <para>
     /// Builds an NormalizeCharMap.
-    ///
-    /// <p>Call add() until you have added all the mappings, then call build() to get a
+    /// </para>
+    /// <para>
+    /// Call add() until you have added all the mappings, then call build() to get a
     /// NormalizeCharMap
+    /// </para>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Builder
     {
         private readonly IDictionary<string, string> pendingPairs = new TreeMap<string, string>();
         /// <summary>
-        /// Records a replacement to be applied to the input stream. Whenever <code>singleMatch</code>
-        /// occurs in the input, it will be replaced with <code>replacement</code>.
+        /// Records a replacement to be applied to the input stream. Whenever <c>singleMatch</c>
+        /// occurs in the input, it will be replaced with <c>replacement</c>.
         /// </summary>
-        /// <param name = "match">input String to be replaced</param>
-        /// <param name = "replacement">output String</param>
-        /// <exception cref = "IllegalArgumentException">if <code>match</code> is the empty string, or was already
+        /// <param name="match">input String to be replaced</param>
+        /// <param name="replacement">output String</param>
+        /// <exception cref="ArgumentException">if <c>match</c> is the empty string, or was already
         ///     previously added</exception>
         public virtual void Add(string match, string replacement)
         {
@@ -77,7 +84,7 @@ public class NormalizeCharMap
         }
 
         /// <summary>
-        /// Builds the NormalizeCharMap; call this once you are done calling {@link #add}.
+        /// Builds the NormalizeCharMap; call this once you are done calling <see cref="Add"/>.
         /// </summary>
         public virtual NormalizeCharMap Build()
         {

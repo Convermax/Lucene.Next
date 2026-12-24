@@ -2,6 +2,9 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Id;
 
+/// <summary>
+/// A <see cref="Lucene.Analysis.TokenFilter"/> that applies <see cref="IndonesianStemmer"/> to stem Indonesian words.
+/// </summary>
 public sealed class IndonesianStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
@@ -9,17 +12,20 @@ public sealed class IndonesianStemFilter : TokenFilter
     private readonly IndonesianStemmer stemmer = new IndonesianStemmer();
     private readonly bool stemDerivational;
     /// <summary>
-    /// Calls {@link #IndonesianStemFilter(TokenStream, boolean) IndonesianStemFilter(input, true)}
+    /// Calls <see cref="IndonesianStemFilter(TokenStream, bool)">IndonesianStemFilter(input, true)</see>
     /// </summary>
     public IndonesianStemFilter(TokenStream input) : this(input, true)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Create a new IndonesianStemFilter.
-    ///
-    /// <p>If <code>stemDerivational</code> is false, only inflectional suffixes (particles and
+    /// </para>
+    /// <para>
+    /// If <c>stemDerivational</c> is false, only inflectional suffixes (particles and
     /// possessive pronouns) are stemmed.
+    /// </para>
     /// </summary>
     public IndonesianStemFilter(TokenStream input, bool stemDerivational) : base(input)
     {

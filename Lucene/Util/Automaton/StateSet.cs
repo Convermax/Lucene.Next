@@ -2,6 +2,10 @@ using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// A thin wrapper of <see cref="IntIntHashMap"/> Maps from state in integer representation to its
+/// reference count Whenever the count of a state is 0, that state will be removed from the set
+/// </summary>
 internal sealed class StateSet : IntSet
 {
     private readonly IntIntHashMap inner;

@@ -2,10 +2,16 @@ using System.Collections;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A priority queue of DocIdSetIterators that orders by current doc ID. This specialization is
+/// needed over <c>PriorityQueue</c> because the pluggable comparison function makes the rebalancing
+/// quite slow.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
 {
     /// <summary>
-    /// Create a {@link DisiPriorityQueue} of the given maximum size.
+    /// Create a <see cref="DisiPriorityQueue"/> of the given maximum size.
     /// </summary>
     public static DisiPriorityQueue OfMaxSize(int maxSize)
     {
@@ -36,7 +42,7 @@ public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
     /// </summary>
     public abstract DisiWrapper TopList();
     /// <summary>
-    /// Add a {@link DisiWrapper} to this queue and return the top entry.
+    /// Add a <see cref="DisiWrapper"/> to this queue and return the top entry.
     /// </summary>
     public abstract DisiWrapper Add(DisiWrapper entry);
     /// <summary>

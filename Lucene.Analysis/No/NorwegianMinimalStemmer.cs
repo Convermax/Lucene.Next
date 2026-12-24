@@ -3,6 +3,14 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.No;
 
+/// <summary>
+/// <para>
+/// Minimal Stemmer for Norwegian Bokmål (no-nb) and Nynorsk (no-nn)
+/// </para>
+/// <para>
+/// Stems known plural forms for Norwegian nouns only, together with genitiv -s
+/// </para>
+/// </summary>
 internal class NorwegianMinimalStemmer
 {
     internal readonly bool useBokmaal;
@@ -10,8 +18,7 @@ internal class NorwegianMinimalStemmer
     /// <summary>
     /// Creates a new NorwegianMinimalStemmer
     /// </summary>
-    /// <param name = "flags">set to {@link NorwegianLightStemmer#BOKMAAL}, {@link
-    ///     NorwegianLightStemmer#NYNORSK}, or both.</param>
+    /// <param name="flags">set to <see cref="NorwegianLightStemmer.BOKMAAL"/>, <see cref="NorwegianLightStemmer.NYNORSK"/>, or both.</param>
     internal NorwegianMinimalStemmer(int flags)
     {
         if (flags <= 0 || flags > BOKMAAL + NYNORSK)

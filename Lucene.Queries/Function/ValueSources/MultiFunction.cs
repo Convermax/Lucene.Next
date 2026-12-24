@@ -4,6 +4,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Abstract parent class for <see cref="Lucene.Queries.Function.ValueSource"/> implementations that wrap multiple ValueSources and
+/// apply their own logic.
+/// </summary>
 public abstract class MultiFunction : ValueSource
 {
     protected readonly IList<ValueSource> sources;
@@ -19,9 +23,9 @@ public abstract class MultiFunction : ValueSource
     }
 
     /// <summary>
-    /// Helper utility for {@link FunctionValues}
+    /// Helper utility for <see cref="Lucene.Queries.Function.FunctionValues"/>
     /// </summary>
-    /// <returns>true if <em>all</em> of the specified <code>values</code> {@link FunctionValues#exists}
+    /// <returns>true if <i>all</i> of the specified <c>values</c> <see cref="Lucene.Queries.Function.FunctionValues.Exists"/>
     ///     for the specified doc, else false.</returns>
     public static bool AllExists(int doc, FunctionValues[] values)
     {
@@ -37,9 +41,9 @@ public abstract class MultiFunction : ValueSource
     }
 
     /// <summary>
-    /// Helper utility for {@link FunctionValues}
+    /// Helper utility for <see cref="Lucene.Queries.Function.FunctionValues"/>
     /// </summary>
-    /// <returns>true if <em>any</em> of the specified <code>values</code> {@link FunctionValues#exists}
+    /// <returns>true if <i>any</i> of the specified <c>values</c> <see cref="Lucene.Queries.Function.FunctionValues.Exists"/>
     ///     for the specified doc, else false.</returns>
     public static bool AnyExists(int doc, FunctionValues[] values)
     {
@@ -55,24 +59,22 @@ public abstract class MultiFunction : ValueSource
     }
 
     /// <summary>
-    /// Equivalent to the {@code FunctionValues[]} method with the same name, but optimized for dealing
+    /// Equivalent to the <c>FunctionValues[]</c> method with the same name, but optimized for dealing
     /// with exactly 2 arguments.
     /// </summary>
-    /// <returns>true if <em>both</em> of the specified <code>values</code> {@link
-    ///     FunctionValues#exists} for the specified doc, else false.</returns>
-    /// <remarks>@see#anyExists(int,FunctionValues[])</remarks>
+    /// <returns>true if <i>both</i> of the specified <c>values</c> <see cref="Lucene.Queries.Function.FunctionValues.Exists"/> for the specified doc, else false.</returns>
+    /// <seealso cref="AnyExists(int, FunctionValues[])"/>
     public static bool AllExists(int doc, FunctionValues values1, FunctionValues values2)
     {
         return values1.Exists(doc) && values2.Exists(doc);
     }
 
     /// <summary>
-    /// Equivalent to the {@code FunctionValues[]} method with the same name, but optimized for dealing
+    /// Equivalent to the <c>FunctionValues[]</c> method with the same name, but optimized for dealing
     /// with exactly 2 arguments.
     /// </summary>
-    /// <returns>true if <em>either</em> of the specified <code>values</code> {@link
-    ///     FunctionValues#exists} for the specified doc, else false.</returns>
-    /// <remarks>@see#anyExists(int,FunctionValues[])</remarks>
+    /// <returns>true if <i>either</i> of the specified <c>values</c> <see cref="Lucene.Queries.Function.FunctionValues.Exists"/> for the specified doc, else false.</returns>
+    /// <seealso cref="AnyExists(int, FunctionValues[])"/>
     public static bool AnyExists(int doc, FunctionValues values1, FunctionValues values2)
     {
         return values1.Exists(doc) || values2.Exists(doc);

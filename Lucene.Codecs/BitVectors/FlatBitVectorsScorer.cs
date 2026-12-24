@@ -5,6 +5,9 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.BitVectors;
 
+/// <summary>
+/// A bit vector scorer for scoring byte vectors.
+/// </summary>
 public class FlatBitVectorsScorer : FlatVectorsScorer
 {
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)

@@ -1,5 +1,9 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Pair of states.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class StatePair
 {
     // only mike knows what it does (do not expose)
@@ -34,8 +38,8 @@ public class StatePair
     /// <summary>
     /// Checks for equality.
     /// </summary>
-    /// <param name = "obj">object to compare with</param>
-    /// <returns>true if <code>obj</code> represents the same pair of states as this pair</returns>
+    /// <param name="obj">object to compare with</param>
+    /// <returns>true if <c>obj</c> represents the same pair of states as this pair</returns>
     public override bool Equals(object obj)
     {
         if (obj is StatePair p)

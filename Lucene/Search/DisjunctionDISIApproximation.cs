@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="DocIdSetIterator"/> which is a disjunction of the approximations of the provided
+/// iterators.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 {
     // Doc ID window that a single #intoArray call loads at a time. It matches

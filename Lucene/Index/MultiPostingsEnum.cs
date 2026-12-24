@@ -2,6 +2,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Exposes <see cref="PostingsEnum"/>, merged from <see cref="PostingsEnum"/> API of sub-segments.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class MultiPostingsEnum : PostingsEnum
 {
     private readonly MultiTermsEnum parent;
@@ -15,8 +19,8 @@ public sealed class MultiPostingsEnum : PostingsEnum
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    /// <param name = "parent">The {@link MultiTermsEnum} that created us.</param>
-    /// <param name = "subReaderCount">How many sub-readers are being merged.</param>
+    /// <param name="parent">The <see cref="MultiTermsEnum"/> that created us.</param>
+    /// <param name="subReaderCount">How many sub-readers are being merged.</param>
     public MultiPostingsEnum(MultiTermsEnum parent, int subReaderCount)
     {
         this.parent = parent;
@@ -29,7 +33,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     }
 
     /// <summary>
-    /// Returns {@code true} if this instance can be reused by the provided {@link MultiTermsEnum}.
+    /// Returns <c>true</c> if this instance can be reused by the provided <see cref="MultiTermsEnum"/>.
     /// </summary>
     public bool CanReuse(MultiTermsEnum parent)
     {
@@ -57,7 +61,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     /// <summary>
     /// How many sub-readers we are merging.
     /// </summary>
-    /// <remarks>@see#getSubs</remarks>
+    /// <seealso cref="GetSubs"/>
     public int GetNumSubs()
     {
         return numSubs;
@@ -176,16 +180,16 @@ public sealed class MultiPostingsEnum : PostingsEnum
 
     // TODO: implement bulk read more efficiently than super
     /// <summary>
-    /// Holds a {@link PostingsEnum} along with the corresponding {@link ReaderSlice}.
+    /// Holds a <see cref="PostingsEnum"/> along with the corresponding <see cref="ReaderSlice"/>.
     /// </summary>
     public sealed class EnumWithSlice
     {
         /// <summary>
-        /// {@link PostingsEnum} for this sub-reader.
+        /// <see cref="PostingsEnum"/> for this sub-reader.
         /// </summary>
         public PostingsEnum postingsEnum;
         /// <summary>
-        /// {@link ReaderSlice} describing how this sub-reader fits into the composite reader.
+        /// <see cref="ReaderSlice"/> describing how this sub-reader fits into the composite reader.
         /// </summary>
         public ReaderSlice slice;
         internal EnumWithSlice()

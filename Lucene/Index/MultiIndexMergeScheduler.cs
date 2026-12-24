@@ -2,6 +2,22 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Multi-index or multi-tenant merge scheduling.
+/// </para>
+/// <para>
+/// MultiIndexMergeScheduler builds on existing functionality in ConcurrentMergeScheduler by
+/// automatically tracking merge sources and merge threads and the index Directory that each applies
+/// to, and then shunting all of them into a single ConcurrentMergeScheduler instance.
+/// </para>
+/// <para>
+/// The multi-tenant merge scheduling can be used easily by creating a MultiIndexMergeScheduler
+/// instance for each index and then using each instance normally, the same way you would use a lone
+/// ConcurrentMergeScheduler.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class MultiIndexMergeScheduler : MergeScheduler
 {
     private readonly Directory directory;
@@ -69,13 +85,17 @@ internal class MultiIndexMergeScheduler : MergeScheduler
     }
 
     /// <summary>
+    /// <para>
     /// CombinedMergeScheduler is used internally by MultiIndexMergeScheduler to balance resources
     /// across multiple indices. Normally you don't need to use this.
-    ///
-    /// <p>For testing purposes, or if partitioning of tenants into groups is needed for some reason, a
+    /// </para>
+    /// <para>
+    /// For testing purposes, or if partitioning of tenants into groups is needed for some reason, a
     /// CombinedMergeScheduler can be provided to the MultiIndexMergeScheduler constructor.
-    ///
-    /// <p>CombinedMergeScheduler should <b><i>not</i></b> be passed directly to IndexWriter.
+    /// </para>
+    /// <para>
+    /// CombinedMergeScheduler should <b><i>not</i></b> be passed directly to IndexWriter.
+    /// </para>
     /// </summary>
     internal class CombinedMergeScheduler : ConcurrentMergeScheduler
     {

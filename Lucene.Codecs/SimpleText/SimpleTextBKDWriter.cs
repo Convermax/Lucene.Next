@@ -8,6 +8,9 @@ using static Lucene.Index.PointValues;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// Forked from <see cref="BKDWriter"/> and simplified/specialized for SimpleText's usage
+/// </summary>
 internal sealed class SimpleTextBKDWriter : IDisposable
 {
     public static readonly string CODEC_NAME = "BKD";
@@ -156,8 +159,8 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     }
 
     /// <summary>
-    /// Write a field from a {@link MutablePointTree}. This way of writing points is faster than
-    /// regular writes with {@link BKDWriter#add} since there is opportunity for reordering points
+    /// Write a field from a <see cref="Lucene.Codecs.MutablePointTree"/>. This way of writing points is faster than
+    /// regular writes with <c>BKDWriter.Add</c> since there is opportunity for reordering points
     /// before writing them to disk. This method does not use transient disk in order to reorder
     /// points.
     /// </summary>
@@ -485,7 +488,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     }
 
     /// <summary>
-    /// Writes the BKD tree to the provided {@link IndexOutput} and returns the file offset where index
+    /// Writes the BKD tree to the provided <see cref="IndexOutput"/> and returns the file offset where index
     /// was written.
     /// </summary>
     public long Finish(IndexOutput @out)

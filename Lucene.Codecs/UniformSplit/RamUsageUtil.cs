@@ -4,6 +4,10 @@ using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// Utility methods to estimate the RAM usage of objects. It relies on <see cref="RamUsageEstimator"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class RamUsageUtil
 {
     private static readonly long BYTES_REF_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRef));

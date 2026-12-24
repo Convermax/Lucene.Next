@@ -13,6 +13,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="AnyQueryNode"/> represents an ANY operator performed on a list of nodes.
+/// </summary>
 public class AnyQueryNode : AndQueryNode
 {
     private ICharSequence field;

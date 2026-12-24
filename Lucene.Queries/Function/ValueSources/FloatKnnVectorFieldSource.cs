@@ -3,6 +3,9 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// An implementation for retrieving <see cref="Lucene.Queries.Function.FunctionValues"/> instances for float knn vectors fields.
+/// </summary>
 public class FloatKnnVectorFieldSource : ValueSource
 {
     private readonly string fieldName;

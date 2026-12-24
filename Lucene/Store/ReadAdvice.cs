@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Advice regarding the read access pattern.
+/// </summary>
 public enum ReadAdvice
 {
     /// <summary>
@@ -8,9 +11,8 @@ public enum ReadAdvice
     /// </summary>
     NORMAL,
     /// <summary>
-    /// Data is expected to be read in a random-access fashion, either by {@link IndexInput#seek(long)
-    /// seeking} often and reading relatively short sequences of bytes at once, or by reading data
-    /// through the {@link RandomAccessInput} abstraction in random order.
+    /// Data is expected to be read in a random-access fashion, either by <see cref="IndexInput.Seek(long)">seeking</see> often and reading relatively short sequences of bytes at once, or by reading data
+    /// through the <see cref="RandomAccessInput"/> abstraction in random order.
     /// </summary>
     RANDOM,
     /// <summary>

@@ -1,17 +1,36 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// An interprocess mutex lock.
+/// </para>
+/// <para>
+/// Typical use might look like:
+/// </para>
+/// <code>
+///   try (final Lock lock = directory.obtainLock("my.lock")) {
+///     // ... code to execute while locked ...
+///   }
+/// </code>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="Directory.ObtainLock(string)"/>
 public abstract class Lock : IDisposable
 {
     /// <summary>
+    /// <para>
     /// Releases exclusive access.
-    ///
-    /// <p>Note that exceptions thrown from close may require human intervention, as it may mean the
+    /// </para>
+    /// <para>
+    /// Note that exceptions thrown from close may require human intervention, as it may mean the
     /// lock was no longer valid, or that fs permissions prevent removal of the lock file, or other
     /// reasons.
-    ///
-    /// <p>{@inheritDoc}
+    /// </para>
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
     /// </summary>
-    /// <exception cref = "LockReleaseFailedException">optional specific exception) if the lock could not be
+    /// <exception cref="LockReleaseFailedException">optional specific exception) if the lock could not be
     ///     properly released.</exception>
     public abstract void Dispose();
     /// <summary>

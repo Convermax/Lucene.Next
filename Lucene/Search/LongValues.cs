@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Per-segment, per-document long values, which can be calculated at search-time
+/// </summary>
 public abstract class LongValues
 {
     /// <summary>

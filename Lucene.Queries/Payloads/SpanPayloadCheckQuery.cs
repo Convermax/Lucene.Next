@@ -7,6 +7,9 @@ using static Lucene.Queries.Spans.FilterSpans;
 
 namespace Lucene.Queries.Payloads;
 
+/// <summary>
+/// Only return those matches that have a specific payload at the given position.
+/// </summary>
 public class SpanPayloadCheckQuery : SpanQuery
 {
     protected readonly IList<BytesRef> payloadToMatch;
@@ -59,20 +62,16 @@ public class SpanPayloadCheckQuery : SpanQuery
         LTE
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "match">The underlying {@link SpanQuery} to check</param>
-    /// <param name = "payloadToMatch">The {@link java.util.List} of payloads to match</param>
+    /// <param name="match">The underlying <see cref="SpanQuery"/> to check</param>
+    /// <param name="payloadToMatch">The <see cref="IList{T}"/> of payloads to match</param>
     public SpanPayloadCheckQuery(SpanQuery match, IList<BytesRef> payloadToMatch) : this(match, payloadToMatch, PayloadType.STRING, MatchOperation.EQ)
     {
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "match">The underlying {@link SpanQuery} to check</param>
-    /// <param name = "payloadToMatch">The {@link java.util.List} of payloads to match</param>
-    /// <param name = "operation">The equality check, lt, lte, gt, gte, or eq. Defaults to eq for equals)</param>
-    /// <param name = "payloadType">specify if the format of the bytes in the payload (String, Integer, or
+    /// <param name="match">The underlying <see cref="SpanQuery"/> to check</param>
+    /// <param name="payloadToMatch">The <see cref="IList{T}"/> of payloads to match</param>
+    /// <param name="operation">The equality check, lt, lte, gt, gte, or eq. Defaults to eq for equals)</param>
+    /// <param name="payloadType">specify if the format of the bytes in the payload (String, Integer, or
     ///     Float)</param>
     public SpanPayloadCheckQuery(SpanQuery match, IList<BytesRef> payloadToMatch, PayloadType payloadType, MatchOperation operation)
     {

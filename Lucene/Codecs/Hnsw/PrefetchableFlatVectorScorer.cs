@@ -4,10 +4,29 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Codecs.Hnsw;
 
+/// <summary>
+/// <para>
+/// A <see cref="FlatVectorsScorer"/> wrapper that enables prefetching of vector data before scoring.
+/// </para>
+/// <para>
+/// This implementation demonstrates how to use prefetch operations with KNN search to preload
+/// vectors into memory before distance computations, potentially improving performance by reducing
+/// memory access latency during bulk scoring operations.
+/// </para>
+/// <para>
+/// The prefetching occurs in <see cref="Lucene.Codecs.Hnsw.PrefetchableFlatVectorScorer.PrefetchableRandomVectorScorer.BulkScore"/> before delegating
+/// to the underlying scorer.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class PrefetchableFlatVectorScorer : FlatVectorsScorer
 {
     private readonly FlatVectorsScorer flatVectorsScorer;
 
+    /// <summary>
+    /// Constructs a new prefetchable scorer wrapper.
+    /// </summary>
+    /// <param name="flatVectorsScorer">the underlying scorer to delegate to</param>
     public PrefetchableFlatVectorScorer(FlatVectorsScorer flatVectorsScorer)
     {
         this.flatVectorsScorer = flatVectorsScorer;
@@ -44,11 +63,20 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         return "PrefetchableFlatVectorScorer()";
     }
 
+    /// <summary>
+    /// A supplier that wraps another <see cref="RandomVectorScorerSupplier"/> to provide prefetchable
+    /// scorers.
+    /// </summary>
     internal class PrefetchableRandomVectorScorerSupplier : RandomVectorScorerSupplier
     {
         private readonly RandomVectorScorerSupplier randomVectorScorerSupplier;
         private readonly KnnVectorValues vectorValues;
 
+        /// <summary>
+        /// Constructs a new prefetchable scorer supplier.
+        /// </summary>
+        /// <param name="randomVectorScorerSupplier">the underlying scorer supplier to delegate to</param>
+        /// <param name="vectorValues">the vector values for prefetching</param>
         public PrefetchableRandomVectorScorerSupplier(RandomVectorScorerSupplier randomVectorScorerSupplier, KnnVectorValues vectorValues)
         {
             this.randomVectorScorerSupplier = randomVectorScorerSupplier;
@@ -66,10 +94,22 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         }
     }
 
+    /// <summary>
+    /// <para>
+    /// A <see cref="RandomVectorScorer"/> that prefetches vector data before bulk scoring operations.
+    /// </para>
+    /// <para>
+    /// This scorer delegates all operations to an underlying scorer, but intercepts <c>BulkScore</c> to prefetch the required vectors before scoring.
+    /// </para>
+    /// </summary>
     internal class PrefetchableRandomVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer, RandomVectorScorer
     {
         private readonly RandomVectorScorer.AbstractRandomVectorScorer @delegate;
 
+        /// <summary>
+        /// Constructs a new prefetchable random vector scorer.
+        /// </summary>
+        /// <param name="delegate">the underlying scorer to delegate to</param>
         public PrefetchableRandomVectorScorer(RandomVectorScorer.AbstractRandomVectorScorer @delegate)
             : base(@delegate.Values())
         {
@@ -81,6 +121,20 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
             return @delegate.Score(node);
         }
 
+        /// <summary>
+        /// <para>
+        /// Scores multiple nodes with prefetching optimization.
+        /// </para>
+        /// <para>
+        /// Prefetches vector data before delegating to the underlying scorer for improved
+        /// performance.
+        /// </para>
+        /// </summary>
+        /// <param name="nodes">array of node ordinals to score</param>
+        /// <param name="scores">output array for computed scores</param>
+        /// <param name="numNodes">number of nodes to score</param>
+        /// <returns>the maximum score computed</returns>
+        /// <exception cref="IOException">if an I/O error occurs</exception>
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
             Values().Prefetch(nodes, numNodes);
@@ -108,10 +162,24 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         }
     }
 
+    /// <summary>
+    /// <para>
+    /// An updateable random vector scorer that prefetches vector data before bulk scoring.
+    /// </para>
+    /// <para>
+    /// This scorer wraps an <see cref="UpdateableRandomVectorScorer"/> and adds prefetching capability to
+    /// improve performance during bulk scoring operations.
+    /// </para>
+    /// </summary>
     internal class PrefetchableUpdatableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer, UpdateableRandomVectorScorer
     {
         private readonly UpdateableRandomVectorScorer @delegate;
 
+        /// <summary>
+        /// Constructs a new prefetchable updateable scorer.
+        /// </summary>
+        /// <param name="delegate">the underlying scorer to delegate to</param>
+        /// <param name="vectorValues">the vector values for prefetching</param>
         internal PrefetchableUpdatableRandomVectorScorer(UpdateableRandomVectorScorer @delegate, KnnVectorValues vectorValues)
             : base(vectorValues)
         {
@@ -128,6 +196,19 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
             return @delegate.Score(node);
         }
 
+        /// <summary>
+        /// <para>
+        /// Scores multiple nodes with prefetching optimization.
+        /// </para>
+        /// <para>
+        /// Prefetches vector data before performing bulk scoring.
+        /// </para>
+        /// </summary>
+        /// <param name="nodes">array of node ordinals to score</param>
+        /// <param name="scores">output array for computed scores</param>
+        /// <param name="numNodes">number of nodes to score</param>
+        /// <returns>the maximum score computed</returns>
+        /// <exception cref="IOException">if an I/O error occurs</exception>
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
             Values().Prefetch(nodes, numNodes);

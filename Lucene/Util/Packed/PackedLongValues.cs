@@ -3,6 +3,9 @@ using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Utility class to compress integers into a <c>LongValues</c> instance.
+/// </summary>
 public class PackedLongValues : LongValues, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
@@ -12,23 +15,21 @@ public class PackedLongValues : LongValues, Accountable
     // since their goal is to try to have small numbers of bits per value
     internal static readonly int MAX_PAGE_SIZE = 1 << 20;
     /// <summary>
-    /// Return a new {@link Builder} that will compress efficiently positive integers.
+    /// Return a new <see cref="Builder"/> that will compress efficiently positive integers.
     /// </summary>
     public static PackedLongValues.Builder PackedBuilder(int pageSize, float acceptableOverheadRatio)
     {
         return new PackedLongValues.Builder(pageSize, acceptableOverheadRatio);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#packedBuilder(int, float)</remarks>
+    /// <seealso cref="PackedBuilder(int, float)"/>
     public static PackedLongValues.Builder PackedBuilder(float acceptableOverheadRatio)
     {
         return PackedBuilder(DEFAULT_PAGE_SIZE, acceptableOverheadRatio);
     }
 
     /// <summary>
-    /// Return a new {@link Builder} that will compress efficiently integers that are close to each
+    /// Return a new <see cref="Builder"/> that will compress efficiently integers that are close to each
     /// other.
     /// </summary>
     public static PackedLongValues.Builder DeltaPackedBuilder(int pageSize, float acceptableOverheadRatio)
@@ -36,16 +37,14 @@ public class PackedLongValues : LongValues, Accountable
         return new DeltaPackedLongValues.Builder(pageSize, acceptableOverheadRatio);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#deltaPackedBuilder(int, float)</remarks>
+    /// <seealso cref="DeltaPackedBuilder(int, float)"/>
     public static PackedLongValues.Builder DeltaPackedBuilder(float acceptableOverheadRatio)
     {
         return DeltaPackedBuilder(DEFAULT_PAGE_SIZE, acceptableOverheadRatio);
     }
 
     /// <summary>
-    /// Return a new {@link Builder} that will compress efficiently integers that would be a monotonic
+    /// Return a new <see cref="Builder"/> that will compress efficiently integers that would be a monotonic
     /// function of their index.
     /// </summary>
     public static PackedLongValues.Builder MonotonicBuilder(int pageSize, float acceptableOverheadRatio)
@@ -53,9 +52,7 @@ public class PackedLongValues : LongValues, Accountable
         return new MonotonicLongValues.Builder(pageSize, acceptableOverheadRatio);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#monotonicBuilder(int, float)</remarks>
+    /// <seealso cref="MonotonicBuilder(int, float)"/>
     public static PackedLongValues.Builder MonotonicBuilder(float acceptableOverheadRatio)
     {
         return MonotonicBuilder(DEFAULT_PAGE_SIZE, acceptableOverheadRatio);
@@ -181,7 +178,7 @@ public class PackedLongValues : LongValues, Accountable
     }
 
     /// <summary>
-    /// A Builder for a {@link PackedLongValues} instance.
+    /// A Builder for a <see cref="PackedLongValues"/> instance.
     /// </summary>
     public class Builder : Accountable
     {
@@ -209,7 +206,7 @@ public class PackedLongValues : LongValues, Accountable
         }
 
         /// <summary>
-        /// Build a {@link PackedLongValues} instance that contains values that have been added to this
+        /// Build a <see cref="PackedLongValues"/> instance that contains values that have been added to this
         /// builder. This operation is destructive.
         /// </summary>
         public virtual PackedLongValues Build()
@@ -256,7 +253,7 @@ public class PackedLongValues : LongValues, Accountable
         }
 
         /// <summary>
-        /// Add {@code count} copies of {@code value} in bulk.
+        /// Add <c>count</c> copies of <c>value</c> in bulk.
         /// </summary>
         public virtual Builder Add(long value, int count)
         {
@@ -279,8 +276,7 @@ public class PackedLongValues : LongValues, Accountable
         }
 
         /// <summary>
-        /// Add all values produced by the given {@link LongValuesCursor} in bulk. The cursor's {@link
-        /// LongValuesCursor#size()} is used as the bounds: exactly that many values are pulled.
+        /// Add all values produced by the given <see cref="LongValuesCursor"/> in bulk. The cursor's <c>LongValuesCursor.Size()</c> is used as the bounds: exactly that many values are pulled.
         /// </summary>
         public virtual Builder Add(LongValuesCursor cursor)
         {

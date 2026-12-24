@@ -3,6 +3,10 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Obtains long field values from <c>Lucene.Index.LeafReader.GetSortedNumericDocValues</c> and using a <c>Lucene.Search.SortedNumericSelector</c> it gives a single-valued ValueSource view of a
+/// field.
+/// </summary>
 public class MultiValuedLongFieldSource : LongFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;

@@ -4,6 +4,15 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// Metadata and stats for one field in the index.
+/// </para>
+/// <para>
+/// There is only one instance of <see cref="FieldMetadata"/> per <see cref="FieldInfo"/>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FieldMetadata
 {
     protected readonly FieldInfo fieldInfo;
@@ -57,7 +66,7 @@ public class FieldMetadata
     }
 
     /// <summary>
-    /// Updates the field stats with the given {@link BlockTermState} for the current block line (for
+    /// Updates the field stats with the given <see cref="Lucene.Codecs.BlockTermState"/> for the current block line (for
     /// one term).
     /// </summary>
     public virtual void UpdateStats(BlockTermState state)
@@ -76,14 +85,15 @@ public class FieldMetadata
     }
 
     /// <summary>
-    /// Provides the {@link FixedBitSet} to keep track of the docs seen when calling {@link
-    /// lucene.codecs.PostingsWriterBase#writeTerm(BytesRef, TermsEnum, FixedBitSet,
-    /// lucene.codecs.NormsProducer)}.
-    ///
-    /// <p>The returned {@link FixedBitSet} is created once in this {@link FieldMetadata} constructor.
+    /// <para>
+    /// Provides the <see cref="FixedBitSet"/> to keep track of the docs seen when calling <c>lucene.codecs.PostingsWriterBase.WriteTerm(BytesRef, TermsEnum, FixedBitSet, lucene.codecs.NormsProducer)</c>.
+    /// </para>
+    /// <para>
+    /// The returned <see cref="FixedBitSet"/> is created once in this <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> constructor.
+    /// </para>
     /// </summary>
-    /// <returns>The {@link FixedBitSet} for the docs seen, during segment writing; or null if this
-    ///     {@link FieldMetadata} is created immutable during segment reading.</returns>
+    /// <returns>The <see cref="FixedBitSet"/> for the docs seen, during segment writing; or null if this
+    ///     <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> is created immutable during segment reading.</returns>
     public virtual FixedBitSet GetDocsSeen()
     {
         return docsSeen;

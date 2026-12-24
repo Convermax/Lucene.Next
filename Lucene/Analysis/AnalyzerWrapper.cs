@@ -2,17 +2,44 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// Extension to <see cref="Analyzer"/> suitable for Analyzers which wrap other Analyzers.
+/// </para>
+/// <para>
+/// <c>GetWrappedAnalyzer(string)</c> allows the Analyzer to wrap multiple Analyzers which are
+/// selected on a per field basis.
+/// </para>
+/// <para>
+/// <c>WrapComponents(string, Analyzer.TokenStreamComponents)</c> allows the
+/// TokenStreamComponents of the wrapped Analyzer to then be wrapped (such as adding a new <see cref="TokenFilter"/> to form new TokenStreamComponents.
+/// </para>
+/// <para>
+/// <c>WrapReader(string, TextReader)</c> allows the Reader of the wrapped Analyzer to then be
+/// wrapped (such as adding a new <see cref="CharFilter"/>.
+/// </para>
+/// <para>
+/// <b>Important:</b> If you do not want to wrap the TokenStream using <c>WrapComponents(string, Analyzer.TokenStreamComponents)</c> or the Reader using <c>WrapReader(string, TextReader)</c> and just delegate to other analyzers (like by field name), use
+/// <see cref="DelegatingAnalyzerWrapper"/> as superclass!
+/// </para>
+/// </summary>
+/// <remarks>Since: 4.0.0</remarks>
+/// <seealso cref="DelegatingAnalyzerWrapper"/>
 public abstract class AnalyzerWrapper : Analyzer
 {
     /// <summary>
+    /// <para>
     /// Creates a new AnalyzerWrapper with the given reuse strategy.
-    ///
-    /// <p>If you want to wrap a single delegate Analyzer you can probably reuse its strategy when
-    /// instantiating this subclass: {@code super(delegate.getReuseStrategy());}.
-    ///
-    /// <p>If you choose different analyzers per field, use {@link #PER_FIELD_REUSE_STRATEGY}.
+    /// </para>
+    /// <para>
+    /// If you want to wrap a single delegate Analyzer you can probably reuse its strategy when
+    /// instantiating this subclass: <c>super(delegate.getReuseStrategy());</c>.
+    /// </para>
+    /// <para>
+    /// If you choose different analyzers per field, use <c>PER_FIELD_REUSE_STRATEGY</c>.
+    /// </para>
     /// </summary>
-    /// <remarks>@see#getReuseStrategy()</remarks>
+    /// <remarks>See <c>GetReuseStrategy()</c></remarks>
     protected AnalyzerWrapper(ReuseStrategy reuseStrategy) : base(reuseStrategy)
     {
     }
@@ -50,11 +77,10 @@ public abstract class AnalyzerWrapper : Analyzer
     }
 
     /// <summary>
-    /// Wraps / alters the given Reader. Through this method AnalyzerWrappers can implement {@link
-    /// #initReader(String, Reader)}. By default, the given reader is returned.
+    /// Wraps / alters the given Reader. Through this method AnalyzerWrappers can implement <see cref="InitReader(string, TextReader)"/>. By default, the given reader is returned.
     /// </summary>
-    /// <param name = "fieldName">name of the field which is to be analyzed</param>
-    /// <param name = "reader">the reader to wrap</param>
+    /// <param name="fieldName">name of the field which is to be analyzed</param>
+    /// <param name="reader">the reader to wrap</param>
     /// <returns>the wrapped reader</returns>
     protected virtual TextReader WrapReader(string fieldName, TextReader reader)
     {
@@ -62,11 +88,10 @@ public abstract class AnalyzerWrapper : Analyzer
     }
 
     /// <summary>
-    /// Wraps / alters the given Reader. Through this method AnalyzerWrappers can implement {@link
-    /// #initReaderForNormalization(String, Reader)}. By default, the given reader is returned.
+    /// Wraps / alters the given Reader. Through this method AnalyzerWrappers can implement <see cref="InitReaderForNormalization(string, TextReader)"/>. By default, the given reader is returned.
     /// </summary>
-    /// <param name = "fieldName">name of the field which is to be analyzed</param>
-    /// <param name = "reader">the reader to wrap</param>
+    /// <param name="fieldName">name of the field which is to be analyzed</param>
+    /// <param name="reader">the reader to wrap</param>
     /// <returns>the wrapped reader</returns>
     protected virtual TextReader WrapReaderForNormalization(string fieldName, TextReader reader)
     {

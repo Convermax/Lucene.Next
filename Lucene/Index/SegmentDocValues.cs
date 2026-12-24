@@ -5,6 +5,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Manages the <see cref="DocValuesProducer"/> held by <see cref="SegmentReader"/> and keeps track of their
+/// reference counting.
+/// </summary>
 internal sealed class SegmentDocValues
 {
     private readonly LongObjectHashMap<RefCount<DocValuesProducer>> genDVProducers = new LongObjectHashMap<RefCount<DocValuesProducer>>();
@@ -46,7 +50,7 @@ internal sealed class SegmentDocValues
     }
 
     /// <summary>
-    /// Returns the {@link DocValuesProducer} for the given generation.
+    /// Returns the <see cref="DocValuesProducer"/> for the given generation.
     /// </summary>
     internal DocValuesProducer GetDocValuesProducer(long gen, SegmentCommitInfo si, Directory dir, FieldInfos infos)
     {
@@ -70,7 +74,7 @@ internal sealed class SegmentDocValues
     }
 
     /// <summary>
-    /// Decrement the reference count of the given {@link DocValuesProducer} generations.
+    /// Decrement the reference count of the given <see cref="DocValuesProducer"/> generations.
     /// </summary>
     internal void DecRef(LongArrayList dvProducersGens)
     {

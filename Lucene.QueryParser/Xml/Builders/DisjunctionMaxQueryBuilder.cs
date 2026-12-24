@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="DisjunctionMaxQuery"/>
+/// </summary>
 public class DisjunctionMaxQueryBuilder : QueryBuilder
 {
     private readonly QueryBuilder factory;

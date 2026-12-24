@@ -2,6 +2,9 @@ using System.Text;
 
 namespace Lucene.QueryParsers.Surround.Query;
 
+/// <summary>
+/// Base class for composite queries (such as AND/OR/NOT)
+/// </summary>
 public abstract class ComposedQuery : SrndQuery
 {
     public ComposedQuery(IList<SrndQuery> qs, bool operatorInfix, string opName)

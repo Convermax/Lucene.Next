@@ -2,6 +2,19 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// A base TermsEnum that adds default implementations for
+///
+/// <list type="bullet">
+/// <item><description><c>Attributes()</c></description></item>
+/// <item><description><c>TermState()</c></description></item>
+/// <item><description><c>SeekExact(BytesRef)</c></description></item>
+/// <item><description><c>SeekExact(BytesRef, TermState)</c></description></item>
+/// </list>
+///
+/// In some cases, the default implementation may be slow and consume huge memory, so subclass SHOULD
+/// have its own implementation if possible.
+/// </summary>
 public abstract class BaseTermsEnum : TermsEnum
 {
     private AttributeSource atts = null;

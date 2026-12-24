@@ -2,6 +2,21 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Th;
 
+/// <summary>
+/// Factory for <see cref="ThaiTokenizer"/>.
+///
+/// <code>
+/// &lt;fieldType name="text_thai" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.ThaiTokenizerFactory" dictionary="custom_words.txt"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: 4.10.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
 public class ThaiTokenizerFactory : TokenizerFactory, ResourceLoaderAware
 {
     /// <summary>

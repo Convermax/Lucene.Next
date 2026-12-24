@@ -4,6 +4,12 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Wikipedia;
 
+/// <summary>
+/// Extension of StandardTokenizer that is aware of Wikipedia syntax. It is based off of the
+/// Wikipedia tutorial available at http://en.wikipedia.org/wiki/Wikipedia:Tutorial, but it may not
+/// be complete.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 [IgnoreRandomChains(reason: "TODO: it seems to mess up offsets!?")]
 public sealed class WikipediaTokenizer : Tokenizer
 {
@@ -74,7 +80,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// </summary>
     public static readonly int BOTH = 2;
     /// <summary>
-    /// This flag is used to indicate that the produced "Token" would, if {@link #TOKENS_ONLY} was
+    /// This flag is used to indicate that the produced "Token" would, if <see cref="TOKENS_ONLY"/> was
     /// used, produce multiple tokens.
     /// </summary>
     public static readonly int UNTOKENIZED_TOKEN_FLAG = 1;
@@ -92,7 +98,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     private Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;
     private bool first;
     /// <summary>
-    /// Creates a new instance of the {@link WikipediaTokenizer}. Attaches the <code>input</code> to a
+    /// Creates a new instance of the <see cref="Lucene.Analysis.Wikipedia.WikipediaTokenizer"/>. Attaches the <c>input</c> to a
     /// newly created JFlex scanner.
     /// </summary>
     public WikipediaTokenizer() : this(TOKENS_ONLY, Collections.EmptySet<string>())
@@ -100,10 +106,10 @@ public sealed class WikipediaTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new instance of the {@link org.apache.lucene.analysis.wikipedia.WikipediaTokenizer}.
-    /// Attaches the <code>input</code> to the newly created JFlex scanner.
+    /// Creates a new instance of the <c>Lucene.Analysis.Wikipedia.WikipediaTokenizer</c>.
+    /// Attaches the <c>input</c> to the newly created JFlex scanner.
     /// </summary>
-    /// <param name = "tokenOutput">One of {@link #TOKENS_ONLY}, {@link #UNTOKENIZED_ONLY}, {@link #BOTH}</param>
+    /// <param name="tokenOutput">One of <see cref="TOKENS_ONLY"/>, <see cref="UNTOKENIZED_ONLY"/>, <see cref="BOTH"/></param>
     public WikipediaTokenizer(int tokenOutput, ISet<string> untokenizedTypes)
     {
         this.scanner = new WikipediaTokenizerImpl(this.input);
@@ -111,11 +117,10 @@ public sealed class WikipediaTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new instance of the {@link org.apache.lucene.analysis.wikipedia.WikipediaTokenizer}.
-    /// Attaches the <code>input</code> to the newly created JFlex scanner. Uses the given {@link
-    /// org.apache.lucene.util.AttributeFactory}.
+    /// Creates a new instance of the <c>Lucene.Analysis.Wikipedia.WikipediaTokenizer</c>.
+    /// Attaches the <c>input</c> to the newly created JFlex scanner. Uses the given <c>Lucene.Util.AttributeFactory</c>.
     /// </summary>
-    /// <param name = "tokenOutput">One of {@link #TOKENS_ONLY}, {@link #UNTOKENIZED_ONLY}, {@link #BOTH}</param>
+    /// <param name="tokenOutput">One of <see cref="TOKENS_ONLY"/>, <see cref="UNTOKENIZED_ONLY"/>, <see cref="BOTH"/></param>
     public WikipediaTokenizer(AttributeFactory factory, int tokenOutput, ISet<string> untokenizedTypes) : base(factory)
     {
         this.scanner = new WikipediaTokenizerImpl(this.input);

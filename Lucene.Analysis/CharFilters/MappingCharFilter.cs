@@ -5,6 +5,11 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.CharFilters;
 
+/// <summary>
+/// Simplistic <see cref="Lucene.Analysis.CharFilter"/> that applies the mappings contained in a <see cref="NormalizeCharMap"/>
+/// to the character stream, and correcting the resulting changes to the offsets. Matching is greedy
+/// (longest pattern matching at a given point wins). Replacement is allowed to be the empty string.
+/// </summary>
 public class MappingCharFilter : BaseCharFilter
 {
     private readonly Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
@@ -17,7 +22,7 @@ public class MappingCharFilter : BaseCharFilter
     private int replacementPointer;
     private int inputOff;
     /// <summary>
-    /// Default constructor that takes a {@link Reader}.
+    /// Default constructor that takes a <see cref="TextReader"/>.
     /// </summary>
     public MappingCharFilter(NormalizeCharMap normMap, TextReader @in) : base(@in)
     {

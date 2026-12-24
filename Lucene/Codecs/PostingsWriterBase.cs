@@ -4,6 +4,12 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Class that plugs into term dictionaries, such as <see cref="Lucene.Codecs.Lucene103.BlockTree.Lucene103BlockTreeTermsWriter"/>, and
+/// handles writing postings.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="PostingsReaderBase"/>
 public abstract class PostingsWriterBase : IDisposable
 {
     /// <summary>
@@ -15,21 +21,19 @@ public abstract class PostingsWriterBase : IDisposable
 
     /// <summary>
     /// Called once after startup, before any terms have been added. Implementations typically write a
-    /// header to the provided {@code termsOut}.
+    /// header to the provided <c>termsOut</c>.
     /// </summary>
     public abstract void Init(IndexOutput termsOut, SegmentWriteState state);
     /// <summary>
-    /// Write all postings for one term; use the provided {@link TermsEnum} to pull a {@link
-    /// lucene.index.PostingsEnum}. This method should not re-position the {@code
-    /// TermsEnum}! It is already positioned on the term that should be written. This method must set
-    /// the bit in the provided {@link FixedBitSet} for every docID written. If no docs were written,
+    /// Write all postings for one term; use the provided <see cref="TermsEnum"/> to pull a <c>lucene.index.PostingsEnum</c>. This method should not re-position the <c>TermsEnum</c>! It is already positioned on the term that should be written. This method must set
+    /// the bit in the provided <see cref="FixedBitSet"/> for every docID written. If no docs were written,
     /// this method should return null, and the terms dict will skip the term.
     /// </summary>
     public abstract BlockTermState WriteTerm(BytesRef term, TermsEnum termsEnum, FixedBitSet docsSeen, NormsProducer norms);
     /// <summary>
-    /// Encode metadata as long[] and byte[]. {@code absolute} controls whether current term is delta
-    /// encoded according to latest term. Usually elements in {@code longs} are file pointers, so each
-    /// one always increases when a new term is consumed. {@code out} is used to write generic bytes,
+    /// Encode metadata as long[] and byte[]. <c>absolute</c> controls whether current term is delta
+    /// encoded according to latest term. Usually elements in <c>longs</c> are file pointers, so each
+    /// one always increases when a new term is consumed. <c>out</c> is used to write generic bytes,
     /// which are not monotonic.
     /// </summary>
     public abstract void EncodeTerm(DataOutput @out, FieldInfo fieldInfo, BlockTermState state, bool absolute);

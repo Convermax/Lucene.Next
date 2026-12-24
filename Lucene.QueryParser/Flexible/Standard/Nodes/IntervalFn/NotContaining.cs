@@ -14,6 +14,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.NotContaining(IntervalsSource, IntervalsSource)</c>.
+/// </summary>
 public class NotContaining : IntervalFunction
 {
     private readonly IntervalFunction minuend;

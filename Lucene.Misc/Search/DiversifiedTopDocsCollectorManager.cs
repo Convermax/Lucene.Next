@@ -4,6 +4,11 @@ using static Lucene.Misc.Search.DiversifiedTopDocsCollector;
 
 namespace Lucene.Misc.Search;
 
+/// <summary>
+/// A <see cref="CollectorManager{T1, T2}"/> for <see cref="DiversifiedTopDocsCollector"/>. Subclasses implement <c>NewCollector()</c> to supply concrete collector instances; this class provides the <c>Reduce(ICollection)</c> that merges per-slice results while preserving the diversity constraint
+/// across the whole result set.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C, TopDocs>
     where C : DiversifiedTopDocsCollector
 {
@@ -20,9 +25,9 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
     }
 
     /// <summary>
-    /// Merges per-slice results into a single {@link TopDocs} while re-applying the diversity
-    /// constraint globally. Each per-slice collector may contain up to {@code numHits} results, but
-    /// the same key can appear in multiple slices; {@code reduce} enforces {@code maxHitsPerKey}
+    /// Merges per-slice results into a single <see cref="TopDocs"/> while re-applying the diversity
+    /// constraint globally. Each per-slice collector may contain up to <c>numHits</c> results, but
+    /// the same key can appear in multiple slices; <c>reduce</c> enforces <c>maxHitsPerKey</c>
     /// across all slices.
     /// </summary>
     public virtual TopDocs Reduce(ICollection<C> collectors)

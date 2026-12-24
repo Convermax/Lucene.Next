@@ -2,6 +2,9 @@ using Lucene.Store;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Some useful constants.
+/// </summary>
 public sealed class Constants
 {
     // can't construct
@@ -19,7 +22,7 @@ public sealed class Constants
     /// </summary>
     public static readonly string JVM_NAME = GetSysProp("java.vm.name", UNKNOWN);
     /// <summary>
-    /// The value of <code>System.getProperty("os.name")</code>. *
+    /// The value of <c>System.getProperty("os.name")</c>. *
     /// </summary>
     public static readonly string OS_NAME = Environment.OSVersion.VersionString;
     /// <summary>
@@ -43,15 +46,15 @@ public sealed class Constants
     /// </summary>
     public static readonly bool FREE_BSD = OperatingSystem.IsFreeBSD();
     /// <summary>
-    /// The value of <code>System.getProperty("os.arch")</code>.
+    /// The value of <c>System.getProperty("os.arch")</c>.
     /// </summary>
     public static readonly string OS_ARCH = GetSysProp("os.arch", UNKNOWN);
     /// <summary>
-    /// The value of <code>System.getProperty("os.version")</code>.
+    /// The value of <c>System.getProperty("os.version")</c>.
     /// </summary>
     public static readonly string OS_VERSION = GetSysProp("os.version", UNKNOWN);
     /// <summary>
-    /// The value of <code>System.getProperty("java.vendor")</code>.
+    /// The value of <c>System.getProperty("java.vendor")</c>.
     /// </summary>
     public static readonly string JAVA_VENDOR = GetSysProp("java.vendor", UNKNOWN);
     /// <summary>
@@ -205,9 +208,7 @@ public sealed class Constants
     }
 
     /// <summary>
-    /// The default {@link ReadAdvice} used for opening index files. It will be {@link
-    /// ReadAdvice#NORMAL} by default, unless set by system property {@code
-    /// Lucene.store.defaultReadAdvice}.
+    /// The default <see cref="ReadAdvice"/> used for opening index files. It will be <c>ReadAdvice.NORMAL</c> by default, unless set by system property <c>Lucene.store.defaultReadAdvice</c>.
     /// </summary>
     public static readonly ReadAdvice DEFAULT_READADVICE = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map((a) => Enum.Parse<ReadAdvice>(a.ToUpperCase(Locale.ROOT))).OrElse(ReadAdvice.NORMAL);
     private static string GetSysProp(string property)

@@ -2,6 +2,13 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Sv;
 
+/// <summary>
+/// Minimal Stemmer for Swedish. The algorithm is an adapted version of the SwedishLightStemmer, but
+/// only stripping the most common plural suffixes for nouns: -ar/arne/arna/aren, -at, -er/erna, -et,
+/// -or/orna, -en. We do not strip -an or -ans suffixes, since that would require a large dictionary
+/// of exceptions.
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
 internal class SwedishMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)

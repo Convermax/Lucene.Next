@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A MatchesIterator that delegates all calls to another MatchesIterator
+/// </summary>
 public abstract class FilterMatchesIterator : MatchesIterator
 {
     /// <summary>

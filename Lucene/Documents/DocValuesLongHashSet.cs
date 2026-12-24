@@ -3,6 +3,9 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Set of longs, optimized for docvalues usage
+/// </summary>
 internal sealed class DocValuesLongHashSet : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocValuesLongHashSet));
@@ -80,10 +83,13 @@ internal sealed class DocValuesLongHashSet : Accountable
     }
 
     /// <summary>
+    /// <para>
     /// check for membership in the set.
-    ///
-    /// <p>You should use {@link #minValue} and {@link #maxValue} to guide/terminate iteration before
+    /// </para>
+    /// <para>
+    /// You should use <c>MinValue</c> and <c>MaxValue</c> to guide/terminate iteration before
     /// calling this.
+    /// </para>
     /// </summary>
     internal bool Contains(long l)
     {

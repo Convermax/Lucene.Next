@@ -1,5 +1,9 @@
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Utility class to write new points into in-heap arrays.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class HeapPointWriter : PointWriter
 {
     private readonly byte[] block;
@@ -32,7 +36,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Returns a reference, in <code>result</code>, to the byte[] slice holding this value
+    /// Returns a reference, in <c>result</c>, to the byte[] slice holding this value
     /// </summary>
     public PointValue GetPackedValueSlice(int index)
     {
@@ -71,7 +75,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Swaps the point at point {@code i} with the point at position {@code j}
+    /// Swaps the point at point <c>i</c> with the point at position <c>j</c>
     /// </summary>
     internal void Swap(int i, int j)
     {
@@ -86,7 +90,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Return the byte at position {@code k} of the point at position {@code i}
+    /// Return the byte at position <c>k</c> of the point at position <c>i</c>
     /// </summary>
     internal int ByteAt(int i, int k)
     {
@@ -94,7 +98,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Copy the dimension {@code dim} of the point at position {@code i} in the provided {@code bytes}
+    /// Copy the dimension <c>dim</c> of the point at position <c>i</c> in the provided <c>bytes</c>
     /// at the given offset
     /// </summary>
     internal void CopyDim(int i, int dim, byte[] bytes, int offset)
@@ -103,8 +107,8 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Copy the data dimensions and doc value of the point at position {@code i} in the provided
-    /// {@code bytes} at the given offset
+    /// Copy the data dimensions and doc value of the point at position <c>i</c> in the provided
+    /// <c>bytes</c> at the given offset
     /// </summary>
     internal void CopyDataDimsAndDoc(int i, byte[] bytes, int offset)
     {
@@ -112,8 +116,8 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Compares the dimension {@code dim} value of the point at position {@code i} with the point at
-    /// position {@code j}
+    /// Compares the dimension <c>dim</c> value of the point at position <c>i</c> with the point at
+    /// position <c>j</c>
     /// </summary>
     internal int CompareDim(int i, int j, int dim)
     {
@@ -123,7 +127,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Compares the dimension {@code dim} value of the point at position {@code j} with the provided
+    /// Compares the dimension <c>dim</c> value of the point at position <c>j</c> with the provided
     /// value
     /// </summary>
     internal int CompareDim(int j, byte[] dimValue, int offset, int dim)
@@ -138,8 +142,8 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Compares the data dimensions and doc values of the point at position {@code i} with the point
-    /// at position {@code j}
+    /// Compares the data dimensions and doc values of the point at position <c>i</c> with the point
+    /// at position <c>j</c>
     /// </summary>
     internal int CompareDataDimsAndDoc(int i, int j)
     {
@@ -149,7 +153,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Compares the data dimensions and doc values of the point at position {@code j} with the
+    /// Compares the data dimensions and doc values of the point at position <c>j</c> with the
     /// provided value
     /// </summary>
     internal int CompareDataDimsAndDoc(int j, byte[] dataDimsAndDocs, int offset)
@@ -164,7 +168,7 @@ public sealed class HeapPointWriter : PointWriter
     }
 
     /// <summary>
-    /// Computes the cardinality of the points between {@code from} tp {@code to}
+    /// Computes the cardinality of the points between <c>from</c> tp <c>to</c>
     /// </summary>
     public int ComputeCardinality(int from, int to, int[] commonPrefixLengths)
     {

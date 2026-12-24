@@ -1,5 +1,8 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Non-specialized <see cref="BulkOperation"/> for <see cref="Lucene.Util.Packed.PackedInts.Format.PACKED_SINGLE_BLOCK"/>.
+/// </summary>
 internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 {
     private static readonly int BLOCK_COUNT = 1;

@@ -5,6 +5,9 @@ using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// An in-place update to a DocValues field.
+/// </summary>
 internal abstract class DocValuesUpdate
 {
     /* Rough logic: OBJ_HEADER + 3*PTR + INT
@@ -26,8 +29,8 @@ internal abstract class DocValuesUpdate
     /// <summary>
     /// Constructor.
     /// </summary>
-    /// <param name = "term">the {@link Term} which determines the documents that will be updated</param>
-    /// <param name = "field">the {@link NumericDocValuesField} to update</param>
+    /// <param name="term">the <see cref="Term"/> which determines the documents that will be updated</param>
+    /// <param name="field">the <see cref="Lucene.Documents.NumericDocValuesField"/> to update</param>
     protected DocValuesUpdate(DocValuesType type, Term term, string field, int docIDUpTo, bool hasValue)
     {
         if (Asserts.Enabled && !(docIDUpTo >= 0))
@@ -131,15 +134,17 @@ internal abstract class DocValuesUpdate
     }
 
     /// <summary>
+    /// <para>
     /// An in-place update to a numeric DocValues field.
-    ///
-    /// <p>Also used for {@link org.apache.lucene.document.SortedNumericDocValuesField} updates ({@code
-    /// type == SORTED_NUMERIC}): such an update sets a single value per matched document, so its
+    /// </para>
+    /// <para>
+    /// Also used for <c>Lucene.Documents.SortedNumericDocValuesField</c> updates (<c>type == SORTED_NUMERIC</c>): such an update sets a single value per matched document, so its
     /// payload is identical to a numeric update — only the doc-values type differs, which drives the
     /// singleton wrapping at write/read time. The updated field may itself be single- or multi-valued:
-    /// a single-valued column is physically stored as a {@link NumericDocValues} column (the codec
+    /// a single-valued column is physically stored as a <see cref="NumericDocValues"/> column (the codec
     /// only writes an addresses table when a document has more than one value) and reuses the numeric
     /// write path, while a multi-valued column is merged per-doc.
+    /// </para>
     /// </summary>
     internal sealed class NumericDocValuesUpdate : DocValuesUpdate
     {
@@ -153,7 +158,7 @@ internal abstract class DocValuesUpdate
         }
 
         /// <summary>
-        /// Creates a numeric or sorted-numeric update, depending on {@code type}.
+        /// Creates a numeric or sorted-numeric update, depending on <c>type</c>.
         /// </summary>
         internal NumericDocValuesUpdate(DocValuesType type, Term term, string field, long? value) : this(type, term, field, value != null ? value.Value : -1, BufferedUpdates.MAX_INT, value != null)
         {

@@ -3,6 +3,16 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A <see cref="BulkScorer"/> that restricts collection to the half-open doc ID interval <c>[minDocID, maxDocID)</c>.
+/// </para>
+/// <para>
+/// Typical use is a constant-score query backed by <c>DocIdSetIterator.Range</c>, where
+/// collecting the whole interval in one or few <c>collectRange</c> calls is cheaper than per-doc
+/// <c>LeafCollector.Collect</c>.
+/// </para>
+/// </summary>
 internal sealed class RangeBulkScorer : BulkScorer
 {
     private readonly int minDocID;
@@ -10,7 +20,7 @@ internal sealed class RangeBulkScorer : BulkScorer
     private readonly Scorable scorer;
     private readonly DocIdSetIterator iterator;
     /// <summary>
-    /// Creates a bulk scorer that collects only within {@code [minDocID, maxDocID)}.
+    /// Creates a bulk scorer that collects only within <c>[minDocID, maxDocID)</c>.
     /// </summary>
     public RangeBulkScorer(DocIdSetIterator iterator, float score, int minDocID, int maxDocID)
     {

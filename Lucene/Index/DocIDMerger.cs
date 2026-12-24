@@ -5,6 +5,11 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Utility class to help merging documents from sub-readers according to either simple concatenated
+/// (unsorted) order, or by a specified index-time sort, skipping deleted documents and remapping
+/// non-deleted documents.
+/// </summary>
 public abstract class DocIDMerger<T>
     where T : DocIDMerger<T>.Sub
 {
@@ -30,13 +35,13 @@ public abstract class DocIDMerger<T>
         }
 
         /// <summary>
-        /// Returns the next document ID from this sub reader, and {@link DocIdSetIterator#NO_MORE_DOCS}
+        /// Returns the next document ID from this sub reader, and <c>DocIdSetIterator.NO_MORE_DOCS</c>
         /// when done
         /// </summary>
         public abstract int NextDoc();
         /// <summary>
-        /// Like {@link #nextDoc()} but skips over unmapped docs and returns the next mapped doc ID, or
-        /// {@link DocIdSetIterator#NO_MORE_DOCS} when exhausted. This method sets {@link #mappedDocID}
+        /// Like <see cref="NextDoc()"/> but skips over unmapped docs and returns the next mapped doc ID, or
+        /// <c>DocIdSetIterator.NO_MORE_DOCS</c> when exhausted. This method sets <c>MappedDocID</c>
         /// as a side effect.
         /// </summary>
         public int NextMappedDoc()

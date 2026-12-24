@@ -2,6 +2,11 @@ using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// Simplistic compression for array of unsigned long values. Each value is <c>&gt;= 0</c> and <c>&lt;=</c> a specified maximum value. The values are stored as packed ints, with each value consuming a
+/// fixed number of bits.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class PackedInts
 {
     /// <summary>
@@ -20,10 +25,10 @@ public class PackedInts
     /// No memory overhead at all, but the returned implementation may be slow.
     /// </summary>
     public static readonly float COMPACT = 0F;
+    // 1K
     /// <summary>
     /// Default amount of memory to use for bulk operations.
     /// </summary>
-     // 1K
     public static readonly int DEFAULT_BUFFER_SIZE = 1024;
     public static readonly string CODEC_NAME = "PackedInts";
     public static readonly int VERSION_MONOTONIC_WITHOUT_ZIGZAG = 2;
@@ -47,7 +52,7 @@ public class PackedInts
     /// <summary>
     /// A format to write packed ints.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public enum Format
     {
         /// <summary>
@@ -57,10 +62,10 @@ public class PackedInts
         /// <summary>
         /// A format that may insert padding bits to improve encoding and decoding speed. Since this
         /// format doesn't support all possible bits per value, you should never use it directly, but
-        /// rather use {@link PackedInts#fastestFormatAndBits(int, int, float)} to find the format that
+        /// rather use <see cref="PackedInts.FastestFormatAndBits(int, int, float)"/> to find the format that
         /// best suits your needs.
         /// </summary>
-        /// <remarks>@deprecatedUse {@link #PACKED} instead.</remarks>
+        /// <remarks>Deprecated: Use <see cref="PACKED"/> instead.</remarks>
         PACKED_SINGLE_BLOCK = 1
     }
 
@@ -72,14 +77,17 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Try to find the {@link Format} and number of bits per value that would restore from disk the
-    /// fastest reader whose overhead is less than <code>acceptableOverheadRatio</code>.
-    ///
-    /// <p>The <code>acceptableOverheadRatio</code> parameter makes sense for random-access {@link
-    /// Reader}s. In case you only plan to perform sequential access on this stream later on, you
-    /// should probably use {@link PackedInts#COMPACT}.
-    ///
-    /// <p>If you don't know how many values you are going to write, use <code>valueCount = -1</code>.
+    /// <para>
+    /// Try to find the <see cref="Format"/> and number of bits per value that would restore from disk the
+    /// fastest reader whose overhead is less than <c>acceptableOverheadRatio</c>.
+    /// </para>
+    /// <para>
+    /// The <c>acceptableOverheadRatio</c> parameter makes sense for random-access <see cref="TextReader"/>s. In case you only plan to perform sequential access on this stream later on, you
+    /// should probably use <see cref="PackedInts.COMPACT"/>.
+    /// </para>
+    /// <para>
+    /// If you don't know how many values you are going to write, use <c>valueCount = -1</c>.
+    /// </para>
     /// </summary>
     public static FormatAndBits FastestFormatAndBits(int valueCount, int bitsPerValue, float acceptableOverheadRatio)
     {
@@ -129,7 +137,7 @@ public class PackedInts
         /// </summary>
         int LongBlockCount();
         /// <summary>
-        /// The number of values that can be stored in {@link #longBlockCount()} long blocks.
+        /// The number of values that can be stored in <c>LongBlockCount()</c> long blocks.
         /// </summary>
         int LongValueCount();
         /// <summary>
@@ -137,48 +145,48 @@ public class PackedInts
         /// </summary>
         int ByteBlockCount();
         /// <summary>
-        /// The number of values that can be stored in {@link #byteBlockCount()} byte blocks.
+        /// The number of values that can be stored in <c>ByteBlockCount()</c> byte blocks.
         /// </summary>
         int ByteValueCount();
         /// <summary>
-        /// Read <code>iterations * blockCount()</code> blocks from <code>blocks</code>, decode them and
-        /// write <code>iterations * valueCount()</code> values into <code>values</code>.
+        /// Read <c>iterations * blockCount()</c> blocks from <c>blocks</c>, decode them and
+        /// write <c>iterations * valueCount()</c> values into <c>values</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start reading blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start writing values</param>
-        /// <param name = "iterations">controls how much data to decode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start reading blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start writing values</param>
+        /// <param name="iterations">controls how much data to decode</param>
         void Decode(long[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations);
         /// <summary>
-        /// Read <code>8 * iterations * blockCount()</code> blocks from <code>blocks</code>, decode them
-        /// and write <code>iterations * valueCount()</code> values into <code>values</code>.
+        /// Read <c>8 * iterations * blockCount()</c> blocks from <c>blocks</c>, decode them
+        /// and write <c>iterations * valueCount()</c> values into <c>values</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start reading blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start writing values</param>
-        /// <param name = "iterations">controls how much data to decode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start reading blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start writing values</param>
+        /// <param name="iterations">controls how much data to decode</param>
         void Decode(byte[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations);
         /// <summary>
-        /// Read <code>iterations * blockCount()</code> blocks from <code>blocks</code>, decode them and
-        /// write <code>iterations * valueCount()</code> values into <code>values</code>.
+        /// Read <c>iterations * blockCount()</c> blocks from <c>blocks</c>, decode them and
+        /// write <c>iterations * valueCount()</c> values into <c>values</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start reading blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start writing values</param>
-        /// <param name = "iterations">controls how much data to decode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start reading blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start writing values</param>
+        /// <param name="iterations">controls how much data to decode</param>
         void Decode(long[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations);
         /// <summary>
-        /// Read <code>8 * iterations * blockCount()</code> blocks from <code>blocks</code>, decode them
-        /// and write <code>iterations * valueCount()</code> values into <code>values</code>.
+        /// Read <c>8 * iterations * blockCount()</c> blocks from <c>blocks</c>, decode them
+        /// and write <c>iterations * valueCount()</c> values into <c>values</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start reading blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start writing values</param>
-        /// <param name = "iterations">controls how much data to decode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start reading blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start writing values</param>
+        /// <param name="iterations">controls how much data to decode</param>
         void Decode(byte[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations);
     }
 
@@ -192,7 +200,7 @@ public class PackedInts
         /// </summary>
         int LongBlockCount();
         /// <summary>
-        /// The number of values that can be stored in {@link #longBlockCount()} long blocks.
+        /// The number of values that can be stored in <c>LongBlockCount()</c> long blocks.
         /// </summary>
         int LongValueCount();
         /// <summary>
@@ -200,55 +208,55 @@ public class PackedInts
         /// </summary>
         int ByteBlockCount();
         /// <summary>
-        /// The number of values that can be stored in {@link #byteBlockCount()} byte blocks.
+        /// The number of values that can be stored in <c>ByteBlockCount()</c> byte blocks.
         /// </summary>
         int ByteValueCount();
         /// <summary>
-        /// Read <code>iterations * valueCount()</code> values from <code>values</code>, encode them and
-        /// write <code>iterations * blockCount()</code> blocks into <code>blocks</code>.
+        /// Read <c>iterations * valueCount()</c> values from <c>values</c>, encode them and
+        /// write <c>iterations * blockCount()</c> blocks into <c>blocks</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start writing blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start reading values</param>
-        /// <param name = "iterations">controls how much data to encode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start writing blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start reading values</param>
+        /// <param name="iterations">controls how much data to encode</param>
         void Encode(long[] values, int valuesOffset, long[] blocks, int blocksOffset, int iterations);
         /// <summary>
-        /// Read <code>iterations * valueCount()</code> values from <code>values</code>, encode them and
-        /// write <code>8 * iterations * blockCount()</code> blocks into <code>blocks</code>.
+        /// Read <c>iterations * valueCount()</c> values from <c>values</c>, encode them and
+        /// write <c>8 * iterations * blockCount()</c> blocks into <c>blocks</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start writing blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start reading values</param>
-        /// <param name = "iterations">controls how much data to encode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start writing blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start reading values</param>
+        /// <param name="iterations">controls how much data to encode</param>
         void Encode(long[] values, int valuesOffset, byte[] blocks, int blocksOffset, int iterations);
         /// <summary>
-        /// Read <code>iterations * valueCount()</code> values from <code>values</code>, encode them and
-        /// write <code>iterations * blockCount()</code> blocks into <code>blocks</code>.
+        /// Read <c>iterations * valueCount()</c> values from <c>values</c>, encode them and
+        /// write <c>iterations * blockCount()</c> blocks into <c>blocks</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start writing blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start reading values</param>
-        /// <param name = "iterations">controls how much data to encode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start writing blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start reading values</param>
+        /// <param name="iterations">controls how much data to encode</param>
         void Encode(int[] values, int valuesOffset, long[] blocks, int blocksOffset, int iterations);
         /// <summary>
-        /// Read <code>iterations * valueCount()</code> values from <code>values</code>, encode them and
-        /// write <code>8 * iterations * blockCount()</code> blocks into <code>blocks</code>.
+        /// Read <c>iterations * valueCount()</c> values from <c>values</c>, encode them and
+        /// write <c>8 * iterations * blockCount()</c> blocks into <c>blocks</c>.
         /// </summary>
-        /// <param name = "blocks">the long blocks that hold packed integer values</param>
-        /// <param name = "blocksOffset">the offset where to start writing blocks</param>
-        /// <param name = "values">the values buffer</param>
-        /// <param name = "valuesOffset">the offset where to start reading values</param>
-        /// <param name = "iterations">controls how much data to encode</param>
+        /// <param name="blocks">the long blocks that hold packed integer values</param>
+        /// <param name="blocksOffset">the offset where to start writing blocks</param>
+        /// <param name="values">the values buffer</param>
+        /// <param name="valuesOffset">the offset where to start reading values</param>
+        /// <param name="iterations">controls how much data to encode</param>
         void Encode(int[] values, int valuesOffset, byte[] blocks, int blocksOffset, int iterations);
     }
 
     /// <summary>
     /// A read-only random access array of positive integers.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract class Reader : Accountable
     {
         /// <summary>
@@ -256,8 +264,7 @@ public class PackedInts
         /// </summary>
         public abstract long Get(int index);
         /// <summary>
-        /// Bulk get: read at least one and at most <code>len</code> longs starting from <code>index
-        /// </code> into <code>arr[off:off+len]</code> and return the actual number of values that have
+        /// Bulk get: read at least one and at most <c>len</c> longs starting from <c>index</c> into <c>arr[off:off+len]</c> and return the actual number of values that have
         /// been read.
         /// </summary>
         public virtual int Get(int index, long[] arr, int off, int len)
@@ -301,7 +308,7 @@ public class PackedInts
         /// </summary>
         long Next();
         /// <summary>
-        /// Returns at least 1 and at most <code>count</code> next values, the returned ref MUST NOT be
+        /// Returns at least 1 and at most <c>count</c> next values, the returned ref MUST NOT be
         /// modified
         /// </summary>
         LongsRef Next(int count);
@@ -359,13 +366,11 @@ public class PackedInts
     /// <summary>
     /// A packed integer array that can be modified.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract class Mutable : Reader
     {
-        /// <summary>
-        /// </summary>
         /// <returns>the number of bits used to store any given value. Note: This does not imply that
-        ///     memory usage is {@code bitsPerValue * #values} as implementations are free to use
+        ///     memory usage is <c>bitsPerValue * #values</c> as implementations are free to use
         ///     non-space-optimal packing of bits.</returns>
         public abstract int GetBitsPerValue();
         /// <summary>
@@ -375,8 +380,8 @@ public class PackedInts
         /// <param name = "value">a value conforming to the constraints set by the array.</param>
         public abstract void Set(int index, long value);
         /// <summary>
-        /// Bulk set: set at least one and at most <code>len</code> longs starting at <code>off</code> in
-        /// <code>arr</code> into this mutable, starting at <code>index</code>. Returns the actual number
+        /// Bulk set: set at least one and at most <c>len</c> longs starting at <c>off</c> in
+        /// <c>arr</c> into this mutable, starting at <c>index</c>. Returns the actual number
         /// of values that have been set.
         /// </summary>
         public virtual int Set(int index, long[] arr, int off, int len)
@@ -397,8 +402,8 @@ public class PackedInts
         }
 
         /// <summary>
-        /// Fill the mutable from <code>fromIndex</code> (inclusive) to <code>toIndex</code> (exclusive)
-        /// with <code>val</code>.
+        /// Fill the mutable from <c>fromIndex</c> (inclusive) to <c>toIndex</c> (exclusive)
+        /// with <c>val</c>.
         /// </summary>
         public virtual void Fill(int fromIndex, int toIndex, long val)
         {
@@ -430,7 +435,7 @@ public class PackedInts
     /// <summary>
     /// A simple base for Readers that keeps track of valueCount and bitsPerValue.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     internal abstract class ReaderImpl : Reader
     {
         protected readonly int valueCount;
@@ -475,7 +480,7 @@ public class PackedInts
     }
 
     /// <summary>
-    /// A {@link Reader} which has all its values equal to 0 (bitsPerValue = 0).
+    /// A <see cref="TextReader"/> which has all its values equal to 0 (bitsPerValue = 0).
     /// </summary>
     public sealed class NullReader : Reader
     {
@@ -529,7 +534,7 @@ public class PackedInts
     /// <summary>
     /// A write-once Writer.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract class Writer
     {
         protected readonly DataOutput @out;
@@ -574,11 +579,11 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Get a {@link Decoder}.
+    /// Get a <see cref="Decoder"/>.
     /// </summary>
-    /// <param name = "format">the format used to store packed ints</param>
-    /// <param name = "version">the compatibility version</param>
-    /// <param name = "bitsPerValue">the number of bits per value</param>
+    /// <param name="format">the format used to store packed ints</param>
+    /// <param name="version">the compatibility version</param>
+    /// <param name="bitsPerValue">the number of bits per value</param>
     /// <returns>a decoder</returns>
     public static Decoder GetDecoder(Format format, int version, int bitsPerValue)
     {
@@ -587,11 +592,11 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Get an {@link Encoder}.
+    /// Get an <see cref="Encoder"/>.
     /// </summary>
-    /// <param name = "format">the format used to store packed ints</param>
-    /// <param name = "version">the compatibility version</param>
-    /// <param name = "bitsPerValue">the number of bits per value</param>
+    /// <param name="format">the format used to store packed ints</param>
+    /// <param name="version">the compatibility version</param>
+    /// <param name="bitsPerValue">the number of bits per value</param>
     /// <returns>an encoder</returns>
     public static Encoder GetEncoder(Format format, int version, int bitsPerValue)
     {
@@ -600,22 +605,20 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Expert: Restore a {@link ReaderIterator} from a stream without reading metadata at the
+    /// Expert: Restore a <see cref="ReaderIterator"/> from a stream without reading metadata at the
     /// beginning of the stream. This method is useful to restore data from streams which have been
-    /// created using {@link PackedInts#getWriterNoHeader(DataOutput, Format, int, int, int)}.
+    /// created using <see cref="PackedInts.GetWriterNoHeader(DataOutput, Format, int, int, int)"/>.
     /// </summary>
-    /// <param name = "in">the stream to read data from, positioned at the beginning of the packed values</param>
-    /// <param name = "format">the format used to serialize</param>
-    /// <param name = "version">the version used to serialize the data</param>
-    /// <param name = "valueCount">how many values the stream holds</param>
-    /// <param name = "bitsPerValue">the number of bits per value</param>
-    /// <param name = "mem">how much memory the iterator is allowed to use to read-ahead (likely to speed up
+    /// <param name="in">the stream to read data from, positioned at the beginning of the packed values</param>
+    /// <param name="format">the format used to serialize</param>
+    /// <param name="version">the version used to serialize the data</param>
+    /// <param name="valueCount">how many values the stream holds</param>
+    /// <param name="bitsPerValue">the number of bits per value</param>
+    /// <param name="mem">how much memory the iterator is allowed to use to read-ahead (likely to speed up
     ///     iteration)</param>
     /// <returns>a ReaderIterator</returns>
-    /// <remarks>
-    /// @seePackedInts#getWriterNoHeader(DataOutput, Format, int, int, int)
-    /// @lucene.internal
-    /// </remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="PackedInts.GetWriterNoHeader(DataOutput, Format, int, int, int)"/>
     public static ReaderIterator GetReaderIteratorNoHeader(DataInput @in, Format format, int version, int valueCount, int bitsPerValue, int mem)
     {
         CheckVersion(version);
@@ -623,21 +626,23 @@ public class PackedInts
     }
 
     /// <summary>
+    /// <para>
     /// Create a packed integer array with the given amount of values initialized to 0. the valueCount
     /// and the bitsPerValue cannot be changed after creation. All Mutables known by this factory are
     /// kept fully in RAM.
-    ///
-    /// <p>Positive values of <code>acceptableOverheadRatio</code> will trade space for speed by
-    /// selecting a faster but potentially less memory-efficient implementation. An <code>
-    /// acceptableOverheadRatio</code> of {@link PackedInts#COMPACT} will make sure that the most
-    /// memory-efficient implementation is selected whereas {@link PackedInts#FASTEST} will make sure
+    /// </para>
+    /// <para>
+    /// Positive values of <c>acceptableOverheadRatio</c> will trade space for speed by
+    /// selecting a faster but potentially less memory-efficient implementation. An <c>acceptableOverheadRatio</c> of <see cref="PackedInts.COMPACT"/> will make sure that the most
+    /// memory-efficient implementation is selected whereas <see cref="PackedInts.FASTEST"/> will make sure
     /// that the fastest implementation is selected.
+    /// </para>
     /// </summary>
-    /// <param name = "valueCount">the number of elements</param>
-    /// <param name = "bitsPerValue">the number of bits available for any given value</param>
-    /// <param name = "acceptableOverheadRatio">an acceptable overhead ratio per value</param>
+    /// <param name="valueCount">the number of elements</param>
+    /// <param name="bitsPerValue">the number of bits available for any given value</param>
+    /// <param name="acceptableOverheadRatio">an acceptable overhead ratio per value</param>
     /// <returns>a mutable packed integer array</returns>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, float acceptableOverheadRatio)
     {
         FormatAndBits formatAndBits = FastestFormatAndBits(valueCount, bitsPerValue, acceptableOverheadRatio);
@@ -645,10 +650,10 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Same as {@link #getMutable(int, int, float)} with a pre-computed number of bits per value and
+    /// Same as <see cref="GetMutable(int, int, float)"/> with a pre-computed number of bits per value and
     /// format.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, PackedInts.Format format)
     {
         if (Asserts.Enabled && !(valueCount >= 0))
@@ -665,45 +670,47 @@ public class PackedInts
     }
 
     /// <summary>
+    /// <para>
     /// Expert: Create a packed integer array writer for the given output, format, value count, and
     /// number of bits per value.
-    ///
-    /// <p>The resulting stream will be long-aligned. This means that depending on the format which is
+    /// </para>
+    /// <para>
+    /// The resulting stream will be long-aligned. This means that depending on the format which is
     /// used, up to 63 bits will be wasted. An easy way to make sure that no space is lost is to always
-    /// use a <code>valueCount</code> that is a multiple of 64.
-    ///
-    /// <p>This method does not write any metadata to the stream, meaning that it is your
+    /// use a <c>valueCount</c> that is a multiple of 64.
+    /// </para>
+    /// <para>
+    /// This method does not write any metadata to the stream, meaning that it is your
     /// responsibility to store it somewhere else in order to be able to recover data from the stream
     /// later on:
-    ///
-    /// <ul>
-    ///   <li><code>format</code> (using {@link Format#getId()}),
-    ///   <li><code>valueCount</code>,
-    ///   <li><code>bitsPerValue</code>,
-    ///   <li>{@link #VERSION_CURRENT}.
-    /// </ul>
-    ///
-    /// <p>It is possible to start writing values without knowing how many of them you are actually
-    /// going to write. To do this, just pass <code>-1</code> as <code>valueCount</code>. On the other
-    /// hand, for any positive value of <code>valueCount</code>, the returned writer will make sure
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description><c>format</c> (using <c>Format.GetId()</c>),</description></item>
+    /// <item><description><c>valueCount</c>,</description></item>
+    /// <item><description><c>bitsPerValue</c>,</description></item>
+    /// <item><description><see cref="VERSION_CURRENT"/>.</description></item>
+    /// </list>
+    /// <para>
+    /// It is possible to start writing values without knowing how many of them you are actually
+    /// going to write. To do this, just pass <c>-1</c> as <c>valueCount</c>. On the other
+    /// hand, for any positive value of <c>valueCount</c>, the returned writer will make sure
     /// that you don't write more values than expected and pad the end of stream with zeros in case you
-    /// have written less than <code>valueCount</code> when calling {@link Writer#finish()}.
-    ///
-    /// <p>The <code>mem</code> parameter lets you control how much memory can be used to buffer
-    /// changes in memory before flushing to disk. High values of <code>mem</code> are likely to
-    /// improve throughput. On the other hand, if speed is not that important to you, a value of <code>
-    /// 0</code> will use as little memory as possible and should already offer reasonable throughput.
+    /// have written less than <c>valueCount</c> when calling <c>TextWriter.Finish()</c>.
+    /// </para>
+    /// <para>
+    /// The <c>mem</c> parameter lets you control how much memory can be used to buffer
+    /// changes in memory before flushing to disk. High values of <c>mem</c> are likely to
+    /// improve throughput. On the other hand, if speed is not that important to you, a value of <c>0</c> will use as little memory as possible and should already offer reasonable throughput.
+    /// </para>
     /// </summary>
-    /// <param name = "out">the data output</param>
-    /// <param name = "format">the format to use to serialize the values</param>
-    /// <param name = "valueCount">the number of values</param>
-    /// <param name = "bitsPerValue">the number of bits per value</param>
-    /// <param name = "mem">how much memory (in bytes) can be used to speed up serialization</param>
+    /// <param name="out">the data output</param>
+    /// <param name="format">the format to use to serialize the values</param>
+    /// <param name="valueCount">the number of values</param>
+    /// <param name="bitsPerValue">the number of bits per value</param>
+    /// <param name="mem">how much memory (in bytes) can be used to speed up serialization</param>
     /// <returns>a Writer</returns>
-    /// <remarks>
-    /// @seePackedInts#getReaderIteratorNoHeader(DataInput, Format, int, int, int, int)
-    /// @lucene.internal
-    /// </remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+    /// <seealso cref="PackedInts.GetReaderIteratorNoHeader(DataInput, Format, int, int, int, int)"/>
     public static Writer GetWriterNoHeader(DataOutput @out, Format format, int valueCount, int bitsPerValue, int mem)
     {
         return new PackedWriter(format, @out, valueCount, bitsPerValue, mem);
@@ -715,7 +722,7 @@ public class PackedInts
     /// </summary>
     /// <param name = "maxValue">the maximum value that should be representable.</param>
     /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int BitsRequired(long maxValue)
     {
         if (maxValue < 0)
@@ -727,10 +734,10 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Returns how many bits are required to store <code>bits</code>, interpreted as an unsigned
+    /// Returns how many bits are required to store <c>bits</c>, interpreted as an unsigned
     /// value. NOTE: This method returns at least 1.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int UnsignedBitsRequired(long bits)
     {
         return Math.Max(1, 64 - LongUtils.NumberOfLeadingZeros(bits));
@@ -742,7 +749,7 @@ public class PackedInts
     /// </summary>
     /// <param name = "maxValue">the maximum int value that should be representable.</param>
     /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int BitsRequired(int maxValue)
     {
         if (maxValue < 0)
@@ -754,12 +761,12 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Returns how many bits are required to store <code>bits</code>, interpreted as an unsigned
+    /// Returns how many bits are required to store <c>bits</c>, interpreted as an unsigned
     /// value. NOTE: This method returns at least 1.
     /// </summary>
-    /// <param name = "bits">the int value to be stored, interpreted as unsigned.</param>
+    /// <param name="bits">the int value to be stored, interpreted as unsigned.</param>
     /// <returns>the amount of bits needed to represent the unsigned value.</returns>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static int UnsignedBitsRequired(int bits)
     {
         return Math.Max(1, 32 - Integer.NumberOfLeadingZeros(bits));
@@ -770,15 +777,15 @@ public class PackedInts
     /// </summary>
     /// <param name = "bitsPerValue">the number of bits available for any given value.</param>
     /// <returns>the maximum value for the given bits.</returns>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static long MaxValue(int bitsPerValue)
     {
         return bitsPerValue == 64 ? long.MaxValue : ~(~0L << bitsPerValue);
     }
 
     /// <summary>
-    /// Copy <code>src[srcPos:srcPos+len]</code> into <code>dest[destPos:destPos+len]</code> using at
-    /// most <code>mem</code> bytes.
+    /// Copy <c>src[srcPos:srcPos+len]</c> into <c>dest[destPos:destPos+len]</c> using at
+    /// most <c>mem</c> bytes.
     /// </summary>
     public static void Copy(PackedInts.Reader src, int srcPos, PackedInts.Mutable dest, int destPos, int len, int mem)
     {
@@ -803,7 +810,7 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Same as {@link #copy(Reader, int, Mutable, int, int, int)} but using a pre-allocated buffer.
+    /// Same as <see cref="Copy(PackedInts.Reader, int, PackedInts.Mutable, int, int, int)"/> but using a pre-allocated buffer.
     /// </summary>
     internal static void Copy(PackedInts.Reader src, int srcPos, PackedInts.Mutable dest, int destPos, int len, long[] buf)
     {
@@ -858,8 +865,7 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Return the number of blocks required to store <code>size</code> values on <code>blockSize
-    /// </code>.
+    /// Return the number of blocks required to store <c>size</c> values on <c>blockSize</c>.
     /// </summary>
     internal static int NumBlocks(long size, int blockSize)
     {
@@ -891,10 +897,10 @@ public static class PackedIntsFormatUtils
     {
         return (int)id;
     }
-    /**
-     * Computes how many byte blocks are needed to store <code>values</code> values of size <code>
-     * bitsPerValue</code>.
-     */
+    /// <summary>
+    /// /**
+    /// Computes how many byte blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
+    /// </summary>
     public static long ByteCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
     {
         switch (format)
@@ -906,10 +912,10 @@ public static class PackedIntsFormatUtils
         // assume long-aligned
         return 8L * format.LongCount(packedIntsVersion, valueCount, bitsPerValue);
     }
-    /**
-     * Computes how many long blocks are needed to store <code>values</code> values of size <code>
-     * bitsPerValue</code>.
-     */
+    /// <summary>
+    /// /**
+    /// Computes how many long blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
+    /// </summary>
     public static int LongCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
     {
         switch (format)
@@ -925,9 +931,10 @@ public static class PackedIntsFormatUtils
         //assert byteCount< 8L * int.MaxValue;
         return (int)((byteCount + 7) >>> 3);
     }
-    /**
-     * Tests whether the provided number of bits per value is supported by the format.
-     */
+    /// <summary>
+    /// /**
+    /// Tests whether the provided number of bits per value is supported by the format.
+    /// </summary>
     public static bool IsSupported(this PackedInts.Format format, int bitsPerValue)
     {
         switch (format)
@@ -937,9 +944,10 @@ public static class PackedIntsFormatUtils
         }
         return bitsPerValue >= 1 && bitsPerValue <= 64;
     }
-    /**
-     * Returns the overhead per value, in bits.
-     */
+    /// <summary>
+    /// /**
+    /// Returns the overhead per value, in bits.
+    /// </summary>
     public static float OverheadPerValue(this PackedInts.Format format, int bitsPerValue)
     {
         switch (format)
@@ -954,9 +962,10 @@ public static class PackedIntsFormatUtils
         //assert isSupported(bitsPerValue);
         return 0f;
     }
-    /**
-     * Returns the overhead ratio (<code>overhead per value / bits per value</code>).
-     */
+    /// <summary>
+    /// /**
+    /// Returns the overhead ratio (<c>overhead per value / bits per value</c>).
+    /// </summary>
     public static float OverheadRatio(this PackedInts.Format format, int bitsPerValue)
     {
         //assert isSupported(bitsPerValue);

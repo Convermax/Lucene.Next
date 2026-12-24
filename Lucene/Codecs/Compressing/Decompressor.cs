@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.Compressing;
 
+/// <summary>
+/// A decompressor.
+/// </summary>
 public abstract class Decompressor : ICloneable
 {
     /// <summary>
@@ -13,17 +16,16 @@ public abstract class Decompressor : ICloneable
     }
 
     /// <summary>
-    /// Decompress bytes that were stored between offsets <code>offset</code> and <code>offset+length
-    /// </code> in the original stream from the compressed stream <code>in</code> to <code>bytes</code>
-    /// . After returning, the length of <code>bytes</code> (<code>bytes.length</code>) must be equal
-    /// to <code>length</code>. Implementations of this method are free to resize <code>bytes</code>
+    /// Decompress bytes that were stored between offsets <c>offset</c> and <c>offset+length</c> in the original stream from the compressed stream <c>in</c> to <c>bytes</c>
+    /// . After returning, the length of <c>bytes</c> (<c>bytes.length</c>) must be equal
+    /// to <c>length</c>. Implementations of this method are free to resize <c>bytes</c>
     /// depending on their needs.
     /// </summary>
-    /// <param name = "in">the input that stores the compressed stream</param>
-    /// <param name = "originalLength">the length of the original data (before compression)</param>
-    /// <param name = "offset">bytes before this offset do not need to be decompressed</param>
-    /// <param name = "length">bytes after <code>offset+length</code> do not need to be decompressed</param>
-    /// <param name = "bytes">a {@link BytesRef} where to store the decompressed data</param>
+    /// <param name="in">the input that stores the compressed stream</param>
+    /// <param name="originalLength">the length of the original data (before compression)</param>
+    /// <param name="offset">bytes before this offset do not need to be decompressed</param>
+    /// <param name="length">bytes after <c>offset+length</c> do not need to be decompressed</param>
+    /// <param name="bytes">a <see cref="BytesRef"/> where to store the decompressed data</param>
     public abstract void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes);
 
     /// <summary>

@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// BM25 Similarity. Introduced in Stephen E. Robertson, Steve Walker, Susan Jones, Micheline
+/// Hancock-Beaulieu, and Mike Gatford. Okapi at TREC-3. In Proceedings of the Third <b>T</b>ext
+/// <b>RE</b>trieval <b>C</b>onference (TREC 1994). Gaithersburg, USA, November 1994.
+/// </summary>
 public class BM25Similarity : Similarity
 {
     private readonly float k1;
@@ -11,16 +16,16 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// BM25 with the supplied parameter values.
     /// </summary>
-    /// <param name = "k1">Controls non-linear term frequency normalization (saturation).</param>
-    /// <param name = "b">Controls to what degree document length normalizes tf values.</param>
-    /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
+    /// <param name="k1">Controls non-linear term frequency normalization (saturation).</param>
+    /// <param name="b">Controls to what degree document length normalizes tf values.</param>
+    /// <param name="discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
     ///     are discounted from the document's length.</param>
-    /// <param name = "k3">Controls query-side term frequency saturation. When duplicate terms appear in a
+    /// <param name="k3">Controls query-side term frequency saturation. When duplicate terms appear in a
     ///     query, their boost is computed as ((k3 + 1) * qtf) / (k3 + qtf) instead of linear summing.
     ///     A negative value disables saturation (linear behavior). Common values are 7 or 8.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative</exception>
-    /// <exception cref = "IllegalArgumentException">if {@code b} is not within the range {@code [0..1]}</exception>
-    /// <exception cref = "IllegalArgumentException">if {@code k3} is NaN or infinite</exception>
+    /// <exception cref="ArgumentException">if <c>k1</c> is infinite or negative</exception>
+    /// <exception cref="ArgumentException">if <c>b</c> is not within the range <c>[0..1]</c></exception>
+    /// <exception cref="ArgumentException">if <c>k3</c> is NaN or infinite</exception>
     public BM25Similarity(float k1, float b, bool discountOverlaps, float k3) : base(discountOverlaps)
     {
         if (float.IsFinite(k1) == false || k1 < 0)
@@ -46,12 +51,12 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// BM25 with the supplied parameter values.
     /// </summary>
-    /// <param name = "k1">Controls non-linear term frequency normalization (saturation).</param>
-    /// <param name = "b">Controls to what degree document length normalizes tf values.</param>
-    /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
+    /// <param name="k1">Controls non-linear term frequency normalization (saturation).</param>
+    /// <param name="b">Controls to what degree document length normalizes tf values.</param>
+    /// <param name="discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
     ///     are discounted from the document's length.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative, or if {@code b} is not
-    ///     within the range {@code [0..1]}</exception>
+    /// <exception cref="ArgumentException">if <c>k1</c> is infinite or negative, or if <c>b</c> is not
+    ///     within the range <c>[0..1]</c></exception>
     public BM25Similarity(float k1, float b, bool discountOverlaps) : this(k1, b, discountOverlaps, -1F)
     {
     }
@@ -59,10 +64,10 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// BM25 with the supplied parameter values.
     /// </summary>
-    /// <param name = "k1">Controls non-linear term frequency normalization (saturation).</param>
-    /// <param name = "b">Controls to what degree document length normalizes tf values.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative, or if {@code b} is not
-    ///     within the range {@code [0..1]}</exception>
+    /// <param name="k1">Controls non-linear term frequency normalization (saturation).</param>
+    /// <param name="b">Controls to what degree document length normalizes tf values.</param>
+    /// <exception cref="ArgumentException">if <c>k1</c> is infinite or negative, or if <c>b</c> is not
+    ///     within the range <c>[0..1]</c></exception>
     public BM25Similarity(float k1, float b) : this(k1, b, true, -1F)
     {
     }
@@ -70,14 +75,14 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// BM25 with these default values:
     ///
-    /// <ul>
-    ///   <li>{@code k1 = 1.2}
-    ///   <li>{@code b = 0.75}
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description><c>k1 = 1.2</c></description></item>
+    /// <item><description><c>b = 0.75</c></description></item>
+    /// </list>
     ///
     /// and the supplied parameter value:
     /// </summary>
-    /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
+    /// <param name="discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
     ///     are discounted from the document's length.</param>
     public BM25Similarity(bool discountOverlaps) : this(1.2F, 0.75F, discountOverlaps, -1F)
     {
@@ -86,11 +91,11 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// BM25 with these default values:
     ///
-    /// <ul>
-    ///   <li>{@code k1 = 1.2}
-    ///   <li>{@code b = 0.75}
-    ///   <li>{@code discountOverlaps = true}
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description><c>k1 = 1.2</c></description></item>
+    /// <item><description><c>b = 0.75</c></description></item>
+    /// <item><description><c>discountOverlaps = true</c></description></item>
+    /// </list>
     /// </summary>
     public BM25Similarity() : this(1.2F, 0.75F, true, -1F)
     {
@@ -112,7 +117,7 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
-    /// Implemented as <code>log(1 + (docCount - docFreq + 0.5)/(docFreq + 0.5))</code>.
+    /// Implemented as <c>log(1 + (docCount - docFreq + 0.5)/(docFreq + 0.5))</c>.
     /// </summary>
     protected virtual float Idf(long docFreq, long docCount)
     {
@@ -120,7 +125,7 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
-    /// The default implementation computes the average as <code>sumTotalTermFreq / docCount</code>
+    /// The default implementation computes the average as <c>sumTotalTermFreq / docCount</c>
     /// </summary>
     protected virtual float AvgFieldLength(FieldStats fieldStats)
     {
@@ -131,6 +136,15 @@ public class BM25Similarity : Similarity
     /// Cache of decoded bytes.
     /// </summary>
     private static readonly float[] LENGTH_TABLE = new float[256];
+    /// <summary>
+    /// BM25 with these default values:
+    ///
+    /// <list type="bullet">
+    /// <item><description><c>k1 = 1.2</c></description></item>
+    /// <item><description><c>b = 0.75</c></description></item>
+    /// <item><description><c>discountOverlaps = true</c></description></item>
+    /// </list>
+    /// </summary>
     static BM25Similarity()
     {
         for (int i = 0; i < 256; i++)
@@ -140,23 +154,23 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
+    /// <para>
     /// Computes a score factor for a simple term and returns an explanation for that score factor.
-    ///
-    /// <p>The default implementation uses:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// The default implementation uses:
+    /// </para>
+    /// <code>
     /// idf(docFreq, docCount);
-    /// </code></pre>
-    ///
-    /// Note that {@link FieldStats#docCount()} is used instead of {@link
-    /// Lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
-    /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
-    /// FieldStats#docCount()}, and in the same direction. In addition, {@link FieldStats#docCount()}
+    /// </code>
+    /// <para>
+    /// Note that <c>FieldStats.DocCount()</c> is used instead of IndexReader#numDocs() because also <c>TermStats.DocFreq()</c> is used, and when the latter is inaccurate, so is <c>FieldStats.DocCount()</c>, and in the same direction. In addition, <c>FieldStats.DocCount()</c>
     /// does not skew when fields are sparse.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldStats">field-level statistics</param>
-    /// <param name = "termStats">term-level statistics for the term</param>
-    /// <returns>an {@link Explanation} that includes both an idf score factor and an explanation for
+    /// <param name="fieldStats">field-level statistics</param>
+    /// <param name="termStats">term-level statistics for the term</param>
+    /// <returns>an <see cref="Lucene.Search.Explanation"/> that includes both an idf score factor and an explanation for
     /// the     term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
@@ -167,13 +181,16 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
+    /// <para>
     /// Computes a score factor for a phrase.
-    ///
-    /// <p>The default implementation sums the idf factor for each term in the phrase.
+    /// </para>
+    /// <para>
+    /// The default implementation sums the idf factor for each term in the phrase.
+    /// </para>
     /// </summary>
-    /// <param name = "fieldStats">field-level statistics</param>
-    /// <param name = "termStats">term-level statistics for the terms in the phrase</param>
-    /// <returns>an {@link Explanation} that includes both an idf score factor for the phrase and an
+    /// <param name="fieldStats">field-level statistics</param>
+    /// <param name="termStats">term-level statistics for the terms in the phrase</param>
+    /// <returns>an <see cref="Lucene.Search.Explanation"/> that includes both an idf score factor for the phrase and an
     ///     explanation for each term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats[] termStats)
     {
@@ -363,25 +380,25 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
-    /// Returns the <code>k1</code> parameter
+    /// Returns the <c>k1</c> parameter
     /// </summary>
-    /// <remarks>@see#BM25Similarity(float, float)</remarks>
+    /// <seealso cref="BM25Similarity(float, float)"/>
     public float GetK1()
     {
         return k1;
     }
 
     /// <summary>
-    /// Returns the <code>b</code> parameter
+    /// Returns the <c>b</c> parameter
     /// </summary>
-    /// <remarks>@see#BM25Similarity(float, float)</remarks>
+    /// <seealso cref="BM25Similarity(float, float)"/>
     public float GetB()
     {
         return b;
     }
 
     /// <summary>
-    /// Returns the <code>k3</code> parameter for query-side term frequency saturation. A negative
+    /// Returns the <c>k3</c> parameter for query-side term frequency saturation. A negative
     /// value means saturation is disabled.
     /// </summary>
     public float GetK3()

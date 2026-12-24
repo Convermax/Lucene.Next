@@ -1,5 +1,10 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Use this <see cref="LockFactory"/> to disable locking entirely. This is a singleton, you have to use
+/// <c>INSTANCE</c>.
+/// </summary>
+/// <seealso cref="LockFactory"/>
 public sealed class NoLockFactory : LockFactory
 {
     /// <summary>

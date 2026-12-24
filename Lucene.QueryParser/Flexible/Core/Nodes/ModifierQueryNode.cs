@@ -16,6 +16,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="ModifierQueryNode"/> indicates the modifier value (+,-,?,NONE) for each term on the query
+/// string. For example "+t1 -t2 t3" will have a tree of:
+///
+/// &lt;blockquote&gt;
+/// &lt;BooleanQueryNode&gt; &lt;ModifierQueryNode modifier="MOD_REQ"&gt; &lt;t1/&gt;
+/// &lt;/ModifierQueryNode&gt; &lt;ModifierQueryNode modifier="MOD_NOT"&gt; &lt;t2/&gt;
+/// &lt;/ModifierQueryNode&gt; &lt;t3/&gt; &lt;/BooleanQueryNode&gt;
+/// &lt;/blockquote&gt;
+/// </summary>
 public class ModifierQueryNode : QueryNodeImpl
 {
     /// <summary>

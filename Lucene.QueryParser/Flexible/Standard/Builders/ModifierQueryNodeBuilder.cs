@@ -16,6 +16,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds no object, it only returns the <see cref="Query"/> object set on the <see cref="ModifierQueryNode"/>
+/// object using a <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> tag.
+/// </summary>
 public class ModifierQueryNodeBuilder : StandardQueryBuilder
 {
     public ModifierQueryNodeBuilder()

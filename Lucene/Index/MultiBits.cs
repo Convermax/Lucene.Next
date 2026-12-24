@@ -3,6 +3,16 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Concatenates multiple Bits together, on every lookup.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: This is very costly, as every lookup must do a binary search to locate the right
+/// sub-reader.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class MultiBits : Bits
 {
     private readonly Bits[] subs;
@@ -19,11 +29,14 @@ public sealed class MultiBits : Bits
     }
 
     /// <summary>
-    /// Returns a single {@link Bits} instance for this reader, merging live Documents on the fly. This
+    /// <para>
+    /// Returns a single <see cref="Bits"/> instance for this reader, merging live Documents on the fly. This
     /// method will return null if the reader has no deletions.
-    ///
-    /// <p><b>NOTE</b>: this is a very slow way to access live docs. For example, each Bits access will
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: this is a very slow way to access live docs. For example, each Bits access will
     /// require a binary search. It's better to get the sub-readers and iterate through them yourself.
+    /// </para>
     /// </summary>
     public static Bits GetLiveDocs(IndexReader reader)
     {

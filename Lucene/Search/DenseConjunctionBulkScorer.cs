@@ -2,6 +2,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// BulkScorer implementation of <see cref="ConjunctionScorer"/> that is specialized for dense clauses.
+/// Whenever sensible, it intersects clauses by loading their matches into a bit set and computing
+/// the intersection of clauses by and-ing these bit sets.
+/// </summary>
 internal sealed class DenseConjunctionBulkScorer : BulkScorer
 {
     private record DisiWrapper(DocIdSetIterator approximation, TwoPhaseIterator twoPhase)

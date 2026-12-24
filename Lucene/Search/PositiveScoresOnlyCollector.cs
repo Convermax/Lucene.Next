@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <c>Collector</c> implementation which wraps another <c>Collector</c> and makes sure only
+/// documents with scores &gt; 0 are collected.
+/// </summary>
 public class PositiveScoresOnlyCollector : FilterCollector
 {
     public PositiveScoresOnlyCollector(Collector @in) : base(@in)

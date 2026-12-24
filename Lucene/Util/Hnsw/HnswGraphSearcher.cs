@@ -4,10 +4,14 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// Searches an HNSW graph to find nearest neighbors to a query vector. For more background on the
+/// search algorithm, see <see cref="HnswGraph"/>.
+/// </summary>
 public class HnswGraphSearcher : AbstractHnswGraphSearcher
 {
     /// <summary>
-    /// Scratch data structures that are used in each {@link #searchLevel} call. These can be expensive
+    /// Scratch data structures that are used in each <see cref="SearchLevel(RandomVectorScorer, int, int, int[], HnswGraph)"/> call. These can be expensive
     /// to allocate, so they're cleared and reused across calls.
     /// </summary>
     protected readonly NeighborQueue candidates;
@@ -27,11 +31,11 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
-    /// Follows similar logic to {@link FixedBitSet#of(DocIdSetIterator, int)} to determine the best
+    /// Follows similar logic to <c>Lucene.Util.FixedBitSet.Of(DocIdSetIterator, int)</c> to determine the best
     /// bit set given the expected number of visited nodes vs total graph size.
     /// </summary>
-    /// <param name = "k">neighbors to find</param>
-    /// <param name = "graphSize">size of the graph</param>
+    /// <param name="k">neighbors to find</param>
+    /// <param name="graphSize">size of the graph</param>
     /// <returns>a bit set appropriate for the expected number of visited nodes</returns>
     internal static BitSet CreateBitSet(int k, int graphSize)
     {
@@ -50,14 +54,14 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
-    /// See {@link HnswGraphSearcher#search(RandomVectorScorer, KnnCollector, HnswGraph, Bits, int)}
+    /// See <see cref="HnswGraphSearcher.Search(RandomVectorScorer, KnnCollector, HnswGraph, Bits, int)"/>
     /// </summary>
-    /// <param name = "scorer">the scorer to compare the query with the nodes</param>
-    /// <param name = "knnCollector">a hnsw knn collector of top knn results to be returned</param>
-    /// <param name = "graph">the graph values. May represent the entire graph, or a level in a hierarchical
+    /// <param name="scorer">the scorer to compare the query with the nodes</param>
+    /// <param name="knnCollector">a hnsw knn collector of top knn results to be returned</param>
+    /// <param name="graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
-    /// <param name = "acceptOrds">{@link Bits} that represents the allowed document ordinals to match, or
-    ///     {@code null} if they are all allowed to match.</param>
+    /// <param name="acceptOrds"><see cref="Lucene.Util.Bits"/> that represents the allowed document ordinals to match, or
+    ///     <c>null</c> if they are all allowed to match.</param>
     public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds)
     {
         int filteredDocCount = 0;
@@ -76,13 +80,13 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// directly provided via the knnCollector, then the search will be initialized at those points.
     /// Otherwise, the search will discover the best entry point per the normal HNSW search algorithm.
     /// </summary>
-    /// <param name = "scorer">the scorer to compare the query with the nodes</param>
-    /// <param name = "knnCollector">a hnsw knn collector of top knn results to be returned</param>
-    /// <param name = "graph">the graph values. May represent the entire graph, or a level in a hierarchical
+    /// <param name="scorer">the scorer to compare the query with the nodes</param>
+    /// <param name="knnCollector">a hnsw knn collector of top knn results to be returned</param>
+    /// <param name="graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
-    /// <param name = "acceptOrds">{@link Bits} that represents the allowed document ordinals to match, or
-    ///     {@code null} if they are all allowed to match.</param>
-    /// <param name = "filteredDocCount">the number of docs that pass the filter</param>
+    /// <param name="acceptOrds"><see cref="Lucene.Util.Bits"/> that represents the allowed document ordinals to match, or
+    ///     <c>null</c> if they are all allowed to match.</param>
+    /// <param name="filteredDocCount">the number of docs that pass the filter</param>
     public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds, int filteredDocCount)
     {
         if (Asserts.Enabled && !(filteredDocCount >= 0 && filteredDocCount <= graph.Size()))
@@ -127,15 +131,15 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
-    /// Search {@link OnHeapHnswGraph}, this method is thread safe.
+    /// Search <see cref="OnHeapHnswGraph"/>, this method is thread safe.
     /// </summary>
-    /// <param name = "scorer">the scorer to compare the query with the nodes</param>
-    /// <param name = "topK">the number of nodes to be returned</param>
-    /// <param name = "graph">the graph values. May represent the entire graph, or a level in a hierarchical
+    /// <param name="scorer">the scorer to compare the query with the nodes</param>
+    /// <param name="topK">the number of nodes to be returned</param>
+    /// <param name="graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
-    /// <param name = "acceptOrds">{@link Bits} that represents the allowed document ordinals to match, or
-    ///     {@code null} if they are all allowed to match.</param>
-    /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
+    /// <param name="acceptOrds"><see cref="Lucene.Util.Bits"/> that represents the allowed document ordinals to match, or
+    ///     <c>null</c> if they are all allowed to match.</param>
+    /// <param name="visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
     /// <returns>a set of collected vectors holding the nearest neighbors found</returns>
     public static KnnCollector Search(RandomVectorScorer scorer, int topK, OnHeapHnswGraph graph, Bits acceptOrds, int visitedLimit)
     {
@@ -146,16 +150,19 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
+    /// <para>
     /// Searches for the nearest neighbors of a query vector in a given level.
-    ///
-    /// <p>If the search stops early because it reaches the visited nodes limit, then the results will
-    /// be marked incomplete through {@link NeighborQueue#incomplete()}.
+    /// </para>
+    /// <para>
+    /// If the search stops early because it reaches the visited nodes limit, then the results will
+    /// be marked incomplete through <see cref="NeighborQueue.Incomplete()"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "scorer">the scorer to compare the query with the nodes</param>
-    /// <param name = "topK">the number of nearest to query results to return</param>
-    /// <param name = "level">level to search</param>
-    /// <param name = "eps">the entry points for search at this level expressed as level 0th ordinals</param>
-    /// <param name = "graph">the graph values</param>
+    /// <param name="scorer">the scorer to compare the query with the nodes</param>
+    /// <param name="topK">the number of nearest to query results to return</param>
+    /// <param name="level">level to search</param>
+    /// <param name="eps">the entry points for search at this level expressed as level 0th ordinals</param>
+    /// <param name="graph">the graph values</param>
     /// <returns>a set of collected vectors holding the nearest neighbors found</returns>
     public virtual HnswGraphBuilder.GraphBuilderKnnCollector SearchLevel(RandomVectorScorer scorer, int topK, int level, int[] eps, HnswGraph graph)
     {
@@ -377,22 +384,20 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
-    /// Seek a specific node in the given graph. The default implementation will just call {@link
-    /// HnswGraph#seek(int, int)}
+    /// Seek a specific node in the given graph. The default implementation will just call <see cref="HnswGraph.Seek(int, int)"/>
     /// </summary>
-    /// <exception cref = "IOException">when seeking the graph</exception>
+    /// <exception cref="IOException">when seeking the graph</exception>
     internal virtual void GraphSeek(HnswGraph graph, int level, int targetNode)
     {
         graph.Seek(level, targetNode);
     }
 
     /// <summary>
-    /// Get the next neighbor from the graph, you must call {@link #graphSeek(HnswGraph, int, int)}
-    /// before calling this method. The default implementation will just call {@link
-    /// HnswGraph#nextNeighbor()}
+    /// Get the next neighbor from the graph, you must call <see cref="GraphSeek(HnswGraph, int, int)"/>
+    /// before calling this method. The default implementation will just call <see cref="HnswGraph.NextNeighbor()"/>
     /// </summary>
-    /// <returns>see {@link HnswGraph#nextNeighbor()}</returns>
-    /// <exception cref = "IOException">when advance neighbors</exception>
+    /// <returns>see <see cref="HnswGraph.NextNeighbor()"/></returns>
+    /// <exception cref="IOException">when advance neighbors</exception>
     internal virtual int GraphNextNeighbor(HnswGraph graph)
     {
         return graph.NextNeighbor();
@@ -404,12 +409,15 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
-    /// This class allows {@link OnHeapHnswGraph} to be searched in a thread-safe manner by avoiding
+    /// <para>
+    /// This class allows <see cref="OnHeapHnswGraph"/> to be searched in a thread-safe manner by avoiding
     /// the unsafe methods (seek and nextNeighbor, which maintain state in the graph object) and
     /// instead maintaining the state in the searcher object.
-    ///
-    /// <p>Note the class itself is NOT thread safe, but since each search will create a new Searcher,
+    /// </para>
+    /// <para>
+    /// Note the class itself is NOT thread safe, but since each search will create a new Searcher,
     /// the search methods using this class are thread safe.
+    /// </para>
     /// </summary>
     private class OnHeapHnswGraphSearcher : HnswGraphSearcher
     {

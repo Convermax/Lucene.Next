@@ -2,6 +2,29 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// A query wrapper that transforms the inner query's score into a calibrated probability via sigmoid
+/// calibration: <c>P = sigmoid(alpha * (score - beta))</c>.
+/// </para>
+/// <para>
+/// This implements the query-level Bayesian transform from "Bayesian BM25": the inner query
+/// (typically a multi-term BooleanQuery with BM25Similarity) produces a raw score, and this wrapper
+/// maps it to a probability in (0, 1) suitable for combination with other probability signals via
+/// <see cref="LogOddsFusionQuery"/>.
+/// </para>
+/// <para>
+/// The alpha parameter controls the sigmoid steepness (score sensitivity), and beta controls the
+/// midpoint (decision boundary). These can be set manually or estimated from the score distribution
+/// via <see cref="BayesianScoreEstimator"/>.
+/// </para>
+/// <para>
+/// An optional base rate encodes the corpus-level prior probability that a random document is
+/// relevant to a random query. When set, the posterior is computed in log-odds space: <c>sigmoid(alpha * (score - beta) + logit(baseRate))</c>. This shifts scores down for rare-relevance
+/// corpora, improving calibration.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class BayesianScoreQuery : Query
 {
     private readonly Query query;

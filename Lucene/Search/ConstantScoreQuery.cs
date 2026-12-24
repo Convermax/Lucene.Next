@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A query that wraps another query and simply returns a constant score equal to 1 for every
+/// document that matches the query. It therefore simply strips of all scores and always returns 1.
+/// </summary>
 public sealed class ConstantScoreQuery : Query
 {
     private readonly Query query;
@@ -70,7 +74,7 @@ public sealed class ConstantScoreQuery : Query
     }
 
     /// <summary>
-    /// We return this as our {@link BulkScorer} so that if the CSQ wraps a query with its own
+    /// We return this as our <see cref="BulkScorer"/> so that if the CSQ wraps a query with its own
     /// optimized top-level scorer (e.g. BooleanScorer) we can use that top-level scorer.
     /// </summary>
     internal class ConstantBulkScorer : BulkScorer

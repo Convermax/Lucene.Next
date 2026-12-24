@@ -2,6 +2,10 @@ using Lucene.Misc.Util;
 
 namespace Lucene.Misc;
 
+/// <summary>
+/// Default implementation of <c>MemoryTracker</c> that tracks allocations and allows setting a
+/// memory limit per collector
+/// </summary>
 public class CollectorMemoryTracker : MemoryTracker
 {
     private readonly string name;

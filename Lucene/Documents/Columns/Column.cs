@@ -2,6 +2,18 @@ using Lucene.Index;
 
 namespace Lucene.Documents.Columns;
 
+/// <summary>
+/// <para>
+/// A single field's values across multiple documents in a <see cref="ColumnBatch"/>. A Column carries only
+/// metadata (name, field type, and density); iteration is performed via cursors obtained from <see cref="LongColumn"/>, <see cref="BinaryColumn"/>, or <c>VectorColumn</c>.
+/// </para>
+/// <para>
+/// Each call that requests a cursor returns a fresh cursor positioned at the first value, so
+/// columns can be consumed multiple times (for example, once in the row-oriented pass for stored
+/// fields and again in the column-oriented pass for doc values).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class Column
 {
     /// <summary>
@@ -11,7 +23,7 @@ public abstract class Column
     public enum DensityEnum
     {
         /// <summary>
-        /// The column has a value for every batch-local doc-id in {@code [0, numDocs)}, in order.
+        /// The column has a value for every batch-local doc-id in <c>[0, numDocs)</c>, in order.
         /// </summary>
         DENSE,
         /// <summary>

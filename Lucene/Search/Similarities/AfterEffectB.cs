@@ -1,5 +1,9 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Model of the information gain based on the ratio of two Bernoulli processes.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AfterEffectB : AfterEffect
 {
     /// <summary>

@@ -7,6 +7,76 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A collection of segmentInfo objects with methods for operating on those segments in relation to
+/// the file system.
+/// </para>
+/// <para>
+/// The active segments in the index are stored in the segment info file, <c>segments_N</c>.
+/// There may be one or more <c>segments_N</c> files in the index; however, the one with the
+/// largest generation is the active one (when older segments_N files are present it's because they
+/// temporarily cannot be deleted, or a custom <see cref="IndexDeletionPolicy"/> is in use). This file
+/// lists each segment by name and has details about the codec and generation of deletes.
+/// </para>
+/// <para>
+/// Files:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>segments_N</c>: Header, LuceneVersion, Version, NameCounter, SegCount,
+///       MinSegmentLuceneVersion, &lt;SegName, SegID, SegCodec, DelGen, DeletionCount,
+///       FieldInfosGen, DocValuesGen, UpdatesFiles, DocValuesOverlays&gt;^SegCount,
+///       CommitUserData, Footer</description></item>
+/// </list>
+/// <para>
+/// Data types:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Header --&gt; IndexHeader</description></item>
+/// <item><description>LuceneVersion --&gt; Which Lucene code <see cref="Version"/> was used for this commit, written as
+///       three vInt: major, minor, bugfix</description></item>
+/// <item><description>MinSegmentLuceneVersion --&gt; Lucene code <see cref="Version"/> of the oldest segment, written
+///       as three vInt: major, minor, bugfix; this is only written only
+///       if there's at least one segment</description></item>
+/// <item><description>NameCounter, SegCount, DeletionCount --&gt; Int32</description></item>
+/// <item><description>Generation, Version, DelGen, Checksum, FieldInfosGen, DocValuesGen --&gt; Int64</description></item>
+/// <item><description>SegID --&gt; Int8&lt;sup&gt;ID_LENGTH&lt;/sup&gt;</description></item>
+/// <item><description>SegName, SegCodec --&gt; String</description></item>
+/// <item><description>CommitUserData --&gt; Map&lt;String,String&gt;</description></item>
+/// <item><description>UpdatesFiles --&gt; Map&lt;Int32, Set&lt;String&gt;&gt;</description></item>
+/// <item><description>DocValuesOverlays --&gt; OverlayCount, &lt;FieldNumber, BaseGen, DeltaCount,
+///       DeltaGen^DeltaCount&gt;^OverlayCount; OverlayCount, FieldNumber and
+///       DeltaCount are Int32, BaseGen and DeltaGen are Int64</description></item>
+/// <item><description>Footer --&gt; CodecFooter</description></item>
+/// </list>
+/// <para>
+/// Field Descriptions:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Version counts how often the index has been changed by adding or deleting documents.</description></item>
+/// <item><description>NameCounter is used to generate names for new segment files.</description></item>
+/// <item><description>SegName is the name of the segment, and is used as the file name prefix for all of the
+///       files that compose the segment's index.</description></item>
+/// <item><description>DelGen is the generation count of the deletes file. If this is -1, there are no deletes.
+///       Anything above zero means there are deletes stored by <see cref="LiveDocsFormat"/>.</description></item>
+/// <item><description>DeletionCount records the number of deleted documents in this segment.</description></item>
+/// <item><description>SegCodec is the name of the Codec that encoded this segment.</description></item>
+/// <item><description>SegID is the identifier of the Codec that encoded this segment.</description></item>
+/// <item><description>CommitUserData stores an optional user-supplied opaque Map&lt;String,String&gt; that was
+///       passed to <see cref="IndexWriter.SetLiveCommitData(IEnumerable{KeyValuePair{string, string}})"/>.</description></item>
+/// <item><description>FieldInfosGen is the generation count of the fieldInfos file. If this is -1, there are no
+///       updates to the fieldInfos in that segment. Anything above zero means there are updates to
+///       fieldInfos stored by <see cref="FieldInfosFormat"/> .</description></item>
+/// <item><description>DocValuesGen is the generation count of the updatable DocValues. If this is -1, there are
+///       no updates to DocValues in that segment. Anything above zero means there are updates to
+///       DocValues stored by <see cref="DocValuesFormat"/>.</description></item>
+/// <item><description>UpdatesFiles stores the set of files that were updated in that segment per field.</description></item>
+/// <item><description>DocValuesOverlays records, per field that has incremental (sparse) doc-values updates, the
+///       base generation and the delta generations (newest first) overlaid on it at read time; empty
+///       for segments without overlays.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 {
     /// <summary>
@@ -50,7 +120,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// If non-null, information about loading segments_N files will be printed here.
     /// </summary>
-    /// <remarks>@see#setInfoStream</remarks>
+    /// <seealso cref="SetInfoStream"/>
     private static Stream infoStream;
     /// <summary>
     /// Id for this commit; only written starting with Lucene 5.0
@@ -89,7 +159,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Returns {@link SegmentCommitInfo} at the provided index.
+    /// Returns <see cref="SegmentCommitInfo"/> at the provided index.
     /// </summary>
     public SegmentCommitInfo Info(int i)
     {
@@ -217,10 +287,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Read a particular segmentFileName, as long as each segment's {@link
-    /// SegmentInfo#getMinVersion()} within the commit is strictly greater than the provided minimum
-    /// supported major version. If the commit's version is older, an {@link
-    /// IndexFormatTooOldException} will be thrown. Note that this may throw an IOException if a commit
+    /// Read a particular segmentFileName, as long as each segment's <see cref="SegmentInfo.GetMinVersion()"/> within the commit is strictly greater than the provided minimum
+    /// supported major version. If the commit's version is older, an <see cref="IndexFormatTooOldException"/> will be thrown. Note that this may throw an IOException if a commit
     /// is in process.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
@@ -246,7 +314,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Read the commit from the provided {@link ChecksumIndexInput}.
+    /// Read the commit from the provided <see cref="ChecksumIndexInput"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadCommit(Directory directory, ChecksumIndexInput input, long generation)
@@ -255,7 +323,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Read the commit from the provided {@link ChecksumIndexInput}.
+    /// Read the commit from the provided <see cref="ChecksumIndexInput"/>.
     /// </summary>
     public static SegmentInfos ReadCommit(Directory directory, ChecksumIndexInput input, long generation, int minSupportedMajorVersion)
     {
@@ -491,7 +559,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Find the latest commit ({@code segments_N file}) and load all {@link SegmentCommitInfo}s.
+    /// Find the latest commit (<c>segments_N file</c>) and load all <see cref="SegmentCommitInfo"/>s.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadLatestCommit(Directory directory)
@@ -500,10 +568,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Find the latest commit ({@code segments_N file}) and load all {@link SegmentCommitInfo}s, as
-    /// long as the commit's {@link SegmentInfos#getIndexCreatedVersionMajor()} is strictly greater
-    /// than the provided minimum supported major version. If the commit's version is older, an {@link
-    /// IndexFormatTooOldException} will be thrown.
+    /// Find the latest commit (<c>segments_N file</c>) and load all <see cref="SegmentCommitInfo"/>s, as
+    /// long as the commit's <see cref="SegmentInfos.GetIndexCreatedVersionMajor()"/> is strictly greater
+    /// than the provided minimum supported major version. If the commit's version is older, an <see cref="IndexFormatTooOldException"/> will be thrown.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public static SegmentInfos ReadLatestCommit(Directory directory, int minSupportedMajorVersion)
@@ -557,7 +624,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Write ourselves to the provided {@link IndexOutput}
+    /// Write ourselves to the provided <see cref="IndexOutput"/>
     /// </summary>
     public void Write(IndexOutput @out)
     {
@@ -729,9 +796,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Returns {@code infoStream}.
+    /// Returns <c>infoStream</c>.
     /// </summary>
-    /// <remarks>@see#setInfoStream</remarks>
+    /// <seealso cref="SetInfoStream"/>
     public static Stream GetInfoStream()
     {
         return infoStream;
@@ -765,7 +832,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
 
         /// <summary>
-        /// Locate the most recent {@code segments} file and run {@link #doBody} on it.
+        /// Locate the most recent <c>segments</c> file and run <see cref="DoBody"/> on it.
         /// </summary>
         public virtual T Run()
         {
@@ -773,7 +840,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
 
         /// <summary>
-        /// Run {@link #doBody} on the provided commit.
+        /// Run <see cref="DoBody"/> on the provided commit.
         /// </summary>
         public virtual T Run(IndexCommit commit)
         {
@@ -854,7 +921,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Carry over generation numbers from another SegmentInfos
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public void UpdateGeneration(SegmentInfos other)
     {
         lastGeneration = other.lastGeneration;
@@ -898,12 +965,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
+    /// <para>
     /// Call this to start a commit. This writes the new segments file, but writes an invalid checksum
-    /// at the end, so that it is not visible to readers. Once this is called you must call {@link
-    /// #finishCommit} to complete the commit or {@link #rollbackCommit} to abort it.
-    ///
-    /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
-    /// this {@link SegmentInfos} instance
+    /// at the end, so that it is not visible to readers. Once this is called you must call <see cref="FinishCommit"/> to complete the commit or <see cref="RollbackCommit"/> to abort it.
+    /// </para>
+    /// <para>
+    /// Note: <see cref="Changed()"/> should be called prior to this method if changes have been made to
+    /// this <see cref="SegmentInfos"/> instance
+    /// </para>
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void PrepareCommit(Directory dir)
@@ -985,10 +1054,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
+    /// <para>
     /// Writes and syncs to the Directory dir, taking care to remove the segments file on exception
-    ///
-    /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
-    /// this {@link SegmentInfos} instance
+    /// </para>
+    /// <para>
+    /// Note: <see cref="Changed()"/> should be called prior to this method if changes have been made to
+    /// this <see cref="SegmentInfos"/> instance
+    /// </para>
     /// </summary>
     public void Commit(Directory dir)
     {
@@ -1035,9 +1107,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Return {@code userData} saved with this commit.
+    /// Return <c>userData</c> saved with this commit.
     /// </summary>
-    /// <remarks>@seeIndexWriter#commit()</remarks>
+    /// <seealso cref="IndexWriter.Commit()"/>
     public IDictionary<string, string> GetUserData()
     {
         return userData;
@@ -1121,7 +1193,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Swap this merge's input segments for {@code toInsert}, which holds every surviving output. A
+    /// Swap this merge's input segments for <c>toInsert</c>, which holds every surviving output. A
     /// normal merge passes a singleton (or an empty list when the result is fully deleted); a
     /// partitioned merge passes one entry per non-dropped output. All outputs are inserted at the
     /// position of the first input, preserving segment order.
@@ -1199,17 +1271,17 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         this.AddAll(infos);
     }
 
+    // @Override (comment out until Java 6)
     /// <summary>
-    /// Returns an <b>unmodifiable</b> {@link Iterator} of contained segments in order.
+    /// Returns an <b>unmodifiable</b> <see cref="IEnumerator{T}"/> of contained segments in order.
     /// </summary>
-     // @Override (comment out until Java 6)
     public IEnumerator<SegmentCommitInfo> GetEnumerator()
     {
         return AsList().GetEnumerator();
     }
 
     /// <summary>
-    /// Returns all contained segments as an <b>unmodifiable</b> {@link List} view.
+    /// Returns all contained segments as an <b>unmodifiable</b> <see cref="IList{T}"/> view.
     /// </summary>
     public IList<SegmentCommitInfo> AsList()
     {
@@ -1217,7 +1289,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Returns number of {@link SegmentCommitInfo}s.
+    /// Returns number of <see cref="SegmentCommitInfo"/>s.
     /// </summary>
     public int Size()
     {
@@ -1225,7 +1297,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Appends the provided {@link SegmentCommitInfo}.
+    /// Appends the provided <see cref="SegmentCommitInfo"/>.
     /// </summary>
     public void Add(SegmentCommitInfo si)
     {
@@ -1238,7 +1310,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Appends the provided {@link SegmentCommitInfo}s.
+    /// Appends the provided <see cref="SegmentCommitInfo"/>s.
     /// </summary>
     public void AddAll(IEnumerable<SegmentCommitInfo> sis)
     {
@@ -1249,7 +1321,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Clear all {@link SegmentCommitInfo}s.
+    /// Clear all <see cref="SegmentCommitInfo"/>s.
     /// </summary>
     public void Clear()
     {
@@ -1257,9 +1329,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Remove the provided {@link SegmentCommitInfo}.
-    ///
-    /// <p><b>WARNING</b>: O(N) cost
+    /// <para>
+    /// Remove the provided <see cref="SegmentCommitInfo"/>.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: O(N) cost
+    /// </para>
     /// </summary>
     public bool Remove(SegmentCommitInfo si)
     {
@@ -1267,9 +1342,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Remove the {@link SegmentCommitInfo} at the provided index.
-    ///
-    /// <p><b>WARNING</b>: O(N) cost
+    /// <para>
+    /// Remove the <see cref="SegmentCommitInfo"/> at the provided index.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: O(N) cost
+    /// </para>
     /// </summary>
     internal void Remove(int index)
     {
@@ -1277,9 +1355,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Return true if the provided {@link SegmentCommitInfo} is contained.
-    ///
-    /// <p><b>WARNING</b>: O(N) cost
+    /// <para>
+    /// Return true if the provided <see cref="SegmentCommitInfo"/> is contained.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: O(N) cost
+    /// </para>
     /// </summary>
     internal bool Contains(SegmentCommitInfo si)
     {
@@ -1287,9 +1368,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Returns index of the provided {@link SegmentCommitInfo}.
-    ///
-    /// <p><b>WARNING</b>: O(N) cost
+    /// <para>
+    /// Returns index of the provided <see cref="SegmentCommitInfo"/>.
+    /// </para>
+    /// <para>
+    /// <b>WARNING</b>: O(N) cost
+    /// </para>
     /// </summary>
     internal int IndexOf(SegmentCommitInfo si)
     {
@@ -1297,7 +1381,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Returns which Lucene {@link Version} wrote this commit, or null if the version this index was
+    /// Returns which Lucene <see cref="Version"/> wrote this commit, or null if the version this index was
     /// written with did not directly record the version.
     /// </summary>
     public Version GetCommitLuceneVersion()
@@ -1323,11 +1407,17 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         return indexCreatedVersionMajor;
     }
 
+    /// <summary>
+    /// Returns an <b>unmodifiable</b> <see cref="IEnumerator{T}"/> of contained segments in order.
+    /// </summary>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }
 
+    /// <summary>
+    /// Returns a copy of this instance, also copying each SegmentInfo.
+    /// </summary>
     object ICloneable.Clone()
     {
         return Clone();

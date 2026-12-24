@@ -12,6 +12,10 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Messages;
 
+/// <summary>
+/// Default implementation of Message interface. For Native Language Support (NLS), system of
+/// software internationalization.
+/// </summary>
 public class MessageImpl : Message
 {
     private string key;

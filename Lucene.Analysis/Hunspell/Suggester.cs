@@ -6,6 +6,20 @@ using static Lucene.Analysis.Hunspell.WordContext;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A generator for misspelled word corrections based on Hunspell flags. The suggestions are searched
+/// for in two main ways:
+///
+/// <list type="number">
+/// <item><description>Modification: trying to insert/remove/delete/swap parts of the word to get something
+///       acceptable. The performance of this part depends heavily on the contents of TRY, MAP, REP,
+///       KEY directives in the .aff file. To speed up this part, consider using <c>WithFragmentChecker</c>.</description></item>
+/// <item><description>Enumeration: if the modification hasn't produced "good enough" suggestions, the whole
+///       dictionary is scanned and simple affixes are added onto the entries to check if that
+///       produces anything similar to the given misspelled word. This depends on the dictionary size
+///       and the affix count, and it can take noticeable amount of time. To speed this up, <c>WithSuggestibleEntryCache()</c> can be used.</description></item>
+/// </list>
+/// </summary>
 public class Suggester
 {
     private readonly Dictionary dictionary;
@@ -30,7 +44,7 @@ public class Suggester
 
     /// <summary>
     /// Returns a copy of this suggester instance with better "Enumeration" phase performance (see
-    /// {@link Suggester} documentation), but using more memory. With this option, the dictionary
+    /// <see cref="Lucene.Analysis.Hunspell.Suggester"/> documentation), but using more memory. With this option, the dictionary
     /// entries are stored as fast-to-iterate plain words instead of highly compressed prefix trees.
     /// </summary>
     public virtual Suggester WithSuggestibleEntryCache()
@@ -39,7 +53,7 @@ public class Suggester
     }
 
     /// <summary>
-    /// Returns a copy of this suggester instance with {@link FragmentChecker} hint that can improve
+    /// Returns a copy of this suggester instance with <see cref="FragmentChecker"/> hint that can improve
     /// the performance of the "Modification" phase performance.
     /// </summary>
     public virtual Suggester WithFragmentChecker(FragmentChecker.FragmentChecker checker)
@@ -99,15 +113,12 @@ public class Suggester
         };
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "word">the misspelled word to calculate suggestions for</param>
-    /// <param name = "timeLimitMs">the duration limit in milliseconds after which the computation is
+    /// <param name="word">the misspelled word to calculate suggestions for</param>
+    /// <param name="timeLimitMs">the duration limit in milliseconds after which the computation is
     ///     interrupted by an exception</param>
-    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
+    /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
     ///     generation by throwing an exception</param>
-    /// <exception cref = "SuggestionTimeoutException">if the computation takes too long. Use {@link
-    ///     SuggestionTimeoutException#getPartialResult()} to get the suggestions computed up to that
+    /// <exception cref="SuggestionTimeoutException">if the computation takes too long. Use <see cref="SuggestionTimeoutException.GetPartialResult()"/> to get the suggestions computed up to that
     ///     point</exception>
     public virtual IList<string> SuggestWithTimeout(string word, long timeLimitMs, Runnable checkCanceled)
     {

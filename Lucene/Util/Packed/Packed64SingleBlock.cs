@@ -1,5 +1,9 @@
 namespace Lucene.Util.Packed;
 
+/// <summary>
+/// This class is similar to <see cref="Packed64"/> except that it trades space for speed by ensuring that
+/// a single block needs to be read/written in order to read/write a value.
+/// </summary>
 internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 {
     public static readonly int MAX_SUPPORTED_BITS_PER_VALUE = 32;

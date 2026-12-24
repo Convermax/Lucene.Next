@@ -2,6 +2,19 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// <para>
+/// A token filter for truncating the terms into a specific length (number of codepoints). Fixed
+/// prefix truncation, as a stemming method, produces good results on Turkish language. It is
+/// reported that F5, using first 5 characters, produced best results in <see href="https://doi.org/10.1002/asi.20750">Information Retrieval on Turkish Texts</see>
+/// </para>
+/// <para>
+/// Since Lucene 10.5, the filter is able to correctly handle codepoints and truncates after the
+/// given number of codepoints, no longer producing incomplete surrogate pairs. Use the modern
+/// factory method <c>TruncateAfterCodePoints(TokenStream, int)</c> to enable this mode. Legacy
+/// behaviour is still available with <c>TruncateAfterChars(TokenStream, int)</c>
+/// </para>
+/// </summary>
 public sealed class TruncateTokenFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute;
@@ -9,7 +22,7 @@ public sealed class TruncateTokenFilter : TokenFilter
     private readonly int truncateAfter;
     private readonly bool useCodePoints;
     /// <summary>
-    /// Returns a filter with a prefix of {@code nCodePoints}.
+    /// Returns a filter with a prefix of <c>nCodePoints</c>.
     /// </summary>
     public static TruncateTokenFilter TruncateAfterCodePoints(TokenStream input, int nCodePoints)
     {
@@ -17,7 +30,7 @@ public sealed class TruncateTokenFilter : TokenFilter
     }
 
     /// <summary>
-    /// Returns a filter with a prefix of {@code nChars} Java Characters. This may split surrogate
+    /// Returns a filter with a prefix of <c>nChars</c> Java Characters. This may split surrogate
     /// pairs.
     /// </summary>
     public static TruncateTokenFilter TruncateAfterChars(TokenStream input, int nChars)

@@ -9,6 +9,10 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 
+/// <summary>
+/// <see cref="Lucene.Codecs.TermVectorsWriter"/> for <see cref="Lucene90CompressingTermVectorsFormat"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Accountable
 {
     internal static readonly string VECTORS_EXTENSION = "tvd";
@@ -1032,12 +1036,15 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if we should recompress this reader, even though we could bulk merge compressed
     /// data
-    ///
-    /// <p>The last chunk written for a segment is typically incomplete, so without recompressing, in
+    /// </para>
+    /// <para>
+    /// The last chunk written for a segment is typically incomplete, so without recompressing, in
     /// some worst-case situations (e.g. frequent reopen with tiny flushes), over time the compression
     /// ratio can degrade. This is a safety switch.
+    /// </para>
     /// </summary>
     internal bool TooDirty(Lucene90CompressingTermVectorsReader candidate)
     {

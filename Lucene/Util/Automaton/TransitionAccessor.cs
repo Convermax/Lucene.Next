@@ -1,10 +1,13 @@
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Interface accessing the transitions of an automaton
+/// </summary>
 public interface TransitionAccessor
 {
     /// <summary>
     /// Initialize the provided Transition to iterate through all transitions leaving the specified
-    /// state. You must call {@link #getNextTransition} to get each transition. Returns the number of
+    /// state. You must call <c>GetNextTransition</c> to get each transition. Returns the number of
     /// transitions leaving this state.
     /// </summary>
     int InitTransition(int state, Transition t);
@@ -17,7 +20,7 @@ public interface TransitionAccessor
     /// </summary>
     int GetNumTransitions(int state);
     /// <summary>
-    /// Fill the provided {@link Transition} with the index'th transition leaving the specified state.
+    /// Fill the provided <see cref="Transition"/> with the index'th transition leaving the specified state.
     /// </summary>
     void GetTransition(int state, int index, Transition t);
 }

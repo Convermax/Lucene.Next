@@ -3,6 +3,20 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// <para>
+/// TokenFilter that uses hunspell affix rules and words to stem tokens. Since hunspell supports a
+/// word having multiple stems, this filter can emit multiple tokens for each consumed token
+/// </para>
+/// <para>
+/// Note: This filter is aware of the <see cref="KeywordAttribute"/>. To prevent certain terms from
+/// being passed to the stemmer <c>KeywordAttribute.IsKeyword()</c> should be set to <c>true</c> in a previous <see cref="Lucene.Analysis.TokenStream"/>.
+/// </para>
+/// <para>
+/// Note: For including the original term as well as the stemmed version, see <c>Lucene.Analysis.Miscellaneous.KeywordRepeatFilterFactory</c>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class HunspellStemFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;
@@ -14,17 +28,17 @@ public sealed class HunspellStemFilter : TokenFilter
     private readonly bool dedup;
     private readonly bool longestOnly;
     /// <summary>
-    /// Create a {@link HunspellStemFilter} outputting all possible stems.
+    /// Create a <see cref="Lucene.Analysis.Hunspell.HunspellStemFilter"/> outputting all possible stems.
     /// </summary>
-    /// <remarks>@see#HunspellStemFilter(TokenStream, Dictionary, boolean)</remarks>
+    /// <seealso cref="HunspellStemFilter(TokenStream, Dictionary, bool)"/>
     public HunspellStemFilter(TokenStream input, Dictionary dictionary) : this(input, dictionary, true)
     {
     }
 
     /// <summary>
-    /// Create a {@link HunspellStemFilter} outputting all possible stems.
+    /// Create a <see cref="Lucene.Analysis.Hunspell.HunspellStemFilter"/> outputting all possible stems.
     /// </summary>
-    /// <remarks>@see#HunspellStemFilter(TokenStream, Dictionary, boolean, boolean)</remarks>
+    /// <seealso cref="HunspellStemFilter(TokenStream, Dictionary, bool, bool)"/>
     public HunspellStemFilter(TokenStream input, Dictionary dictionary, bool dedup) : this(input, dictionary, dedup, false)
     {
     }

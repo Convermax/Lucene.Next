@@ -24,6 +24,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
+/// <summary>
+/// Parser for the standard Lucene syntax
+/// </summary>
 public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 {
     public StandardSyntaxParser() : this(new FastCharStream(Reader.NullReader()))
@@ -31,11 +34,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     }
 
     /// <summary>
-    /// Parses a query string, returning a {@link
-    /// org.apache.lucene.queryparser.flexible.core.nodes.QueryNode}.
+    /// Parses a query string, returning a <c>Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode</c>.
     /// </summary>
-    /// <param name = "query">the query string to be parsed.</param>
-    /// <exception cref = "ParseException">if the parsing fails</exception>
+    /// <param name="query">the query string to be parsed.</param>
+    /// <exception cref="FormatException">if the parsing fails</exception>
     public virtual QueryNode Parse(ICharSequence query, ICharSequence field)
     {
         ReInit(new FastCharStream(new System.IO.StringReader(query.ToString())));

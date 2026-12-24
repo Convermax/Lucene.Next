@@ -2,40 +2,43 @@ using Lucene.Store;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holder class for common parameters used during read.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SegmentReadState
 {
     /// <summary>
-    /// {@link Directory} where this segment is read from.
+    /// <see cref="Directory"/> where this segment is read from.
     /// </summary>
     public readonly Directory directory;
     /// <summary>
-    /// {@link SegmentInfo} describing this segment.
+    /// <see cref="SegmentInfo"/> describing this segment.
     /// </summary>
     public readonly SegmentInfo segmentInfo;
     /// <summary>
-    /// {@link FieldInfos} describing all fields in this segment.
+    /// <see cref="FieldInfos"/> describing all fields in this segment.
     /// </summary>
     public readonly FieldInfos fieldInfos;
     /// <summary>
-    /// {@link IOContext} to pass to {@link Directory#openInput(String,IOContext)}.
+    /// <see cref="IOContext"/> to pass to <c>Directory.OpenInput(string, IOContext)</c>.
     /// </summary>
     public readonly IOContext context;
     /// <summary>
-    /// Unique suffix for any postings files read for this segment. {@link PerFieldPostingsFormat} sets
-    /// this for each of the postings formats it wraps. If you create a new {@link PostingsFormat} then
-    /// any files you write/read must be derived using this suffix (use {@link
-    /// IndexFileNames#segmentFileName(String,String,String)}).
+    /// Unique suffix for any postings files read for this segment. <see cref="Lucene.Codecs.PerField.PerFieldPostingsFormat"/> sets
+    /// this for each of the postings formats it wraps. If you create a new <see cref="Lucene.Codecs.PostingsFormat"/> then
+    /// any files you write/read must be derived using this suffix (use <see cref="IndexFileNames.SegmentFileName(string, string, string)"/>).
     /// </summary>
     public readonly string segmentSuffix;
     /// <summary>
-    /// Create a {@code SegmentReadState}.
+    /// Create a <c>SegmentReadState</c>.
     /// </summary>
     public SegmentReadState(Directory dir, SegmentInfo info, FieldInfos fieldInfos, IOContext context) : this(dir, info, fieldInfos, context, "")
     {
     }
 
     /// <summary>
-    /// Create a {@code SegmentReadState}.
+    /// Create a <c>SegmentReadState</c>.
     /// </summary>
     public SegmentReadState(Directory dir, SegmentInfo info, FieldInfos fieldInfos, IOContext context, string segmentSuffix)
     {
@@ -47,7 +50,7 @@ public class SegmentReadState
     }
 
     /// <summary>
-    /// Create a {@code SegmentReadState} with a new {@link IOContext}.
+    /// Create a <c>SegmentReadState</c> with a new <see cref="IOContext"/>.
     /// </summary>
     public SegmentReadState(SegmentReadState other, IOContext context)
     {
@@ -59,7 +62,7 @@ public class SegmentReadState
     }
 
     /// <summary>
-    /// Create a {@code SegmentReadState}.
+    /// Create a <c>SegmentReadState</c>.
     /// </summary>
     public SegmentReadState(SegmentReadState other, string newSegmentSuffix)
     {

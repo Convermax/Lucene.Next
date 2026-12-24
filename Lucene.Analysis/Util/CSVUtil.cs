@@ -3,6 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace Lucene.Analysis.Util;
 
+/// <summary>
+/// Utility class for parsing CSV text
+/// </summary>
 public sealed class CSVUtil
 {
     private static readonly char QUOTE = '"';

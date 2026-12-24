@@ -1,32 +1,41 @@
 namespace Lucene.Documents.Columns;
 
 /// <summary>
-/// A values cursor over a dense {@link VectorColumn}. The cursor produces exactly {@link #size()}
-/// vectors of {@link #dimension()} elements each, for consecutive batch-local doc-ids starting at 0.
-/// Vectors are consumed one at a time with {@link #next()} or in bulk with {@link #fill}.
-///
-/// <p>The type parameter {@code T} is the vector array type: {@code float[]}, {@code short[]}
-/// (float16 bits) or {@code byte[]}, matching the column's {@link VectorColumn} type parameter.
-///
-/// <p>Implementations must throw an exception if more than {@link #size()} vectors are consumed
-/// across {@link #next()} and {@link #fill}.
+/// <para>
+/// A values cursor over a dense <c>VectorColumn</c>. The cursor produces exactly <c>Size()</c>
+/// vectors of <c>Dimension()</c> elements each, for consecutive batch-local doc-ids starting at 0.
+/// Vectors are consumed one at a time with <c>Next()</c> or in bulk with <c>Fill</c>.
+/// </para>
+/// <para>
+/// The type parameter <c>T</c> is the vector array type: <c>float[]</c>, <c>short[]</c>
+/// (float16 bits) or <c>byte[]</c>, matching the column's <c>VectorColumn</c> type parameter.
+/// </para>
+/// <para>
+/// Implementations must throw an exception if more than <c>Size()</c> vectors are consumed
+/// across <c>Next()</c> and <c>Fill</c>.
+/// </para>
 /// </summary>
-/// <param name = "<T>">the vector array type</param>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>
+/// <para>"&gt;the vector array type</para>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public abstract class VectorValuesCursor<T>
 {
     private readonly int size;
     private readonly int dimension;
 
     /// <summary>
-    /// Creates a cursor that will produce exactly {@code size} vectors of {@code dimension} elements,
-    /// one per batch-local doc-id in {@code [0, size)}. Both are fixed for the cursor's lifetime:
-    /// {@code size} must equal the dense column's {@code numDocs} and {@code dimension} must equal the
-    /// field type's {@code vectorDimension()}.
-    ///
-    /// <p>Lucene's internal indexing paths will not consume past {@code size} across {@link #next()}
-    /// and {@link #fill}. Defensive throws on overrun are still encouraged to catch misuse from
+    /// <para>
+    /// Creates a cursor that will produce exactly <c>size</c> vectors of <c>dimension</c> elements,
+    /// one per batch-local doc-id in <c>[0, size)</c>. Both are fixed for the cursor's lifetime:
+    /// <c>size</c> must equal the dense column's <c>numDocs</c> and <c>dimension</c> must equal the
+    /// field type's <c>vectorDimension()</c>.
+    /// </para>
+    /// <para>
+    /// Lucene's internal indexing paths will not consume past <c>size</c> across <see cref="Next()"/>
+    /// and <see cref="Fill"/>. Defensive throws on overrun are still encouraged to catch misuse from
     /// external callers.
+    /// </para>
     /// </summary>
     protected VectorValuesCursor(int size, int dimension)
     {
@@ -61,27 +70,27 @@ public abstract class VectorValuesCursor<T>
     }
 
     /// <summary>
-    /// Returns the next vector, which must have exactly {@link #dimension()} elements. The returned
-    /// array may be reused by the cursor, so it is only valid until the next call to {@link #next()}
-    /// or {@link #fill}. Must not be called more than {@link #size()} times.
+    /// Returns the next vector, which must have exactly <see cref="Dimension()"/> elements. The returned
+    /// array may be reused by the cursor, so it is only valid until the next call to <see cref="Next()"/>
+    /// or <see cref="Fill"/>. Must not be called more than <see cref="Size()"/> times.
     /// </summary>
     public abstract T Next();
 
     /// <summary>
-    /// Bulk-fill the next {@code count} vectors into {@code dst}, advancing the cursor by {@code
-    /// count}. The vectors are written in flat row-major order: {@code count * dimension()} elements
-    /// starting at element {@code dstOffset}, so vector {@code i} occupies {@code [dstOffset + i *
-    /// dimension(), dstOffset + (i + 1) * dimension())}. Combined {@link #next()} and {@code fill}
-    /// calls must not consume more than {@link #size()} vectors.
-    ///
-    /// <p>The default implementation calls {@link #next()} in a loop, checks that each vector has
-    /// {@link #dimension()} elements, and copies it with {@link System#arraycopy}. Override to provide
-    /// a more efficient bulk fill, for example a single {@link System#arraycopy} from a flat backing
-    /// array; such overrides take responsibility for every vector having {@link #dimension()}
-    /// elements, since the indexing chain only validates the values written to {@code dst}.
+    /// <para>
+    /// Bulk-fill the next <c>count</c> vectors into <c>dst</c>, advancing the cursor by <c>count</c>. The vectors are written in flat row-major order: <c>count * dimension()</c> elements
+    /// starting at element <c>dstOffset</c>, so vector <c>i</c> occupies <c>[dstOffset + i * dimension(), dstOffset + (i + 1) * dimension())</c>. Combined <see cref="Next()"/> and <c>fill</c>
+    /// calls must not consume more than <see cref="Size()"/> vectors.
+    /// </para>
+    /// <para>
+    /// The default implementation calls <see cref="Next()"/> in a loop, checks that each vector has
+    /// <see cref="Dimension()"/> elements, and copies it with <c>System.Arraycopy</c>. Override to provide
+    /// a more efficient bulk fill, for example a single <c>System.Arraycopy</c> from a flat backing
+    /// array; such overrides take responsibility for every vector having <see cref="Dimension()"/>
+    /// elements, since the indexing chain only validates the values written to <c>dst</c>.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if a vector returned by {@link #next()} does not have {@link
-    /// #dimension()} elements</exception>
+    /// <exception cref="ArgumentException">if a vector returned by <see cref="Next()"/> does not have <see cref="Dimension()"/> elements</exception>
     public virtual void Fill(T dst, int dstOffset, int count)
     {
         for (int i = 0; i < count; i++)

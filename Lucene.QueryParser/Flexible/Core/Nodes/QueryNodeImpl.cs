@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// A <see cref="QueryNodeImpl"/> is the default implementation of the interface <see cref="QueryNode"/>
+/// </summary>
 public abstract class QueryNodeImpl : QueryNode, ICloneable
 {
     /* index default field */
@@ -183,16 +186,16 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
     /// If set to true the method toQueryString will not write field names
     /// </summary>
     protected bool toQueryStringIgnoreFields = false;
-    /// <summary>
-    /// This method is use toQueryString to detect if fld is the default field
-    /// </summary>
-    /// <param name = "fld">- field name</param>
-    /// <returns>true if fld is the default field</returns>
-     // TODO: remove this method, it's commonly used by {@link
+    // TODO: remove this method, it's commonly used by {@link
     // #toQueryString(org.apache.lucene.queryParser.core.parser.EscapeQuerySyntax)}
     // to figure out what is the default field, however, {@link
     // #toQueryString(org.apache.lucene.queryParser.core.parser.EscapeQuerySyntax)}
     // should receive the default field value directly by parameter
+    /// <summary>
+    /// This method is use toQueryString to detect if fld is the default field
+    /// </summary>
+    /// <param name="fld">- field name</param>
+    /// <returns>true if fld is the default field</returns>
     protected virtual bool IsDefaultField(ICharSequence fld)
     {
         if (this.toQueryStringIgnoreFields)
@@ -205,9 +208,12 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
     }
 
     /// <summary>
+    /// <para>
     /// Every implementation of this class should return pseudo xml like this:
-    ///
-    /// <p>For FieldQueryNode: &lt;field start='1' end='2' field='subject' text='foo'/&gt;
+    /// </para>
+    /// <para>
+    /// For FieldQueryNode: &lt;field start='1' end='2' field='subject' text='foo'/&gt;
+    /// </para>
     /// </summary>
     /// <remarks>@seeorg.apache.lucene.queryparser.flexible.core.nodes.QueryNode#toString()</remarks>
     public override string ToString()

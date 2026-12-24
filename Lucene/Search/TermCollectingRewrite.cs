@@ -70,7 +70,7 @@ public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
         /// </summary>
         public abstract bool Collect(BytesRef bytes);
         /// <summary>
-        /// the next segment's {@link TermsEnum} that is used to collect terms
+        /// the next segment's <see cref="TermsEnum"/> that is used to collect terms
         /// </summary>
         public abstract void SetNextEnum(TermsEnum termsEnum);
     }

@@ -4,6 +4,10 @@ using static Lucene.Queries.Payloads.SpanPayloadCheckQuery;
 
 namespace Lucene.Queries.Payloads;
 
+/// <summary>
+/// Creates a payload matcher object based on a payload type and an operation. PayloadTypes of
+/// INT,FLOAT, or STRING are supported. Inequality operations are supported.
+/// </summary>
 public class PayloadMatcherFactory
 {
     private static readonly IDictionary<PayloadType, IDictionary<MatchOperation, PayloadMatcher>> payloadCheckerOpTypeMap;

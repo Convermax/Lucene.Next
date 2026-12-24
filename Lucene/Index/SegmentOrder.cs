@@ -4,6 +4,9 @@ using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Utility class to re-order segments within an IndexReader to assist in early termination.
+/// </summary>
 public abstract class SegmentOrder
 {
     /// <summary>

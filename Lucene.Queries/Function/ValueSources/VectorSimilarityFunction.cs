@@ -2,6 +2,9 @@ using Lucene.Index;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>VectorSimilarityFunction</c> returns a similarity function between two knn vectors.
+/// </summary>
 public abstract class VectorSimilarityFunction : ValueSource
 {
     protected readonly Lucene.Index.VectorSimilarityFunction similarityFunction;

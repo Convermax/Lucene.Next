@@ -4,11 +4,15 @@ using Lucene.Search;
 
 namespace Lucene.Util.Automaton;
 
+/// <summary>
+/// Automata operations.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Operations
 {
     /// <summary>
-    /// Default maximum effort that {@link Operations#determinize} should spend before giving up and
-    /// throwing {@link TooComplexToDeterminizeException}.
+    /// Default maximum effort that <see cref="Operations.Determinize"/> should spend before giving up and
+    /// throwing <see cref="TooComplexToDeterminizeException"/>.
     /// </summary>
     public static readonly int DEFAULT_DETERMINIZE_WORK_LIMIT = 10000;
     private Operations()
@@ -16,11 +20,14 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns an automaton that accepts the concatenation of the languages of the given automata.
-    ///
-    /// <p>Complexity: linear in total number of states.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in total number of states.
+    /// </para>
     /// </summary>
-    /// <param name = "list">List of automata to be joined</param>
+    /// <param name="list">List of automata to be joined</param>
     public static Automaton Concatenate(IList<Automaton> list)
     {
         Automaton result = new Automaton();
@@ -109,10 +116,13 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns an automaton that accepts the union of the empty string and the language of the given
     /// automaton. This may create a dead state.
-    ///
-    /// <p>Complexity: linear in number of states.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states.
+    /// </para>
     /// </summary>
     public static Automaton Optional(Automaton a)
     {
@@ -169,10 +179,13 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns an automaton that accepts the Kleene star (zero or more concatenated repetitions) of
     /// the language of the given automaton. Never modifies the input automaton language.
-    ///
-    /// <p>Complexity: linear in number of states.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states.
+    /// </para>
     /// </summary>
     public static Automaton Repeat(Automaton a)
     {
@@ -253,10 +266,13 @@ public sealed class Operations
     }
 
     /// <summary>
-    /// Returns an automaton that accepts <code>min</code> or more concatenated repetitions of the
+    /// <para>
+    /// Returns an automaton that accepts <c>min</c> or more concatenated repetitions of the
     /// language of the given automaton.
-    ///
-    /// <p>Complexity: linear in number of states and in <code>min</code>.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states and in <c>min</c>.
+    /// </para>
     /// </summary>
     public static Automaton Repeat(Automaton a, int count)
     {
@@ -276,10 +292,13 @@ public sealed class Operations
     }
 
     /// <summary>
-    /// Returns an automaton that accepts between <code>min</code> and <code>max</code> (including
+    /// <para>
+    /// Returns an automaton that accepts between <c>min</c> and <c>max</c> (including
     /// both) concatenated repetitions of the language of the given automaton.
-    ///
-    /// <p>Complexity: linear in number of states and in <code>min</code> and <code>max</code>.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states and in <c>min</c> and <c>max</c>.
+    /// </para>
     /// </summary>
     public static Automaton Repeat(Automaton a, int min, int max)
     {
@@ -343,18 +362,18 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns a (deterministic) automaton that accepts the complement of the language of the given
     /// automaton.
-    ///
-    /// <p>Complexity: linear in number of states if already deterministic and exponential otherwise.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states if already deterministic and exponential otherwise.
+    /// </para>
     /// </summary>
-    /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
-    ///     allow more complex queries and lower to prevent memory exhaustion. {@link
-    ///     #DEFAULT_DETERMINIZE_WORK_LIMIT} is a good starting default.</param>
-    /// <remarks>
-    /// @deprecatedThis operation can be slow and is not recommended for production use. It will be
-    ///     removed in Lucene 12.
-    /// </remarks>
+    /// <param name="determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
+    ///     allow more complex queries and lower to prevent memory exhaustion. <see cref="DEFAULT_DETERMINIZE_WORK_LIMIT"/> is a good starting default.</param>
+    /// <remarks>Deprecated: This operation can be slow and is not recommended for production use. It will be
+    ///     removed in Lucene 12.</remarks>
     [Obsolete("Obsolete")]
     public static Automaton Complement(Automaton a, int determinizeWorkLimit)
     {
@@ -369,22 +388,21 @@ public sealed class Operations
     }
 
     /// <summary>
-    /// Returns a (deterministic) automaton that accepts the intersection of the language of <code>a1
-    /// </code> and the complement of the language of <code>a2</code>. As a side-effect, the automata
+    /// <para>
+    /// Returns a (deterministic) automaton that accepts the intersection of the language of <c>a1</c> and the complement of the language of <c>a2</c>. As a side-effect, the automata
     /// may be determinized, if not already deterministic.
-    ///
-    /// <p>Complexity: quadratic in number of states if a2 already deterministic and exponential in
+    /// </para>
+    /// <para>
+    /// Complexity: quadratic in number of states if a2 already deterministic and exponential in
     /// number of a2's states otherwise.
+    /// </para>
     /// </summary>
-    /// <param name = "a1">the initial automaton</param>
-    /// <param name = "a2">the automaton to subtract</param>
-    /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
-    ///     allow more complex queries and lower to prevent memory exhaustion. {@link
-    ///     #DEFAULT_DETERMINIZE_WORK_LIMIT} is a good starting default.</param>
-    /// <remarks>
-    /// @deprecatedThis operation can be slow and is not recommended for production use. For testing,
-    ///     use {@code AutomatonTestUtil.minus()} instead. This method will be removed in Lucene 12.
-    /// </remarks>
+    /// <param name="a1">the initial automaton</param>
+    /// <param name="a2">the automaton to subtract</param>
+    /// <param name="determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
+    ///     allow more complex queries and lower to prevent memory exhaustion. <see cref="DEFAULT_DETERMINIZE_WORK_LIMIT"/> is a good starting default.</param>
+    /// <remarks>Deprecated: This operation can be slow and is not recommended for production use. For testing,
+    ///     use <c>AutomatonTestUtil.minus()</c> instead. This method will be removed in Lucene 12.</remarks>
     [Obsolete("Obsolete")]
     public static Automaton Minus(Automaton a1, Automaton a2, int determinizeWorkLimit)
     {
@@ -402,10 +420,13 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns an automaton that accepts the intersection of the languages of the given automata.
     /// Never modifies the input automata languages.
-    ///
-    /// <p>Complexity: quadratic in number of states.
+    /// </para>
+    /// <para>
+    /// Complexity: quadratic in number of states.
+    /// </para>
     /// </summary>
     public static Automaton Intersection(Automaton a1, Automaton a2)
     {
@@ -507,11 +528,14 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns an automaton that accepts the union of the languages of the given automata.
-    ///
-    /// <p>Complexity: linear in number of states.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states.
+    /// </para>
     /// </summary>
-    /// <param name = "list">List of automata to be unioned.</param>
+    /// <param name="list">List of automata to be unioned.</param>
     public static Automaton Union(ICollection<Automaton> list)
     {
         Automaton result = new Automaton();
@@ -702,16 +726,18 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Determinizes the given automaton.
-    ///
-    /// <p>Worst case complexity: exponential in number of states.
+    /// </para>
+    /// <para>
+    /// Worst case complexity: exponential in number of states.
+    /// </para>
     /// </summary>
-    /// <param name = "workLimit">Maximum amount of "work" that the powerset construction will spend before
-    ///     throwing {@link TooComplexToDeterminizeException}. Higher numbers allow this operation to
-    ///     consume more memory and CPU but allow more complex automatons. Use {@link
-    ///     #DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't otherwise know what to
+    /// <param name="workLimit">Maximum amount of "work" that the powerset construction will spend before
+    ///     throwing <see cref="TooComplexToDeterminizeException"/>. Higher numbers allow this operation to
+    ///     consume more memory and CPU but allow more complex automatons. Use <see cref="DEFAULT_DETERMINIZE_WORK_LIMIT"/> as a decent default if you don't otherwise know what to
     ///     specify.</param>
-    /// <exception cref = "TooComplexToDeterminizeException">if determinizing requires more than {@code workLimit}
+    /// <exception cref="TooComplexToDeterminizeException">if determinizing requires more than <c>workLimit</c>
     ///     "effort"</exception>
     public static Automaton Determinize(Automaton a, int workLimit)
     {
@@ -904,11 +930,15 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if the given automaton accepts all strings.
-    ///
-    /// <p>The automaton must be deterministic, or this method may return false.
-    ///
-    /// <p>Complexity: linear in number of states and transitions.
+    /// </para>
+    /// <para>
+    /// The automaton must be deterministic, or this method may return false.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states and transitions.
+    /// </para>
     /// </summary>
     public static bool IsTotal(Automaton a)
     {
@@ -916,12 +946,16 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if the given automaton accepts all strings for the specified min/max range of the
     /// alphabet.
-    ///
-    /// <p>The automaton must be deterministic, or this method may return false.
-    ///
-    /// <p>Complexity: linear in number of states and transitions.
+    /// </para>
+    /// <para>
+    /// The automaton must be deterministic, or this method may return false.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in number of states and transitions.
+    /// </para>
     /// </summary>
     public static bool IsTotal(Automaton a, int minAlphabet, int maxAlphabet)
     {
@@ -960,11 +994,15 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if the given string is accepted by the automaton. The input must be deterministic.
-    ///
-    /// <p>Complexity: linear in the length of the string.
-    ///
-    /// <p><b>Note:</b> for full performance, use the {@link RunAutomaton} class.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in the length of the string.
+    /// </para>
+    /// <para>
+    /// <b>Note:</b> for full performance, use the <see cref="RunAutomaton"/> class.
+    /// </para>
     /// </summary>
     public static bool Run(Automaton a, string s)
     {
@@ -986,12 +1024,16 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns true if the given string (expressed as unicode codepoints) is accepted by the
     /// automaton. The input must be deterministic.
-    ///
-    /// <p>Complexity: linear in the length of the string.
-    ///
-    /// <p><b>Note:</b> for full performance, use the {@link RunAutomaton} class.
+    /// </para>
+    /// <para>
+    /// Complexity: linear in the length of the string.
+    /// </para>
+    /// <para>
+    /// <b>Note:</b> for full performance, use the <see cref="RunAutomaton"/> class.
+    /// </para>
     /// </summary>
     public static bool Run(Automaton a, IntsRef s)
     {
@@ -1251,10 +1293,9 @@ public sealed class Operations
     /// <summary>
     /// Returns the longest string that is a prefix of all accepted strings and visits each state at
     /// most once. The automaton must not have dead states. If this automaton has already been
-    /// converted to UTF-8 (e.g. using {@link UTF32ToUTF8}) then you should use {@link
-    /// #getCommonPrefixBytesRef} instead.
+    /// converted to UTF-8 (e.g. using <see cref="UTF32ToUTF8"/>) then you should use <see cref="GetCommonPrefixBytesRef"/> instead.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if the automaton has dead states reachable from the initial
+    /// <exception cref="ArgumentException">if the automaton has dead states reachable from the initial
     ///     state.</exception>
     /// <returns>common prefix, which can be an empty (length 0) String (never null)</returns>
     public static string GetCommonPrefix(Automaton a)
@@ -1509,21 +1550,24 @@ public sealed class Operations
     }
 
     /// <summary>
+    /// <para>
     /// Returns the topological sort of all states reachable from the initial state. This method
     /// assumes that the automaton does not contain cycles, and will throw an IllegalArgumentException
     /// if a cycle is detected. The CPU cost is O(numTransitions), and the implementation is
     /// non-recursive, so it will not exhaust the java stack for automaton matching long strings. If
     /// there are dead states in the automaton, they will be removed from the returned array.
-    ///
-    /// <p>Note: This method uses a deque to iterative the states, which could potentially consume a
+    /// </para>
+    /// <para>
+    /// Note: This method uses a deque to iterative the states, which could potentially consume a
     /// lot of heap space for some automatons. Specifically, automatons with a deep level of states
     /// (i.e., a large number of transitions from the initial state to the final state) may
     /// particularly contribute to high memory usage. The memory consumption of this method can be
     /// considered as O(N), where N is the depth of the automaton (the maximum number of transitions
     /// from the initial state to any state). However, as this method detects cycles, it will never
     /// attempt to use infinite RAM.
+    /// </para>
     /// </summary>
-    /// <param name = "a">the Automaton to be sorted</param>
+    /// <param name="a">the Automaton to be sorted</param>
     /// <returns>the topologically sorted array of state ids</returns>
     public static int[] TopoSortStates(Automaton a)
     {
@@ -1555,10 +1599,10 @@ public sealed class Operations
     /// <summary>
     /// Performs a topological sort on the states of the given Automaton.
     /// </summary>
-    /// <param name = "a">The automaton whose states are to be topologically sorted.</param>
-    /// <param name = "states">An int array which stores the states.</param>
+    /// <param name="a">The automaton whose states are to be topologically sorted.</param>
+    /// <param name="states">An int array which stores the states.</param>
     /// <returns>the number of states in the final sorted list.</returns>
-    /// <exception cref = "IllegalArgumentException">if the input automaton has a cycle.</exception>
+    /// <exception cref="ArgumentException">if the input automaton has a cycle.</exception>
     private static int TopoSortStates(Automaton a, int[] states)
     {
         JavaBitSet onStack = new JavaBitSet(a.GetNumStates());

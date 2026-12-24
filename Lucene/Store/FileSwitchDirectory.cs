@@ -3,6 +3,22 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// Expert: A Directory instance that switches files between two other Directory instances.
+/// </para>
+/// <para>
+/// Files with the specified extensions are placed in the primary directory; others are placed in
+/// the secondary directory. The provided Set must not change once passed to this class, and must
+/// allow multiple threads to call contains at once.
+/// </para>
+/// <para>
+/// Locks with a name having the specified extensions are delegated to the primary directory;
+/// others are delegated to the secondary directory. Ideally, both Directory instances should use the
+/// same lock factory.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FileSwitchDirectory : Directory
 {
     private readonly Directory secondaryDir;

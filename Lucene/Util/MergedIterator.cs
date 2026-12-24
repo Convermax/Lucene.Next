@@ -1,5 +1,31 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// <para>
+/// Provides a merged sorted view from several sorted iterators.
+/// </para>
+/// <para>
+/// If built with <c>removeDuplicates</c> set to true and an element appears in multiple
+/// iterators then it is deduplicated, that is this iterator returns the sorted union of elements.
+/// </para>
+/// <para>
+/// If built with <c>removeDuplicates</c> set to false then all elements in all iterators
+/// are returned.
+/// </para>
+/// <para>
+/// Caveats:
+/// </para>
+/// <list type="bullet">
+/// <item><description>The behavior is undefined if the iterators are not actually sorted.</description></item>
+/// <item><description>Null elements are unsupported.</description></item>
+/// <item><description>If removeDuplicates is set to true and if a single iterator contains duplicates then they
+///       will not be deduplicated.</description></item>
+/// <item><description>When elements are deduplicated it is not defined which one is returned.</description></item>
+/// <item><description>If removeDuplicates is set to false then the order in which duplicates are returned isn't
+///       defined.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class MergedIterator<T> : JavaIteratorAdapter<T>, IPeekableEnumerator<T>
     where T : IComparable<T>
 {

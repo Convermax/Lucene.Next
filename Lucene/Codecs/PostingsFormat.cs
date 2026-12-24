@@ -3,6 +3,22 @@ using Lucene.Util;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// <para>
+/// Encodes/decodes terms, postings, and proximity data.
+/// </para>
+/// <para>
+/// Note, when extending this class, the name (<c>GetName</c>) may written into the index in
+/// certain configurations. In order for the segment to be read, the name must resolve to your
+/// implementation via <c>ForName(string)</c>. This method uses Java's <see cref="ServiceLoader">Service Provider Interface</see> (SPI) to resolve format names.
+/// </para>
+/// <para>
+/// If you implement your own format, make sure that it has a no-arg constructor so SPI can load
+/// it.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="ServiceLoader"/>
 public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
 {
     /// <summary>
@@ -28,7 +44,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     }
 
     /// <summary>
-    /// Zero-length {@code PostingsFormat} array.
+    /// Zero-length <c>PostingsFormat</c> array.
     /// </summary>
     public static readonly PostingsFormat[] EMPTY = new PostingsFormat[0];
     /// <summary>
@@ -36,14 +52,17 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     /// </summary>
     private readonly string name;
     /// <summary>
+    /// <para>
     /// Creates a new postings format.
-    ///
-    /// <p>The provided name will be written into the index segment in some configurations (such as
-    /// when using {@link PerFieldPostingsFormat}): in such configurations, for the segment to be read
+    /// </para>
+    /// <para>
+    /// The provided name will be written into the index segment in some configurations (such as
+    /// when using <see cref="Lucene.Codecs.PerField.PerFieldPostingsFormat"/>): in such configurations, for the segment to be read
     /// this class should be registered with Java's SPI mechanism (registered in META-INF/ of your jar
     /// file, etc).
+    /// </para>
     /// </summary>
-    /// <param name = "name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
+    /// <param name="name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
     protected PostingsFormat(string name)
     {
         // TODO: can we somehow detect name conflicts here?  Two different classes trying to claim the
@@ -94,15 +113,18 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     }
 
     /// <summary>
-    /// Reloads the postings format list from the given {@link ClassLoader}. Changes to the postings
-    /// formats are visible after the method ends, all iterators ({@link
-    /// #availablePostingsFormats()},...) stay consistent.
-    ///
-    /// <p><b>NOTE:</b> Only new postings formats are added, existing ones are never removed or
+    /// <para>
+    /// Reloads the postings format list from the given <see cref="ClassLoader"/>. Changes to the postings
+    /// formats are visible after the method ends, all iterators (<see cref="AvailablePostingsFormats()"/>,...) stay consistent.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> Only new postings formats are added, existing ones are never removed or
     /// replaced.
-    ///
-    /// <p><em>This method is expensive and should only be called for discovery of new postings formats
-    /// on the given classpath/classloader!</em>
+    /// </para>
+    /// <para>
+    /// <i>This method is expensive and should only be called for discovery of new postings formats
+    /// on the given classpath/classloader!</i>
+    /// </para>
     /// </summary>
     public static void ReloadPostingsFormats(ClassLoader classloader)
     {

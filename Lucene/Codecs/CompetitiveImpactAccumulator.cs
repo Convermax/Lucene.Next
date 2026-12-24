@@ -1,5 +1,8 @@
 namespace Lucene.Codecs;
 
+/// <summary>
+/// This class accumulates the (freq, norm) pairs that may produce competitive scores.
+/// </summary>
 public sealed class CompetitiveImpactAccumulator
 {
     // We speed up accumulation for common norm values with this array that maps
@@ -62,7 +65,7 @@ public sealed class CompetitiveImpactAccumulator
     }
 
     /// <summary>
-    /// Merge {@code acc} into this.
+    /// Merge <c>acc</c> into this.
     /// </summary>
     public void AddAll(CompetitiveImpactAccumulator acc)
     {
@@ -83,7 +86,7 @@ public sealed class CompetitiveImpactAccumulator
     }
 
     /// <summary>
-    /// Replace the content of this {@code acc} with the provided {@code acc}.
+    /// Replace the content of this <c>acc</c> with the provided <c>acc</c>.
     /// </summary>
     public void Copy(CompetitiveImpactAccumulator acc)
     {

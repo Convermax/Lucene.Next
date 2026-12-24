@@ -2,6 +2,12 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A conjunction of DocIdSetIterators. Requires that all of its sub-iterators must be on the same
+/// document all the time. This iterates over the doc ids that are present in each given
+/// DocIdSetIterator. <br/>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 {
     /// <summary>
@@ -217,7 +223,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     }
 
     /// <summary>
-    /// Conjunction between a {@link DocIdSetIterator} and one or more {@link BitSetIterator}s.
+    /// Conjunction between a <see cref="DocIdSetIterator"/> and one or more <see cref="BitSetIterator"/>s.
     /// </summary>
     private class BitSetConjunctionDISI : FilterDocIdSetIterator
     {
@@ -363,7 +369,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     }
 
     /// <summary>
-    /// {@link TwoPhaseIterator} implementing a conjunction.
+    /// <see cref="TwoPhaseIterator"/> implementing a conjunction.
     /// </summary>
     private sealed class ConjunctionTwoPhaseIterator : TwoPhaseIterator
     {

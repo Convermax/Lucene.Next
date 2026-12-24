@@ -4,6 +4,98 @@ using Lucene.Util.Bkd;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Access to indexed numeric values.
+/// </para>
+/// <para>
+/// Points represent numeric values and are indexed differently than ordinary text. Instead of an
+/// inverted index, points are indexed with datastructures such as <see href="https://en.wikipedia.org/wiki/K-d_tree">KD-trees</see>. These structures are optimized for
+/// operations such as <i>range</i>, <i>distance</i>, <i>nearest-neighbor</i>, and
+/// <i>point-in-polygon</i> queries.
+///
+/// <para><b>Basic Point Types</b></para>
+///
+/// <para><b>Basic point types in Java and Lucene</b></para>
+/// </para>
+/// <list type="table">
+/// <listheader>
+/// <term>Java type</term>
+/// <description>Lucene class</description>
+/// </listheader>
+/// <item>
+/// <term><c>int</c></term>
+/// <description><see cref="Lucene.Documents.IntPoint"/></description>
+/// </item>
+/// <item>
+/// <term><c>long</c></term>
+/// <description><see cref="Lucene.Documents.LongPoint"/></description>
+/// </item>
+/// <item>
+/// <term><c>float</c></term>
+/// <description><see cref="Lucene.Documents.FloatPoint"/></description>
+/// </item>
+/// <item>
+/// <term><c>double</c></term>
+/// <description><see cref="Lucene.Documents.DoublePoint"/></description>
+/// </item>
+/// <item>
+/// <term><c>byte[]</c></term>
+/// <description><see cref="Lucene.Documents.BinaryPoint"/></description>
+/// </item>
+/// <item>
+/// <term><c>InetAddress</c></term>
+/// <description><see cref="Lucene.Documents.InetAddressPoint"/></description>
+/// </item>
+/// <item>
+/// <term><c>BigInteger</c></term>
+/// <description>BigIntegerPoint*</description>
+/// </item>
+/// </list>
+/// <para>
+/// * in the <i>lucene-sandbox</i> jar<br/>
+/// </para>
+/// <para>
+/// Basic Lucene point types behave like their java peers: for example <see cref="Lucene.Documents.IntPoint"/> represents
+/// a signed 32-bit <see cref="int"/>, supporting values ranging from <c>int.MIN_VALUE</c> to
+/// <c>int.MAX_VALUE</c>, ordered consistent with <c>int.CompareTo(int)</c>. In
+/// addition to indexing support, point classes also contain static methods (such as <see cref="Lucene.Documents.IntPoint.NewRangeQuery(string, int, int)"/>) for creating common queries. For example:
+/// </para>
+/// <code>
+///   // add year 1970 to document
+///   document.add(new IntPoint("year", 1970));
+///   // index document
+///   writer.addDocument(document);
+///   ...
+///   // issue range query of 1960-1980
+///   Query query = IntPoint.newRangeQuery("year", 1960, 1980);
+///   TopDocs docs = searcher.search(query, ...);
+/// </code>
+/// <para>
+/// <para><b>Geospatial Point Types</b></para>
+///
+/// Although basic point types such as <see cref="Lucene.Documents.DoublePoint"/> support points in multi-dimensional space
+/// too, Lucene has specialized classes for location data. These classes are optimized for location
+/// data: they are more space-efficient and support special operations such as <i>distance</i> and
+/// <i>polygon</i> queries. There are currently two implementations: <br/>
+/// </para>
+/// <list type="number">
+/// <item><description><see cref="Lucene.Documents.LatLonPoint"/>: indexes <c>(latitude,longitude)</c> as <c>(x,y)</c> in
+///       two-dimensional space.</description></item>
+/// <item><description>Geo3DPoint*
+///       in <i>lucene-spatial3d</i>: indexes <c>(latitude,longitude)</c> as <c>(x,y,z)</c> in
+///       three-dimensional space.</description></item>
+/// </list>
+/// <para>
+/// * does <b>not</b> support altitude, 3D here means "uses three dimensions under-the-hood"<br/>
+///
+/// <para><b>Advanced usage</b></para>
+///
+/// Custom structures can be created on top of single- or multi- dimensional basic types, on top of
+/// <see cref="Lucene.Documents.BinaryPoint"/> for more flexibility, or via custom <see cref="Lucene.Documents.Field"/> subclasses.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class PointValues
 {
     /// <summary>
@@ -19,10 +111,10 @@ public abstract class PointValues
     /// </summary>
     public static readonly int MAX_INDEX_DIMENSIONS = BKDConfig.MAX_INDEX_DIMS;
     /// <summary>
-    /// Return the cumulated number of points across all leaves of the given {@link IndexReader}.
+    /// Return the cumulated number of points across all leaves of the given <see cref="IndexReader"/>.
     /// Leaves that do not have points for the given field are ignored.
     /// </summary>
-    /// <remarks>@seePointValues#size()</remarks>
+    /// <seealso cref="PointValues.Size()"/>
     public static long Size(IndexReader reader, string field)
     {
         long size = 0;
@@ -39,10 +131,9 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Return the cumulated number of docs that have points across all leaves of the given {@link
-    /// IndexReader}. Leaves that do not have points for the given field are ignored.
+    /// Return the cumulated number of docs that have points across all leaves of the given <see cref="IndexReader"/>. Leaves that do not have points for the given field are ignored.
     /// </summary>
-    /// <remarks>@seePointValues#getDocCount()</remarks>
+    /// <seealso cref="PointValues.GetDocCount()"/>
     public static int GetDocCount(IndexReader reader, string field)
     {
         int count = 0;
@@ -59,10 +150,10 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Return the minimum packed values across all leaves of the given {@link IndexReader}. Leaves
+    /// Return the minimum packed values across all leaves of the given <see cref="IndexReader"/>. Leaves
     /// that do not have points for the given field are ignored.
     /// </summary>
-    /// <remarks>@seePointValues#getMinPackedValue()</remarks>
+    /// <seealso cref="PointValues.GetMinPackedValue()"/>
     public static byte[] GetMinPackedValue(IndexReader reader, string field)
     {
         byte[] minValue = null;
@@ -104,10 +195,10 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Return the maximum packed values across all leaves of the given {@link IndexReader}. Leaves
+    /// Return the maximum packed values across all leaves of the given <see cref="IndexReader"/>. Leaves
     /// that do not have points for the given field are ignored.
     /// </summary>
-    /// <remarks>@seePointValues#getMaxPackedValue()</remarks>
+    /// <seealso cref="PointValues.GetMaxPackedValue()"/>
     public static byte[] GetMaxPackedValue(IndexReader reader, string field)
     {
         byte[] maxValue = null;
@@ -156,7 +247,7 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Used by {@link #intersect} to check how each recursive cell corresponds to the query.
+    /// Used by <see cref="Intersect(PointValues.IntersectVisitor)"/> to check how each recursive cell corresponds to the query.
     /// </summary>
     public enum Relation
     {
@@ -175,13 +266,13 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Create a new {@link PointTree} to navigate the index
+    /// Create a new <see cref="PointTree"/> to navigate the index
     /// </summary>
     public abstract PointValues.PointTree GetPointTree();
     /// <summary>
     /// Basic operations to read the KD-tree.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public interface PointTree : ICloneable
     {
         /// <summary>
@@ -189,24 +280,26 @@ public abstract class PointValues
         /// </summary>
         new PointValues.PointTree Clone();
         /// <summary>
-        /// Move to the first child node and return {@code true} upon success. Returns {@code false} for
-        /// leaf nodes and {@code true} otherwise.
+        /// Move to the first child node and return <c>true</c> upon success. Returns <c>false</c> for
+        /// leaf nodes and <c>true</c> otherwise.
         /// </summary>
         bool MoveToChild();
         /// <summary>
-        /// Move to the next sibling node and return {@code true} upon success. Returns {@code false} if
+        /// Move to the next sibling node and return <c>true</c> upon success. Returns <c>false</c> if
         /// the current node has no more siblings.
         /// </summary>
         bool MoveToSibling();
         /// <summary>
-        /// Move to the parent node and return {@code true} upon success. Returns {@code false} for the
-        /// root node and {@code true} otherwise.
+        /// Move to the parent node and return <c>true</c> upon success. Returns <c>false</c> for the
+        /// root node and <c>true</c> otherwise.
         /// </summary>
         bool MoveToParent();
+        // Return the minimum packed value of the current node.
         /// <summary>
         /// Return the minimum packed value of the current node.
         /// </summary>
         byte[] GetMinPackedValue();
+        // Return the maximum packed value of the current node.
         /// <summary>
         /// Return the maximum packed value of the current node.
         /// </summary>
@@ -226,9 +319,9 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// We recurse the {@link PointTree}, using a provided instance of this to guide the recursion.
+    /// We recurse the <see cref="PointTree"/>, using a provided instance of this to guide the recursion.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public abstract class IntersectVisitor
     {
         /// <summary>
@@ -237,10 +330,13 @@ public abstract class PointValues
         /// </summary>
         public abstract void Visit(int docID);
         /// <summary>
-        /// Similar to {@link IntersectVisitor#visit(int)}, but a bulk visit and implementations may have
+        /// <para>
+        /// Similar to <see cref="Lucene.Index.PointValues.IntersectVisitor.Visit(int)"/>, but a bulk visit and implementations may have
         /// their optimizations.
-        ///
-        /// <p>It is guaranteed that the given iterator is not positioned;
+        /// </para>
+        /// <para>
+        /// It is guaranteed that the given iterator is not positioned;
+        /// </para>
         /// </summary>
         public virtual void Visit(DocIdSetIterator iterator)
         {
@@ -252,7 +348,7 @@ public abstract class PointValues
         }
 
         /// <summary>
-        /// Similar to {@link IntersectVisitor#visit(int)}, but a bulk visit and implements may have
+        /// Similar to <see cref="Lucene.Index.PointValues.IntersectVisitor.Visit(int)"/>, but a bulk visit and implements may have
         /// their optimizations. Even if the implementation does the same thing this method, this may be
         /// a speed improvement due to fewer virtual calls.
         /// </summary>
@@ -268,13 +364,13 @@ public abstract class PointValues
         /// Called for all documents in a leaf cell that crosses the query. The consumer should
         /// scrutinize the packedValue to decide whether to accept it. In the 1D case, values are visited
         /// in increasing order, and in the case of ties, in increasing docID order. Wrappers that
-        /// combine or remap other readers, such as {@link SortingCodecReader}, do not preserve this
-        /// order, so consumers that read from arbitrary {@link CodecReader}s, such as merges, must not
+        /// combine or remap other readers, such as <see cref="SortingCodecReader"/>, do not preserve this
+        /// order, so consumers that read from arbitrary <see cref="CodecReader"/>s, such as merges, must not
         /// rely on it.
         /// </summary>
         public abstract void Visit(int docID, byte[] packedValue);
         /// <summary>
-        /// Similar to {@link IntersectVisitor#visit(int, byte[])} but in this case the packedValue can
+        /// Similar to <see cref="Lucene.Index.PointValues.IntersectVisitor.Visit(int, byte[])"/> but in this case the packedValue can
         /// have more than one docID associated to it. The provided iterator should not escape the scope
         /// of this method so that implementations of PointValues are free to reuse it,
         /// </summary>
@@ -354,8 +450,7 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Estimate the number of points that would be visited by {@link #intersect} with the given {@link
-    /// IntersectVisitor}. This should run many times faster than {@link #intersect(IntersectVisitor)}.
+    /// Estimate the number of points that would be visited by <see cref="Intersect(PointValues.IntersectVisitor)"/> with the given <see cref="IntersectVisitor"/>. This should run many times faster than <see cref="Intersect(PointValues.IntersectVisitor)"/>.
     /// </summary>
     public long EstimatePointCount(PointValues.IntersectVisitor visitor)
     {
@@ -374,21 +469,23 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Estimate if the point count that would be matched by {@link #intersect} with the given {@link
-    /// IntersectVisitor} is greater than or equal to the upperBound.
+    /// Estimate if the point count that would be matched by <see cref="Intersect(PointValues.IntersectVisitor)"/> with the given <see cref="IntersectVisitor"/> is greater than or equal to the upperBound.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static bool IsEstimatedPointCountGreaterThanOrEqualTo(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long upperBound)
     {
         return EstimatePointCount(visitor, pointTree, upperBound) >= upperBound;
     }
 
     /// <summary>
-    /// Estimate the number of documents that would be matched by {@link #intersect} with the given
-    /// {@link IntersectVisitor}. The estimation will terminate when the point count gets greater than
+    /// <para>
+    /// Estimate the number of documents that would be matched by <see cref="Intersect(PointValues.IntersectVisitor)"/> with the given
+    /// <see cref="IntersectVisitor"/>. The estimation will terminate when the point count gets greater than
     /// or equal to the upper bound.
-    ///
-    /// <p>TODO: will broad-first help estimation terminate earlier?
+    /// </para>
+    /// <para>
+    /// TODO: will broad-first help estimation terminate earlier?
+    /// </para>
     /// </summary>
     private static long EstimatePointCount(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long upperBound)
     {
@@ -426,11 +523,10 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Estimate the number of documents that would be matched by {@link #intersect} with the given
-    /// {@link IntersectVisitor}. This should run many times faster than {@link
-    /// #intersect(IntersectVisitor)}.
+    /// Estimate the number of documents that would be matched by <see cref="Intersect(PointValues.IntersectVisitor)"/> with the given
+    /// <see cref="IntersectVisitor"/>. This should run many times faster than <see cref="Intersect(PointValues.IntersectVisitor)"/>.
     /// </summary>
-    /// <remarks>@seeDocIdSetIterator#cost</remarks>
+    /// <remarks>See <c>DocIdSetIterator.Cost</c></remarks>
     public long EstimateDocCount(PointValues.IntersectVisitor visitor)
     {
         long estimatedPointCount = EstimatePointCount(visitor);
@@ -461,11 +557,11 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Returns minimum value for each dimension, packed, or null if {@link #size} is <code>0</code>
+    /// Returns minimum value for each dimension, packed, or null if <see cref="Size()"/> is <c>0</c>
     /// </summary>
     public abstract byte[] GetMinPackedValue();
     /// <summary>
-    /// Returns maximum value for each dimension, packed, or null if {@link #size} is <code>0</code>
+    /// Returns maximum value for each dimension, packed, or null if <see cref="Size()"/> is <c>0</c>
     /// </summary>
     public abstract byte[] GetMaxPackedValue();
     /// <summary>

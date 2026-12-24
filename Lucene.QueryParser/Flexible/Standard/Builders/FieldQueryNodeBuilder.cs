@@ -16,6 +16,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="TermQuery"/> object from a <see cref="FieldQueryNode"/> object.
+/// </summary>
 public class FieldQueryNodeBuilder : StandardQueryBuilder
 {
     public FieldQueryNodeBuilder()

@@ -2,6 +2,9 @@ using System.Text;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Outputs the dot (graphviz) string for the viterbi lattice.
+/// </summary>
 public class GraphvizFormatter<T>
     where T : MorphData
 {
@@ -145,7 +148,7 @@ public class GraphvizFormatter<T>
     }
 
     /// <summary>
-    /// {@link Dictionary} provider
+    /// <see cref="Dictionary{TKey, TValue}"/> provider
     /// </summary>
     public interface DictionaryProvider<T>
         where T : MorphData

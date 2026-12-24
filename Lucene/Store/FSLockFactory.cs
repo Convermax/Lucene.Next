@@ -1,10 +1,14 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// Base class for file system based locking implementation. This class is explicitly checking that
+/// the passed <see cref="Directory"/> is an <see cref="FSDirectory"/>.
+/// </summary>
 public abstract class FSLockFactory : LockFactory
 {
     /// <summary>
     /// Returns the default locking implementation for this platform. This method currently always
-    /// returns {@link NativeFSLockFactory}.
+    /// returns <see cref="NativeFSLockFactory"/>.
     /// </summary>
     public static FSLockFactory GetDefault()
     {

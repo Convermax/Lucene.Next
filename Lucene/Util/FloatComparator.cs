@@ -1,9 +1,12 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A specialization of <see cref="IComparer{T}"/> that compares <c>float</c> values
+/// </summary>
 public interface FloatComparator
 {
     /// <summary>
-    /// Represents a function that returns a {@code float} result
+    /// Represents a function that returns a <c>float</c> result
     /// </summary>
     public delegate
         float ToFloatFunction<T>(T obj);
@@ -14,7 +17,7 @@ public interface FloatComparator
     }
 
     /// <summary>
-    /// Float-specialized {@link Comparator#compare}
+    /// Float-specialized <c>IComparer.Compare</c>
     /// </summary>
     /// <remarks>@seejava.util.Comparator#compare</remarks>
     int Compare(float f1, float f2);

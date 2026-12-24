@@ -12,6 +12,16 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
+/// <summary>
+/// <para>
+/// A query node implements <see cref="FieldableNode"/> interface to indicate that its children and itself
+/// are associated to a specific field.
+/// </para>
+/// <para>
+/// If it has any children which also implements this interface, it must ensure the children are
+/// associated to the same field.
+/// </para>
+/// </summary>
 public interface FieldableNode : QueryNode
 {
     /// <summary>

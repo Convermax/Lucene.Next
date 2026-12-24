@@ -4,6 +4,9 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// Sorts by distance from an origin location.
+/// </summary>
 internal sealed class LatLonPointSortField : SortField
 {
     internal readonly double latitude;

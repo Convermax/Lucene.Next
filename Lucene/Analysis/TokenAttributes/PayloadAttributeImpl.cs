@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
+/// <summary>
+/// Default implementation of <see cref="PayloadAttribute"/>.
+/// </summary>
 public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
 {
     private BytesRef payload;

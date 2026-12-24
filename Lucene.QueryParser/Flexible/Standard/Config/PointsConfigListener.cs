@@ -14,13 +14,23 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
+/// <summary>
+/// This listener is used to listen to <see cref="FieldConfig"/> requests in <see cref="QueryConfigHandler"/> and
+/// add <c>ConfigurationKeys.POINTS_CONFIG</c> based on the <c>ConfigurationKeys.POINTS_CONFIG_MAP</c> set in the <see cref="QueryConfigHandler"/>.
+/// </summary>
+/// <remarks>
+/// <para>See <c>ConfigurationKeys.POINTS_CONFIG</c></para>
+/// <para>See <c>ConfigurationKeys.POINTS_CONFIG_MAP</c></para>
+/// </remarks>
+/// <seealso cref="PointsConfig"/>
+/// <seealso cref="QueryConfigHandler"/>
 public class PointsConfigListener : FieldConfigListener
 {
     private readonly QueryConfigHandler config;
     /// <summary>
-    /// Constructs a {@link PointsConfigListener} object using the given {@link QueryConfigHandler}.
+    /// Constructs a <see cref="PointsConfigListener"/> object using the given <see cref="QueryConfigHandler"/>.
     /// </summary>
-    /// <param name = "config">the {@link QueryConfigHandler} it will listen too</param>
+    /// <param name="config">the <see cref="QueryConfigHandler"/> it will listen too</param>
     public PointsConfigListener(QueryConfigHandler config)
     {
         if (config == null)

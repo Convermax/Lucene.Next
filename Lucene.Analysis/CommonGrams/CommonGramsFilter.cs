@@ -4,6 +4,18 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.CommonGrams;
 
+/// <summary>
+/// Construct bigrams for frequently occurring terms while indexing. Single terms are still indexed
+/// too, with bigrams overlaid. This is achieved through the use of <c>PositionIncrementAttribute.SetPositionIncrement(int)</c>. Bigrams have a type of <c>GRAM_TYPE</c>
+/// Example:
+///
+/// <list type="bullet">
+/// <item><description>input:"the quick brown fox"</description></item>
+/// <item><description>output:|"the","the-quick"|"brown"|"fox"|</description></item>
+/// <item><description>"the-quick" has a position increment of 0 so it is in the same position as "the"
+///       "the-quick" has a term.type() of "gram"</description></item>
+/// </list>
+/// </summary>
 [IgnoreRandomChains(reason: "LUCENE-4983")]
 public sealed class CommonGramsFilter : TokenFilter
 {
@@ -37,17 +49,21 @@ public sealed class CommonGramsFilter : TokenFilter
     }
 
     /// <summary>
+    /// <para>
     /// Inserts bigrams for common words into a token stream. For each input token, output the token.
     /// If the token and/or the following token are in the list of common words also output a bigram
     /// with position increment 0 and type="gram"
-    ///
-    /// <p>TODO:Consider adding an option to not emit unigram stopwords as in CDL XTF BigramStopFilter,
+    /// </para>
+    /// <para>
+    /// TODO:Consider adding an option to not emit unigram stopwords as in CDL XTF BigramStopFilter,
     /// CommonGramsQueryFilter would need to be changed to work with this.
-    ///
-    /// <p>TODO: Consider optimizing for the case of three commongrams i.e "man of the year" normally
+    /// </para>
+    /// <para>
+    /// TODO: Consider optimizing for the case of three commongrams i.e "man of the year" normally
     /// produces 3 bigrams: "man-of", "of-the", "the-year" but with proper management of positions we
     /// could eliminate the middle bigram "of-the"and save a disk seek and a whole set of position
     /// lookups.
+    /// </para>
     /// </summary>
     public override bool IncrementToken()
     {
@@ -90,7 +106,7 @@ public sealed class CommonGramsFilter : TokenFilter
     /// <summary>
     /// Determines if the current token is a common term
     /// </summary>
-    /// <returns>{@code true} if the current token is a common term, {@code false} otherwise</returns>
+    /// <returns><c>true</c> if the current token is a common term, <c>false</c> otherwise</returns>
     private bool IsCommon()
     {
         return commonWords != null && commonWords.Contains(termAttribute.Buffer, 0, termAttribute.Length);

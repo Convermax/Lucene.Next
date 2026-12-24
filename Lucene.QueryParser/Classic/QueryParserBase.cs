@@ -14,6 +14,10 @@ using static Lucene.Search.IndexSearcher;
 
 namespace Lucene.QueryParsers.Classic;
 
+/// <summary>
+/// This class is overridden by QueryParser in QueryParser.jj and acts to separate the majority of
+/// the Java code from the .jj grammar file.
+/// </summary>
 public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfiguration
 {
     internal static readonly int CONJ_NONE = 0;
@@ -70,10 +74,10 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     public abstract void ReInit(CharStream stream);
     public abstract Query TopLevelQuery(string field);
     /// <summary>
-    /// Parses a query string, returning a {@link org.apache.lucene.search.Query}.
+    /// Parses a query string, returning a <c>Lucene.Search.Query</c>.
     /// </summary>
-    /// <param name = "query">the query string to be parsed.</param>
-    /// <exception cref = "ParseException">if the parsing fails</exception>
+    /// <param name="query">the query string to be parsed.</param>
+    /// <exception cref="FormatException">if the parsing fails</exception>
     public virtual Query Parse(string query)
     {
         ReInit(new FastCharStream(new StringReader(query)));
@@ -110,20 +114,21 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         return field;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setAutoGeneratePhraseQueries(boolean)</remarks>
+    /// <seealso cref="SetAutoGeneratePhraseQueries(bool)"/>
     public bool GetAutoGeneratePhraseQueries()
     {
         return autoGeneratePhraseQueries;
     }
 
     /// <summary>
+    /// <para>
     /// Set to true if phrase queries will be automatically generated when the analyzer returns more
     /// than one term from whitespace delimited text. NOTE: this behavior may not be suitable for all
     /// languages.
-    ///
-    /// <p>Set to false if phrase queries should only be generated when surrounded by double quotes.
+    /// </para>
+    /// <para>
+    /// Set to false if phrase queries should only be generated when surrounded by double quotes.
+    /// </para>
     /// </summary>
     public virtual void SetAutoGeneratePhraseQueries(bool value)
     {
@@ -182,32 +187,34 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
-    /// Set to <code>true</code> to allow leading wildcard characters.
-    ///
-    /// <p>When set, <code>*</code> or <code>?</code> are allowed as the first character of a
+    /// <para>
+    /// Set to <c>true</c> to allow leading wildcard characters.
+    /// </para>
+    /// <para>
+    /// When set, <c>*</c> or <c>?</c> are allowed as the first character of a
     /// PrefixQuery and WildcardQuery. Note that this can produce very slow queries on big indexes.
-    ///
-    /// <p>Default: false.
+    /// </para>
+    /// <para>
+    /// Default: false.
+    /// </para>
     /// </summary>
     public virtual void SetAllowLeadingWildcard(bool allowLeadingWildcard)
     {
         this.allowLeadingWildcard = allowLeadingWildcard;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setAllowLeadingWildcard(boolean)</remarks>
+    /// <seealso cref="SetAllowLeadingWildcard(bool)"/>
     public virtual bool GetAllowLeadingWildcard()
     {
         return allowLeadingWildcard;
     }
 
     /// <summary>
-    /// Sets the boolean operator of the QueryParser. In default mode (<code>OR_OPERATOR</code>) terms
-    /// without any modifiers are considered optional: for example <code>capital of Hungary</code> is
-    /// equal to <code>capital OR of OR Hungary</code>.<br>
-    /// In <code>AND_OPERATOR</code> mode terms are considered to be in conjunction: the
-    /// above-mentioned query is parsed as <code>capital AND of AND Hungary</code>
+    /// Sets the boolean operator of the QueryParser. In default mode (<c>OR_OPERATOR</c>) terms
+    /// without any modifiers are considered optional: for example <c>capital of Hungary</c> is
+    /// equal to <c>capital OR of OR Hungary</c>.<br/>
+    /// In <c>AND_OPERATOR</c> mode terms are considered to be in conjunction: the
+    /// above-mentioned query is parsed as <c>capital AND of AND Hungary</c>
     /// </summary>
     public virtual void SetDefaultOperator(Operator op)
     {
@@ -227,9 +234,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         multiTermRewriteMethod = method;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@see#setMultiTermRewriteMethod</remarks>
+    /// <seealso cref="SetMultiTermRewriteMethod"/>
     public virtual MultiTermQuery.RewriteMethod GetMultiTermRewriteMethod()
     {
         return multiTermRewriteMethod;
@@ -263,10 +268,9 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
     /// <summary>
     /// Sets the default date resolution used by RangeQueries for fields for which no specific date
-    /// resolutions has been set. Field specific resolutions can be set with {@link
-    /// #setDateResolution(String, org.apache.lucene.document.DateTools.Resolution)}.
+    /// resolutions has been set. Field specific resolutions can be set with <see cref="SetDateResolution(string, DateTools.Resolution)"/>.
     /// </summary>
-    /// <param name = "dateResolution">the default date resolution to set</param>
+    /// <param name="dateResolution">the default date resolution to set</param>
     public virtual void SetDateResolution(DateTools.Resolution dateResolution)
     {
         this.dateResolution = dateResolution;
@@ -376,18 +380,14 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             throw new Exception("Clause cannot be both required and prohibited");
     }
 
-    /// <summary>
-    /// </summary>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetFieldQuery(string field, string queryText, bool quoted)
     {
         return NewFieldQuery(GetAnalyzer(), field, queryText, quoted);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query NewFieldQuery(Analyzer analyzer, string field, string queryText, bool quoted)
     {
@@ -396,10 +396,10 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
-    /// Base implementation delegates to {@link #getFieldQuery(String,String,boolean)}. This method may
+    /// Base implementation delegates to <see cref="GetFieldQuery(string, string, bool)"/>. This method may
     /// be overridden, for example, to return a SpanNearQuery instead of a PhraseQuery.
     /// </summary>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetFieldQuery(string field, string queryText, int slop)
     {
@@ -522,14 +522,14 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
-    /// Builds a new {@link TermRangeQuery} instance
+    /// Builds a new <see cref="TermRangeQuery"/> instance
     /// </summary>
-    /// <param name = "field">Field</param>
-    /// <param name = "part1">min</param>
-    /// <param name = "part2">max</param>
-    /// <param name = "startInclusive">true if the start of the range is inclusive</param>
-    /// <param name = "endInclusive">true if the end of the range is inclusive</param>
-    /// <returns>new {@link TermRangeQuery} instance</returns>
+    /// <param name="field">Field</param>
+    /// <param name="part1">min</param>
+    /// <param name="part2">max</param>
+    /// <param name="startInclusive">true if the start of the range is inclusive</param>
+    /// <param name="endInclusive">true if the end of the range is inclusive</param>
+    /// <returns>new <see cref="TermRangeQuery"/> instance</returns>
     protected virtual Query NewRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
         BytesRef start;
@@ -575,15 +575,18 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
+    /// <para>
     /// Factory method for generating query, given a set of clauses. By default creates a boolean query
     /// composed of clauses passed in.
-    ///
-    /// <p>Can be overridden by extending classes, to modify query being returned.
+    /// </para>
+    /// <para>
+    /// Can be overridden by extending classes, to modify query being returned.
+    /// </para>
     /// </summary>
-    /// <param name = "clauses">List that contains {@link org.apache.lucene.search.BooleanClause} instances to
+    /// <param name="clauses">List that contains <c>Lucene.Search.BooleanClause</c> instances to
     ///     join.</param>
-    /// <returns>Resulting {@link org.apache.lucene.search.Query} object.</returns>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <returns>Resulting <c>Lucene.Search.Query</c> object.</returns>
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetBooleanQuery(IList<BooleanClause> clauses)
     {
@@ -603,22 +606,26 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
+    /// <para>
     /// Factory method for generating a query. Called when parser parses an input term token that
     /// contains one or more wildcard characters (? and *), but is not a prefix term token (one that
     /// has just a single * character at the end)
-    ///
-    /// <p>Depending on settings, prefix term may be lower-cased automatically. It will not go through
+    /// </para>
+    /// <para>
+    /// Depending on settings, prefix term may be lower-cased automatically. It will not go through
     /// the default Analyzer, however, since normal Analyzers are unlikely to work properly with
     /// wildcard templates.
-    ///
-    /// <p>Can be overridden by extending classes, to provide custom handling for wildcard queries,
+    /// </para>
+    /// <para>
+    /// Can be overridden by extending classes, to provide custom handling for wildcard queries,
     /// which may be necessary due to missing analyzer calls.
+    /// </para>
     /// </summary>
-    /// <param name = "field">Name of the field query will use.</param>
-    /// <param name = "termStr">Term token that contains one or more wild card characters (? or *), but is not
+    /// <param name="field">Name of the field query will use.</param>
+    /// <param name="termStr">Term token that contains one or more wild card characters (? or *), but is not
     ///     simple prefix term</param>
-    /// <returns>Resulting {@link org.apache.lucene.search.Query} built for the term</returns>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <returns>Resulting <c>Lucene.Search.Query</c> built for the term</returns>
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetWildcardQuery(string field, string termStr)
     {
@@ -666,20 +673,24 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
+    /// <para>
     /// Factory method for generating a query. Called when parser parses an input term token that
     /// contains a regular expression query.
-    ///
-    /// <p>Depending on settings, pattern term may be lower-cased automatically. It will not go through
+    /// </para>
+    /// <para>
+    /// Depending on settings, pattern term may be lower-cased automatically. It will not go through
     /// the default Analyzer, however, since normal Analyzers are unlikely to work properly with
     /// regular expression templates.
-    ///
-    /// <p>Can be overridden by extending classes, to provide custom handling for regular expression
+    /// </para>
+    /// <para>
+    /// Can be overridden by extending classes, to provide custom handling for regular expression
     /// queries, which may be necessary due to missing analyzer calls.
+    /// </para>
     /// </summary>
-    /// <param name = "field">Name of the field query will use.</param>
-    /// <param name = "termStr">Term token that contains a regular expression</param>
-    /// <returns>Resulting {@link org.apache.lucene.search.Query} built for the term</returns>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <param name="field">Name of the field query will use.</param>
+    /// <param name="termStr">Term token that contains a regular expression</param>
+    /// <returns>Resulting <c>Lucene.Search.Query</c> built for the term</returns>
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetRegexpQuery(string field, string termStr)
     {
@@ -692,24 +703,28 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
-    /// Factory method for generating a query (similar to {@link #getWildcardQuery}). Called when
+    /// <para>
+    /// Factory method for generating a query (similar to <see cref="GetWildcardQuery"/>). Called when
     /// parser parses an input term token that uses prefix notation; that is, contains a single '*'
     /// wildcard character as its last character. Since this is a special case of generic wildcard
     /// term, and such a query can be optimized easily, this usually results in a different query
     /// object.
-    ///
-    /// <p>Depending on settings, a prefix term may be lower-cased automatically. It will not go
+    /// </para>
+    /// <para>
+    /// Depending on settings, a prefix term may be lower-cased automatically. It will not go
     /// through the default Analyzer, however, since normal Analyzers are unlikely to work properly
     /// with wildcard templates.
-    ///
-    /// <p>Can be overridden by extending classes, to provide custom handling for wild card queries,
+    /// </para>
+    /// <para>
+    /// Can be overridden by extending classes, to provide custom handling for wild card queries,
     /// which may be necessary due to missing analyzer calls.
+    /// </para>
     /// </summary>
-    /// <param name = "field">Name of the field query will use.</param>
-    /// <param name = "termStr">Term token to use for building term for the query (<b>without</b> trailing '*'
+    /// <param name="field">Name of the field query will use.</param>
+    /// <param name="termStr">Term token to use for building term for the query (<b>without</b> trailing '*'
     ///     character!)</param>
-    /// <returns>Resulting {@link org.apache.lucene.search.Query} built for the term</returns>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <returns>Resulting <c>Lucene.Search.Query</c> built for the term</returns>
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetPrefixQuery(string field, string termStr)
     {
@@ -721,13 +736,13 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
-    /// Factory method for generating a query (similar to {@link #getWildcardQuery}). Called when
+    /// Factory method for generating a query (similar to <see cref="GetWildcardQuery"/>). Called when
     /// parser parses an input term token that has the fuzzy suffix (~) appended.
     /// </summary>
-    /// <param name = "field">Name of the field query will use.</param>
-    /// <param name = "termStr">Term token to use for building term for the query</param>
-    /// <returns>Resulting {@link org.apache.lucene.search.Query} built for the term</returns>
-    /// <exception cref = "org.apache.lucene.queryparser.classic.ParseException">throw in overridden method to
+    /// <param name="field">Name of the field query will use.</param>
+    /// <param name="termStr">Term token to use for building term for the query</param>
+    /// <returns>Resulting <c>Lucene.Search.Query</c> built for the term</returns>
+    /// <exception cref="Exception">throw in overridden method to
     ///     disallow</exception>
     protected virtual Query GetFuzzyQuery(string field, string termStr, float minSimilarity)
     {
@@ -766,16 +781,18 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
+    /// <para>
     /// Determines the similarity distance for the given fuzzy token and term string.
-    ///
-    /// <p>The default implementation uses the string image of the {@code fuzzyToken} in an attempt to
-    /// parse it to a primitive float value. Otherwise, the {@linkplain #getFuzzyMinSim() minimal
-    /// similarity} distance is returned. Subclasses can override this method to return a similarity
-    /// distance, say based on the {@code termStr}, if the {@code fuzzyToken} does not specify a
+    /// </para>
+    /// <para>
+    /// The default implementation uses the string image of the <c>fuzzyToken</c> in an attempt to
+    /// parse it to a primitive float value. Otherwise, the <see cref="GetFuzzyMinSim()">minimal similarity</see> distance is returned. Subclasses can override this method to return a similarity
+    /// distance, say based on the <c>termStr</c>, if the <c>fuzzyToken</c> does not specify a
     /// distance.
+    /// </para>
     /// </summary>
-    /// <param name = "fuzzyToken">The Fuzzy token</param>
-    /// <param name = "termStr">The Term string</param>
+    /// <param name="fuzzyToken">The Fuzzy token</param>
+    /// <param name="termStr">The Term string</param>
     /// <returns>The similarity distance</returns>
     protected virtual float GetFuzzyDistance(Token fuzzyToken, string termStr)
     {
@@ -849,10 +866,13 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     /// <summary>
+    /// <para>
     /// Returns a String where the escape char has been removed, or kept only once if there was a
     /// double escape.
-    ///
-    /// <p>Supports escaped Unicode characters, e.g. translates {@code \u005Cu0041} to {@code A}.
+    /// </para>
+    /// <para>
+    /// Supports escaped Unicode characters, e.g. translates <c>\u005Cu0041</c> to <c>A</c>.
+    /// </para>
     /// </summary>
     internal virtual string DiscardEscapeChar(string input)
     {
@@ -951,7 +971,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
     /// <summary>
     /// Returns a String where those characters that QueryParser expects to be escaped are escaped by a
-    /// preceding <code>\</code>.
+    /// preceding <c>\</c>.
     /// </summary>
     public static string Escape(string s)
     {

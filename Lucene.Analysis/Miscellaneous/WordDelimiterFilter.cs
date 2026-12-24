@@ -4,6 +4,46 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
 
+/// <summary>
+/// Splits words into subwords and performs optional transformations on subword groups. Words are
+/// split into subwords with the following rules:
+///
+/// <list type="bullet">
+/// <item><description>split on intra-word delimiters (by default, all non alpha-numeric characters): <c>"Wi-Fi"</c> &#8594; <c>"Wi", "Fi"</c></description></item>
+/// <item><description>split on case transitions: <c>"PowerShot"</c> &#8594; <c>"Power", "Shot"</c></description></item>
+/// <item><description>split on letter-number transitions: <c>"SD500"</c> &#8594; <c>"SD", "500"</c></description></item>
+/// <item><description>leading and trailing intra-word delimiters on each subword are ignored: <c>"//hello---there, 'dude'"</c> &#8594; <c>"hello", "there", "dude"</c></description></item>
+/// <item><description>trailing "'s" are removed for each subword: <c>"O'Neil's"</c> &#8594; <c>"O", "Neil"</c>
+///       <list type="bullet">
+/// <item><description>Note: this step isn't performed in a separate filter because of possible subword
+///             combinations.</description></item>
+/// </list></description></item>
+/// </list>
+///
+/// The <b>GENERATE...</b> options affect how incoming tokens are broken into parts, and the various
+/// <b>CATENATE_...</b> parameters affect how those parts are combined.
+///
+/// <list type="bullet">
+/// <item><description>If no CATENATE option is set, then no subword combinations are generated: <c>"PowerShot"</c> &#8594; <c>0:"Power", 1:"Shot"</c> (0 and 1 are the token positions)</description></item>
+/// <item><description>CATENATE_WORDS means that in addition to the subwords, maximum runs of non-numeric subwords
+///       are catenated and produced at the same position of the last subword in the run:
+///       <list type="bullet">
+/// <item><description><c>"PowerShot"</c> &#8594; <c>0:"Power", 1:"Shot" 1:"PowerShot"</c></description></item>
+/// <item><description><c>"A's+B's&amp;C's"</c> &gt; <c>0:"A", 1:"B", 2:"C", 2:"ABC"</c></description></item>
+/// <item><description><c>"Super-Duper-XL500-42-AutoCoder!"</c> &#8594; <c>0:"Super", 1:"Duper", 2:"XL", 2:"SuperDuperXL", 3:"500" 4:"42", 5:"Auto", 6:"Coder", 6:"AutoCoder"</c></description></item>
+/// </list></description></item>
+/// <item><description>CATENATE_NUMBERS works like CATENATE_WORDS, but for adjacent digit sequences.</description></item>
+/// <item><description>CATENATE_ALL smushes together all the token parts without distinguishing numbers and words.</description></item>
+/// </list>
+///
+/// One use for <see cref="WordDelimiterFilter"/> is to help match words with different subword delimiters.
+/// For example, if the source text contained "wi-fi" one may want "wifi" "WiFi" "wi-fi" "wi+fi"
+/// queries to all match. One way of doing so is to specify CATENATE options in the analyzer used for
+/// indexing, and not in the analyzer used for querying. Given that the current <see cref="Lucene.Analysis.Standard.StandardTokenizer"/> immediately removes many intra-word delimiters, it is recommended that this
+/// filter be used after a tokenizer that does not do this (such as <see cref="Lucene.Analysis.Core.WhitespaceTokenizer"/>).
+/// </summary>
+/// <remarks>Deprecated: Use <see cref="WordDelimiterGraphFilter"/> instead: it produces a correct token graph so
+///     that e.g. <see cref="Lucene.Search.PhraseQuery"/> works correctly when it's used in the search time analyzer.</remarks>
 [Obsolete("Obsolete")]
 public sealed class WordDelimiterFilter : TokenFilter
 {
@@ -15,39 +55,57 @@ public sealed class WordDelimiterFilter : TokenFilter
     public const byte ALPHA = 0x03;
     public const byte ALPHANUM = 0x07;
     /// <summary>
+    /// <para>
     /// Causes parts of words to be generated:
-    ///
-    /// <p>"PowerShot" =&gt; "Power" "Shot"
+    /// </para>
+    /// <para>
+    /// "PowerShot" =&gt; "Power" "Shot"
+    /// </para>
     /// </summary>
     public static readonly int GENERATE_WORD_PARTS = 1;
     /// <summary>
+    /// <para>
     /// Causes number subwords to be generated:
-    ///
-    /// <p>"500-42" =&gt; "500" "42"
+    /// </para>
+    /// <para>
+    /// "500-42" =&gt; "500" "42"
+    /// </para>
     /// </summary>
     public static readonly int GENERATE_NUMBER_PARTS = 2;
     /// <summary>
+    /// <para>
     /// Causes maximum runs of word parts to be catenated:
-    ///
-    /// <p>"wi-fi" =&gt; "wifi"
+    /// </para>
+    /// <para>
+    /// "wi-fi" =&gt; "wifi"
+    /// </para>
     /// </summary>
     public static readonly int CATENATE_WORDS = 4;
     /// <summary>
+    /// <para>
     /// Causes maximum runs of word parts to be catenated:
-    ///
-    /// <p>"500-42" =&gt; "50042"
+    /// </para>
+    /// <para>
+    /// "500-42" =&gt; "50042"
+    /// </para>
     /// </summary>
     public static readonly int CATENATE_NUMBERS = 8;
     /// <summary>
+    /// <para>
     /// Causes all subword parts to be catenated:
-    ///
-    /// <p>"wi-fi-4000" =&gt; "wifi4000"
+    /// </para>
+    /// <para>
+    /// "wi-fi-4000" =&gt; "wifi4000"
+    /// </para>
     /// </summary>
     public static readonly int CATENATE_ALL = 16;
     /// <summary>
+    /// <para>
     /// Causes original words are preserved and added to the subword list (Defaults to false)
-    ///
-    /// <p>"500-42" =&gt; "500" "42" "500-42"
+    /// </para>
+    /// <para>
+    /// "500-42" =&gt; "500" "42" "500-42"
+    /// </para>
     /// </summary>
     public static readonly int PRESERVE_ORIGINAL = 32;
     /// <summary>
@@ -61,13 +119,16 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// </summary>
     public static readonly int SPLIT_ON_NUMERICS = 128;
     /// <summary>
+    /// <para>
     /// Causes trailing "'s" to be removed for each subword
-    ///
-    /// <p>"O'Neil's" =&gt; "O", "Neil"
+    /// </para>
+    /// <para>
+    /// "O'Neil's" =&gt; "O", "Neil"
+    /// </para>
     /// </summary>
     public static readonly int STEM_ENGLISH_POSSESSIVE = 256;
     /// <summary>
-    /// Suppresses processing terms with {@link KeywordAttribute#isKeyword()}=true.
+    /// Suppresses processing terms with <c>KeywordAttribute.IsKeyword()</c>=true.
     /// </summary>
     public static readonly int IGNORE_KEYWORDS = 512;
     /// <summary>
@@ -126,12 +187,12 @@ public sealed class WordDelimiterFilter : TokenFilter
     }
 
     /// <summary>
-    /// Creates a new WordDelimiterFilter using {@link WordDelimiterIterator#DEFAULT_WORD_DELIM_TABLE}
+    /// Creates a new WordDelimiterFilter using <see cref="WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE"/>
     /// as its charTypeTable
     /// </summary>
-    /// <param name = "in">TokenStream to be filtered</param>
-    /// <param name = "configurationFlags">Flags configuring the filter</param>
-    /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
+    /// <param name="in">TokenStream to be filtered</param>
+    /// <param name="configurationFlags">Flags configuring the filter</param>
+    /// <param name="protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterFilter(TokenStream @in, int configurationFlags, CharArraySet protWords) : this(@in, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE, configurationFlags, protWords)
     {
     }
@@ -388,8 +449,8 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// Flushes the given WordDelimiterConcatenation by either writing its concat and then clearing, or
     /// just clearing.
     /// </summary>
-    /// <param name = "concatenation">WordDelimiterConcatenation that will be flushed</param>
-    /// <returns>{@code true} if the concatenation was written before it was cleared, {@code false}
+    /// <param name="concatenation">WordDelimiterConcatenation that will be flushed</param>
+    /// <returns><c>true</c> if the concatenation was written before it was cleared, <c>false</c>
     ///     otherwise</returns>
     private bool FlushConcatenation(WordDelimiterConcatenation concatenation)
     {
@@ -407,8 +468,8 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Determines whether to concatenate a word or number if the current word is the given type
     /// </summary>
-    /// <param name = "wordType">Type of the current word used to determine if it should be concatenated</param>
-    /// <returns>{@code true} if concatenation should occur, {@code false} otherwise</returns>
+    /// <param name="wordType">Type of the current word used to determine if it should be concatenated</param>
+    /// <returns><c>true</c> if concatenation should occur, <c>false</c> otherwise</returns>
     private bool ShouldConcatenate(int wordType)
     {
         return (Has(CATENATE_WORDS) && IsAlpha(wordType)) || (Has(CATENATE_NUMBERS) && IsDigit(wordType));
@@ -417,8 +478,8 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Determines whether a word/number part should be generated for a word of the given type
     /// </summary>
-    /// <param name = "wordType">Type of the word used to determine if a word/number part should be generated</param>
-    /// <returns>{@code true} if a word/number part should be generated, {@code false} otherwise</returns>
+    /// <param name="wordType">Type of the word used to determine if a word/number part should be generated</param>
+    /// <returns><c>true</c> if a word/number part should be generated, <c>false</c> otherwise</returns>
     private bool ShouldGenerateParts(int wordType)
     {
         return (Has(GENERATE_WORD_PARTS) && IsAlpha(wordType)) || (Has(GENERATE_NUMBER_PARTS) && IsDigit(wordType));
@@ -442,8 +503,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Generates a word/number part, updating the appropriate attributes
     /// </summary>
-    /// <param name = "isSingleWord">{@code true} if the generation is occurring from a single word, {@code
-    ///     false} otherwise</param>
+    /// <param name="isSingleWord"><c>true</c> if the generation is occurring from a single word, <c>false</c> otherwise</param>
     private void GeneratePart(bool isSingleWord)
     {
         ClearAttributes();
@@ -500,40 +560,40 @@ public sealed class WordDelimiterFilter : TokenFilter
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #ALPHA}
+    /// Checks if the given word type includes <see cref="ALPHA"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains ALPHA, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains ALPHA, <c>false</c> otherwise</returns>
     internal static bool IsAlpha(int type)
     {
         return (type & ALPHA) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #DIGIT}
+    /// Checks if the given word type includes <see cref="DIGIT"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains DIGIT, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains DIGIT, <c>false</c> otherwise</returns>
     internal static bool IsDigit(int type)
     {
         return (type & DIGIT) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #SUBWORD_DELIM}
+    /// Checks if the given word type includes <see cref="SUBWORD_DELIM"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains SUBWORD_DELIM, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains SUBWORD_DELIM, <c>false</c> otherwise</returns>
     internal static bool IsSubwordDelim(int type)
     {
         return (type & SUBWORD_DELIM) != 0;
     }
 
     /// <summary>
-    /// Checks if the given word type includes {@link #UPPER}
+    /// Checks if the given word type includes <see cref="UPPER"/>
     /// </summary>
-    /// <param name = "type">Word type to check</param>
-    /// <returns>{@code true} if the type contains UPPER, {@code false} otherwise</returns>
+    /// <param name="type">Word type to check</param>
+    /// <returns><c>true</c> if the type contains UPPER, <c>false</c> otherwise</returns>
     internal static bool IsUpper(int type)
     {
         return (type & UPPER) != 0;
@@ -542,8 +602,8 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <summary>
     /// Determines whether the given flag is set
     /// </summary>
-    /// <param name = "flag">Flag to see if set</param>
-    /// <returns>{@code true} if flag is set</returns>
+    /// <param name="flag">Flag to see if set</param>
+    /// <returns><c>true</c> if flag is set</returns>
     private bool Has(int flag)
     {
         return (flags & flag) != 0;
@@ -602,7 +662,7 @@ public sealed class WordDelimiterFilter : TokenFilter
         /// <summary>
         /// Determines if the concatenation is empty
         /// </summary>
-        /// <returns>{@code true} if the concatenation is empty, {@code false} otherwise</returns>
+        /// <returns><c>true</c> if the concatenation is empty, <c>false</c> otherwise</returns>
         internal bool IsEmpty()
         {
             return buffer.Length == 0;

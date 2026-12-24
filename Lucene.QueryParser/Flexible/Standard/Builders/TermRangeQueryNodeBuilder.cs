@@ -18,6 +18,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// Builds a <see cref="TermRangeQuery"/> object from a <see cref="TermRangeQueryNode"/> object.
+/// </summary>
 public class TermRangeQueryNodeBuilder : StandardQueryBuilder
 {
     public TermRangeQueryNodeBuilder()

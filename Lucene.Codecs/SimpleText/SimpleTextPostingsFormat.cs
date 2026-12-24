@@ -2,6 +2,16 @@ using Lucene.Index;
 
 namespace Lucene.Codecs.SimpleText;
 
+/// <summary>
+/// <para>
+/// For debugging, curiosity, transparency only!! Do not use this codec in production.
+/// </para>
+/// <para>
+/// This codec stores all postings data in a single human-readable text file (_N.pst). You can
+/// view this in any text editor, and even edit it to alter your index.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class SimpleTextPostingsFormat : PostingsFormat
 {
     public SimpleTextPostingsFormat() : base("SimpleText")

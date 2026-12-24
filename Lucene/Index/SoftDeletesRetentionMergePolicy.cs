@@ -3,16 +3,25 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// This <see cref="MergePolicy"/> allows to carry over soft deleted documents across merges. The policy
+/// wraps the merge reader and marks documents as "live" that have a value in the soft delete field
+/// and match the provided query. This allows for instance to keep documents alive based on time or
+/// any other constraint in the index. The main purpose for this merge policy is to implement
+/// retention policies for document modification to vanish in the index. Using this merge policy
+/// allows to control when soft deletes are claimed by merges.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolicy
 {
     private readonly string field;
     private readonly Func<Query> retentionQuerySupplier;
     /// <summary>
-    /// Creates a new {@link SoftDeletesRetentionMergePolicy}
+    /// Creates a new <see cref="Lucene.Index.SoftDeletesRetentionMergePolicy"/>
     /// </summary>
-    /// <param name = "field">the soft deletes field</param>
-    /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
-    /// <param name = "in">the wrapped MergePolicy</param>
+    /// <param name="field">the soft deletes field</param>
+    /// <param name="retentionQuerySupplier">a query supplier for the retention query</param>
+    /// <param name="in">the wrapped MergePolicy</param>
     public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, (toWrap) => new AnonymousFilterOneMerge(field, retentionQuerySupplier, toWrap))
     {
         Objects.RequireNonNull(field, "field must not be null");

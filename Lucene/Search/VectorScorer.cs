@@ -4,6 +4,11 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Computes the similarity score between a given query vector and different document vectors. This
+/// is used for exact searching and scoring
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface VectorScorer
 {
     internal static int DEFAULT_BULK_BATCH_SIZE = 64;
@@ -13,22 +18,19 @@ public interface VectorScorer
     /// <returns>the score for the current document ID</returns>
     /// <exception cref = "IOException">if an exception occurs during score computation</exception>
     float Score();
-    /// <summary>
-    /// </summary>
-    /// <returns>a {@link DocIdSetIterator} over the documents.</returns>
+    /// <returns>a <see cref="DocIdSetIterator"/> over the documents.</returns>
     DocIdSetIterator GetEnumerator();
     /// <summary>
     /// An optional bulk scorer implementation that allows bulk scoring over the provided matching
     /// docs. The iterator of this instance of VectorScorer should be used and iterated in conjunction
     /// with the provided matchingDocs iterator to score only the documents that are present in both
     /// iterators. If the provided matchingDocs iterator is null, then all documents should be scored.
-    /// Additionally, if the iterators are unpositioned (docID() == -1), the first call to {@link
-    /// Bulk#nextDocsAndScores} should position them to the first document.
+    /// Additionally, if the iterators are unpositioned (docID() == -1), the first call to <c>Bulk.NextDocsAndScores</c> should position them to the first document.
     /// </summary>
-    /// <param name = "matchingDocs">Optional filter to iterate over the documents to score</param>
-    /// <returns>a {@link Bulk} scorer</returns>
-    /// <exception cref = "IOException">if an exception occurs during bulk scorer creation</exception>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <param name="matchingDocs">Optional filter to iterate over the documents to score</param>
+    /// <returns>a <c>Bulk</c> scorer</returns>
+    /// <exception cref="IOException">if an exception occurs during bulk scorer creation</exception>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     BulkClass Bulk(DocIdSetIterator matchingDocs)
     {
         DocIdSetIterator iterator = matchingDocs == null ? GetEnumerator() : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, GetEnumerator() }, new List<TwoPhaseIterator> { });
@@ -64,18 +66,18 @@ public interface VectorScorer
     /// <summary>
     /// Bulk scorer interface to score multiple vectors at once
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public interface BulkClass
     {
         /// <summary>
         /// Score docs ids iterating to upTo documents, store the results in the provided buffer. Behaves
-        /// similarly to {@link Scorer#nextDocsAndScores(int, Bits, DocAndFloatFeatureBuffer)}
+        /// similarly to <see cref="Scorer.NextDocsAndScores(int, Bits, DocAndFloatFeatureBuffer)"/>
         /// </summary>
-        /// <param name = "upTo">the maximum doc ID to score</param>
-        /// <param name = "liveDocs">the live docs, or null if all docs are live</param>
-        /// <param name = "buffer">the buffer to store the results</param>
+        /// <param name="upTo">the maximum doc ID to score</param>
+        /// <param name="liveDocs">the live docs, or null if all docs are live</param>
+        /// <param name="buffer">the buffer to store the results</param>
         /// <returns>the max score of the scored documents</returns>
-        /// <exception cref = "IOException">if an exception occurs during scoring</exception>
+        /// <exception cref="IOException">if an exception occurs during scoring</exception>
         float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer);
         static BulkClass FromRandomScorerDense(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {

@@ -4,6 +4,21 @@ using static Lucene.Analysis.CommonGrams.CommonGramsFilter;
 
 namespace Lucene.Analysis.CommonGrams;
 
+/// <summary>
+/// <para>
+/// Wrap a CommonGramsFilter optimizing phrase queries by only returning single words when they are
+/// not a member of a bigram.
+/// </para>
+/// <para>
+/// Example:
+/// </para>
+/// <list type="bullet">
+/// <item><description>query input to CommonGramsFilter: "the rain in spain falls mainly"</description></item>
+/// <item><description>output of CommomGramsFilter/input to CommonGramsQueryFilter: |"the, "the-rain"|"rain"
+///       "rain-in"|"in, "in-spain"|"spain"|"falls"|"mainly"</description></item>
+/// <item><description>output of CommonGramsQueryFilter:"the-rain", "rain-in" ,"in-spain", "falls", "mainly"</description></item>
+/// </list>
+/// </summary>
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs")]
 public sealed class CommonGramsQueryFilter : TokenFilter
 {
@@ -36,10 +51,10 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// Output bigrams whenever possible to optimize queries. Only output unigrams when they are not a
     /// member of a bigram. Example:
     ///
-    /// <ul>
-    ///   <li>input: "the rain in spain falls mainly"
-    ///   <li>output:"the-rain", "rain-in" ,"in-spain", "falls", "mainly"
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>input: "the rain in spain falls mainly"</description></item>
+    /// <item><description>output:"the-rain", "rain-in" ,"in-spain", "falls", "mainly"</description></item>
+    /// </list>
     /// </summary>
     public override bool IncrementToken()
     {
@@ -87,7 +102,7 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <summary>
     /// Convenience method to check if the current type is a gram type
     /// </summary>
-    /// <returns>{@code true} if the current type is a gram type, {@code false} otherwise</returns>
+    /// <returns><c>true</c> if the current type is a gram type, <c>false</c> otherwise</returns>
     public bool IsGramType()
     {
         return GRAM_TYPE.Equals(typeAttribute.Type());

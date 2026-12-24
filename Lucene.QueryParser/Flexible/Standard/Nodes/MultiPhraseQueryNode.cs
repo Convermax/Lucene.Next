@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
+/// <summary>
+/// A <see cref="MultiPhraseQueryNode"/> indicates that its children should be used to build a <see cref="MultiPhraseQuery"/> instead of <see cref="PhraseQuery"/>.
+/// </summary>
 public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
 {
     public MultiPhraseQueryNode()

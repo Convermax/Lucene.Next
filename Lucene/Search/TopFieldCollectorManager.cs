@@ -1,5 +1,15 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Create a TopFieldCollectorManager which uses a shared hit counter to maintain number of hits and
+/// a shared <see cref="MaxScoreAccumulator"/> to propagate the minimum score across segments if the
+/// primary sort is by relevancy.
+/// </para>
+/// <para>
+/// Note that a new collectorManager should be created for each search due to its internal states.
+/// </para>
+/// </summary>
 public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopFieldDocs>
 {
     private readonly Sort sort;
@@ -9,23 +19,26 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
     private readonly MaxScoreAccumulator minScoreAcc;
 
     /// <summary>
-    /// Creates a new {@link TopFieldCollectorManager} from the given arguments.
-    ///
-    /// <p>Thread safety is guaranteed for the shared internal states (hit counting, minimum score
-    /// propagation) across collectors created by {@link #newCollector()}. Note that {@link
-    /// #newCollector()} itself is designed to be called from a single thread; {@link IndexSearcher}
+    /// <para>
+    /// Creates a new <see cref="Lucene.Search.TopFieldCollectorManager"/> from the given arguments.
+    /// </para>
+    /// <para>
+    /// Thread safety is guaranteed for the shared internal states (hit counting, minimum score
+    /// propagation) across collectors created by <see cref="NewCollector()"/>. Note that <see cref="NewCollector()"/> itself is designed to be called from a single thread; <see cref="IndexSearcher"/>
     /// handles this by calling it sequentially before parallel slice execution.
-    ///
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
+    /// <c>numHits</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "sort">the sort criteria (SortFields).</param>
-    /// <param name = "numHits">the number of results to collect.</param>
-    /// <param name = "after">the previous doc after which matching docs will be collected.</param>
-    /// <param name = "totalHitsThreshold">the number of docs to count accurately. If the query matches more
-    ///     than {@code totalHitsThreshold} hits then its hit count will be a lower bound. On the other
-    ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
-    ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
+    /// <param name="sort">the sort criteria (SortFields).</param>
+    /// <param name="numHits">the number of results to collect.</param>
+    /// <param name="after">the previous doc after which matching docs will be collected.</param>
+    /// <param name="totalHitsThreshold">the number of docs to count accurately. If the query matches more
+    ///     than <c>totalHitsThreshold</c> hits then its hit count will be a lower bound. On the other
+    ///     hand if the query matches less than or exactly <c>totalHitsThreshold</c> hits then the hit
+    ///     count of the result will be accurate. <c>int.MAX_VALUE</c> may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
     public TopFieldCollectorManager(Sort sort, int numHits, FieldDoc after, int totalHitsThreshold)
     {
@@ -65,17 +78,20 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
     }
 
     /// <summary>
-    /// Creates a new {@link TopFieldCollectorManager} from the given arguments.
-    ///
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>.
+    /// <para>
+    /// Creates a new <see cref="Lucene.Search.TopFieldCollectorManager"/> from the given arguments.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
+    /// <c>numHits</c>.
+    /// </para>
     /// </summary>
-    /// <param name = "sort">the sort criteria (SortFields).</param>
-    /// <param name = "numHits">the number of results to collect.</param>
-    /// <param name = "totalHitsThreshold">the number of docs to count accurately. If the query matches more
-    ///     than {@code totalHitsThreshold} hits then its hit count will be a lower bound. On the other
-    ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
-    ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
+    /// <param name="sort">the sort criteria (SortFields).</param>
+    /// <param name="numHits">the number of results to collect.</param>
+    /// <param name="totalHitsThreshold">the number of docs to count accurately. If the query matches more
+    ///     than <c>totalHitsThreshold</c> hits then its hit count will be a lower bound. On the other
+    ///     hand if the query matches less than or exactly <c>totalHitsThreshold</c> hits then the hit
+    ///     count of the result will be accurate. <c>int.MAX_VALUE</c> may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
     public TopFieldCollectorManager(Sort sort, int numHits, int totalHitsThreshold) : this(sort, numHits, null, totalHitsThreshold)
     {

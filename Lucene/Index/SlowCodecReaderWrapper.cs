@@ -5,6 +5,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Wraps arbitrary readers for merging. Note that this can cause slow and memory-intensive merges.
+/// Consider using <see cref="FilterCodecReader"/> instead.
+/// </summary>
 public sealed class SlowCodecReaderWrapper
 {
     /// <summary>
@@ -15,10 +19,13 @@ public sealed class SlowCodecReaderWrapper
     }
 
     /// <summary>
-    /// Returns a {@code CodecReader} view of reader.
-    ///
-    /// <p>If {@code reader} is already a {@code CodecReader}, it is returned directly. Otherwise, a
+    /// <para>
+    /// Returns a <c>CodecReader</c> view of reader.
+    /// </para>
+    /// <para>
+    /// If <c>reader</c> is already a <c>CodecReader</c>, it is returned directly. Otherwise, a
     /// (slow) view is returned.
+    /// </para>
     /// </summary>
     public static CodecReader Wrap(LeafReader reader)
     {

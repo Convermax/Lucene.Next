@@ -3,14 +3,21 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Collector manager based on <see cref="TotalHitCountCollector"/> that allows users to parallelize
+/// counting the number of hits, expected to be used mostly wrapped in <see cref="MultiCollectorManager"/>.
+/// For cases when this is the only collector manager used, <see cref="IndexSearcher.Count(Query)"/> should
+/// be called instead of <see cref="IndexSearcher.Search(Query, int)"/> as the former is
+/// faster whenever the count can be returned directly from the index statistics.
+/// </summary>
 public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountCollector, int>
 {
     private readonly bool hasSegmentPartitions;
     /// <summary>
     /// Creates a new total hit count collector manager, providing the array of leaf slices that search
-    /// targets, which can be retrieved via {@link IndexSearcher#getSlices()} for the searcher.
+    /// targets, which can be retrieved via <see cref="IndexSearcher.GetSlices()"/> for the searcher.
     /// </summary>
-    /// <param name = "leafSlices">the slices that the searcher targets. Used to optimize the collection
+    /// <param name="leafSlices">the slices that the searcher targets. Used to optimize the collection
     ///     depending on whether segments have been partitioned into partitions or not.</param>
     public TotalHitCountCollectorManager(IndexSearcher.LeafSlice[] leafSlices)
     {
@@ -36,12 +43,12 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
     /// <summary>
     /// Internal state shared across the different collectors that this collector manager creates. This
     /// is necessary to support intra-segment concurrency. We track leaves seen as an argument of
-    /// {@link Collector#getLeafCollector(LeafReaderContext)} calls, to ensure correctness: if the
+    /// <c>Collector.GetLeafCollector(LeafReaderContext)</c> calls, to ensure correctness: if the
     /// first partition of a segment early terminates, count has been already retrieved for the entire
     /// segment hence subsequent partitions of the same segment should also early terminate without
     /// further incrementing hit count. If the first partition of a segment computes hit counts,
     /// subsequent partitions of the same segment should do the same, to prevent their counts from
-    /// being retrieved from {@link LRUQueryCache} (which returns counts for the entire segment while
+    /// being retrieved from <see cref="LRUQueryCache"/> (which returns counts for the entire segment while
     /// we'd need only that of the current leaf partition).
     /// </summary>
     private readonly IDictionary<object, Future<bool>> earlyTerminatedMap = new ConcurrentDictionary<object, Future<bool>>();

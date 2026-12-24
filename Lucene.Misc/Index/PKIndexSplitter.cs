@@ -5,6 +5,9 @@ using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// Split an index based on a <see cref="Query"/>.
+/// </summary>
 public class PKIndexSplitter
 {
     private readonly Query docsInFirstIndex;
@@ -14,7 +17,7 @@ public class PKIndexSplitter
     private readonly IndexWriterConfig config1;
     private readonly IndexWriterConfig config2;
     /// <summary>
-    /// Split an index based on a {@link Query}. All documents that match the query are sent to dir1,
+    /// Split an index based on a <see cref="Query"/>. All documents that match the query are sent to dir1,
     /// remaining ones to dir2.
     /// </summary>
     public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Query docsInFirstIndex) : this(input, dir1, dir2, docsInFirstIndex, NewDefaultConfig(), NewDefaultConfig())

@@ -3,6 +3,10 @@ using Lucene.Store;
 
 namespace Lucene.Util.Bkd;
 
+/// <summary>
+/// Writes points to disk in a fixed-with format.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class OfflinePointWriter : PointWriter
 {
     internal readonly Directory tempDir;

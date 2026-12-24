@@ -1,5 +1,21 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// Default <see cref="FlushPolicy"/> implementation that flushes new segments based on RAM used and
+/// document count depending on the IndexWriter's <see cref="IndexWriterConfig"/>. It also applies pending
+/// deletes based on the number of buffered delete terms.
+/// </para>
+/// <para>
+/// All <see cref="IndexWriterConfig"/> settings are used to mark <see cref="DocumentsWriterPerThread"/> as
+/// flush pending during indexing with respect to their live updates.
+/// </para>
+/// <para>
+/// If <see cref="IndexWriterConfig.SetRAMBufferSizeMB(double)"/> is enabled, the largest ram consuming
+/// <see cref="DocumentsWriterPerThread"/> will be marked as pending iff the global active RAM consumption
+/// is <c>&gt;=</c> the configured max RAM buffer.
+/// </para>
+/// </summary>
 internal class FlushByRamOrCountsPolicy : FlushPolicy
 {
     public override void OnChange(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)
@@ -58,7 +74,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     }
 
     /// <summary>
-    /// Marks the most ram consuming active {@link DocumentsWriterPerThread} flush pending
+    /// Marks the most ram consuming active <see cref="DocumentsWriterPerThread"/> flush pending
     /// </summary>
     protected virtual void MarkLargestWriterPending(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)
     {
@@ -70,8 +86,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     }
 
     /// <summary>
-    /// Returns <code>true</code> if this {@link FlushPolicy} flushes on {@link
-    /// IndexWriterConfig#getMaxBufferedDocs()}, otherwise <code>false</code>.
+    /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.GetMaxBufferedDocs()"/>, otherwise <c>false</c>.
     /// </summary>
     public virtual bool FlushOnDocCount()
     {
@@ -79,8 +94,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     }
 
     /// <summary>
-    /// Returns <code>true</code> if this {@link FlushPolicy} flushes on {@link
-    /// IndexWriterConfig#getRAMBufferSizeMB()}, otherwise <code>false</code>.
+    /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.GetRAMBufferSizeMB()"/>, otherwise <c>false</c>.
     /// </summary>
     public virtual bool FlushOnRAM()
     {

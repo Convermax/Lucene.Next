@@ -1,5 +1,18 @@
 namespace Lucene.Internal.Hppc;
 
+/// <summary>
+/// <para>
+/// Bit mixing utilities. The purpose of these methods is to evenly distribute key space over int32
+/// range.
+/// </para>
+/// <para>
+/// Forked from com.carrotsearch.hppc.BitMixer
+/// </para>
+/// <para>
+/// github: https://github.com/carrotsearch/hppc release: 0.10.0
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class BitMixer
 {
     // Don't bother mixing very small key domains much.
@@ -55,13 +68,16 @@ public sealed class BitMixer
     }
 
     /// <summary>
+    /// <para>
     /// Computes David Stafford variant 9 of 64bit mix function (MH3 finalization step, with different
     /// shifts and constants).
-    ///
-    /// <p>Variant 9 is picked because it contains two 32-bit shifts which could be possibly optimized
+    /// </para>
+    /// <para>
+    /// Variant 9 is picked because it contains two 32-bit shifts which could be possibly optimized
     /// into better machine code.
+    /// </para>
     /// </summary>
-    /// <remarks>@see"http://zimbry.blogspot.com/2011/09/better-bit-mixing-improving-on.html"</remarks>
+    /// <remarks>See "http://zimbry.blogspot.com/2011/09/better-bit-mixing-improving-on.html"</remarks>
     public static long Mix64(long z)
     {
         z = (z ^ (z >>> 32)) * 0x4cd6944c5cc20b6dL;

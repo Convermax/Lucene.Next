@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Payloads;
 
+/// <summary>
+/// Utility methods for encoding payloads.
+/// </summary>
 public class PayloadHelper
 {
     public static byte[] EncodeFloat(float payload)
@@ -26,26 +29,22 @@ public class PayloadHelper
         return data;
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>the decoded float</returns>
-    /// <remarks>
-    /// @see#decodeFloat(byte[], int)
-    /// @see#encodeFloat(float)
-    /// </remarks>
+    /// <seealso cref="DecodeFloat(byte[], int)"/>
+    /// <seealso cref="EncodeFloat(float)"/>
     public static float DecodeFloat(byte[] bytes)
     {
         return DecodeFloat(bytes, 0);
     }
 
     /// <summary>
-    /// Decode the payload that was encoded using {@link #encodeFloat(float)}. NOTE: the length of the
+    /// Decode the payload that was encoded using <see cref="EncodeFloat(float)"/>. NOTE: the length of the
     /// array must be at least offset + 4 long.
     /// </summary>
-    /// <param name = "bytes">The bytes to decode</param>
-    /// <param name = "offset">The offset into the array.</param>
+    /// <param name="bytes">The bytes to decode</param>
+    /// <param name="offset">The offset into the array.</param>
     /// <returns>The float that was encoded</returns>
-    /// <remarks>@see#encodeFloat(float)</remarks>
+    /// <seealso cref="EncodeFloat(float)"/>
     public static float DecodeFloat(byte[] bytes, int offset)
     {
         return (float)BitUtil.VH_BE_FLOAT.Get(bytes, offset);

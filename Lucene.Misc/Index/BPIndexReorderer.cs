@@ -7,6 +7,43 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// <para>
+/// Implementation of "recursive graph bisection", also called "bipartite graph partitioning" and
+/// often abbreviated BP, an approach to doc ID assignment that aims at reducing the sum of the log
+/// gap between consecutive postings. While originally targeted at reducing the size of postings,
+/// this algorithm has been observed to also speed up queries significantly by clustering documents
+/// that have similar sets of terms together.
+/// </para>
+/// <para>
+/// This algorithm was initially described by Dhulipala et al. in "Compressing graphs and inverted
+/// indexes with recursive graph bisection". This implementation takes advantage of some
+/// optimizations suggested by Mackenzie et al. in "Tradeoff Options for Bipartite Graph
+/// Partitioning".
+/// </para>
+/// <para>
+/// Typical usage would look like this:
+/// </para>
+/// <code>
+/// LeafReader reader; // reader to reorder
+/// Directory targetDir; // Directory where to write the reordered index
+///
+/// Directory targetDir = FSDirectory.open(targetPath);
+/// BPIndexReorderer reorderer = new BPIndexReorderer();
+/// ForkJoinPool pool = new ForkJoinPool(Runtime.getRuntime().availableProcessors(),
+///     p -&gt; new ForkJoinWorkerThread(p) {}, null, false);
+/// reorderer.setForkJoinPool(pool);
+/// reorderer.setFields(Collections.singleton("body"));
+/// CodecReader reorderedReaderView = reorderer.reorder(SlowCodecReaderWrapper.wrap(reader), targetDir);
+/// try (IndexWriter w = new IndexWriter(targetDir, new IndexWriterConfig().setOpenMode(OpenMode.CREATE))) {
+///   w.addIndexes(reorderedReaderView);
+/// }
+/// DirectoryReader reorderedReader = DirectoryReader.open(targetDir);
+/// </code>
+/// <para>
+/// Note: This is a slow operation that consumes O(maxDoc + numTerms * numThreads) memory.
+/// </para>
+/// </summary>
 public sealed class BPIndexReorderer : AbstractBPReorderer
 {
     /// <summary>
@@ -48,7 +85,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Set the maximum document frequency for terms to be considered, as a ratio of {@code maxDoc}.
+    /// Set the maximum document frequency for terms to be considered, as a ratio of <c>maxDoc</c>.
     /// This is useful because very frequent terms (stop words) add significant overhead to the
     /// reordering logic while not being very relevant for ordering. This value must be in (0, 1].
     /// Default value is 1.
@@ -64,7 +101,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Sets the fields to use to perform partitioning. A {@code null} value indicates that all indexed
+    /// Sets the fields to use to perform partitioning. A <c>null</c> value indicates that all indexed
     /// fields should be used.
     /// </summary>
     public void SetFields(HashSet<string> fields)
@@ -766,9 +803,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Expert: Compute the {@link DocMap} that holds the new doc ID numbering. This is exposed to
-    /// enable integration into {@link BPReorderingMergePolicy}, {@link #reorder(CodecReader,
-    /// Directory, Executor)} should be preferred in general.
+    /// Expert: Compute the <c>DocMap</c> that holds the new doc ID numbering. This is exposed to
+    /// enable integration into <see cref="BPReorderingMergePolicy"/>, <see cref="Reorder(CodecReader, Directory, Executor)"/> should be preferred in general.
     /// </summary>
     public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor)
     {
@@ -828,17 +864,21 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Reorder the given {@link CodecReader} into a reader that tries to minimize the log gap between
+    /// <para>
+    /// Reorder the given <see cref="CodecReader"/> into a reader that tries to minimize the log gap between
     /// consecutive documents in postings, which usually helps improve space efficiency and query
-    /// evaluation efficiency. Note that the returned {@link CodecReader} is slow and should typically
-    /// be used in a call to {@link IndexWriter#addIndexes(CodecReader...)}.
-    ///
-    /// <p>The provided {@link Executor} can be used to perform reordering concurrently. A value of
-    /// {@code null} indicates that reordering should be performed in the current thread.
-    ///
-    /// <p><b>NOTE</b>: The provided {@link Executor} must not reject tasks.
+    /// evaluation efficiency. Note that the returned <see cref="CodecReader"/> is slow and should typically
+    /// be used in a call to <c>IndexWriter.AddIndexes(CodecReader[])</c>.
+    /// </para>
+    /// <para>
+    /// The provided <see cref="Executor"/> can be used to perform reordering concurrently. A value of
+    /// <c>null</c> indicates that reordering should be performed in the current thread.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: The provided <see cref="Executor"/> must not reject tasks.
+    /// </para>
     /// </summary>
-    /// <exception cref = "NotEnoughRAMException">if not enough RAM is provided</exception>
+    /// <exception cref="Lucene.Misc.Index.AbstractBPReorderer.NotEnoughRAMException">if not enough RAM is provided</exception>
     public CodecReader Reorder(CodecReader reader, Directory tempDir, Executor executor)
     {
         Lucene.Index.Sorter.DocMap docMap = ComputeDocMap(reader, tempDir, executor);
@@ -924,7 +964,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Returns true if, and only if, the given {@link IntsRef} is sorted.
+    /// Returns true if, and only if, the given <see cref="IntsRef"/> is sorted.
     /// </summary>
     private static bool Sorted(IntsRef intsRef)
     {
@@ -954,6 +994,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     private static readonly float[] LOG2_TABLE = new float[256];
+    /// <summary>
+    /// Constructor.
+    /// </summary>
     static BPIndexReorderer()
     {
         LOG2_TABLE[0] = 1F;
@@ -1029,7 +1072,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
-    /// Decoding logic for {@link #writeMonotonicInts(int[], int, DataOutput)}. It should get
+    /// Decoding logic for <see cref="WriteMonotonicInts(int[], int, DataOutput)"/>. It should get
     /// auto-vectorized.
     /// </summary>
     internal static int ReadMonotonicInts(DataInput @in, int[] ints)
@@ -1062,11 +1105,14 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     }
 
     /// <summary>
+    /// <para>
     /// Use a LSB Radix Sorter to sort the (docID, termID) entries. We only need to compare docIds
     /// because LSB Radix Sorter is stable and termIDs already sorted.
-    ///
-    /// <p>This sorter will require at least 16MB ({@link #BUFFER_BYTES} * {@link #HISTOGRAM_SIZE})
+    /// </para>
+    /// <para>
+    /// This sorter will require at least 16MB (<c>BUFFER_BYTES</c> * <c>HISTOGRAM_SIZE</c>)
     /// RAM.
+    /// </para>
     /// </summary>
     internal class ForwardIndexSorter
     {

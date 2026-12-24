@@ -6,38 +6,84 @@ using static Lucene.Index.IndexFileNames;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// <para>
+/// File-based <see cref="Directory"/> implementation that uses mmap for reading, and <see cref="Lucene.Store.FSDirectory.FSIndexOutput"/> for writing.
+/// </para>
+/// <para>
+/// <b>NOTE</b>: memory mapping uses up a portion of the virtual memory address space in your
+/// process equal to the size of the file being mapped. Before using this class, be sure your have
+/// plenty of virtual address space, e.g. by using a 64 bit JRE, or a 32 bit JRE with indexes that
+/// are guaranteed to fit within the address space. On 32 bit platforms also consult <c>MMapDirectory(FileSystemInfo, LockFactory, long)</c> if you have problems with mmap failing because of
+/// fragmented address space. If you get an <see cref="IOException"/> about mapping failed, it is
+/// recommended to reduce the chunk size, until it works.
+/// </para>
+/// <para>
+/// This class supports preloading files into physical memory upon opening. This can help improve
+/// performance of searches on a cold page cache at the expense of slowing down opening an index. See
+/// <c>SetPreload(BiPredicate)</c> for more details.
+/// </para>
+/// <para>
+/// This class supports grouping of files that are part of the same logical group. This is a hint
+/// that allows for better handling of resources. For example, individual files that are part of the
+/// same segment can be considered part of the same logical group. See <c>SetGroupingFunction(Func)</c> for more details.
+/// </para>
+/// <para>
+/// This class will use the modern <c>java.lang.foreign.MemorySegment</c> API available since
+/// Java 21 which allows to safely unmap previously mmapped files after closing the <see cref="IndexInput"/>s. For more information about the foreign memory API read documentation of the <c>java.lang.foreign</c> package.
+/// </para>
+/// <para>
+/// On some platforms like Linux and macOS, this class will invoke the syscall <c>madvise()</c>
+/// to advise how OS kernel should handle paging after opening a file. For this to work, Java code
+/// must be able to call native code. If this is not allowed, a warning is logged. To enable native
+/// access for Lucene in a modularized application, pass <c>--enable-native-access=org.apache.lucene.core</c> to the Java command line. If Lucene is running in
+/// a classpath-based application, use <c>--enable-native-access=ALL-UNNAMED</c>.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Accessing this class either directly or indirectly from a thread while it's
+/// interrupted can close the underlying channel immediately if at the same time the thread is
+/// blocked on IO. The channel will remain closed and subsequent access to <see cref="MMapDirectory"/> will
+/// throw a <c>ClosedChannelException</c>. If your application uses either <c>ThreadWrapper.Interrupt()</c> or <c>Future.Cancel(bool)</c> you should use the legacy <c>RAFDirectory</c> from the Lucene <c>misc</c> module in favor of <see cref="MMapDirectory"/>.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> If your application requires external synchronization, you should <b>not</b>
+/// synchronize on the <c>MMapDirectory</c> instance as this may cause deadlock; use your own
+/// (non-Lucene) objects instead.
+/// </para>
+/// </summary>
+/// <seealso href="https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html">Blog post
+///     about MMapDirectory</seealso>
 public class MMapDirectory : FSDirectory
 {
     /// <summary>
-    /// Argument for {@link #setPreload(BiPredicate)} that configures all files to be preloaded upon
+    /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
     public static readonly BiPredicate<string, IOContext> ALL_FILES = (_, _) => true;
     /// <summary>
-    /// Argument for {@link #setPreload(BiPredicate)} that configures no files to be preloaded upon
+    /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
     public static readonly BiPredicate<string, IOContext> NO_FILES = (_, _) => false;
     /// <summary>
-    /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded when they
+    /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures files to be preloaded when they
     /// are hinted to do so.
     /// </summary>
     public static readonly BiPredicate<string, IOContext> PRELOAD_HINT = (_, c) => c.Hints().Contains(PreloadHint.INSTANCE);
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
-    /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
-    /// number of permits to 256, pass the following on the command line pass {@code
-    /// -Dlucene.store.MMapDirectory.sharedArenaMaxPermits=256}. Setting a value of 1
+    /// with a single shared foreign Arena. For example, to set the max
+    /// number of permits to 256, pass the following on the command line pass <c>-Dlucene.store.MMapDirectory.sharedArenaMaxPermits=256</c>. Setting a value of 1
     /// associates one file to one shared arena.
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static readonly string SHARED_ARENA_MAX_PERMITS_SYSPROP = "lucene.store.MMapDirectory.sharedArenaMaxPermits";
     /// <summary>
-    /// Argument for {@link #setGroupingFunction(Function)} that configures no grouping.
+    /// Argument for <see cref="SetGroupingFunction(Func{string, Optional{string}})"/> that configures no grouping.
     /// </summary>
     public static readonly Func<string, Optional<string>> NO_GROUPING = (_) => Optional<string>.Empty();
     /// <summary>
-    /// Argument for {@link #setGroupingFunction(Function)} that configures grouping by segment.
+    /// Argument for <see cref="SetGroupingFunction(Func{string, Optional{string}})"/> that configures grouping by segment.
     /// </summary>
     public static readonly Func<string, Optional<string>> GROUP_BY_SEGMENT = (filename) =>
     {
@@ -62,20 +108,20 @@ public class MMapDirectory : FSDirectory
         return Optional<string>.Of(groupKey);
     };
     /// <summary>
-    /// Argument for {@link #setReadAdvice(BiFunction)} that configures the read advice based on the
+    /// <para>
+    /// Argument for <see cref="SetReadAdvice(Func{string, IOContext, Optional{ReadAdvice}})"/> that configures the read advice based on the
     /// context type and hints.
-    ///
-    /// <p>Specifically, the advice is determined by evaluating the following conditions in order:
-    ///
-    /// <ol>
-    ///   <li>If the context is either of {@link IOContext.Context#MERGE} or {@link
-    ///       IOContext.Context#FLUSH}, then {@link ReadAdvice#SEQUENTIAL},
-    ///   <li>If the context {@link IOContext#hints() hints} contains {@link DataAccessHint#RANDOM},
-    ///       then {@link ReadAdvice#RANDOM},
-    ///   <li>If the context {@link IOContext#hints() hints} contains {@link
-    ///       DataAccessHint#SEQUENTIAL}, then {@link ReadAdvice#SEQUENTIAL},
-    ///   <li>Otherwise, {@link Constants#DEFAULT_READADVICE} is returned.
-    /// </ol>
+    /// </para>
+    /// <para>
+    /// Specifically, the advice is determined by evaluating the following conditions in order:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>If the context is either of <see cref="Lucene.Store.IOContext.Context.MERGE"/> or <see cref="Lucene.Store.IOContext.Context.FLUSH"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
+    /// <item><description>If the context hints contains <see cref="DataAccessHint.RANDOM"/>,
+    ///       then <see cref="ReadAdvice.RANDOM"/>,</description></item>
+    /// <item><description>If the context hints contains <see cref="DataAccessHint.SEQUENTIAL"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
+    /// <item><description>Otherwise, <c>Constants.DEFAULT_READADVICE</c> is returned.</description></item>
+    /// </list>
     /// </summary>
     public static readonly Func<string, IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = (string _, IOContext context) =>
     {
@@ -101,10 +147,10 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Default max chunk size:
     ///
-    /// <ul>
-    ///   <li>16 GiBytes for 64 bit JVMs
-    ///   <li>256 MiBytes for 32 bit JVMs
-    /// </ul>
+    /// <list type="bullet">
+    /// <item><description>16 GiBytes for 64 bit JVMs</description></item>
+    /// <item><description>256 MiBytes for 32 bit JVMs</description></item>
+    /// </list>
     /// </summary>
     public static readonly long DEFAULT_MAX_CHUNK_SIZE = Constants.JRE_IS_64BIT ? (1L << 34) : (1L << 28);
     private static readonly Optional<NativeAccess> NATIVE_ACCESS = NativeAccess.GetImplementation();
@@ -124,47 +170,50 @@ public class MMapDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Create a new MMapDirectory for the named location and {@link FSLockFactory#getDefault()}. The
+    /// Create a new MMapDirectory for the named location and <see cref="FSLockFactory.GetDefault()"/>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <param name="path">the path of the directory</param>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public MMapDirectory(FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
 
     /// <summary>
-    /// Create a new MMapDirectory for the named location and {@link FSLockFactory#getDefault()}. The
+    /// Create a new MMapDirectory for the named location and <see cref="FSLockFactory.GetDefault()"/>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <param name = "maxChunkSize">maximum chunk size (for default see {@link #DEFAULT_MAX_CHUNK_SIZE}) used
+    /// <param name="path">the path of the directory</param>
+    /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DEFAULT_MAX_CHUNK_SIZE"/>) used
     ///     for memory mapping.</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public MMapDirectory(FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
     {
     }
 
     /// <summary>
+    /// <para>
     /// Create a new MMapDirectory for the named location, specifying the maximum chunk size used for
     /// memory mapping. The directory is created at the named location if it does not yet exist.
-    ///
-    /// <p>Especially on 32 bit platform, the address space can be very fragmented, so large index
+    /// </para>
+    /// <para>
+    /// Especially on 32 bit platform, the address space can be very fragmented, so large index
     /// files cannot be mapped. Using a lower chunk size makes the directory implementation a little
     /// bit slower (as the correct chunk may be resolved on lots of seeks) but the chance is higher
     /// that mmap does not fail. On 64 bit Java platforms, this parameter should always be large (like
     /// 16 GiBytes), as the address space is big enough. If it is larger, fragmentation of address
     /// space increases, but number of file handles and mappings is lower for huge installations with
     /// many open indexes.
-    ///
-    /// <p><b>Please note:</b> The chunk size is always rounded down to a power of 2.
+    /// </para>
+    /// <para>
+    /// <b>Please note:</b> The chunk size is always rounded down to a power of 2.
+    /// </para>
     /// </summary>
-    /// <param name = "path">the path of the directory</param>
-    /// <param name = "lockFactory">the lock factory to use, or null for the default ({@link
-    ///     NativeFSLockFactory});</param>
-    /// <param name = "maxChunkSize">maximum chunk size (for default see {@link #DEFAULT_MAX_CHUNK_SIZE}) used
+    /// <param name="path">the path of the directory</param>
+    /// <param name="lockFactory">the lock factory to use, or null for the default (<see cref="NativeFSLockFactory"/>);</param>
+    /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DEFAULT_MAX_CHUNK_SIZE"/>) used
     ///     for memory mapping.</param>
-    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    /// <exception cref="IOException">if there is a low-level I/O error</exception>
     public MMapDirectory(FileSystemInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
     {
         if (maxChunkSize <= 0L)
@@ -183,25 +232,21 @@ public class MMapDirectory : FSDirectory
     /// Configure which files to preload in physical memory upon opening. The default implementation
     /// does not preload anything. The behavior is best effort and operating system-dependent.
     /// </summary>
-    /// <param name = "preload">a {@link BiPredicate} whose first argument is the file name, and second argument
-    ///     is the {@link IOContext} used to open the file</param>
-    /// <remarks>
-    /// @see#ALL_FILES
-    /// @see#PRELOAD_HINT
-    /// @see#NO_FILES
-    /// </remarks>
+    /// <param name="preload">a <see cref="BiPredicate{T1, T2}"/> whose first argument is the file name, and second argument
+    ///     is the <see cref="IOContext"/> used to open the file</param>
+    /// <seealso cref="ALL_FILES"/>
+    /// <seealso cref="PRELOAD_HINT"/>
+    /// <seealso cref="NO_FILES"/>
     public virtual void SetPreload(BiPredicate<string, IOContext> preload)
     {
         this.preload = preload;
     }
 
     /// <summary>
-    /// Configure {@link ReadAdvice} for certain files. The default implementation uses the {@link
-    /// Constants#DEFAULT_READADVICE}.
+    /// Configure <see cref="ReadAdvice"/> for certain files. The default implementation uses the <c>Constants.DEFAULT_READADVICE</c>.
     /// </summary>
-    /// <param name = "toReadAdvice">a {@link Function} whose first argument is the file name, and second
-    ///     argument is the {@link IOContext} used to open the file. Returns {@code
-    ///     Optional.of(ReadAdvice)} to use a specific read advice, or {@code Optional.empty()} if a
+    /// <param name="toReadAdvice">a <see cref="Func{TResult}"/> whose first argument is the file name, and second
+    ///     argument is the <see cref="IOContext"/> used to open the file. Returns <c>Optional.of(ReadAdvice)</c> to use a specific read advice, or <c>Optional.empty()</c> if a
     ///     default should be used</param>
     public virtual void SetReadAdvice(Func<string, IOContext, Optional<ReadAdvice>> toReadAdvice)
     {
@@ -209,13 +254,16 @@ public class MMapDirectory : FSDirectory
     }
 
     /// <summary>
+    /// <para>
     /// Configures a grouping function for files that are part of the same logical group. The gathering
     /// of files into a logical group is a hint that allows for better handling of resources.
-    ///
-    /// <p>By default, grouping is {@link #GROUP_BY_SEGMENT}. To disable, invoke this method with
-    /// {@link #NO_GROUPING}.
+    /// </para>
+    /// <para>
+    /// By default, grouping is <see cref="GROUP_BY_SEGMENT"/>. To disable, invoke this method with
+    /// <see cref="NO_GROUPING"/>.
+    /// </para>
     /// </summary>
-    /// <param name = "groupingFunction">a function that accepts a file name and returns an optional group key.
+    /// <param name="groupingFunction">a function that accepts a file name and returns an optional group key.
     ///     If the optional is present, then its value is the logical group to which the file belongs.
     ///     Otherwise, the file name if not associated with any logical group.</param>
     public virtual void SetGroupingFunction(Func<string, Optional<string>> groupingFunction)
@@ -226,7 +274,7 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Returns the current mmap chunk size.
     /// </summary>
-    /// <remarks>@see#MMapDirectory(Path, LockFactory, long)</remarks>
+    /// <seealso cref="MMapDirectory(FileSystemInfo, LockFactory, long)"/>
     public long GetMaxChunkSize()
     {
         return 1L << chunkSizePower;
@@ -419,7 +467,7 @@ public class MMapDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Returns true, if MMapDirectory uses the platform's {@code madvise()} syscall to advise how OS
+    /// Returns true, if MMapDirectory uses the platform's <c>madvise()</c> syscall to advise how OS
     /// kernel should handle paging after opening a file.
     /// </summary>
     public static bool SupportsMadvise()

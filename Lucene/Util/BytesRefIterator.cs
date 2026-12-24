@@ -1,16 +1,19 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A simple iterator interface for <see cref="BytesRef"/> iteration.
+/// </summary>
 public interface BytesRefIterator
 {
     /// <summary>
-    /// Increments the iteration to the next {@link BytesRef} in the iterator. Returns the resulting
-    /// {@link BytesRef} or <code>null</code> if the end of the iterator is reached. The returned
+    /// Increments the iteration to the next <see cref="BytesRef"/> in the iterator. Returns the resulting
+    /// <see cref="BytesRef"/> or <c>null</c> if the end of the iterator is reached. The returned
     /// BytesRef may be re-used across calls to next. After this method returns null, do not call it
     /// again: the results are undefined.
     /// </summary>
-    /// <returns>the next {@link BytesRef} in the iterator or <code>null</code> if the end of the
+    /// <returns>the next <see cref="BytesRef"/> in the iterator or <c>null</c> if the end of the
     ///     iterator is reached.</returns>
-    /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
     BytesRef Next();
     /// <summary>
     /// Singleton BytesRefIterator that iterates over 0 BytesRefs.

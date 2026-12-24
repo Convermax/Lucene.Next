@@ -1,19 +1,23 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// Pareto-Zipf Normalization
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class NormalizationZ : Normalization
 {
     internal readonly float z;
     /// <summary>
-    /// Calls {@link #NormalizationZ(float) NormalizationZ(0.3)}
+    /// Calls <see cref="NormalizationZ">NormalizationZ(0.3)</see>
     /// </summary>
     public NormalizationZ() : this(0.30F)
     {
     }
 
     /// <summary>
-    /// Creates NormalizationZ with the supplied parameter <code>z</code>.
+    /// Creates NormalizationZ with the supplied parameter <c>z</c>.
     /// </summary>
-    /// <param name = "z">represents <code>A/(A+1)</code> where <code>A</code> measures the specificity of the
+    /// <param name="z">represents <c>A/(A+1)</c> where <c>A</c> measures the specificity of the
     ///     language. It ranges from (0 .. 0.5)</param>
     public NormalizationZ(float z)
     {
@@ -41,9 +45,9 @@ public class NormalizationZ : Normalization
     }
 
     /// <summary>
-    /// Returns the parameter <code>z</code>
+    /// Returns the parameter <c>z</c>
     /// </summary>
-    /// <remarks>@see#NormalizationZ(float)</remarks>
+    /// <seealso cref="NormalizationZ"/>
     public virtual float GetZ()
     {
         return z;

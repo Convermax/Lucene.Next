@@ -4,6 +4,26 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Core;
 
+/// <summary>
+/// <para>
+/// Converts an incoming graph token stream, such as one from <see cref="Lucene.Analysis.Synonym.SynonymGraphFilter"/>, into a flat
+/// form so that all nodes form a single linear chain with no side paths. Every path through the
+/// graph touches every node. This is necessary when indexing a graph token stream, because the index
+/// does not save <see cref="PositionLengthAttribute"/> and so it cannot preserve the graph structure.
+/// However, at search time, query parsers can correctly handle the graph and this token filter
+/// should <b>not</b> be used.
+/// </para>
+/// <para>
+/// If the graph was not already flat to start, this is likely a lossy process, i.e. it will often
+/// cause the graph to accept token sequences it should not, and to reject token sequences it should
+/// not.
+/// </para>
+/// <para>
+/// However, when applying synonyms during indexing, this is necessary because Lucene already does
+/// not index a graph and so the indexing process is already lossy (it ignores the <see cref="PositionLengthAttribute"/>).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class FlattenGraphFilter : TokenFilter
 {
     /// <summary>
@@ -30,7 +50,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         /// </summary>
         internal int outputNode = -1;
         /// <summary>
-        /// Which token (index into {@link #tokens}) we will next output.
+        /// Which token (index into <c>Tokens</c>) we will next output.
         /// </summary>
         internal int nextOut;
         public void Reset()
@@ -56,7 +76,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         /// </summary>
         internal int node = -1;
         /// <summary>
-        /// Which input node (index into {@link #inputNodes}) we will next output.
+        /// Which input node (index into <c>InputNodes</c>) we will next output.
         /// </summary>
         internal int nextOut;
         /// <summary>

@@ -2,6 +2,9 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// Abstraction for reading bytes necessary for FST.
+/// </summary>
 public interface FSTReader : Accountable
 {
     /// <summary>

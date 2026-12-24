@@ -3,6 +3,10 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// A <see cref="DocValuesFieldUpdates"/> which holds updates of documents, of a single <see cref="Lucene.Documents.BinaryDocValuesField"/>.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 {
     private sealed new class Iterator : DocValuesFieldUpdates.AbstractIterator

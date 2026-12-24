@@ -6,6 +6,10 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// Represents field values as different types. Normally created via a <see cref="ValueSource"/> for a
+/// particular field and reader.
+/// </summary>
 public abstract class FunctionValues
 {
     public virtual byte ByteVal(int doc)
@@ -128,11 +132,10 @@ public abstract class FunctionValues
 
     public abstract string ToString(int doc);
     /// <summary>
-    /// Abstraction of the logic required to fill the value of a specified doc into a reusable {@link
-    /// MutableValue}. Implementations of {@link FunctionValues} are encouraged to define their own
+    /// Abstraction of the logic required to fill the value of a specified doc into a reusable <see cref="MutableValue"/>. Implementations of <see cref="FunctionValues"/> are encouraged to define their own
     /// implementations of ValueFiller if their value is not a float.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public abstract class ValueFiller
     {
         /// <summary>
@@ -147,7 +150,7 @@ public abstract class FunctionValues
 
     /// <summary>
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual ValueFiller GetValueFiller()
     {
         return new AnonymousValueFiller(this);
@@ -217,8 +220,8 @@ public abstract class FunctionValues
     }
 
     /// <summary>
-    /// Yields a {@link Scorer} that matches all documents, and that which produces scores equal to
-    /// {@link #floatVal(int)}.
+    /// Yields a <see cref="Scorer"/> that matches all documents, and that which produces scores equal to
+    /// <see cref="FloatVal(int)"/>.
     /// </summary>
     public virtual ValueSourceScorer GetScorer(LeafReaderContext readerContext)
     {
@@ -242,14 +245,14 @@ public abstract class FunctionValues
         }
     }
 
-    /// <summary>
-    /// Yields a {@link Scorer} that matches documents with values between the specified range, and
-    /// that which produces scores equal to {@link #floatVal(int)}.
-    /// </summary>
-     // A RangeValueSource can't easily be a ValueSource that takes another ValueSource
+    // A RangeValueSource can't easily be a ValueSource that takes another ValueSource
     // because it needs different behavior depending on the type of fields.  There is also
     // a setup cost - parsing and normalizing params, and doing a binary search on the StringIndex.
     // TODO: change "reader" to LeafReaderContext
+    /// <summary>
+    /// Yields a <see cref="Scorer"/> that matches documents with values between the specified range, and
+    /// that which produces scores equal to <see cref="FloatVal(int)"/>.
+    /// </summary>
     public virtual ValueSourceScorer GetRangeScorer(LeafReaderContext readerContext, string lowerVal, string upperVal, bool includeLower, bool includeUpper)
     {
         float lower;

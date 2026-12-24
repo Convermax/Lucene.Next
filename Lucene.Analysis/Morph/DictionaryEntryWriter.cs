@@ -3,6 +3,9 @@ using Lucene.Store;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Abstract writer class to write dictionary entries.
+/// </summary>
 public abstract class DictionaryEntryWriter
 {
     protected ByteBuffer buffer;

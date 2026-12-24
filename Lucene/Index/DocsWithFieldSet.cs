@@ -3,6 +3,10 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Accumulator for documents that have a value for a field. This is optimized for the case that all
+/// documents have a value.
+/// </summary>
 public sealed class DocsWithFieldSet : DocIdSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocsWithFieldSet));

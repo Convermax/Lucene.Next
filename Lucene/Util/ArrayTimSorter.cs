@@ -1,12 +1,16 @@
 namespace Lucene.Util;
 
+/// <summary>
+/// A <see cref="TimSorter"/> for object arrays.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class ArrayTimSorter<T> : TimSorter
 {
     private readonly IComparer<T> comparator;
     private readonly T[] arr;
     private readonly T[] tmp;
     /// <summary>
-    /// Create a new {@link ArrayTimSorter}.
+    /// Create a new <see cref="Lucene.Util.ArrayTimSorter{T}"/>.
     /// </summary>
     public ArrayTimSorter(T[] arr, IComparer<T> comparator, int maxTempSlots) : base(maxTempSlots)
     {

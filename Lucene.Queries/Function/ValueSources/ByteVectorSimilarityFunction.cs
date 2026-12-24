@@ -2,6 +2,10 @@ using Lucene.Index;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <c>ByteVectorSimilarityFunction</c> returns a similarity function between two knn vectors
+/// with byte elements.
+/// </summary>
 public class ByteVectorSimilarityFunction : VectorSimilarityFunction
 {
     public ByteVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2) : base(similarityFunction, vector1, vector2)

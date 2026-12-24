@@ -15,23 +15,26 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard;
 
+/// <summary>
+/// This class defines utility methods to (help) parse query strings into <see cref="Query"/> objects.
+/// </summary>
 public sealed class QueryParserUtil
 {
     /// <summary>
+    /// <para>
     /// Parses a query which searches on the fields specified.
-    ///
-    /// <p>If x fields are specified, this effectively constructs:
-    ///
-    /// <pre>
+    /// </para>
+    /// <para>
+    /// If x fields are specified, this effectively constructs:
+    /// </para>
     /// <code>
     /// (field1:query1) (field2:query2) (field3:query3)...(fieldx:queryx)
     /// </code>
-    /// </pre>
     /// </summary>
-    /// <param name = "queries">Queries strings to parse</param>
-    /// <param name = "fields">Fields to search on</param>
-    /// <param name = "analyzer">Analyzer to use</param>
-    /// <exception cref = "IllegalArgumentException">if the length of the queries array differs from the length of
+    /// <param name="queries">Queries strings to parse</param>
+    /// <param name="fields">Fields to search on</param>
+    /// <param name="analyzer">Analyzer to use</param>
+    /// <exception cref="ArgumentException">if the length of the queries array differs from the length of
     ///     the fields array</exception>
     public static Query Parse(string[] queries, string[] fields, Analyzer analyzer)
     {
@@ -54,32 +57,32 @@ public sealed class QueryParserUtil
     }
 
     /// <summary>
+    /// <para>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    ///
-    /// <p>Usage:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// Usage:
+    /// </para>
+    /// <code>
     /// String[] fields = {&quot;filename&quot;, &quot;contents&quot;, &quot;description&quot;};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(&quot;query&quot;, fields, flags, analyzer);
-    /// </code></pre>
-    ///
-    /// <p>The code above would construct a query:
-    ///
-    /// <pre>
+    /// </code>
+    /// <para>
+    /// The code above would construct a query:
+    /// </para>
     /// <code>
     /// (filename:query) +(contents:query) -(description:query)
     /// </code>
-    /// </pre>
     /// </summary>
-    /// <param name = "query">Query string to parse</param>
-    /// <param name = "fields">Fields to search on</param>
-    /// <param name = "flags">Flags describing the fields</param>
-    /// <param name = "analyzer">Analyzer to use</param>
-    /// <exception cref = "IllegalArgumentException">if the length of the fields array differs from the length of
+    /// <param name="query">Query string to parse</param>
+    /// <param name="fields">Fields to search on</param>
+    /// <param name="flags">Flags describing the fields</param>
+    /// <param name="analyzer">Analyzer to use</param>
+    /// <exception cref="ArgumentException">if the length of the fields array differs from the length of
     ///     the flags array</exception>
     public static Query Parse(string query, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
     {
@@ -102,33 +105,33 @@ public sealed class QueryParserUtil
     }
 
     /// <summary>
+    /// <para>
     /// Parses a query, searching on the fields specified. Use this if you need to specify certain
     /// fields as required, and others as prohibited.
-    ///
-    /// <p>Usage:
-    ///
-    /// <pre><code class="language-java">
+    /// </para>
+    /// <para>
+    /// Usage:
+    /// </para>
+    /// <code>
     /// String[] query = {&quot;query1&quot;, &quot;query2&quot;, &quot;query3&quot;};
     /// String[] fields = {&quot;filename&quot;, &quot;contents&quot;, &quot;description&quot;};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
-    /// </code></pre>
-    ///
-    /// <p>The code above would construct a query:
-    ///
-    /// <pre>
+    /// </code>
+    /// <para>
+    /// The code above would construct a query:
+    /// </para>
     /// <code>
     /// (filename:query1) +(contents:query2) -(description:query3)
     /// </code>
-    /// </pre>
     /// </summary>
-    /// <param name = "queries">Queries string to parse</param>
-    /// <param name = "fields">Fields to search on</param>
-    /// <param name = "flags">Flags describing the fields</param>
-    /// <param name = "analyzer">Analyzer to use</param>
-    /// <exception cref = "IllegalArgumentException">if the length of the queries, fields, and flags array differ</exception>
+    /// <param name="queries">Queries string to parse</param>
+    /// <param name="fields">Fields to search on</param>
+    /// <param name="flags">Flags describing the fields</param>
+    /// <param name="analyzer">Analyzer to use</param>
+    /// <exception cref="ArgumentException">if the length of the queries, fields, and flags array differ</exception>
     public static Query Parse(string[] queries, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
     {
         if (!(queries.Length == fields.Length && queries.Length == flags.Length))
@@ -151,7 +154,7 @@ public sealed class QueryParserUtil
 
     /// <summary>
     /// Returns a String where those characters that TextParser expects to be escaped are escaped by a
-    /// preceding <code>\</code>.
+    /// preceding <c>\</c>.
     /// </summary>
     public static string Escape(string s)
     {

@@ -2,6 +2,37 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// Term of a block line.
+/// </para>
+/// <para>
+/// Contains the term bytes and the minimal distinguishing prefix (MDP) length of this term.
+/// </para>
+/// <para>
+/// The MDP is the minimal prefix that distinguishes a term from its immediate previous term
+/// (terms are alphabetically sorted).
+/// </para>
+/// <para>
+/// The incremental encoding suffix is the suffix starting at the last byte of the MDP
+/// (inclusive).
+/// </para>
+/// <para>
+/// Example: For the block
+/// </para>
+/// <code>
+/// client
+/// color
+/// company
+/// companies
+/// </code>
+/// <para>
+/// "color" - MDP is "co" - incremental encoding suffix is "olor". <br/>
+/// "company" - MDP is "com" - incremental encoding suffix is "mpany". <br/>
+/// "companies" - MDP is "compani" - incremental encoding suffix is "ies".
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TermBytes : Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermBytes));
@@ -25,10 +56,8 @@ public class TermBytes : Accountable
         return this;
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>This term MDP length.</returns>
-    /// <remarks>@seeTermBytes</remarks>
+    /// <seealso cref="TermBytes"/>
     public virtual int GetMdpLength()
     {
         return mdpLength;
@@ -42,32 +71,31 @@ public class TermBytes : Accountable
         return term;
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>The offset of this term incremental encoding suffix.</returns>
-    /// <remarks>@seeTermBytes</remarks>
+    /// <seealso cref="TermBytes"/>
     public virtual int GetSuffixOffset()
     {
         return Math.Max(mdpLength - 1, 0);
     }
 
-    /// <summary>
-    /// </summary>
     /// <returns>The length of this term incremental encoding suffix.</returns>
-    /// <remarks>@seeTermBytes</remarks>
+    /// <seealso cref="TermBytes"/>
     public virtual int GetSuffixLength()
     {
         return term.length - GetSuffixOffset();
     }
 
     /// <summary>
+    /// <para>
     /// Computes the length of the minimal distinguishing prefix (MDP) between a current term and its
     /// previous term (terms are alphabetically sorted).
-    ///
-    /// <p>Example: If previous="car" and current="cartridge", then MDP length is 4. It is the length
+    /// </para>
+    /// <para>
+    /// Example: If previous="car" and current="cartridge", then MDP length is 4. It is the length
     /// of the minimal prefix distinguishing "cartridge" from "car", that is, the length of "cart".
+    /// </para>
     /// </summary>
-    /// <remarks>@seeTermBytes</remarks>
+    /// <seealso cref="TermBytes"/>
     public static int ComputeMdpLength(BytesRef previousTerm, BytesRef currentTerm)
     {
         int mdpLength = previousTerm == null ? 1 : StringHelper.SortKeyLength(previousTerm, currentTerm);

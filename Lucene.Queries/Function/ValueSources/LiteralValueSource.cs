@@ -4,6 +4,10 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// Pass a the field value through as a String, no matter the type // Q: doesn't this mean it's a
+/// "string"?
+/// </summary>
 public class LiteralValueSource : ValueSource
 {
     protected readonly string @string;

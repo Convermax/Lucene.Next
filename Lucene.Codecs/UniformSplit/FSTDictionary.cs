@@ -4,6 +4,25 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.UniformSplit;
 
+/// <summary>
+/// <para>
+/// Immutable stateless <c>FST</c>-based index dictionary kept in memory.
+/// </para>
+/// <para>
+/// Use <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/> to build the <see cref="IndexDictionary"/>.
+/// </para>
+/// <para>
+/// Create a stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IndexDictionary"/> and get its corresponding block file pointer to the terms block file.
+/// </para>
+/// <para>
+/// Its greatest advantage is to be very compact in memory thanks to both the compaction of the
+/// <c>FST</c> as a byte array, and the incremental encoding of the leaves block pointer values,
+/// which are long integers in increasing order, with <see cref="PositiveIntOutputs"/>.<br/>
+/// With a compact dictionary in memory we can increase the number of blocks. This allows us to
+/// reduce the average block size, which means faster scan inside a block.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FSTDictionary : IndexDictionary
 {
     protected readonly FST<Long> fst;
@@ -29,9 +48,9 @@ public class FSTDictionary : IndexDictionary
     }
 
     /// <summary>
-    /// Reads a {@link FSTDictionary} from the provided input.
+    /// Reads a <see cref="FSTDictionary"/> from the provided input.
     /// </summary>
-    /// <param name = "blockDecoder">The {@link BlockDecoder} to use for specific decoding; or null if none.</param>
+    /// <param name="blockDecoder">The <see cref="BlockDecoder"/> to use for specific decoding; or null if none.</param>
     internal static FSTDictionary Read(DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
     {
         DataInput fstDataInput;
@@ -71,7 +90,7 @@ public class FSTDictionary : IndexDictionary
     }
 
     /// <summary>
-    /// Stateful {@link Browser} to seek a term in this {@link FSTDictionary} and get its corresponding
+    /// Stateful <see cref="Browser"/> to seek a term in this <see cref="FSTDictionary"/> and get its corresponding
     /// block file pointer in the block file.
     /// </summary>
     public class BrowserClass : IndexDictionary.BrowserInterface
@@ -92,9 +111,9 @@ public class FSTDictionary : IndexDictionary
     }
 
     /// <summary>
-    /// Provides stateful {@link Browser} to seek in the {@link FSTDictionary}.
+    /// Provides stateful <see cref="Browser"/> to seek in the <see cref="FSTDictionary"/>.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class BrowserSupplier/* : IndexDictionary.BrowserSupplier*/
     {
         protected readonly IndexInput dictionaryInput;
@@ -134,9 +153,9 @@ public class FSTDictionary : IndexDictionary
     }
 
     /// <summary>
-    /// Builds an immutable {@link FSTDictionary}.
+    /// Builds an immutable <see cref="FSTDictionary"/>.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class Builder : IndexDictionary.Builder
     {
         protected readonly FSTCompiler<Long> fstCompiler;

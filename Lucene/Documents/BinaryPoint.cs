@@ -5,6 +5,28 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// An indexed binary field for fast range filters. If you also need to store the value, you should
+/// add a separate <see cref="StoredField"/> instance.
+/// </para>
+/// <para>
+/// Finding all documents within an N-dimensional shape or range at search time is efficient.
+/// Multiple values for the same field in one document is allowed.
+/// </para>
+/// <para>
+/// This field defines static factory methods for creating common queries:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>NewExactQuery(string, byte[])</c> for matching an exact 1D point.</description></item>
+/// <item><description>newSetQuery(String, byte[]...) for matching a set of
+///       1D values.</description></item>
+/// <item><description><c>NewRangeQuery(string, byte[], byte[])</c> for matching a 1D range.</description></item>
+/// <item><description><c>NewRangeQuery(string, byte[][], byte[][])</c> for matching points/ranges in
+///       n-dimensional space.</description></item>
+/// </list>
+/// </summary>
+/// <seealso cref="PointValues"/>
 public sealed class BinaryPoint : Field
 {
     private static FieldType GetType(byte[][] point)
@@ -107,9 +129,9 @@ public sealed class BinaryPoint : Field
     /// General purpose API: creates a new BinaryPoint, indexing the provided N-dimensional binary
     /// point.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "point">byte[][] value</param>
-    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    /// <param name="name">field name</param>
+    /// <param name="point">byte[][] value</param>
+    /// <exception cref="ArgumentException">if the field name or value is null.</exception>
     public BinaryPoint(string name, params byte[][] point) : base(name, Pack(point), GetType(point))
     {
     }
@@ -127,14 +149,16 @@ public sealed class BinaryPoint : Field
 
     // static methods for generating queries
     /// <summary>
+    /// <para>
     /// Create a query for matching an exact binary value.
-    ///
-    /// <p>This is for simple one-dimension points, for multidimensional points use {@link
-    /// #newRangeQuery(String, byte[][], byte[][])} instead.
+    /// </para>
+    /// <para>
+    /// This is for simple one-dimension points, for multidimensional points use <see cref="NewRangeQuery(string, byte[][], byte[][])"/> instead.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "value">binary value</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null or {@code value} is null</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="value">binary value</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null or <c>value</c> is null</exception>
     /// <returns>a query matching documents with this exact value</returns>
     public static Query NewExactQuery(string field, byte[] value)
     {
@@ -142,16 +166,18 @@ public sealed class BinaryPoint : Field
     }
 
     /// <summary>
+    /// <para>
     /// Create a range query for binary values.
-    ///
-    /// <p>This is for simple one-dimension ranges, for multidimensional ranges use {@link
-    /// #newRangeQuery(String, byte[][], byte[][])} instead.
+    /// </para>
+    /// <para>
+    /// This is for simple one-dimension ranges, for multidimensional ranges use <see cref="NewRangeQuery(string, byte[][], byte[][])"/> instead.
+    /// </para>
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive). must not be {@code null}</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive). must not be {@code null}</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, if {@code lowerValue} is null, or if
-    ///     {@code upperValue} is null</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive). must not be <c>null</c></param>
+    /// <param name="upperValue">upper portion of the range (inclusive). must not be <c>null</c></param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, if <c>lowerValue</c> is null, or if
+    ///     <c>upperValue</c> is null</exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, byte[] lowerValue, byte[] upperValue)
     {
@@ -162,11 +188,11 @@ public sealed class BinaryPoint : Field
     /// <summary>
     /// Create a range query for n-dimensional binary values.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "lowerValue">lower portion of the range (inclusive). must not be null.</param>
-    /// <param name = "upperValue">upper portion of the range (inclusive). must not be null.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code field} is null, if {@code lowerValue} is null, if
-    ///     {@code upperValue} is null, or if {@code lowerValue.length != upperValue.length}</exception>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="lowerValue">lower portion of the range (inclusive). must not be null.</param>
+    /// <param name="upperValue">upper portion of the range (inclusive). must not be null.</param>
+    /// <exception cref="ArgumentException">if <c>field</c> is null, if <c>lowerValue</c> is null, if
+    ///     <c>upperValue</c> is null, or if <c>lowerValue.length != upperValue.length</c></exception>
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, byte[][] lowerValue, byte[][] upperValue)
     {
@@ -201,11 +227,10 @@ public sealed class BinaryPoint : Field
     }
 
     /// <summary>
-    /// Create a query matching any of the specified 1D values. This is the points equivalent of {@code
-    /// TermsQuery}.
+    /// Create a query matching any of the specified 1D values. This is the points equivalent of <c>TermsQuery</c>.
     /// </summary>
-    /// <param name = "field">field name. must not be {@code null}.</param>
-    /// <param name = "values">all values to match</param>
+    /// <param name="field">field name. must not be <c>null</c>.</param>
+    /// <param name="values">all values to match</param>
     public static Query NewSetQuery(string field, params byte[][] values)
     {
         // Make sure all byte[] have the same length

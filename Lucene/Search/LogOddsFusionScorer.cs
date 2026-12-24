@@ -1,5 +1,32 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Scorer for <see cref="LogOddsFusionQuery"/>. Combines sub-scorer outputs (assumed to be probabilities
+/// in (0, 1)) via log-odds fusion with multiplicative confidence scaling.
+/// </para>
+/// <para>
+/// The scoring formula is:
+/// </para>
+/// <code>
+///   gatedLogit  = softplus(logit(clamp(subScore)))   for each matching sub-scorer
+///   logitSum    = sum of gatedLogit values
+///   meanLogit   = logitSum / n   (n = total clause count, not just matching)
+///   scaledLogit = meanLogit * pow(n, alpha)
+///   score       = sigmoid(scaledLogit)
+/// </code>
+/// <para>
+/// Softplus gating (<c>log(1 + exp(x))</c>) is applied to logit values before aggregation. This
+/// distinguishes "absence of evidence" (non-matching sub-scorer, contributes 0) from "evidence of
+/// absence" (matching sub-scorer with weak probability, contributes a small positive value). A
+/// matching sub-scorer always contributes more than a non-matching one, preserving the ordering
+/// among weak matches while ensuring that no match is ever penalized.
+/// </para>
+/// <para>
+/// Non-matching sub-scorers contribute logit(0.5) = 0 (neutral evidence).
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal sealed class LogOddsFusionScorer : DisjunctionScorer
 {
     private static readonly float CLAMP_MIN = 1E-7F;
@@ -84,11 +111,14 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
     }
 
     /// <summary>
+    /// <para>
     /// Softplus function: log(1 + exp(x)). Always positive, smooth approximation of ReLU. For large
     /// positive x, approaches x. For large negative x, approaches 0 from above. At x=0, returns log(2)
     /// ~ 0.693.
-    ///
-    /// <p>Uses a numerically stable formulation: for x &gt; 20, softplus(x) ~ x.
+    /// </para>
+    /// <para>
+    /// Uses a numerically stable formulation: for x &gt; 20, softplus(x) ~ x.
+    /// </para>
     /// </summary>
     internal static float Softplus(float x)
     {

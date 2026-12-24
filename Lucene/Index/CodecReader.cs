@@ -4,6 +4,9 @@ using Lucene.Store;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// LeafReader implemented by codec APIs.
+/// </summary>
 public abstract class CodecReader : LeafReader
 {
     /// <summary>
@@ -16,37 +19,37 @@ public abstract class CodecReader : LeafReader
     /// <summary>
     /// Expert: retrieve underlying StoredFieldsReader
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract StoredFieldsReader GetFieldsReader();
     /// <summary>
     /// Expert: retrieve underlying TermVectorsReader
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract TermVectorsReader GetTermVectorsReader();
     /// <summary>
     /// Expert: retrieve underlying NormsProducer
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract NormsProducer GetNormsReader();
     /// <summary>
     /// Expert: retrieve underlying DocValuesProducer
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract DocValuesProducer GetDocValuesReader();
     /// <summary>
     /// Expert: retrieve underlying FieldsProducer
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract FieldsProducer GetPostingsReader();
     /// <summary>
     /// Expert: retrieve underlying PointsReader
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract PointsReader GetPointsReader();
     /// <summary>
     /// Expert: retrieve underlying VectorReader
     /// </summary>
-    /// <remarks>@lucene.internal</remarks>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public abstract KnnVectorsReader GetVectorReader();
     public sealed override StoredFields StoredFields()
     {
@@ -323,7 +326,7 @@ public abstract class CodecReader : LeafReader
     }
 
     /// <summary>
-    /// {@link #checkIntegrity()} on behalf of a merge, which is told about so that a long checksum can
+    /// <see cref="CheckIntegrity()"/> on behalf of a merge, which is told about so that a long checksum can
     /// notice it has been aborted. Covers exactly what the formats verify for themselves when their
     /// merges begin, and so nothing of the compound file that may contain them.
     /// </summary>

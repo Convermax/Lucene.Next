@@ -5,6 +5,19 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// A doc values field for <see cref="LatLonShape"/> and <see cref="XYShape"/> that uses <see cref="ShapeDocValues"/>
+/// as the underlying binary doc value format.
+/// </para>
+/// <para>
+/// Note that this class cannot be instantiated directly due to different encodings <c>Lucene.Geo.XYEncodingUtils</c> and <c>Lucene.Geo.GeoEncodingUtils</c>
+/// </para>
+/// <para>
+/// Concrete Implementations include: <see cref="LatLonShapeDocValuesField"/> and <see cref="XYShapeDocValuesField"/>
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class ShapeDocValuesField : Field
 {
     /// <summary>
@@ -37,7 +50,7 @@ public abstract class ShapeDocValuesField : Field
     }
 
     /// <summary>
-    /// Gets the {@code IndexableFieldType} for this ShapeDocValue field
+    /// Gets the <c>IndexableFieldType</c> for this ShapeDocValue field
     /// </summary>
     public override IndexableFieldType FieldType()
     {

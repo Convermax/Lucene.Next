@@ -6,6 +6,12 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// An <c>Lucene.Index.CodecReader</c> which supports sorting documents by a given <see cref="Sort"/>. This can be used to re-sort and index after it's been created by wrapping all readers of
+/// the index with this reader and adding it to a fresh IndexWriter via <see cref="IndexWriter.AddIndexes(CodecReader[])"/>. NOTE: This reader should only be used for merging.
+/// Pulling fields from this reader might be very costly and memory intensive.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SortingCodecReader : FilterCodecReader
 {
     private record SortingBits(Bits @in, Sorter.DocMap docMap) : Bits
@@ -435,7 +441,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     /// <summary>
-    /// Return a sorted view of <code>reader</code> according to the order defined by <code>sort</code>
+    /// Return a sorted view of <c>reader</c> according to the order defined by <c>sort</c>
     /// . If the reader is already sorted, this method might return the reader as-is.
     /// </summary>
     public static CodecReader Wrap(CodecReader reader, Sort sort)
@@ -444,8 +450,8 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     /// <summary>
-    /// Expert: same as {@link #wrap(lucene.index.CodecReader, Sort)} but operates directly
-    /// on a {@link Sorter.DocMap}.
+    /// Expert: same as <see cref="Wrap(CodecReader, Sort)"/> but operates directly
+    /// on a <see cref="Lucene.Index.Sorter.DocMap"/>.
     /// </summary>
     public static CodecReader Wrap(CodecReader reader, Sorter.DocMap docMap, Sort sort)
     {

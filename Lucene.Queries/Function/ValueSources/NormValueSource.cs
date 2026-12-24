@@ -6,6 +6,16 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// <para>
+/// Function that returns the decoded norm for every document.
+/// </para>
+/// <para>
+/// Note that the configured Similarity for the field must be a subclass of <see cref="TFIDFSimilarity"/> and the contribution of the TF needs to be 1 when the freq is 1 and the
+/// contribution of the IDF needs to be 1 when docFreq == docCount == 1.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class NormValueSource : ValueSource
 {
     protected readonly string field;

@@ -3,6 +3,19 @@ using Lucene.Store;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// On-disk sorting of byte arrays. Each byte array (entry) is composed of the following fields:
+///
+/// <list type="bullet">
+/// <item><description>(two bytes) length of the following byte array,</description></item>
+/// <item><description>exactly the above count of bytes for the sequence to be sorted.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>
+/// <para>See <c>Sort(string)</c></para>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
+/// </remarks>
 public class OfflineSorter
 {
     /// <summary>
@@ -35,8 +48,8 @@ public class OfflineSorter
     /// A bit more descriptive unit for constructors.
     /// </summary>
     /// <remarks>
-    /// @see#automatic()
-    /// @see#megabytes(long)
+    /// <para>See <c>Automatic()</c></para>
+    /// <para>See <c>Megabytes(long)</c></para>
     /// </remarks>
     public sealed class BufferSize
     {
@@ -63,7 +76,7 @@ public class OfflineSorter
         }
 
         /// <summary>
-        /// Creates a {@link BufferSize} in MB. The given values must be &gt; 0 and &lt; 2048.
+        /// Creates a <see cref="Lucene.Util.OfflineSorter.BufferSize"/> in MB. The given values must be &gt; 0 and &lt; 2048.
         /// </summary>
         public static BufferSize Megabytes(long mb)
         {
@@ -71,8 +84,7 @@ public class OfflineSorter
         }
 
         /// <summary>
-        /// Approximately half of the currently available free heap, but no less than {@link
-        /// #ABSOLUTE_MIN_SORT_BUFFER_SIZE}. However if current heap allocation is insufficient or if
+        /// Approximately half of the currently available free heap, but no less than <c>ABSOLUTE_MIN_SORT_BUFFER_SIZE</c>. However if current heap allocation is insufficient or if
         /// there is a large portion of unallocated heap-space available for sorting consult with max
         /// allowed heap size.
         /// </summary>
@@ -175,7 +187,7 @@ public class OfflineSorter
     /// <summary>
     /// Defaults constructor.
     /// </summary>
-    /// <remarks>@seeBufferSize#automatic()</remarks>
+    /// <seealso cref="BufferSize.Automatic()"/>
     public OfflineSorter(Directory dir, string tempFileNamePrefix) : this(dir, tempFileNamePrefix, DEFAULT_COMPARATOR, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
     {
     }
@@ -183,17 +195,16 @@ public class OfflineSorter
     /// <summary>
     /// Defaults constructor with a custom comparator.
     /// </summary>
-    /// <remarks>@seeBufferSize#automatic()</remarks>
+    /// <seealso cref="BufferSize.Automatic()"/>
     public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator) : this(dir, tempFileNamePrefix, comparator, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
     {
     }
 
     /// <summary>
-    /// All-details constructor. If {@code valueLength} is -1 (the default), the length of each value
-    /// differs; otherwise, all values have the specified length. If you pass a non-null {@code
-    /// ExecutorService} then it will be used to run sorting operations that can be run concurrently,
+    /// All-details constructor. If <c>valueLength</c> is -1 (the default), the length of each value
+    /// differs; otherwise, all values have the specified length. If you pass a non-null <c>ExecutorService</c> then it will be used to run sorting operations that can be run concurrently,
     /// and maxPartitionsInRAM is the maximum concurrent in-memory partitions. Thus the maximum
-    /// possible RAM used by this class while sorting is {@code maxPartitionsInRAM * ramBufferSize}.
+    /// possible RAM used by this class while sorting is <c>maxPartitionsInRAM * ramBufferSize</c>.
     /// </summary>
     public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, ExecutorService exec, int maxPartitionsInRAM)
     {
@@ -236,7 +247,7 @@ public class OfflineSorter
     }
 
     /// <summary>
-    /// Returns the {@link Directory} we use to create temp files.
+    /// Returns the <see cref="Directory"/> we use to create temp files.
     /// </summary>
     public virtual Directory GetDirectory()
     {
@@ -244,7 +255,7 @@ public class OfflineSorter
     }
 
     /// <summary>
-    /// Returns the temp file name prefix passed to {@link Directory#createTempOutput} to generate
+    /// Returns the temp file name prefix passed to <c>Directory.CreateTempOutput</c> to generate
     /// temporary files.
     /// </summary>
     public virtual string GetTempFileNamePrefix()
@@ -365,7 +376,7 @@ public class OfflineSorter
     }
 
     /// <summary>
-    /// Merge the most recent {@code maxTempFile} partitions into a new partition.
+    /// Merge the most recent <c>maxTempFile</c> partitions into a new partition.
     /// </summary>
     protected virtual void MergePartitions(Directory trackingDir, IList<Future<Partition>> segments)
     {
@@ -534,7 +545,7 @@ public class OfflineSorter
 
     /// <summary>
     /// Utility class to emit length-prefixed byte[] entries to an output stream for sorting.
-    /// Complementary to {@link ByteSequencesReader}. You must use {@link CodecUtil#writeFooter} to
+    /// Complementary to <see cref="ByteSequencesReader"/>. You must use <c>CodecUtil.WriteFooter</c> to
     /// write a footer at the end of the input file.
     /// </summary>
     public class ByteSequencesWriter : IDisposable
@@ -552,7 +563,7 @@ public class OfflineSorter
         /// <summary>
         /// Writes a BytesRef.
         /// </summary>
-        /// <remarks>@see#write(byte[], int, int)</remarks>
+        /// <seealso cref="Write(byte[], int, int)"/>
         public void Write(BytesRef @ref)
         {
             if (Asserts.Enabled && !(@ref != null))
@@ -563,16 +574,19 @@ public class OfflineSorter
         /// <summary>
         /// Writes a byte array.
         /// </summary>
-        /// <remarks>@see#write(byte[], int, int)</remarks>
+        /// <seealso cref="Write(byte[], int, int)"/>
         public void Write(byte[] bytes)
         {
             Write(bytes, 0, bytes.Length);
         }
 
         /// <summary>
+        /// <para>
         /// Writes a byte array.
-        ///
-        /// <p>The length is written as a <code>short</code>, followed by the bytes.
+        /// </para>
+        /// <para>
+        /// The length is written as a <c>short</c>, followed by the bytes.
+        /// </para>
         /// </summary>
         public virtual void Write(byte[] bytes, int off, int len)
         {
@@ -592,7 +606,7 @@ public class OfflineSorter
         }
 
         /// <summary>
-        /// Closes the provided {@link IndexOutput}.
+        /// Closes the provided <see cref="IndexOutput"/>.
         /// </summary>
         public virtual void Dispose()
         {
@@ -601,8 +615,7 @@ public class OfflineSorter
     }
 
     /// <summary>
-    /// Utility class to read length-prefixed byte[] entries from an input. Complementary to {@link
-    /// ByteSequencesWriter}.
+    /// Utility class to read length-prefixed byte[] entries from an input. Complementary to <see cref="ByteSequencesWriter"/>.
     /// </summary>
     public class ByteSequencesReader : BytesRefIterator, IDisposable
     {
@@ -621,12 +634,12 @@ public class OfflineSorter
         }
 
         /// <summary>
-        /// Reads the next entry into the provided {@link BytesRef}. The internal storage is resized if
+        /// Reads the next entry into the provided <see cref="BytesRef"/>. The internal storage is resized if
         /// needed.
         /// </summary>
-        /// <returns>Returns <code>false</code> if EOF occurred when trying to read the header of the next
-        ///     sequence. Returns <code>true</code> otherwise.</returns>
-        /// <exception cref = "EOFException">if the file ends before the full sequence is read.</exception>
+        /// <returns>Returns <c>false</c> if EOF occurred when trying to read the header of the next
+        ///     sequence. Returns <c>true</c> otherwise.</returns>
+        /// <exception cref="EndOfStreamException">if the file ends before the full sequence is read.</exception>
         public virtual BytesRef Next()
         {
             if (@in.GetFilePointer() >= end)
@@ -642,7 +655,7 @@ public class OfflineSorter
         }
 
         /// <summary>
-        /// Closes the provided {@link IndexInput}.
+        /// Closes the provided <see cref="IndexInput"/>.
         /// </summary>
         public virtual void Dispose()
         {

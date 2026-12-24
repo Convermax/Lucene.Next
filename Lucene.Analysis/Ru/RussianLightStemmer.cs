@@ -2,6 +2,15 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ru;
 
+/// <summary>
+/// <para>
+/// Light Stemmer for Russian.
+/// </para>
+/// <para>
+/// This stemmer implements the following algorithm: <i>Indexing and Searching Strategies for the
+/// Russian Language.</i> Ljiljana Dolamic and Jacques Savoy.
+/// </para>
+/// </summary>
 internal class RussianLightStemmer
 {
     internal virtual int Stem(char[] s, int len)

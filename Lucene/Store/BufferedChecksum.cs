@@ -2,6 +2,9 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
+/// <summary>
+/// Wraps another <see cref="Checksum"/> with an internal buffer to speed up checksum calculations.
+/// </summary>
 public class BufferedChecksum : Checksum
 {
     private readonly Checksum @in;
@@ -12,7 +15,7 @@ public class BufferedChecksum : Checksum
     /// </summary>
     public static readonly int DEFAULT_BUFFERSIZE = 1024;
     /// <summary>
-    /// Create a new BufferedChecksum with {@link #DEFAULT_BUFFERSIZE}
+    /// Create a new BufferedChecksum with <see cref="DEFAULT_BUFFERSIZE"/>
     /// </summary>
     public BufferedChecksum(Checksum @in) : this(@in, DEFAULT_BUFFERSIZE)
     {

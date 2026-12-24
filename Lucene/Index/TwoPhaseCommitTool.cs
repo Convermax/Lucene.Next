@@ -1,5 +1,10 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// A utility for executing 2-phase commit on several objects.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="TwoPhaseCommit"/>
 public sealed class TwoPhaseCommitTool
 {
     /// <summary>
@@ -10,7 +15,7 @@ public sealed class TwoPhaseCommitTool
     }
 
     /// <summary>
-    /// Thrown by {@link TwoPhaseCommitTool#execute(TwoPhaseCommit...)} when an object fails to
+    /// Thrown by <see cref="TwoPhaseCommitTool.Execute(TwoPhaseCommit[])"/> when an object fails to
     /// prepareCommit().
     /// </summary>
     public class PrepareCommitFailException : IOException
@@ -24,7 +29,7 @@ public sealed class TwoPhaseCommitTool
     }
 
     /// <summary>
-    /// Thrown by {@link TwoPhaseCommitTool#execute(TwoPhaseCommit...)} when an object fails to
+    /// Thrown by <see cref="TwoPhaseCommitTool.Execute(TwoPhaseCommit[])"/> when an object fails to
     /// commit().
     /// </summary>
     public class CommitFailException : IOException
@@ -60,20 +65,22 @@ public sealed class TwoPhaseCommitTool
     }
 
     /// <summary>
-    /// Executes a 2-phase commit algorithm by first {@link TwoPhaseCommit#prepareCommit()} all objects
-    /// and only if all succeed, it proceeds with {@link TwoPhaseCommit#commit()}. If any of the
-    /// objects fail on either the preparation or actual commit, it terminates and {@link
-    /// TwoPhaseCommit#rollback()} all of them.
-    ///
-    /// <p><b>NOTE:</b> it may happen that an object fails to commit, after few have already
+    /// <para>
+    /// Executes a 2-phase commit algorithm by first <c>TwoPhaseCommit.PrepareCommit()</c> all objects
+    /// and only if all succeed, it proceeds with <c>TwoPhaseCommit.Commit()</c>. If any of the
+    /// objects fail on either the preparation or actual commit, it terminates and <c>TwoPhaseCommit.Rollback()</c> all of them.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> it may happen that an object fails to commit, after few have already
     /// successfully committed. This tool will still issue a rollback instruction on them as well, but
     /// depending on the implementation, it may not have any effect.
-    ///
-    /// <p><b>NOTE:</b> if any of the objects are {@code null}, this method simply skips over them.
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> if any of the objects are <c>null</c>, this method simply skips over them.
+    /// </para>
     /// </summary>
-    /// <exception cref = "PrepareCommitFailException">if any of the objects fail to {@link
-    ///     TwoPhaseCommit#prepareCommit()}</exception>
-    /// <exception cref = "CommitFailException">if any of the objects fail to {@link TwoPhaseCommit#commit()}</exception>
+    /// <exception cref="PrepareCommitFailException">if any of the objects fail to <c>TwoPhaseCommit.PrepareCommit()</c></exception>
+    /// <exception cref="CommitFailException">if any of the objects fail to <c>TwoPhaseCommit.Commit()</c></exception>
     public static void Execute(params TwoPhaseCommit[] objects)
     {
         TwoPhaseCommit tpc = null;

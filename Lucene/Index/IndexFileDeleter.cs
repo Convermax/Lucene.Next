@@ -3,6 +3,38 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// This class keeps track of each SegmentInfos instance that is still "live", either because it
+/// corresponds to a segments_N file in the Directory (a "commit", i.e. a committed SegmentInfos) or
+/// because it's an in-memory SegmentInfos that a writer is actively updating but has not yet
+/// committed. This class uses simple reference counting to map the live SegmentInfos instances to
+/// individual files in the Directory.
+/// </para>
+/// <para>
+/// The same directory file may be referenced by more than one IndexCommit, i.e. more than one
+/// SegmentInfos. Therefore we count how many commits reference each file. When all the commits
+/// referencing a certain file have been deleted, the refcount for that file becomes zero, and the
+/// file is deleted.
+/// </para>
+/// <para>
+/// A separate deletion policy interface (IndexDeletionPolicy) is consulted on creation (onInit)
+/// and once per commit (onCommit), to decide when a commit should be removed.
+/// </para>
+/// <para>
+/// It is the business of the IndexDeletionPolicy to choose when to delete commit points. The
+/// actual mechanics of file deletion, retrying, etc, derived from the deletion of commit points is
+/// the business of the IndexFileDeleter.
+/// </para>
+/// <para>
+/// The current default deletion policy is <see cref="KeepOnlyLastCommitDeletionPolicy"/>, which removes
+/// all prior commits when a new commit has completed. This matches the behavior before 2.2.
+/// </para>
+/// <para>
+/// Note that you must hold the write.lock before instantiating this class. It opens segments_N
+/// file(s) directly with no retry logic.
+/// </para>
+/// </summary>
 internal sealed class IndexFileDeleter : IDisposable
 {
     /* Holds all commits (segments_N) currently in the index.
@@ -444,11 +476,9 @@ internal sealed class IndexFileDeleter : IDisposable
     }
 
     /// <summary>
-    /// Revisits the {@link IndexDeletionPolicy} by calling its {@link
-    /// IndexDeletionPolicy#onCommit(List)} again with the known commits. This is useful in cases where
+    /// Revisits the <see cref="IndexDeletionPolicy"/> by calling its <see cref="IndexDeletionPolicy.OnCommit(IReadOnlyList{IndexCommit})"/> again with the known commits. This is useful in cases where
     /// a deletion policy which holds onto index commits is used. The application may know that some
-    /// commits are not held by the deletion policy anymore and call {@link
-    /// IndexWriter#deleteUnusedFiles()}, which will attempt to delete the unused commits again.
+    /// commits are not held by the deletion policy anymore and call <see cref="IndexWriter.DeleteUnusedFiles()"/>, which will attempt to delete the unused commits again.
     /// </summary>
     internal void RevisitPolicy()
     {
@@ -469,19 +499,25 @@ internal sealed class IndexFileDeleter : IDisposable
     }
 
     /// <summary>
+    /// <para>
     /// For definition of "check point" see IndexWriter comments: "Clarification: Check Points (and
     /// commits)".
-    ///
-    /// <p>Writer calls this when it has made a "consistent change" to the index, meaning new files are
+    /// </para>
+    /// <para>
+    /// Writer calls this when it has made a "consistent change" to the index, meaning new files are
     /// written to the index and the in-memory SegmentInfos have been modified to point to those files.
-    ///
-    /// <p>This may or may not be a commit (segments_N may or may not have been written).
-    ///
-    /// <p>We simply incref the files referenced by the new SegmentInfos and decref the files we had
+    /// </para>
+    /// <para>
+    /// This may or may not be a commit (segments_N may or may not have been written).
+    /// </para>
+    /// <para>
+    /// We simply incref the files referenced by the new SegmentInfos and decref the files we had
     /// previously seen (if any).
-    ///
-    /// <p>If this is a commit, we also call the policy to give it a chance to remove other commits. If
+    /// </para>
+    /// <para>
+    /// If this is a commit, we also call the policy to give it a chance to remove other commits. If
     /// any commits are removed, we decref their files as well.
+    /// </para>
     /// </summary>
     public void Checkpoint(SegmentInfos segmentInfos, bool isCommit)
     {

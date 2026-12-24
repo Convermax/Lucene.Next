@@ -2,6 +2,15 @@ using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Te;
 
+/// <summary>
+/// <para>
+/// Normalizer for Telugu.
+/// </para>
+/// <para>
+/// Normalizes text to remove some differences in spelling variations.
+/// </para>
+/// </summary>
+/// <remarks>Since: 9.0.0</remarks>
 internal class TeluguNormalizer
 {
     /// <summary>

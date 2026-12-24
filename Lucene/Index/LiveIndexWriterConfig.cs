@@ -8,6 +8,11 @@ using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holds all the configuration used by <see cref="IndexWriter"/> with few setters for settings that can be
+/// changed on an <see cref="IndexWriter"/> instance "live".
+/// </summary>
+/// <remarks>Since: 4.0</remarks>
 public class LiveIndexWriterConfig
 {
     private readonly Analyzer analyzer;
@@ -16,15 +21,15 @@ public class LiveIndexWriterConfig
     private volatile IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
     // modified by IndexWriterConfig
     /// <summary>
-    /// {@link IndexDeletionPolicy} controlling when commit points are deleted.
+    /// <see cref="IndexDeletionPolicy"/> controlling when commit points are deleted.
     /// </summary>
     protected volatile IndexDeletionPolicy delPolicy;
     /// <summary>
-    /// {@link IndexCommit} that {@link IndexWriter} is opened on.
+    /// <see cref="IndexCommit"/> that <see cref="IndexWriter"/> is opened on.
     /// </summary>
     protected volatile IndexCommit commit;
     /// <summary>
-    /// {@link OpenMode} that {@link IndexWriter} is opened with.
+    /// <see cref="OpenMode"/> that <see cref="IndexWriter"/> is opened with.
     /// </summary>
     protected volatile IndexWriterConfig.OpenMode openMode;
     /// <summary>
@@ -32,23 +37,23 @@ public class LiveIndexWriterConfig
     /// </summary>
     protected int createdVersionMajor = Version.LATEST.major;
     /// <summary>
-    /// {@link Similarity} to use when encoding norms.
+    /// <see cref="Similarity"/> to use when encoding norms.
     /// </summary>
     protected volatile Similarity similarity;
     /// <summary>
-    /// {@link MergeScheduler} to use for running merges.
+    /// <see cref="MergeScheduler"/> to use for running merges.
     /// </summary>
     protected volatile MergeScheduler mergeScheduler;
     /// <summary>
-    /// {@link Codec} used to write new segments.
+    /// <see cref="Codec"/> used to write new segments.
     /// </summary>
     protected volatile Codec codec;
     /// <summary>
-    /// {@link InfoStream} for debugging messages.
+    /// <see cref="InfoStream"/> for debugging messages.
     /// </summary>
     protected volatile InfoStream infoStream;
     /// <summary>
-    /// {@link MergePolicy} for selecting merges.
+    /// <see cref="MergePolicy"/> for selecting merges.
     /// </summary>
     internal volatile MergePolicy mergePolicy;
     /// <summary>
@@ -56,7 +61,7 @@ public class LiveIndexWriterConfig
     /// </summary>
     protected volatile bool readerPooling;
     /// <summary>
-    /// {@link FlushPolicy} to control when segments are flushed.
+    /// <see cref="FlushPolicy"/> to control when segments are flushed.
     /// </summary>
     internal volatile FlushPolicy flushPolicy;
     /// <summary>
@@ -69,12 +74,12 @@ public class LiveIndexWriterConfig
     /// </summary>
     protected volatile bool useCompoundFile;
     /// <summary>
-    /// True if calls to {@link IndexWriter#close()} should first do a commit.
+    /// True if calls to <see cref="IndexWriter.Dispose()"/> should first do a commit.
     /// </summary>
     protected bool commitOnClose = IndexWriterConfig.DEFAULT_COMMIT_ON_CLOSE;
     /// <summary>
     /// Maximum number of sparse doc-values overlays a field keeps before they are folded into one;
-    /// {@code 0} disables the feature. See {@link IndexWriterConfig#setMaxDocValuesOverlays}.
+    /// <c>0</c> disables the feature. See <see cref="IndexWriterConfig.SetMaxDocValuesOverlays"/>.
     /// </summary>
     protected int maxDocValuesOverlays;
 
@@ -149,38 +154,45 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
+    /// <para>
     /// Determines the amount of RAM that may be used for buffering added documents and deletions
     /// before they are flushed to the Directory. Generally for faster indexing performance it's best
     /// to flush by RAM usage instead of document count and use as large a RAM buffer as you can.
-    ///
-    /// <p>When this is set, the writer will flush whenever buffered documents and deletions use this
-    /// much RAM. Pass in {@link IndexWriterConfig#DISABLE_AUTO_FLUSH} to prevent triggering a flush
+    /// </para>
+    /// <para>
+    /// When this is set, the writer will flush whenever buffered documents and deletions use this
+    /// much RAM. Pass in <see cref="IndexWriterConfig.DISABLE_AUTO_FLUSH"/> to prevent triggering a flush
     /// due to RAM usage. Note that if flushing by document count is also enabled, then the flush will
     /// be triggered by whichever comes first.
-    ///
-    /// <p>The maximum RAM limit is inherently determined by the JVMs available memory. Yet, an {@link
-    /// IndexWriter} session can consume a significantly larger amount of memory than the given RAM
+    /// </para>
+    /// <para>
+    /// The maximum RAM limit is inherently determined by the JVMs available memory. Yet, an <see cref="IndexWriter"/> session can consume a significantly larger amount of memory than the given RAM
     /// limit since this limit is just an indicator when to flush memory resident documents to the
     /// Directory. Flushes are likely to happen concurrently while other threads adding documents to
     /// the writer. For application stability the available memory in the JVM should be significantly
     /// larger than the RAM buffer used for indexing.
-    ///
-    /// <p><b>NOTE</b>: the account of RAM usage for pending deletions is only approximate.
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: the account of RAM usage for pending deletions is only approximate.
     /// Specifically, if you delete by Query, Lucene currently has no way to measure the RAM usage of
     /// individual Queries so the accounting will under-estimate and you should compensate by either
     /// calling commit() or refresh() periodically yourself.
-    ///
-    /// <p><b>NOTE</b>: It's not guaranteed that all memory resident documents are flushed once this
-    /// limit is exceeded. Depending on the configured {@link FlushPolicy} only a subset of the
+    /// </para>
+    /// <para>
+    /// <b>NOTE</b>: It's not guaranteed that all memory resident documents are flushed once this
+    /// limit is exceeded. Depending on the configured <see cref="FlushPolicy"/> only a subset of the
     /// buffered documents are flushed and therefore only parts of the RAM buffer is released.
-    ///
-    /// <p>The default value is {@link IndexWriterConfig#DEFAULT_RAM_BUFFER_SIZE_MB}.
-    ///
-    /// <p>Takes effect immediately, but only the next time a document is added, updated or deleted.
+    /// </para>
+    /// <para>
+    /// The default value is <see cref="IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB"/>.
+    /// </para>
+    /// <para>
+    /// Takes effect immediately, but only the next time a document is added, updated or deleted.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if ramBufferSize is enabled but non-positive, or it disables
+    /// <exception cref="ArgumentException">if ramBufferSize is enabled but non-positive, or it disables
     ///     ramBufferSize when maxBufferedDocs is already disabled</exception>
-    /// <remarks>@seeIndexWriterConfig#setRAMPerThreadHardLimitMB(int)</remarks>
+    /// <seealso cref="IndexWriterConfig.SetRAMPerThreadHardLimitMB(int)"/>
     public virtual LiveIndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
     {
         lock (this)
@@ -201,7 +213,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the value set by {@link #setRAMBufferSizeMB(double)} if enabled.
+    /// Returns the value set by <see cref="SetRAMBufferSizeMB(double)"/> if enabled.
     /// </summary>
     public virtual double GetRAMBufferSizeMB()
     {
@@ -209,21 +221,26 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
+    /// <para>
     /// Determines the minimal number of documents required before the buffered in-memory documents are
     /// flushed as a new Segment. Large values generally give faster indexing.
-    ///
-    /// <p>When this is set, the writer will flush every maxBufferedDocs added documents. Pass in
-    /// {@link IndexWriterConfig#DISABLE_AUTO_FLUSH} to prevent triggering a flush due to number of
+    /// </para>
+    /// <para>
+    /// When this is set, the writer will flush every maxBufferedDocs added documents. Pass in
+    /// <see cref="IndexWriterConfig.DISABLE_AUTO_FLUSH"/> to prevent triggering a flush due to number of
     /// buffered documents. Note that if flushing by RAM usage is also enabled, then the flush will be
     /// triggered by whichever comes first.
-    ///
-    /// <p>Disabled by default (writer flushes by RAM usage).
-    ///
-    /// <p>Takes effect immediately, but only the next time a document is added, updated or deleted.
+    /// </para>
+    /// <para>
+    /// Disabled by default (writer flushes by RAM usage).
+    /// </para>
+    /// <para>
+    /// Takes effect immediately, but only the next time a document is added, updated or deleted.
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">if maxBufferedDocs is enabled but smaller than 2, or it
+    /// <exception cref="ArgumentException">if maxBufferedDocs is enabled but smaller than 2, or it
     ///     disables maxBufferedDocs when ramBufferSize is already disabled</exception>
-    /// <remarks>@see#setRAMBufferSizeMB(double)</remarks>
+    /// <seealso cref="SetRAMBufferSizeMB(double)"/>
     public virtual LiveIndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
     {
         lock (this)
@@ -246,20 +263,22 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the number of buffered added documents that will trigger a flush if enabled.
     /// </summary>
-    /// <remarks>@see#setMaxBufferedDocs(int)</remarks>
+    /// <seealso cref="SetMaxBufferedDocs(int)"/>
     public virtual int GetMaxBufferedDocs()
     {
         return maxBufferedDocs;
     }
 
     /// <summary>
-    /// Expert: {@link MergePolicy} is invoked whenever there are changes to the segments in the index.
-    /// Its role is to select which merges to do, if any, and return a {@link
-    /// MergePolicy.MergeSpecification} describing the merges. It also selects merges to do for
+    /// <para>
+    /// Expert: <see cref="MergePolicy"/> is invoked whenever there are changes to the segments in the index.
+    /// Its role is to select which merges to do, if any, and return a <see cref="Lucene.Index.MergePolicy.MergeSpecification"/> describing the merges. It also selects merges to do for
     /// forceMerge.
-    ///
-    /// <p>Takes effect on subsequent merge selections. Any merges in flight or any merges already
-    /// registered by the previous {@link MergePolicy} are not affected.
+    /// </para>
+    /// <para>
+    /// Takes effect on subsequent merge selections. Any merges in flight or any merges already
+    /// registered by the previous <see cref="MergePolicy"/> are not affected.
+    /// </para>
     /// </summary>
     public virtual LiveIndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
     {
@@ -273,9 +292,12 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Set the merged segment warmer. See {@link IndexReaderWarmer}.
-    ///
-    /// <p>Takes effect on the next merge.
+    /// <para>
+    /// Set the merged segment warmer. See <see cref="Lucene.Index.IndexWriter.IndexReaderWarmer"/>.
+    /// </para>
+    /// <para>
+    /// Takes effect on the next merge.
+    /// </para>
     /// </summary>
     public virtual LiveIndexWriterConfig SetMergedSegmentWarmer(IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
     {
@@ -284,7 +306,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the current merged segment warmer. See {@link IndexReaderWarmer}.
+    /// Returns the current merged segment warmer. See <see cref="Lucene.Index.IndexWriter.IndexReaderWarmer"/>.
     /// </summary>
     public virtual IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
     {
@@ -292,7 +314,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the {@link OpenMode} set by {@link IndexWriterConfig#setOpenMode(OpenMode)}.
+    /// Returns the <see cref="OpenMode"/> set by <see cref="IndexWriterConfig.SetOpenMode(IndexWriterConfig.OpenMode)"/>.
     /// </summary>
     public virtual IndexWriterConfig.OpenMode GetOpenMode()
     {
@@ -302,16 +324,14 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Return the compatibility version to use for this index.
     /// </summary>
-    /// <remarks>@seeIndexWriterConfig#setIndexCreatedVersionMajor</remarks>
+    /// <seealso cref="IndexWriterConfig.SetIndexCreatedVersionMajor"/>
     public virtual int GetIndexCreatedVersionMajor()
     {
         return createdVersionMajor;
     }
 
     /// <summary>
-    /// Returns the {@link IndexDeletionPolicy} specified in {@link
-    /// IndexWriterConfig#setIndexDeletionPolicy(IndexDeletionPolicy)} or the default {@link
-    /// KeepOnlyLastCommitDeletionPolicy}/
+    /// Returns the <see cref="IndexDeletionPolicy"/> specified in <see cref="IndexWriterConfig.SetIndexDeletionPolicy(IndexDeletionPolicy)"/> or the default <see cref="KeepOnlyLastCommitDeletionPolicy"/>/
     /// </summary>
     public virtual IndexDeletionPolicy GetIndexDeletionPolicy()
     {
@@ -319,8 +339,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the {@link IndexCommit} as specified in {@link
-    /// IndexWriterConfig#setIndexCommit(IndexCommit)} or the default, {@code null} which specifies to
+    /// Returns the <see cref="IndexCommit"/> as specified in <see cref="IndexWriterConfig.SetIndexCommit(IndexCommit)"/> or the default, <c>null</c> which specifies to
     /// open the latest index commit point.
     /// </summary>
     public virtual IndexCommit GetIndexCommit()
@@ -329,7 +348,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Expert: returns the {@link Similarity} implementation used by this {@link IndexWriter}.
+    /// Expert: returns the <see cref="Similarity"/> implementation used by this <see cref="IndexWriter"/>.
     /// </summary>
     public virtual Similarity GetSimilarity()
     {
@@ -337,8 +356,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the {@link MergeScheduler} that was set by {@link
-    /// IndexWriterConfig#setMergeScheduler(MergeScheduler)}.
+    /// Returns the <see cref="MergeScheduler"/> that was set by <see cref="IndexWriterConfig.SetMergeScheduler(MergeScheduler)"/>.
     /// </summary>
     public virtual MergeScheduler GetMergeScheduler()
     {
@@ -346,7 +364,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the current {@link Codec}.
+    /// Returns the current <see cref="Codec"/>.
     /// </summary>
     public virtual Codec GetCodec()
     {
@@ -356,15 +374,14 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the current MergePolicy in use by this writer.
     /// </summary>
-    /// <remarks>@seeIndexWriterConfig#setMergePolicy(MergePolicy)</remarks>
+    /// <seealso cref="IndexWriterConfig.SetMergePolicy(MergePolicy)"/>
     public virtual MergePolicy GetMergePolicy()
     {
         return mergePolicy;
     }
 
     /// <summary>
-    /// Returns {@code true} if {@link IndexWriter} should pool readers even if {@link
-    /// DirectoryReader#open(IndexWriter)} has not been called.
+    /// Returns <c>true</c> if <see cref="IndexWriter"/> should pool readers even if <see cref="DirectoryReader.Open(IndexWriter)"/> has not been called.
     /// </summary>
     public virtual bool GetReaderPooling()
     {
@@ -372,40 +389,41 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the max amount of memory each {@link DocumentsWriterPerThread} can consume until
+    /// Returns the max amount of memory each <see cref="DocumentsWriterPerThread"/> can consume until
     /// forcefully flushed.
     /// </summary>
-    /// <remarks>@seeIndexWriterConfig#setRAMPerThreadHardLimitMB(int)</remarks>
+    /// <seealso cref="IndexWriterConfig.SetRAMPerThreadHardLimitMB(int)"/>
     public virtual int GetRAMPerThreadHardLimitMB()
     {
         return perThreadHardLimitMB;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeIndexWriterConfig#setFlushPolicy(FlushPolicy)</remarks>
+    /// <seealso cref="IndexWriterConfig.SetFlushPolicy(FlushPolicy)"/>
     internal virtual FlushPolicy GetFlushPolicy()
     {
         return flushPolicy;
     }
 
     /// <summary>
-    /// Returns {@link InfoStream} used for debugging.
+    /// Returns <see cref="InfoStream"/> used for debugging.
     /// </summary>
-    /// <remarks>@seeIndexWriterConfig#setInfoStream(InfoStream)</remarks>
+    /// <seealso cref="IndexWriterConfig.SetInfoStream(InfoStream)"/>
     public virtual InfoStream GetInfoStream()
     {
         return infoStream;
     }
 
     /// <summary>
-    /// Sets if the {@link IndexWriter} should pack newly written segments in a compound file. Default
-    /// is <code>true</code>.
-    ///
-    /// <p>Use <code>false</code> for batch indexing with very large ram buffer settings.
-    ///
-    /// <p><b>Note: To control compound file usage during segment merges. More here: {@link
-    /// CompoundFormat}</b>.
+    /// <para>
+    /// Sets if the <see cref="IndexWriter"/> should pack newly written segments in a compound file. Default
+    /// is <c>true</c>.
+    /// </para>
+    /// <para>
+    /// Use <c>false</c> for batch indexing with very large ram buffer settings.
+    /// </para>
+    /// <para>
+    /// <b>Note: To control compound file usage during segment merges. More here: <see cref="CompoundFormat"/></b>.
+    /// </para>
     /// </summary>
     public virtual LiveIndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
     {
@@ -414,8 +432,8 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff the {@link IndexWriter} packs newly written segments in a
-    /// compound file. Default is <code>true</code>.
+    /// Returns <c>true</c> iff the <see cref="IndexWriter"/> packs newly written segments in a
+    /// compound file. Default is <c>true</c>.
     /// </summary>
     public virtual bool GetUseCompoundFile()
     {
@@ -424,16 +442,16 @@ public class LiveIndexWriterConfig
 
     /// <summary>
     /// Returns the maximum number of sparse doc-values overlays a field keeps before they are folded
-    /// into one, or {@code 0} if the feature is disabled.
+    /// into one, or <c>0</c> if the feature is disabled.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual int GetMaxDocValuesOverlays()
     {
         return maxDocValuesOverlays;
     }
 
     /// <summary>
-    /// Returns <code>true</code> if {@link IndexWriter#close()} should first commit before closing.
+    /// Returns <c>true</c> if <see cref="IndexWriter.Dispose()"/> should first commit before closing.
     /// </summary>
     public virtual bool GetCommitOnClose()
     {
@@ -441,7 +459,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Get the index-time {@link Sort} order, applied to all (flushed and merged) segments.
+    /// Get the index-time <see cref="Sort"/> order, applied to all (flushed and merged) segments.
     /// </summary>
     public virtual Sort GetIndexSort()
     {
@@ -457,8 +475,8 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns a comparator for sorting leaf readers. If not {@code null}, this comparator is used to
-    /// sort leaf readers within {@code DirectoryReader} opened from the {@code IndexWriter} of this
+    /// Returns a comparator for sorting leaf readers. If not <c>null</c>, this comparator is used to
+    /// sort leaf readers within <c>DirectoryReader</c> opened from the <c>IndexWriter</c> of this
     /// configuration.
     /// </summary>
     /// <returns>a comparator for sorting leaf readers</returns>
@@ -471,7 +489,7 @@ public class LiveIndexWriterConfig
     /// Expert: Returns if indexing threads check for pending flushes on update in order to help our
     /// flushing indexing buffers to disk
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual bool IsCheckPendingFlushOnUpdate()
     {
         return checkPendingFlushOnUpdate;
@@ -479,13 +497,12 @@ public class LiveIndexWriterConfig
 
     /// <summary>
     /// Expert: sets if indexing threads check for pending flushes on update in order to help our
-    /// flushing indexing buffers to disk. As a consequence, threads calling {@link
-    /// DirectoryReader#openIfChanged(DirectoryReader, IndexWriter)} or {@link IndexWriter#flush()}
+    /// flushing indexing buffers to disk. As a consequence, threads calling <see cref="DirectoryReader.OpenIfChanged(DirectoryReader, IndexWriter)"/> or <see cref="IndexWriter.Flush()"/>
     /// will be the only thread writing segments to disk unless flushes are falling behind. If indexing
     /// is stalled due to too many pending flushes indexing threads will help our writing pending
     /// segment flushes to disk.
     /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual LiveIndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
     {
         this.checkPendingFlushOnUpdate = checkPendingFlushOnUpdate;
@@ -493,8 +510,7 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the soft deletes field or <code>null</code> if soft-deletes are disabled. See {@link
-    /// IndexWriterConfig#setSoftDeletesField(String)} for details.
+    /// Returns the soft deletes field or <c>null</c> if soft-deletes are disabled. See <see cref="IndexWriterConfig.SetSoftDeletesField(string)"/> for details.
     /// </summary>
     public virtual string GetSoftDeletesField()
     {

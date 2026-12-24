@@ -3,6 +3,10 @@ using Lucene.Util.Hnsw;
 
 namespace Lucene.Util.Quantization;
 
+/// <summary>
+/// Quantized vector reader
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface QuantizedVectorsReader : IDisposable, Accountable
 {
     BaseQuantizedByteVectorValues GetQuantizedVectorValues(string fieldName);

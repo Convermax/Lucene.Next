@@ -4,6 +4,44 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Synonym;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="SynonymGraphFilter"/>.
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_synonym" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.WhitespaceTokenizerFactory"/&gt;
+///     &lt;filter class="solr.SynonymGraphFilterFactory" synonyms="synonyms.txt"
+///             format="solr" ignoreCase="false" expand="true"
+///             tokenizerFactory="solr.WhitespaceTokenizerFactory"
+///             [optional tokenizer factory parameters]/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// <para>
+/// An optional param name prefix of "tokenizerFactory." may be used for any init params that the
+/// SynonymGraphFilterFactory needs to pass to the specified TokenizerFactory. If the
+/// TokenizerFactory expects an init parameters with the same name as an init param used by the
+/// SynonymGraphFilterFactory, the prefix is mandatory.
+/// </para>
+/// <para>
+/// The optional <c>format</c> parameter controls how the synonyms will be parsed: It supports
+/// the short names of <c>solr</c> for <see cref="SolrSynonymParser"/> and <c>wordnet</c> for and <see cref="WordnetSynonymParser"/>, or your own <c>SynonymMap.Parser</c> class name. The default is <c>solr</c>. A custom <see cref="Lucene.Analysis.Synonym.SynonymMap.Parser"/> is expected to have a constructor taking:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>boolean dedup</c> - true if duplicates should be ignored, false otherwise</description></item>
+/// <item><description><c>boolean expand</c> - true if conflation groups should be expanded, false if they
+///       are one-directional</description></item>
+/// <item><description><c><see cref="Lucene.Analysis.Analyzer"/> analyzer</c> - an analyzer used for each raw synonym</description></item>
+/// </list>
+/// </summary>
+/// <remarks>
+/// <para>This API is experimental and might change in incompatible ways in the next release.</para>
+/// <para>Since: 6.4.0</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
+/// <seealso cref="SolrSynonymParser">SolrSynonymParser: default format</seealso>
 public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
     /// <summary>
@@ -120,7 +158,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
     }
 
     /// <summary>
-    /// Load synonyms with the given {@link SynonymMap.Parser} class.
+    /// Load synonyms with the given <see cref="Lucene.Analysis.Synonym.SynonymMap.Parser"/> class.
     /// </summary>
     protected virtual SynonymMap LoadSynonyms(ResourceLoader loader, string cname, bool dedup, Analyzer analyzer)
     {

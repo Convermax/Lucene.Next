@@ -3,22 +3,26 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Holder class for common parameters used during write.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SegmentWriteState
 {
     /// <summary>
-    /// {@link InfoStream} used for debugging messages.
+    /// <see cref="InfoStream"/> used for debugging messages.
     /// </summary>
     public readonly InfoStream infoStream;
     /// <summary>
-    /// {@link Directory} where this segment will be written to.
+    /// <see cref="Directory"/> where this segment will be written to.
     /// </summary>
     public readonly Directory directory;
     /// <summary>
-    /// {@link SegmentInfo} describing this segment.
+    /// <see cref="SegmentInfo"/> describing this segment.
     /// </summary>
     public readonly SegmentInfo segmentInfo;
     /// <summary>
-    /// {@link FieldInfos} describing all fields in this segment.
+    /// <see cref="FieldInfos"/> describing all fields in this segment.
     /// </summary>
     public readonly FieldInfos fieldInfos;
     /// <summary>
@@ -36,23 +40,24 @@ public class SegmentWriteState
     /// </summary>
     public readonly BufferedUpdates segUpdates;
     /// <summary>
-    /// {@link FixedBitSet} recording live documents; this is only set if there is one or more deleted
+    /// <see cref="FixedBitSet"/> recording live documents; this is only set if there is one or more deleted
     /// documents.
     /// </summary>
     public FixedBitSet liveDocs;
     /// <summary>
-    /// Unique suffix for any postings files written for this segment. {@link PerFieldPostingsFormat}
-    /// sets this for each of the postings formats it wraps. If you create a new {@link PostingsFormat}
-    /// then any files you write/read must be derived using this suffix (use {@link
-    /// IndexFileNames#segmentFileName(String,String,String)}).
-    ///
-    /// <p>Note: the suffix must be either empty, or be a textual suffix contain exactly two parts
+    /// <para>
+    /// Unique suffix for any postings files written for this segment. <see cref="Lucene.Codecs.PerField.PerFieldPostingsFormat"/>
+    /// sets this for each of the postings formats it wraps. If you create a new <see cref="Lucene.Codecs.PostingsFormat"/>
+    /// then any files you write/read must be derived using this suffix (use <see cref="IndexFileNames.SegmentFileName(string, string, string)"/>).
+    /// </para>
+    /// <para>
+    /// Note: the suffix must be either empty, or be a textual suffix contain exactly two parts
     /// (separated by underscore), or be a base36 generation.
+    /// </para>
     /// </summary>
     public readonly string segmentSuffix;
     /// <summary>
-    /// {@link IOContext} for all writes; you should pass this to {@link
-    /// Directory#createOutput(String,IOContext)}.
+    /// <see cref="IOContext"/> for all writes; you should pass this to <c>Directory.CreateOutput(string, IOContext)</c>.
     /// </summary>
     public readonly IOContext context;
     /// <summary>
@@ -65,10 +70,7 @@ public class SegmentWriteState
     /// <summary>
     /// Constructor which takes segment suffix.
     /// </summary>
-    /// <remarks>
-    /// @see#SegmentWriteState(InfoStream, Directory, SegmentInfo, FieldInfos, BufferedUpdates,
-    ///     IOContext)
-    /// </remarks>
+    /// <seealso cref="SegmentWriteState(InfoStream, Directory, SegmentInfo, FieldInfos, BufferedUpdates, IOContext)"/>
     public SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context, string segmentSuffix)
     {
         this.infoStream = infoStream;
@@ -83,7 +85,7 @@ public class SegmentWriteState
     }
 
     /// <summary>
-    /// Create a shallow copy of {@link SegmentWriteState} with a new {@link IOContext}.
+    /// Create a shallow copy of <see cref="Lucene.Index.SegmentWriteState"/> with a new <see cref="IOContext"/>.
     /// </summary>
     public SegmentWriteState(SegmentWriteState state, IOContext context)
     {
@@ -99,7 +101,7 @@ public class SegmentWriteState
     }
 
     /// <summary>
-    /// Create a shallow copy of {@link SegmentWriteState} with a new segment suffix.
+    /// Create a shallow copy of <see cref="Lucene.Index.SegmentWriteState"/> with a new segment suffix.
     /// </summary>
     public SegmentWriteState(SegmentWriteState state, string segmentSuffix)
     {

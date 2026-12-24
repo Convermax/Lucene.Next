@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 
+/// <summary>
+/// Node that represents <c>Intervals.Wildcard(BytesRef)</c>.
+/// </summary>
 public class Wildcard : IntervalFunction
 {
     private readonly string wildcard;

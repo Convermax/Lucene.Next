@@ -7,6 +7,11 @@ using static Lucene.Codecs.Hnsw.ScalarQuantizedVectorScorer;
 
 namespace Lucene.Codecs.Lucene99;
 
+/// <summary>
+/// Optimized scalar quantized implementation of <see cref="FlatVectorsScorer"/> for quantized vectors
+/// stored in the Lucene99 format.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     private readonly FlatVectorsScorer nonQuantizedDelegate;

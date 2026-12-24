@@ -1,5 +1,13 @@
 namespace Lucene.Analysis.Ro;
 
+/// <summary>
+/// <para>
+/// Normalizer for Romanian.
+/// </para>
+/// <para>
+/// Cedilla forms are normalized to forms with comma.
+/// </para>
+/// </summary>
 internal class RomanianNormalizer
 {
     internal const char CAPITAL_S_WITH_COMMA_BELOW = 'Ș';

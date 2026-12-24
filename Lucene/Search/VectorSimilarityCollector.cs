@@ -3,30 +3,51 @@ using static Lucene.Search.AbstractVectorSimilarityQuery;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Perform a similarity-based graph search to find all (approximate) vectors above a similarity
+/// threshold.
+/// </para>
+/// <para>
+/// The buffer for graph traversal is adaptive: starts with a high value, and decays towards
+/// scores of nodes traversed but not collected, with a provided factor. The decay factor should lie
+/// in <c>[0, 1]</c>; with higher values producing better recall using more graph exploration.
+/// </para>
+/// <para>
+/// Note: Some functions of this class deviate from <see cref="KnnCollector"/>, and should be used with
+/// queries that are aware of the differences (like <see cref="ByteVectorSimilarityQuery"/> and <see cref="FloatVectorSimilarityQuery"/>).
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>K()</c> does NOT provide a good estimate of the number of collected results.</description></item>
+/// <item><description><c>TopDocs()</c> does NOT return docs sorted in descending order of scores.</description></item>
+/// <item><description><c>Collect(int, float)</c> does NOT return true / false based on whether the document was
+///       collected.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 internal class VectorSimilarityCollector : AbstractKnnCollector
 {
     private readonly float resultSimilarity, decay;
     private readonly IList<ScoreDoc> scoreDocList;
     private float minCompetitiveSimilarity;
     /// <summary>
-    /// Perform a similarity-based graph search, using the default {@link KnnSearchStrategy} of
-    /// {@linkplain AbstractVectorSimilarityQuery#DEFAULT_STRATEGY similarity-threshold queries}.
+    /// Perform a similarity-based graph search, using the default <see cref="KnnSearchStrategy"/> of
+    /// <see cref="AbstractVectorSimilarityQuery.DEFAULT_STRATEGY">similarity-threshold queries</see>.
     /// </summary>
-    /// <param name = "resultSimilarity">similarity score for result collection.</param>
-    /// <param name = "decay">decay factor for graph traversal buffer.</param>
-    /// <param name = "visitLimit">limit on number of nodes to visit.</param>
+    /// <param name="resultSimilarity">similarity score for result collection.</param>
+    /// <param name="decay">decay factor for graph traversal buffer.</param>
+    /// <param name="visitLimit">limit on number of nodes to visit.</param>
     public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit) : this(resultSimilarity, decay, visitLimit, AbstractVectorSimilarityQuery.DEFAULT_STRATEGY)
     {
     }
 
     /// <summary>
-    /// Perform a similarity-based graph search, using a caller-supplied {@link KnnSearchStrategy}.
+    /// Perform a similarity-based graph search, using a caller-supplied <see cref="KnnSearchStrategy"/>.
     /// </summary>
-    /// <param name = "resultSimilarity">similarity score for result collection.</param>
-    /// <param name = "decay">decay factor for graph traversal buffer.</param>
-    /// <param name = "visitLimit">limit on number of nodes to visit.</param>
-    /// <param name = "searchStrategy">the {@link KnnSearchStrategy} to use during graph search. If {@code
-    ///     null}, the {@linkplain AbstractVectorSimilarityQuery#DEFAULT_STRATEGY default strategy} is
+    /// <param name="resultSimilarity">similarity score for result collection.</param>
+    /// <param name="decay">decay factor for graph traversal buffer.</param>
+    /// <param name="visitLimit">limit on number of nodes to visit.</param>
+    /// <param name="searchStrategy">the <see cref="KnnSearchStrategy"/> to use during graph search. If <c>null</c>, the <see cref="AbstractVectorSimilarityQuery.DEFAULT_STRATEGY">default strategy</see> is
     ///     used.</param>
     public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit, KnnSearchStrategy searchStrategy) : base(1, visitLimit, searchStrategy == null ? AbstractVectorSimilarityQuery.DEFAULT_STRATEGY : searchStrategy)
     {

@@ -5,6 +5,70 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.Memory;
 
+/// <summary>
+/// <para>
+/// FST-based term dict, using metadata as FST output.
+/// </para>
+/// <para>
+/// The FST directly holds the mapping between &lt;term, metadata&gt;.
+/// </para>
+/// <para>
+/// Term metadata consists of three parts: 1. term statistics: docFreq, totalTermFreq; 2.
+/// monotonic long[], e.g. the pointer to the postings list for that term; 3. generic byte[], e.g.
+/// other information need by postings reader.
+/// </para>
+/// <para>
+/// File:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>.tst</c>: Term Dictionary</description></item>
+/// </list>
+/// <para>
+/// <para><b>Term Dictionary</b></para>
+/// </para>
+/// <para>
+/// The .tst contains a list of FSTs, one for each field. The FST maps a term to its corresponding
+/// statistics (e.g. docfreq) and metadata (e.g. information for postings list reader like file
+/// pointer to postings list).
+/// </para>
+/// <para>
+/// Typically the metadata is separated into two parts:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Monotonical long array: Some metadata will always be ascending in order with the
+///       corresponding term. This part is used by FST to share outputs between arcs.</description></item>
+/// <item><description>Generic byte array: Used to store non-monotonic metadata.</description></item>
+/// </list>
+/// <para>
+/// File format:
+/// </para>
+/// <list type="bullet">
+/// <item><description>TermsDict(.tst) --&gt; Header, <i>PostingsHeader</i>, FieldSummary, DirOffset</description></item>
+/// <item><description>FieldSummary --&gt; NumFields, &lt;FieldNumber, NumTerms, SumTotalTermFreq?, SumDocFreq,
+///       DocCount, LongsSize, TermFST &gt;^NumFields</description></item>
+/// <item><description>TermFST --&gt; FST&lt;TermData&gt;</description></item>
+/// <item><description>TermData --&gt; Flag, BytesSize?, LongDelta^LongsSize?,
+///       Byte^BytesSize?, &lt; DocFreq[Same?], (TotalTermFreq-DocFreq) &gt; ?</description></item>
+/// <item><description>Header --&gt; <see cref="Lucene.Codecs.CodecUtil.WriteIndexHeader">IndexHeader</see></description></item>
+/// <item><description>DirOffset --&gt; Uint64</description></item>
+/// <item><description>DocFreq, LongsSize, BytesSize, NumFields, FieldNumber, DocCount --&gt; VInt</description></item>
+/// <item><description>TotalTermFreq, NumTerms, SumTotalTermFreq, SumDocFreq, LongDelta --&gt; VLong</description></item>
+/// </list>
+/// <para>
+/// Notes:
+/// </para>
+/// <list type="bullet">
+/// <item><description>The format of PostingsHeader and generic meta bytes are customized by the specific postings
+///       implementation: they contain arbitrary per-file data (such as parameters or versioning
+///       information), and per-term data (non-monotonic ones like pulsed postings data).</description></item>
+/// <item><description>The format of TermData is determined by FST, typically monotonic metadata will be dense
+///       around shallow arcs, while in deeper arcs only generic bytes and term statistics exist.</description></item>
+/// <item><description>The byte Flag is used to indicate which part of metadata exists on current arc. Specially
+///       the monotonic part is omitted when it is an array of 0s.</description></item>
+/// <item><description>Since LongsSize is per-field fixed, it is only written once in field summary.</description></item>
+/// </list>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class FSTTermsWriter : FieldsConsumer
 {
     internal static readonly string TERMS_EXTENSION = "tfp";

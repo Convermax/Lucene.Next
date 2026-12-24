@@ -1,5 +1,8 @@
 namespace Lucene.Index;
 
+/// <summary>
+/// <see cref="IndexReaderContext"/> for <see cref="LeafReader"/> instances.
+/// </summary>
 public sealed class LeafReaderContext : IndexReaderContext
 {
     /// <summary>
@@ -13,7 +16,7 @@ public sealed class LeafReaderContext : IndexReaderContext
     private readonly LeafReader reader;
     private readonly IList<LeafReaderContext> leaves;
     /// <summary>
-    /// Creates a new {@link LeafReaderContext}
+    /// Creates a new <see cref="Lucene.Index.LeafReaderContext"/>
     /// </summary>
     internal LeafReaderContext(CompositeReaderContext parent, LeafReader reader, int ord, int docBase, int leafOrd, int leafDocBase) : base(parent, ord, docBase)
     {

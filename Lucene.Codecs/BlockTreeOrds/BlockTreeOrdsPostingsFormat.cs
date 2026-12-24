@@ -5,30 +5,29 @@ using Lucene.Util;
 
 namespace Lucene.Codecs.BlockTreeOrds;
 
+/// <summary>
+/// Uses <see cref="OrdsBlockTreeTermsWriter"/> with <see cref="Lucene104PostingsWriter"/>.
+/// </summary>
 public class BlockTreeOrdsPostingsFormat : PostingsFormat
 {
     private readonly int minTermBlockSize;
     private readonly int maxTermBlockSize;
+    // NOTE: must be multiple of 64 because of PackedInts long-aligned encoding/decoding
     /// <summary>
     /// Fixed packed block size, number of integers encoded in a single packed block.
     /// </summary>
-     // NOTE: must be multiple of 64 because of PackedInts long-aligned encoding/decoding
     public static readonly int BLOCK_SIZE = 128;
     /// <summary>
-    /// Creates {@code Lucene41PostingsFormat} with default settings.
+    /// Creates <c>Lucene41PostingsFormat</c> with default settings.
     /// </summary>
     public BlockTreeOrdsPostingsFormat() : this(OrdsBlockTreeTermsWriter.DEFAULT_MIN_BLOCK_SIZE, OrdsBlockTreeTermsWriter.DEFAULT_MAX_BLOCK_SIZE)
     {
     }
 
     /// <summary>
-    /// Creates {@code Lucene41PostingsFormat} with custom values for {@code minBlockSize} and {@code
-    /// maxBlockSize} passed to block terms dictionary.
+    /// Creates <c>Lucene41PostingsFormat</c> with custom values for <c>minBlockSize</c> and <c>maxBlockSize</c> passed to block terms dictionary.
     /// </summary>
-    /// <remarks>
-    /// @see
-    ///     OrdsBlockTreeTermsWriter#OrdsBlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)
-    /// </remarks>
+    /// <remarks>See <c>OrdsBlockTreeTermsWriter.OrdsBlockTreeTermsWriter(SegmentWriteState, PostingsWriterBase, int, int)</c></remarks>
     public BlockTreeOrdsPostingsFormat(int minTermBlockSize, int maxTermBlockSize) : base("BlockTreeOrds")
     {
         this.minTermBlockSize = minTermBlockSize;

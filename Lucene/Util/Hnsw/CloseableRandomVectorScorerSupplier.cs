@@ -1,5 +1,15 @@
 namespace Lucene.Util.Hnsw;
 
+/// <summary>
+/// <para>
+/// A supplier that creates <see cref="UpdateableRandomVectorScorer"/> from an ordinal. Caller should be
+/// sure to close after use
+/// </para>
+/// <para>
+/// NOTE: the <c>Copy()</c> returned <see cref="RandomVectorScorerSupplier"/> is not necessarily
+/// closeable
+/// </para>
+/// </summary>
 public interface CloseableRandomVectorScorerSupplier : IDisposable, RandomVectorScorerSupplier
 {
     int TotalVectorCount();

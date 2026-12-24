@@ -2,13 +2,21 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Class to encode java's UTF16 char[] into UTF8 byte[] without always allocating a new byte[] as
+/// String.getBytes(StandardCharsets.UTF_8) does.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class UnicodeUtil
 {
     /// <summary>
+    /// <para>
     /// A binary term consisting of a number of 0xff bytes, likely to be bigger than other terms (e.g.
     /// collation keys) one would normally encounter, and definitely bigger than any UTF-8 terms.
-    ///
-    /// <p>WARNING: This is not a valid UTF8 Term
+    /// </para>
+    /// <para>
+    /// WARNING: This is not a valid UTF8 Term
+    /// </para>
     /// </summary>
     public static readonly BytesRef BIG_TERM = new BytesRef(Enumerable.Repeat(byte.MaxValue, 10).ToArray());
     // TODO this is unrelated here find a better place for it
@@ -101,11 +109,14 @@ public sealed class UnicodeUtil
     }
 
     /// <summary>
+    /// <para>
     /// Encode characters from this String, starting at offset for length characters. Output to the
-    /// destination array will begin at {@code outOffset}. It is the responsibility of the caller to
+    /// destination array will begin at <c>outOffset</c>. It is the responsibility of the caller to
     /// make sure that the destination array is large enough.
-    ///
-    /// <p>note this method returns the final output offset (outOffset + number of bytes written)
+    /// </para>
+    /// <para>
+    /// note this method returns the final output offset (outOffset + number of bytes written)
+    /// </para>
     /// </summary>
     public static int UTF16toUTF8(string s, int offset, int length, byte[] @out, int outOffset)
     {
@@ -260,13 +271,16 @@ public sealed class UnicodeUtil
     }
 
     /// <summary>
+    /// <para>
     /// Returns the number of code points in this UTF8 sequence.
-    ///
-    /// <p>This method assumes valid UTF8 input. This method <strong>does not perform</strong> full
+    /// </para>
+    /// <para>
+    /// This method assumes valid UTF8 input. This method <b>does not perform</b> full
     /// UTF8 validation, it will check only the first byte of each codepoint (for multi-byte sequences
     /// any bytes after the head are skipped).
+    /// </para>
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">If invalid codepoint header byte occurs or the content is
+    /// <exception cref="ArgumentException">If invalid codepoint header byte occurs or the content is
     ///     prematurely truncated.</exception>
     public static int CodePointCount(BytesRef utf8)
     {
@@ -315,12 +329,12 @@ public sealed class UnicodeUtil
     }
 
     /// <summary>
-    /// This method assumes valid UTF8 input. This method <strong>does not perform</strong> full UTF8
+    /// This method assumes valid UTF8 input. This method <b>does not perform</b> full UTF8
     /// validation, it will check only the first byte of each codepoint (for multi-byte sequences any
     /// bytes after the head are skipped). It is the responsibility of the caller to make sure that the
     /// destination array is large enough.
     /// </summary>
-    /// <exception cref = "IllegalArgumentException">If invalid codepoint header byte occurs or the content is
+    /// <exception cref="ArgumentException">If invalid codepoint header byte occurs or the content is
     ///     prematurely truncated.</exception>
     public static int UTF8toUTF32(BytesRef utf8, int[] ints)
     {
@@ -341,9 +355,9 @@ public sealed class UnicodeUtil
     }
 
     /// <summary>
-    /// Computes the codepoint and codepoint length (in bytes) of the specified {@code offset} in the
-    /// provided {@code utf8} byte array, assuming UTF8 encoding. As with other related methods in this
-    /// class, this assumes valid UTF8 input and <strong>does not perform</strong> full UTF8
+    /// Computes the codepoint and codepoint length (in bytes) of the specified <c>offset</c> in the
+    /// provided <c>utf8</c> byte array, assuming UTF8 encoding. As with other related methods in this
+    /// class, this assumes valid UTF8 input and <b>does not perform</b> full UTF8
     /// validation. Passing invalid UTF8 or a position that is not a valid header byte position may
     /// result in undefined behavior. This makes no attempt to synchronize or validate.
     /// </summary>
@@ -427,12 +441,12 @@ public sealed class UnicodeUtil
     /// <summary>
     /// Cover JDK 1.5 API. Create a String from an array of codePoints.
     /// </summary>
-    /// <param name = "codePoints">The code array</param>
-    /// <param name = "offset">The start of the text in the code point array</param>
-    /// <param name = "count">The number of code points</param>
+    /// <param name="codePoints">The code array</param>
+    /// <param name="offset">The start of the text in the code point array</param>
+    /// <param name="count">The number of code points</param>
     /// <returns>a String representing the code points between offset and count</returns>
-    /// <exception cref = "IllegalArgumentException">If an invalid code point is encountered</exception>
-    /// <exception cref = "IndexOutOfRangeException">If the offset or count are out of bounds.</exception>
+    /// <exception cref="ArgumentException">If an invalid code point is encountered</exception>
+    /// <exception cref="IndexOutOfRangeException">If the offset or count are out of bounds.</exception>
     public static string NewString(int[] codePoints, int offset, int count)
     {
         if (count < 0)
@@ -526,15 +540,18 @@ public sealed class UnicodeUtil
         return sb.ToString();
     }
 
+    // TODO: broken if chars.offset != 0
     /// <summary>
+    /// <para>
     /// Interprets the given byte array as UTF-8 and converts to UTF-16. It is the responsibility of
     /// the caller to make sure that the destination array is large enough.
-    ///
-    /// <p>NOTE: Full characters are read, even if this reads past the length passed (and can result in
+    /// </para>
+    /// <para>
+    /// NOTE: Full characters are read, even if this reads past the length passed (and can result in
     /// an ArrayOutOfBoundsException if invalid UTF-8 is passed). Explicit checks for valid UTF-8 are
     /// not performed.
+    /// </para>
     /// </summary>
-     // TODO: broken if chars.offset != 0
     public static int UTF8toUTF16(byte[] utf8, int offset, int length, char[] @out)
     {
         int out_offset = 0;
@@ -588,16 +605,16 @@ public sealed class UnicodeUtil
     }
 
     /// <summary>
-    /// Utility method for {@link #UTF8toUTF16(byte[], int, int, char[])}
+    /// Utility method for <see cref="UTF8toUTF16(byte[], int, int, char[])"/>
     /// </summary>
-    /// <remarks>@see#UTF8toUTF16(byte[], int, int, char[])</remarks>
+    /// <seealso cref="UTF8toUTF16(byte[], int, int, char[])"/>
     public static int UTF8toUTF16(BytesRef bytesRef, char[] chars)
     {
         return UTF8toUTF16(bytesRef.bytes, bytesRef.offset, bytesRef.length, chars);
     }
 
     /// <summary>
-    /// Returns the Unicode simple case folding of {@code codepoint}.
+    /// Returns the Unicode simple case folding of <c>codepoint</c>.
     /// </summary>
     public static int FoldCase(int codepoint)
     {

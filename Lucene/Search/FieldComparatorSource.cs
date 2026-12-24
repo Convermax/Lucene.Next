@@ -1,5 +1,9 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// Provides a <c>FieldComparator</c> for custom field sorting.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public interface FieldComparatorSource
 {
     /// <summary>

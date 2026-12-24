@@ -3,6 +3,12 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
+/// <summary>
+/// A structure similar to <c>Lucene.Util.BytesRefHash</c>, but specialized for sorted
+/// char sequences used for Hunspell flags. It deduplicates flag sequences, gives them unique ids,
+/// stores the sequences in a contiguous char[] (via <c>Finish()</c> and allows to query presence
+/// of the flags later via <see cref="Lucene.Analysis.Hunspell.FlagEnumerator.Lookup.HasFlag"/>.
+/// </summary>
 internal class FlagEnumerator
 {
     private readonly StringBuilder builder = new StringBuilder();

@@ -2,6 +2,18 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.NGram;
 
+/// <summary>
+/// <para>
+/// Tokenizes the given token into n-grams of given size(s).
+/// </para>
+/// <para>
+/// This <see cref="Lucene.Analysis.TokenFilter"/> create n-grams from the beginning edge of a input token.
+/// </para>
+/// <para>
+/// As of Lucene 4.4, this filter handles correctly supplementary
+/// characters.
+/// </para>
+/// </summary>
 public sealed class EdgeNGramTokenFilter : TokenFilter
 {
     public static readonly bool DEFAULT_PRESERVE_ORIGINAL = false;
@@ -21,10 +33,10 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     /// lengths &gt;= minGram and &lt;= maxGram. Will optionally preserve the original term when its
     /// length is outside of the defined range.
     /// </summary>
-    /// <param name = "input">{@link TokenStream} holding the input to be tokenized</param>
-    /// <param name = "minGram">the minimum length of the generated n-grams</param>
-    /// <param name = "maxGram">the maximum length of the generated n-grams</param>
-    /// <param name = "preserveOriginal">Whether or not to keep the original term when it is outside the min/max
+    /// <param name="input"><see cref="Lucene.Analysis.TokenStream"/> holding the input to be tokenized</param>
+    /// <param name="minGram">the minimum length of the generated n-grams</param>
+    /// <param name="maxGram">the maximum length of the generated n-grams</param>
+    /// <param name="preserveOriginal">Whether or not to keep the original term when it is outside the min/max
     ///     size range.</param>
     public EdgeNGramTokenFilter(TokenStream input, int minGram, int maxGram, bool preserveOriginal) : base(input)
     {
@@ -48,8 +60,8 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     /// <summary>
     /// Creates an EdgeNGramTokenFilter that produces edge n-grams of the given size.
     /// </summary>
-    /// <param name = "input">{@link TokenStream} holding the input to be tokenized</param>
-    /// <param name = "gramSize">the n-gram size to generate.</param>
+    /// <param name="input"><see cref="Lucene.Analysis.TokenStream"/> holding the input to be tokenized</param>
+    /// <param name="gramSize">the n-gram size to generate.</param>
     public EdgeNGramTokenFilter(TokenStream input, int gramSize) : this(input, gramSize, gramSize, DEFAULT_PRESERVE_ORIGINAL)
     {
     }

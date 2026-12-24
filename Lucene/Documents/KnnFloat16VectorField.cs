@@ -7,13 +7,12 @@ namespace Lucene.Documents;
 /// A field that contains a single float16 numeric vector (or none) for each document. Vectors are
 /// dense - that is, every dimension of a vector contains an explicit value, stored packed into an
 /// array (of type short[]) whose length is the vector dimension. Values can be retrieved using
-/// {@link Float16VectorValues}, which is a forward-only docID-based iterator and also offers
-/// random-access by dense ordinal (not docId). {@link VectorSimilarityFunction} may be used to
-/// compare vectors at query time (for example as part of result ranking). A {@link
-/// KnnFloat16VectorField} is associated with a search similarity function defining the metric used
+/// <see cref="Float16VectorValues"/>, which is a forward-only docID-based iterator and also offers
+/// random-access by dense ordinal (not docId). <see cref="VectorSimilarityFunction"/> may be used to
+/// compare vectors at query time (for example as part of result ranking). A <see cref="KnnFloat16VectorField"/> is associated with a search similarity function defining the metric used
 /// for nearest-neighbor search among vectors of that field.
 /// </summary>
-/// <remarks>@lucene.experimental</remarks>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class KnnFloat16VectorField : Field
 {
     private static FieldType CreateType(short[] v, VectorSimilarityFunction similarityFunction)
@@ -44,10 +43,10 @@ public class KnnFloat16VectorField : Field
     /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
     /// no value. Vectors of a single field share the same dimension and similarity function.
     /// </summary>
-    /// <param name = "name">field name</param>
-    /// <param name = "vector">value</param>
-    /// <param name = "similarityFunction">a function defining vector proximity.</param>
-    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty</exception>
+    /// <param name="name">field name</param>
+    /// <param name="vector">value</param>
+    /// <param name="similarityFunction">a function defining vector proximity.</param>
+    /// <exception cref="ArgumentException">if any parameter is null, or the vector is empty</exception>
     public KnnFloat16VectorField(string name, short[] vector, VectorSimilarityFunction similarityFunction) : base(name, CreateType(vector, similarityFunction))
     {
         fieldsData = VectorUtil.CheckFiniteFloat16(vector); // null check done above

@@ -4,6 +4,11 @@ using static Lucene.Misc.Index.AbstractBPReorderer;
 
 namespace Lucene.Misc.Index;
 
+/// <summary>
+/// A merge policy that reorders merged segments according to a <see cref="BPIndexReorderer"/>. When
+/// reordering doesn't have enough RAM, it simply skips reordering in order not to fail the merge. So
+/// make sure to give enough RAM to your <see cref="BPIndexReorderer"/> via <c>BPIndexReorderer.SetRAMBudgetMB(double)</c>.
+/// </summary>
 public sealed class BPReorderingMergePolicy : FilterMergePolicy
 {
     /// <summary>
@@ -14,17 +19,20 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     private int minNaturalMergeNumDocs = 1;
     private float minNaturalMergeRatioFromBiggestSegment = 0F;
     /// <summary>
+    /// <para>
     /// Sole constructor. It takes the merge policy that should be used to compute merges, and will
     /// then reorder doc IDs from all merges above the configured minimum doc count, as well as all
     /// forced merges.
-    ///
-    /// <p>If you wish to only run reordering upon forced merges, pass {@link Integer#MAX_VALUE} as a
-    /// {@code minNaturalMergeNumDocs}. Otherwise a default value of {@code 2^18 = 262,144} is
+    /// </para>
+    /// <para>
+    /// If you wish to only run reordering upon forced merges, pass <c>int.MAX_VALUE</c> as a
+    /// <c>minNaturalMergeNumDocs</c>. Otherwise a default value of <c>2^18 = 262,144</c> is
     /// suggested. This should help retain merging optimizations on small merges while reordering the
     /// larger segments that are important for good search performance.
+    /// </para>
     /// </summary>
-    /// <param name = "in">the merge policy to use to compute merges</param>
-    /// <param name = "reorderer">the {@link BPIndexReorderer} to use to renumber doc IDs</param>
+    /// <param name="in">the merge policy to use to compute merges</param>
+    /// <param name="reorderer">the <see cref="BPIndexReorderer"/> to use to renumber doc IDs</param>
     public BPReorderingMergePolicy(MergePolicy @in, IndexReorderer reorderer) : base(@in)
     {
         this.reorderer = reorderer;

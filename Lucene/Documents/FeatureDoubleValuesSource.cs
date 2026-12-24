@@ -4,17 +4,21 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// A <see cref="DoubleValuesSource"/> instance which can be used to read the values of a feature from a
+/// <see cref="FeatureField"/> for documents.
+/// </summary>
 internal class FeatureDoubleValuesSource : DoubleValuesSource
 {
     private readonly BytesRef featureName;
     private readonly string field;
     /// <summary>
-    /// Creates a {@link DoubleValuesSource} instance which can be used to read the values of a feature
-    /// from the a {@link FeatureField} for documents.
+    /// Creates a <see cref="DoubleValuesSource"/> instance which can be used to read the values of a feature
+    /// from the a <see cref="FeatureField"/> for documents.
     /// </summary>
-    /// <param name = "field">field name. Must not be null.</param>
-    /// <param name = "featureName">feature name. Must not be null.</param>
-    /// <exception cref = "NullPointerException">if {@code field} or {@code featureName} is null.</exception>
+    /// <param name="field">field name. Must not be null.</param>
+    /// <param name="featureName">feature name. Must not be null.</param>
+    /// <exception cref="NullReferenceException">if <c>field</c> or <c>featureName</c> is null.</exception>
     public FeatureDoubleValuesSource(string field, string featureName)
     {
         this.field = Objects.RequireNonNull(field);

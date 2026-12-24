@@ -5,6 +5,25 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Codecs.Memory;
 
+/// <summary>
+/// <para>
+/// Wraps <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat"/> format for on-disk storage, but then at read time loads and
+/// stores all terms and postings directly in RAM as byte[], int[].
+/// </para>
+/// <para>
+/// <b>WARNING</b>: This is exceptionally RAM intensive: it makes no effort to compress the
+/// postings data, storing terms as separate byte[] and postings as separate int[], but as a result
+/// it gives substantial increase in search performance.
+/// </para>
+/// <para>
+/// This postings format supports <c>TermsEnum.Ord</c> and <c>TermsEnum.SeekExact(long)</c>.
+/// </para>
+/// <para>
+/// Because this holds all term bytes as a single byte[], you cannot have more than 2.1GB worth of
+/// term bytes in a single segment.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class DirectPostingsFormat : PostingsFormat
 {
     private readonly int minSkipCount;

@@ -2,6 +2,17 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
+/// <summary>
+/// <para>
+/// Represents the outputs for an FST, providing the basic algebra required for building and
+/// traversing the FST.
+/// </para>
+/// <para>
+/// Note that any operation that returns NO_OUTPUT must return the same singleton object from
+/// <c>GetNoOutput</c>.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class Outputs<T>
 {
     // TODO: maybe change this API to allow for re-use of the
@@ -21,12 +32,11 @@ public abstract class Outputs<T>
     /// </summary>
     public abstract T Add(T prefix, T output);
     /// <summary>
-    /// Encode an output value into a {@link DataOutput}.
+    /// Encode an output value into a <see cref="DataOutput"/>.
     /// </summary>
     public abstract void Write(T output, DataOutput @out);
     /// <summary>
-    /// Encode an final node output value into a {@link DataOutput}. By default this just calls {@link
-    /// #write(Object, DataOutput)}.
+    /// Encode an final node output value into a <see cref="DataOutput"/>. By default this just calls <see cref="Write(T, DataOutput)"/>.
     /// </summary>
     public virtual void WriteFinalOutput(T output, DataOutput @out)
     {
@@ -34,11 +44,11 @@ public abstract class Outputs<T>
     }
 
     /// <summary>
-    /// Decode an output value previously written with {@link #write(Object, DataOutput)}.
+    /// Decode an output value previously written with <see cref="Write(T, DataOutput)"/>.
     /// </summary>
     public abstract T Read(DataInput @in);
     /// <summary>
-    /// Skip the output; defaults to just calling {@link #read} and discarding the result.
+    /// Skip the output; defaults to just calling <see cref="Read"/> and discarding the result.
     /// </summary>
     public virtual void SkipOutput(DataInput @in)
     {
@@ -46,8 +56,8 @@ public abstract class Outputs<T>
     }
 
     /// <summary>
-    /// Decode an output value previously written with {@link #writeFinalOutput(Object, DataOutput)}.
-    /// By default this just calls {@link #read(DataInput)}.
+    /// Decode an output value previously written with <see cref="WriteFinalOutput(T, DataOutput)"/>.
+    /// By default this just calls <see cref="Read(DataInput)"/>.
     /// </summary>
     public virtual T ReadFinalOutput(DataInput @in)
     {
@@ -55,8 +65,8 @@ public abstract class Outputs<T>
     }
 
     /// <summary>
-    /// Skip the output previously written with {@link #writeFinalOutput}; defaults to just calling
-    /// {@link #readFinalOutput} and discarding the result.
+    /// Skip the output previously written with <see cref="WriteFinalOutput"/>; defaults to just calling
+    /// <see cref="ReadFinalOutput"/> and discarding the result.
     /// </summary>
     public virtual void SkipFinalOutput(DataInput @in)
     {
@@ -77,6 +87,6 @@ public abstract class Outputs<T>
     /// <summary>
     /// Return memory usage for the provided output.
     /// </summary>
-    /// <remarks>@seeAccountable</remarks>
+    /// <seealso cref="Lucene.Util.Accountable"/>
     public abstract long RamBytesUsed(T output);
 }

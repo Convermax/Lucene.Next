@@ -6,6 +6,11 @@ using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// Compute maximum scores based on <see cref="Impacts"/> and keep them in a cache in order not to run
+/// expensive similarity score computations multiple times on the same data.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class MaxScoreCache
 {
     private readonly ImpactsSource impactsSource;
@@ -27,10 +32,9 @@ public sealed class MaxScoreCache
     }
 
     /// <summary>
-    /// Implement the contract of {@link Scorer#advanceShallow(int)} based on the wrapped {@link
-    /// ImpactsSource}.
+    /// Implement the contract of <see cref="Scorer.AdvanceShallow(int)"/> based on the wrapped <see cref="ImpactsSource"/>.
     /// </summary>
-    /// <remarks>@seeScorer#advanceShallow(int)</remarks>
+    /// <seealso cref="Scorer.AdvanceShallow(int)"/>
     public int AdvanceShallow(int target)
     {
         impactsSource.AdvanceShallow(target);
@@ -75,7 +79,7 @@ public sealed class MaxScoreCache
     /// <summary>
     /// Return the maximum score up to upTo included.
     /// </summary>
-    /// <remarks>@seeScorer#getMaxScore(int)</remarks>
+    /// <seealso cref="Scorer.GetMaxScore(int)"/>
     public float GetMaxScore(int upTo)
     {
         int level = GetLevel(upTo);
@@ -88,7 +92,7 @@ public sealed class MaxScoreCache
     }
 
     /// <summary>
-    /// Return the first level that includes all doc IDs up to {@code upTo}, or -1 if there is no such
+    /// Return the first level that includes all doc IDs up to <c>upTo</c>, or -1 if there is no such
     /// level.
     /// </summary>
     private int GetLevel(int upTo)
@@ -112,7 +116,7 @@ public sealed class MaxScoreCache
     }
 
     /// <summary>
-    /// Return the maximum score for the given {@code level}.
+    /// Return the maximum score for the given <c>level</c>.
     /// </summary>
     private float GetMaxScoreForLevel(int level)
     {
@@ -131,7 +135,7 @@ public sealed class MaxScoreCache
     }
 
     /// <summary>
-    /// Return the maximum level at which scores are all less than {@code minScore}, or -1 if none.
+    /// Return the maximum level at which scores are all less than <c>minScore</c>, or -1 if none.
     /// </summary>
     private int GetSkipLevel(Impacts impacts, float minScore)
     {
@@ -148,8 +152,7 @@ public sealed class MaxScoreCache
     }
 
     /// <summary>
-    /// Return the an inclusive upper bound of documents that all have a score that is less than {@code
-    /// minScore}, or {@code -1} if the current document may be competitive.
+    /// Return the an inclusive upper bound of documents that all have a score that is less than <c>minScore</c>, or <c>-1</c> if the current document may be competitive.
     /// </summary>
     internal int GetSkipUpTo(float minScore)
     {

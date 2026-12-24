@@ -2,6 +2,11 @@ using Lucene.Index;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// This is a <see cref="PhraseQuery"/> which is optimized for n-gram phrase query. For example, when you
+/// query "ABCD" on a 2-gram field, you may want to use NGramPhraseQuery rather than <see cref="PhraseQuery"/>, because NGramPhraseQuery will <see cref="Query.Rewrite(IndexSearcher)"/> the query to
+/// "AB/0 CD/2", while <see cref="PhraseQuery"/> will query "AB/0 BC/1 CD/2" (where term/position).
+/// </summary>
 public class NGramPhraseQuery : Query
 {
     private readonly int n;

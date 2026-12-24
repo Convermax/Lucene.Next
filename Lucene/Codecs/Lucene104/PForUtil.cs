@@ -4,6 +4,9 @@ using Lucene.Util.Packed;
 
 namespace Lucene.Codecs.Lucene104;
 
+/// <summary>
+/// Utility class to encode sequences of 256 small positive integers.
+/// </summary>
 internal sealed class PForUtil
 {
     private static readonly int MAX_EXCEPTIONS = 7;
@@ -33,7 +36,7 @@ internal sealed class PForUtil
     }
 
     /// <summary>
-    /// Encode 256 integers from {@code ints} into {@code out}.
+    /// Encode 256 integers from <c>ints</c> into <c>out</c>.
     /// </summary>
     internal void Encode(int[] ints, DataOutput @out)
     {
@@ -106,7 +109,7 @@ internal sealed class PForUtil
     }
 
     /// <summary>
-    /// Decode 256 integers into {@code ints}.
+    /// Decode 256 integers into <c>ints</c>.
     /// </summary>
     internal void Decode(PostingDecodingUtil pdu, int[] ints)
     {

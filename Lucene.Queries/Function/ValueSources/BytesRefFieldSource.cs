@@ -5,6 +5,9 @@ using Lucene.Util.Mutable;
 
 namespace Lucene.Queries.Function.ValueSources;
 
+/// <summary>
+/// An implementation for retrieving <see cref="Lucene.Queries.Function.FunctionValues"/> instances for string based fields.
+/// </summary>
 public class BytesRefFieldSource : FieldCacheSource
 {
     public BytesRefFieldSource(string field) : base(field)

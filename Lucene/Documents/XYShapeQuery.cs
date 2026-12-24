@@ -6,6 +6,16 @@ using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Documents;
 
+/// <summary>
+/// <para>
+/// Finds all previously indexed cartesian shapes that comply the given <see cref="QueryRelation"/> with
+/// the specified array of <see cref="XYGeometry"/>.
+/// </para>
+/// <para>
+/// The field must be indexed using <see cref="XYShape.CreateIndexableFields(string, XYLine)"/> added per document.
+/// </para>
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 internal sealed class XYShapeQuery : SpatialQuery
 {
     /// <summary>

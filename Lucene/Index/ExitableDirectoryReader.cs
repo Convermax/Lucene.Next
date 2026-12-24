@@ -5,6 +5,12 @@ using Lucene.Util.Automaton;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// The <see cref="ExitableDirectoryReader"/> wraps a real index <see cref="DirectoryReader"/> and allows for a
+/// <see cref="QueryTimeout"/> implementation object to be checked periodically to see if the thread should
+/// exit or not. If <c>QueryTimeout.ShouldExit()</c> returns true, an <see cref="Lucene.Index.ExitableDirectoryReader.ExitingReaderException"/>
+/// is thrown.
+/// </summary>
 public class ExitableDirectoryReader : FilterDirectoryReader
 {
     private readonly QueryTimeout queryTimeout;
@@ -574,10 +580,10 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         }
 
         /// <summary>
-        /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-        /// if {@link Thread#interrupted()} returns true.
+        /// Throws <see cref="Lucene.Index.ExitableDirectoryReader.ExitingReaderException"/> if <c>QueryTimeout.ShouldExit()</c> returns true, or
+        /// if <c>ThreadWrapper.Interrupted()</c> returns true.
         /// </summary>
-        /// <param name = "in">underneath docValues</param>
+        /// <param name="in">underneath docValues</param>
         private void CheckAndThrow(DocIdSetIterator @in)
         {
             if (queryTimeout())
@@ -837,8 +843,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         }
 
         /// <summary>
-        /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-        /// if {@link Thread#interrupted()} returns true.
+        /// Throws <see cref="Lucene.Index.ExitableDirectoryReader.ExitingReaderException"/> if <c>QueryTimeout.ShouldExit()</c> returns true, or
+        /// if <c>ThreadWrapper.Interrupted()</c> returns true.
         /// </summary>
         private void CheckAndThrow()
         {
@@ -918,8 +924,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         }
 
         /// <summary>
-        /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-        /// if {@link Thread#interrupted()} returns true.
+        /// Throws <see cref="Lucene.Index.ExitableDirectoryReader.ExitingReaderException"/> if <c>QueryTimeout.ShouldExit()</c> returns true, or
+        /// if <c>ThreadWrapper.Interrupted()</c> returns true.
         /// </summary>
         private void CheckAndThrowWithSampling()
         {
@@ -1019,8 +1025,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         }
 
         /// <summary>
-        /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-        /// if {@link Thread#interrupted()} returns true.
+        /// Throws <see cref="Lucene.Index.ExitableDirectoryReader.ExitingReaderException"/> if <c>QueryTimeout.ShouldExit()</c> returns true, or
+        /// if <c>ThreadWrapper.Interrupted()</c> returns true.
         /// </summary>
         private void CheckAndThrowWithSampling()
         {
@@ -1124,8 +1130,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         }
 
         /// <summary>
-        /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-        /// if {@link Thread#interrupted()} returns true.
+        /// Throws <see cref="Lucene.Index.ExitableDirectoryReader.ExitingReaderException"/> if <c>QueryTimeout.ShouldExit()</c> returns true, or
+        /// if <c>ThreadWrapper.Interrupted()</c> returns true.
         /// </summary>
         private void CheckTimeoutWithSampling()
         {
@@ -1168,7 +1174,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
     /// <summary>
     /// Wraps a provided DirectoryReader. Note that for convenience, the returned reader can be used
-    /// normally (e.g. passed to {@link DirectoryReader#openIfChanged(DirectoryReader)}) and so on.
+    /// normally (e.g. passed to <see cref="Lucene.Index.DirectoryReader.OpenIfChanged(DirectoryReader)"/>) and so on.
     /// </summary>
     public static DirectoryReader Wrap(DirectoryReader @in, QueryTimeout queryTimeout)
     {

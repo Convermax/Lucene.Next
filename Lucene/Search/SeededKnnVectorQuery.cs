@@ -4,6 +4,19 @@ using Lucene.Search.Knn;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// This is a version of knn vector query that provides a query seed to initiate the vector search.
+/// NOTE: The underlying format is free to ignore the provided seed
+/// </para>
+/// <para>
+/// See <see href="https://dl.acm.org/doi/10.1145/3539618.3591715">"Lexically-Accelerated Dense
+/// Retrieval"</see> (Kulkarni, Hrishikesh and MacAvaney, Sean and Goharian, Nazli and Frieder, Ophir).
+/// In SIGIR '23: Proceedings of the 46th International ACM SIGIR Conference on Research and
+/// Development in Information Retrieval Pages 152 - 162
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 {
     internal readonly Query seed;
@@ -15,7 +28,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
     /// <param name = "knnQuery">the knn query to be seeded</param>
     /// <param name = "seed">a query seed to initiate the vector format search</param>
     /// <returns>a new SeededKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static SeededKnnVectorQuery FromFloatQuery(KnnFloatVectorQuery knnQuery, Query seed)
     {
         return new SeededKnnVectorQuery(knnQuery, seed, null);
@@ -27,7 +40,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
     /// <param name = "knnQuery">the knn query to be seeded</param>
     /// <param name = "seed">a query seed to initiate the vector format search</param>
     /// <returns>a new SeededKnnVectorQuery instance</returns>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static SeededKnnVectorQuery FromByteQuery(KnnByteVectorQuery knnQuery, Query seed)
     {
         return new SeededKnnVectorQuery(knnQuery, seed, null);

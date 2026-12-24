@@ -12,6 +12,13 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Config;
 
+/// <summary>
+/// This interface should be implemented by classes that wants to listen for field configuration
+/// requests. The implementation receives a <see cref="FieldConfig"/> object and may add/change its
+/// configuration.
+/// </summary>
+/// <seealso cref="FieldConfig"/>
+/// <seealso cref="QueryConfigHandler"/>
 public interface FieldConfigListener
 {
     /// <summary>

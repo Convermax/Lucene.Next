@@ -3,6 +3,9 @@ using Lucene.Store;
 
 namespace Lucene.Analysis.Morph;
 
+/// <summary>
+/// Writes connection costs
+/// </summary>
 public sealed class ConnectionCostsWriter<T>
 {
     private readonly Type implClazz;

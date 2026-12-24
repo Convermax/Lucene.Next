@@ -1,5 +1,8 @@
 namespace Lucene.Search;
 
+/// <summary>
+/// A Scorer for queries with a required subscorer and an excluding (prohibited) sub <see cref="Scorer"/>.
+/// </summary>
 internal class ReqExclScorer : Scorer
 {
     private readonly Scorer reqScorer;
@@ -10,10 +13,10 @@ internal class ReqExclScorer : Scorer
     private readonly TwoPhaseIterator reqTwoPhaseIterator;
     private readonly TwoPhaseIterator exclTwoPhaseIterator;
     /// <summary>
-    /// Construct a <code>ReqExclScorer</code>.
+    /// Construct a <c>ReqExclScorer</c>.
     /// </summary>
-    /// <param name = "reqScorer">The scorer that must match, except where</param>
-    /// <param name = "exclScorer">indicates exclusion.</param>
+    /// <param name="reqScorer">The scorer that must match, except where</param>
+    /// <param name="exclScorer">indicates exclusion.</param>
     public ReqExclScorer(Scorer reqScorer, Scorer exclScorer)
     {
         this.reqScorer = reqScorer;
@@ -39,7 +42,7 @@ internal class ReqExclScorer : Scorer
     }
 
     /// <summary>
-    /// Confirms whether or not the given {@link TwoPhaseIterator} matches on the current document.
+    /// Confirms whether or not the given <see cref="Lucene.Search.TwoPhaseIterator"/> matches on the current document.
     /// </summary>
     private static bool MatchesOrNull(TwoPhaseIterator it)
     {

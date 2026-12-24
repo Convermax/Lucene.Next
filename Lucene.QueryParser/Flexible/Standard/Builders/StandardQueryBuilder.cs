@@ -16,6 +16,12 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
+/// <summary>
+/// This interface should be implemented by every class that wants to build <see cref="Query"/> objects
+/// from <see cref="QueryNode"/> objects.
+/// </summary>
+/// <seealso cref="QueryBuilder"/>
+/// <seealso cref="QueryTreeBuilder"/>
 public interface StandardQueryBuilder : QueryBuilder
 {
     Query Build(QueryNode queryNode);

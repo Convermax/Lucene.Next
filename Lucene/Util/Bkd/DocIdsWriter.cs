@@ -17,13 +17,15 @@ internal sealed class DocIdsWriter
     private readonly int[] scratch;
     private readonly LongsRef scratchLongs = new LongsRef();
     /// <summary>
+    /// <para>
     /// IntsRef to be used to iterate over the scratch buffer. A single instance is reused to avoid
     /// re-allocating the object. The ints and length fields need to be reset each use.
-    ///
-    /// <p>The main reason for existing is to be able to call the {@link
-    /// IntersectVisitor#visit(IntsRef)} method rather than the {@link IntersectVisitor#visit(int)}
+    /// </para>
+    /// <para>
+    /// The main reason for existing is to be able to call the <see cref="Lucene.Index.PointValues.IntersectVisitor.Visit(IntsRef)"/> method rather than the <see cref="Lucene.Index.PointValues.IntersectVisitor.Visit(int)"/>
     /// method. This seems to make a difference in performance, probably due to fewer virtual calls
     /// then happening (once per read call rather than once per doc).
+    /// </para>
     /// </summary>
     private readonly IntsRef scratchIntsRef = new IntsRef();
     private readonly int version;
@@ -258,7 +260,7 @@ internal sealed class DocIdsWriter
     }
 
     /// <summary>
-    /// Read {@code count} integers into {@code docIDs}.
+    /// Read <c>count</c> integers into <c>docIDs</c>.
     /// </summary>
     internal void ReadInts(IndexInput @in, int count, int[] docIDs)
     {
@@ -500,8 +502,7 @@ internal sealed class DocIdsWriter
     }
 
     /// <summary>
-    /// Read {@code count} integers and feed the result directly to {@link
-    /// IntersectVisitor#visit(int)}.
+    /// Read <c>count</c> integers and feed the result directly to <see cref="Lucene.Index.PointValues.IntersectVisitor.Visit(int)"/>.
     /// </summary>
     internal void ReadInts(IndexInput @in, int count, PointValues.IntersectVisitor visitor, int[] buffer)
     {

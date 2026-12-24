@@ -4,7 +4,7 @@ using Lucene.Search;
 namespace Lucene.Queries.Function.ValueSources;
 
 /// <summary>
-/// An implementation for retrieving {@link FunctionValues} instances for float16 knn vectors fields.
+/// An implementation for retrieving <see cref="Lucene.Queries.Function.FunctionValues"/> instances for float16 knn vectors fields.
 /// </summary>
 public class Float16KnnVectorFieldSource : ValueSource
 {

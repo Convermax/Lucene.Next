@@ -2,6 +2,10 @@ using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Ga;
 
+/// <summary>
+/// Normalises token text to lower case, handling t-prothesis and n-eclipsis (i.e., that 'nAthair'
+/// should become 'n-athair')
+/// </summary>
 public sealed class IrishLowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt;

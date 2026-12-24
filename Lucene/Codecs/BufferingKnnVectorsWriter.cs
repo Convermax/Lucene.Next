@@ -5,6 +5,10 @@ using static Lucene.Index.SortingCodecReader;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// Buffers up pending vector value(s) per doc, then flushes when segment flushes. Used for <c>SimpleTextKnnVectorsWriter</c> and for vectors writers before v 9.3 .
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 {
     private readonly IList<FieldWriter> fields = new List<FieldWriter>();

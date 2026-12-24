@@ -5,6 +5,71 @@ using Lucene.Store;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// <para>
+/// A merge policy that groups segments by time windows and merges segments within the same window,
+/// This policy is designed for time-series data where documents contain a timestamp field indexed as
+/// a <c>Lucene.Documents.LongPoint</c>.
+/// </para>
+/// <para>
+/// This policy organizes segments into time buckets based on the maximum timestamp in each
+/// segment. Recent data goes into small time windows (e.g., 1 hour), while older data is grouped
+/// into exponentially larger windows (e.g., 4 hours, 16 hours, etc.). Segments within the same time
+/// window are merged together when they meet the configured thresholds, but segments from different
+/// time windows are never merged together, preserving temporal locality.
+/// </para>
+/// <para>
+/// <b>When to use this policy:</b>
+/// </para>
+/// <list type="bullet">
+/// <item><description>Time-series data where queries typically filter by time ranges</description></item>
+/// <item><description>Data with a timestamp field that can be used for bucketing</description></item>
+/// <item><description>Workloads where older data is queried less frequently than recent data</description></item>
+/// <item><description>Use cases where you want to avoid mixing old and new data in the same segment</description></item>
+/// </list>
+/// <para>
+/// <b>Configuration:</b>
+/// </para>
+/// <code>
+/// TemporalMergePolicy policy = new TemporalMergePolicy()
+///     .setTemporalField("timestamp")           // Required: name of the timestamp field
+///     .setBaseTimeSeconds(3600)                // Base window size: 1 hour
+///     .setMinThreshold(4)                      // Merge when 4+ segments in a window
+///     .setMaxThreshold(8)                      // Merge at most 8 segments at once
+///     .setCompactionRatio(1.2);                // Size ratio threshold for merging
+///     // By default, exponential buckets are enabled. Use .disableExponentialBuckets() to disable.
+///
+/// IndexWriterConfig config = new IndexWriterConfig(analyzer);
+/// config.setMergePolicy(policy);
+/// </code>
+/// <para>
+/// <b>Time bucketing:</b> By default, window sizes grow exponentially: <c>baseTime</c>, <c>baseTime * minThreshold</c>, <c>baseTime * minThreshold^2</c>, etc. This ensures that recent data
+/// is in small, frequently-merged windows while older data is in larger, less-frequently-merged
+/// windows. Call <c>DisableExponentialBuckets()</c> to use fixed-size windows instead, where all
+/// windows have the same size (<c>baseTime</c>).
+/// </para>
+/// <para>
+/// <b>Compaction ratio:</b> The <c>SetCompactionRatio</c> parameter controls when merges are
+/// triggered. A merge is considered when the total document count across candidate segments exceeds
+/// <c>largestSegment * compactionRatio</c>. Lower values (e.g., 1.2) trigger merges more
+/// aggressively, while higher values (e.g., 2.0) allow more segments to accumulate before merging.
+/// Set to 1.0 for most aggressive merging.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> This policy requires a timestamp field indexed as a <c>Lucene.Documents.LongPoint</c>. The timestamp can be in seconds, milliseconds, or
+/// microseconds (auto-detected based on value magnitude).
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Segments from different time windows are never merged together, even during
+/// <see cref="IndexWriter.ForceMerge(int)"/>. If you call <c>forceMerge(1)</c> but have segments in
+/// multiple time windows, you will end up with one segment per time window.
+/// </para>
+/// <para>
+/// <b>NOTE:</b> Very old segments (older than <c>SetMaxAgeSeconds</c>) are not merged to avoid
+/// unnecessary I/O on cold data.
+/// </para>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class TemporalMergePolicy : MergePolicy
 {
     private static readonly Logger log = Logger.GetLogger(typeof(TemporalMergePolicy).GetName());
@@ -32,15 +97,19 @@ public class TemporalMergePolicy : MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Sets the name of the timestamp field used for temporal bucketing. This field must be indexed as
-    /// a {@link LongPoint} and contain timestamp values in seconds, milliseconds, or microseconds
+    /// a <see cref="LongPoint"/> and contain timestamp values in seconds, milliseconds, or microseconds
     /// (auto-detected based on value magnitude).
-    ///
-    /// <p><b>This parameter is required</b> and must be set before the policy can schedule any merges.
+    /// </para>
+    /// <para>
+    /// <b>This parameter is required</b> and must be set before the policy can schedule any merges.
     /// The merge policy will extract the minimum and maximum timestamps from each segment to determine
     /// which time window the segment belongs to.
-    ///
-    /// <p>Default is empty (no temporal field configured, policy is inactive).
+    /// </para>
+    /// <para>
+    /// Default is empty (no temporal field configured, policy is inactive).
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetTemporalField(string temporalField)
     {
@@ -56,25 +125,28 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current temporal field name.
     /// </summary>
-    /// <remarks>@see#setTemporalField</remarks>
+    /// <seealso cref="SetTemporalField"/>
     public virtual string GetTemporalField()
     {
         return temporalField;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the base time window size in seconds. This determines the size of the smallest (most
     /// recent) time buckets.
-    ///
-    /// <p>By default, window sizes grow exponentially: {@code baseTime}, {@code baseTime *
-    /// minThreshold}, {@code baseTime * minThreshold^2}, etc. If you call {@link
-    /// #disableExponentialBuckets()}, all windows will have the same size equal to {@code baseTime}.
-    ///
-    /// <p>Smaller values create finer-grained time windows, which can improve query performance for
+    /// </para>
+    /// <para>
+    /// By default, window sizes grow exponentially: <c>baseTime</c>, <c>baseTime * minThreshold</c>, <c>baseTime * minThreshold^2</c>, etc. If you call <see cref="DisableExponentialBuckets()"/>, all windows will have the same size equal to <c>baseTime</c>.
+    /// </para>
+    /// <para>
+    /// Smaller values create finer-grained time windows, which can improve query performance for
     /// time-range queries but may result in more segments. Larger values reduce the number of time
     /// windows but may mix data from a wider time range in the same segment.
-    ///
-    /// <p>Default is 3600 seconds (1 hour).
+    /// </para>
+    /// <para>
+    /// Default is 3600 seconds (1 hour).
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetBaseTimeInSeconds(long baseTimeInSeconds)
     {
@@ -90,22 +162,26 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current base time window size in seconds.
     /// </summary>
-    /// <remarks>@see#setBaseTimeInSeconds</remarks>
+    /// <seealso cref="SetBaseTimeInSeconds"/>
     public virtual long GetBaseTimeInSeconds()
     {
         return baseTimeSeconds;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the minimum number of segments required in a time window to trigger a merge. Higher values
     /// reduce merge frequency and I/O but allow more segments to accumulate. Lower values keep segment
     /// counts lower but increase write amplification.
-    ///
-    /// <p>This threshold is also used as the growth factor for exponential bucketing (which is enabled
-    /// by default). For example, with {@code minThreshold=4}, window sizes will be: {@code baseTime},
-    /// {@code baseTime * 4}, {@code baseTime * 16}, etc.
-    ///
-    /// <p>Must be at least 2 and cannot exceed {@link #setMaxThreshold}. Default is 4.
+    /// </para>
+    /// <para>
+    /// This threshold is also used as the growth factor for exponential bucketing (which is enabled
+    /// by default). For example, with <c>minThreshold=4</c>, window sizes will be: <c>baseTime</c>,
+    /// <c>baseTime * 4</c>, <c>baseTime * 16</c>, etc.
+    /// </para>
+    /// <para>
+    /// Must be at least 2 and cannot exceed <see cref="SetMaxThreshold"/>. Default is 4.
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetMinThreshold(int minThreshold)
     {
@@ -126,23 +202,26 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current minimum threshold for merging.
     /// </summary>
-    /// <remarks>@see#setMinThreshold</remarks>
+    /// <seealso cref="SetMinThreshold"/>
     public virtual int GetMinThreshold()
     {
         return minThreshold;
     }
 
     /// <summary>
+    /// <para>
     /// Disables exponentially growing time windows. By default, older data is grouped into
-    /// progressively larger time buckets: {@code baseTime}, {@code baseTime * minThreshold}, {@code
-    /// baseTime * minThreshold^2}, etc.
-    ///
-    /// <p>Calling this method changes the behavior so that all time windows have a fixed size equal to
-    /// {@code baseTime}, which can be useful for workloads with uniform query patterns across all time
+    /// progressively larger time buckets: <c>baseTime</c>, <c>baseTime * minThreshold</c>, <c>baseTime * minThreshold^2</c>, etc.
+    /// </para>
+    /// <para>
+    /// Calling this method changes the behavior so that all time windows have a fixed size equal to
+    /// <c>baseTime</c>, which can be useful for workloads with uniform query patterns across all time
     /// ranges.
-    ///
-    /// <p>Exponential bucketing (the default) is recommended for typical time-series use cases where
+    /// </para>
+    /// <para>
+    /// Exponential bucketing (the default) is recommended for typical time-series use cases where
     /// recent data is accessed more frequently than older data.
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy DisableExponentialBuckets()
     {
@@ -153,22 +232,26 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns whether exponential bucketing is enabled.
     /// </summary>
-    /// <remarks>@see#disableExponentialBuckets()</remarks>
+    /// <seealso cref="DisableExponentialBuckets()"/>
     public virtual bool GetUseExponentialBuckets()
     {
         return useExponentialBuckets;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the maximum number of segments to merge at once within a time window. Larger values allow
     /// more aggressive merging (reducing segment count faster) but increase the cost of individual
     /// merge operations.
-    ///
-    /// <p>Must be at least equal to {@link #setMinThreshold}. When a time window accumulates more
+    /// </para>
+    /// <para>
+    /// Must be at least equal to <see cref="SetMinThreshold"/>. When a time window accumulates more
     /// segments than this threshold, the policy will schedule multiple smaller merges rather than one
     /// large merge.
-    ///
-    /// <p>Default is 8.
+    /// </para>
+    /// <para>
+    /// Default is 8.
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetMaxThreshold(int maxThreshold)
     {
@@ -184,29 +267,35 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current maximum threshold for merging.
     /// </summary>
-    /// <remarks>@see#setMaxThreshold</remarks>
+    /// <seealso cref="SetMaxThreshold"/>
     public virtual int GetMaxThreshold()
     {
         return maxThreshold;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the compaction ratio that controls when merges are triggered based on segment size
     /// distribution. A merge is considered when the total document count of candidate segments exceeds
-    /// {@code largestSegment * compactionRatio}.
-    ///
-    /// <p>Lower values (e.g., 1.2) trigger merges more aggressively, even when segment sizes are
+    /// <c>largestSegment * compactionRatio</c>.
+    /// </para>
+    /// <para>
+    /// Lower values (e.g., 1.2) trigger merges more aggressively, even when segment sizes are
     /// relatively balanced. Higher values (e.g., 2.0 or higher) wait for more size imbalance before
     /// merging, allowing more segments to accumulate but reducing write amplification.
-    ///
-    /// <p>Setting this to exactly 1.0 enables the most aggressive merging mode, where merges occur
+    /// </para>
+    /// <para>
+    /// Setting this to exactly 1.0 enables the most aggressive merging mode, where merges occur
     /// whenever the minimum threshold is met, regardless of segment size distribution.
-    ///
-    /// <p>This parameter works together with {@link #setMinThreshold}: a time window must have both
-    /// (1) at least {@code minThreshold} segments, and (2) satisfy the compaction ratio, before a
+    /// </para>
+    /// <para>
+    /// This parameter works together with <see cref="SetMinThreshold"/>: a time window must have both
+    /// (1) at least <c>minThreshold</c> segments, and (2) satisfy the compaction ratio, before a
     /// merge is triggered.
-    ///
-    /// <p>Default is 1.2.
+    /// </para>
+    /// <para>
+    /// Default is 1.2.
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetCompactionRatio(double compactionRatio)
     {
@@ -222,21 +311,25 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current compaction ratio.
     /// </summary>
-    /// <remarks>@see#setCompactionRatio</remarks>
+    /// <seealso cref="SetCompactionRatio"/>
     public virtual double GetCompactionRatio()
     {
         return compactionRatio;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the maximum size for exponentially growing time windows. When exponential bucketing is
     /// enabled (the default), window sizes grow exponentially but are capped at this value.
-    ///
-    /// <p>This prevents extremely large time windows for very old data, which could mix data from
+    /// </para>
+    /// <para>
+    /// This prevents extremely large time windows for very old data, which could mix data from
     /// vastly different time periods. Once window size reaches this limit, all older data uses
     /// fixed-size windows of this duration.
-    ///
-    /// <p>Default is 31536000 seconds (365 days).
+    /// </para>
+    /// <para>
+    /// Default is 31536000 seconds (365 days).
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetMaxWindowSizeSeconds(long maxWindowSizeSeconds)
     {
@@ -252,21 +345,25 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current maximum window size in seconds.
     /// </summary>
-    /// <remarks>@see#setMaxWindowSizeSeconds</remarks>
+    /// <seealso cref="SetMaxWindowSizeSeconds"/>
     public virtual long GetMaxWindowSizeSeconds()
     {
         return maxWindowSizeSeconds;
     }
 
     /// <summary>
+    /// <para>
     /// Sets the maximum age threshold for merging segments. Segments containing data older than this
     /// threshold (based on current time minus the segment's maximum timestamp) will not be merged.
-    ///
-    /// <p>This is useful for preventing unnecessary I/O on cold, historical data that is rarely
+    /// </para>
+    /// <para>
+    /// This is useful for preventing unnecessary I/O on cold, historical data that is rarely
     /// queried. These old segments are placed in a special "old data" bucket and skipped during merge
     /// selection.
-    ///
-    /// <p>Default is {@link Long#MAX_VALUE} (no age limit, all segments are merge candidates).
+    /// </para>
+    /// <para>
+    /// Default is <c>long.MAX_VALUE</c> (no age limit, all segments are merge candidates).
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetMaxAgeSeconds(long maxAgeSeconds)
     {
@@ -282,20 +379,24 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current maximum age threshold in seconds.
     /// </summary>
-    /// <remarks>@see#setMaxAgeSeconds</remarks>
+    /// <seealso cref="SetMaxAgeSeconds"/>
     public virtual long GetMaxAgeSeconds()
     {
         return maxAgeSeconds;
     }
 
     /// <summary>
-    /// When {@link IndexWriter#forceMergeDeletes()} is called, only merge segments whose delete
+    /// <para>
+    /// When <see cref="IndexWriter.ForceMergeDeletes()"/> is called, only merge segments whose delete
     /// percentage exceeds this threshold. Lower values merge more aggressively to reclaim space from
     /// deleted documents, but increase I/O and write amplification.
-    ///
-    /// <p>The delete percentage is calculated as: {@code (deleted docs / total docs) * 100}.
-    ///
-    /// <p>Default is 10.0 (merge segments with more than 10% deleted documents).
+    /// </para>
+    /// <para>
+    /// The delete percentage is calculated as: <c>(deleted docs / total docs) * 100</c>.
+    /// </para>
+    /// <para>
+    /// Default is 10.0 (merge segments with more than 10% deleted documents).
+    /// </para>
     /// </summary>
     public virtual TemporalMergePolicy SetForceMergeDeletesPctAllowed(double pct)
     {
@@ -311,7 +412,7 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Returns the current force merge deletes percentage threshold.
     /// </summary>
-    /// <remarks>@see#setForceMergeDeletesPctAllowed</remarks>
+    /// <seealso cref="SetForceMergeDeletesPctAllowed"/>
     public virtual double GetForceMergeDeletesPctAllowed()
     {
         return forceMergeDeletesPctAllowed;
@@ -567,17 +668,21 @@ public class TemporalMergePolicy : MergePolicy
     }
 
     /// <summary>
+    /// <para>
     /// Extract min/max date ranges from all segments by reading point values directly from segment
     /// files.
-    ///
-    /// <p>This method uses the Codec API to read segment files directly, which allows it to access
+    /// </para>
+    /// <para>
+    /// This method uses the Codec API to read segment files directly, which allows it to access
     /// both committed and uncommitted (newly flushed) segments. This is done on purpose instead of
     /// using DirectoryReader.open(), which only sees committed segments and would miss segments that
     /// have been flushed but not yet committed during indexing.
-    ///
-    /// <p>The method handles both regular segment files and compound file format (.cfs) segments.
+    /// </para>
+    /// <para>
+    /// The method handles both regular segment files and compound file format (.cfs) segments.
+    /// </para>
     /// </summary>
-    /// <param name = "segments">the segment infos to extract date ranges from</param>
+    /// <param name="segments">the segment infos to extract date ranges from</param>
     /// <returns>a map from segment info to its date range (min/max timestamps in milliseconds)</returns>
     private Dictionary<SegmentCommitInfo, SegmentDateRange> ExtractSegmentDateRanges(SegmentInfos segments)
     {

@@ -2,6 +2,9 @@ using Lucene.Codecs;
 
 namespace Lucene.Index;
 
+/// <summary>
+/// Abstract base class implementing a <see cref="DocValuesProducer"/> that has no doc values.
+/// </summary>
 public abstract class EmptyDocValuesProducer : DocValuesProducer
 {
     /// <summary>

@@ -15,6 +15,9 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
+/// <summary>
+/// Builder for <see cref="SpanNearQuery"/>
+/// </summary>
 public class SpanNearBuilder : SpanBuilderBase
 {
     private readonly SpanQueryBuilder factory;

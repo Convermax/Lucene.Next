@@ -2,6 +2,15 @@ using Lucene.Util;
 
 namespace Lucene.Analysis;
 
+/// <summary>
+/// <para>
+/// A TokenFilter is a TokenStream whose input is another TokenStream.
+/// </para>
+/// <para>
+/// This is an abstract class; subclasses must override <c>IncrementToken()</c>.
+/// </para>
+/// </summary>
+/// <seealso cref="TokenStream"/>
 public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
 {
     /// <summary>
@@ -17,10 +26,13 @@ public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p><b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
-    /// to call <code>super.end()</code> first when overriding this method.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
+    /// to call <c>super.end()</c> first when overriding this method.
+    /// </para>
     /// </summary>
     public override void End()
     {
@@ -28,10 +40,13 @@ public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p><b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
-    /// to call <code>super.close()</code> when overriding this method.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
+    /// to call <c>super.close()</c> when overriding this method.
+    /// </para>
     /// </summary>
     public override void Dispose()
     {
@@ -39,10 +54,13 @@ public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
     }
 
     /// <summary>
-    /// {@inheritDoc}
-    ///
-    /// <p><b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
-    /// to call <code>super.reset()</code> when overriding this method.
+    /// <para>
+    /// <inheritdoc/>
+    /// </para>
+    /// <para>
+    /// <b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
+    /// to call <c>super.reset()</c> when overriding this method.
+    /// </para>
     /// </summary>
     public override void Reset()
     {

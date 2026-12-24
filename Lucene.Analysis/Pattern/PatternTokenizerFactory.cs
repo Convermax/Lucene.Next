@@ -3,6 +3,47 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Pattern;
 
+/// <summary>
+/// <para>
+/// Factory for <see cref="PatternTokenizer"/>. This tokenizer uses regex pattern matching to construct
+/// distinct tokens for the input stream. It takes two arguments: "pattern" and "group". <br/>
+/// </para>
+/// <list type="bullet">
+/// <item><description>"pattern" is the regular expression.</description></item>
+/// <item><description>"group" says which group to extract into tokens.</description></item>
+/// </list>
+/// <para>
+/// group=-1 (the default) is equivalent to "split". In this case, the tokens will be equivalent
+/// to the output from (without empty tokens): <c>string.Split(string)</c>
+/// </para>
+/// <para>
+/// Using group &gt;= 0 selects the matching group as the token. For example, if you have:<br/>
+/// </para>
+/// <code>
+///  pattern = \'([^\']+)\'
+///  group = 0
+///  input = aaa 'bbb' 'ccc'
+/// </code>
+/// <para>
+/// the output will be two tokens: 'bbb' and 'ccc' (including the ' marks). With the same input but
+/// using group=1, the output would be: bbb and ccc (no ' marks)
+/// </para>
+/// <para>
+/// NOTE: This Tokenizer does not output tokens that are of zero length.
+/// </para>
+/// <code>
+/// &lt;fieldType name="text_ptn" class="solr.TextField" positionIncrementGap="100"&gt;
+///   &lt;analyzer&gt;
+///     &lt;tokenizer class="solr.PatternTokenizerFactory" pattern="\'([^\']+)\'" group="1"/&gt;
+///   &lt;/analyzer&gt;
+/// &lt;/fieldType&gt;
+/// </code>
+/// </summary>
+/// <remarks>
+/// <para>Since: solr1.2</para>
+/// <para>@lucene.spi <c>NAME</c></para>
+/// </remarks>
+/// <seealso cref="PatternTokenizer"/>
 public class PatternTokenizerFactory : TokenizerFactory
 {
     /// <summary>

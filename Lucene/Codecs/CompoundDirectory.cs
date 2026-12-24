@@ -2,6 +2,11 @@ using Lucene.Store;
 
 namespace Lucene.Codecs;
 
+/// <summary>
+/// A read-only <see cref="Directory"/> that consists of a view over a compound file.
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
+/// <seealso cref="CompoundFormat"/>
 public abstract class CompoundDirectory : Directory
 {
     /// <summary>
@@ -12,16 +17,19 @@ public abstract class CompoundDirectory : Directory
     }
 
     /// <summary>
+    /// <para>
     /// Checks consistency of this directory.
-    ///
-    /// <p>Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
+    /// </para>
+    /// <para>
+    /// Note that this may be costly in terms of I/O, e.g. may involve computing a checksum value
     /// against large data files.
+    /// </para>
     /// </summary>
     public abstract void CheckIntegrity();
     /// <summary>
     /// Not implemented
     /// </summary>
-    /// <exception cref = "UnsupportedOperationException">always: not supported by CFS</exception>
+    /// <exception cref="NotSupportedException">always: not supported by CFS</exception>
     public override void DeleteFile(string name)
     {
         throw new NotSupportedException();
@@ -30,7 +38,7 @@ public abstract class CompoundDirectory : Directory
     /// <summary>
     /// Not implemented
     /// </summary>
-    /// <exception cref = "UnsupportedOperationException">always: not supported by CFS</exception>
+    /// <exception cref="NotSupportedException">always: not supported by CFS</exception>
     public override void Rename(string from, string to)
     {
         throw new NotSupportedException();

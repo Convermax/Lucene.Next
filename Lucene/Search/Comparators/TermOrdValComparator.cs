@@ -3,6 +3,13 @@ using Lucene.Util;
 
 namespace Lucene.Search.Comparators;
 
+/// <summary>
+/// Sorts by field's natural Term sort order, using ordinals. This is functionally equivalent to
+/// <c>Lucene.Search.FieldComparator.TermValComparator</c>, but it first resolves the
+/// string to their relative ordinal positions (using the index returned by <c>Lucene.Index.LeafReader.GetSortedDocValues(string)</c>), and does most comparisons using
+/// the ordinals. For medium to large results, this comparator will be much faster than <c>Lucene.Search.FieldComparator.TermValComparator</c>. For very small result sets it may be
+/// slower.
+/// </summary>
 public class TermOrdValComparator : FieldComparator<BytesRef>
 {
     /*
@@ -53,7 +60,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     /// </summary>
     private readonly Pruning pruning;
     /// <summary>
-    /// Whether {@link #setTopValue} has been called, even with a null value.
+    /// Whether <see cref="SetTopValue"/> has been called, even with a null value.
     /// </summary>
     private bool topValueSet;
     /// <summary>
@@ -677,8 +684,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         }
 
         /// <summary>
-        /// Update this iterator to only match postings whose term has an ordinal between {@code minOrd}
-        /// included and {@code maxOrd} included.
+        /// Update this iterator to only match postings whose term has an ordinal between <c>minOrd</c>
+        /// included and <c>maxOrd</c> included.
         /// </summary>
         internal override void Update(int minOrd, int maxOrd)
         {
@@ -720,8 +727,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         }
 
         /// <summary>
-        /// For the first time, this iterator is allowed to skip documents. It needs to pull {@link
-        /// PostingsEnum}s from the terms dictionary of the inverted index and create a priority queue
+        /// For the first time, this iterator is allowed to skip documents. It needs to pull <see cref="PostingsEnum"/>s from the terms dictionary of the inverted index and create a priority queue
         /// out of them.
         /// </summary>
         private void Init(int minOrd, int maxOrd)
@@ -800,10 +806,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         }
 
         /// <summary>
-        /// Wraps a {@link SkipBlockRangeIterator} and monitors whether skipping is effective. Tracks
+        /// Wraps a <see cref="Lucene.Search.SkipBlockRangeIterator"/> and monitors whether skipping is effective. Tracks
         /// block boundary crossings using the skipper's level-0 block end so that within-block advances
-        /// (which always return target) do not dilute the signal. After {@link
-        /// #WARMUP_BOUNDARY_CROSSINGS} boundary crossings with no effective skip observed, the wrapper
+        /// (which always return target) do not dilute the signal. After <see cref="WARMUP_BOUNDARY_CROSSINGS"/> boundary crossings with no effective skip observed, the wrapper
         /// disables itself and becomes a trivial pass-through iterator. If any boundary crossing
         /// produces an effective skip, the wrapper stops monitoring and continues using the skip
         /// iterator permanently.

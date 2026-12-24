@@ -5,14 +5,18 @@ using System.Text;
 
 namespace Lucene.Util;
 
+/// <summary>
+/// Methods for manipulating strings.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class StringHelper
 {
     /// <summary>
-    /// Compares two {@link BytesRef}, element by element, and returns the number of elements common to
+    /// Compares two <see cref="BytesRef"/>, element by element, and returns the number of elements common to
     /// both arrays (from the start of each). This method assumes currentTerm comes after priorTerm.
     /// </summary>
-    /// <param name = "priorTerm">The first {@link BytesRef} to compare</param>
-    /// <param name = "currentTerm">The second {@link BytesRef} to compare</param>
+    /// <param name="priorTerm">The first <see cref="BytesRef"/> to compare</param>
+    /// <param name="currentTerm">The second <see cref="BytesRef"/> to compare</param>
     /// <returns>The number of common elements (from the start of each).</returns>
     public static int BytesDifference(BytesRef priorTerm, BytesRef currentTerm)
     {
@@ -26,8 +30,7 @@ public abstract class StringHelper
     }
 
     /// <summary>
-    /// Returns the length of {@code currentTerm} needed for use as a sort key. so that {@link
-    /// BytesRef#compareTo(BytesRef)} still returns the same result. This method assumes currentTerm
+    /// Returns the length of <c>currentTerm</c> needed for use as a sort key. so that <see cref="BytesRef.CompareTo(BytesRef)"/> still returns the same result. This method assumes currentTerm
     /// comes after priorTerm.
     /// </summary>
     public static int SortKeyLength(BytesRef priorTerm, BytesRef currentTerm)
@@ -36,13 +39,11 @@ public abstract class StringHelper
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>false
-    /// </code>.
+    /// Returns <c>true</c> iff the ref starts with the given prefix. Otherwise <c>false</c>.
     /// </summary>
-    /// <param name = "ref">the {@code byte[]} to test</param>
-    /// <param name = "prefix">the expected prefix</param>
-    /// <returns>Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>
-    ///     false</code>.</returns>
+    /// <param name="ref">the <c>byte[]</c> to test</param>
+    /// <param name="prefix">the expected prefix</param>
+    /// <returns>Returns <c>true</c> iff the ref starts with the given prefix. Otherwise <c>false</c>.</returns>
     public static bool StartsWith(byte[] @ref, BytesRef prefix)
     {
         // not long enough to start with the prefix
@@ -55,13 +56,11 @@ public abstract class StringHelper
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>false
-    /// </code>.
+    /// Returns <c>true</c> iff the ref starts with the given prefix. Otherwise <c>false</c>.
     /// </summary>
-    /// <param name = "ref">the {@link BytesRef} to test</param>
-    /// <param name = "prefix">the expected prefix</param>
-    /// <returns>Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>
-    ///     false</code>.</returns>
+    /// <param name="ref">the <see cref="BytesRef"/> to test</param>
+    /// <param name="prefix">the expected prefix</param>
+    /// <returns>Returns <c>true</c> iff the ref starts with the given prefix. Otherwise <c>false</c>.</returns>
     public static bool StartsWith(BytesRef @ref, BytesRef prefix)
     {
         // not long enough to start with the prefix
@@ -74,12 +73,11 @@ public abstract class StringHelper
     }
 
     /// <summary>
-    /// Returns <code>true</code> iff the ref ends with the given suffix. Otherwise <code>false</code>.
+    /// Returns <c>true</c> iff the ref ends with the given suffix. Otherwise <c>false</c>.
     /// </summary>
-    /// <param name = "ref">the {@link BytesRef} to test</param>
-    /// <param name = "suffix">the expected suffix</param>
-    /// <returns>Returns <code>true</code> iff the ref ends with the given suffix. Otherwise <code>false
-    ///     </code>.</returns>
+    /// <param name="ref">the <see cref="BytesRef"/> to test</param>
+    /// <param name="suffix">the expected suffix</param>
+    /// <returns>Returns <c>true</c> iff the ref ends with the given suffix. Otherwise <c>false</c>.</returns>
     public static bool EndsWith(BytesRef @ref, BytesRef suffix)
     {
         int startAt = @ref.length - suffix.length;
@@ -92,14 +90,14 @@ public abstract class StringHelper
         return Arrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
     }
 
-    /// <summary>
-    /// Pass this as the seed to {@link #murmurhash3_x86_32}.
-    /// </summary>
-     // Poached from Guava: set a different salt/seed
+    // Poached from Guava: set a different salt/seed
     // for each JVM instance, to frustrate hash key collision
     // denial of service attacks, and to catch any places that
     // somehow rely on hash function/order across JVM
     // instances:
+    /// <summary>
+    /// Pass this as the seed to <see cref="Murmurhash3_x86_32(BytesRef, int)"/>.
+    /// </summary>
     public static int GOOD_FAST_HASH_SEED;
     static void StringHelperBaseInit()
     {
@@ -175,15 +173,17 @@ public abstract class StringHelper
     }
 
     /// <summary>
+    /// <para>
     /// Generates 128-bit hash from the byte array with the given offset, length and seed.
-    ///
-    /// <p>The code is adopted from Apache Commons (<a
-    ///href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</a>)
+    /// </para>
+    /// <para>
+    /// The code is adopted from Apache Commons (<see href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</see>)
+    /// </para>
     /// </summary>
-    /// <param name = "data">The input byte array</param>
-    /// <param name = "offset">The first element of array</param>
-    /// <param name = "length">The length of array</param>
-    /// <param name = "seed">The initial seed value</param>
+    /// <param name="data">The input byte array</param>
+    /// <param name="offset">The first element of array</param>
+    /// <param name="length">The length of array</param>
+    /// <param name="seed">The initial seed value</param>
     /// <returns>The 128-bit hash (2 longs)</returns>
     public static long[] Murmurhash3_x64_128(byte[] data, int offset, int length, int seed)
     {
@@ -323,12 +323,14 @@ public abstract class StringHelper
     }
 
     /// <summary>
+    /// <para>
     /// Generates 128-bit hash from the byte array with the given offset, length and seed.
-    ///
-    /// <p>The code is adopted from Apache Commons (<a
-    ///href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</a>)
+    /// </para>
+    /// <para>
+    /// The code is adopted from Apache Commons (<see href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</see>)
+    /// </para>
     /// </summary>
-    /// <param name = "data">The input data</param>
+    /// <param name="data">The input data</param>
     /// <returns>The 128-bit hash (2 longs)</returns>
     public static long[] Murmurhash3_x64_128(BytesRef data)
     {
@@ -424,11 +426,14 @@ public abstract class StringHelper
     }
 
     /// <summary>
+    /// <para>
     /// Helper method to render an ID as a string, for debugging
-    ///
-    /// <p>Returns the string {@code (null)} if the id is null. Otherwise, returns a string
+    /// </para>
+    /// <para>
+    /// Returns the string <c>(null)</c> if the id is null. Otherwise, returns a string
     /// representation for debugging. Never throws an exception. The returned string may indicate if
     /// the id is definitely invalid.
+    /// </para>
     /// </summary>
     public static string IdToString(byte[] id)
     {
@@ -450,8 +455,7 @@ public abstract class StringHelper
     }
 
     /// <summary>
-    /// Just converts each int in the incoming {@link IntsRef} to each byte in the returned {@link
-    /// BytesRef}, throwing {@code IllegalArgumentException} if any int value is out of bounds for a
+    /// Just converts each int in the incoming <see cref="IntsRef"/> to each byte in the returned <see cref="BytesRef"/>, throwing <c>IllegalArgumentException</c> if any int value is out of bounds for a
     /// byte.
     /// </summary>
     public static BytesRef IntsRefToBytesRef(IntsRef ints)

@@ -3,6 +3,16 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Function;
 
+/// <summary>
+/// <para>
+/// A query that wraps another query, and uses a DoubleValuesSource to replace or modify the wrapped
+/// query's score
+/// </para>
+/// <para>
+/// If the DoubleValuesSource doesn't return a value for a particular document, then that document
+/// will be given a score of 0.
+/// </para>
+/// </summary>
 public sealed class FunctionScoreQuery : Query
 {
     private readonly Query @in;
@@ -35,31 +45,38 @@ public sealed class FunctionScoreQuery : Query
     }
 
     /// <summary>
+    /// <para>
     /// Returns a FunctionScoreQuery where the scores of a wrapped query are multiplied by the value of
     /// a DoubleValuesSource.
-    ///
-    /// <p>If the source has no value for a particular document, the score for that document is
+    /// </para>
+    /// <para>
+    /// If the source has no value for a particular document, the score for that document is
     /// preserved as-is.
+    /// </para>
     /// </summary>
-    /// <param name = "in">the query to boost</param>
-    /// <param name = "boost">a {@link DoubleValuesSource} containing the boost values</param>
+    /// <param name="in">the query to boost</param>
+    /// <param name="boost">a <see cref="DoubleValuesSource"/> containing the boost values</param>
     public static FunctionScoreQuery BoostByValue(Query @in, DoubleValuesSource boost)
     {
         return new FunctionScoreQuery(@in, new MultiplicativeBoostValuesSource(boost));
     }
 
     /// <summary>
+    /// <para>
     /// Returns a FunctionScoreQuery where the scores of a wrapped query are multiplied by a boost
     /// factor if the document being scored also matches a separate boosting query.
-    ///
-    /// <p>Documents that do not match the boosting query have their scores preserved.
-    ///
-    /// <p>This may be used to 'demote' documents that match the boosting query, by passing in a
+    /// </para>
+    /// <para>
+    /// Documents that do not match the boosting query have their scores preserved.
+    /// </para>
+    /// <para>
+    /// This may be used to 'demote' documents that match the boosting query, by passing in a
     /// boostValue between 0 and 1.
+    /// </para>
     /// </summary>
-    /// <param name = "in">the query to boost</param>
-    /// <param name = "boostMatch">the boosting query</param>
-    /// <param name = "boostValue">the amount to boost documents which match the boosting query</param>
+    /// <param name="in">the query to boost</param>
+    /// <param name="boostMatch">the boosting query</param>
+    /// <param name="boostValue">the amount to boost documents which match the boosting query</param>
     public static FunctionScoreQuery BoostByQuery(Query @in, Query boostMatch, float boostValue)
     {
         return new FunctionScoreQuery(@in, new MultiplicativeBoostValuesSource(new QueryBoostValuesSource(DoubleValuesSource.FromQuery(boostMatch), boostValue)));

@@ -3,6 +3,11 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <see cref="BulkScorer"/> that is used for pure disjunctions and disjunctions that have low values of
+/// <see cref="Lucene.Search.BooleanQuery.Builder.SetMinimumNumberShouldMatch(int)"/> and dense clauses. This scorer
+/// scores documents by batches of 4,096 docs.
+/// </summary>
 internal sealed class BooleanScorer : BulkScorer
 {
     internal static readonly int SHIFT = 12;

@@ -1,5 +1,8 @@
 namespace Lucene.Store;
 
+/// <summary>
+/// An <see cref="IndexInput"/> implementing <see cref="RandomAccessInput"/> and backed by a <see cref="ByteBuffersDataInput"/>.
+/// </summary>
 public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
 {
     private ByteBuffersDataInput @in;

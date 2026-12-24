@@ -1,5 +1,10 @@
 namespace Lucene.Search.Similarities;
 
+/// <summary>
+/// F1LOG is defined as Sum(tf(term_doc_freq)*ln(docLen)*IDF(term)) where IDF(t) = ln((N+1)/df(t))
+/// N=total num of docs, df=doc freq
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class AxiomaticF1LOG : Axiomatic
 {
     /// <summary>

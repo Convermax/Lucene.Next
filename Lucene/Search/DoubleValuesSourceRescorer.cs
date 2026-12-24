@@ -3,6 +3,9 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// A <see cref="Rescorer"/> that uses provided DoubleValuesSource to rescore first pass hits.
+/// </summary>
 public abstract class DoubleValuesSourceRescorer : Rescorer
 {
     private readonly DoubleValuesSource valuesSource;

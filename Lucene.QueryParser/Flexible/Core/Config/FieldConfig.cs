@@ -12,14 +12,17 @@ using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Flexible.Core.Config;
 
+/// <summary>
+/// This class represents a field configuration.
+/// </summary>
 public class FieldConfig : AbstractQueryConfig
 {
     private string fieldName;
     /// <summary>
-    /// Constructs a {@link FieldConfig}
+    /// Constructs a <see cref="FieldConfig"/>
     /// </summary>
-    /// <param name = "fieldName">the field name, it must not be null</param>
-    /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
+    /// <param name="fieldName">the field name, it must not be null</param>
+    /// <exception cref="ArgumentException">if the field name is null</exception>
     public FieldConfig(string fieldName)
     {
         if (fieldName == null)

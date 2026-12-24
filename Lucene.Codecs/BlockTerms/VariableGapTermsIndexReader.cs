@@ -5,6 +5,10 @@ using Lucene.Util.Fst;
 
 namespace Lucene.Codecs.BlockTerms;
 
+/// <summary>
+/// See <see cref="VariableGapTermsIndexWriter"/>
+/// </summary>
+/// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class VariableGapTermsIndexReader : TermsIndexReaderBase
 {
     private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();

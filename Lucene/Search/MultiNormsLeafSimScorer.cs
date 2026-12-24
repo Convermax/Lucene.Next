@@ -7,6 +7,16 @@ using static Lucene.Search.Similarities.Similarity;
 
 namespace Lucene.Search;
 
+/// <summary>
+/// <para>
+/// Scorer that sums document's norms from multiple fields.
+/// </para>
+/// <para>
+/// For all fields, norms must be encoded using <c>SmallFloat.IntToByte4</c>. This scorer also
+/// requires that either all fields or no fields have norms enabled. Having only some fields with
+/// norms enabled can result in errors or undefined behavior.
+/// </para>
+/// </summary>
 internal sealed class MultiNormsLeafSimScorer
 {
     /// <summary>
@@ -26,7 +36,7 @@ internal sealed class MultiNormsLeafSimScorer
     private readonly NumericDocValues norms;
     private long[] normValues = LongsRef.EMPTY_LONGS;
     /// <summary>
-    /// Sole constructor: Score documents of {@code reader} with {@code scorer}.
+    /// Sole constructor: Score documents of <c>reader</c> with <c>scorer</c>.
     /// </summary>
     internal MultiNormsLeafSimScorer(Similarity.SimScorer scorer, LeafReader reader, ICollection<FieldAndWeight> normFields, bool needsScores)
     {
@@ -96,7 +106,7 @@ internal sealed class MultiNormsLeafSimScorer
     /// Score the provided document assuming the given term document frequency. This method must be
     /// called on non-decreasing sequences of doc ids.
     /// </summary>
-    /// <remarks>@seeSimScorer#score(float, long)</remarks>
+    /// <remarks>See <c>SimScorer.Score(float, long)</c></remarks>
     public float Score(int doc, float freq)
     {
         return scorer.Score(freq, GetNormValue(doc));
@@ -104,9 +114,9 @@ internal sealed class MultiNormsLeafSimScorer
 
     /// <summary>
     /// score the provided documents contained in buffer. This method assumes the float feature store
-    /// is {@code freq}
+    /// is <c>freq</c>
     /// </summary>
-    /// <remarks>@seeSimScorer#score(float, long)</remarks>
+    /// <remarks>See <c>SimScorer.Score(float, long)</c></remarks>
     public void ScoreRange(DocAndFloatFeatureBuffer buffer)
     {
         normValues = ArrayUtil.GrowNoCopy(normValues, buffer.size);
@@ -126,7 +136,7 @@ internal sealed class MultiNormsLeafSimScorer
     /// Explain the score for the provided document assuming the given term document frequency. This
     /// method must be called on non-decreasing sequences of doc ids.
     /// </summary>
-    /// <remarks>@seeSimScorer#explain(Explanation, long)</remarks>
+    /// <remarks>See <c>SimScorer.Explain(Explanation, long)</c></remarks>
     public Explanation Explain(int doc, Explanation freqExpl)
     {
         return scorer.Explain(freqExpl, GetNormValue(doc));

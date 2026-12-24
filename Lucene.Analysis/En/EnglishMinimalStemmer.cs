@@ -1,5 +1,13 @@
 namespace Lucene.Analysis.En;
 
+/// <summary>
+/// <para>
+/// Minimal plural stemmer for English.
+/// </para>
+/// <para>
+/// This stemmer implements the "S-Stemmer" from <i>How Effective Is Suffixing?</i> Donna Harman.
+/// </para>
+/// </summary>
 internal class EnglishMinimalStemmer
 {
     internal virtual int Stem(char[] s, int len)
