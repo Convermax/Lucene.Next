@@ -11,6 +11,7 @@ public final class Main {
         GROUPS.put("group2", Group2Numbers::run);
         GROUPS.put("group3", Group3BuffersFiles::run);
         GROUPS.put("group4", Group4TextsTime::run);
+        GROUPS.put("group5", Group5StreamsOptional::run);
     }
 
     public static void main(String[] args) {

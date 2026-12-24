@@ -10,6 +10,7 @@ internal static class Program
         ("group2", Group2Numbers.Run),
         ("group3", Group3BuffersFiles.Run),
         ("group4", Group4TextsTime.Run),
+        ("group5", Group5StreamsOptional.Run),
     ];
 
     public static int Main(string[] args)
