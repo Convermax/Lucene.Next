@@ -1,9 +1,23 @@
-using Lucene.Analysis.Standard; using Lucene.Document; using Lucene.Index; using Lucene.Search; using Lucene.Store;
-using Doc = Lucene.Document.Document; using Field = Lucene.Document.Field; using LDir = Lucene.Store.Directory;
+#!/usr/bin/env dotnet
+#:project ../../Lucene/Lucene.csproj
+
 // Indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer,
-// and the score of each first hit with the one its explanation prints.
-// usage: dotnet run --project tools/port/query-check -c Release [-- <number of seeds, 12 by default>]
-Console.WriteLine($"Lucene {System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(IndexWriter).Assembly).InformationalVersion} on .NET {Environment.Version}");
+// and the score of each first hit with the one its explanation prints. Takes about a minute; exit code 1 when a check fails.
+//
+// usage: dotnet tools/port/query-check.cs [number of seeds, 12 by default]
+
+using System.Globalization;
+using System.Reflection;
+using Lucene.Analysis.Standard;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Doc = Lucene.Document.Document;
+using Field = Lucene.Document.Field;
+using LDir = Lucene.Store.Directory;
+
+Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 int fails = 0, checks = 0; var bad = new Dictionary<string, int>();
 void Check(string name, bool ok, string detail = "") { checks++; if (!ok) { fails++; bad[name] = bad.GetValueOrDefault(name) + 1; if (bad[name] <= 2) Console.WriteLine($"  FAIL {name} {detail}"); } }
 void Guard(string name, Action a) { try { a(); } catch (Exception e) { while (e.InnerException != null) e = e.InnerException; Check(name, false, e.GetType().Name + ": " + e.Message.Split('\n')[0] + " @ " + string.Join("\n        ", (e.StackTrace ?? "").Split('\n').Select(x => x.Trim()).Take(9))); } }
@@ -29,7 +43,7 @@ for (int seed = 1; seed <= seeds; seed++)
         if (r.Next(3) == 0) w.ForceMerge(1); w.Commit();
     });
     if (fails > 0 && bad.ContainsKey("index")) continue;
-    using var reader = DirectoryReader.Open(dir); var s = new IndexSearcher(reader); s.SetQueryCache(r.Next(2) == 0 ? null : s.GetQueryCache());
+    using var reader = DirectoryReader.Open(dir); var s = new IndexSearcher(reader); s.SetQueryCache(r.Next(2) == 0 ? null! : s.GetQueryCache());
     HashSet<int> Ids(Query q) => s.Search(q, n + 1).scoreDocs.Select(h => int.Parse(s.StoredFields().Document(h.doc).Get("id"))).ToHashSet();
     HashSet<int> Want(Func<(string[] w, int num, float[] v), bool> f) => live.Where(i => f(docs[i])).ToHashSet();
     Query T(string x) => new TermQuery(new Term("t", x)); string W() => "w" + r.Next(vocab);
@@ -38,7 +52,7 @@ for (int seed = 1; seed <= seeds; seed++)
         var want = Want(f); var got = Ids(q); Check(name, got.SetEquals(want), $"seed {seed} n {n} want {want.Count} got {got.Count} {q}"); Check(name + " count", s.Count(q) == want.Count, $"seed {seed} want {want.Count} got {s.Count(q)} {q}");
         var top = s.Search(q, 10).scoreDocs; var all = s.Search(q, n + 1).scoreDocs.Take(10).ToArray();
         Check(name + " top10", top.Length == all.Length && top.Zip(all).All(z => z.First.doc == z.Second.doc && Math.Abs(z.First.score - z.Second.score) < 1e-5), $"seed {seed} {q}");
-        if (top.Length > 0) { string why = s.Explain(q, top[0].doc).ToString().Split('\n')[0]; Check(name + " explain", Math.Abs(float.Parse(why.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) - top[0].score) < 1e-4, $"seed {seed} score {top[0].score} explained as {why}"); }
+        if (top.Length > 0) { string why = s.Explain(q, top[0].doc).ToString().Split('\n')[0]; Check(name + " explain", Math.Abs(float.Parse(why.Split(' ')[0], CultureInfo.InvariantCulture) - top[0].score) < 1e-4, $"seed {seed} score {top[0].score} explained as {why}"); }
     });
     for (int k = 0; k < 12; k++)
     {

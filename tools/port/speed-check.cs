@@ -1,3 +1,16 @@
+#!/usr/bin/env dotnet
+#:project ../../Lucene/Lucene.csproj
+
+// Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
+//
+// usage: dotnet build tools/port/speed-check.cs -o <folder> [-p:LucenePackage=<version>]     this checkout, or that package
+//        dotnet <folder>/speed-check.dll [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--threads 1] [--loop <seconds>] [--out <file.tsv>]
+//        dotnet <folder>/speed-check.dll compare <before.tsv,...> <after.tsv,...>            the fastest run of each
+//
+// Run two builds in turn, three times or more, and compare all runs of each. --threads lets others search the same at the same
+// time: what they share shows as time. --loop repeats what --only names, for a profiler:
+// dotnet-trace collect -p <process> --profile dotnet-sampled-thread-time
+
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
@@ -13,28 +26,7 @@ using Doc = Lucene.Document.Document;
 using Field = Lucene.Document.Field;
 using LDir = Lucene.Store.Directory;
 
-// Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
-// The same program runs against a checkout or, with -p:LucenePackage=<version>, against a package, so two builds can be compared.
-// usage: dotnet run --project tools/port/speed-check -c Release -- [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--threads 1] [--loop <seconds>] [--out <file.tsv>]
-//        dotnet run --project tools/port/speed-check -c Release -- compare <before.tsv> <after.tsv>
-// Run the two builds in turn, three times or more, and compare all runs of each: compare a1.tsv,a2.tsv b1.tsv,b2.tsv takes the
-// fastest. --threads lets others search the same at the same time: what they share shows as time. --loop repeats what --only names, for a profiler: dotnet-trace collect -p <process> --profile dotnet-sampled-thread-time
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-#if KERNELS
-// Each vector kernel against its scalar twin: kernels [--only <regex>] [--out <tsv>] [--check-only]
-if (args is ["kernels", ..])
-{
-    Kernels.Run(args[1..]);
-    return;
-}
-
-if (args is ["kernels-compare", var kBefore, var kAfter])
-{
-    Kernels.Compare(kBefore, kAfter);
-    return;
-}
-
-#endif
 if (args is ["compare", var before, var after])
 {
     static Dictionary<string, double[]> Fastest(string files) => files.Split(',').SelectMany(File.ReadLines).Select(line => line.Split('\t'))
@@ -75,7 +67,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Build("index", documents);
 
     using var reader = DirectoryReader.Open(directory);
-    var searcher = new IndexSearcher(reader); searcher.SetQueryCache(null);
+    var searcher = new IndexSearcher(reader); searcher.SetQueryCache(null!);
     LeafReader leaf = reader.Leaves()[0].Reader();
     var all = (Query)(typeof(MatchAllDocsQuery).GetField("INSTANCE")?.GetValue(null) ?? Activator.CreateInstance(typeof(MatchAllDocsQuery))!);
     var byPrice = new Sort(new SortField("price", SortField.Type.INT)); var byBrand = new Sort(new SortField("brand", SortField.Type.STRING));
@@ -103,7 +95,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Search("sort by number", Term(often), byPrice);
     Search("sort by string", Term(often), byBrand);
     // the way some programs do it: document by document, each match with its score
-    var one = new IndexSearcher(reader); one.SetQueryCache(null); one.SetSimilarity(new ClassicSimilarity());
+    var one = new IndexSearcher(reader); one.SetQueryCache(null!); one.SetSimilarity(new ClassicSimilarity());
     foreach (var (name, query) in new (string, Query)[]
     {
         ("term", Term(often)), ("and", Bool(Occur.MUST, often, often2)), ("or", Bool(Occur.SHOULD, often, often2, medium, medium2, rare)), ("phrase", new PhraseQuery("text", often, often2)),
@@ -136,7 +128,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
             Measure($"skip in {name}, {(word == often ? "often" : "medium")}", () =>
             {
                 TermsEnum terms = leaf.Terms("text").GetEnumerator(); terms.SeekExact(new Lucene.Util.BytesRef(word)); int sum = 0;
-                PostingsEnum postings = terms.Postings(null, flags);
+                PostingsEnum postings = terms.Postings(null!, flags);
                 for (int doc = postings.Advance(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = postings.Advance(doc + 5)) sum++;
                 return sum;
             });
@@ -146,7 +138,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Measure("postings, positions", () =>
     {
         TermsEnum terms = leaf.Terms("text").GetEnumerator(); terms.SeekExact(new Lucene.Util.BytesRef(often)); int sum = 0;
-        PostingsEnum postings = terms.Postings(null, PostingsEnum.POSITIONS);
+        PostingsEnum postings = terms.Postings(null!, PostingsEnum.POSITIONS);
         while (postings.NextDoc() != DocIdSetIterator.NO_MORE_DOCS) for (int i = postings.Freq(); i > 0; i--) sum += postings.NextPosition();
         return sum;
     });

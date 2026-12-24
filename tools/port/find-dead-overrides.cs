@@ -1,8 +1,12 @@
+#!/usr/bin/env dotnet
+
+// Lists public methods that look like overrides of an interface's default method but are never called through the interface.
+//
+// usage: dotnet tools/port/find-dead-overrides.cs <folder with the libraries and their packages>
+
 using System.Reflection;
 using System.Runtime.Loader;
 
-// Lists public methods that look like overrides of an interface's default method but are never called through the interface.
-// usage: dotnet run --project tools/port/find-dead-overrides -c Release -- <folder with the libraries and their packages>
 string folder = Path.GetFullPath(args[0]);
 AssemblyLoadContext.Default.Resolving += (context, name) =>
 {

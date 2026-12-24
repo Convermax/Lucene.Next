@@ -1,3 +1,11 @@
+#!/usr/bin/env dotnet
+#:project ../../Lucene/Lucene.csproj
+
+// Measures each vector method against its scalar twin, and checks that both give the same.
+//
+// usage: dotnet tools/port/kernel-speed.cs [--only <regex>] [--out <file.tsv>] [--check-only]
+//        dotnet tools/port/kernel-speed.cs compare <before.tsv,...> <after.tsv,...>
+
 using System.Diagnostics;
 using System.Numerics;
 using System.Reflection;
@@ -8,6 +16,9 @@ using System.Text.RegularExpressions;
 using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Util;
+
+if (args is ["compare", var before, var after]) Kernels.Compare(before, after);
+else Kernels.Run(args);
 
 internal static class Kernels
 {

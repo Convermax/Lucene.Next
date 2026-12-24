@@ -15,7 +15,7 @@ f3d493be971	2026-06-24	core	61	0	ported		Rename prefix to prefixLength, suffix t
 a759a950f7b	2026-06-30	core	72	670	ported		Optimize cached-filter conjunction batching (#16146)
 cf72e8dfd67	2026-06-30	test-framework	0	186	ported		Replace SimpleCollector driver with explicit leaf iteration in QueryUtils (#16266)
 b6ca26f1212	2026-06-30	codecs,core,test-framework	394	165	ported		Check if merge is aborted during file integrity checksums (#16281)
-b843b4c6c39	2026-06-30	core,test-framework	177	172	ported		 Add bulk BinaryDocValues#binaryValues API (#16286)
+b843b4c6c39	2026-06-30	core,test-framework	177	172	ported		Add bulk BinaryDocValues#binaryValues API (#16286)
 88f79193b18	2026-07-01	core	0	1	ported		Fix flaky test TestIndexOptions > testMultiValueForcesDeoptimization (#16315)
 d87b4f38815	2026-07-01	core	5	0	ported		Lazily allocate DocAndScoreAccBuffer in MaxScoreBulkScorer (#16316)
 e3a7a733c8a	2026-07-01	core	370	337	ported		StableTfl Similarity (#16243)
@@ -47,7 +47,7 @@ d7d12403905	2026-07-14	core	21	67	ported		Fix double-counting of Automaton in Au
 9d09aa71eef	2026-07-20	core	10	32	ported		Fix VectorScorer#bulk eagerly advancing its iterator (#16377)
 224f580a5d5	2026-07-21	analysis/common	228	0	ported		Refactor conditional statements to switch expression in Dictionary class (#16313)
 606a26dafd5	2026-07-24	core	13	92	ported		Speed up TestHnswMergeAbort and make its assertion deterministic (#16401)
-bfe5c847d3c	2026-07-27	codecs,core,queries,test-framework	2465	621	ported		Add fp16 (float16) vector encoding (without  support for quantization)  (#16383)
+bfe5c847d3c	2026-07-27	codecs,core,queries,test-framework	2465	621	ported		Add fp16 (float16) vector encoding (without support for quantization) (#16383)
 ce3cd49ec4f	2026-07-27	core	18	110	ported		Do not drop strictly competitive boundary candidates in filtered HNSW search (#16409)
 61e22dd3e60	2026-07-28	core,test-framework	110	277	ported		Bulk nextDocsAndScores for constant-score disjunction clauses (#16394)
 d18845e6bbf	2026-07-28	core	0	2	ported		Fix min/max bug in TestConstantScoreScorer
@@ -129,8 +129,8 @@ cab6cfcb604	2026-09-18	core	852	941	reverted	by c72bc6abf18	Implement data-blind
 0b346c5141e	2026-09-21	core	140	415	ported		Fix range query for NumericDocValues for float and double values (#16629)
 c80c9f53674	2026-09-23	core	555	1236	ported	as it stands after c72bc6abf18, without what that one took back	Stop reading merged float vectors back to build the HNSW merge scorer (#16696)
 c5fa32ce49f	2026-09-24	core	96	158	ported		Use intoBitSet to speed up ReqExclBulkScorer (#16669)
-c72bc6abf18	2026-09-25	core	852	1002	reverted	reverts cab6cfcb604	"Revert ""Implement data-blind scalar quantization (#16030)"""
-df6f71a3729	2026-09-25	analysis/common,core,queryparser,test-framework	24	81	skipped	only the layout of the source	Go back to the official google-java-format distribution  (#16713)
+c72bc6abf18	2026-09-25	core	852	1002	reverted	reverts cab6cfcb604	Revert "Implement data-blind scalar quantization (#16030)"
+df6f71a3729	2026-09-25	analysis/common,core,queryparser,test-framework	24	81	skipped	only the layout of the source	Go back to the official google-java-format distribution (#16713)
 e357029271b	2026-09-25	codecs,core	44	0	ported		Make SimpleCodec return docvalues singletons (#16714)
 e64ae25dcd8	2026-09-27	analysis/common	588	354	ported		Add ThaiCharFilter, ThaiNormalizationFilter, and ThaiNormalizer (#16716) (#16717)
 b0ae596a78b	2026-09-27	analysis/common	42	16	ported		Curate Thai stopwords to prevent over-filtering of compound words (#5323, #14730) (#16718)
@@ -191,7 +191,7 @@ bc9598bdfb8	2026-10-15	core	1	0	skipped	only the layout of the source	Tidy. (#16
 12d316cb854	2026-10-19	core	25	186	ported		Make BitSetIterator#docIDRunEnd linear (#16849)
 0ff1bf1534b	2026-10-20	core	16	198	ported		Compare live vector counts when picking the HNSW merge base graph (#16739)
 330ee57b167	2026-10-21	core	12	66	ported		SegmentInfos: Ensure IOExceptions are not hidden behind CorruptSegmentInfoException (#16788)
-c71ef11c549	2026-10-22	queryparser	82	237	ported		MultiFieldQueryParser: default operator is not honored between term positions  (#16446)
+c71ef11c549	2026-10-22	queryparser	82	237	ported		MultiFieldQueryParser: default operator is not honored between term positions (#16446)
 b4383f066b8	2026-10-22	core	18	29	ported		Throw proper CorruptIndexException in stored fields reader (#16891)
 ea57360912e	2026-10-24	core,test-framework	510	1422	ported		Open files twice for sequential reads only when it helps (#16883)
 cb19aecba8f	2026-10-26	core	1	0	ported		Bring back assertion that was removed as part of #16891. (#16895)
@@ -223,7 +223,7 @@ a6a26f9b251	2026-11-03	core	16	51	ported		Removed usage of deprecated no-args co
 a2ad5f6d2e6	2026-11-04	core	20	44	ported		Remove deprecated RegExp.ASCII_CASE_INSENSITIVE (#16968)
 4608304fe19	2026-11-04	core	300	906	ported		Remove deprecated explicit vector similarity queries (#16965)
 98ef9ba94bc	2026-11-04	core	51	69	ported		SortingStoredFieldsConsumer should not use shared Arenas for tmp files (#16970)
-9bdd7da77e3	2026-11-04	analysis/common	2	11	ported		"LFV-663: Fix Brazilian ""logias"" stem replacement (#16972)"
+9bdd7da77e3	2026-11-04	analysis/common	2	11	ported		LFV-663: Fix Brazilian "logias" stem replacement (#16972)
 155342fb111	2026-11-04	misc	4	35	ported		LFV-155: Fix double DocValuesStats extrema initialization (#16971)
 bef6d186109	2026-11-06	analysis/common	41	34	ported		Remove usages of TruncateTokenFilter constructor that corruted emoji (#16984)
 73b15949f19	2026-11-06	core	48	32	ported		Cleanup: Remove unused ArrayInPlaceMergeSorter class (#16848)

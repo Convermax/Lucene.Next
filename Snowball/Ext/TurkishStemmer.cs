@@ -1,5 +1,5 @@
 // Generated from turkish.sbl by Snowball 3.2.1 - https://snowballstem.org/
-// Translated to C# by tools/port/snowball2cs.py.
+// Translated to C# by tools/port/snowball2cs.cs.
 
 namespace Snowball;
 

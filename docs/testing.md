@@ -3,8 +3,8 @@
 ## The gate: two programs
 
 ```
-dotnet run --project tools/port/query-check -c Release
-dotnet run --project tools/port/writer-check -c Release
+dotnet tools/port/query-check.cs
+dotnet tools/port/writer-check.cs
 ```
 
 `query-check` indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer, and scores with their explanations. `writer-check` uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must reach the disk. Both take about a minute, and both have failed on packages we shipped, so they do find things. `writer-check startup` also starts processes of its own, in which twenty threads use the codecs for the first time: static constructors that wait for each other show only there. The Java test for that starts a JVM and is left out.
@@ -17,11 +17,11 @@ Run them after every change to the core, and on Linux too before a release: most
 
 ```
 export MSYS_NO_PATHCONV=1
-dotnet build tools/port/writer-check -c Release -o .tmp/writer-check
+dotnet build tools/port/writer-check.cs -o .tmp/writer-check
 docker run --rm --cpus 6 --memory 3g -v "$(pwd -W)/.tmp/writer-check:/app:ro" mcr.microsoft.com/dotnet/sdk:11.0-resolute dotnet /app/writer-check.dll
 ```
 
-With `-p:LucenePackage=11.0.0-beta.1` they test that package instead of the checkout ([releasing.md](releasing.md)).
+Built with `-p:LucenePackage=11.0.0-beta.1` they test that package instead of the checkout ([releasing.md](releasing.md)).
 
 ## The ported tests
 
@@ -109,7 +109,7 @@ docker rm -f lucene-linux-tests
 
 5. Only then the library: [fixing-bugs.md](fixing-bugs.md).
 
-A stuck process tells where it hangs: `python tools/port/stacks.py <process id>` prints the stack of every thread that runs our code. Do that before you guess.
+A stuck process tells where it hangs: `dotnet tools/port/stacks.cs <process id>` prints the stack of every thread that runs our code. Do that before you guess.
 
 ## What the tests do not see
 

@@ -3,6 +3,11 @@
     <!-- A member that was translated without "override" compiles, hides the inherited one, and is never called. -->
     <WarningsAsErrors>$(WarningsAsErrors);CS0114</WarningsAsErrors>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(FileBasedProgram)' == 'true'">
+    <!-- Programs of a single file: the tools in tools/port, and what somebody tries out in .tmp -->
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <PublishAot>false</PublishAot>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(PackageVersion)' != ''">
     <!-- dotnet pack Lucene.Next -p:PackageVersion=...: every assembly carries the version of the package, and its documentation comes along -->
     <Version>$(PackageVersion)</Version>
@@ -13,7 +18,7 @@
     <!-- The classes of the JDK that the ported code calls, where .NET has nothing like them. In every file, as Java has java.lang. -->
     <Using Include="Lucene.Support" />
   </ItemGroup>
-  <ItemGroup Condition="$(MSBuildProjectName.Contains('Test')) Or ($(MSBuildProjectName.EndsWith('-check')) And '$(MSBuildProjectName)' != 'speed-check')">
+  <ItemGroup Condition="$(MSBuildProjectName.Contains('Test')) Or '$(MSBuildProjectName)' == 'query-check.cs' Or '$(MSBuildProjectName)' == 'writer-check.cs'">
     <!-- What -ea is to Java: tests run with the asserts of the library, production does not. See Asserts. -->
     <RuntimeHostConfigurationOption Include="Lucene.Asserts" Value="true" />
   </ItemGroup>

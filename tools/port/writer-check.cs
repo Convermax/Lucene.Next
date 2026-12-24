@@ -1,3 +1,12 @@
+#!/usr/bin/env dotnet
+#:project ../../Lucene/Lucene.csproj
+
+// Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
+// Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
+//
+// usage: dotnet tools/port/writer-check.cs [check]...      all by default: startup, locks, readers, mapped, documents, rejected, cache,
+//                                                          commits, failures, refused, clock, culture, disk
+
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
@@ -15,9 +24,6 @@ using Lucene.Util;
 using Directory = System.IO.Directory;
 using Field = Lucene.Document.Field;
 
-// Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
-// Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
-// usage: dotnet run --project tools/port/writer-check -c Release -- [startup|locks|readers|mapped|documents|rejected|cache|commits|failures|refused|clock|culture|disk]...
 if (args is ["first-use", string codec, string postings, string docValues]) return FirstUse(codec, postings, docValues);
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;

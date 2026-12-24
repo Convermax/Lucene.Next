@@ -2,10 +2,10 @@
 
 ## The way that works
 
-1. **Reproduce it in a small program**, outside the test framework: a console project that references `Lucene.Next`. Copy [`writer-check.csproj`](../tools/port/writer-check/writer-check.csproj) to `.tmp/repro/repro.csproj` and take one `../` out of its path. It builds against this checkout, or against a published package with `-p:LucenePackage=<version>`. If only a ported test shows the problem, suspect the harness first ([testing.md](testing.md), "Judging a failure").
+1. **Reproduce it in a small program**, outside the test framework: a file `.tmp/repro.cs` that begins with the line `#:project ../Lucene/Lucene.csproj`. `dotnet .tmp/repro.cs` builds and runs it against this checkout, `dotnet run --file .tmp/repro.cs -p:LucenePackage=<version>` against a published package. If only a ported test shows the problem, suspect the harness first ([testing.md](testing.md), "Judging a failure").
 2. **Put the C# next to the Java** of the right commit ([workspace.md](workspace.md), "The Java source"). Where they differ, check the difference against [java-to-csharp.md](java-to-csharp.md). Where they read the same, the fault is in what they call: a stand-in ([java-to-csharp.md](java-to-csharp.md), "Stand-ins"), or a .NET method that only sounds like Java's.
 3. **Repair it as the Java has it.** If a stand-in is wrong, repair the stand-in, not its caller.
-4. **Run the same program again**, on the old and the new build. Build it into two folders, `-o .tmp/old` before the repair and `-o .tmp/new` after it, and keep both. It must fail on the old one; if it does not, you have not reproduced the bug yet. Then run the gate and the ported classes of what you touched.
+4. **Run the same program again**, on the old and the new build. Build it into two folders, `dotnet build .tmp/repro.cs -o .tmp/old` before the repair and `-o .tmp/new` after it, and keep both. It must fail on the old one; if it does not, you have not reproduced the bug yet. Then run the gate and the ported classes of what you touched.
 5. **Look for the whole class.** What the converter did once it did everywhere. Search the whole code for the pattern, with a compiler rule or a few lines of Roslyn if text search is too coarse.
 6. **Write it down.** A new kind of defect gets a row in java-to-csharp.md; if the next ported Java can bring it back, a check in `tools/port/` too. A bug that the gate let through gets a case in `query-check` or `writer-check`, one that is certain to show it.
 
@@ -20,7 +20,7 @@
 | `AggregateException`, or a `TimeoutException` nobody caught | `Task.Result` or `Wait` where Java catches a named exception |
 | `The given key was not present in the dictionary` | `map[key]` for `map.get(key)` |
 | `NullReferenceException` in an `Anonymous...` or another inner class | `pclass` was never assigned |
-| A process that hangs | `stacks.py` says where. Twice it was a stand-in: a latch that starts at zero, a thread whose `Run` was hidden |
+| A process that hangs | `stacks.cs` says where. Twice it was a stand-in: a latch that starts at zero, a thread whose `Run` was hidden |
 | `The method or operation is not implemented` | A stand-in or a member nobody ported: `find-stubs` lists the ones a library can reach |
 | Too many hits, too few, or phrases that match words apart | A labeled jump or an initializer that got lost. `query-check` says which query shape |
 | `fields out of order`, results that depend on the machine | Order or parsing by culture. Try `tests.locale=de-DE` |
@@ -33,20 +33,19 @@
 
 ## Checkers
 
-Run them after porting or repairing more than a few lines. Usage is in the first lines of each; most need a built checkout.
+Run them after porting or repairing more than a few lines: `dotnet tools/port/find-stubs.cs`. Usage is in the first lines of each; most need a built checkout.
 
 **None of them is at zero**, and not everything they print is wrong. Run them before and after your change and look at what is new.
 
 | Tool in `tools/port/` | Finds |
 | --- | --- |
-| `find-translator-defects.py` | Labeled jumps, lost initializers, rethrows, fatal errors: compares each file with its Java |
-| `find-silent-defects` | Decimal casts, `Math.Round`, methods that call themselves, collections compared by reference, type tests that are never true, strings in the order of the culture, fields used in place of captured locals, dictionaries read as if a missing key gave null, iterators that move on twice, an end passed for a length, stand-ins that ignore what they are asked |
-| `find-stubs` | Unported members a library can reach |
-| `find-dead-overrides` | Overrides of interface defaults that never run |
-| `apply-java.py`, `java2cs.py`, `port-commit.py` | Not checks: put a Java commit into the C# files, translate a piece of Java, take such a commit through build, tests and ledger. Run on a commit that is ported already, from its parent, the first one shows what a reviewer should look at |
-| `tidy.py` | Not a check: takes out the using lines a file does not need and puts its white space in order. |
-| `throw-asserts.py` | Not a check: rewrites asserts that would end the process or do nothing |
-| `stacks.py` | Not a check: prints where a hanging process waits |
+| `find-translator-defects.cs` | Labeled jumps, lost initializers, rethrows, fatal errors: compares each file with its Java |
+| `find-silent-defects.cs` | Decimal casts, `Math.Round`, methods that call themselves, collections compared by reference, type tests that are never true, strings in the order of the culture, fields used in place of captured locals, dictionaries read as if a missing key gave null, iterators that move on twice, an end passed for a length, stand-ins that ignore what they are asked |
+| `find-stubs.cs` | Unported members a library can reach |
+| `find-dead-overrides.cs` | Overrides of interface defaults that never run |
+| `apply-java.cs`, `java2cs.cs`, `port-commit.cs` | Not checks: put a Java commit into the C# files, translate a piece of Java, take such a commit through build, tests and ledger. Run on a commit that is ported already, from its parent, the first one shows what a reviewer should look at |
+| `tidy.cs` | Not a check: takes out the using lines a file does not need and puts its white space in order. |
+| `stacks.cs` | Not a check: prints where a hanging process waits |
 | The compiler | CS0114 (method hidden, not overridden), CS0649 (outer instance never set), CS0472 (null check on a value type), CA1310 (text by culture), CA1304 (upper and lower case by culture), CA1305 (numbers by culture), CA2241 (format strings) |
 
 The projects switch warnings off. To see them: `dotnet build <project> -c Release --no-incremental --no-dependencies -p:WarningLevel=4 -p:NoWarn=`. An analyzer rule is switched on for one build with a `.globalconfig` file next to the project, not to be committed:

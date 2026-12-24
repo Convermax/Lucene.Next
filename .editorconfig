@@ -7,5 +7,5 @@ indent_style = space
 indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
-# Unneeded using lines: the editor shows them, tools/port/tidy.py takes them out
+# Unneeded using lines: the editor shows them, tools/port/tidy.cs takes them out
 dotnet_diagnostic.IDE0005.severity = warning

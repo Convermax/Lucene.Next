@@ -1,7 +1,5 @@
-using System.Reflection.PortableExecutable;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+#!/usr/bin/env dotnet
+#:package Microsoft.CodeAnalysis.CSharp@5.9.0
 
 // Lists code that compiles and still differs from Java:
 // a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
@@ -9,7 +7,14 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // class that uses a field where Java captured the local variable of that name, a dictionary read with [key] by code that is ready
 // for null, an iterator that moves on twice for one element, an end passed where .NET expects a length, and JDK stand-ins that
 // ignore what they are asked.
-// usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout> [project]...   the libraries by default
+//
+// usage: dotnet tools/port/find-silent-defects.cs <built C# checkout> [project]...      the libraries by default
+
+using System.Reflection.PortableExecutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
 CSharpParseOptions parse = new(LanguageVersion.Preview);

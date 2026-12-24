@@ -1,0 +1,12 @@
+<Project>
+  <!-- What a program of a single file cannot say itself in its #:project line -->
+  <ItemGroup Condition="'$(FileBasedProgram)' == 'true' And '$(LucenePackage)' == ''">
+    <!-- the library in the same configuration; by itself it would be built as Debug -->
+    <ProjectReference Update="@(ProjectReference)" AdditionalProperties="Configuration=$(Configuration)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(FileBasedProgram)' == 'true' And '$(LucenePackage)' != ''">
+    <!-- -p:LucenePackage=<version>: that package in place of this checkout -->
+    <ProjectReference Remove="@(ProjectReference)" />
+    <PackageReference Include="Lucene.Next" Version="$(LucenePackage)" />
+  </ItemGroup>
+</Project>

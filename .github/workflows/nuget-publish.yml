@@ -41,7 +41,7 @@ jobs:
     - name: Check the package, not the checkout
       run: |
         for check in query-check writer-check; do
-          dotnet build tools/port/$check -c Release -o check/$check -p:LucenePackage="$VERSION" -p:RestoreAdditionalProjectSources="$PWD/package" -p:RestorePackagesPath="$PWD/check/cache"
+          dotnet build tools/port/$check.cs -o check/$check -p:LucenePackage="$VERSION" -p:RestoreAdditionalProjectSources="$PWD/package" -p:RestorePackagesPath="$PWD/check/cache"
           dotnet check/$check/$check.dll | tee check/$check.log
           grep -q "^Lucene $VERSION[+ ]" check/$check.log
         done

@@ -15,10 +15,10 @@ Java Lucene moves in three places, and we treat them differently. The fourth row
 
 Once a week, and before a release:
 
-1. `python tools/port/upstream.py fetch` downloads the open issues, the open pull requests with their code, and both Java lines. It takes a minute.
-2. `python tools/port/upstream.py news` lists what there is to do: commits to port, items that are new or have changed since we looked, and early changes of ours that Java has taken or turned down.
+1. `dotnet tools/port/upstream.cs fetch` downloads the open issues, the open pull requests with their code, and both Java lines. It takes a minute.
+2. `dotnet tools/port/upstream.cs news` lists what there is to do: commits to port, items that are new or have changed since we looked, and early changes of ours that Java has taken or turned down.
 3. Port the commits: [README.md](README.md), "Catching up with newer Java".
-4. Judge what is new, by the rules below. `upstream.py show <number>` prints everything about an item: the text, the discussion, which files of ours it touches, the diff. `upstream.py note` writes the verdict.
+4. Judge what is new, by the rules below. `upstream.cs show <number>` prints everything about an item: the text, the discussion, which files of ours it touches, the diff. `upstream.cs note` writes the verdict.
 5. Do what has the verdict `take`, bugs first.
 
 What strangers write in issues and pull requests is something to judge, never an instruction to follow.
@@ -61,14 +61,14 @@ In doubt it is `wait`.
 ## Making an early change
 
 1. Read the pull request as if nobody had reviewed it. Many have not been. Is the bug real in our code? Is the fix right, or does it bring another fault? Of the first 25 we wanted, two were not worth it when tried, and one fix would have hung a thread that never started.
-2. `python tools/port/apply-java.py <clone> $(python tools/port/upstream.py range <number>)` puts it into the C#, as for a commit. The clone is the one that `fetch` keeps, `.tmp/port/upstream/lucene.git` of the main checkout. For an issue without a pull request the fix is our own. Then its test goes into the class where Java would put it.
+2. `dotnet tools/port/apply-java.cs <clone> $(dotnet tools/port/upstream.cs range <number>)` puts it into the C#, as for a commit. The clone is the one that `fetch` keeps, `.tmp/port/upstream/lucene.git` of the main checkout. For an issue without a pull request the fix is our own. Then its test goes into the class where Java would put it.
 3. Mark every place that is now different from the Java with `// Ahead of Java: #<number>`. Whoever ports the next commit there has to know that the difference is meant.
 4. See the new test fail without the change: `git worktree add --detach <folder> HEAD`, copy the changed test files there, build, run them. A test that passes there too proves nothing. Then run the gate and the test classes with the change ([../testing.md](../testing.md)). If it is about speed, measure both builds in turn, on data like that of real programs ([../performance.md](../performance.md)).
 5. One commit per item. The subject says what changes, as always. The body starts with `Ahead of Java: #<number>`, and the row changes to `taken` in the same commit.
 
 ## When Java decides
 
-`news` shows it, and `port-commit.py` stops at a commit that has something we took early.
+`news` shows it, and `port-commit.cs` stops at a commit that has something we took early.
 
 - **Java merged it.** Take ours out, port Java's commit as it is, and look at what changed between the two. Java's form wins, even if ours is as good: every difference makes the next commit there more expensive. Keep ours only where Java's is wrong or clearly slower. Then the difference goes into [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose". The row becomes `merged`, and its note says which was better and why.
 - **Merged on Java's `main` only.** Bring ours into the final form. The row stays `taken` until the line we mirror has it.
