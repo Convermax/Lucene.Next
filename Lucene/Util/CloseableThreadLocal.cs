@@ -106,6 +106,7 @@ public class CloseableThreadLocal<T> : IDisposable
         // taken care of via the WeakReferences.
         if (tl != null)
         {
+            tl.Value = null;
         }
 
         tl = null;
