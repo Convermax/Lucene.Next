@@ -15,3 +15,5 @@ dfe35b8ab518faf791fb282777345b3877c61efa
 33b6e0d071168f26aaf7f27bd2a4f3176320c474
 # Drop the parentheses that the conversion added
 67e359df8c16b3a793c3dc9a686731a38960a53c
+# Repair names that are neither Java's nor .NET's
+790e030e547124315926540d3e0ffd0ee1e3545c
