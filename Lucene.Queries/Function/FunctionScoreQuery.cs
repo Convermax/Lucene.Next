@@ -231,14 +231,14 @@ public sealed class FunctionScoreQuery : Query
 
             public override float GetMaxScore(int upTo)
             {
-                float innerMaxScore = @in.GetMaxScore(upTo);
                 float valueMaxScore = scores.GetMaxScore(upTo);
                 if (Float.IsInfinite(valueMaxScore))
                 {
                     return float.PositiveInfinity;
                 }
 
-                return innerMaxScore * valueMaxScore * pclass.boost;
+                // Ahead of Java: #17051, the score is the value times the boost, without the score of the inner query
+                return Math.Max(valueMaxScore, 0F) * pclass.boost;
             }
 
             private readonly Lucene.Search.Scorer @in;

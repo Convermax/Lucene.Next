@@ -1,3 +1,5 @@
+using J2N;
+
 namespace Lucene.Search;
 
 public abstract class DoubleValues
@@ -89,7 +91,15 @@ public abstract class DoubleValues
 
         public override float GetMaxScore(int upTo)
         {
-            return @in.GetMaxScore(upTo);
+            float maxScore = @in.GetMaxScore(upTo);
+            // Ahead of Java: #17051, documents without a value get the missing value
+            float missingScore = (float)missingValue;
+            if (missingScore < missingValue)
+            {
+                missingScore = MathUtils.NextUp(missingScore);
+            }
+
+            return missingScore > maxScore ? missingScore : maxScore;
         }
     }
 

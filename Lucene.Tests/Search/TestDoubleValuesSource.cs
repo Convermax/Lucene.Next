@@ -428,6 +428,70 @@ public class TestDoubleValuesSource : LuceneTestCase
         AssertEquals(float.NegativeInfinity, values.GetMinScore(DocIdSetIterator.NO_MORE_DOCS), 0f);
     }
 
+    public virtual void TestMaxScoreOfValueNotRepresentableAsFloat()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                // the nearest float to 2^24 + 1 is 2^24, which is less than the value
+                doc.Add(NumericDocValuesField.IndexedField("field", (1L << 24) + 1));
+                writer.AddDocument(doc);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                DoubleValues values = DoubleValuesSource.FromLongField("field").GetValues(reader.Leaves()[0], null);
+                int upTo = values.AdvanceShallow(0);
+                AssertTrue(values.AdvanceExact(0));
+                double value = values.DoubleValue();
+                float maxScore = values.GetMaxScore(upTo);
+                AssertTrue("value=" + JavaText.Format(value) + " maxScore=" + JavaText.Format(maxScore), value <= maxScore);
+            }
+        }
+    }
+
+    public virtual void TestMaxScoreWithDefaultValue()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+            conf.SetMergePolicy(NewLogMergePolicy());
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (i != 1)
+                    {
+                        doc.Add(NumericDocValuesField.IndexedField("field", 5));
+                    }
+
+                    writer.AddDocument(doc);
+                }
+
+                writer.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                DoubleValues values = DoubleValues.WithDefault(DoubleValuesSource.FromLongField("field").GetValues(reader.Leaves()[0], null), 1000);
+                values.AdvanceShallow(0);
+                float maxScore = values.GetMaxScore(2);
+                for (int doc = 0; doc < 3; ++doc)
+                {
+                    AssertTrue(values.AdvanceExact(doc));
+                    double value = values.DoubleValue();
+                    AssertTrue("doc=" + doc + " value=" + JavaText.Format(value) + " maxScore=" + JavaText.Format(maxScore), value <= maxScore);
+                }
+            }
+        }
+    }
+
     public virtual void TestMaxScoreAfterTheSkipperIsExhausted()
     {
         DoubleValues values = SkipIndexValues();

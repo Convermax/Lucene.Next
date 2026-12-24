@@ -605,7 +605,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                     if (level >= 0)
                     {
                         long rawBound = (this.pclass.monotonicity == Monotonicity.INCREASING) ? skipper.MaxValue(level) : skipper.MinValue(level);
-                        return (float)this.pclass.decoder(rawBound);
+                        double bound = this.pclass.decoder(rawBound);
+                        // Ahead of Java: #17051, the nearest float may be less than the bound
+                        float maxScore = (float)bound;
+                        return maxScore < bound ? MathUtils.NextUp(maxScore) : maxScore;
                     }
                 }
 

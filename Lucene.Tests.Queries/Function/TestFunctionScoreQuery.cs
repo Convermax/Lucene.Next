@@ -1,8 +1,10 @@
 using J2N;
+using Lucene.Codecs.Lucene90;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 
 namespace Lucene.Queries.Function;
 
@@ -358,6 +360,84 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 AssertEquals(5, topDocs.scoreDocs.Length);
                 // Highest numeric values (200, 199, 198, 197, 196) must be returned
                 AssertTrue(topDocs.scoreDocs[0].score >= 196F);
+            }
+        }
+    }
+
+    public virtual void TestMaxScoreIsUpperBoundWithDocValuesSkipper()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+            conf.SetMergePolicy(NewLogMergePolicy());
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 0; i < 512; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new TextField(TEXT_FIELD, "skipper", Field.Store.NO));
+                    doc.Add(NumericDocValuesField.IndexedField("val", i - 256)); // -256..255
+                    indexWriter.AddDocument(doc);
+                }
+
+                indexWriter.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query q = new FunctionScoreQuery(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "skipper")), DoubleValuesSource.FromLongField("val"));
+                Weight weight = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.TOP_SCORES, 2F);
+                LeafReaderContext ctx = reader.Leaves()[0];
+                AssertNotNull(ctx.Reader().GetDocValuesSkipper("val"));
+                Scorer scorer = weight.Scorer(ctx);
+                DocIdSetIterator iterator = scorer.GetEnumerator();
+                for (int docID = iterator.NextDoc(); docID != DocIdSetIterator.NO_MORE_DOCS; docID = iterator.NextDoc())
+                {
+                    int upTo = scorer.AdvanceShallow(docID);
+                    float maxScore = scorer.GetMaxScore(upTo);
+                    float score = scorer.Score();
+                    AssertTrue("doc=" + docID + " score=" + JavaText.Format(score) + " maxScore=" + JavaText.Format(maxScore), score <= maxScore);
+                }
+            }
+        }
+    }
+
+    public virtual void TestMaxScorePruningWithDocValuesSkipper()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+            conf.SetMergePolicy(NewLogMergePolicy());
+            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 0; i < 2000; i++)
+                {
+                    Lucene.Document.Document doc1 = new Lucene.Document.Document();
+                    doc1.Add(new TextField(TEXT_FIELD, "common", Field.Store.NO));
+                    indexWriter.AddDocument(doc1);
+                }
+                // the best hit comes last
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new TextField(TEXT_FIELD, "rare", Field.Store.NO));
+                doc.Add(NumericDocValuesField.IndexedField("val", 1_000_000));
+                indexWriter.AddDocument(doc);
+                indexWriter.ForceMerge(1);
+            }
+
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "rare")), DoubleValuesSource.FromLongField("val")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "common")), BooleanClause.Occur.SHOULD).Build();
+
+                // more hits than the total hits threshold, so that non-competitive hits get skipped
+                TopDocs topDocs = searcher.Search(q, 10);
+                TopDocs exhaustive = searcher.Search(q, new TopScoreDocCollectorManager(10, int.MaxValue));
+                AssertEquals(2000, exhaustive.scoreDocs[0].doc);
+                AssertEquals(exhaustive.scoreDocs[0].doc, topDocs.scoreDocs[0].doc);
+                AssertEquals(exhaustive.scoreDocs[0].score, topDocs.scoreDocs[0].score, 0F);
             }
         }
     }

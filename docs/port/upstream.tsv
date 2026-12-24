@@ -1134,8 +1134,8 @@ id	kind	what	verdict	reviewed	version	note	title
 17039	pull	format	no	2026-12-24	83dd8002	New doc values encoding (format version 4): changes the index format	Add blockwise linear encoding for numeric DocValues
 17042	issue	bug	have	2026-12-24	1 comments	Fixed by #16896, which we have: Lucene90DocValuesProducer.cs:514 falls back to per-doc decoding when bounds would wrap	Doc values range queries drop matches when a field's values span 2^63 or more (regression in 10.6.0)
 17044	pull	other	no	2026-12-24	bea5a78f	touches nothing we have, only sandbox	Add byte vector support to FaissKnnVectorsFormat (#15287)
-17050	issue	bug	take	2026-12-24	0 comments	#17051: FunctionScoreQuery.cs:240 bound uses inner score (0), top hits lost with a skip-indexed value field; also DoubleValues.cs:90 and float cast	FunctionScoreQuery block-max bound drops top hits when the value field has a doc values skip index
-17051	pull	bug	take	2026-12-24	6a2e3d3e	FunctionScoreQuery.cs GetMaxScore multiplies the inner score in; with a DV skip index the bound is too low and top hits get skipped	Fix FunctionScoreQuery max score with doc values skip index
+17050	issue	bug	taken	2026-12-24	0 comments	by #17051	FunctionScoreQuery block-max bound drops top hits when the value field has a doc values skip index
+17051	pull	bug	taken	2026-12-24	6a2e3d3e	the bound was the inner score times the value, often 0, so the best hits could be skipped; also with a missing value and by rounding	Fix FunctionScoreQuery max score with doc values skip index
 17052	commit	cleanup	no	2026-12-24	951e199fbae	renames a private field	Rename lastOffsets to lastStartOffsets and fix corresponding comment. (#17052)
 17054	commit	api	no	2026-12-24	72bbbec84e1	refuses maxConn=1 for vector graphs, a value nobody would set	Reject maxConn=1 in HNSW vector formats (#17054)
 17058	pull	speed	wait	2026-12-24	6889e917	Single-term segment of a multi-term query uses postings directly; about 15% in a noisy JMH run, no review yet	Use postings directly for single-term segments of constant-score multi-term queries
