@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
+using J2N;
 using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
@@ -1429,17 +1430,327 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
 
     public float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)
     {
-        return scalar.MinMaxScalarQuantize(vector, dest, scale, alpha, minQuantile, maxQuantile);
+        if (!float.IsFinite(scale) || vector.Length < 4)
+        {
+            return MinMaxScalarQuantizeScalar(vector, dest, 0, scale, alpha, minQuantile, maxQuantile);
+        }
+
+        return MinMaxScalarQuantizeSimd(vector, dest, scale, alpha, minQuantile, maxQuantile);
+    }
+
+    private static float MinMaxScalarQuantizeSimd(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        float halfMin = minQuantile / 2.0F;
+        float correction = 0;
+        int i = 0;
+
+        if (Avx2.IsSupported && vector.Length >= Vector256<float>.Count)
+        {
+            var minVec = Vector256.Create(minQuantile);
+            var maxVec = Vector256.Create(maxQuantile);
+            var scaleVec = Vector256.Create(scale);
+            var alphaVec = Vector256.Create(alpha);
+            var halfMinVec = Vector256.Create(halfMin);
+            var halfVec = Vector256.Create(0.5F);
+            var oneVec = Vector256<float>.One;
+            var sum = Vector256<float>.Zero;
+            var vf = MemoryMarshal.Cast<float, Vector256<float>>(vector.AsSpan());
+            for (int vIdx = 0; vIdx < vf.Length; vIdx++)
+            {
+                var r = QuantizeStep256(vf[vIdx], minVec, maxVec, scaleVec, alphaVec, halfMinVec, halfVec, oneVec, ref sum);
+                var s = Avx2.PackUnsignedSaturate(r, r);
+                var p = Avx2.Permute4x64(s.AsUInt64(), 0b10_00_10_00).AsInt16();
+                var b = Avx2.PackUnsignedSaturate(p, p);
+                MemoryMarshal.Write(dest.AsSpan(vIdx * Vector256<float>.Count), b.AsUInt64().GetElement(0));
+            }
+
+            correction = Vector256.Sum(sum);
+            i = vf.Length * Vector256<float>.Count;
+        }
+        else if (Vector128.IsHardwareAccelerated && vector.Length >= Vector128<float>.Count)
+        {
+            var minVec = Vector128.Create(minQuantile);
+            var maxVec = Vector128.Create(maxQuantile);
+            var scaleVec = Vector128.Create(scale);
+            var alphaVec = Vector128.Create(alpha);
+            var halfMinVec = Vector128.Create(halfMin);
+            var halfVec = Vector128.Create(0.5F);
+            var oneVec = Vector128<float>.One;
+            var sum = Vector128<float>.Zero;
+            var vf = MemoryMarshal.Cast<float, Vector128<float>>(vector.AsSpan());
+            for (int vIdx = 0; vIdx < vf.Length; vIdx++)
+            {
+                var v = vf[vIdx];
+                var dx = v - minVec;
+                var dxc = Vector128.Max(minVec, Vector128.Min(maxVec, v)) - minVec;
+                var scaled = dxc * scaleVec;
+                var floor = Vector128.Floor(scaled);
+                var roundedF = Vector128.ConditionalSelect(Vector128.GreaterThanOrEqual(scaled - floor, halfVec), floor + oneVec, floor);
+                var roundedI = Vector128.ConvertToInt32(roundedF);
+                var u = Vector128.Narrow(roundedI.AsUInt32(), Vector128<uint>.Zero);
+                var b = Vector128.Narrow(u, Vector128<ushort>.Zero);
+                MemoryMarshal.Write(dest.AsSpan(vIdx * Vector128<float>.Count), b.AsUInt32().GetElement(0));
+                var dxq = roundedF * alphaVec;
+                sum += minVec * (v - halfMinVec) + (dx - dxq) * dxq;
+            }
+
+            correction = Vector128.Sum(sum);
+            i = vf.Length * Vector128<float>.Count;
+        }
+
+        return correction + MinMaxScalarQuantizeScalar(vector, dest, i, scale, alpha, minQuantile, maxQuantile);
+    }
+
+    private static Vector256<int> QuantizeStep256(
+        Vector256<float> v,
+        Vector256<float> minVec,
+        Vector256<float> maxVec,
+        Vector256<float> scaleVec,
+        Vector256<float> alphaVec,
+        Vector256<float> halfMinVec,
+        Vector256<float> halfVec,
+        Vector256<float> oneVec,
+        ref Vector256<float> sum)
+    {
+        var dx = v - minVec;
+        var dxc = Vector256.Max(minVec, Vector256.Min(maxVec, v)) - minVec;
+        var scaled = dxc * scaleVec;
+        var floor = Vector256.Floor(scaled);
+        var roundedF = Vector256.ConditionalSelect(Vector256.GreaterThanOrEqual(scaled - floor, halfVec), floor + oneVec, floor);
+        var dxq = roundedF * alphaVec;
+        sum += minVec * (v - halfMinVec) + (dx - dxq) * dxq;
+        return Vector256.ConvertToInt32(roundedF);
+    }
+
+    private static float MinMaxScalarQuantizeScalar(float[] vector, byte[] dest, int start, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        float halfMin = minQuantile / 2.0F;
+        float correction = 0;
+        for (int i = start; i < vector.Length; i++)
+        {
+            float v = vector[i];
+            float dx = v - minQuantile;
+            float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
+            int roundedDxs = (int)MathUtils.Round(scale * dxc);
+            float dxq = roundedDxs * alpha;
+            dest[i] = (byte)roundedDxs;
+            correction += minQuantile * (v - halfMin) + (dx - dxq) * dxq;
+        }
+
+        return correction;
     }
 
     public float RecalculateScalarQuantizationOffset(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
     {
-        return scalar.RecalculateScalarQuantizationOffset(vector, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
+        if (!float.IsFinite(scale) || vector.Length < 4)
+        {
+            return RecalculateScalarQuantizationOffsetScalar(vector, 0, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
+        }
+
+        return RecalculateScalarQuantizationOffsetSimd(vector, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
+    }
+
+    private static float RecalculateScalarQuantizationOffsetSimd(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        float halfMin = minQuantile / 2.0F;
+        float correction = 0;
+        int i = 0;
+
+        if (Avx2.IsSupported && vector.Length >= Vector256<float>.Count)
+        {
+            var oldAlphaVec = Vector256.Create(oldAlpha);
+            var oldMinVec = Vector256.Create(oldMinQuantile);
+            var minVec = Vector256.Create(minQuantile);
+            var maxVec = Vector256.Create(maxQuantile);
+            var scaleVec = Vector256.Create(scale);
+            var alphaVec = Vector256.Create(alpha);
+            var halfMinVec = Vector256.Create(halfMin);
+            var halfVec = Vector256.Create(0.5F);
+            var oneVec = Vector256<float>.One;
+            var sum = Vector256<float>.Zero;
+            var src = vector.AsSpan();
+            for (; i + Vector256<float>.Count <= vector.Length; i += Vector256<float>.Count)
+            {
+                var bytes = Vector128.CreateScalarUnsafe(MemoryMarshal.Read<ulong>(src.Slice(i))).AsByte();
+                var fv = Avx.ConvertToVector256Single(Avx2.ConvertToVector256Int32(bytes));
+                var v = fv * oldAlphaVec + oldMinVec;
+                QuantizeStep256(v, minVec, maxVec, scaleVec, alphaVec, halfMinVec, halfVec, oneVec, ref sum);
+            }
+
+            correction = Vector256.Sum(sum);
+        }
+        else if (Vector128.IsHardwareAccelerated && vector.Length >= Vector128<float>.Count)
+        {
+            var oldAlphaVec = Vector128.Create(oldAlpha);
+            var oldMinVec = Vector128.Create(oldMinQuantile);
+            var minVec = Vector128.Create(minQuantile);
+            var maxVec = Vector128.Create(maxQuantile);
+            var scaleVec = Vector128.Create(scale);
+            var alphaVec = Vector128.Create(alpha);
+            var halfMinVec = Vector128.Create(halfMin);
+            var halfVec = Vector128.Create(0.5F);
+            var oneVec = Vector128<float>.One;
+            var sum = Vector128<float>.Zero;
+            var src = vector.AsSpan();
+            for (; i + Vector128<float>.Count <= vector.Length; i += Vector128<float>.Count)
+            {
+                var bytes = Vector128.CreateScalarUnsafe(MemoryMarshal.Read<uint>(src.Slice(i))).AsByte();
+                var us = Vector128.WidenLower(bytes);
+                var ui = Vector128.WidenLower(us);
+                var fv = Vector128.ConvertToSingle(ui.AsInt32());
+                var v = fv * oldAlphaVec + oldMinVec;
+                var dx = v - minVec;
+                var dxc = Vector128.Max(minVec, Vector128.Min(maxVec, v)) - minVec;
+                var scaled = dxc * scaleVec;
+                var floor = Vector128.Floor(scaled);
+                var roundedF = Vector128.ConditionalSelect(Vector128.GreaterThanOrEqual(scaled - floor, halfVec), floor + oneVec, floor);
+                var dxq = roundedF * alphaVec;
+                sum += minVec * (v - halfMinVec) + (dx - dxq) * dxq;
+            }
+
+            correction = Vector128.Sum(sum);
+        }
+
+        return correction + RecalculateScalarQuantizationOffsetScalar(vector, i, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
+    }
+
+    private static float RecalculateScalarQuantizationOffsetScalar(byte[] vector, int start, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        float halfMin = minQuantile / 2.0F;
+        float correction = 0;
+        for (int i = start; i < vector.Length; i++)
+        {
+            float v = (oldAlpha * (uint)vector[i]) + oldMinQuantile;
+            float dx = v - minQuantile;
+            float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
+            int roundedDxs = (int)MathUtils.Round(scale * dxc);
+            float dxq = roundedDxs * alpha;
+            correction += minQuantile * (v - halfMin) + (dx - dxq) * dxq;
+        }
+
+        return correction;
+    }
+
+    private static readonly int[] SCORE_COMPRESS_LUT = BuildScoreCompressLut();
+    private static readonly byte[] DOC_COMPRESS_LUT = BuildDocCompressLut();
+
+    private static int[] BuildScoreCompressLut()
+    {
+        var table = new int[16 * 8];
+        for (int mask = 0; mask < 16; mask++)
+        {
+            int dst = 0;
+            for (int lane = 0; lane < 4; lane++)
+            {
+                if (((mask >> lane) & 1) != 0)
+                {
+                    table[mask * 8 + dst++] = lane * 2;
+                    table[mask * 8 + dst++] = lane * 2 + 1;
+                }
+            }
+        }
+
+        return table;
+    }
+
+    private static byte[] BuildDocCompressLut()
+    {
+        var table = new byte[16 * 16];
+        for (int mask = 0; mask < 16; mask++)
+        {
+            int dst = 0;
+            for (int lane = 0; lane < 4; lane++)
+            {
+                if (((mask >> lane) & 1) != 0)
+                {
+                    int b = lane * 4;
+                    table[mask * 16 + dst++] = (byte)b;
+                    table[mask * 16 + dst++] = (byte)(b + 1);
+                    table[mask * 16 + dst++] = (byte)(b + 2);
+                    table[mask * 16 + dst++] = (byte)(b + 3);
+                }
+            }
+        }
+
+        return table;
     }
 
     public int FilterByScore(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo)
     {
-        return scalar.FilterByScore(docBuffer, scoreBuffer, minScoreInclusive, upTo);
+        if (Avx2.IsSupported && upTo >= 16)
+        {
+            return FilterByScoreAvx2(docBuffer, scoreBuffer, minScoreInclusive, upTo);
+        }
+
+        int newSize = 0;
+        for (int i = 0; i < upTo; ++i)
+        {
+            int doc = docBuffer[i];
+            double score = scoreBuffer[i];
+            docBuffer[newSize] = doc;
+            scoreBuffer[newSize] = score;
+            if (score >= minScoreInclusive)
+            {
+                newSize++;
+            }
+        }
+
+        return newSize;
+    }
+
+    private static int FilterByScoreAvx2(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo)
+    {
+        var docs = docBuffer.AsSpan(0, upTo);
+        var scores = scoreBuffer.AsSpan(0, upTo);
+        var scoreLut = SCORE_COMPRESS_LUT.AsSpan();
+        var docLut = DOC_COMPRESS_LUT.AsSpan();
+        var minVec = Vector256.Create(minScoreInclusive);
+        int newUpto = 0;
+        int i = 0;
+        for (; i + 4 <= upTo; i += 4)
+        {
+            var sv = Vector256.Create<double>(scores.Slice(i));
+            int mask = Avx.MoveMask(Avx.CompareGreaterThanOrEqual(sv, minVec));
+            if (mask == 0)
+            {
+                continue;
+            }
+
+            var dv = Vector128.Create<int>(docs.Slice(i));
+            if (mask == 15)
+            {
+                if (newUpto != i)
+                {
+                    sv.CopyTo(scores.Slice(newUpto));
+                    dv.CopyTo(docs.Slice(newUpto));
+                }
+
+                newUpto += 4;
+                continue;
+            }
+
+            var sIdx = Vector256.Create<int>(scoreLut.Slice(mask * 8));
+            var dIdx = Vector128.Create<byte>(docLut.Slice(mask * 16));
+            var sComp = Avx2.PermuteVar8x32(sv.AsInt32(), sIdx).AsDouble();
+            var dComp = Ssse3.Shuffle(dv.AsByte(), dIdx).AsInt32();
+            sComp.CopyTo(scores.Slice(newUpto));
+            dComp.CopyTo(docs.Slice(newUpto));
+            newUpto += BitOperations.PopCount((uint)mask);
+        }
+
+        for (; i < upTo; ++i)
+        {
+            int doc = docBuffer[i];
+            double score = scoreBuffer[i];
+            docBuffer[newUpto] = doc;
+            scoreBuffer[newUpto] = score;
+            if (score >= minScoreInclusive)
+            {
+                newUpto++;
+            }
+        }
+
+        return newUpto;
     }
 
     // not the scalar code: its dot product rounds differently, so that a vector at the edge of the
