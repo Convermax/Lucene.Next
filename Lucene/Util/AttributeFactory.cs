@@ -68,14 +68,7 @@ public abstract class AttributeFactory
 
         public override AttributeImpl CreateAttributeInstance(Type attClass)
         {
-            try
-            {
-                return (AttributeImpl)(constructors[attClass].Invoke(new object[0]));
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return (AttributeImpl)constructors[attClass].Invoke(BindingFlags.DoNotWrapExceptions, null, null, null);
         }
 
         private Type FindImplClass(Type attClass)
@@ -159,26 +152,12 @@ public abstract class AttributeFactory
     {
         protected override A CreateInstance()
         {
-            try
-            {
-                // be explicit with casting, so javac compiles correct call to polymorphic signature:
-                AttributeImpl impl = (AttributeImpl)(constr.Invoke(new object[0]));
-                // now cast to generic type:
-                return (A)(impl);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return (A)constr.Invoke(BindingFlags.DoNotWrapExceptions, null, null, null);
         }
 
-        private readonly object @delegate;
-        private readonly object clazz;
         private readonly ConstructorInfo constr;
         public AnonymousStaticImplementationAttributeFactory(AttributeFactory @delegate, Type clazz, ConstructorInfo constr) : base(@delegate, clazz)
         {
-            this.@delegate = @delegate;
-            this.clazz = clazz;
             this.constr = constr;
         }
     }
