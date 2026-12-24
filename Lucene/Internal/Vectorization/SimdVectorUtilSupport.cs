@@ -328,32 +328,804 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
 
     public int Int4DotProduct(byte[] a, byte[] b)
     {
-        return scalar.Int4DotProduct(a, b);
+        if (a.Length < 16)
+        {
+            int s = 0;
+            for (int k = 0; k < a.Length; k++)
+            {
+                s += (sbyte)a[k] * (sbyte)b[k];
+            }
+
+            return s;
+        }
+
+        return Int4DotProductSimd(a, b);
+    }
+
+    private static int Int4DotProductSimd(byte[] a, byte[] b)
+    {
+        int total = 0;
+        int i = 0;
+        if (AvxVnni.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var acc = Vector256<int>.Zero;
+            for (; i < va.Length; i++)
+            {
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, va[i], vb[i].AsSByte());
+            }
+
+            total = Vector256.Sum(acc);
+            i *= Vector256<byte>.Count;
+        }
+        else if (Avx2.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var ones = Vector256<short>.One;
+            var acc32 = Vector256<int>.Zero;
+            while (i < va.Length)
+            {
+                int end = Math.Min(i + 64, va.Length);
+                var acc16 = Vector256<short>.Zero;
+                for (; i < end; i++)
+                {
+                    acc16 += Avx2.MultiplyAddAdjacent(va[i], vb[i].AsSByte());
+                }
+
+                acc32 += Avx2.MultiplyAddAdjacent(acc16, ones);
+            }
+
+            total = Vector256.Sum(acc32);
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && a.Length - i >= Vector128<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector128<byte>>(a.AsSpan(i));
+            var vb = MemoryMarshal.Cast<byte, Vector128<byte>>(b.AsSpan(i));
+            int k = 0;
+            if (Ssse3.IsSupported)
+            {
+                var ones = Vector128<short>.One;
+                var acc32 = Vector128<int>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 64, va.Length);
+                    var acc16 = Vector128<short>.Zero;
+                    for (; k < end; k++)
+                    {
+                        acc16 += Ssse3.MultiplyAddAdjacent(va[k], vb[k].AsSByte());
+                    }
+
+                    acc32 += Sse2.MultiplyAddAdjacent(acc16, ones);
+                }
+
+                total += Vector128.Sum(acc32);
+            }
+            else
+            {
+                var acc32 = Vector128<uint>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 128, va.Length);
+                    var acc16 = Vector128<ushort>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var (lo, hi) = Vector128.Widen(va[k] * vb[k]);
+                        acc16 += lo + hi;
+                    }
+
+                    var (wLo, wHi) = Vector128.Widen(acc16);
+                    acc32 += wLo + wHi;
+                }
+
+                total += (int)Vector128.Sum(acc32);
+            }
+
+            i += va.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < a.Length; i++)
+        {
+            total += (sbyte)a[i] * (sbyte)b[i];
+        }
+
+        return total;
     }
 
     public int Int4DotProductSinglePacked(byte[] unpacked, byte[] packed)
     {
-        return scalar.Int4DotProductSinglePacked(unpacked, packed);
+        if (packed.Length < 16)
+        {
+            int s = 0;
+            for (int k = 0; k < packed.Length; k++)
+            {
+                byte p = packed[k];
+                s += (p & 0x0F) * unpacked[k + packed.Length];
+                s += (p >> 4) * unpacked[k];
+            }
+
+            return s;
+        }
+
+        return Int4DotProductSinglePackedSimd(unpacked, packed);
+    }
+
+    private static int Int4DotProductSinglePackedSimd(byte[] unpacked, byte[] packed)
+    {
+        int len = packed.Length;
+        var uHiSpan = unpacked.AsSpan(0, len);
+        var uLoSpan = unpacked.AsSpan(len, len);
+        var pSpan = packed.AsSpan();
+        int total = 0;
+        int i = 0;
+        if (AvxVnni.IsSupported && len >= Vector256<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector256<byte>>(pSpan);
+            var vuHi = MemoryMarshal.Cast<byte, Vector256<byte>>(uHiSpan);
+            var vuLo = MemoryMarshal.Cast<byte, Vector256<byte>>(uLoSpan);
+            var mask0F = Vector256.Create((byte)0x0F);
+            var acc = Vector256<int>.Zero;
+            for (; i < vp.Length; i++)
+            {
+                var p = vp[i];
+                var pLo = p & mask0F;
+                var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, vuHi[i], pHi.AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, vuLo[i], pLo.AsSByte());
+            }
+
+            total = Vector256.Sum(acc);
+            i *= Vector256<byte>.Count;
+        }
+        else if (Avx2.IsSupported && len >= Vector256<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector256<byte>>(pSpan);
+            var vuHi = MemoryMarshal.Cast<byte, Vector256<byte>>(uHiSpan);
+            var vuLo = MemoryMarshal.Cast<byte, Vector256<byte>>(uLoSpan);
+            var mask0F = Vector256.Create((byte)0x0F);
+            var ones = Vector256<short>.One;
+            var acc32 = Vector256<int>.Zero;
+            while (i < vp.Length)
+            {
+                int end = Math.Min(i + 32, vp.Length);
+                var acc16 = Vector256<short>.Zero;
+                for (; i < end; i++)
+                {
+                    var p = vp[i];
+                    var pLo = p & mask0F;
+                    var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                    acc16 += Avx2.MultiplyAddAdjacent(vuHi[i], pHi.AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(vuLo[i], pLo.AsSByte());
+                }
+
+                acc32 += Avx2.MultiplyAddAdjacent(acc16, ones);
+            }
+
+            total = Vector256.Sum(acc32);
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && len - i >= Vector128<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector128<byte>>(pSpan.Slice(i));
+            var vuHi = MemoryMarshal.Cast<byte, Vector128<byte>>(uHiSpan.Slice(i));
+            var vuLo = MemoryMarshal.Cast<byte, Vector128<byte>>(uLoSpan.Slice(i));
+            var mask0F = Vector128.Create((byte)0x0F);
+            int k = 0;
+            if (Ssse3.IsSupported)
+            {
+                var ones = Vector128<short>.One;
+                var acc32 = Vector128<int>.Zero;
+                while (k < vp.Length)
+                {
+                    int end = Math.Min(k + 32, vp.Length);
+                    var acc16 = Vector128<short>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var p = vp[k];
+                        var pLo = p & mask0F;
+                        var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                        acc16 += Ssse3.MultiplyAddAdjacent(vuHi[k], pHi.AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(vuLo[k], pLo.AsSByte());
+                    }
+
+                    acc32 += Sse2.MultiplyAddAdjacent(acc16, ones);
+                }
+
+                total += Vector128.Sum(acc32);
+            }
+            else
+            {
+                var acc32 = Vector128<uint>.Zero;
+                while (k < vp.Length)
+                {
+                    int end = Math.Min(k + 64, vp.Length);
+                    var acc16 = Vector128<ushort>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var p = vp[k];
+                        var pLo = p & mask0F;
+                        var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var (h0, h1) = Vector128.Widen(vuHi[k] * pHi);
+                        var (l0, l1) = Vector128.Widen(vuLo[k] * pLo);
+                        acc16 += (h0 + h1) + (l0 + l1);
+                    }
+
+                    var (wLo, wHi) = Vector128.Widen(acc16);
+                    acc32 += wLo + wHi;
+                }
+
+                total += (int)Vector128.Sum(acc32);
+            }
+
+            i += vp.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < len; i++)
+        {
+            byte p = packed[i];
+            total += (p & 0x0F) * unpacked[i + len];
+            total += (p >> 4) * unpacked[i];
+        }
+
+        return total;
     }
 
     public int Int4DotProductBothPacked(byte[] a, byte[] b)
     {
-        return scalar.Int4DotProductBothPacked(a, b);
+        if (a.Length < 16)
+        {
+            int s = 0;
+            for (int k = 0; k < a.Length; k++)
+            {
+                byte ab = a[k];
+                byte bb = b[k];
+                s += (ab & 0x0F) * (bb & 0x0F);
+                s += (ab >> 4) * (bb >> 4);
+            }
+
+            return s;
+        }
+
+        return Int4DotProductBothPackedSimd(a, b);
+    }
+
+    private static int Int4DotProductBothPackedSimd(byte[] a, byte[] b)
+    {
+        int total = 0;
+        int i = 0;
+        if (AvxVnni.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var mask0F = Vector256.Create((byte)0x0F);
+            var acc = Vector256<int>.Zero;
+            for (; i < va.Length; i++)
+            {
+                var xa = va[i];
+                var xb = vb[i];
+                var aLo = xa & mask0F;
+                var aHi = (xa.AsUInt16() >>> 4).AsByte() & mask0F;
+                var bLo = xb & mask0F;
+                var bHi = (xb.AsUInt16() >>> 4).AsByte() & mask0F;
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, aHi, bHi.AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, aLo, bLo.AsSByte());
+            }
+
+            total = Vector256.Sum(acc);
+            i *= Vector256<byte>.Count;
+        }
+        else if (Avx2.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var mask0F = Vector256.Create((byte)0x0F);
+            var ones = Vector256<short>.One;
+            var acc32 = Vector256<int>.Zero;
+            while (i < va.Length)
+            {
+                int end = Math.Min(i + 32, va.Length);
+                var acc16 = Vector256<short>.Zero;
+                for (; i < end; i++)
+                {
+                    var xa = va[i];
+                    var xb = vb[i];
+                    var aLo = xa & mask0F;
+                    var aHi = (xa.AsUInt16() >>> 4).AsByte() & mask0F;
+                    var bLo = xb & mask0F;
+                    var bHi = (xb.AsUInt16() >>> 4).AsByte() & mask0F;
+                    acc16 += Avx2.MultiplyAddAdjacent(aHi, bHi.AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(aLo, bLo.AsSByte());
+                }
+
+                acc32 += Avx2.MultiplyAddAdjacent(acc16, ones);
+            }
+
+            total = Vector256.Sum(acc32);
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && a.Length - i >= Vector128<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector128<byte>>(a.AsSpan(i));
+            var vb = MemoryMarshal.Cast<byte, Vector128<byte>>(b.AsSpan(i));
+            var mask0F = Vector128.Create((byte)0x0F);
+            int k = 0;
+            if (Ssse3.IsSupported)
+            {
+                var ones = Vector128<short>.One;
+                var acc32 = Vector128<int>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 32, va.Length);
+                    var acc16 = Vector128<short>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var xa = va[k];
+                        var xb = vb[k];
+                        var aLo = xa & mask0F;
+                        var aHi = (xa.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var bLo = xb & mask0F;
+                        var bHi = (xb.AsUInt16() >>> 4).AsByte() & mask0F;
+                        acc16 += Ssse3.MultiplyAddAdjacent(aHi, bHi.AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(aLo, bLo.AsSByte());
+                    }
+
+                    acc32 += Sse2.MultiplyAddAdjacent(acc16, ones);
+                }
+
+                total += Vector128.Sum(acc32);
+            }
+            else
+            {
+                var acc32 = Vector128<uint>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 64, va.Length);
+                    var acc16 = Vector128<ushort>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var xa = va[k];
+                        var xb = vb[k];
+                        var aLo = xa & mask0F;
+                        var aHi = (xa.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var bLo = xb & mask0F;
+                        var bHi = (xb.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var (h0, h1) = Vector128.Widen(aHi * bHi);
+                        var (l0, l1) = Vector128.Widen(aLo * bLo);
+                        acc16 += (h0 + h1) + (l0 + l1);
+                    }
+
+                    var (wLo, wHi) = Vector128.Widen(acc16);
+                    acc32 += wLo + wHi;
+                }
+
+                total += (int)Vector128.Sum(acc32);
+            }
+
+            i += va.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < a.Length; i++)
+        {
+            byte ab = a[i];
+            byte bb = b[i];
+            total += (ab & 0x0F) * (bb & 0x0F);
+            total += (ab >> 4) * (bb >> 4);
+        }
+
+        return total;
     }
 
     public int Int4SquareDistance(byte[] a, byte[] b)
     {
-        return scalar.Int4SquareDistance(a, b);
+        if (a.Length < 16)
+        {
+            int s = 0;
+            for (int k = 0; k < a.Length; k++)
+            {
+                int diff = (sbyte)a[k] - (sbyte)b[k];
+                s += diff * diff;
+            }
+
+            return s;
+        }
+
+        return Int4SquareDistanceSimd(a, b);
+    }
+
+    private static int Int4SquareDistanceSimd(byte[] a, byte[] b)
+    {
+        int total = 0;
+        int i = 0;
+        if (AvxVnni.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var acc = Vector256<int>.Zero;
+            for (; i < va.Length; i++)
+            {
+                var d = Avx2.Abs((va[i] - vb[i]).AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, d, d.AsSByte());
+            }
+
+            total = Vector256.Sum(acc);
+            i *= Vector256<byte>.Count;
+        }
+        else if (Avx2.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var ones = Vector256<short>.One;
+            var acc32 = Vector256<int>.Zero;
+            while (i < va.Length)
+            {
+                int end = Math.Min(i + 64, va.Length);
+                var acc16 = Vector256<short>.Zero;
+                for (; i < end; i++)
+                {
+                    var d = Avx2.Abs((va[i] - vb[i]).AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(d, d.AsSByte());
+                }
+
+                acc32 += Avx2.MultiplyAddAdjacent(acc16, ones);
+            }
+
+            total = Vector256.Sum(acc32);
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && a.Length - i >= Vector128<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector128<byte>>(a.AsSpan(i));
+            var vb = MemoryMarshal.Cast<byte, Vector128<byte>>(b.AsSpan(i));
+            int k = 0;
+            if (Ssse3.IsSupported)
+            {
+                var ones = Vector128<short>.One;
+                var acc32 = Vector128<int>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 64, va.Length);
+                    var acc16 = Vector128<short>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var d = Ssse3.Abs((va[k] - vb[k]).AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(d, d.AsSByte());
+                    }
+
+                    acc32 += Sse2.MultiplyAddAdjacent(acc16, ones);
+                }
+
+                total += Vector128.Sum(acc32);
+            }
+            else
+            {
+                var acc32 = Vector128<uint>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 128, va.Length);
+                    var acc16 = Vector128<ushort>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var d = Vector128.Max(va[k], vb[k]) - Vector128.Min(va[k], vb[k]);
+                        var (lo, hi) = Vector128.Widen(d * d);
+                        acc16 += lo + hi;
+                    }
+
+                    var (wLo, wHi) = Vector128.Widen(acc16);
+                    acc32 += wLo + wHi;
+                }
+
+                total += (int)Vector128.Sum(acc32);
+            }
+
+            i += va.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < a.Length; i++)
+        {
+            int diff = (sbyte)a[i] - (sbyte)b[i];
+            total += diff * diff;
+        }
+
+        return total;
     }
 
     public int Int4SquareDistanceSinglePacked(byte[] unpacked, byte[] packed)
     {
-        return scalar.Int4SquareDistanceSinglePacked(unpacked, packed);
+        if (packed.Length < 16)
+        {
+            int s = 0;
+            for (int k = 0; k < packed.Length; k++)
+            {
+                byte p = packed[k];
+                int d1 = (p & 0x0F) - unpacked[k + packed.Length];
+                int d2 = (p >> 4) - unpacked[k];
+                s += d1 * d1 + d2 * d2;
+            }
+
+            return s;
+        }
+
+        return Int4SquareDistanceSinglePackedSimd(unpacked, packed);
+    }
+
+    private static int Int4SquareDistanceSinglePackedSimd(byte[] unpacked, byte[] packed)
+    {
+        int len = packed.Length;
+        var uHiSpan = unpacked.AsSpan(0, len);
+        var uLoSpan = unpacked.AsSpan(len, len);
+        var pSpan = packed.AsSpan();
+        int total = 0;
+        int i = 0;
+        if (AvxVnni.IsSupported && len >= Vector256<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector256<byte>>(pSpan);
+            var vuHi = MemoryMarshal.Cast<byte, Vector256<byte>>(uHiSpan);
+            var vuLo = MemoryMarshal.Cast<byte, Vector256<byte>>(uLoSpan);
+            var mask0F = Vector256.Create((byte)0x0F);
+            var acc = Vector256<int>.Zero;
+            for (; i < vp.Length; i++)
+            {
+                var p = vp[i];
+                var pLo = p & mask0F;
+                var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                var dHi = Avx2.Abs((pHi - vuHi[i]).AsSByte());
+                var dLo = Avx2.Abs((pLo - vuLo[i]).AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, dHi, dHi.AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, dLo, dLo.AsSByte());
+            }
+
+            total = Vector256.Sum(acc);
+            i *= Vector256<byte>.Count;
+        }
+        else if (Avx2.IsSupported && len >= Vector256<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector256<byte>>(pSpan);
+            var vuHi = MemoryMarshal.Cast<byte, Vector256<byte>>(uHiSpan);
+            var vuLo = MemoryMarshal.Cast<byte, Vector256<byte>>(uLoSpan);
+            var mask0F = Vector256.Create((byte)0x0F);
+            var ones = Vector256<short>.One;
+            var acc32 = Vector256<int>.Zero;
+            while (i < vp.Length)
+            {
+                int end = Math.Min(i + 32, vp.Length);
+                var acc16 = Vector256<short>.Zero;
+                for (; i < end; i++)
+                {
+                    var p = vp[i];
+                    var pLo = p & mask0F;
+                    var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                    var dHi = Avx2.Abs((pHi - vuHi[i]).AsSByte());
+                    var dLo = Avx2.Abs((pLo - vuLo[i]).AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(dHi, dHi.AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(dLo, dLo.AsSByte());
+                }
+
+                acc32 += Avx2.MultiplyAddAdjacent(acc16, ones);
+            }
+
+            total = Vector256.Sum(acc32);
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && len - i >= Vector128<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector128<byte>>(pSpan.Slice(i));
+            var vuHi = MemoryMarshal.Cast<byte, Vector128<byte>>(uHiSpan.Slice(i));
+            var vuLo = MemoryMarshal.Cast<byte, Vector128<byte>>(uLoSpan.Slice(i));
+            var mask0F = Vector128.Create((byte)0x0F);
+            int k = 0;
+            if (Ssse3.IsSupported)
+            {
+                var ones = Vector128<short>.One;
+                var acc32 = Vector128<int>.Zero;
+                while (k < vp.Length)
+                {
+                    int end = Math.Min(k + 32, vp.Length);
+                    var acc16 = Vector128<short>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var p = vp[k];
+                        var pLo = p & mask0F;
+                        var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var dHi = Ssse3.Abs((pHi - vuHi[k]).AsSByte());
+                        var dLo = Ssse3.Abs((pLo - vuLo[k]).AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(dHi, dHi.AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(dLo, dLo.AsSByte());
+                    }
+
+                    acc32 += Sse2.MultiplyAddAdjacent(acc16, ones);
+                }
+
+                total += Vector128.Sum(acc32);
+            }
+            else
+            {
+                var acc32 = Vector128<uint>.Zero;
+                while (k < vp.Length)
+                {
+                    int end = Math.Min(k + 64, vp.Length);
+                    var acc16 = Vector128<ushort>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var p = vp[k];
+                        var pLo = p & mask0F;
+                        var pHi = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var dHi = Vector128.Max(pHi, vuHi[k]) - Vector128.Min(pHi, vuHi[k]);
+                        var dLo = Vector128.Max(pLo, vuLo[k]) - Vector128.Min(pLo, vuLo[k]);
+                        var (h0, h1) = Vector128.Widen(dHi * dHi);
+                        var (l0, l1) = Vector128.Widen(dLo * dLo);
+                        acc16 += (h0 + h1) + (l0 + l1);
+                    }
+
+                    var (wLo, wHi) = Vector128.Widen(acc16);
+                    acc32 += wLo + wHi;
+                }
+
+                total += (int)Vector128.Sum(acc32);
+            }
+
+            i += vp.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < len; i++)
+        {
+            byte p = packed[i];
+            int d1 = (p & 0x0F) - unpacked[i + len];
+            int d2 = (p >> 4) - unpacked[i];
+            total += d1 * d1 + d2 * d2;
+        }
+
+        return total;
     }
 
     public int Int4SquareDistanceBothPacked(byte[] a, byte[] b)
     {
-        return scalar.Int4SquareDistanceBothPacked(a, b);
+        if (a.Length < 16)
+        {
+            int s = 0;
+            for (int k = 0; k < a.Length; k++)
+            {
+                byte ab = a[k];
+                byte bb = b[k];
+                int d1 = (ab & 0x0F) - (bb & 0x0F);
+                int d2 = (ab >> 4) - (bb >> 4);
+                s += d1 * d1 + d2 * d2;
+            }
+
+            return s;
+        }
+
+        return Int4SquareDistanceBothPackedSimd(a, b);
+    }
+
+    private static int Int4SquareDistanceBothPackedSimd(byte[] a, byte[] b)
+    {
+        int total = 0;
+        int i = 0;
+        if (AvxVnni.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var mask0F = Vector256.Create((byte)0x0F);
+            var acc = Vector256<int>.Zero;
+            for (; i < va.Length; i++)
+            {
+                var xa = va[i];
+                var xb = vb[i];
+                var dLo = Avx2.Abs(((xa & mask0F) - (xb & mask0F)).AsSByte());
+                var dHi = Avx2.Abs((((xa.AsUInt16() >>> 4).AsByte() & mask0F) - ((xb.AsUInt16() >>> 4).AsByte() & mask0F)).AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, dHi, dHi.AsSByte());
+                acc = AvxVnni.MultiplyWideningAndAdd(acc, dLo, dLo.AsSByte());
+            }
+
+            total = Vector256.Sum(acc);
+            i *= Vector256<byte>.Count;
+        }
+        else if (Avx2.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var mask0F = Vector256.Create((byte)0x0F);
+            var ones = Vector256<short>.One;
+            var acc32 = Vector256<int>.Zero;
+            while (i < va.Length)
+            {
+                int end = Math.Min(i + 32, va.Length);
+                var acc16 = Vector256<short>.Zero;
+                for (; i < end; i++)
+                {
+                    var xa = va[i];
+                    var xb = vb[i];
+                    var dLo = Avx2.Abs(((xa & mask0F) - (xb & mask0F)).AsSByte());
+                    var dHi = Avx2.Abs((((xa.AsUInt16() >>> 4).AsByte() & mask0F) - ((xb.AsUInt16() >>> 4).AsByte() & mask0F)).AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(dHi, dHi.AsSByte());
+                    acc16 += Avx2.MultiplyAddAdjacent(dLo, dLo.AsSByte());
+                }
+
+                acc32 += Avx2.MultiplyAddAdjacent(acc16, ones);
+            }
+
+            total = Vector256.Sum(acc32);
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && a.Length - i >= Vector128<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector128<byte>>(a.AsSpan(i));
+            var vb = MemoryMarshal.Cast<byte, Vector128<byte>>(b.AsSpan(i));
+            var mask0F = Vector128.Create((byte)0x0F);
+            int k = 0;
+            if (Ssse3.IsSupported)
+            {
+                var ones = Vector128<short>.One;
+                var acc32 = Vector128<int>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 32, va.Length);
+                    var acc16 = Vector128<short>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var xa = va[k];
+                        var xb = vb[k];
+                        var dLo = Ssse3.Abs(((xa & mask0F) - (xb & mask0F)).AsSByte());
+                        var dHi = Ssse3.Abs((((xa.AsUInt16() >>> 4).AsByte() & mask0F) - ((xb.AsUInt16() >>> 4).AsByte() & mask0F)).AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(dHi, dHi.AsSByte());
+                        acc16 += Ssse3.MultiplyAddAdjacent(dLo, dLo.AsSByte());
+                    }
+
+                    acc32 += Sse2.MultiplyAddAdjacent(acc16, ones);
+                }
+
+                total += Vector128.Sum(acc32);
+            }
+            else
+            {
+                var acc32 = Vector128<uint>.Zero;
+                while (k < va.Length)
+                {
+                    int end = Math.Min(k + 64, va.Length);
+                    var acc16 = Vector128<ushort>.Zero;
+                    for (; k < end; k++)
+                    {
+                        var xa = va[k];
+                        var xb = vb[k];
+                        var aLo = xa & mask0F;
+                        var bLo = xb & mask0F;
+                        var aHi = (xa.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var bHi = (xb.AsUInt16() >>> 4).AsByte() & mask0F;
+                        var dLo = Vector128.Max(aLo, bLo) - Vector128.Min(aLo, bLo);
+                        var dHi = Vector128.Max(aHi, bHi) - Vector128.Min(aHi, bHi);
+                        var (h0, h1) = Vector128.Widen(dHi * dHi);
+                        var (l0, l1) = Vector128.Widen(dLo * dLo);
+                        acc16 += (h0 + h1) + (l0 + l1);
+                    }
+
+                    var (wLo, wHi) = Vector128.Widen(acc16);
+                    acc32 += wLo + wHi;
+                }
+
+                total += (int)Vector128.Sum(acc32);
+            }
+
+            i += va.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < a.Length; i++)
+        {
+            byte ab = a[i];
+            byte bb = b[i];
+            int d1 = (ab & 0x0F) - (bb & 0x0F);
+            int d2 = (ab >> 4) - (bb >> 4);
+            total += d1 * d1 + d2 * d2;
+        }
+
+        return total;
     }
 
     public int Uint8SquareDistance(byte[] a, byte[] b)
@@ -797,6 +1569,66 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
 
     public void Int4Unpack(byte[] packed, byte[] unpacked)
     {
-        scalar.Int4Unpack(packed, unpacked);
+        if (packed.Length < 16)
+        {
+            int len = packed.Length;
+            for (int k = 0; k < len; k++)
+            {
+                byte b = packed[k];
+                unpacked[k] = (byte)(b >> 4);
+                unpacked[len + k] = (byte)(b & 0x0F);
+            }
+
+            return;
+        }
+
+        Int4UnpackSimd(packed, unpacked);
+    }
+
+    private static void Int4UnpackSimd(byte[] packed, byte[] unpacked)
+    {
+        int len = packed.Length;
+        var pSpan = packed.AsSpan();
+        var hiSpan = unpacked.AsSpan(0, len);
+        var loSpan = unpacked.AsSpan(len, len);
+        int i = 0;
+        if (Vector256.IsHardwareAccelerated && len >= Vector256<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector256<byte>>(pSpan);
+            var vHi = MemoryMarshal.Cast<byte, Vector256<byte>>(hiSpan);
+            var vLo = MemoryMarshal.Cast<byte, Vector256<byte>>(loSpan);
+            var mask0F = Vector256.Create((byte)0x0F);
+            for (; i < vp.Length; i++)
+            {
+                var p = vp[i];
+                vHi[i] = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                vLo[i] = p & mask0F;
+            }
+
+            i *= Vector256<byte>.Count;
+        }
+
+        if (Vector128.IsHardwareAccelerated && len - i >= Vector128<byte>.Count)
+        {
+            var vp = MemoryMarshal.Cast<byte, Vector128<byte>>(pSpan.Slice(i));
+            var vHi = MemoryMarshal.Cast<byte, Vector128<byte>>(hiSpan.Slice(i));
+            var vLo = MemoryMarshal.Cast<byte, Vector128<byte>>(loSpan.Slice(i));
+            var mask0F = Vector128.Create((byte)0x0F);
+            for (int k = 0; k < vp.Length; k++)
+            {
+                var p = vp[k];
+                vHi[k] = (p.AsUInt16() >>> 4).AsByte() & mask0F;
+                vLo[k] = p & mask0F;
+            }
+
+            i += vp.Length * Vector128<byte>.Count;
+        }
+
+        for (; i < len; i++)
+        {
+            byte b = packed[i];
+            unpacked[i] = (byte)(b >> 4);
+            unpacked[len + i] = (byte)(b & 0x0F);
+        }
     }
 }
