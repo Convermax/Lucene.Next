@@ -254,9 +254,8 @@ internal static class Group3BuffersFiles
         @out.Line("putArr.overflow", @out.Catch(() => edge.Put(tmp, 0, 2)));
         @out.Line("putArr.negLen", @out.Catch(() => edge.Put(tmp, 0, -1)));
         @out.Line("putArr.srcOob", @out.Catch(() => edge.Put(tmp, 3, 2)));
-        // Documented in docs/java-to-csharp.md: ByteBuffer.Get(int) throws ArgumentOutOfRangeException (caught by ByteBuffersDataInput.ReadByte)
-        @out.Line("getIdx.negThrew", @out.Catch(() => edge.Get(-1)) != "OK");
-        @out.Line("getIdx.limThrew", @out.Catch(() => edge.Get(16)) != "OK");
+        @out.Line("getIdx.neg", @out.Catch(() => edge.Get(-1)));
+        @out.Line("getIdx.lim", @out.Catch(() => edge.Get(16)));
         @out.Line("getIntIdx.neg", @out.Catch(() => edge.GetInt(-1)));
         @out.Line("getIntIdx.lim", @out.Catch(() => edge.GetInt(16)));
         @out.Line("putShortIdx.neg", @out.Catch(() => edge.PutShort(-1, (short)1)));

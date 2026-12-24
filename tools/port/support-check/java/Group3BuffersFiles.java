@@ -178,8 +178,8 @@ final class Group3BuffersFiles {
         out.line("putArr.overflow", out.catchEx(() -> edge.put(tmp, 0, 2)));
         out.line("putArr.negLen", out.catchEx(() -> edge.put(tmp, 0, -1)));
         out.line("putArr.srcOob", out.catchEx(() -> edge.put(tmp, 3, 2)));
-        out.line("getIdx.negThrew", !out.catchEx(() -> edge.get(-1)).equals("OK"));
-        out.line("getIdx.limThrew", !out.catchEx(() -> edge.get(16)).equals("OK"));
+        out.line("getIdx.neg", out.catchEx(() -> edge.get(-1)));
+        out.line("getIdx.lim", out.catchEx(() -> edge.get(16)));
         out.line("getIntIdx.neg", out.catchEx(() -> edge.getInt(-1)));
         out.line("getIntIdx.lim", out.catchEx(() -> edge.getInt(16)));
         out.line("putShortIdx.neg", out.catchEx(() -> edge.putShort(-1, (short)1)));

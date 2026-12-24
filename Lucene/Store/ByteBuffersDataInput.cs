@@ -69,7 +69,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
             pos++;
             return v;
         }
-        catch (ArgumentOutOfRangeException)
+        catch (IndexOutOfRangeException)
         {
             if (pos >= Length())
             {
@@ -111,19 +111,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
                 len -= chunk;
             }
         }
-        catch (BufferUnderflowException)
-        {
-            if (pos >= Length())
-            {
-                throw new EndOfStreamException();
-            }
-            else
-            {
-                // Something is wrong.
-                throw;
-            }
-        }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentOutOfRangeException)
+        catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
             if (pos >= Length())
             {
@@ -158,19 +146,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
                 off += chunk;
             }
         }
-        catch (BufferUnderflowException)
-        {
-            if (pos >= Length())
-            {
-                throw new EndOfStreamException();
-            }
-            else
-            {
-                // Something is wrong.
-                throw;
-            }
-        }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentOutOfRangeException)
+        catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
             if (pos >= Length())
             {
@@ -264,19 +240,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
                 offset += chunk;
             }
         }
-        catch (BufferUnderflowException)
-        {
-            if (absPos >= Length())
-            {
-                throw new EndOfStreamException();
-            }
-            else
-            {
-                // Something is wrong.
-                throw;
-            }
-        }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentOutOfRangeException)
+        catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
             if (absPos >= Length())
             {
@@ -366,19 +330,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
                 off += chunk;
             }
         }
-        catch (BufferUnderflowException)
-        {
-            if (pos - offset + sizeof(float) > Length())
-            {
-                throw new EndOfStreamException();
-            }
-            else
-            {
-                // Something is wrong.
-                throw;
-            }
-        }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentOutOfRangeException)
+        catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
             if (pos - offset + sizeof(float) > Length())
             {
@@ -418,19 +370,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
                 off += chunk;
             }
         }
-        catch (BufferUnderflowException)
-        {
-            if (pos - offset + sizeof(long) > Length())
-            {
-                throw new EndOfStreamException();
-            }
-            else
-            {
-                // Something is wrong.
-                throw;
-            }
-        }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentOutOfRangeException)
+        catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
             if (pos - offset + sizeof(long) > Length())
             {

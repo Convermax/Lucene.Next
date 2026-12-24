@@ -187,9 +187,6 @@ public class ByteBuffer : IDisposable
     private static void ThrowIndexOutOfRange() => throw new IndexOutOfRangeException();
 
     [DoesNotReturn]
-    private static void ThrowArgumentOutOfRange() => throw new ArgumentOutOfRangeException("index");
-
-    [DoesNotReturn]
     private static void ThrowReadOnly() => throw new NotSupportedException();
 
     private short Ordered(short value) => order == ByteOrder.LittleEndian ? value : BinaryPrimitives.ReverseEndianness(value);
@@ -210,7 +207,7 @@ public class ByteBuffer : IDisposable
     public byte Get(int index)
     {
         if ((uint)index >= (uint)limit)
-            ThrowArgumentOutOfRange();
+            ThrowIndexOutOfRange();
         return At(index);
     }
 

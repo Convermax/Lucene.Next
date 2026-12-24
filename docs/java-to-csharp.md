@@ -131,7 +131,6 @@ Known to do less, and accepted:
 - `Collectors.ToMap` returns a `Dictionary`, so it rejects `null` keys (where Java's `HashMap` accepts one).
 - `LongStream.Average` returns `Optional<double>` rather than `OptionalDouble`.
 - `ForkJoinPool` runs submitted tasks on the calling thread rather than a work-stealing pool; `RecursiveAction.InvokeAll` uses `Parallel.Invoke`.
-- `ByteBuffer.Get(int)` throws `ArgumentOutOfRangeException` rather than `IndexOutOfRangeException` on out-of-bounds indices because `ByteBuffersDataInput.ReadByte()` catches `ArgumentOutOfRangeException` alone (`Lucene/Store/ByteBuffersDataInput.cs:72`).
 
 ## Different on purpose
 
