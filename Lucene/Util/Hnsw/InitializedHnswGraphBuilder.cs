@@ -241,7 +241,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 hnsw.AddNode(level, newOrd);
                 levelToNodes[level].Add(newOrd);
                 hnsw.TrySetNewEntryNode(newOrd, level);
-                scorer.SetScoringOrdinal(newOrd);
+                // Ahead of Java: #16956, the scorer is not told about the node, because copying does not score
                 // Copy neighbors
                 NeighborArray newNeighbors = hnsw.GetNeighbors(level, newOrd);
                 initializerGraph.Seek(level, oldOrd);

@@ -1104,7 +1104,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16942	commit	other	no	2026-12-24	e0fa3535ea5	the version number of 12.0; comes with that version	Add Version 12.0 (#16942)
 16950	issue	bug	wait	2026-12-24	1 comments	#16987 unreviewed, in conflict. We have #16446 (QueryParser.cs:852); only hits splitOnWhitespace=false	Stopword before AND changes results in 10.6 due to a classic query parser change
 16952	pull	cleanup	no	2026-12-24	7dc88220	passes maxDoc instead of NO_MORE_DOCS to bulk scorers; the overrun was seen only with the author's unmerged change	Use leaf maxDoc as the upper bound for bulk scoring
-16956	commit	speed	take	2026-12-24	c0e465433cf	copying a graph in a merge reads each node's vector for nothing; one line in InitializedHnswGraphBuilder	Don't set the scoring ordinal while copying an HNSW graph during merges (#16956)
+16956	commit	speed	taken	2026-12-24	c0e465433cf	on main already; copying a graph read the vector of each node for nothing	Don't set the scoring ordinal while copying an HNSW graph during merges (#16956)
 16958	issue	feature	no	2026-12-24	0 comments	Shared score floor for distributed kNN; we do not shard	Collaborative Search: new backbone to speed up ANN for large K by double digits
 16966	pull	api	no	2026-12-24	da3e6d4e	Removes SynonymFilter; msokolov: SynonymGraphFilter is no adequate replacement	Remove deprecated SynonymFilter and SynonymFilterFactory
 16967	pull	feature	no	2026-12-24	618dc106	New partial hit count collector in misc; we do not need it, unreviewed	Add PartialHitCountCollector to count hits up to a threshold
