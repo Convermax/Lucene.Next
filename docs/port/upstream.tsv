@@ -1143,7 +1143,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17062	commit	test	no	2026-12-24	4879cec8523	names of tests and their messages	Fix test names and failure messages in TestDisjunctionMaxQuery. (#17062)
 17068	pull	other	no	2026-12-24	83255697	touches nothing we have, only suggest	reject completion-reserved chars in suggester context values
 17069	pull	speed	no	2026-12-24	a4c88f22	Keyword sort pruning; nothing to gain where all hits are counted. romseygeek suggested choosing the strategy differently	Avoid rebuilding and opening postings needlessly in TermOrdValComparator
-17076	pull	bug	take	2026-12-24	f51a2351	same bug as 17167, also in the Float and Float16 classes: read the terms into locals. Take those two classes with 17167; has a test	Don't overwrite cached corrective terms in Lucene104 off-heap quantized vector values
+17076	pull	bug	taken	2026-12-24	f51a2351	the same for float vectors; for byte vectors we have the form of #17167	Don't overwrite cached corrective terms in Lucene104 off-heap quantized vector values
 17081	issue	test	have	2026-12-24	0 comments	Fault fixed in Java 10.4 and so in our code; #17119 only adds a regression test	Add regression test for HNSW merges across segments with different `M` (fixed in 10.4.0)
 17087	pull	speed	wait	2026-12-24	98307d9b	Per-term indexing state in one int[], author measured +4% indexing; unreviewed. Wait for review, or measure it here before taking	Store in-memory per-term postings state in a single array
 17088	commit	test	no	2026-12-24	9e9140c43b0	a helper for tests that nothing of ours calls yet	Add AutomatonTestUtil.randomDeterminizedAutomaton() (#17088)
@@ -1179,7 +1179,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17164	pull	bug	no	2026-12-24	786c906d	degenerate one-vector case of ScalarQuantizer; only the Lucene99 quantized format writes with it, and that writer is backward-codecs, not ported	Revert changes to ScalarQuantizer that break compatibility
 17165	issue	bug	no	2026-12-24	0 comments	#17166: leaks on error paths only; ours are a bundled-resource parser (RSLP) and MultiPassIndexSplitter, which we never run; rest not ported	Potential resource leakage in multiple methods
 17166	pull	bug	no	2026-12-24	25e41d13	Ported parts leak only if RSLP rule loading or an index split fails, neither used by us; the rest is in modules not ported	Fix potential resource leaks in several methods
-17167	pull	bug	take	2026-12-24	75130c7d	GetCorrectiveTerms leaves lastOrd, so a later read gets another vector's terms (byte class only). Approved by kaivalnp; no caller hits it today	Fix stale corrective terms in OffHeapScalarQuantizedVectorValues
+17167	pull	bug	taken	2026-12-24	75130c7d	reading the terms of another vector spoiled the cached ones; for byte vectors	Fix stale corrective terms in OffHeapScalarQuantizedVectorValues
 17168	pull	speed	wait	2026-12-24	1533c885	Absent required term no longer skips a segment (BooleanWeight.cs:338). Approved, but mayya-sharipova doubts the design	Restore segment skipping in BooleanQuery when a required term is absent
 17169	pull	speed	no	2026-12-24	a66123ca	Draft that removes public DocIdStream classes; author calls it outdated after Java's fork() change (#17075)	Improve Facet+ConstantScoreQuery throughput by 40% by removing DocIdStream
 17170	issue	build	no	2026-12-24	6 comments	JVM bug seen with ZGC, reported to OpenJDK; does not apply to .NET	Occasional build/test failures with ZGC

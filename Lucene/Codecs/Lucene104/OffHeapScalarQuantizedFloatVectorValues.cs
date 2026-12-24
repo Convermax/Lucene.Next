@@ -108,9 +108,11 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         }
 
         slice.Seek(((long)(targetOrd) * byteSize) + byteValue.Length);
-        slice.ReadFloats(correctiveValues, 0, 3);
-        quantizedComponentSum = slice.ReadInt();
-        return new OptimizedScalarQuantizer.QuantizationResult(correctiveValues[0], correctiveValues[1], correctiveValues[2], quantizedComponentSum);
+        // Ahead of Java: #17076, don't overwrite the cached corrective terms: they belong to lastOrd, not targetOrd
+        float lowerInterval = FloatUtils.IntBitsToFloat(slice.ReadInt());
+        float upperInterval = FloatUtils.IntBitsToFloat(slice.ReadInt());
+        float additionalCorrection = FloatUtils.IntBitsToFloat(slice.ReadInt());
+        return new OptimizedScalarQuantizer.QuantizationResult(lowerInterval, upperInterval, additionalCorrection, slice.ReadInt());
     }
 
     public override int GetVectorByteLength()

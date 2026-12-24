@@ -312,6 +312,33 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         }
     }
 
+    public virtual void TestCorrectiveTermsAfterReadingAnotherOrdinal()
+    {
+        int dims = Random().NextInt(4, 65);
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField("field", RandomVector(dims), VectorSimilarityFunction.EUCLIDEAN));
+                    w.AddDocument(doc);
+                }
+
+                using (IndexReader reader = DirectoryReader.Open(w))
+                {
+                    QuantizedByteVectorValues values = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)GetOnlyLeafReader(reader).GetFloatVectorValues("field")).GetQuantizedVectorValues();
+                    OptimizedScalarQuantizer.QuantizationResult expected = values.GetCorrectiveTerms(0);
+                    // cache vector 0, then read only the corrective terms of vector 1
+                    values.VectorValue(0);
+                    values.GetCorrectiveTerms(1);
+                    AssertEquals(expected, values.GetCorrectiveTerms(0));
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// fp16 counterpart of {@link #testQuantizedVectorsWriteAndRead()}: indexes float16 vectors and
     /// verifies the persisted quantized bytes and corrective terms match a reference re-quantization.
