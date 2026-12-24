@@ -4,7 +4,6 @@ using Lucene.Geo;
 // javadoc
 using Lucene.Search;
 using Lucene.Util;
-using J2N;
 
 namespace Lucene.Document;
 

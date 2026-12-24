@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Text;
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Document;
 
@@ -213,7 +211,7 @@ public sealed class IntPoint : Lucene.Document.Field
     {
         // Don't unexpectedly change the user's incoming values array:
         int[] sortedValues = (int[])values.Clone();
-        DummyArrays.Sort(sortedValues);
+        Arrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(int)]);
         return new AnonymousPointInSetQuery(field, 1, sizeof(int), new AnonymousStream(sortedValues, encoded));
     }

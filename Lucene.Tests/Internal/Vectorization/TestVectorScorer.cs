@@ -1,6 +1,4 @@
 using System.Globalization;
-using J2N;
-using J2N.IO;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
 using Lucene.Index;
@@ -442,7 +440,7 @@ public class TestVectorScorer : LuceneTestCase
     /// </summary>
     public static byte[] FloatToByteArray(float value)
     {
-        return Special.ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian).PutFloat(value).Array;
+        return ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian).PutFloat(value).Array;
     }
 
     internal static int RandomIntBetween(int minInclusive, int maxInclusive)
@@ -468,13 +466,13 @@ public class TestVectorScorer : LuceneTestCase
     private static readonly Func<int, byte[]> BYTE_ARRAY_MAX_FUNC = ((size) =>
     {
         byte[] ba = new byte[size];
-        DummyArrays.Fill(ba, (byte)sbyte.MaxValue);
+        Arrays.Fill(ba, (byte)sbyte.MaxValue);
         return ba;
     });
     private static readonly Func<int, byte[]> BYTE_ARRAY_MIN_FUNC = ((size) =>
     {
         byte[] ba = new byte[size];
-        DummyArrays.Fill(ba, unchecked((byte)sbyte.MinValue));
+        Arrays.Fill(ba, unchecked((byte)sbyte.MinValue));
         return ba;
     });
     // a loop iteration times

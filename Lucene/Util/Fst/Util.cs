@@ -1,6 +1,4 @@
 using System.Globalization;
-using J2N;
-using J2N.Text;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Fst;
@@ -510,7 +508,7 @@ public sealed class Util
         // A list of states on the same level (for ranking).
         IntArrayList sameLevelStates = new IntArrayList();
         // A bitset of already seen states (target offset).
-        System.BitSet seen = new System.BitSet();
+        JavaBitSet seen = new JavaBitSet();
         seen.Set((int)(startArc.Target()));
         // Shape for states.
         string stateShape = "circle";

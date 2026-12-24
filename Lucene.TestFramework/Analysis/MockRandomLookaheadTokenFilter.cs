@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using static Lucene.Tests.Analysis.LookaheadTokenFilter;
@@ -35,7 +34,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     {
         if (DEBUG)
         {
-            DummySystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": MRLTF.incrToken");
+            JavaSystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": MRLTF.incrToken");
         }
 
         if (!end)
@@ -48,7 +47,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
                     {
                         if (DEBUG)
                         {
-                            DummySystem.@out.Println("  peek; inputPos=" + inputPos + " END");
+                            JavaSystem.@out.Println("  peek; inputPos=" + inputPos + " END");
                         }
 
                         break;
@@ -56,14 +55,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
 
                     if (DEBUG)
                     {
-                        DummySystem.@out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
+                        JavaSystem.@out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
                     }
                 }
                 else
                 {
                     if (DEBUG)
                     {
-                        DummySystem.@out.Println("  done peek");
+                        JavaSystem.@out.Println("  done peek");
                     }
 
                     break;
@@ -76,14 +75,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
         {
             if (DEBUG)
             {
-                DummySystem.@out.Println("  return nextToken token=" + termAtt);
+                JavaSystem.@out.Println("  return nextToken token=" + termAtt);
             }
         }
         else
         {
             if (DEBUG)
             {
-                DummySystem.@out.Println("  return nextToken END");
+                JavaSystem.@out.Println("  return nextToken END");
             }
         }
 

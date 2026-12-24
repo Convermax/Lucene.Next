@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 
@@ -48,7 +47,7 @@ public class TokenStreamToDot
             if (isFirst && posInc == 0)
             {
                 // TODO: hmm are TS's still allowed to do this...?
-                DummySystem.err.Println("WARNING: first posInc was 0; correcting to 1");
+                JavaSystem.err.Println("WARNING: first posInc was 0; correcting to 1");
                 posInc = 1;
             }
 

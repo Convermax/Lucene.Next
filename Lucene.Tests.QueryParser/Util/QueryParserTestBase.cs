@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -955,7 +952,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         result = ((BoostQuery)(result)).GetQuery();
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery);
         if (VERBOSE)
-            DummySystem.@out.Println("Result: " + result);
+            JavaSystem.@out.Println("Result: " + result);
         AssertTrue(((BooleanQuery)(result)).Clauses().Count + " does not equal: " + 2, ((BooleanQuery)(result)).Clauses().Count == 2);
     }
 

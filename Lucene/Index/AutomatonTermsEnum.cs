@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 
@@ -189,7 +188,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
             {
                 // Clear the visited states every time curGen wraps (so very infrequently to not impact
                 // average perf).
-                DummyArrays.Fill(visited, (short)(-1));
+                Arrays.Fill(visited, (short)(-1));
             }
 
             linear = false;

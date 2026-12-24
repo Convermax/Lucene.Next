@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Search.DocIdSetIterator;
@@ -54,7 +53,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         float[] value = vectors.VectorValue(ord);
         if (Asserts.Enabled && !(value.Length == vectors.Dimension()))
             throw new InvalidOperationException("value.Length==vectors.Dimension()");
-        Write(vectorData, DummyArrays.ToString(value));
+        Write(vectorData, Arrays.ToString(value));
         Newline(vectorData);
     }
 
@@ -79,7 +78,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         short[] value = vectors.VectorValue(ord);
         if (Asserts.Enabled && !(value.Length == vectors.Dimension()))
             throw new InvalidOperationException("value.length==vectors.Dimension()");
-        Write(vectorData, DummyArrays.ToString(value));
+        Write(vectorData, Arrays.ToString(value));
         Newline(vectorData);
     }
 
@@ -104,7 +103,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         byte[] value = vectors.VectorValue(ord);
         if (Asserts.Enabled && !(value.Length == vectors.Dimension()))
             throw new InvalidOperationException("value.length==vectors.Dimension()");
-        Write(vectorData, DummyArrays.ToString(value));
+        Write(vectorData, Arrays.ToString(value));
         Newline(vectorData);
     }
 

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -133,7 +132,7 @@ internal sealed class SimpleTextBKDReader : PointValues
 
             // save the dimension we are going to change
             Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
-            if (Asserts.Enabled && !(DummyArrays.CompareUnsigned(maxPackedValue, splitDimPos, splitDimPos + this.pclass.config.bytesPerDim, this.pclass.splitPackedValues, address, address + this.pclass.config.bytesPerDim) >= 0))
+            if (Asserts.Enabled && !(Arrays.CompareUnsigned(maxPackedValue, splitDimPos, splitDimPos + this.pclass.config.bytesPerDim, this.pclass.splitPackedValues, address, address + this.pclass.config.bytesPerDim) >= 0))
                 throw new InvalidOperationException("config.bytesPerDim()=" + this.pclass.config.bytesPerDim + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.numIndexDims + " config.numDims=" + this.pclass.config.numDims);
             nodeID *= 2;
             level++;
@@ -171,7 +170,7 @@ internal sealed class SimpleTextBKDReader : PointValues
                 throw new InvalidOperationException("splitDimValueStack[level]!=null");
             // save the dimension we are going to change
             Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
-            if (Asserts.Enabled && !(DummyArrays.CompareUnsigned(minPackedValue, splitDimPos, splitDimPos + this.pclass.config.bytesPerDim, this.pclass.splitPackedValues, address, address + this.pclass.config.bytesPerDim) <= 0))
+            if (Asserts.Enabled && !(Arrays.CompareUnsigned(minPackedValue, splitDimPos, splitDimPos + this.pclass.config.bytesPerDim, this.pclass.splitPackedValues, address, address + this.pclass.config.bytesPerDim) <= 0))
                 throw new InvalidOperationException("config.bytesPerDim()=" + this.pclass.config.bytesPerDim + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.numIndexDims + " config.numDims=" + this.pclass.config.numDims);
             nodeID = 2 * nodeID + 1;
             level++;

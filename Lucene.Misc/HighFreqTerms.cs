@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -18,7 +17,7 @@ public class HighFreqTerms
         if (args.Length == 0 || args.Length > 4)
         {
             Usage();
-            DummySystem.Exit(1);
+            JavaSystem.Exit(1);
         }
 
         Lucene.Store.Directory dir = FSDirectory.Open(new DirectoryInfo(args[0]));
@@ -46,7 +45,7 @@ public class HighFreqTerms
         TermStats[] terms = GetHighFreqTerms(reader, numTerms, field, comparator);
         for (int i = 0; i < terms.Length; i++)
         {
-            DummySystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
+            JavaSystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
         }
 
         reader.Dispose();
@@ -55,7 +54,7 @@ public class HighFreqTerms
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void Usage()
     {
-        DummySystem.@out.Println("\n\n" + "java org.apache.lucene.misc.HighFreqTerms <index dir> [-t] [number_terms] [field]\n\t -t: order by totalTermFreq\n\n");
+        JavaSystem.@out.Println("\n\n" + "java org.apache.lucene.misc.HighFreqTerms <index dir> [-t] [number_terms] [field]\n\t -t: order by totalTermFreq\n\n");
     }
 
     /// <summary>

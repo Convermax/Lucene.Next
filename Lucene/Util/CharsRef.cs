@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Text;
-
 namespace Lucene.Util;
 
 public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
@@ -106,7 +103,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 
     public bool CharsEquals(CharsRef other)
     {
-        return DummyArrays.Equals(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
     }
 
     /// <summary>
@@ -114,7 +111,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public int CompareTo(CharsRef other)
     {
-        return DummyArrays.Compare(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
+        return Arrays.Compare(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
     }
 
     public override string ToString()

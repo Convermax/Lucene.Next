@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
-
 namespace Lucene.Index;
 
 internal sealed class LockableConcurrentApproximatePriorityQueue<T>

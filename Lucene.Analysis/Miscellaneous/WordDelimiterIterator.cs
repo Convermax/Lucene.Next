@@ -1,4 +1,3 @@
-using J2N;
 using static System.Globalization.UnicodeCategory;
 
 namespace Lucene.Analysis.Miscellaneous;

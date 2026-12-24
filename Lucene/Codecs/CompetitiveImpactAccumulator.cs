@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Text;
-
 namespace Lucene.Codecs;
 
 public sealed class CompetitiveImpactAccumulator
@@ -38,7 +35,7 @@ public sealed class CompetitiveImpactAccumulator
     /// </summary>
     public void Clear()
     {
-        DummyArrays.Fill(maxFreqs, 0);
+        Arrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
         if (Asserts.Enabled && !(AssertConsistent()))
             throw new InvalidOperationException("AssertConsistent()");

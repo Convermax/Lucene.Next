@@ -1,0 +1,14 @@
+namespace Lucene.Support;
+
+public class Executors
+{
+    public static ExecutorService NewCachedThreadPool(ThreadFactory threadFactory)
+    {
+        return new ThreadPoolExecutor(threadFactory);
+    }
+
+    public static ExecutorService? NewFixedThreadPool(int threadCount, ThreadFactory threadFactory)
+    {
+        return new ThreadPoolExecutor(threadCount, threadFactory);
+    }
+}

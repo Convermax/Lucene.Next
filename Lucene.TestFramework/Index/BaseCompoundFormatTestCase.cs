@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
@@ -72,7 +71,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
         CreateSequenceFile(dir, files[0], (byte)(0), 15, si.GetId(), "suffix");
         CreateSequenceFile(dir, files[1], (byte)(0), 114, si.GetId(), "suffix");
-        si.SetFiles(DummyArrays.AsList(files));
+        si.SetFiles(Arrays.AsList(files));
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
         Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         foreach (string file in files)

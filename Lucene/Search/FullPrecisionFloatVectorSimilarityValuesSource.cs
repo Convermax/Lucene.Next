@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -62,7 +61,7 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : AbstractFullPrecis
 
     public override int GetHashCode()
     {
-        return Objects.Hash(fieldName, DummyArrays.GetHashCode(queryVector), vectorSimilarityFunction);
+        return Objects.Hash(fieldName, Arrays.GetHashCode(queryVector), vectorSimilarityFunction);
     }
 
     public override bool Equals(object obj)
@@ -72,11 +71,11 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : AbstractFullPrecis
         if (obj == null || GetType() != obj.GetType())
             return false;
         FullPrecisionFloatVectorSimilarityValuesSource other = (FullPrecisionFloatVectorSimilarityValuesSource)obj;
-        return Objects.Equals(fieldName, other.fieldName) && Objects.Equals(vectorSimilarityFunction, other.vectorSimilarityFunction) && DummyArrays.Equals(queryVector, other.queryVector);
+        return Objects.Equals(fieldName, other.fieldName) && Objects.Equals(vectorSimilarityFunction, other.vectorSimilarityFunction) && Arrays.Equals(queryVector, other.queryVector);
     }
 
     public override string ToString()
     {
-        return "FullPrecisionFloatVectorSimilarityValuesSource(fieldName=" + fieldName + " vectorSimilarityFunction=" + (vectorSimilarityFunction?.ToString() ?? "null") + " queryVector=" + DummyArrays.ToString(queryVector) + ")";
+        return "FullPrecisionFloatVectorSimilarityValuesSource(fieldName=" + fieldName + " vectorSimilarityFunction=" + (vectorSimilarityFunction?.ToString() ?? "null") + " queryVector=" + Arrays.ToString(queryVector) + ")";
     }
 }

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search;
 
 public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur) : ValidatedRecord

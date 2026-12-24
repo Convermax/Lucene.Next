@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Simpletext;
@@ -92,8 +91,8 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         // if verbose: print some debugging stuff about which codecs are loaded.
         if (VERBOSE)
         {
-            DummySystem.@out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
-            DummySystem.@out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
+            JavaSystem.@out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
+            JavaSystem.@out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
         }
 
         savedInfoStream = InfoStream.GetDefault();
@@ -101,7 +100,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         bool v = random.NextBoolean();
         if (INFOSTREAM)
         {
-            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(DummySystem.@out));
+            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(JavaSystem.@out));
         }
         else if (v)
         {
@@ -113,7 +112,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         if (targetClass.IsAnnotationPresent(typeof(SuppressCodecsAttribute)))
         {
             SuppressCodecsAttribute a = targetClass.GetAnnotation<SuppressCodecsAttribute>(typeof(SuppressCodecsAttribute));
-            avoidCodecs.AddAll(DummyArrays.AsList(a.value));
+            avoidCodecs.AddAll(Arrays.AsList(a.value));
         }
 
         savedCodec = Codec.GetDefault();
@@ -188,8 +187,8 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 
         Codec.SetDefault(codec);
         // Initialize locale/ timezone.
-        string testLocale = DummySystem.GetProperty("tests.locale", "random");
-        string testTimeZone = DummySystem.GetProperty("tests.timezone", "random");
+        string testLocale = JavaSystem.GetProperty("tests.locale", "random");
+        string testTimeZone = JavaSystem.GetProperty("tests.timezone", "random");
         // Always pick a random one for consistency (whether tests.locale was specified or not).
         savedLocale = CultureInfo.CurrentCulture;
         CultureInfo randomLocale = LuceneTestCase.RandomLocale(random);
@@ -207,7 +206,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
         catch (Exception e) when (e is AssumptionViolatedException || e is Xunit.Sdk.SkipException)
         {
-            DummySystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + DummyArrays.ToString(avoidCodecs.ToArray()));
+            JavaSystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + Arrays.ToString(avoidCodecs.ToArray()));
             throw;
         }
 

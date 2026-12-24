@@ -1,9 +1,6 @@
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Codecs;
 using Lucene.Codecs.Blocktreeords;
 using Lucene.Codecs.Lucene104;
@@ -18,8 +15,8 @@ using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Codecs.Blockterms;
 using Lucene.Tests.Mockfile;
 using Lucene.Util;
-using static System.MatcherAssert;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert;
+using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 
 namespace Lucene.Tests.Util;
@@ -268,15 +265,15 @@ public sealed class TestUtil
             CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
             if (indexStatus == null || indexStatus.clean == false)
             {
-                DummySystem.@out.Println("CheckIndex failed");
-                DummySystem.@out.Println(output.ToString(Encoding.UTF8));
+                JavaSystem.@out.Println("CheckIndex failed");
+                JavaSystem.@out.Println(output.ToString(Encoding.UTF8));
                 throw new Exception("CheckIndex failed");
             }
             else
             {
                 if (LuceneTestCase.INFOSTREAM)
                 {
-                    DummySystem.@out.Println(output.ToString(Encoding.UTF8));
+                    JavaSystem.@out.Println(output.ToString(Encoding.UTF8));
                 }
 
                 return indexStatus;
@@ -323,7 +320,7 @@ public sealed class TestUtil
         CheckReaderSanity(reader);
         if (LuceneTestCase.INFOSTREAM)
         {
-            DummySystem.@out.Println(bos.ToString(Encoding.UTF8));
+            JavaSystem.@out.Println(bos.ToString(Encoding.UTF8));
         }
 
         // FieldInfos should be cached at the reader and always return the same instance
@@ -650,7 +647,7 @@ public sealed class TestUtil
     /// <summary>
     /// Operators for {@link #randomRegexpishString(Random, int)}.
     /// </summary>
-    private static readonly IList<string> ops = DummyArrays.AsList(".", "?", "{0," + maxRecursionBound + "}", "{1," + maxRecursionBound + "}", "(", ")", "-", "[", "]", "|");
+    private static readonly IList<string> ops = Arrays.AsList(".", "?", "{0," + maxRecursionBound + "}", "{1," + maxRecursionBound + "}", "(", ")", "-", "[", "]", "|");
     /// <summary>
     /// Returns a String that's "regexpish" (contains lots of operators typically found in regular
     /// expressions) If you call this enough times, you might get a valid regex!
@@ -1673,7 +1670,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("forcing postings format to:" + format);
+            JavaSystem.@out.Println("forcing postings format to:" + format);
         }
 
         return new AnonymousAssertingCodec(format);
@@ -1704,7 +1701,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TestUtil: forcing docvalues format to:" + format);
+            JavaSystem.@out.Println("TestUtil: forcing docvalues format to:" + format);
         }
 
         return new AnonymousAssertingCodec1(format);
@@ -1735,7 +1732,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TestUtil: forcing knn vectors format to:" + format);
+            JavaSystem.@out.Println("TestUtil: forcing knn vectors format to:" + format);
         }
 
         return new AnonymousAssertingCodec2(format);
@@ -1940,7 +1937,7 @@ public sealed class TestUtil
     {
         IDictionary<string, T> map = new Dictionary<string, T>();
         att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
-        DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
+        JUnitAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }  /// <summary>
        /// Checks some basic behaviour of an AttributeImpl
        /// </summary>
@@ -1950,7 +1947,7 @@ public sealed class TestUtil
     {
         IDictionary<string, T> map = new Dictionary<string, T>();
         att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
-        DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
+        JUnitAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }
 
     /// <summary>
@@ -1958,7 +1955,7 @@ public sealed class TestUtil
     /// </summary>
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
-        DummyAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
+        JUnitAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
         if (expected.totalHits.relation == TotalHits.Relation.EQUAL_TO)
         {
             if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
@@ -1981,11 +1978,11 @@ public sealed class TestUtil
             ScoreDoc expectedSD = expected.scoreDocs[hitIDX];
             ScoreDoc actualSD = actual.scoreDocs[hitIDX];
             AssertThat("wrong hit docID", actualSD.doc, EqualTo(expectedSD.doc));
-            DummyAssert.AssertEquals("wrong hit score", expectedSD.score, actualSD.score, 0.0);
+            JUnitAssert.AssertEquals("wrong hit score", expectedSD.score, actualSD.score, 0.0);
             if (expectedSD is FieldDoc)
             {
                 AssertThat(actualSD, InstanceOf(typeof(FieldDoc)));
-                DummyAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)(expectedSD)).fields, ((FieldDoc)(actualSD)).fields);
+                JUnitAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)(expectedSD)).fields, ((FieldDoc)(actualSD)).fields);
             }
             else
             {
@@ -2145,8 +2142,8 @@ public sealed class TestUtil
             catch (System.Threading.ThreadInterruptedException e)
             {
                 // Just report it on the syserr.
-                DummySystem.err.Println("Could not properly close executor service.");
-                e.PrintStackTrace(DummySystem.err);
+                JavaSystem.err.Println("Could not properly close executor service.");
+                e.PrintStackTrace(JavaSystem.err);
             }
         }
     }
@@ -2172,8 +2169,8 @@ public sealed class TestUtil
                 }
                 catch (StringIndexOutOfBoundsException _)
                 {
-                    DummySystem.@out.Println("WARNING: your jdk is buggy!");
-                    DummySystem.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
+                    JavaSystem.@out.Println("WARNING: your jdk is buggy!");
+                    JavaSystem.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
                 }
 
                 // Make sure the result of applying the pattern to a string with extended

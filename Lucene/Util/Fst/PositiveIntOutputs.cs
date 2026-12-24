@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Fst;
 
 public sealed class PositiveIntOutputs : Outputs<Long>

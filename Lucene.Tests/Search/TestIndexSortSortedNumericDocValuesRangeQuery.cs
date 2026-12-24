@@ -1,11 +1,10 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Tests.Util.RandomLongValues;
 
 namespace Lucene.Search;

@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -87,6 +82,6 @@ public class TestJUnitRuleOrder : WithNestedTests
     public virtual void TestRuleOrder()
     {
         JUnitCore.RunClasses(typeof(Nested));
-        DummyAssert.AssertEquals(new List<string> { "@Rule before", "@Before", "@After", "@Rule after", "@AfterClass" }, stack);
+        JUnitAssert.AssertEquals(new List<string> { "@Rule before", "@Before", "@After", "@Rule after", "@AfterClass" }, stack);
     }
 }

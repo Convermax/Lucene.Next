@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 
@@ -674,8 +673,8 @@ public class TestRegExpParsing : LuceneTestCase
         bool result = AutomatonTestUtil.SameLanguage(expected, actual);
         if (result == false)
         {
-            DummySystem.@out.Println(expected.ToDot());
-            DummySystem.@out.Println(actual.ToDot());
+            JavaSystem.@out.Println(expected.ToDot());
+            JavaSystem.@out.Println(actual.ToDot());
         }
 
         AssertTrue(result);

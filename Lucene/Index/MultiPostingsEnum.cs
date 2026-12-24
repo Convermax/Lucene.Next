@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -212,6 +211,6 @@ public sealed class MultiPostingsEnum : PostingsEnum
 
     public override string ToString()
     {
-        return "MultiDocsAndPositionsEnum(" + DummyArrays.ToString(GetSubs()) + ")";
+        return "MultiDocsAndPositionsEnum(" + Arrays.ToString(GetSubs()) + ")";
     }
 }

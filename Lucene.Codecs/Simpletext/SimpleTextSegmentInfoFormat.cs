@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -136,7 +134,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), SI_ID)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SI_ID)");
             byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
-            if (!DummyArrays.Equals(segmentID, id))
+            if (!Arrays.Equals(segmentID, id))
             {
                 throw new Lucene.Index.CorruptIndexException("file mismatch, expected: " + StringHelper.IdToString(segmentID) + ", got: " + StringHelper.IdToString(id), input);
             }

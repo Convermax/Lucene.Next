@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -99,7 +98,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override int Advance(int target)
         {
-            this.aclass.i = DummyArrays.BinarySearch(docs, target);
+            this.aclass.i = Arrays.BinarySearch(docs, target);
             if (this.aclass.i < 0)
             {
                 this.aclass.i = -1 - this.aclass.i;
@@ -131,7 +130,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         private int StartOfBlock(int target)
         {
-            int i = DummyArrays.BinarySearch(docs, target);
+            int i = Arrays.BinarySearch(docs, target);
             if (i < 0)
             {
                 i = -1 - i;

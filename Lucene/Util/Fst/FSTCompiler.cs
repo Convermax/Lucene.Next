@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using static Lucene.Util.Fst.FST;
 
@@ -815,7 +814,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         int pos = 0;
         if (lastInput.Length() > 0)
         {
-            int mismatch = DummyArrays.Mismatch(lastInput.Ints(), 0, lastInput.Length(), input.ints, input.offset, input.length);
+            int mismatch = Arrays.Mismatch(lastInput.Ints(), 0, lastInput.Length(), input.ints, input.offset, input.length);
             pos += mismatch == -1 ? lastInput.Length() : mismatch;
         }
 

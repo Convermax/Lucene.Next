@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -8,7 +7,7 @@ using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 using static Lucene.Search.Weight;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -131,7 +130,7 @@ public class TestBooleanScorer : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
     }
 
@@ -218,7 +217,7 @@ public class TestBooleanScorer : LuceneTestCase
         BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(iterator, 1F, ScoreMode.COMPLETE_NO_SCORES, 9000).BulkScorer();
         AssertThat(bulkScorer, InstanceOf(typeof(ConstantScoreBulkScorer)));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, liveDocs, 0, 9000));
-        AssertArrayEquals(new int[] { 1, 8195 }, DummyArrays.CopyOf(collected, count[0]));
+        AssertArrayEquals(new int[] { 1, 8195 }, Arrays.CopyOf(collected, count[0]));
         AssertEquals(3, iterator.intoBitSetCalls);
     }
 
@@ -485,7 +484,7 @@ public class TestBooleanScorer : LuceneTestCase
         filter.Set(0, 9000);
         Scorer leadScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, lead);
         Scorer filterScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitDocIdSet(filter).GetEnumerator());
-        Scorer scorer = new ConjunctionScorer(DummyArrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
+        Scorer scorer = new ConjunctionScorer(Arrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
         LeafCollector collector = new PerDocCollector(collected, count, "DefaultBulkScorer should not special-case no-score conjunctions");
@@ -511,7 +510,7 @@ public class TestBooleanScorer : LuceneTestCase
         filter.Clear(4097);
         Scorer leadScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, lead);
         Scorer filterScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitDocIdSet(filter).GetEnumerator());
-        Scorer scorer = new ConjunctionScorer(DummyArrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
+        Scorer scorer = new ConjunctionScorer(Arrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
         int[] collected = new int[2];
         int[] count = new int[1];
         LeafCollector collector = new PerDocCollector(collected, count, "Sparse conjunctions should stay on the per-doc path");
@@ -533,7 +532,7 @@ public class TestBooleanScorer : LuceneTestCase
         CountingDocIdSetIterator other = new CountingDocIdSetIterator(docs);
         Scorer leadScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, lead);
         Scorer otherScorer = new ConstantScoreScorer(0F, ScoreMode.COMPLETE_NO_SCORES, other);
-        Scorer scorer = new ConjunctionScorer(DummyArrays.AsList(leadScorer, otherScorer), Collections.EmptyList<Scorer>());
+        Scorer scorer = new ConjunctionScorer(Arrays.AsList(leadScorer, otherScorer), Collections.EmptyList<Scorer>());
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
         LeafCollector collector = new PerDocCollector(collected, count, "Non-bitset conjunctions should stay on the per-doc path");
@@ -568,7 +567,7 @@ public class TestBooleanScorer : LuceneTestCase
         AssertThat(bulkScorer, InstanceOf(typeof(ConstantScoreBulkScorer)));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
         // doc 2 is excluded by matches(), so the matcher is honored even via the bulk path.
-        AssertArrayEquals(new int[] { 1, 3 }, DummyArrays.CopyOf(collected, count[0]));
+        AssertArrayEquals(new int[] { 1, 3 }, Arrays.CopyOf(collected, count[0]));
         // Confirmation runs through matches(), not the approximation's own bulk intoBitSet.
         AssertEquals(0, approximation.intoBitSetCalls);
     }
@@ -640,7 +639,7 @@ public class TestBooleanScorer : LuceneTestCase
         LeafCollector collector = new AnonymousLeafCollector2(collected, count, scoreMode);
         BulkScorer bulkScorer = new DefaultBulkScorer(scorer);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
-        AssertArrayEquals(docs, DummyArrays.CopyOf(collected, count[0]));
+        AssertArrayEquals(docs, Arrays.CopyOf(collected, count[0]));
         AssertEquals(0, iterator.intoBitSetCalls);
     }
 
@@ -911,7 +910,7 @@ public class TestBooleanScorer : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
     }
 
@@ -932,7 +931,7 @@ public class TestBooleanScorer : LuceneTestCase
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            foreach (string value in DummyArrays.AsList("foo", "bar", "baz"))
+            foreach (string value in Arrays.AsList("foo", "bar", "baz"))
             {
                 if (Random().NextBoolean())
                 {

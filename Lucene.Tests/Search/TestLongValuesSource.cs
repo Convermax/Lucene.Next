@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -114,7 +113,7 @@ public class TestLongValuesSource : LuceneTestCase
             new SortField("int", SortField.Type.INT, reversed),
             new SortField("long", SortField.Type.LONG, reversed)
         };
-        Collections.Shuffle(DummyArrays.AsList(fields), Random());
+        Collections.Shuffle(Arrays.AsList(fields), Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
         return new Sort(ArrayUtil.CopyOfSubArray(fields, 0, numSorts));
     }

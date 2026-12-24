@@ -1,8 +1,6 @@
-using J2N;
-
 namespace Lucene.Util;
 
-public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IPeekableEnumerator<T>
+public abstract class FilterIterator<T, InnerT> : JavaIteratorAdapter<T>, IPeekableEnumerator<T>
     where InnerT : T
     where T : notnull
 {

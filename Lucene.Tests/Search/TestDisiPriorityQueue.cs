@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -79,7 +78,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         while (pq.Count() > 0)
         {
-            DummyArrays.Sort(all, Comparator.ComparingInt<DisiWrapper>(((w) => w.doc)));
+            Arrays.Sort(all, Comparator.ComparingInt<DisiWrapper>(((w) => w.doc)));
             DisiWrapper top = pq.Top();
             AssertEquals(all[0].doc, top.doc);
             top.doc = top.iterator.NextDoc();

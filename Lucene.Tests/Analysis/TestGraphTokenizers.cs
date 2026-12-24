@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util.Automaton;
@@ -147,7 +146,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -173,7 +172,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -246,7 +245,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -277,7 +276,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -308,7 +307,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -336,7 +335,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -364,7 +363,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -392,7 +391,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -467,7 +466,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private Lucene.Util.Automaton.Automaton Join(params Lucene.Util.Automaton.Automaton[] @as)
     {
-        return Operations.Concatenate(DummyArrays.AsList(@as));
+        return Operations.Concatenate(Arrays.AsList(@as));
     }
 
     private Lucene.Util.Automaton.Automaton S2a(string s)

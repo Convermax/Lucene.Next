@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
 using Lucene.Document;
@@ -151,9 +150,9 @@ public class TestIntervals : LuceneTestCase
         HashSet<string> actualTerms = new HashSet<string>();
         int[] visitedSources = new int[1];
         source.Visit("field", new AnonymousQueryVisitor(visitedSources, actualTerms));
-        HashSet<string> expectedSet = new HashSet<string>(DummyArrays.AsList(expectedTerms));
+        HashSet<string> expectedSet = new HashSet<string>(Arrays.AsList(expectedTerms));
         expectedSet.RemoveAll(actualTerms);
-        actualTerms.RemoveAll(DummyArrays.AsList(expectedTerms));
+        actualTerms.RemoveAll(Arrays.AsList(expectedTerms));
         AssertEquals(expectedVisitCount, visitedSources[0]);
         AssertTrue("Unexpected terms collected: " + actualTerms, actualTerms.IsEmpty());
         AssertTrue("Missing expected terms: " + expectedSet, expectedSet.IsEmpty());
@@ -373,14 +372,14 @@ public class TestIntervals : LuceneTestCase
             terms[i] = ((char)(('a' + i))).ToString();
         }
 
-        string expected = DummyArrays.Stream(terms).Collect(Collectors.Joining(",", "or(", ")"));
+        string expected = Arrays.Stream(terms).Collect(Collectors.Joining(",", "or(", ")"));
         /*
          NOTE: shuffling below shouldn't matter at the moment (because the disjunction subSources are destined for a
          HashMap, so will be reordered anyway); but it might matter if the internal implementation of
          DisjunctionIntervalsSource changes.
          */
-        Collections.Shuffle(DummyArrays.AsList(terms), Random());
-        IntervalsSource source = Intervals.Or(DummyArrays.Stream(terms).Map(Intervals.Term).ToArray());
+        Collections.Shuffle(Arrays.AsList(terms), Random());
+        IntervalsSource source = Intervals.Or(Arrays.Stream(terms).Map(Intervals.Term).ToArray());
         AssertEquals(expected, source.ToString());
     }
 

@@ -42,7 +42,7 @@ public abstract class SortedSetDocValues : DocValuesIterator
     public abstract long GetValueCount();
     /// <summary>
     /// If {@code key} exists, returns its ordinal, else returns {@code -insertionPoint-1}, like {@code
-    /// DummyArrays.binarySearch}.
+    /// Arrays.binarySearch}.
     /// </summary>
     /// <param name = "key">Key to look up</param>
     public virtual long LookupTerm(BytesRef key)

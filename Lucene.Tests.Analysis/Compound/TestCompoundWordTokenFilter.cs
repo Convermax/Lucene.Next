@@ -1,11 +1,9 @@
-using J2N;
 using Lucene.Analysis.Charfilter;
 using Lucene.Analysis.Compound.Hyphenation;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
-using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound;
 
@@ -13,7 +11,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 {
     private static CharArraySet MakeDictionary(params string[] dictionary)
     {
-        return new CharArraySet(DummyArrays.AsList(dictionary), true);
+        return new CharArraySet(Arrays.AsList(dictionary), true);
     }
 
     public virtual void TestHyphenationCompoundWordsDA()

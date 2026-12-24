@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -30,7 +29,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
             if (VERBOSE && docID % 100000 == 0)
             {
-                DummySystem.@out.Println(docID + " of " + numDocs + "...");
+                JavaSystem.@out.Println(docID + " of " + numDocs + "...");
             }
         }
 
@@ -74,7 +73,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
             if (VERBOSE && docID % 100000 == 0)
             {
-                DummySystem.@out.Println(docID + " of " + numDocs + "...");
+                JavaSystem.@out.Println(docID + " of " + numDocs + "...");
             }
         }
 

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
@@ -226,12 +224,12 @@ public class TestBooleanOr : LuceneTestCase
     // next matching docs which are less than the actual next match
     public virtual void TestSubScorerNextIsNotMatch()
     {
-        IList<Scorer> optionalScorers = DummyArrays.AsList(Scorer(100000, 1000001, 9999999), Scorer(4000, 1000051), Scorer(5000, 100000, 9999998, 9999999));
+        IList<Scorer> optionalScorers = Arrays.AsList(Scorer(100000, 1000001, 9999999), Scorer(4000, 1000051), Scorer(5000, 100000, 9999998, 9999999));
         Collections.Shuffle(optionalScorers, Random());
         BooleanScorer scorer = new BooleanScorer(optionalScorers, 1, Random().NextBoolean());
         IList<int> matches = new List<int>();
         scorer.Score(new AnonymousLeafCollector(matches), null, 0, DocIdSetIterator.NO_MORE_DOCS);
-        AssertEquals(DummyArrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
+        AssertEquals(Arrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
     }
 
     private sealed class AnonymousLeafCollector : LeafCollector

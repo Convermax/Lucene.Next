@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Perfield;
 using Lucene.Tests.Util;
@@ -112,7 +111,7 @@ public class AssertingCodec : FilterCodec
         LuceneTestCase.SuppressAssertingFormatsAttribute suppressions;
         if (targetClass != null && (suppressions = targetClass.GetAnnotation<LuceneTestCase.SuppressAssertingFormatsAttribute>(typeof(LuceneTestCase.SuppressAssertingFormatsAttribute))) != null)
         {
-            suppressedFormats.AddAll(DummyArrays.AsList(suppressions.value));
+            suppressedFormats.AddAll(Arrays.AsList(suppressions.value));
         }
 
         this.suppressedFormats = suppressedFormats;

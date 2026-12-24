@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -305,7 +304,7 @@ public class TestBasics : LuceneTestCase
         hits = topDocs.scoreDocs.Length;
         foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
         {
-            DummySystem.@out.Println(scoreDoc.doc);
+            JavaSystem.@out.Println(scoreDoc.doc);
         }
 
         indexReader.Dispose();
@@ -329,13 +328,13 @@ public class TestBasics : LuceneTestCase
         writer.Dispose();
         IndexReader indexReader = DirectoryReader.Open(directory);
         IndexSearcher searcher = NewSearcher(indexReader);
-        DisjunctionMaxQuery query = new DisjunctionMaxQuery(DummyArrays.AsList(new SpanTermQuery(new Term(FIELD, "clockwork")), new SpanTermQuery(new Term(FIELD, "clckwork"))), 1.0F);
+        DisjunctionMaxQuery query = new DisjunctionMaxQuery(Arrays.AsList(new SpanTermQuery(new Term(FIELD, "clockwork")), new SpanTermQuery(new Term(FIELD, "clckwork"))), 1.0F);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(1000, int.MaxValue);
         TopDocs topDocs = searcher.Search(query, collectorManager);
         hits = topDocs.scoreDocs.Length;
         foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
         {
-            DummySystem.@out.Println(scoreDoc.doc);
+            JavaSystem.@out.Println(scoreDoc.doc);
         }
 
         indexReader.Dispose();

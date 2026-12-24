@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search;
 
 public sealed class Multiset<T> : AbstractCollection<T>
@@ -19,7 +17,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         return new AnonymousIEnumerator(mapIterator);
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<T>, IEnumerator<T>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<T>, IEnumerator<T>
     {
         internal T current;
         internal int remaining;

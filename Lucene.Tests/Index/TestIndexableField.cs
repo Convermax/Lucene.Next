@@ -1,11 +1,9 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Index;
 
@@ -191,7 +189,7 @@ public class TestIndexableField : LuceneTestCase
         int NUM_DOCS = AtLeast(27);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: " + NUM_DOCS + " docs");
+            JavaSystem.@out.Println("TEST: " + NUM_DOCS + " docs");
         }
 
         int[] fieldsPerDoc = new int[NUM_DOCS];
@@ -203,7 +201,7 @@ public class TestIndexableField : LuceneTestCase
             int finalDocCount = docCount;
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: " + fieldCount + " fields in doc " + docCount);
+                JavaSystem.@out.Println("TEST: " + fieldCount + " fields in doc " + docCount);
             }
 
             int finalBaseCount = baseCount;
@@ -222,7 +220,7 @@ public class TestIndexableField : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
+                JavaSystem.@out.Println("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
             }
 
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);

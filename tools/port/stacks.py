@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-OURS = re.compile(r'\b(?:Lucene|J2N|Special)\.')
+OURS = re.compile(r'\bLucene\.')
 
 
 def main(process):

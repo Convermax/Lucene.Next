@@ -1,10 +1,8 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Mockfile;
 using Lucene.Tests.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util;
 
@@ -160,7 +158,7 @@ public class TestIOUtils : LuceneTestCase
     public virtual void TestApplyToAll()
     {
         List<int> closed = new List<int>();
-        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => IOUtils.ApplyToAll(DummyArrays.AsList(1, 2), ((i) =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => IOUtils.ApplyToAll(Arrays.AsList(1, 2), ((i) =>
         {
             closed.Add(i);
             throw new Exception("" + i);

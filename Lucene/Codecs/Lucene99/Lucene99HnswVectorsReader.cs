@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
@@ -493,7 +492,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
 
         public override void Seek(int level, int targetOrd)
         {
-            int targetIndex = level == 0 ? targetOrd : DummyArrays.BinarySearch(nodesByLevel[level], 0, nodesByLevel[level].Length, targetOrd);
+            int targetIndex = level == 0 ? targetOrd : Arrays.BinarySearch(nodesByLevel[level], 0, nodesByLevel[level].Length, targetOrd);
             if (Asserts.Enabled && !(targetIndex >= 0))
                 throw new InvalidOperationException("seek level=" + level + " target=" + targetOrd + " not found: " + targetIndex);
             // unsafe; no bounds checking

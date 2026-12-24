@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Util;
@@ -1003,7 +1002,7 @@ public class IndexSearcher
 
         private LeafSlice(params LeafReaderContextPartition[] leafReaderContextPartitions)
         {
-            DummyArrays.Sort(leafReaderContextPartitions, COMPARATOR);
+            Arrays.Sort(leafReaderContextPartitions, COMPARATOR);
             this.partitions = leafReaderContextPartitions;
             int maxDocs = 0;
             foreach (LeafReaderContextPartition partition in partitions)

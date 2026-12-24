@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Intervals;
 
 public abstract class IntervalFilter : IntervalIterator

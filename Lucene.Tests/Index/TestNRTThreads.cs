@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
@@ -25,7 +24,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now reopen r=" + r);
+                    JavaSystem.@out.Println("TEST: now reopen r=" + r);
                 }
 
                 Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -39,7 +38,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now close reader=" + r);
+                    JavaSystem.@out.Println("TEST: now close reader=" + r);
                 }
 
                 r.Dispose();
@@ -47,14 +46,14 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                 HashSet<string> subopenDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
                 if (subopenDeletedFiles.Count > 0)
                 {
-                    DummySystem.@out.Println("OBD files: " + subopenDeletedFiles);
+                    JavaSystem.@out.Println("OBD files: " + subopenDeletedFiles);
                 }
 
                 anyOpenDelFiles |= subopenDeletedFiles.Count > 0;
                 // assertEquals("open but deleted: " + openDeletedFiles, 0, openDeletedFiles.size());
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now open");
+                    JavaSystem.@out.Println("TEST: now open");
                 }
 
                 r = DirectoryReader.Open(writer);
@@ -62,7 +61,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: got new reader=" + r);
+                JavaSystem.@out.Println("TEST: got new reader=" + r);
             }
 
             if (r.NumDocs() > 0)
@@ -79,7 +78,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
         if (openDeletedFiles.Count > 0)
         {
-            DummySystem.@out.Println("OBD files: " + openDeletedFiles);
+            JavaSystem.@out.Println("OBD files: " + openDeletedFiles);
         }
 
         anyOpenDelFiles |= openDeletedFiles.Count > 0;

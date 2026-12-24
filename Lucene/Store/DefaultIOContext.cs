@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Store.IOContext;
 
 namespace Lucene.Store;

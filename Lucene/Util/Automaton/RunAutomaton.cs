@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Util.Automaton;
 
@@ -48,7 +47,7 @@ public abstract class RunAutomaton : Accountable
         accept = new FixedBitSet(size);
         matchAllSuffix = computeMatchAllSuffix ? new FixedBitSet(size) : null;
         transitions = new int[size * points.Length];
-        DummyArrays.Fill(transitions, -1);
+        Arrays.Fill(transitions, -1);
         Transition transition = new Transition();
         for (int n = 0; n < size; n++)
         {
@@ -271,13 +270,13 @@ public abstract class RunAutomaton : Accountable
             return false;
         if (size != other.size)
             return false;
-        if (!DummyArrays.Equals(points, other.points))
+        if (!Arrays.Equals(points, other.points))
             return false;
         if (!accept.Equals(other.accept))
             return false;
         if (!Objects.Equals(matchAllSuffix, other.matchAllSuffix))
             return false;
-        if (!DummyArrays.Equals(transitions, other.transitions))
+        if (!Arrays.Equals(transitions, other.transitions))
             return false;
         return true;
     }

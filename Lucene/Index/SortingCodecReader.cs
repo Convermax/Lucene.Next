@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Util;
@@ -802,7 +801,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() =>
             {
                 int[] ords = new int[this.pclass.MaxDoc()];
-                DummyArrays.Fill(ords, -1);
+                Arrays.Fill(ords, -1);
                 int docID;
                 while ((docID = oldDocValues.NextDoc()) != NO_MORE_DOCS)
                 {

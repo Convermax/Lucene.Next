@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90;
 using Lucene.Document;
@@ -8,7 +7,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -639,7 +638,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         IndexReader reader = iw.GetReader();
         iw.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        foreach (Query query in DummyArrays.AsList(NumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedNumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean()), SortedSetDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean())))
+        foreach (Query query in Arrays.AsList(NumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedNumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean()), SortedSetDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean())))
         {
             Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
             AssertNull(w.Scorer(searcher.GetIndexReader().Leaves()[0]));

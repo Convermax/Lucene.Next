@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -24,7 +23,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
             if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), SIZE)))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SIZE)");
             int size = ParseIntAt(scratch.Get(), SIZE.length, scratchUTF16);
-            System.BitSet bits = new System.BitSet(size);
+            JavaBitSet bits = new JavaBitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
             while (!scratch.Get().Equals(END))
             {
@@ -81,7 +80,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     }
 
     // read-only
-    record SimpleTextBits(System.BitSet bits, int size) : Bits
+    record SimpleTextBits(JavaBitSet bits, int size) : Bits
     {
         public virtual bool Get(int index)
         {

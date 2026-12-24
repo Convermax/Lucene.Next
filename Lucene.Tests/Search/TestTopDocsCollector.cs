@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -288,9 +287,9 @@ public class TestTopDocsCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
-        w.AddDocuments(DummyArrays.AsList(doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc));
         w.Flush();
         IndexReader reader = DirectoryReader.Open(w);
         AssertEquals(2, reader.Leaves().Count);
@@ -339,9 +338,9 @@ public class TestTopDocsCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
-        w.AddDocuments(DummyArrays.AsList(doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc));
         w.Flush();
         IndexReader reader = DirectoryReader.Open(w);
         AssertEquals(2, reader.Leaves().Count);
@@ -358,9 +357,9 @@ public class TestTopDocsCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
-        w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
         w.Flush();
         IndexReader reader = DirectoryReader.Open(w);
         AssertEquals(2, reader.Leaves().Count);
@@ -399,9 +398,9 @@ public class TestTopDocsCollector : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new TextField("f", "foo bar", Field.Store.NO));
-            w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
+            w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
-            w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
+            w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
             using (IndexReader reader = DirectoryReader.Open(w))
             {
@@ -427,11 +426,11 @@ public class TestTopDocsCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
-        w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
         w.Flush();
-        w.AddDocuments(DummyArrays.AsList(doc, doc));
+        w.AddDocuments(Arrays.AsList(doc, doc));
         w.Flush();
         IndexReader reader = DirectoryReader.Open(w);
         AssertEquals(3, reader.Leaves().Count);
@@ -506,7 +505,7 @@ public class TestTopDocsCollector : LuceneTestCase
         AssertEquals(MathUtils.NextUp(11F), scorer.minCompetitiveScore, 0F);
         AssertEquals(MathUtils.NextUp(7F), scorer2.minCompetitiveScore, 0F);
         AssertEquals(MathUtils.NextUp(11F), scorer3.minCompetitiveScore, 0F);
-        TopDocs topDocs = manager.Reduce(DummyArrays.AsList(collector, collector2, collector3));
+        TopDocs topDocs = manager.Reduce(Arrays.AsList(collector, collector2, collector3));
         AssertEquals(11, topDocs.totalHits.value);
         AssertEquals(new TotalHits(11, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
         leafCollector.SetScorer(scorer);

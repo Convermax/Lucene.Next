@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
 using static Lucene.Misc.Search.DiversifiedTopDocsCollector;

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Codecs.Perfield;
@@ -94,7 +93,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: config1=" + writer.GetConfig());
+            JavaSystem.@out.Println("TEST: config1=" + writer.GetConfig());
         }
 
         for (int j = 0; j < 500; j++)
@@ -113,13 +112,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             startDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                DummySystem.@out.Println(f + ": " + dir.FileLength(f));
+                JavaSystem.@out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: start disk usage = " + startDiskUsage);
+            JavaSystem.@out.Println("TEST: start disk usage = " + startDiskUsage);
         }
 
         string startListing = ListFiles(dir);
@@ -128,7 +127,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: config2=" + writer.GetConfig());
+            JavaSystem.@out.Println("TEST: config2=" + writer.GetConfig());
         }
 
         writer.ForceMerge(1);
@@ -139,13 +138,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             finalDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                DummySystem.@out.Println(f + ": " + dir.FileLength(f));
+                JavaSystem.@out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: final disk usage = " + finalDiskUsage);
+            JavaSystem.@out.Println("TEST: final disk usage = " + finalDiskUsage);
         }
 
         // The result of the merged index is often smaller, but sometimes it could
@@ -171,7 +170,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
         StringBuilder sb = new StringBuilder();
-        sb.Append(DummySystem.LineSeparator());
+        sb.Append(JavaSystem.LineSeparator());
         foreach (SegmentCommitInfo info in infos)
         {
             foreach (string file in info.Files())
@@ -191,7 +190,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
         }
 
-        sb.Append(DummySystem.LineSeparator());
+        sb.Append(JavaSystem.LineSeparator());
         return sb.ToString();
     }
 

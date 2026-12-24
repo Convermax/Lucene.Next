@@ -1,8 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
-using J2N;
-using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 

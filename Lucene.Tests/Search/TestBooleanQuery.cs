@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -157,7 +155,7 @@ public class TestBooleanQuery : LuceneTestCase
         q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
         q.Add(pq, BooleanClause.Occur.MUST);
         AssertEquals(0, s.Search(q.Build(), 10).totalHits.value);
-        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(DummyArrays.AsList<Query>(new TermQuery(new Term("field", "a")), pq), 1.0F);
+        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList<Query>(new TermQuery(new Term("field", "a")), pq), 1.0F);
         AssertEquals(1, s.Search(dmq, 10).totalHits.value);
         r.Dispose();
         w.Dispose();
@@ -191,7 +189,7 @@ public class TestBooleanQuery : LuceneTestCase
         ExecutorService es = Executors.NewCachedThreadPool(new NamedThreadFactory("NRT search threads"));
         searcher = new IndexSearcher(multireader, es);
         if (VERBOSE)
-            DummySystem.@out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
+            JavaSystem.@out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
         AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
         es.Shutdown();
         es.AwaitTermination(1, TimeUnit.SECONDS);
@@ -248,10 +246,10 @@ public class TestBooleanQuery : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("iter=" + iter);
+                JavaSystem.@out.Println("iter=" + iter);
             }
 
-            IList<string> terms = new List<string>(DummyArrays.AsList("a", "b", "c", "d", "e", "f"));
+            IList<string> terms = new List<string>(Arrays.AsList("a", "b", "c", "d", "e", "f"));
             int numTerms = TestUtil.NextInt(Random(), 1, terms.Count);
             while (terms.Count > numTerms)
             {
@@ -260,7 +258,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  terms=" + terms);
+                JavaSystem.@out.Println("  terms=" + terms);
             }
 
             BooleanQuery.Builder q = new BooleanQuery.Builder();
@@ -280,7 +278,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  " + hits.Count + " hits");
+                JavaSystem.@out.Println("  " + hits.Count + " hits");
             }
 
             // Now, randomly next/advance through the list and
@@ -291,7 +289,7 @@ public class TestBooleanQuery : LuceneTestCase
                 scorer = weight.Scorer(s.leafContexts[0]);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  iter2=" + iter2);
+                    JavaSystem.@out.Println("  iter2=" + iter2);
                 }
 
                 int upto = -1;
@@ -375,7 +373,7 @@ public class TestBooleanQuery : LuceneTestCase
         w.Commit();
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        foreach (IList<string> requiredTerms in DummyArrays.AsList<IList<string>>(DummyArrays.AsList("a", "d"), DummyArrays.AsList("a", "b", "d"), DummyArrays.AsList("d"), DummyArrays.AsList("e"), DummyArrays.AsList<string>()))
+        foreach (IList<string> requiredTerms in Arrays.AsList<IList<string>>(Arrays.AsList("a", "d"), Arrays.AsList("a", "b", "d"), Arrays.AsList("d"), Arrays.AsList("e"), Arrays.AsList<string>()))
         {
             BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
             BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
@@ -454,7 +452,7 @@ public class TestBooleanQuery : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
     {
         private IndexSearcher searcher;
         private AtomicBoolean matched;
@@ -472,7 +470,7 @@ public class TestBooleanQuery : LuceneTestCase
             return new AnonymousSimpleCollector(searcher, matched, bq2);
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -948,7 +946,7 @@ public class TestBooleanQuery : LuceneTestCase
     // test BlockMaxMaxscoreScorer
     public virtual void TestDisjunctionTwoClausesMatchesCountAndScore()
     {
-        IList<string[]> docContent = DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" });
+        IList<string[]> docContent = Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" });
         // result sorted by score
         int[][] matchDocScore = new[]
         {

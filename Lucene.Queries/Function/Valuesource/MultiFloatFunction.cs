@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;
@@ -102,7 +101,7 @@ public abstract class MultiFloatFunction : ValueSource
 
     public override int GetHashCode()
     {
-        return DummyArrays.GetHashCode(sources) + Name().GetHashCode();
+        return Arrays.GetHashCode(sources) + Name().GetHashCode();
     }
 
     public override bool Equals(object o)
@@ -110,6 +109,6 @@ public abstract class MultiFloatFunction : ValueSource
         if (this.GetType() != o.GetType())
             return false;
         MultiFloatFunction other = (MultiFloatFunction)(o);
-        return this.Name().Equals(other.Name()) && DummyArrays.Equals(this.sources, other.sources);
+        return this.Name().Equals(other.Name()) && Arrays.Equals(this.sources, other.sources);
     }
 }

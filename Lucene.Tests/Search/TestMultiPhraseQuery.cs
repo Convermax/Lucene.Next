@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -436,7 +435,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("QUERY=" + q);
+            JavaSystem.@out.Println("QUERY=" + q);
         }
 
         TopDocs hits = s.Search(q, 1);
@@ -446,7 +445,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
             for (int hit = 0; hit < hits.totalHits.value; hit++)
             {
                 ScoreDoc sd = hits.scoreDocs[hit];
-                DummySystem.@out.Println("  hit doc=" + sd.doc + " score=" + sd.score);
+                JavaSystem.@out.Println("  hit doc=" + sd.doc + " score=" + sd.score);
             }
         }
 

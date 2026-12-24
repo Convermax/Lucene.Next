@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -128,8 +127,8 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
                 indexOutput.Dispose();
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now crash");
-                    new Exception().PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println("TEST: now crash");
+                    new Exception().PrintStackTrace(JavaSystem.@out);
                 }
 
                 throw new CrashingException("crashAfterCreateOutput " + crashAfterCreateOutput);

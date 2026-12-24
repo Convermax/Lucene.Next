@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Tests.Analysis;

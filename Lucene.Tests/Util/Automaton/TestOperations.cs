@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using static Lucene.Util.Automaton.Operations;
@@ -37,7 +36,7 @@ public class TestOperations : LuceneTestCase
             eachIndividual[i++] = Automata.MakeString(bref.Utf8ToString());
         }
 
-        return Operations.Determinize(Operations.Union(DummyArrays.AsList(eachIndividual)), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(Arrays.AsList(eachIndividual)), DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
 
     /// <summary>
@@ -68,7 +67,7 @@ public class TestOperations : LuceneTestCase
         Lucene.Util.Automaton.Automaton a = GenerateRandomAutomaton(false);
         int[] sorted = TopoSortStates(a);
         int[] stateMap = new int[a.GetNumStates()];
-        DummyArrays.Fill(stateMap, -1);
+        Arrays.Fill(stateMap, -1);
         int order = 0;
         foreach (int state in sorted)
         {
@@ -134,13 +133,13 @@ public class TestOperations : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    DummySystem.@out.Println("regexp: " + re);
+                    JavaSystem.@out.Println("regexp: " + re);
                     if (acc != null)
                     {
-                        DummySystem.@out.Println("fail acc re=" + re + " count=" + acc.Length);
+                        JavaSystem.@out.Println("fail acc re=" + re + " count=" + acc.Length);
                         for (int k = 0; k < acc.Length; k++)
                         {
-                            DummySystem.@out.Println("  " + Integer.ToHexString(acc[k]));
+                            JavaSystem.@out.Println("  " + Integer.ToHexString(acc[k]));
                         }
                     }
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -87,7 +86,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             subExtents[i] = sources[i].MinExtent();
         }
 
-        DummyArrays.Sort(subExtents);
+        Arrays.Sort(subExtents);
         int minExtent = 0;
         for (int i = 0; i < minShouldMatch; i++)
         {
@@ -109,7 +108,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
     public override string ToString()
     {
-        return "AtLeast(" + DummyArrays.Stream(sources).Map(v => v.ToString()).Collect(Collectors.Joining(",")) + "~" + minShouldMatch + ")";
+        return "AtLeast(" + Arrays.Stream(sources).Map(v => v.ToString()).Collect(Collectors.Joining(",")) + "~" + minShouldMatch + ")";
     }
 
     public override bool Equals(object o)
@@ -119,13 +118,13 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         if (o == null || GetType() != o.GetType())
             return false;
         MinimumShouldMatchIntervalsSource that = (MinimumShouldMatchIntervalsSource)(o);
-        return minShouldMatch == that.minShouldMatch && DummyArrays.Equals(sources, that.sources);
+        return minShouldMatch == that.minShouldMatch && Arrays.Equals(sources, that.sources);
     }
 
     public override int GetHashCode()
     {
         int result = Objects.Hash(minShouldMatch);
-        result = 31 * result + DummyArrays.GetHashCode(sources);
+        result = 31 * result + Arrays.GetHashCode(sources);
         return result;
     }
 

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.El;
 
 internal class GreekStemmer
@@ -118,7 +116,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc4 = new CharArraySet(DummyArrays.AsList("θ", "δ", "ελ", "γαλ", "ν", "π", "ιδ", "παρ"), false);
+    private static readonly CharArraySet exc4 = new CharArraySet(Arrays.AsList("θ", "δ", "ελ", "γαλ", "ν", "π", "ιδ", "παρ"), false);
     private int Rule4(char[] s, int len)
     {
         if (len > 3 && (EndsWith(s, len, "εωσ") || EndsWith(s, len, "εων")))
@@ -152,7 +150,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc6 = new CharArraySet(DummyArrays.AsList("αλ", "αδ", "ενδ", "αμαν", "αμμοχαλ", "ηθ", "ανηθ", "αντιδ", "φυσ", "βρωμ", "γερ", "εξωδ", "καλπ", "καλλιν", "καταδ", "μουλ", "μπαν", "μπαγιατ", "μπολ", "μποσ", "νιτ", "ξικ", "συνομηλ", "πετσ", "πιτσ", "πικαντ", "πλιατσ", "ποστελν", "πρωτοδ", "σερτ", "συναδ", "τσαμ", "υποδ", "φιλον", "φυλοδ", "χασ"), false);
+    private static readonly CharArraySet exc6 = new CharArraySet(Arrays.AsList("αλ", "αδ", "ενδ", "αμαν", "αμμοχαλ", "ηθ", "ανηθ", "αντιδ", "φυσ", "βρωμ", "γερ", "εξωδ", "καλπ", "καλλιν", "καταδ", "μουλ", "μπαν", "μπαγιατ", "μπολ", "μποσ", "νιτ", "ξικ", "συνομηλ", "πετσ", "πιτσ", "πικαντ", "πλιατσ", "ποστελν", "πρωτοδ", "σερτ", "συναδ", "τσαμ", "υποδ", "φιλον", "φυλοδ", "χασ"), false);
     private int Rule6(char[] s, int len)
     {
         bool removed = false;
@@ -177,7 +175,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc7 = new CharArraySet(DummyArrays.AsList("αναπ", "αποθ", "αποκ", "αποστ", "βουβ", "ξεθ", "ουλ", "πεθ", "πικρ", "ποτ", "σιχ", "χ"), false);
+    private static readonly CharArraySet exc7 = new CharArraySet(Arrays.AsList("αναπ", "αποθ", "αποκ", "αποστ", "βουβ", "ξεθ", "ουλ", "πεθ", "πικρ", "ποτ", "σιχ", "χ"), false);
     private int Rule7(char[] s, int len)
     {
         if (len == 5 && EndsWith(s, len, "αγαμε"))
@@ -199,8 +197,8 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc8a = new CharArraySet(DummyArrays.AsList("τρ", "τσ"), false);
-    private static readonly CharArraySet exc8b = new CharArraySet(DummyArrays.AsList("βετερ", "βουλκ", "βραχμ", "γ", "δραδουμ", "θ", "καλπουζ", "καστελ", "κορμορ", "λαοπλ", "μωαμεθ", "μ", "μουσουλμ", "ν", "ουλ", "π", "πελεκ", "πλ", "πολισ", "πορτολ", "σαρακατσ", "σουλτ", "τσαρλατ", "ορφ", "τσιγγ", "τσοπ", "φωτοστεφ", "χ", "ψυχοπλ", "αγ", "ορφ", "γαλ", "γερ", "δεκ", "διπλ", "αμερικαν", "ουρ", "πιθ", "πουριτ", "σ", "ζωντ", "ικ", "καστ", "κοπ", "λιχ", "λουθηρ", "μαιντ", "μελ", "σιγ", "σπ", "στεγ", "τραγ", "τσαγ", "φ", "ερ", "αδαπ", "αθιγγ", "αμηχ", "ανικ", "ανοργ", "απηγ", "απιθ", "ατσιγγ", "βασ", "βασκ", "βαθυγαλ", "βιομηχ", "βραχυκ", "διατ", "διαφ", "ενοργ", "θυσ", "καπνοβιομηχ", "καταγαλ", "κλιβ", "κοιλαρφ", "λιβ", "μεγλοβιομηχ", "μικροβιομηχ", "νταβ", "ξηροκλιβ", "ολιγοδαμ", "ολογαλ", "πενταρφ", "περηφ", "περιτρ", "πλατ", "πολυδαπ", "πολυμηχ", "στεφ", "ταβ", "τετ", "υπερηφ", "υποκοπ", "χαμηλοδαπ", "ψηλοταβ"), false);
+    private static readonly CharArraySet exc8a = new CharArraySet(Arrays.AsList("τρ", "τσ"), false);
+    private static readonly CharArraySet exc8b = new CharArraySet(Arrays.AsList("βετερ", "βουλκ", "βραχμ", "γ", "δραδουμ", "θ", "καλπουζ", "καστελ", "κορμορ", "λαοπλ", "μωαμεθ", "μ", "μουσουλμ", "ν", "ουλ", "π", "πελεκ", "πλ", "πολισ", "πορτολ", "σαρακατσ", "σουλτ", "τσαρλατ", "ορφ", "τσιγγ", "τσοπ", "φωτοστεφ", "χ", "ψυχοπλ", "αγ", "ορφ", "γαλ", "γερ", "δεκ", "διπλ", "αμερικαν", "ουρ", "πιθ", "πουριτ", "σ", "ζωντ", "ικ", "καστ", "κοπ", "λιχ", "λουθηρ", "μαιντ", "μελ", "σιγ", "σπ", "στεγ", "τραγ", "τσαγ", "φ", "ερ", "αδαπ", "αθιγγ", "αμηχ", "ανικ", "ανοργ", "απηγ", "απιθ", "ατσιγγ", "βασ", "βασκ", "βαθυγαλ", "βιομηχ", "βραχυκ", "διατ", "διαφ", "ενοργ", "θυσ", "καπνοβιομηχ", "καταγαλ", "κλιβ", "κοιλαρφ", "λιβ", "μεγλοβιομηχ", "μικροβιομηχ", "νταβ", "ξηροκλιβ", "ολιγοδαμ", "ολογαλ", "πενταρφ", "περηφ", "περιτρ", "πλατ", "πολυδαπ", "πολυμηχ", "στεφ", "ταβ", "τετ", "υπερηφ", "υποκοπ", "χαμηλοδαπ", "ψηλοταβ"), false);
     private int Rule8(char[] s, int len)
     {
         bool removed = false;
@@ -248,7 +246,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc9 = new CharArraySet(DummyArrays.AsList("αβαρ", "βεν", "εναρ", "αβρ", "αδ", "αθ", "αν", "απλ", "βαρον", "ντρ", "σκ", "κοπ", "μπορ", "νιφ", "παγ", "παρακαλ", "σερπ", "σκελ", "συρφ", "τοκ", "υ", "δ", "εμ", "θαρρ", "θ"), false);
+    private static readonly CharArraySet exc9 = new CharArraySet(Arrays.AsList("αβαρ", "βεν", "εναρ", "αβρ", "αδ", "αθ", "αν", "απλ", "βαρον", "ντρ", "σκ", "κοπ", "μπορ", "νιφ", "παγ", "παρακαλ", "σερπ", "σκελ", "συρφ", "τοκ", "υ", "δ", "εμ", "θαρρ", "θ"), false);
     private int Rule9(char[] s, int len)
     {
         if (len > 5 && EndsWith(s, len, "ησετε"))
@@ -317,8 +315,8 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc12a = new CharArraySet(DummyArrays.AsList("π", "απ", "συμπ", "ασυμπ", "ακαταπ", "αμεταμφ"), false);
-    private static readonly CharArraySet exc12b = new CharArraySet(DummyArrays.AsList("αλ", "αρ", "εκτελ", "ζ", "μ", "ξ", "παρακαλ", "αρ", "προ", "νισ"), false);
+    private static readonly CharArraySet exc12a = new CharArraySet(Arrays.AsList("π", "απ", "συμπ", "ασυμπ", "ακαταπ", "αμεταμφ"), false);
+    private static readonly CharArraySet exc12b = new CharArraySet(Arrays.AsList("αλ", "αρ", "εκτελ", "ζ", "μ", "ξ", "παρακαλ", "αρ", "προ", "νισ"), false);
     private int Rule12(char[] s, int len)
     {
         if (len > 5 && EndsWith(s, len, "ιεστε"))
@@ -340,7 +338,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc13 = new CharArraySet(DummyArrays.AsList("διαθ", "θ", "παρακαταθ", "προσθ", "συνθ"), false);
+    private static readonly CharArraySet exc13 = new CharArraySet(Arrays.AsList("διαθ", "θ", "παρακαταθ", "προσθ", "συνθ"), false);
     private int Rule13(char[] s, int len)
     {
         if (len > 6 && EndsWith(s, len, "ηθηκεσ"))
@@ -373,7 +371,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc14 = new CharArraySet(DummyArrays.AsList("φαρμακ", "χαδ", "αγκ", "αναρρ", "βρομ", "εκλιπ", "λαμπιδ", "λεχ", "μ", "πατ", "ρ", "λ", "μεδ", "μεσαζ", "υποτειν", "αμ", "αιθ", "ανηκ", "δεσποζ", "ενδιαφερ", "δε", "δευτερευ", "καθαρευ", "πλε", "τσα"), false);
+    private static readonly CharArraySet exc14 = new CharArraySet(Arrays.AsList("φαρμακ", "χαδ", "αγκ", "αναρρ", "βρομ", "εκλιπ", "λαμπιδ", "λεχ", "μ", "πατ", "ρ", "λ", "μεδ", "μεσαζ", "υποτειν", "αμ", "αιθ", "ανηκ", "δεσποζ", "ενδιαφερ", "δε", "δευτερευ", "καθαρευ", "πλε", "τσα"), false);
     private int Rule14(char[] s, int len)
     {
         bool removed = false;
@@ -397,8 +395,8 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc15a = new CharArraySet(DummyArrays.AsList("αβαστ", "πολυφ", "αδηφ", "παμφ", "ρ", "ασπ", "αφ", "αμαλ", "αμαλλι", "ανυστ", "απερ", "ασπαρ", "αχαρ", "δερβεν", "δροσοπ", "ξεφ", "νεοπ", "νομοτ", "ολοπ", "ομοτ", "προστ", "προσωποπ", "συμπ", "συντ", "τ", "υποτ", "χαρ", "αειπ", "αιμοστ", "ανυπ", "αποτ", "αρτιπ", "διατ", "εν", "επιτ", "κροκαλοπ", "σιδηροπ", "λ", "ναυ", "ουλαμ", "ουρ", "π", "τρ", "μ"), false);
-    private static readonly CharArraySet exc15b = new CharArraySet(DummyArrays.AsList("ψοφ", "ναυλοχ"), false);
+    private static readonly CharArraySet exc15a = new CharArraySet(Arrays.AsList("αβαστ", "πολυφ", "αδηφ", "παμφ", "ρ", "ασπ", "αφ", "αμαλ", "αμαλλι", "ανυστ", "απερ", "ασπαρ", "αχαρ", "δερβεν", "δροσοπ", "ξεφ", "νεοπ", "νομοτ", "ολοπ", "ομοτ", "προστ", "προσωποπ", "συμπ", "συντ", "τ", "υποτ", "χαρ", "αειπ", "αιμοστ", "ανυπ", "αποτ", "αρτιπ", "διατ", "εν", "επιτ", "κροκαλοπ", "σιδηροπ", "λ", "ναυ", "ουλαμ", "ουρ", "π", "τρ", "μ"), false);
+    private static readonly CharArraySet exc15b = new CharArraySet(Arrays.AsList("ψοφ", "ναυλοχ"), false);
     private int Rule15(char[] s, int len)
     {
         bool removed = false;
@@ -425,7 +423,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc16 = new CharArraySet(DummyArrays.AsList("ν", "χερσον", "δωδεκαν", "ερημον", "μεγαλον", "επταν"), false);
+    private static readonly CharArraySet exc16 = new CharArraySet(Arrays.AsList("ν", "χερσον", "δωδεκαν", "ερημον", "μεγαλον", "επταν"), false);
     private int Rule16(char[] s, int len)
     {
         bool removed = false;
@@ -446,7 +444,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc17 = new CharArraySet(DummyArrays.AsList("ασβ", "σβ", "αχρ", "χρ", "απλ", "αειμν", "δυσχρ", "ευχρ", "κοινοχρ", "παλιμψ"), false);
+    private static readonly CharArraySet exc17 = new CharArraySet(Arrays.AsList("ασβ", "σβ", "αχρ", "χρ", "απλ", "αειμν", "δυσχρ", "ευχρ", "κοινοχρ", "παλιμψ"), false);
     private int Rule17(char[] s, int len)
     {
         if (len > 4 && EndsWith(s, len, "ηστε"))
@@ -460,7 +458,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc18 = new CharArraySet(DummyArrays.AsList("ν", "ρ", "σπι", "στραβομουτσ", "κακομουτσ", "εξων"), false);
+    private static readonly CharArraySet exc18 = new CharArraySet(Arrays.AsList("ν", "ρ", "σπι", "στραβομουτσ", "κακομουτσ", "εξων"), false);
     private int Rule18(char[] s, int len)
     {
         bool removed = false;
@@ -486,7 +484,7 @@ internal class GreekStemmer
         return len;
     }
 
-    private static readonly CharArraySet exc19 = new CharArraySet(DummyArrays.AsList("παρασουσ", "φ", "χ", "ωριοπλ", "αζ", "αλλοσουσ", "ασουσ"), false);
+    private static readonly CharArraySet exc19 = new CharArraySet(Arrays.AsList("παρασουσ", "φ", "χ", "ωριοπλ", "αζ", "αλλοσουσ", "ασουσ"), false);
     private int Rule19(char[] s, int len)
     {
         bool removed = false;

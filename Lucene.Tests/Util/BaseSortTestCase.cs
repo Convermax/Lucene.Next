@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -24,7 +23,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
     {
         AssertEquals(original.Length, sorted.Length);
         Entry[] actuallySorted = ArrayUtil.CopyArray(original);
-        DummyArrays.Sort(actuallySorted);
+        Arrays.Sort(actuallySorted);
         for (int i = 0; i < original.Length; ++i)
         {
             AssertEquals(actuallySorted[i].value, sorted[i].value);

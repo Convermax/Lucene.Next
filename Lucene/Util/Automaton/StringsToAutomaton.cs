@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Automaton;
 
 internal sealed class StringsToAutomaton
@@ -43,7 +41,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State GetState(int label)
         {
-            int index = DummyArrays.BinarySearch(labels, label);
+            int index = Arrays.BinarySearch(labels, label);
             return index >= 0 ? states[index] : null;
         }
 
@@ -59,7 +57,7 @@ internal sealed class StringsToAutomaton
         public override bool Equals(object obj)
         {
             State other = (State)(obj);
-            return is_final == other.is_final && DummyArrays.Equals(this.labels, other.labels) && ReferenceEquals(this.states, other.states);
+            return is_final == other.is_final && Arrays.Equals(this.labels, other.labels) && ReferenceEquals(this.states, other.states);
         }
 
         /// <summary>
@@ -99,7 +97,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State NewState(int label)
         {
-            if (Asserts.Enabled && !(DummyArrays.BinarySearch(labels, label) < 0))
+            if (Asserts.Enabled && !(Arrays.BinarySearch(labels, label) < 0))
                 throw new InvalidOperationException("State already has transition labeled: " + label);
             labels = ArrayUtil.GrowExact(labels, labels.Length + 1);
             states = ArrayUtil.GrowExact(states, states.Length + 1);

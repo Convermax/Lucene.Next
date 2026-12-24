@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Internal.Hppc;
 using Lucene.Store;
@@ -263,7 +262,7 @@ public class SynonymMap
             byte[] spare = new byte[5];
             ISet<CharsRef> keys = workingSet.KeySet();
             CharsRef[] sortedKeys = keys.ToArray();
-            DummyArrays.Sort(sortedKeys, Comparer<CharsRef>.Create(SynonymMap.Builder.CompareCodePoints));
+            Arrays.Sort(sortedKeys, Comparer<CharsRef>.Create(SynonymMap.Builder.CompareCodePoints));
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
             // System.out.println("fmap.build");
             for (int keyIdx = 0; keyIdx < sortedKeys.Length; keyIdx++)

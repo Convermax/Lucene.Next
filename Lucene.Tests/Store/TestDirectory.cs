@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Mockfile;
 using Lucene.Tests.Util;
 
@@ -40,12 +39,12 @@ public class TestDirectory : LuceneTestCase
                 IndexInput input = d2.OpenInput(fname, NewIOContext(Random()));
                 AssertEquals((byte)(i), input.ReadByte());
                 // read array with buffering enabled
-                DummyArrays.Fill(largeReadBuffer, (byte)(0));
+                Arrays.Fill(largeReadBuffer, (byte)(0));
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, true);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 // read again without using buffer
                 input.Seek(1L);
-                DummyArrays.Fill(largeReadBuffer, (byte)(0));
+                Arrays.Fill(largeReadBuffer, (byte)(0));
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, false);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 input.Dispose();
@@ -97,7 +96,7 @@ public class TestDirectory : LuceneTestCase
         AssumeFalse("this test does not expect extra files", dir.GetFileSystem().Provider() is ExtrasFS);
         System.IO.FileSystemInfo file1 = Files.CreateFile(dir.Resolve("tempfile1"));
         System.IO.FileSystemInfo file2 = Files.CreateFile(dir.Resolve("tempfile2"));
-        HashSet<string> files = new HashSet<string>(DummyArrays.AsList(FSDirectory.ListAll(dir)));
+        HashSet<string> files = new HashSet<string>(Arrays.AsList(FSDirectory.ListAll(dir)));
         AssertTrue(files.Count == 2);
         AssertTrue(files.Contains(file1.GetFileName().ToString()));
         AssertTrue(files.Contains(file2.GetFileName().ToString()));

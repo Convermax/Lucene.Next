@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util.Packed;
 

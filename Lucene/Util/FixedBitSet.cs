@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
@@ -183,7 +182,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
     public override void Clear()
     {
-        DummyArrays.Fill(bits, 0L);
+        Arrays.Fill(bits, 0L);
     }
 
     /// <summary>
@@ -747,7 +746,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
 
         if (this.numWords > otherNumWords)
         {
-            DummyArrays.Fill(thisArr, otherNumWords, this.numWords, 0L);
+            Arrays.Fill(thisArr, otherNumWords, this.numWords, 0L);
         }
     }
 
@@ -814,7 +813,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
         for (int i = 0; i < count; i += ZEROES.Length)
         {
             int cmpLen = Math.Min(ZEROES.Length, bits.Length - i);
-            if (DummyArrays.Equals(bits, i, i + cmpLen, ZEROES, 0, cmpLen) == false)
+            if (Arrays.Equals(bits, i, i + cmpLen, ZEROES, 0, cmpLen) == false)
             {
                 return false;
             }
@@ -899,7 +898,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
         }
 
         bits[startWord] |= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, -1L);
+        Arrays.Fill(bits, startWord + 1, endWord, -1L);
         bits[endWord] |= endmask;
     }
 
@@ -928,7 +927,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
         }
 
         bits[startWord] &= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, 0L);
+        Arrays.Fill(bits, startWord + 1, endWord, 0L);
         bits[endWord] &= endmask;
     }
 
@@ -957,7 +956,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
         }
 
         // Depends on the ghost bits being clear!
-        return DummyArrays.Equals(bits, other.bits);
+        return Arrays.Equals(bits, other.bits);
     }
 
     public override int GetHashCode()

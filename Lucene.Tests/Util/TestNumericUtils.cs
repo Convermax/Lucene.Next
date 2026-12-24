@@ -1,5 +1,4 @@
 using System.Numerics;
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -362,7 +361,7 @@ public class TestNumericUtils : LuceneTestCase
     public virtual void TestIllegalAdd()
     {
         byte[] bytes = new byte[4];
-        DummyArrays.Fill(bytes, (byte)(0xff));
+        Arrays.Fill(bytes, (byte)(0xff));
         byte[] one = new byte[4];
         one[3] = 1;
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>

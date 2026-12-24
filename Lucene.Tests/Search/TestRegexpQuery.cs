@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
@@ -198,7 +197,7 @@ public class TestRegexpQuery : LuceneTestCase
     private sealed class AnonymousAutomatonProvider/* : AutomatonProvider*/
     {
         // automaton that matches quick or brown
-        private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(DummyArrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
+        private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(Arrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
         public Lucene.Util.Automaton.Automaton GetAutomaton(string name)
         {
             if (name.Equals("quickBrown"))

@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;

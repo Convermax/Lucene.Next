@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.BaseSortTestCase;
 
 namespace Lucene.Util;
@@ -19,15 +18,15 @@ public class SorterBenchmark
     {
         if (Asserts.Enabled && !(false))
             throw new InvalidOperationException("Disable assertions to run the benchmark");
-        Random random = new Random(unchecked((int)DummySystem.NanoTime()));
+        Random random = new Random(unchecked((int)JavaSystem.NanoTime()));
         int seed = random.NextInt();
-        DummySystem.@out.Println("SEED: " + seed);
-        DummySystem.@out.Println("WARMUP");
+        JavaSystem.@out.Println("SEED: " + seed);
+        JavaSystem.@out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
-        DummySystem.@out.Println();
+        JavaSystem.@out.Println();
         foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
-            DummySystem.@out.Println(strategy);
+            JavaSystem.@out.Println(strategy);
             BenchmarkSorters(strategy, random, seed);
         }
     }
@@ -36,10 +35,10 @@ public class SorterBenchmark
     {
         foreach (SorterFactory sorterFactory in Enum.GetValues<SorterFactory>())
         {
-            DummySystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.Name());
+            JavaSystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.Name());
             random = new Random(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
-            DummySystem.@out.Println();
+            JavaSystem.@out.Println();
         }
     }
 
@@ -50,14 +49,14 @@ public class SorterBenchmark
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
             Sorter sorter = sorterFactory.Build(clone, strategy);
-            long startTimeNs = DummySystem.NanoTime();
+            long startTimeNs = JavaSystem.NanoTime();
             for (int j = 0; j < LOOPS; j++)
             {
                 Array.Copy(original, 0, clone, 0, original.Length);
                 sorter.Sort(0, clone.Length);
             }
 
-            DummySystem.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
+            JavaSystem.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startTimeNs));
         }
     }
 

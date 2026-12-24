@@ -1,10 +1,8 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Misc.Document;
 

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Automaton;
 
 internal abstract class IntSet
@@ -32,6 +30,6 @@ internal abstract class IntSet
             return false;
         }
 
-        return LongHashCode() == that.LongHashCode() && DummyArrays.Equals(GetArray(), 0, Size(), that.GetArray(), 0, that.Size());
+        return LongHashCode() == that.LongHashCode() && Arrays.Equals(GetArray(), 0, Size(), that.GetArray(), 0, that.Size());
     }
 }

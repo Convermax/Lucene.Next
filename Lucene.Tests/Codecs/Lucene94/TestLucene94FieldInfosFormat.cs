@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -18,7 +17,7 @@ public class TestLucene94FieldInfosFormat : BaseFieldInfoFormatTestCase
     {
         // This does not necessarily have to be all similarity functions, but
         // differences should be considered carefully.
-        var expectedValues = DummyArrays.Stream(Enum.GetValues<VectorSimilarityFunction>()).ToList();
+        var expectedValues = Arrays.Stream(Enum.GetValues<VectorSimilarityFunction>()).ToList();
         AssertEquals(Lucene94FieldInfosFormat.SIMILARITY_FUNCTIONS, expectedValues);
     }
 }

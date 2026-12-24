@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Tests;
 using Lucene.Store;
 
@@ -87,7 +86,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("clone: " + this).PrintStackTrace(DummySystem.@out);
+            new Exception("clone: " + this).PrintStackTrace(JavaSystem.@out);
         }
 
         dir.inputCloneCount.IncrementAndGet();
@@ -115,7 +114,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("slice: " + this).PrintStackTrace(DummySystem.@out);
+            new Exception("slice: " + this).PrintStackTrace(JavaSystem.@out);
         }
 
         dir.inputCloneCount.IncrementAndGet();
@@ -129,7 +128,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("slice: " + this).PrintStackTrace(DummySystem.@out);
+            new Exception("slice: " + this).PrintStackTrace(JavaSystem.@out);
         }
 
         dir.inputCloneCount.IncrementAndGet();

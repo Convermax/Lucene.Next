@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;

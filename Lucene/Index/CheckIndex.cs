@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Document;
@@ -699,14 +698,14 @@ public sealed class CheckIndex : IDisposable
     public Status DoCheckIndex(IList<string> onlySegments, ExecutorService executorService)
     {
         EnsureOpen();
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status result = new Status();
         result.dir = dir;
         string[] files = dir.ListAll();
         string lastSegmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(files);
         if (lastSegmentsFile == null)
         {
-            throw new IndexNotFoundException("no segments* file found in " + dir + ": files: " + DummyArrays.ToString(files));
+            throw new IndexNotFoundException("no segments* file found in " + dir + ": files: " + Arrays.ToString(files));
         }
 
         SegmentInfos lastCommit = null;
@@ -1004,7 +1003,7 @@ public sealed class CheckIndex : IDisposable
             Msg(infoStream, "No problems were detected with this index.\n");
         }
 
-        Msg(infoStream, String.Format(Locale.ROOT, "Took {0:F3} sec total.", NsToSec(DummySystem.NanoTime() - startNS)));
+        Msg(infoStream, String.Format(Locale.ROOT, "Took {0:F3} sec total.", NsToSec(JavaSystem.NanoTime() - startNS)));
         return result;
     }
 
@@ -1109,17 +1108,17 @@ public sealed class CheckIndex : IDisposable
                 segInfoStat.deletionsGen = info.GetDelGen();
             }
 
-            long startOpenReaderNS = DummySystem.NanoTime();
+            long startOpenReaderNS = JavaSystem.NanoTime();
             if (infoStream != null)
                 infoStream.Print("    test: open reader.........");
             reader = new SegmentReader(info, sis.GetIndexCreatedVersionMajor(), IOContext.DEFAULT);
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(DummySystem.NanoTime() - startOpenReaderNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(JavaSystem.NanoTime() - startOpenReaderNS)));
             segInfoStat.openReaderPassed = true;
-            long startIntegrityNS = DummySystem.NanoTime();
+            long startIntegrityNS = JavaSystem.NanoTime();
             if (infoStream != null)
                 infoStream.Print("    test: check integrity.....");
             reader.CheckIntegrity();
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(DummySystem.NanoTime() - startIntegrityNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(JavaSystem.NanoTime() - startIntegrityNS)));
             if (reader.MaxDoc() != info.info.MaxDoc())
             {
                 throw new CheckIndexException("SegmentReader.maxDoc() " + reader.MaxDoc() + " != SegmentInfo.maxDoc " + info.info.MaxDoc());
@@ -1273,7 +1272,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.IndexSortStatus TestSort(CodecReader reader, Sort sort, TextWriter infoStream, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.IndexSortStatus status = new Status.IndexSortStatus();
         if (sort != null)
         {
@@ -1337,7 +1336,7 @@ public sealed class CheckIndex : IDisposable
                     prevDoc = nextDoc;
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(DummySystem.NanoTime() - startNS)));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(JavaSystem.NanoTime() - startNS)));
             }
             catch (Exception e)
             {
@@ -1363,7 +1362,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.LiveDocStatus TestLiveDocs(CodecReader reader, TextWriter infoStream, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.LiveDocStatus status = new Status.LiveDocStatus();
         try
         {
@@ -1387,7 +1386,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 status.numDeleted = reader.NumDeletedDocs();
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} deleted docs] [took {1:F3} sec]", status.numDeleted, NsToSec(DummySystem.NanoTime() - startNS)));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} deleted docs] [took {1:F3} sec]", status.numDeleted, NsToSec(JavaSystem.NanoTime() - startNS)));
             }
             else
             {
@@ -1404,7 +1403,7 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", (NsToSec(DummySystem.NanoTime() - startNS))));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", (NsToSec(JavaSystem.NanoTime() - startNS))));
             }
         }
         catch (Exception e)
@@ -1457,7 +1456,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.FieldInfoStatus TestFieldInfos(CodecReader reader, TextWriter infoStream, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.FieldInfoStatus status = new Status.FieldInfoStatus();
         try
         {
@@ -1473,7 +1472,7 @@ public sealed class CheckIndex : IDisposable
                 f.CheckConsistency();
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", fieldInfos.Size(), NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", fieldInfos.Size(), NsToSec(JavaSystem.NanoTime() - startNS)));
             status.totFields = fieldInfos.Count();
         }
         catch (Exception e)
@@ -1499,7 +1498,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.FieldNormStatus TestFieldNorms(CodecReader reader, TextWriter infoStream, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.FieldNormStatus status = new Status.FieldNormStatus();
         try
         {
@@ -1525,7 +1524,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", status.totFields, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", status.totFields, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -1555,7 +1554,7 @@ public sealed class CheckIndex : IDisposable
         long startNS;
         if (doPrint)
         {
-            startNS = DummySystem.NanoTime();
+            startNS = JavaSystem.NanoTime();
         }
         else
         {
@@ -2422,7 +2421,7 @@ public sealed class CheckIndex : IDisposable
 
                 // Test Terms#intersect
                 // An automaton that should match a good number of terms
-                Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(DummyArrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
+                Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
                 BytesRef startTerm = null;
                 CheckTermsIntersect(terms, automaton, startTerm);
                 startTerm = new BytesRef();
@@ -2452,7 +2451,7 @@ public sealed class CheckIndex : IDisposable
 
         if (doPrint)
         {
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} terms; {1} terms/docs pairs; {2} tokens] [took {3:F3} sec]", status.termCount, status.totFreq, status.totPos, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} terms; {1} terms/docs pairs; {2} tokens] [took {3:F3} sec]", status.termCount, status.totFreq, status.totPos, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
 
         if (verbose && status.blockTreeStats != null && infoStream != null && status.termCount > 0)
@@ -2634,7 +2633,7 @@ public sealed class CheckIndex : IDisposable
 
                     if (index >= size)
                     {
-                        throw new CheckIndexException("Found impact (" + prevFreq + "," + prevNorm + ")" + " on level " + (impactsLevel - 1) + " but no impact on level " + impactsLevel + " triggers a better score: freqs=" + DummyArrays.ToString(freqs) + " norms=" + DummyArrays.ToString(norms));
+                        throw new CheckIndexException("Found impact (" + prevFreq + "," + prevNorm + ")" + " on level " + (impactsLevel - 1) + " but no impact on level " + impactsLevel + " triggers a better score: freqs=" + Arrays.ToString(freqs) + " norms=" + Arrays.ToString(norms));
                     }
 
                     freq = freqs[index];
@@ -2717,7 +2716,7 @@ public sealed class CheckIndex : IDisposable
             infoStream.Print("    test: points..............");
         }
 
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         Status.PointsStatus status = new Status.PointsStatus();
         try
@@ -2778,7 +2777,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields, {1} points] [took {2:F3} sec]", status.totalValueFields, status.totalValuePoints, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields, {1} points] [took {2:F3} sec]", status.totalValueFields, status.totalValuePoints, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2808,7 +2807,7 @@ public sealed class CheckIndex : IDisposable
             infoStream.Print("    test: vectors.............");
         }
 
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         Status.VectorValuesStatus status = new Status.VectorValuesStatus();
         try
@@ -2850,7 +2849,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields, {1} vectors] [took {2:F3} sec]", status.totalKnnVectorFields, status.totalVectorValues, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields, {1} vectors] [took {2:F3} sec]", status.totalKnnVectorFields, status.totalVectorValues, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2880,7 +2879,7 @@ public sealed class CheckIndex : IDisposable
             infoStream.Print("    test: hnsw graphs.........");
         }
 
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.HnswGraphsStatus status = new Status.HnswGraphsStatus();
         KnnVectorsReader vectorsReader = reader.GetVectorReader();
         FieldInfos fieldInfos = reader.GetFieldInfos();
@@ -2902,7 +2901,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", status.hnswGraphsStatusByField.Count, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", status.hnswGraphsStatusByField.Count, NsToSec(JavaSystem.NanoTime() - startNS)));
             PrintHnswInfo(infoStream, status.hnswGraphsStatusByField);
         }
         catch (Exception e)
@@ -3261,14 +3260,14 @@ public sealed class CheckIndex : IDisposable
                 {
                     // This doc's point, in this dimension, is lower than the minimum value of the last cell
                     // checked:
-                    throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
+                    throw new CheckIndexException("packed points value " + Arrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + Arrays.ToString(lastMinPackedValue) + " max=" + Arrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
 
                 if (comparator(packedValue, offset, lastMaxPackedValue, offset) > 0)
                 {
                     // This doc's point, in this dimension, is greater than the maximum value of the last cell
                     // checked:
-                    throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
+                    throw new CheckIndexException("packed points value " + Arrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + Arrays.ToString(lastMinPackedValue) + " max=" + Arrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
             }
 
@@ -3282,7 +3281,7 @@ public sealed class CheckIndex : IDisposable
                 int cmp = comparator(lastPackedValue, 0, packedValue, 0);
                 if (cmp > 0)
                 {
-                    throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", for docID=" + docID + " is out-of-order vs the previous document's value " + DummyArrays.ToString(lastPackedValue));
+                    throw new CheckIndexException("packed points value " + Arrays.ToString(packedValue) + " for field=\"" + fieldName + "\", for docID=" + docID + " is out-of-order vs the previous document's value " + Arrays.ToString(lastPackedValue));
                 }
                 else if (cmp == 0)
                 {
@@ -3308,28 +3307,28 @@ public sealed class CheckIndex : IDisposable
                 int offset = bytesPerDim * dim;
                 if (comparator(minPackedValue, offset, maxPackedValue, offset) > 0)
                 {
-                    throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the cell's maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell minPackedValue " + Arrays.ToString(minPackedValue) + " is out-of-bounds of the cell's maxPackedValue " + Arrays.ToString(maxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 // Make sure this cell is not outside the global min/max:
                 if (comparator(minPackedValue, offset, globalMinPackedValue, offset) < 0)
                 {
-                    throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the global minimum " + DummyArrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell minPackedValue " + Arrays.ToString(minPackedValue) + " is out-of-bounds of the global minimum " + Arrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 if (comparator(maxPackedValue, offset, globalMinPackedValue, offset) < 0)
                 {
-                    throw new CheckIndexException("packed points cell maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " is out-of-bounds of the global minimum " + DummyArrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell maxPackedValue " + Arrays.ToString(maxPackedValue) + " is out-of-bounds of the global minimum " + Arrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 if (comparator(minPackedValue, offset, globalMaxPackedValue, offset) > 0)
                 {
-                    throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the global maximum " + DummyArrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell minPackedValue " + Arrays.ToString(minPackedValue) + " is out-of-bounds of the global maximum " + Arrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 if (comparator(maxPackedValue, offset, globalMaxPackedValue, offset) > 0)
                 {
-                    throw new CheckIndexException("packed points cell maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " is out-of-bounds of the global maximum " + DummyArrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell maxPackedValue " + Arrays.ToString(maxPackedValue) + " is out-of-bounds of the global maximum " + Arrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
             }
 
@@ -3375,7 +3374,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.StoredFieldStatus TestStoredFields(CodecReader reader, TextWriter infoStream, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.StoredFieldStatus status = new Status.StoredFieldStatus();
         try
         {
@@ -3412,7 +3411,7 @@ public sealed class CheckIndex : IDisposable
                 throw new CheckIndexException("docCount=" + status.docCount + " but saw " + status.docCount + " undeleted docs");
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total field count; avg {1:F1} fields per doc] [took {2:F3} sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total field count; avg {1:F1} fields per doc] [took {2:F3} sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -3437,7 +3436,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.DocValuesStatus TestDocValues(CodecReader reader, TextWriter infoStream, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.DocValuesStatus status = new Status.DocValuesStatus();
         try
         {
@@ -3461,7 +3460,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} docvalues fields; {1} BINARY; {2} NUMERIC; {3} SORTED; {4} SORTED_NUMERIC; {5} SORTED_SET; {6} SKIPPING INDEX] [took {7:F3} sec]", status.totalValueFields, status.totalBinaryFields, status.totalNumericFields, status.totalSortedFields, status.totalSortedNumericFields, status.totalSortedSetFields, status.totalSkippingIndex, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} docvalues fields; {1} BINARY; {2} NUMERIC; {3} SORTED; {4} SORTED_NUMERIC; {5} SORTED_SET; {6} SKIPPING INDEX] [took {7:F3} sec]", status.totalValueFields, status.totalBinaryFields, status.totalNumericFields, status.totalSortedFields, status.totalSortedNumericFields, status.totalSortedSetFields, status.totalSkippingIndex, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -3988,7 +3987,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.TermVectorStatus TestTermVectors(CodecReader reader, TextWriter infoStream, bool verbose, int level, bool failFast)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         Status.TermVectorStatus status = new Status.TermVectorStatus();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         try
@@ -4204,7 +4203,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             float vectorAvg = status.docCount == 0 ? 0 : status.totVectors / (float)(status.docCount);
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total term vector count; avg {1:F1} term/freq vector fields per doc] [took {2:F3} sec]", status.totVectors, vectorAvg, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total term vector count; avg {1:F1} term/freq vector fields per doc] [took {2:F3} sec]", status.totVectors, vectorAvg, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -4296,7 +4295,7 @@ public sealed class CheckIndex : IDisposable
     //public static void Main(string[] args)
     //{
     //    int exitCode = DoMain(args);
-    //    DummySystem.Exit(exitCode);
+    //    JavaSystem.Exit(exitCode);
     //}
 
     /// <summary>
@@ -4355,16 +4354,16 @@ public sealed class CheckIndex : IDisposable
     //    }
     //    catch (ArgumentException e)
     //    {
-    //        DummySystem.@out.Println(e.GetMessage());
+    //        JavaSystem.@out.Println(e.GetMessage());
     //        return 1;
     //    }
 
     //    if (AssertsOn() == false)
     //    {
-    //        DummySystem.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
+    //        JavaSystem.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
     //    }
 
-    //    DummySystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
+    //    JavaSystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
     //    Lucene.Store.Directory directory;
     //    System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
     //    try
@@ -4380,15 +4379,15 @@ public sealed class CheckIndex : IDisposable
     //    }
     //    catch (Exception t)
     //    {
-    //        DummySystem.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
-    //        t.PrintStackTrace(DummySystem.@out);
+    //        JavaSystem.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
+    //        t.PrintStackTrace(JavaSystem.@out);
     //        return 1;
     //    }
 
     //    using (Lucene.Store.Directory dir = directory)
     //    using (CheckIndex checker = new CheckIndex(dir))
     //    {
-    //        opts.@out = DummySystem.@out;
+    //        opts.@out = JavaSystem.@out;
     //        return checker.DoCheck(opts);
     //    }
     //}

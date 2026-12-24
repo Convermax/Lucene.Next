@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Store;
@@ -21,7 +20,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         ranges.Put(smallOne, new TemporalMergePolicy.SegmentDateRange(0, 2000));
         ranges.Put(smallTwo, new TemporalMergePolicy.SegmentDateRange(0, 1000));
         IDictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap<long, IList<SegmentCommitInfo>>();
-        buckets.Put(0L, DummyArrays.AsList(large, smallOne, smallTwo));
+        buckets.Put(0L, Arrays.AsList(large, smallOne, smallTwo));
         MergePolicy.MergeSpecification spec = policy.FindMergeCandidates(buckets, ranges);
         AssertNull("Merge should wait for more small segments to accumulate", spec);
     }
@@ -35,7 +34,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         SegmentCommitInfo segC = NewSegment("segC", 200);
         SegmentCommitInfo segD = NewSegment("segD", 200);
         SegmentCommitInfo segE = NewSegment("segE", 200);
-        IList<SegmentCommitInfo> segments = DummyArrays.AsList(segA, segB, segC, segD, segE);
+        IList<SegmentCommitInfo> segments = Arrays.AsList(segA, segB, segC, segD, segE);
         Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         long timestamp = 5000;
         foreach (SegmentCommitInfo segment in segments)
@@ -137,8 +136,8 @@ public class TestTemporalMergePolicy : LuceneTestCase
         }
 
         HashSet<HashSet<SegmentCommitInfo>> expected = new HashSet<HashSet<SegmentCommitInfo>>(new HashSetComparer<SegmentCommitInfo>());
-        expected.Add(new HashSet<SegmentCommitInfo>(DummyArrays.AsList(segA1, segA2)));
-        expected.Add(new HashSet<SegmentCommitInfo>(DummyArrays.AsList(segB1, segB2)));
+        expected.Add(new HashSet<SegmentCommitInfo>(Arrays.AsList(segA1, segA2)));
+        expected.Add(new HashSet<SegmentCommitInfo>(Arrays.AsList(segB1, segB2)));
         AssertEquals(expected, actual);
     }
 

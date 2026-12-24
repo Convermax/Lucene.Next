@@ -1,6 +1,4 @@
 using System.Runtime.CompilerServices;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Document.Column;
 using Lucene.Search;
@@ -441,7 +439,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
             return null;
         }
 
-        long t0 = DummySystem.NanoTime();
+        long t0 = JavaSystem.NanoTime();
         if (infoStream.IsEnabled("DWPT"))
         {
             infoStream.Message("DWPT", "flush postings as segment " + flushState.segmentInfo.name + " numDocs=" + numDocsInRAM);
@@ -509,7 +507,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
             SealFlushedSegment(fs, packableSortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", "flush time " + ((DummySystem.NanoTime() - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))) + " ms");
+                infoStream.Message("DWPT", "flush time " + ((JavaSystem.NanoTime() - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))) + " ms");
             }
 
             return fs;

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 
@@ -187,9 +186,9 @@ public abstract class MultiLevelSkipListReader : IDisposable
         this.docCount = df;
         if (Asserts.Enabled && !(skipPointer >= 0 && skipPointer <= skipStream[0].Length()))
             throw new InvalidOperationException("invalid skip pointer: " + skipPointer + ", length=" + skipStream[0].Length());
-        DummyArrays.Fill(skipDoc, 0);
-        DummyArrays.Fill(numSkipped, 0);
-        DummyArrays.Fill(childPointer, 0);
+        Arrays.Fill(skipDoc, 0);
+        Arrays.Fill(numSkipped, 0);
+        Arrays.Fill(childPointer, 0);
         for (int i = 1; i < numberOfSkipLevels; i++)
         {
             skipStream[i] = null;

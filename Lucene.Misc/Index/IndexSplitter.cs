@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -15,9 +14,9 @@ public class IndexSplitter
     {
         if (args.Length < 2)
         {
-            DummySystem.err.Println("Usage: IndexSplitter <srcDir> -l (list the segments and their sizes)");
-            DummySystem.err.Println("IndexSplitter <srcDir> <destDir> <segments>+");
-            DummySystem.err.Println("IndexSplitter <srcDir> -d (delete the following segments)");
+            JavaSystem.err.Println("Usage: IndexSplitter <srcDir> -l (list the segments and their sizes)");
+            JavaSystem.err.Println("IndexSplitter <srcDir> <destDir> <segments>+");
+            JavaSystem.err.Println("IndexSplitter <srcDir> -d (delete the following segments)");
             return;
         }
 
@@ -58,7 +57,7 @@ public class IndexSplitter
         {
             SegmentCommitInfo info = infos.Info(x);
             string sizeStr = formatter.Format(info.SizeInBytes());
-            DummySystem.@out.Println(info.info.name + " " + sizeStr);
+            JavaSystem.@out.Println(info.info.name + " " + sizeStr);
         }
     }
 

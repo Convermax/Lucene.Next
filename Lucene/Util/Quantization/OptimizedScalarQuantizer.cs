@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using static Lucene.Index.VectorSimilarityFunction;
 

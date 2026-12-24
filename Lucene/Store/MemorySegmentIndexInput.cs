@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -31,7 +29,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
-        if (Asserts.Enabled && !(DummyArrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals)))
+        if (Asserts.Enabled && !(Arrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals)))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)
@@ -99,7 +97,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
         //// in Java 22 or later we can check the isAlive status of all segments
         //// (see https://bugs.openjdk.org/browse/JDK-8310644):
-        //if (DummyArrays.Stream(segments).AnyMatch(Not(((s) => s.Scope().IsAlive()))))
+        //if (Arrays.Stream(segments).AnyMatch(Not(((s) => s.Scope().IsAlive()))))
         //{
         //    return new ObjectDisposedException("Already closed: " + this);
         //}
@@ -873,7 +871,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
         // make sure all accesses to this IndexInput instance throw NPE:
         curSegment = null;
-        DummyArrays.Fill(segments, null);
+        Arrays.Fill(segments, null);
     }
 
     /// <summary>
@@ -1120,7 +1118,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
     }
 
-    public abstract System.MemorySegment SegmentSliceOrNull(long pos, long len);
+    public abstract MemorySegment SegmentSliceOrNull(long pos, long len);
     Lucene.Store.MemorySegmentAccessInput Lucene.Store.MemorySegmentAccessInput.Clone()
     {
         return Clone();

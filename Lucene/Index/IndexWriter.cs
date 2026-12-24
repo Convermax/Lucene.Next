@@ -2,9 +2,6 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Document.Column;
@@ -137,7 +134,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // we use a semaphore here instead of simply synced methods to allow
         // events to be processed concurrently by multiple threads such that all events
         // for a certain thread are processed once the thread returns from IW
-        private readonly Special.Semaphore permits = new Special.Semaphore(int.MaxValue);
+        private readonly Support.Semaphore permits = new Support.Semaphore(int.MaxValue);
         private readonly ConcurrentQueue<IOConsumer<Lucene.Index.IndexWriter>> queue = new ConcurrentQueue<IOConsumer<Lucene.Index.IndexWriter>>();
         private readonly Lucene.Index.IndexWriter writer;
         internal EventQueue(Lucene.Index.IndexWriter writer)
@@ -380,7 +377,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw new ArgumentException("applyAllDeletes must be true when writeAllDeletes=true");
         }
 
-        long tStart = DummySystem.CurrentTimeMillis();
+        long tStart = JavaSystem.CurrentTimeMillis();
         if (infoStream.IsEnabled("IW"))
         {
             infoStream.Message("IW", "flush at getReader");
@@ -577,7 +574,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", "getReader took " + (DummySystem.CurrentTimeMillis() - tStart) + " ms");
+                infoStream.Message("IW", "getReader took " + (JavaSystem.CurrentTimeMillis() - tStart) + " ms");
             }
         }
         catch (Exception t)
@@ -687,7 +684,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // If the reader pool is > 50% of our IW buffer, then write the updates:
                 if (ramBufferSizeMB != IndexWriterConfig.DISABLE_AUTO_FLUSH)
                 {
-                    long startNS = DummySystem.NanoTime();
+                    long startNS = JavaSystem.NanoTime();
                     long ramBytesUsed = readerPool.RamBytesUsed();
                     if (ramBytesUsed > 0.5 * ramBufferSizeMB * 1024 * 1024)
                     {
@@ -744,7 +741,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for {0} segments: now {1:F2} MB used vs IWC Buffer {2:F2} MB; took {3:F2} sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for {0} segments: now {1:F2} MB used vs IWC Buffer {2:F2} MB; took {3:F2} sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
                         }
                     }
                 }
@@ -963,7 +960,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 string lastSegmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(files);
                 if (lastSegmentsFile == null)
                 {
-                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + DummyArrays.ToString(files));
+                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + Arrays.ToString(files));
                 }
 
                 // Do not use SegmentInfos.read(Directory) since the spooky
@@ -2928,7 +2925,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         lock (this)
         {
-            long startNS = DummySystem.NanoTime();
+            long startNS = JavaSystem.NanoTime();
             merges.Disable();
             // Abort all pending & running merges:
             IOUtils.ApplyToAll(pendingMerges, ((merge) =>
@@ -2970,7 +2967,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             this.NotifyAll();
             if (infoStream.IsEnabled("IW"))
             {
-                double elapsedSec = (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
+                double elapsedSec = (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
                 infoStream.Message("IW", String.Format(Locale.ROOT, "all running merges have aborted [{0:F3} seconds]", elapsedSec));
             }
         }
@@ -3788,7 +3785,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 runningAddIndexesMerges.Add(merger);
             }
 
-            merge.mergeStartNS = DummySystem.NanoTime();
+            merge.mergeStartNS = JavaSystem.NanoTime();
             try
             {
                 // merge 'em
@@ -3967,7 +3964,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private long PrepareCommitInternal()
     {
-        startCommitTime = DummySystem.NanoTime();
+        startCommitTime = JavaSystem.NanoTime();
         lock (commitLock)
         {
             EnsureOpen(false);
@@ -4685,7 +4682,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", String.Format(Locale.ROOT, "commit: took {0:f1} msec", (DummySystem.NanoTime() - startCommitTime) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("IW", String.Format(Locale.ROOT, "commit: took {0:f1} msec", (JavaSystem.NanoTime() - startCommitTime) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
             infoStream.Message("IW", "commit: done");
         }
     }
@@ -5516,7 +5513,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     protected virtual void Merge(MergePolicy.OneMerge merge)
     {
         bool success = false;
-        long t0 = DummySystem.CurrentTimeMillis();
+        long t0 = JavaSystem.CurrentTimeMillis();
         MergePolicy mergePolicy = config.GetMergePolicy();
         try
         {
@@ -5587,7 +5584,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
 
                 infoStream.Message("IW", "merged new segment " + info.ToStringVerbose());
-                infoStream.Message("IW", "merge time " + (DummySystem.CurrentTimeMillis() - t0) + " ms for " + info.info.MaxDoc() + " docs");
+                infoStream.Message("IW", "merge time " + (JavaSystem.CurrentTimeMillis() - t0) + " ms for " + info.info.MaxDoc() + " docs");
             }
         }
     }
@@ -6298,7 +6295,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             merge.MarkInputsVerified();
             Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
             IList<MergeState.DocMap[]> docMapsPerOutput = new List<MergeState.DocMap[]>(outputCount);
-            merge.mergeStartNS = DummySystem.NanoTime();
+            merge.mergeStartNS = JavaSystem.NanoTime();
             IList<SegmentCommitInfo> outInfos = new List<SegmentCommitInfo>(outputCount);
             IList<TrackingDirectoryWrapper> dirWrappers = new List<TrackingDirectoryWrapper>(outputCount);
             // Phase A: merge each output.
@@ -6555,7 +6552,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                 }
 
-                merge.mergeStartNS = DummySystem.NanoTime();
+                merge.mergeStartNS = JavaSystem.NanoTime();
                 // This is where all the work happens:
                 if (merger.ShouldMerge())
                 {
@@ -6581,7 +6578,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         pauseInfo = " (" + pauseInfo + ")";
                     }
 
-                    long t1 = DummySystem.NanoTime();
+                    long t1 = JavaSystem.NanoTime();
                     double sec = (t1 - Interlocked.Read(ref merge.mergeStartNS)) / (double)(TimeUnit.SECONDS.ToNanos(1));
                     double segmentMB = (merge.info.SizeInBytes() / 1024.0 / 1024.0);
                     infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "{0:F1} sec{1} to merge segment [{2:F2} MB, {3:F2} MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
@@ -7497,7 +7494,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 return;
             }
 
-            long startNS = DummySystem.NanoTime();
+            long startNS = JavaSystem.NanoTime();
             if (Asserts.Enabled && !(updates.Any()))
                 throw new InvalidOperationException("updates.Any()");
             HashSet<SegmentCommitInfo> seenSegments = new HashSet<SegmentCommitInfo>();
@@ -7523,7 +7520,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     messagePrefix = "iter " + iter;
                 }
 
-                long iterStartNS = DummySystem.NanoTime();
+                long iterStartNS = JavaSystem.NanoTime();
                 long mergeGenStart = mergeFinishedGen.Get();
                 HashSet<string> delFiles = new HashSet<string>();
                 BufferedUpdatesStream.SegmentState[] segStates;
@@ -7586,7 +7583,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 totalDelCount += delCount;
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "done inner apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, segStates.Length, delCount, (DummySystem.NanoTime() - iterStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                    infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "done inner apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, segStates.Length, delCount, (JavaSystem.NanoTime() - iterStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
                 }
 
                 if (updates.privateSegment != null)
@@ -7628,7 +7625,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("BD"))
             {
-                string message = String.Format(Locale.ROOT, "done apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, totalSegmentCount, totalDelCount, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+                string message = String.Format(Locale.ROOT, "done apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, totalSegmentCount, totalDelCount, (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
                 if (iter > 0)
                 {
                     message += "; " + (iter + 1) + " iters due to concurrent merges";

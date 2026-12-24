@@ -1,10 +1,8 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.TestIntObjectHashMap;
 
-using static System.MatcherAssert;
+using static Lucene.Support.MatcherAssert;
 
 namespace Lucene.Internal.Hppc;
 
@@ -42,8 +40,8 @@ public class TestLongObjectHashMap : LuceneTestCase
     private static void AssertSortedListEquals(long[] array, params long[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
-        DummyArrays.Sort(elements);
+        Arrays.Sort(array);
+        Arrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 

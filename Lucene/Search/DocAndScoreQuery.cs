@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using static Lucene.Search.DocIdSetIterator;
 
@@ -83,7 +82,7 @@ public class DocAndScoreQuery : Query
         if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
         float maxScore = topK.scoreDocs[0].score;
-        DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
+        Arrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
         int[] docs = new int[len];
         float[] scores = new float[len];
         for (int i = 0; i < len; i++)
@@ -109,7 +108,7 @@ public class DocAndScoreQuery : Query
         for (int i = 1; i < starts.Length - 1; i++)
         {
             int upper = leaves[i].docBase;
-            resultIndex = DummyArrays.BinarySearch(docs, resultIndex, docs.Length, upper);
+            resultIndex = Arrays.BinarySearch(docs, resultIndex, docs.Length, upper);
             if (resultIndex < 0)
             {
                 resultIndex = -1 - resultIndex;
@@ -238,7 +237,7 @@ public class DocAndScoreQuery : Query
     {
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            int found = DummyArrays.BinarySearch(this.pclass.docs, doc + context.docBase);
+            int found = Arrays.BinarySearch(this.pclass.docs, doc + context.docBase);
             if (found < 0)
             {
                 // Defer to the originating query for a richer reason, but only when this leaf belongs
@@ -311,11 +310,11 @@ public class DocAndScoreQuery : Query
             return false;
         }
 
-        return contextIdentity == ((DocAndScoreQuery)(obj)).contextIdentity && DummyArrays.Equals(docs, ((DocAndScoreQuery)(obj)).docs) && DummyArrays.Equals(scores, ((DocAndScoreQuery)(obj)).scores);
+        return contextIdentity == ((DocAndScoreQuery)(obj)).contextIdentity && Arrays.Equals(docs, ((DocAndScoreQuery)(obj)).docs) && Arrays.Equals(scores, ((DocAndScoreQuery)(obj)).scores);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), contextIdentity, DummyArrays.GetHashCode(docs), DummyArrays.GetHashCode(scores));
+        return Objects.Hash(ClassHash(), contextIdentity, Arrays.GetHashCode(docs), Arrays.GetHashCode(scores));
     }
 }

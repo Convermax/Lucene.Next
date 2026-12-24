@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene95;
 using Lucene.Document;
 using Lucene.Index;
@@ -14,7 +13,7 @@ using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -233,7 +232,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     private static float[] ConstantVector(int dims, float value)
     {
         float[] v = new float[dims];
-        DummyArrays.Fill(v, value);
+        Arrays.Fill(v, value);
         return v;
     }
 

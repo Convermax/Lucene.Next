@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
@@ -194,7 +193,7 @@ public class TestReaderUtil : LuceneTestCase
                     AssertEquals(numSegments, ordinalsByLeaf.Length);
 
                     // Total hits preserved.
-                    int totalResultDocs = DummyArrays.Stream(docIdsByLeaf).MapToInt(a => a.Length).Sum();
+                    int totalResultDocs = Arrays.Stream(docIdsByLeaf).MapToInt(a => a.Length).Sum();
                     AssertEquals(docIds.Length, totalResultDocs);
                     for (int leafIdx = 0; leafIdx < docIdsByLeaf.Length; leafIdx++)
                     {

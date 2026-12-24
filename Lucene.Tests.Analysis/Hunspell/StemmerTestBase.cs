@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -57,7 +56,7 @@ public abstract class StemmerTestBase : LuceneTestCase
         try
         {
             ByteBuffersDirectory dir = new ByteBuffersDirectory();
-            return new Dictionary(dir, "dictionary", affixStream, DummyArrays.AsList(dictStreams), ignoreCase);
+            return new Dictionary(dir, "dictionary", affixStream, Arrays.AsList(dictStreams), ignoreCase);
         }
         finally
         {
@@ -69,7 +68,7 @@ public abstract class StemmerTestBase : LuceneTestCase
     internal static void AssertStemsTo(string s, params string[] expected)
     {
         AssertNotNull(stemmer);
-        DummyArrays.Sort(expected);
+        Arrays.Sort(expected);
         IList<CharsRef> stems = stemmer.Stem(s);
         string[] actual = new string[stems.Count];
         for (int i = 0; i < actual.Length; i++)
@@ -77,7 +76,7 @@ public abstract class StemmerTestBase : LuceneTestCase
             actual[i] = stems[i].ToString();
         }
 
-        DummyArrays.Sort(actual);
-        AssertArrayEquals("expected=" + DummyArrays.ToString(expected) + ",actual=" + DummyArrays.ToString(actual), expected, actual);
+        Arrays.Sort(actual);
+        AssertArrayEquals("expected=" + Arrays.ToString(expected) + ",actual=" + Arrays.ToString(actual), expected, actual);
     }
 }

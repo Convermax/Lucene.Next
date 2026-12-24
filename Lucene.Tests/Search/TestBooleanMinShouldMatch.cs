@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -486,14 +485,14 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
 
     protected virtual void PrintHits(string test, ScoreDoc[] h, IndexSearcher searcher)
     {
-        DummySystem.err.Println("------- " + test + " -------");
+        JavaSystem.err.Println("------- " + test + " -------");
         DecimalFormat f = new DecimalFormat("0.000000", DecimalFormatSymbols.GetInstance(Locale.ROOT));
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
             Lucene.Document.Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
-            DummySystem.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"] + " - " + d["data"]);
+            JavaSystem.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"] + " - " + d["data"]);
         }
     }
 }

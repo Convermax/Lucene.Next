@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
@@ -82,7 +81,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -133,7 +132,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -184,7 +183,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -192,10 +191,10 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly System.FileChannel @delegate;
+        private readonly FileChannel @delegate;
         private readonly System.IO.FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterFileChannel(HandleTrackingFS pclass, System.FileChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterFileChannel(HandleTrackingFS pclass, FileChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
@@ -235,7 +234,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -243,10 +242,10 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly System.AsynchronousFileChannel @delegate;
+        private readonly AsynchronousFileChannel @delegate;
         private readonly System.IO.FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterAsynchronousFileChannel(HandleTrackingFS pclass, System.AsynchronousFileChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterAsynchronousFileChannel(HandleTrackingFS pclass, AsynchronousFileChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
@@ -286,7 +285,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -294,10 +293,10 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly System.SeekableByteChannel @delegate;
+        private readonly SeekableByteChannel @delegate;
         private readonly System.IO.FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterSeekableByteChannel(HandleTrackingFS pclass, System.SeekableByteChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterSeekableByteChannel(HandleTrackingFS pclass, SeekableByteChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
@@ -355,7 +354,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -363,11 +362,11 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly System.DirectoryStream<System.IO.FileSystemInfo> stream;
+        private readonly DirectoryStream<System.IO.FileSystemInfo> stream;
         private readonly Lucene.Tests.Mockfile.FilterFileSystem fileSystem;
         private readonly HandleTrackingFS pclass;
         private readonly System.IO.FileSystemInfo dir;
-        public AnonymousFilterDirectoryStream(HandleTrackingFS pclass, System.DirectoryStream<System.IO.FileSystemInfo> stream, Lucene.Tests.Mockfile.FilterFileSystem fileSystem, System.IO.FileSystemInfo dir) : base(stream, fileSystem)
+        public AnonymousFilterDirectoryStream(HandleTrackingFS pclass, DirectoryStream<System.IO.FileSystemInfo> stream, Lucene.Tests.Mockfile.FilterFileSystem fileSystem, System.IO.FileSystemInfo dir) : base(stream, fileSystem)
         {
             this.pclass = pclass;
             this.stream = stream;

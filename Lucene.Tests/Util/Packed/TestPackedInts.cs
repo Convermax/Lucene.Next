@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -201,7 +200,7 @@ public class TestPackedInts : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             int valueCount = TEST_NIGHTLY ? AtLeast(random, 100000) : AtLeast(random, 10000);
@@ -216,7 +215,7 @@ public class TestPackedInts : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
+                JavaSystem.@out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
             }
 
             PackedInts.Mutable packed1 = PackedInts.GetMutable(valueCount, bits1, PackedInts.COMPACT);
@@ -238,7 +237,7 @@ public class TestPackedInts : LuceneTestCase
                 int offset;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  copy " + len + " values @ " + start);
+                    JavaSystem.@out.Println("  copy " + len + " values @ " + start);
                 }
 
                 if (len == valueCount)
@@ -298,7 +297,7 @@ public class TestPackedInts : LuceneTestCase
             }
             catch (Exception e)
             {
-                e.PrintStackTrace(DummySystem.err);
+                e.PrintStackTrace(JavaSystem.err);
                 Fail(String.Format(Locale.ROOT, "Exception while filling {0}: valueCount={1}, bitsPerValue={2}", packedInt.GetType().GetSimpleName(), valueCount, bitsPerValue));
             }
         }
@@ -450,7 +449,7 @@ public class TestPackedInts : LuceneTestCase
         AssertEquals(0, packedInts[TestUtil.NextInt(Random(), 0, size - 1)]);
         long[] arr = new long[size + 10];
         int r;
-        DummyArrays.Fill(arr, 1);
+        Arrays.Fill(arr, 1);
         r = packedInts.Get(0, arr, 0, size - 1);
         AssertEquals(size - 1, r);
         for (r--; r >= 0; r--)
@@ -458,7 +457,7 @@ public class TestPackedInts : LuceneTestCase
             AssertEquals(0, arr[r]);
         }
 
-        DummyArrays.Fill(arr, 1);
+        Arrays.Fill(arr, 1);
         r = packedInts.Get(10, arr, 0, size + 10);
         AssertEquals(size - 10, r);
         for (int i = 0; i < size - 10; i++)
@@ -835,7 +834,7 @@ public class TestPackedInts : LuceneTestCase
 
                 // 4. byte[] decoding
                 byte[] byteBlocks = new byte[8 * blocks.Length];
-                Special.ByteBuffer.Wrap(byteBlocks).AsLongBuffer().Put(blocks);
+                ByteBuffer.Wrap(byteBlocks).AsLongBuffer().Put(blocks);
                 long[] values2 = new long[valuesOffset + longIterations * longValueCount];
                 decoder.Decode(byteBlocks, blocksOffset * 8, values2, valuesOffset, byteIterations);
                 foreach (long value in values2)
@@ -855,7 +854,7 @@ public class TestPackedInts : LuceneTestCase
                 // 5. byte[] encoding
                 byte[] blocks3 = new byte[8 * (blocksOffset2 + blocksLen)];
                 encoder.Encode(values, valuesOffset, blocks3, 8 * blocksOffset2, byteIterations);
-                AssertEquals(msg, Special.LongBuffer.Wrap(blocks2), Special.ByteBuffer.Wrap(blocks3).AsLongBuffer());
+                AssertEquals(msg, LongBuffer.Wrap(blocks2), ByteBuffer.Wrap(blocks3).AsLongBuffer());
                 // test encoding from int[]
                 if (bpv <= 32)
                 {

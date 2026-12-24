@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Analysis;

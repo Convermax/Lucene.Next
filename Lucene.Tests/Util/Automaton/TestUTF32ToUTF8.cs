@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using TestUtil = Lucene.Tests.Util.TestUtil;
@@ -253,10 +251,10 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 }
                 catch (Exception e)
                 {
-                    DummySystem.@out.Println(codepoints.Length + " codepoints:");
+                    JavaSystem.@out.Println(codepoints.Length + " codepoints:");
                     for (int j = 0; j < codepoints.Length; j++)
                     {
-                        DummySystem.@out.Println("  " + Integer.ToHexString(codepoints[j]));
+                        JavaSystem.@out.Println("  " + Integer.ToHexString(codepoints[j]));
                     }
 
                     throw;

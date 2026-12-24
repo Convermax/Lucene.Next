@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Search;
@@ -56,7 +55,7 @@ public class TestCodecs : LuceneTestCase
             this.terms = terms;
             for (int i = 0; i < terms.Length; i++)
                 terms[i].field = this;
-            DummyArrays.Sort(terms);
+            Arrays.Sort(terms);
         }
 
         public virtual int CompareTo(FieldData other)
@@ -240,7 +239,7 @@ public class TestCodecs : LuceneTestCase
         FieldInfos fieldInfos = builder.Finish();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now write postings");
+            JavaSystem.@out.Println("TEST: now write postings");
         }
 
         Codec codec = Codec.GetDefault();
@@ -248,7 +247,7 @@ public class TestCodecs : LuceneTestCase
         this.Write(si, fieldInfos, dir, fields);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now read postings");
+            JavaSystem.@out.Println("TEST: now read postings");
         }
 
         FieldsProducer terms = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
@@ -401,7 +400,7 @@ public class TestCodecs : LuceneTestCase
                 // Test seek to non-existent terms:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: seek non-exist terms");
+                    JavaSystem.@out.Println("TEST: seek non-exist terms");
                 }
 
                 for (int i = 0; i < 100; i++)
@@ -414,7 +413,7 @@ public class TestCodecs : LuceneTestCase
                 // Seek to each term, backwards:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: seek terms backwards");
+                    JavaSystem.@out.Println("TEST: seek terms backwards");
                 }
 
                 for (int i = field.terms.Length - 1; i >= 0; i--)
@@ -800,7 +799,7 @@ public class TestCodecs : LuceneTestCase
     {
         Codec codec = si.GetCodec();
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
-        DummyArrays.Sort(fields);
+        Arrays.Sort(fields);
         FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(state);
         NormsProducer fakeNorms = new AnonymousNormsProducer(si);
         bool success = false;

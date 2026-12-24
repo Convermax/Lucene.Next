@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -66,7 +65,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         private readonly FieldInfo fieldInfo;
         private readonly int bytesPerVector;
         private readonly DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        private readonly IList<Special.ByteBuffer> pages = new List<Special.ByteBuffer>();
+        private readonly IList<ByteBuffer> pages = new List<ByteBuffer>();
         private int size;
         private int lastDocID = -1;
         private bool finished;
@@ -89,19 +88,19 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         /// <summary>
         /// Writes one vector's worth of bytes into {@code buf} at its current position.
         /// </summary>
-        internal abstract void Serialize(Special.ByteBuffer buf, T vector);
+        internal abstract void Serialize(ByteBuffer buf, T vector);
         /// <summary>
         /// Reads one vector's worth of bytes from {@code buf} at its current position.
         /// </summary>
-        internal abstract T Deserialize(Special.ByteBuffer buf);
+        internal abstract T Deserialize(ByteBuffer buf);
         /// <summary>
         /// Returns a fresh, positioned view of the byte region holding vector {@code ord}.
         /// </summary>
-        private Special.ByteBuffer BufferFor(int ord)
+        private ByteBuffer BufferFor(int ord)
         {
-            Special.ByteBuffer page = pages[ord / VECTORS_PER_PAGE];
+            ByteBuffer page = pages[ord / VECTORS_PER_PAGE];
             int offset = (ord % VECTORS_PER_PAGE) * bytesPerVector;
-            return new Special.ByteBuffer(page.Array, page.ArrayOffset + offset, bytesPerVector);
+            return new ByteBuffer(page.Array, page.ArrayOffset + offset, bytesPerVector);
         }
 
         public override void AddValue(int docID, T vectorValue)
@@ -121,7 +120,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             lastDocID = docID;
             if (size % VECTORS_PER_PAGE == 0)
             {
-                pages.Add(Special.ByteBuffer.Wrap(new byte[VECTORS_PER_PAGE * bytesPerVector]));
+                pages.Add(ByteBuffer.Wrap(new byte[VECTORS_PER_PAGE * bytesPerVector]));
             }
 
             Serialize(BufferFor(size), vectorValue);
@@ -190,12 +189,12 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 this.dim = fi.GetVectorDimension();
             }
 
-            internal override void Serialize(Special.ByteBuffer buf, float[] vector)
+            internal override void Serialize(ByteBuffer buf, float[] vector)
             {
                 buf.AsFloatBuffer().Put(vector);
             }
 
-            internal override float[] Deserialize(Special.ByteBuffer buf)
+            internal override float[] Deserialize(ByteBuffer buf)
             {
                 float[] @out = new float[dim];
                 buf.AsFloatBuffer().Get(@out, 0, @out.Length);
@@ -211,12 +210,12 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 this.dim = fi.GetVectorDimension();
             }
 
-            internal override void Serialize(Special.ByteBuffer buf, byte[] vector)
+            internal override void Serialize(ByteBuffer buf, byte[] vector)
             {
                 buf.Put(vector, 0, vector.Length);
             }
 
-            internal override byte[] Deserialize(Special.ByteBuffer buf)
+            internal override byte[] Deserialize(ByteBuffer buf)
             {
                 byte[] @out = new byte[dim];
                 buf.Get(@out);
@@ -233,12 +232,12 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 this.dim = fi.GetVectorDimension();
             }
 
-            internal override void Serialize(Special.ByteBuffer buf, short[] vector)
+            internal override void Serialize(ByteBuffer buf, short[] vector)
             {
                 buf.AsShortBuffer().Put(vector);
             }
 
-            internal override short[] Deserialize(Special.ByteBuffer buf)
+            internal override short[] Deserialize(ByteBuffer buf)
             {
                 short[] @out = new short[dim];
                 buf.AsShortBuffer().Get(@out, 0, @out.Length);

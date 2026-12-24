@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
@@ -293,7 +292,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0L);
+        Arrays.Fill(keys, 0L);
     }
 
     public virtual void Release()

@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.IO;
 using Lucene.Util;
 using static Lucene.Analysis.Hunspell.Dictionary;
 using static Lucene.Analysis.Hunspell.TimeoutPolicy;
@@ -218,7 +216,7 @@ public class Suggester
             checkCanceled();
             if (--invocationCounter <= 0)
             {
-                if (DummySystem.NanoTime() - deadline > 0)
+                if (JavaSystem.NanoTime() - deadline > 0)
                 {
                     Stop();
                 }
@@ -240,7 +238,7 @@ public class Suggester
         private readonly HashSet<Suggestion> suggestions;
         public AnonymousRunnable(Suggester pclass, long timeLimitMs, Runnable checkCanceled, string word, HashSet<Suggestion> suggestions)
         {
-            deadline = DummySystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
+            deadline = JavaSystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
             this.pclass = pclass;
             this.timeLimitMs = timeLimitMs;
             this.checkCanceled = checkCanceled;
@@ -251,7 +249,7 @@ public class Suggester
 
     private IList<string> Postprocess(ICollection<Suggestion> suggestions)
     {
-        return suggestions.Stream().FlatMap(((s) => DummyArrays.Stream(s.result))).Distinct().ToList();
+        return suggestions.Stream().FlatMap(((s) => Arrays.Stream(s.result))).Distinct().ToList();
     }
 
     private IList<string> ModifyChunksBetweenDashes(string word, Hunspell speller, Runnable checkCanceled)

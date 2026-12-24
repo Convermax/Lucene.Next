@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 using static Lucene.Search.SortField.Type;

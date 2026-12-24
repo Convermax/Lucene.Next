@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Document;
@@ -51,13 +50,13 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestOneValue()
     {
-        HashSet<long> set1 = new HashSet<long>(DummyArrays.AsList(42L));
+        HashSet<long> set1 = new HashSet<long>(Arrays.AsList(42L));
         DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L });
         AssertEquals(1, set2.Size());
         AssertEquals(42L, set2.minValue);
         AssertEquals(42L, set2.maxValue);
         AssertEquals(set1, set2);
-        set1 = new HashSet<long>(DummyArrays.AsList(long.MinValue));
+        set1 = new HashSet<long>(Arrays.AsList(long.MinValue));
         set2 = new DocValuesLongHashSet(new long[] { long.MinValue });
         AssertEquals(1, set2.Size());
         AssertEquals(long.MinValue, set2.minValue);
@@ -67,13 +66,13 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestTwoValues()
     {
-        HashSet<long> set1 = new HashSet<long>(DummyArrays.AsList(42L, long.MaxValue));
+        HashSet<long> set1 = new HashSet<long>(Arrays.AsList(42L, long.MaxValue));
         DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L, long.MaxValue });
         AssertEquals(2, set2.Size());
         AssertEquals(42, set2.minValue);
         AssertEquals(long.MaxValue, set2.maxValue);
         AssertEquals(set1, set2);
-        set1 = new HashSet<long>(DummyArrays.AsList(long.MinValue, 42L));
+        set1 = new HashSet<long>(Arrays.AsList(long.MinValue, 42L));
         set2 = new DocValuesLongHashSet(new long[] { long.MinValue, 42L });
         AssertEquals(2, set2.Size());
         AssertEquals(long.MinValue, set2.minValue);
@@ -121,7 +120,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
             }
 
             HashSet<long> set1 = LongStream.Of(values).Boxed().Collect(Collectors.ToSet<long>());
-            DummyArrays.Sort(values);
+            Arrays.Sort(values);
             DocValuesLongHashSet set2 = new DocValuesLongHashSet(values);
             AssertEquals(set1, set2);
         }

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
@@ -344,7 +343,7 @@ public sealed class UTF32ToUTF8
         }
 
         int[] map = new int[utf32.GetNumStates()];
-        DummyArrays.Fill(map, -1);
+        Arrays.Fill(map, -1);
         IntArrayList pending = new IntArrayList();
         int utf32State = 0;
         pending.Add(utf32State);

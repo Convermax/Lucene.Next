@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.BitUtil;
 
 namespace Lucene.Util.Packed;

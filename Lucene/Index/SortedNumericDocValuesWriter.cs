@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document.Column;
 using Lucene.Search;
@@ -98,7 +97,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
 
         if (currentUpto > 1)
         {
-            DummyArrays.Sort(currentValues, 0, currentUpto);
+            Arrays.Sort(currentValues, 0, currentUpto);
         }
 
         for (int i = 0; i < currentUpto; i++)

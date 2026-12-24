@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Intervals;
 
 internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
@@ -8,10 +6,10 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
     private readonly IntervalsSource reference;
     internal static IntervalsSource Build(IntervalsSource source, IntervalsSource reference)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(DummyArrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1])));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(Arrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1])));
     }
 
-    private OverlappingIntervalsSource(IntervalsSource source, IntervalsSource reference) : base(DummyArrays.AsList(source, reference))
+    private OverlappingIntervalsSource(IntervalsSource source, IntervalsSource reference) : base(Arrays.AsList(source, reference))
     {
         this.source = source;
         this.reference = reference;
@@ -81,7 +79,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        IList<IntervalsSource> pulledUp = Disjunctions.PullUp(DummyArrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1]));
+        IList<IntervalsSource> pulledUp = Disjunctions.PullUp(Arrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1]));
         if (maxGaps != Disjunctions.UNLIMITED_GAPS)
         {
             // the expanded sources have nothing left to expand, so this only applies the limit

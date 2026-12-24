@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public class SentinelIntSet
@@ -38,7 +36,7 @@ public class SentinelIntSet
 
     public virtual void Clear()
     {
-        DummyArrays.Fill(keys, emptyVal);
+        Arrays.Fill(keys, emptyVal);
         count = 0;
     }
 
@@ -146,7 +144,7 @@ public class SentinelIntSet
         int[] oldKeys = keys;
         keys = new int[newSize];
         if (emptyVal != 0)
-            DummyArrays.Fill(keys, emptyVal);
+            Arrays.Fill(keys, emptyVal);
         foreach (int key in oldKeys)
         {
             if (key == emptyVal)

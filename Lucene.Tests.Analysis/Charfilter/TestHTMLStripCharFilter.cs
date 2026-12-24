@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -75,21 +73,21 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestGamma()
     {
-        AssertHTMLStripsTo("&Gamma;", "Γ", new HashSet<string>(DummyArrays.AsList("reserved")));
+        AssertHTMLStripsTo("&Gamma;", "Γ", new HashSet<string>(Arrays.AsList("reserved")));
     }
 
     public virtual void TestEntities()
     {
         string test = "&nbsp; &lt;foo&gt; &Uuml;bermensch &#61; &Gamma; bar &#x393;";
         string gold = "  <foo> Übermensch = Γ bar Γ";
-        AssertHTMLStripsTo(test, gold, new HashSet<string>(DummyArrays.AsList("reserved")));
+        AssertHTMLStripsTo(test, gold, new HashSet<string>(Arrays.AsList("reserved")));
     }
 
     public virtual void TestMoreEntities()
     {
         string test = "&nbsp; &lt;junk/&gt; &nbsp; &#33; &#64; and &#8217;";
         string gold = "  <junk/>   ! @ and ’";
-        AssertHTMLStripsTo(test, gold, new HashSet<string>(DummyArrays.AsList("reserved")));
+        AssertHTMLStripsTo(test, gold, new HashSet<string>(Arrays.AsList("reserved")));
     }
 
     public virtual void TestReserved()
@@ -510,7 +508,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         string test = "one<script no-value-attr>callSomeMethod();</script>two";
         string gold = "one<script no-value-attr></script>two";
-        HashSet<string> escapedTags = new HashSet<string>(DummyArrays.AsList("SCRIPT"));
+        HashSet<string> escapedTags = new HashSet<string>(Arrays.AsList("SCRIPT"));
         AssertHTMLStripsTo(test, gold, escapedTags);
     }
 
@@ -525,7 +523,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         string test = "one<style type=\"text/css\"> body,font,a { font-family:arial; } </style>two";
         string gold = "one<style type=\"text/css\"></style>two";
-        HashSet<string> escapedTags = new HashSet<string>(DummyArrays.AsList("STYLE"));
+        HashSet<string> escapedTags = new HashSet<string>(Arrays.AsList("STYLE"));
         AssertHTMLStripsTo(test, gold, escapedTags);
     }
 
@@ -548,7 +546,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         string test = "one<BR class='whatever'>two</\nBR\n>";
         string gold = "one<BR class='whatever'>two</\nBR\n>";
-        HashSet<string> escapedTags = new HashSet<string>(DummyArrays.AsList("BR"));
+        HashSet<string> escapedTags = new HashSet<string>(Arrays.AsList("BR"));
         AssertHTMLStripsTo(test, gold, escapedTags);
     }
 

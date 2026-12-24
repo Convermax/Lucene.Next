@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -522,7 +520,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
         public override string ToString()
         {
-            return "dels=" + DummyArrays.ToString(item);
+            return "dels=" + Arrays.ToString(item);
         }
     }
 

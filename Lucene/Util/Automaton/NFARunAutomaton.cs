@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
@@ -455,7 +454,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 if (transitionSet.count == 0)
                 {
                     // no outgoing transitions
-                    DummyArrays.Fill(transitions, MISSING);
+                    Arrays.Fill(transitions, MISSING);
                     computedTransitions = transitions.Length;
                     return;
                 }
@@ -525,7 +524,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 // no more outgoing transitions, set rest of transition to MISSING
                 if (Asserts.Enabled && !(charClass == transitions.Length || transitions[charClass] == MISSING || transitions[charClass] == NOT_COMPUTED))
                     throw new InvalidOperationException("charClass==transitions.length||transitions[charClass]==MISSING||transitions[charClass]==NOT_COMPUTED");
-                DummyArrays.Fill(transitions, charClass, transitions.Length, MISSING);
+                Arrays.Fill(transitions, charClass, transitions.Length, MISSING);
                 computedTransitions = transitions.Length;
             }
         }
@@ -535,7 +534,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             if (transitions == null)
             {
                 transitions = new int[this.pclass.points.Length];
-                DummyArrays.Fill(transitions, NOT_COMPUTED);
+                Arrays.Fill(transitions, NOT_COMPUTED);
             }
         }
 
@@ -551,7 +550,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             if (o == null || GetType() != o.GetType())
                 return false;
             DState dState = (DState)(o);
-            return hashCode == dState.hashCode && DummyArrays.Equals(nfaStates, dState.nfaStates);
+            return hashCode == dState.hashCode && Arrays.Equals(nfaStates, dState.nfaStates);
         }
 
         public virtual long RamBytesUsed()

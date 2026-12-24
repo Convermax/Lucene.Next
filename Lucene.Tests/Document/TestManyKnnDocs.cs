@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -17,7 +16,7 @@ public class TestManyKnnDocs : LuceneTestCase
         using (Lucene.Store.Directory d = NewDirectory())
         {
             float[] vector = new float[16];
-            DummyArrays.Fill(vector, 0.5F);
+            Arrays.Fill(vector, 0.5F);
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
             {
                 for (int j = 1; j <= 100000; j++)

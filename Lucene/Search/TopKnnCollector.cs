@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search.Knn;
 using Lucene.Util.Hnsw;
 

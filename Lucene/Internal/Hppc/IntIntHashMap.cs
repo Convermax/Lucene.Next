@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Text;
-using J2N;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
@@ -423,7 +422,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0); /*  */
+        Arrays.Fill(keys, 0); /*  */
     }
 
     public virtual void Release()

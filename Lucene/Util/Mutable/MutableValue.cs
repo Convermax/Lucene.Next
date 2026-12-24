@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Mutable;
 
 public abstract class MutableValue : IComparable<MutableValue>

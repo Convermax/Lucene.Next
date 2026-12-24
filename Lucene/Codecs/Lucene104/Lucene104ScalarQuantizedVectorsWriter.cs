@@ -1,6 +1,4 @@
 using System.Runtime.InteropServices;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
 using Lucene.Document.Column;
@@ -716,7 +714,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         AtomicBoolean hookDone = new AtomicBoolean(onMergingThread == null);
         AtomicInt32 nextChunk = new AtomicInt32();
         int tasksToRun = Math.Clamp(MathUtils.CeilDiv(count, chunkSize), 1, numTasks);
-        IList<Callable<DummyVoid>> tasks = new List<Callable<DummyVoid>>(tasksToRun);
+        IList<Callable<JavaVoid>> tasks = new List<Callable<JavaVoid>>(tasksToRun);
         for (int t = 0; t < tasksToRun; t++)
         {
             int task = t;
@@ -891,7 +889,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding().IsFloatingPoint()))
             throw new InvalidOperationException("fieldInfo.GetVectorEncoding().IsFloatingPoint()");
         // clear out the centroid
-        DummyArrays.Fill(centroid, 0);
+        Arrays.Fill(centroid, 0);
         double[] sums = new double[centroid.Length];
         int count = 0;
         for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
@@ -971,7 +969,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 if (Asserts.Enabled && !(from % CENTROID_CHUNK_SIZE == 0 && to - from <= CENTROID_CHUNK_SIZE))
                     throw new InvalidOperationException("from%CENTROID_CHUNK_SIZE==0&&to-from<=CENTROID_CHUNK_SIZE");
                 double[] chunkSum = chunkSums[from / CENTROID_CHUNK_SIZE];
-                DummyArrays.Fill(chunkSum, 0);
+                Arrays.Fill(chunkSum, 0);
                 for (int i = from; i < to; i++)
                 {
                     float[] vector = readers[task].VectorValue(ords[i]);

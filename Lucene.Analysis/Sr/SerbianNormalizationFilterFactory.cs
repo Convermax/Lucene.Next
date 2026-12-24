@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Sr;
 
 public class SerbianNormalizationFilterFactory : TokenFilterFactory
@@ -14,7 +12,7 @@ public class SerbianNormalizationFilterFactory : TokenFilterFactory
     /// </summary>
     public SerbianNormalizationFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        this.haircut = Get(args, "haircut", DummyArrays.AsList("bald", "regular"), "bald");
+        this.haircut = Get(args, "haircut", Arrays.AsList("bald", "regular"), "bald");
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + args);

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 using Lucene.Store;
@@ -55,7 +54,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         this.numDirtyDocs = reader.numDirtyDocs;
         this.maxPointer = reader.maxPointer;
         this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
-        DummyArrays.Fill(prefetchedBlockIDCache, -1);
+        Arrays.Fill(prefetchedBlockIDCache, -1);
         this.closed = false;
     }
 
@@ -113,7 +112,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             CodecUtil.CheckFooter(metaIn, null);
             metaIn.Dispose();
             this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
-            DummyArrays.Fill(prefetchedBlockIDCache, -1);
+            Arrays.Fill(prefetchedBlockIDCache, -1);
         }
         catch (Exception t)
         {
@@ -247,7 +246,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int length = @in.ReadVInt();
         byte[] bytes = new byte[length];
         @in.ReadBytes(bytes, 0, length);
-        return new ByteBuffersDataInput(Collections.SingletonList(Special.ByteBuffer.Wrap(bytes)));
+        return new ByteBuffersDataInput(Collections.SingletonList(ByteBuffer.Wrap(bytes)));
     }
 
     /// <summary>
@@ -858,7 +857,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<string>
+        private sealed class AnonymousIEnumerator : JavaIteratorAdapter<string>
         {
             internal int i = 0;
             public override bool HasNext()

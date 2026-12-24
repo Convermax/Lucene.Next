@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene99;
 using Lucene.Index;
 using Lucene.Search;

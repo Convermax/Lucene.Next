@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -73,7 +72,7 @@ public class SegmentCommitInfo
         this.id = id;
         if (id != null && id.Length != StringHelper.ID_LENGTH)
         {
-            throw new ArgumentException("invalid id: " + DummyArrays.ToString(id));
+            throw new ArgumentException("invalid id: " + Arrays.ToString(id));
         }
     }
 

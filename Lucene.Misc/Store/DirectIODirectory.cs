@@ -1,10 +1,5 @@
 using Lucene.Store;
 using static Lucene.Store.IOContext;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -59,7 +54,7 @@ public class DirectIODirectory : FilterDirectory
         try
         {
             Type clazz = Class.ForName("com.sun.nio.file.ExtendedOpenOption").AsSubclass(typeof(OpenOption));
-            option = DummyArrays.Stream(clazz.GetEnumConstants()).Filter(((e) => e.ToString().EqualsIgnoreCase("DIRECT"))).FindFirst().OrElse(null);
+            option = Arrays.Stream(clazz.GetEnumConstants()).Filter(((e) => e.ToString().EqualsIgnoreCase("DIRECT"))).FindFirst().OrElse(null);
         }
         catch (Exception _)
         {
@@ -170,7 +165,7 @@ public class DirectIODirectory : FilterDirectory
 
     private sealed class DirectIOIndexOutput : Lucene.Store.IndexOutput
     {
-        private readonly Special.ByteBuffer buffer;
+        private readonly ByteBuffer buffer;
         private readonly FileChannel channel;
         private readonly Checksum digest;
         private long filePos;
@@ -185,7 +180,7 @@ public class DirectIODirectory : FilterDirectory
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
             channel = FileChannel.Open(path, OpenOption.WRITE, OpenOption.CREATE_NEW, GetDirectOpenOption());
-            buffer = Special.ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
+            buffer = ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
             digest = new BufferedChecksum(new CRC32());
             isOpen = true;
         }
@@ -265,7 +260,7 @@ public class DirectIODirectory : FilterDirectory
 
     private sealed class DirectIOIndexInput : IndexInput
     {
-        private readonly Special.ByteBuffer buffer;
+        private readonly ByteBuffer buffer;
         private readonly FileChannel channel;
         private readonly int blockSize;
         private readonly long offset;

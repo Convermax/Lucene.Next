@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene104;
 using Lucene.Document;
 using Lucene.Index;

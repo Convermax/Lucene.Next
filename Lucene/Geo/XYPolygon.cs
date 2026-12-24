@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
@@ -183,9 +182,9 @@ public sealed class XYPolygon : XYGeometry
     {
         int prime = 31;
         int result = 1;
-        result = prime * result + DummyArrays.GetHashCode(holes);
-        result = prime * result + DummyArrays.GetHashCode(x);
-        result = prime * result + DummyArrays.GetHashCode(y);
+        result = prime * result + Arrays.GetHashCode(holes);
+        result = prime * result + Arrays.GetHashCode(x);
+        result = prime * result + Arrays.GetHashCode(y);
         return result;
     }
 
@@ -198,11 +197,11 @@ public sealed class XYPolygon : XYGeometry
         if (GetType() != obj.GetType())
             return false;
         XYPolygon other = (XYPolygon)(obj);
-        if (!DummyArrays.Equals(holes, other.holes))
+        if (!Arrays.Equals(holes, other.holes))
             return false;
-        if (!DummyArrays.Equals(x, other.x))
+        if (!Arrays.Equals(x, other.x))
             return false;
-        if (!DummyArrays.Equals(y, other.y))
+        if (!Arrays.Equals(y, other.y))
             return false;
         return true;
     }
@@ -236,7 +235,7 @@ public sealed class XYPolygon : XYGeometry
         if (holes.Length > 0)
         {
             sb.Append(", holes=");
-            sb.Append(DummyArrays.ToString(holes));
+            sb.Append(Arrays.ToString(holes));
         }
 
         return sb.ToString();

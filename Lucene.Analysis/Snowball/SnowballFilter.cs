@@ -1,7 +1,6 @@
 using Lucene.Analysis.Tokenattributes;
 // javadoc @link
 using Snowball;
-using J2N;
 
 namespace Lucene.Analysis.Snowball;
 

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Util;
 using Lucene.Util;
 

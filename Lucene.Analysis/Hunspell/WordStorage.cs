@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Internal.Hppc;
 using Lucene.Store;
 using Lucene.Util;

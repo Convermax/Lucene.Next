@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Search;
 
 namespace Lucene.Document;
@@ -24,15 +23,15 @@ internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
         }
 
         LongRangeSlowRangeQuery that = (LongRangeSlowRangeQuery)(obj);
-        return Objects.Equals(field, that.field) && DummyArrays.Equals(min, that.min) && DummyArrays.Equals(max, that.max);
+        return Objects.Equals(field, that.field) && Arrays.Equals(min, that.min) && Arrays.Equals(max, that.max);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + DummyArrays.GetHashCode(min);
-        h = 31 * h + DummyArrays.GetHashCode(max);
+        h = 31 * h + Arrays.GetHashCode(min);
+        h = 31 * h + Arrays.GetHashCode(max);
         return h;
     }
 
@@ -52,7 +51,7 @@ internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
             b.Append(this.field).Append(":");
         }
 
-        return b.Append("[").Append(DummyArrays.ToString(min)).Append(" TO ").Append(DummyArrays.ToString(max)).Append("]").ToString();
+        return b.Append("[").Append(Arrays.ToString(min)).Append(" TO ").Append(Arrays.ToString(max)).Append("]").ToString();
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)

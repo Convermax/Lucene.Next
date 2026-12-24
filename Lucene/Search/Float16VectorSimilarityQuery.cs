@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Util;
@@ -108,13 +107,13 @@ public abstract class Float16VectorSimilarityQuery : AbstractVectorSimilarityQue
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && base.Equals(o) && DummyArrays.Equals(target, ((Float16VectorSimilarityQuery)o).target);
+        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((Float16VectorSimilarityQuery)o).target);
     }
 
     public override int GetHashCode()
     {
         int result = base.GetHashCode();
-        result = 31 * result + DummyArrays.GetHashCode(target);
+        result = 31 * result + Arrays.GetHashCode(target);
         return result;
     }
 }

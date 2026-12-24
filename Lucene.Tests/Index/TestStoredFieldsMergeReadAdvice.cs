@@ -1,10 +1,7 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Util;
-using Lucene.Util;
 
 namespace Lucene.Index;
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -60,7 +59,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 
     public virtual void TestUnknownTypeFlagIsCorruptIndex()
     {
-        IndexInput source = new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(Special.ByteBuffer.Allocate(1))), "test.fdt");
+        IndexInput source = new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(ByteBuffer.Allocate(1))), "test.fdt");
         ByteArrayDataInput @in = new ByteArrayDataInput(new byte[8]);
         foreach (int bits in new int[] { 6, 7 })
         {

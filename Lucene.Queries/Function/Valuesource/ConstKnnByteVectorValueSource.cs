@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
@@ -25,7 +24,7 @@ public class ConstKnnByteVectorValueSource : ValueSource
 
         public override string StrVal(int doc)
         {
-            return DummyArrays.ToString(this.pclass.vector);
+            return Arrays.ToString(this.pclass.vector);
         }
 
         public override string ToString(int doc)
@@ -47,16 +46,16 @@ public class ConstKnnByteVectorValueSource : ValueSource
         if (o == null || GetType() != o.GetType())
             return false;
         ConstKnnByteVectorValueSource other = (ConstKnnByteVectorValueSource)(o);
-        return DummyArrays.Equals(vector, other.vector);
+        return Arrays.Equals(vector, other.vector);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(GetType().GetHashCode(), DummyArrays.GetHashCode(vector));
+        return Objects.Hash(GetType().GetHashCode(), Arrays.GetHashCode(vector));
     }
 
     public override string Description()
     {
-        return "ConstKnnByteVectorValueSource(" + DummyArrays.ToString(vector) + ')';
+        return "ConstKnnByteVectorValueSource(" + Arrays.ToString(vector) + ')';
     }
 }

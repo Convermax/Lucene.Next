@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Search;
@@ -1960,9 +1959,9 @@ public class AssertingLeafReader : FilterLeafReader
                 // This doc's packed value should be contained in the last cell passed to compare:
                 for (int dim = 0; dim < numIndexDims; dim++)
                 {
-                    if (Asserts.Enabled && !(DummyArrays.CompareUnsigned(lastMinPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
+                    if (Asserts.Enabled && !(Arrays.CompareUnsigned(lastMinPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
                         throw new InvalidOperationException("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
-                    if (Asserts.Enabled && !(DummyArrays.CompareUnsigned(lastMaxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) >= 0))
+                    if (Asserts.Enabled && !(Arrays.CompareUnsigned(lastMaxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) >= 0))
                         throw new InvalidOperationException("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
                 }
 
@@ -1976,7 +1975,7 @@ public class AssertingLeafReader : FilterLeafReader
             // while merging, docs can be out of order
             if (numDataDims == 1 && !merging)
             {
-                int cmp = DummyArrays.CompareUnsigned(lastDocValue, 0, bytesPerDim, packedValue, 0, bytesPerDim);
+                int cmp = Arrays.CompareUnsigned(lastDocValue, 0, bytesPerDim, packedValue, 0, bytesPerDim);
                 if (cmp < 0)
                 {
                 }
@@ -2009,8 +2008,8 @@ public class AssertingLeafReader : FilterLeafReader
         {
             for (int dim = 0; dim < numIndexDims; dim++)
             {
-                if (Asserts.Enabled && !(DummyArrays.CompareUnsigned(minPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, maxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
-                    throw new InvalidOperationException("DummyArrays.CompareUnsigned(minPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim,maxPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim)<=0");
+                if (Asserts.Enabled && !(Arrays.CompareUnsigned(minPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, maxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
+                    throw new InvalidOperationException("Arrays.CompareUnsigned(minPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim,maxPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim)<=0");
             }
 
             Array.Copy(maxPackedValue, 0, lastMaxPackedValue, 0, numIndexDims * bytesPerDim);

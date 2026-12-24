@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -181,7 +180,7 @@ public class MockRandomMergePolicy : MergePolicy
                 // simple no-op FilterReader
                 if (LuceneTestCase.VERBOSE)
                 {
-                    DummySystem.@out.Println("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
+                    JavaSystem.@out.Println("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
                 }
 
                 return SlowCodecReaderWrapper.Wrap(new AnonymousFilterLeafReader(new MergeReaderWrapper(reader)));
@@ -194,7 +193,7 @@ public class MockRandomMergePolicy : MergePolicy
                 // and maybe the situation can be improved in the future.
                 if (LuceneTestCase.VERBOSE)
                 {
-                    DummySystem.@out.Println("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
+                    JavaSystem.@out.Println("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
                 }
 
                 return new MismatchedCodecReader(reader, r);
@@ -229,7 +228,7 @@ public class MockRandomMergePolicy : MergePolicy
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    DummySystem.@out.Println("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
+                    JavaSystem.@out.Println("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
                 }
 
                 // Reverse the doc ID order
@@ -242,7 +241,7 @@ public class MockRandomMergePolicy : MergePolicy
                 Runnable dummyRunnable = (() =>
                 {
                 });
-                FutureTask<DummyVoid> task = new FutureTask<DummyVoid>(dummyRunnable, null);
+                FutureTask<JavaVoid> task = new FutureTask<JavaVoid>(dummyRunnable, null);
                 executor.Execute(task.Run);
                 try
                 {

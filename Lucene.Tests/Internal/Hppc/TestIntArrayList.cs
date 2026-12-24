@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
@@ -187,7 +186,7 @@ public class TestIntArrayList : LuceneTestCase
     public virtual void TestResizeAndCleanBuffer()
     {
         list.EnsureCapacity(20);
-        DummyArrays.Fill(list.buffer, key1);
+        Arrays.Fill(list.buffer, key1);
         list.Resize(10);
         AssertEquals(10, list.Size());
         for (int i = 0; i < list.Count(); i++)
@@ -195,7 +194,7 @@ public class TestIntArrayList : LuceneTestCase
             AssertEquals(0, list[i]);
         }
 
-        DummyArrays.Fill(list.buffer, 0);
+        Arrays.Fill(list.buffer, 0);
         for (int i = 5; i < list.Count(); i++)
         {
             list[i] = key1;
@@ -423,8 +422,8 @@ public class TestIntArrayList : LuceneTestCase
     private static void AssertSortedListEquals(int[] array, params int[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
-        DummyArrays.Sort(elements);
+        Arrays.Sort(array);
+        Arrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 }

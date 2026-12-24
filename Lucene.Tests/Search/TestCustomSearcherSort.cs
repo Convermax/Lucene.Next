@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -174,7 +173,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     private void Log(string message)
     {
         if (VERBOSE)
-            DummySystem.@out.Println(message);
+            JavaSystem.@out.Println(message);
     }
 
     public class CustomSearcher : IndexSearcher
@@ -212,7 +211,7 @@ public class TestCustomSearcherSort : LuceneTestCase
 
         private Random random;
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        private J2N.Calendar @base = new J2N.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.GetDefault());
+        private Support.Calendar @base = new Support.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.GetDefault());
         // Just to generate some different Lucene Date strings
         public string GetLuceneDate()
         {

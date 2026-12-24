@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 

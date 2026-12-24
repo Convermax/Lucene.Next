@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -25,7 +24,7 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(fieldName?.GetHashCode() ?? 0, DummyArrays.GetHashCode(queryVector));
+        return Objects.Hash(fieldName?.GetHashCode() ?? 0, Arrays.GetHashCode(queryVector));
     }
 
     public override bool Equals(object obj)
@@ -35,11 +34,11 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
         if (obj == null || GetType() != obj.GetType())
             return false;
         ByteVectorSimilarityValuesSource other = (ByteVectorSimilarityValuesSource)(obj);
-        return Objects.Equals(fieldName, other.fieldName) && DummyArrays.Equals(queryVector, other.queryVector);
+        return Objects.Equals(fieldName, other.fieldName) && Arrays.Equals(queryVector, other.queryVector);
     }
 
     public override string ToString()
     {
-        return "ByteVectorSimilarityValuesSource(fieldName=" + fieldName + " queryVector=" + DummyArrays.ToString(queryVector) + ")";
+        return "ByteVectorSimilarityValuesSource(fieldName=" + fieldName + " queryVector=" + Arrays.ToString(queryVector) + ")";
     }
 }

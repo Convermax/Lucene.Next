@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -105,13 +104,13 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 {
                     IndexSearcher searcher = NewSearcher(reader);
                     LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats(field))));
-                    int expCount = (int)(DummyArrays.Stream(docValues).Filter(((v) => v > 0)).Count());
+                    int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
                     AssertEquals(expCount, stats.Count());
                     int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        J2N.LongSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
+                        LongSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
                         AssertEquals(sumStats.Max, stats.Max());
                         AssertEquals(sumStats.Min, stats.Min());
                         AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
@@ -166,13 +165,13 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 {
                     IndexSearcher searcher = NewSearcher(reader);
                     DoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<double, DoubleDocValuesStats>((() => new DoubleDocValuesStats(field))));
-                    int expCount = (int)(DummyArrays.Stream(docValues).Filter(((v) => v > 0)).Count());
+                    int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
                     AssertEquals(expCount, stats.Count());
                     int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        J2N.DoubleSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
+                        DoubleSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
                         AssertEquals(sumStats.Max, stats.Max(), 0.00001);
                         AssertEquals(sumStats.Min, stats.Min(), 0.00001);
                         AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
@@ -205,7 +204,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     {
                         DocValuesStatsCollectorManager<double, DocValuesStats<double>> manager = new DocValuesStatsCollectorManager<double, DocValuesStats<double>>(() => sorted ? (DocValuesStats<double>)new SortedDoubleDocValuesStats("double") : new DoubleDocValuesStats("double"));
                         DocValuesStats<double> stats = NewSearcher(reader).Search(MatchAllDocsQuery.INSTANCE, manager);
-                        J2N.DoubleSummaryStatistics expected = new J2N.DoubleStream(values).SummaryStatistics();
+                        DoubleSummaryStatistics expected = new DoubleStream(values).SummaryStatistics();
                         AssertEquals(expected.Count, stats.Count());
                         AssertEquals(expected.Min, stats.Min(), 0.0);
                         AssertEquals(expected.Max, stats.Max(), 0.0);
@@ -267,7 +266,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        J2N.LongSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
+                        LongSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
                         AssertEquals(sumStats.Max, stats.Max());
                         AssertEquals(sumStats.Min, stats.Min());
                         AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
@@ -334,7 +333,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        J2N.DoubleSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
+                        DoubleSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
                         AssertEquals(sumStats.Max, stats.Max(), 0.00001);
                         AssertEquals(sumStats.Min, stats.Min(), 0.00001);
                         AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
@@ -463,22 +462,22 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     private static LongStream GetPositiveValues(long[] values)
     {
-        return DummyArrays.Stream(values).Filter(((v) => v > 0));
+        return Arrays.Stream(values).Filter(((v) => v > 0));
     }
 
     private static DoubleStream GetPositiveValues(double[] values)
     {
-        return DummyArrays.Stream(values).Filter(((v) => v > 0));
+        return Arrays.Stream(values).Filter(((v) => v > 0));
     }
 
     private static LongStream GetZeroValues(long[] values)
     {
-        return DummyArrays.Stream(values).Filter(((v) => v == 0));
+        return Arrays.Stream(values).Filter(((v) => v == 0));
     }
 
     private static DoubleStream GetZeroValues(double[] values)
     {
-        return DummyArrays.Stream(values).Filter(((v) => v == 0));
+        return Arrays.Stream(values).Filter(((v) => v == 0));
     }
 
     private static double ComputeVariance(long[] values, double mean, int count)
@@ -523,7 +522,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     private static Stream<T> FilterValues<T>(T[] values, Predicate<T> p)
     {
-        return DummyArrays.Stream(values).Filter(p);
+        return Arrays.Stream(values).Filter(p);
     }
 
     private static int ComputeExpMissing(int numDocsWithoutField, int numIndexedDocs, IndexReader reader)

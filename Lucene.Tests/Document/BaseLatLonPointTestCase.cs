@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Search;
@@ -19,12 +18,12 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
 
     protected override Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
-        return LatLonPoint.NewGeometryQuery(field, queryRelation, DummyArrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, Arrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
     }
 
     protected override Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
-        return LatLonPoint.NewGeometryQuery(field, queryRelation, DummyArrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, Arrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
     }
 
     protected override Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)

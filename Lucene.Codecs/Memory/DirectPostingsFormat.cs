@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -2093,7 +2092,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
              if (upto == docIDs.length) {
              return docID = NO_MORE_DOCS;
              }
-             final int index = DummyArrays.binarySearch(docIDs, upto, docIDs.length, target);
+             final int index = Arrays.binarySearch(docIDs, upto, docIDs.length, target);
              if (index < 0) {
              upto = -index - 1;
              } else {
@@ -2309,7 +2308,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
              if (upto == docIDs.length) {
              return NO_MORE_DOCS;
              }
-             final int index = DummyArrays.binarySearch(docIDs, upto, docIDs.length, target);
+             final int index = Arrays.binarySearch(docIDs, upto, docIDs.length, target);
              if (index < 0) {
              upto = -index - 1;
              } else {

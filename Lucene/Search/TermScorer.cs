@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Search.Similarities.Similarity;
@@ -145,7 +144,7 @@ public sealed class TermScorer : Scorer
             normValues = new long[ArrayUtil.Oversize(size, sizeof(long))];
             if (norms == null)
             {
-                DummyArrays.Fill(normValues, 1L);
+                Arrays.Fill(normValues, 1L);
             }
         }
 

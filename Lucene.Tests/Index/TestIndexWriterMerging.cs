@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -59,7 +57,7 @@ public class TestIndexWriterMerging : LuceneTestCase
             if (!temp.GetField("count").StringValue().Equals((i + startAt) + ""))
             {
                 fail = true;
-                DummySystem.@out.Println("Document " + (i + startAt) + " is returning document " + temp.GetField("count").StringValue());
+                JavaSystem.@out.Println("Document " + (i + startAt) + " is returning document " + temp.GetField("count").StringValue());
             }
         }
 
@@ -463,7 +461,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals("Should have zero merges", 0, observer.NumMerges());
         AssertTrue("await with timeout should return true", observer.Await(1, TimeUnit.SECONDS));
         AssertTrue("await should return true", observer.Await());
-        CompletableFuture<DummyVoid> future = observer.AwaitAsync();
+        CompletableFuture<JavaVoid> future = observer.AwaitAsync();
         AssertTrue("Future should be done", future.IsDone());
         AssertFalse("Future should not be exceptional", future.IsCompletedExceptionally());
         iw.Dispose();
@@ -501,7 +499,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: pass=" + pass);
+                JavaSystem.@out.Println("TEST: pass=" + pass);
             }
 
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()).SetCommitOnClose(false);
@@ -516,7 +514,7 @@ public class TestIndexWriterMerging : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: iter=" + iter);
+                    JavaSystem.@out.Println("TEST: iter=" + iter);
                 }
 
                 for (int j = 0; j < 199; j++)
@@ -585,7 +583,7 @@ public class TestIndexWriterMerging : LuceneTestCase
                     }
                     catch (Exception e)
                     {
-                        e.PrintStackTrace(DummySystem.@out);
+                        e.PrintStackTrace(JavaSystem.@out);
                         failure.Set(e);
                         done = true;
                         break;

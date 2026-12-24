@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -128,7 +126,7 @@ public class TestByteBlockPool : LuceneTestCase
         {
             byte[] actual = new byte[expected.Length];
             pool.ReadBytes(position, actual, 0, actual.Length);
-            AssertTrue(DummyArrays.Equals(expected, actual));
+            AssertTrue(Arrays.Equals(expected, actual));
             position += expected.Length;
         }
     }

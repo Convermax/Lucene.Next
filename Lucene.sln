@@ -15,7 +15,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Tests.Codecs", "Luce
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Codecs", "Lucene.Codecs\Lucene.Codecs.csproj", "{DC66ABBA-06B9-4A30-B388-63718F30B5EE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dummy", "Dummy\Dummy.csproj", "{F7D832E5-B29D-40F7-B963-507E6BBC6A03}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Support", "Lucene.Support\Lucene.Support.csproj", "{F7D832E5-B29D-40F7-B963-507E6BBC6A03}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Analysis", "Lucene.Analysis\Lucene.Analysis.csproj", "{8A2FFC95-34A7-4DE1-A065-D2D674E50561}"
 EndProject
@@ -25,7 +25,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Snowball", "Snowball\Snowba
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Extensions", "Lucene.Extensions\Lucene.Extensions.csproj", "{F0CF9E85-C67F-4377-81A7-9404F1E2318C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dummy.Test", "Dummy.Test\Dummy.Test.csproj", "{DCCE18F1-679D-4E71-8FF2-A8AD6B2C5657}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.TestSupport", "Lucene.TestSupport\Lucene.TestSupport.csproj", "{DCCE18F1-679D-4E71-8FF2-A8AD6B2C5657}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Misc", "Lucene.Misc\Lucene.Misc.csproj", "{8A9AEDA3-21C2-3C69-85EF-C75EFAEA5CAC}"
 EndProject

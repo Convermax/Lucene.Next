@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -9,7 +8,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -29,7 +28,7 @@ public class TestQueryRescorer : LuceneTestCase
         return LuceneTestCase.NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity());
     }
 
-    private static readonly IList<string> dictionary = DummyArrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence");
+    private static readonly IList<string> dictionary = Arrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence");
     internal virtual string RandomSentence()
     {
         int length = Random().NextInt(10);
@@ -386,7 +385,7 @@ public class TestQueryRescorer : LuceneTestCase
         }
 
         int reverseInt = reverse ? -1 : 1;
-        DummyArrays.Sort(expected, new AnonymousIComparer(idToNum, reverseInt, r));
+        Arrays.Sort(expected, new AnonymousIComparer(idToNum, reverseInt, r));
         bool fail = false;
         for (int i = 0; i < numHits; i++)
         {
@@ -597,14 +596,14 @@ public class TestQueryRescorer : LuceneTestCase
 
         private bool EqualsTo(FixedScoreQuery other)
         {
-            return reverse == other.reverse && DummyArrays.Equals(idToNum, other.idToNum);
+            return reverse == other.reverse && Arrays.Equals(idToNum, other.idToNum);
         }
 
         public override int GetHashCode()
         {
             int hash = ClassHash();
             hash = 31 * hash + (reverse ? 0 : 1);
-            hash = 31 * hash + DummyArrays.GetHashCode(idToNum);
+            hash = 31 * hash + Arrays.GetHashCode(idToNum);
             return hash;
         }
 

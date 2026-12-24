@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document.Column;
 using Lucene.Search;
@@ -79,7 +78,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     {
         int dictSize = dictionary.Count;
         int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
-        DummyArrays.Fill(ordToHash, 0, dictSize, -1);
+        Arrays.Fill(ordToHash, 0, dictSize, -1);
         int batchDocID;
         while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
         {
@@ -137,7 +136,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         if (currentUpto > 1)
         {
-            DummyArrays.Sort(currentValues, 0, currentUpto);
+            Arrays.Sort(currentValues, 0, currentUpto);
         }
 
         int lastValue = -1;
@@ -368,7 +367,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
                     currentDoc[i] = ordMap[checked((int)ordsIter.Next())];
                 }
 
-                DummyArrays.Sort(currentDoc, 0, ordCount);
+                Arrays.Sort(currentDoc, 0, ordCount);
                 ordUpto = 0;
             }
 

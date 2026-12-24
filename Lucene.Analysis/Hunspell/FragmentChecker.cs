@@ -1,5 +1,3 @@
-using J2N.Text;
-
 namespace Lucene.Analysis.Hunspell;
 
 public interface FragmentChecker

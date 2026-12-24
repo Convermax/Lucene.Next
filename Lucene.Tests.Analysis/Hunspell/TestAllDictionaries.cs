@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -10,7 +8,7 @@ public class TestAllDictionaries : LuceneTestCase
 {
     internal static Stream<System.IO.DirectoryInfo> FindAllAffixFiles()
     {
-        string dicDir = DummySystem.GetProperty("hunspell.dictionaries");
+        string dicDir = JavaSystem.GetProperty("hunspell.dictionaries");
         Assume.AssumeFalse("Requires Hunspell dictionaries at -Dhunspell.dictionaries=...", dicDir == null);
         System.IO.DirectoryInfo dicPath = new DirectoryInfo(dicDir);
         return Files.Walk(dicPath).Filter(((f) => f.ToString().EndsWith(".aff"))).Sorted();
@@ -101,7 +99,7 @@ public class TestAllDictionaries : LuceneTestCase
             {
                 if (positions.Count > 1)
                 {
-                    DummySystem.@out.Format(Locale.ROOT, "Flag %s at more than one position in %s: %s%n", flag, aff, positions);
+                    JavaSystem.@out.Format(Locale.ROOT, "Flag %s at more than one position in %s: %s%n", flag, aff, positions);
                     failTest.Set(true);
                 }
             }));
@@ -110,8 +108,8 @@ public class TestAllDictionaries : LuceneTestCase
         global.ForEach(((flag, positions) =>
         {
             long max = positions.Stream().MapToLong(((v) => v)).Max().OrElse(0);
-            DummySystem.@out.Printf(Locale.ROOT, "Flag %s at maximum offset %s%n", flag, max);
-            DummyAssert.AssertTrue("Flags beyond max prologue scan window: " + max, max < Dictionary.MAX_PROLOGUE_SCAN_WINDOW);
+            JavaSystem.@out.Printf(Locale.ROOT, "Flag %s at maximum offset %s%n", flag, max);
+            JUnitAssert.AssertTrue("Flags beyond max prologue scan window: " + max, max < Dictionary.MAX_PROLOGUE_SCAN_WINDOW);
         }));
         if (failTest.Get())
         {
@@ -127,7 +125,7 @@ public class TestAllDictionaries : LuceneTestCase
         int threads = Runtime.GetRuntime().AvailableProcessors();
         ExecutorService executor = Executors.NewFixedThreadPool(threads, new NamedThreadFactory("dictCheck-"));
         IList<System.IO.DirectoryInfo> failures = Collections.SynchronizedList(new List<DirectoryInfo>());
-        Func<System.IO.DirectoryInfo, DummyVoid> process = ((System.IO.DirectoryInfo aff) =>
+        Func<System.IO.DirectoryInfo, JavaVoid> process = ((System.IO.DirectoryInfo aff) =>
         {
             try
             {
@@ -147,21 +145,21 @@ public class TestAllDictionaries : LuceneTestCase
                 totalMemory.AddAndGet(RamUsageTester.RamUsed(dic));
                 memoryWithCache.AddAndGet(RamUsageTester.RamUsed(suggester));
                 totalWords.AddAndGet(RamUsageTester.RamUsed(dic.words));
-                DummySystem.@out.Println(aff + "\t" + MemoryUsageSummary(dic));
+                JavaSystem.@out.Println(aff + "\t" + MemoryUsageSummary(dic));
             }
             catch (Exception e)
             {
                 failures.Add(aff);
-                DummySystem.err.Println("While checking " + aff + ":");
+                JavaSystem.err.Println("While checking " + aff + ":");
                 e.PrintStackTrace();
             }
 
             return null;
         });
-        IList<Func<DummyVoid>> tasks = FindAllAffixFiles().Map(((aff) => (Func<DummyVoid>)((() => process.Apply(aff))))).ToList();
+        IList<Func<JavaVoid>> tasks = FindAllAffixFiles().Map(((aff) => (Func<JavaVoid>)((() => process.Apply(aff))))).ToList();
         try
         {
-            foreach (Future<object> future in executor.InvokeAll<DummyVoid>(tasks))
+            foreach (Future<object> future in executor.InvokeAll<JavaVoid>(tasks))
             {
                 future.Get();
             }
@@ -177,10 +175,10 @@ public class TestAllDictionaries : LuceneTestCase
             AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
         }
 
-        DummySystem.@out.Println("Total dictionaries loaded: " + tasks.Count);
-        DummySystem.@out.Println("Total memory: " + RamUsageEstimator.HumanReadableUnits(totalMemory.Get()));
-        DummySystem.@out.Println("Total memory for word storage: " + RamUsageEstimator.HumanReadableUnits(totalWords.Get()));
-        DummySystem.@out.Println("Additional memory if withSuggestibleEntryCache is enabled: " + RamUsageEstimator.HumanReadableUnits(memoryWithCache.Get() - totalMemory.Get()));
+        JavaSystem.@out.Println("Total dictionaries loaded: " + tasks.Count);
+        JavaSystem.@out.Println("Total memory: " + RamUsageEstimator.HumanReadableUnits(totalMemory.Get()));
+        JavaSystem.@out.Println("Total memory for word storage: " + RamUsageEstimator.HumanReadableUnits(totalWords.Get()));
+        JavaSystem.@out.Println("Additional memory if withSuggestibleEntryCache is enabled: " + RamUsageEstimator.HumanReadableUnits(memoryWithCache.Get() - totalMemory.Get()));
     }
 
     private static string MemoryUsageSummary(Dictionary dic)

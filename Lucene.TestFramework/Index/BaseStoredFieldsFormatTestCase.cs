@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Codecs.Simpletext;
 using Lucene.Document;
@@ -13,7 +10,6 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Tests.Store.MockDirectoryWrapper;
-using Number = System.DummyNumber;
 
 namespace Lucene.Tests.Index;
 
@@ -48,7 +44,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: build index docCount=" + docCount);
+            JavaSystem.@out.Println("TEST: build index docCount=" + docCount);
         }
 
         FieldType customType2 = new FieldType();
@@ -62,7 +58,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             docs.Put(id, doc);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: add doc id=" + id);
+                JavaSystem.@out.Println("TEST: add doc id=" + id);
             }
 
             foreach (int field in fieldIDs)
@@ -86,7 +82,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 string delID = "" + rand.NextInt(i);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: delete doc id=" + delID);
+                    JavaSystem.@out.Println("TEST: delete doc id=" + delID);
                 }
 
                 w.DeleteDocuments(new Term("id", delID));
@@ -96,7 +92,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: " + docs.Count + " docs in index; now load fields");
+            JavaSystem.@out.Println("TEST: " + docs.Count + " docs in index; now load fields");
         }
 
         if (docs.Count > 0)
@@ -109,7 +105,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 StoredFields storedFields = r.StoredFields();
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: cycle x=" + x + " r=" + r);
+                    JavaSystem.@out.Println("TEST: cycle x=" + x + " r=" + r);
                 }
 
                 int num = AtLeast(100);
@@ -118,7 +114,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     string testID = idsList[rand.NextInt(idsList.Length)];
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: test id=" + testID);
+                        JavaSystem.@out.Println("TEST: test id=" + testID);
                     }
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", testID)), 1);
@@ -320,7 +316,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         int i = Random().NextBoolean() ? Random().NextInt(42) : Random().NextInt();
         float f = Random().NextFloat();
         double d = Random().NextDouble();
-        IList<Lucene.Document.Field> fields = DummyArrays.AsList(new Lucene.Document.Field("bytes", bytes, ft), new Lucene.Document.Field("string", @string, ft), new StoredField("long", l), new StoredField("int", i), new StoredField("float", f), new StoredField("double", d));
+        IList<Lucene.Document.Field> fields = Arrays.AsList(new Lucene.Document.Field("bytes", bytes, ft), new Lucene.Document.Field("string", @string, ft), new StoredField("long", l), new StoredField("int", i), new StoredField("float", f), new StoredField("double", d));
         for (int k = 0; k < 100; ++k)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -790,7 +786,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Lucene.Document.Document[] docs = new Lucene.Document.Document[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
-            docs[i] = RandomPicks.RandomFrom(Random(), DummyArrays.AsList(emptyDoc, bigDoc1, bigDoc2));
+            docs[i] = RandomPicks.RandomFrom(Random(), Arrays.AsList(emptyDoc, bigDoc1, bigDoc2));
         }
 
         for (int i = 0; i < numDocs; ++i)
@@ -1003,7 +999,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         string testID = addedIds[Random().NextInt(addedIds.Count)];
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("TEST: test id=" + testID);
+                            JavaSystem.@out.Println("TEST: test id=" + testID);
                         }
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -405,7 +404,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         }
     }
 
-    private class FieldsIterator : Java2CSAdapterIterator<FieldInfo>, IEnumerator<FieldInfo>
+    private class FieldsIterator : JavaIteratorAdapter<FieldInfo>, IEnumerator<FieldInfo>
     {
         private readonly IPeekableEnumerator<string> fieldNames;
         private readonly FieldInfos fieldInfos;

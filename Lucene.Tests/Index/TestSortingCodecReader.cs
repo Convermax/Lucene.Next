@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Document;
@@ -242,7 +241,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 actualNumDocs = iw.GetDocStats().numDocs;
             }
 
-            Sort indexSort = RandomPicks.RandomFrom(Random(), DummyArrays.AsList(new Sort(new SortField("id", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortField("sorted_binary_sort_field", SortField.Type.STRING, false), new SortField("alt_id", SortField.Type.INT))));
+            Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortField("sorted_binary_sort_field", SortField.Type.STRING, false), new SortField("alt_id", SortField.Type.INT))));
             using (Lucene.Store.Directory sortDir = NewDirectory())
             {
                 using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))

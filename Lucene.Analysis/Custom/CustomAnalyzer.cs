@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Analysis.Util;
@@ -112,7 +110,7 @@ public sealed class CustomAnalyzer : Analyzer
     /// </summary>
     public IList<CharFilterFactory> GetCharFilterFactories()
     {
-        return Collections.UnmodifiableList(DummyArrays.AsList(charFilters));
+        return Collections.UnmodifiableList(Arrays.AsList(charFilters));
     }
 
     /// <summary>
@@ -128,7 +126,7 @@ public sealed class CustomAnalyzer : Analyzer
     /// </summary>
     public IList<TokenFilterFactory> GetTokenFilterFactories()
     {
-        return Collections.UnmodifiableList(DummyArrays.AsList(tokenFilters));
+        return Collections.UnmodifiableList(Arrays.AsList(tokenFilters));
     }
 
     public override string ToString()

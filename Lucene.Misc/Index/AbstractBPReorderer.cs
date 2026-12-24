@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Misc.Index;
 
 public abstract class AbstractBPReorderer : IndexReorderer

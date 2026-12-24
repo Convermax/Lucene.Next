@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -23,7 +21,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(((size) =>
         {
             allocations.IncrementAndGet();
-            return Special.ByteBuffer.Allocate(size);
+            return ByteBuffer.Allocate(size);
         }));
         ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate, reuser.Reuse);
         // Add some random data first.
@@ -118,14 +116,14 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
         byte[] bytes = new byte[1024 * 8 + 10];
         Random().NextBytes(bytes);
-        Special.ByteBuffer src = Special.ByteBuffer.Wrap(bytes);
+        ByteBuffer src = ByteBuffer.Wrap(bytes);
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         src.Position = (offset);
         src.Limit = (offset + len);
         o.WriteBytes(src);
         AssertEquals(len, o.Size());
-        DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
+        JUnitAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
     public void TestLargeArrayAdd()
@@ -147,7 +145,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int len = bytes.Length - offset;
         o.WriteBytes(bytes, offset, len);
         AssertEquals(len, o.Size());
-        DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
+        JUnitAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
     public void TestWriteLongStringUnpairedHighSurrogateBeforePair()
@@ -191,7 +189,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
         ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
         o.CopyBytes(@in, len);
-        DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
+        JUnitAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
     public void TestCopyBytesOnDirectByteBuffer()
@@ -201,9 +199,9 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
-        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, Special.ByteBuffer.Allocate, ByteBuffersDataOutput.NO_REUSE);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffer.Allocate, ByteBuffersDataOutput.NO_REUSE);
         o.CopyBytes(@in, len);
-        DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
+        JUnitAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
     public void TestCopyBytesOver2GBOnHeap()
@@ -225,11 +223,11 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         int blockBits = 20;
         int blockSize = 1 << blockBits;
-        Special.ByteBuffer shared = direct ? Special.ByteBuffer.Allocate(blockSize) : Special.ByteBuffer.Wrap(new byte[blockSize]);
+        ByteBuffer shared = direct ? ByteBuffer.Allocate(blockSize) : ByteBuffer.Wrap(new byte[blockSize]);
 
         ByteBuffersDataOutput o = new ByteBuffersDataOutput(blockBits, blockBits, size =>
         {
-            Special.ByteBuffer block = shared.Duplicate();
+            ByteBuffer block = shared.Duplicate();
             block.Limit = size;
             return block;
         }, ByteBuffersDataOutput.NO_REUSE);
@@ -270,7 +268,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         dst.WriteBytes(new byte[100]);
-        foreach (Special.ByteBuffer bb in dst.ToBufferList())
+        foreach (ByteBuffer bb in dst.ToBufferList())
         {
             AssertTrue(bb.IsReadOnly);
         }
@@ -279,7 +277,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     public void TestToWritableBufferListReturnsOriginalBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-        foreach (Special.ByteBuffer bb in dst.ToWritableBufferList())
+        foreach (ByteBuffer bb in dst.ToWritableBufferList())
         {
             AssertTrue(!bb.IsReadOnly);
             // even the empty buffer should have a backing array.
@@ -287,7 +285,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
 
         dst.WriteBytes(new byte[100]);
-        foreach (Special.ByteBuffer bb in dst.ToWritableBufferList())
+        foreach (ByteBuffer bb in dst.ToWritableBufferList())
         {
             AssertTrue(!bb.IsReadOnly);
             // heap-based by default, so array should be there.
@@ -333,7 +331,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             return 0;
         }
 
-        IList<Special.ByteBuffer> buffers = @out.ToBufferList();
+        IList<ByteBuffer> buffers = @out.ToBufferList();
         return buffers.Stream().MapToLong(v => v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
 }

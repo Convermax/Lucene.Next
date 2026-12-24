@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Util;
 using Lucene.Util.Fst;
 using static Lucene.Analysis.Hunspell.Dictionary;
@@ -33,7 +30,7 @@ internal class GeneratingSuggester
 
     private IList<Weighted<Root<string>>> FindSimilarDictionaryEntries(string word, WordCase originalCase)
     {
-        Special.PriorityQueue<Weighted<Root<string>>> roots = new Special.PriorityQueue<Weighted<Root<string>>>(Comparator.ReverseOrder<Weighted<Root<string>>>());
+        JavaPriorityQueue<Weighted<Root<string>>> roots = new JavaPriorityQueue<Weighted<Root<string>>>(Comparator.ReverseOrder<Weighted<Root<string>>>());
         bool ignoreTitleCaseRoots = originalCase == WordCase.LOWER && !dictionary.HasLanguage("de");
         TrigramAutomaton automaton = new TrigramAutomaton(word);
         ProcessSuggestibleWords(Math.Max(1, word.Length - MAX_ROOT_LENGTH_DIFF), word.Length + MAX_ROOT_LENGTH_DIFF, ((entry) =>

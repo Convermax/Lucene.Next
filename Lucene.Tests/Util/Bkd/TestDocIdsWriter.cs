@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -45,7 +44,7 @@ public class TestDocIdsWriter : LuceneTestCase
                     docIDs[i] = TestUtil.NextInt(Random(), 0, (1 << bpv) - 1);
                 }
 
-                DummyArrays.Sort(docIDs);
+                Arrays.Sort(docIDs);
                 Test(dir, docIDs);
             }
         }

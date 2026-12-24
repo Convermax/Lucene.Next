@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Compound;
 
 public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase

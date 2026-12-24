@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search;
 
 internal sealed class BlockMaxConjunctionScorer : Scorer
@@ -16,8 +14,8 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     {
         this.scorers = scorersList.ToArray();
         // Sort scorer by cost
-        DummyArrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((s) => s.GetEnumerator().Cost())));
-        this.scorables = DummyArrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
+        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((s) => s.GetEnumerator().Cost())));
+        this.scorables = Arrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
         this.approximations = new DocIdSetIterator[scorers.Length];
         IList<TwoPhaseIterator> twoPhaseList = new List<TwoPhaseIterator>();
         for (int i = 0; i < scorers.Length; i++)
@@ -39,7 +37,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         }
 
         this.twoPhases = twoPhaseList.ToArray();
-        DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble<TwoPhaseIterator>(v => v.MatchCost()));
+        Arrays.Sort(this.twoPhases, Comparator.ComparingDouble<TwoPhaseIterator>(v => v.MatchCost()));
     }
 
     public override TwoPhaseIterator TwoPhaseIterator()
@@ -49,7 +47,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return null;
         }
 
-        float matchCost = (float)(DummyArrays.Stream(twoPhases).MapToDouble(v => v.MatchCost()).Sum());
+        float matchCost = (float)(Arrays.Stream(twoPhases).MapToDouble(v => v.MatchCost()).Sum());
         DocIdSetIterator approx = Approximation();
         return new AnonymousTwoPhaseIterator(approx, this, matchCost);
     }

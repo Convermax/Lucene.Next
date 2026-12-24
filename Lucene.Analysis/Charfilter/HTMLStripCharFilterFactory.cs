@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
 
 namespace Lucene.Analysis.Charfilter;
 

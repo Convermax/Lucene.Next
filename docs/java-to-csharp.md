@@ -10,10 +10,11 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `getFoo()`, `size()` | `GetFoo()`, `Count()` or `Count` |
 | `in`, `out`, `delegate` | `@in`, `@out`, `@delegate` |
 | An anonymous class | A nested `Anonymous<Base>` that gets the outer instance as `pclass` |
-| JDK and JUnit classes | Stand-ins in `Dummy/` and `Dummy.Test/`, in the namespaces `J2N`, `System` and `Special` |
+| JDK and JUnit classes | On the port `Lucene.Support/` and `Lucene.TestSupport/`, in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`). On `main` `Dummy/` and `Dummy.Test/`, in the namespaces `J2N`, `System` and `Special` |
+| `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore`. On `main` `DummySystem`, `DummyArrays` and so on |
 | `System.getProperty("tests.locale")` | The environment variable of the same name, dots included |
 
-The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they differ. `Special.ByteBuffer.Allocate` is ours and hands out pooled memory; `J2N.IO.ByteBuffer.Allocate` is the package's and does not.
+On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they differ: `Special.ByteBuffer.Allocate` is ours and hands out pooled memory, `J2N.IO.ByteBuffer.Allocate` is the package's and does not. The port does without the package.
 
 ## Where the translation goes wrong
 
@@ -60,12 +61,12 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `Float.MIN_VALUE`, `Double.MIN_VALUE` (smallest positive) | `float.MinValue`, `double.MinValue` (most negative) | `float.Epsilon`, `double.Epsilon` |
 | `Integer.toUnsignedLong(i)` | `(long)(ulong)i`, which keeps the sign | `(long)(uint)i` |
 | `Math.round(x)` | `Math.Round(x)`, which rounds a half to the even neighbour | `MathUtils.Round(x)`, so far on the port only |
-| `Double.compare(a, b)`, `Float.compare`, `Arrays.sort(doubles)` | `a.CompareTo(b)`, `Array.Sort`: NaN comes first instead of last, and -0.0 equals 0.0 | `DoubleUtils.Compare`, `FloatUtils.Compare` and `DummyArrays.Sort`, so far on the port only. Harmless as long as neither occurs |
+| `Double.compare(a, b)`, `Float.compare`, `Arrays.sort(doubles)` | `a.CompareTo(b)`, `Array.Sort`: NaN comes first instead of last, and -0.0 equals 0.0 | `DoubleUtils.Compare`, `FloatUtils.Compare` and `Arrays.Sort`, so far on the port only. Harmless as long as neither occurs |
 | `x == 0x80000000` of an `int` | The same. The literal is unsigned in C#, so it is never equal | `x == int.MinValue` |
 | `Integer`, `Long`, `Double` that may be null | `int`, `long`, `double` | `int?`, `long?`, `double?` |
 | `x != null` where `x` became a value type, or a `T` that may be one | The same, always true: `default` of a number is 0, not null | A nullable type, or a separate answer for "none". The compiler reports the first kind as CS0472 |
 | `atomicLong != null` | `!=` of `AtomicInt64`, which reads the value and crashes on null | `is not null` |
-| `AtomicReference<X>` where `X` is an interface | The same type of J2N, whose static constructor cannot create an interface and throws on first use | An array of one element, or `Volatile` on a field |
+| `AtomicReference<X>` where `X` is an interface | On `main` the same type of J2N, whose static constructor cannot create an interface and throws on first use | An array of one element, or `Volatile` on a field. On the port our own type, which takes it |
 | `ByteBuffer.allocate(n)` | A pooled array: longer than `n`, and not zeroed | `buffer.Capacity` for the length, never `buffer.Array.Length`; `ByteBuffer.Wrap(new byte[n])` where the array itself is kept |
 
 ### Text
@@ -99,19 +100,21 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | `while (it.hasNext()) { x = it.next(); }` | `while (it.MoveNext()) { x = it.Next(); }`. Our `Next()` moves on as well, so every second element is skipped | `it.Current`. `find-silent-defects` lists them |
 | `iterator.remove()` | Commented out | A loop that removes from the collection itself |
 | `list.remove(i)`, `iterator.remove()` on a list | `Remove(object)`, which looks for an equal element and may find none | `RemoveAt(i)` |
-| `Collections.synchronizedX`, `CopyOnWriteArrayX` | Plain collections | The stand-ins of that name in `Dummy/`: they lock per call and enumerate a copy |
+| `Collections.synchronizedX`, `CopyOnWriteArrayX` | Plain collections | The stand-ins of that name: they lock per call and enumerate a copy |
 | `new ArrayList<>(concurrentMap.keySet())` | `ToList` or `ToArray` over an interface: they ask for the count, then copy, and fail when it grows in between | The copy the collection makes itself, `ConcurrentDictionary.Keys` or `.ToArray()`, or a copy under the lock |
 | `Collections.unmodifiableMap(m)`, `Map.of(...)` | The map itself, which a caller can change | `Collections.UnmodifiableMap(m)` |
 | `list.sort(comparator)` | `List.Sort`, which is not stable | A stable sort where equal elements can be told apart |
 
 ## Stand-ins
 
-`Dummy/` implements only what the ported code calls, and its members come in three kinds: ported ones; ones that throw `NotImplementedException`, which means not ported, not unsupported; and ones that **do less than Java without a word**. The worst bugs were of the third kind: `FileChannel.Force` never reached the disk, `NanoTime` counted milliseconds, `SynchronizedSet` did not lock, a weak set kept its items for good. No test complained. So when ported code starts to use a stand-in, read it, and when the C# reads like the Java and still misbehaves, look at the stand-ins it calls.
+`Lucene.Support/`, on `main` `Dummy/`, implements only what the ported code calls, and its members come in three kinds: ported ones; ones that throw `NotImplementedException`, which means not ported, not unsupported; and ones that **do less than Java without a word**. The worst bugs were of the third kind: `FileChannel.Force` never reached the disk, `NanoTime` counted milliseconds, `SynchronizedSet` did not lock, a weak set kept its items for good. No test complained. So when ported code starts to use a stand-in, read it, and when the C# reads like the Java and still misbehaves, look at the stand-ins it calls.
 
 Known to do less, and accepted:
 
 - On `main`, `ThreadingUtils.HoldsLock` returns the answer its caller expects, so asserts about locks prove nothing. On the port it asks `Monitor.IsEntered`, and the suites show that the locks are where Java has them.
-- A thread that is interrupted in `Monitor.Wait` may come back without the lock: a fault of .NET 11.0.1, which 9 and 10 do not have. The `lock` statement around it then ends in a `SynchronizationLockException`. Our thread pool takes the lock again; `IndexWriter` and the others do not, so do not interrupt their threads.
+- A thread that is interrupted in `Monitor.Wait` may come back without the lock: a fault of .NET 11.0.1, which 9 and 10 do not have. The `lock` statement around it then ends in a `SynchronizationLockException`. Our thread pool takes the lock again; `IndexWriter` and the others do not, so do not interrupt their threads. `Thread.Join` has a fault of the same version: it goes on waiting when the interrupt came before it, and on Linux it cannot be interrupted at all.
+- `Character.IsLower` and `IsUpper` go by the category of the character. So ª, º, modifier letters, Roman numerals and circled letters are neither, and Java counts them. Lucene.Net 4.8 does the same. Everything else in `Character` agrees with Java 21 for every code point.
+- `LinkedHashMap` and `LinkedHashSet` are a plain `Dictionary` and `HashSet`: they keep the order as long as nothing is removed. Where something is, take `LinkedDictionary` (on the port).
 - On `main`, an exception that ends a `ThreadWrapper` is thrown again by `Join`, which Java does not do: the test runner there has no other way to see it. So a writer that closes while a merge fails throws, although everything is committed. On the port it is printed, as the JVM does it, or goes to the handler of the test runner.
 - `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
@@ -125,7 +128,7 @@ Known to do less, and accepted:
 - Asserts run where the program sets the switch `Lucene.Asserts`, which is to us what `-ea` is to Java: `Directory.Build.props` sets it for the tests and the check programs. The JIT drops the checks when it is off. To look for a fault in a running program, set it in its `runtimeconfig.template.json`, `"configProperties": { "Lucene.Asserts": true }`. On `main` asserts always run.
 - A failed assert throws `InvalidOperationException`. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.
-- Mapped files are read through pointers. Java makes a read of a closed arena throw; here it would end the process. So every thread notes which arena it reads (`Dummy/Stubs/MappedReads.cs`), and closing one waits for these reads before it unmaps the memory. Reach mapped memory only through `MemorySegment`.
+- Mapped files are read through pointers. Java makes a read of a closed arena throw; here it would end the process. So every thread notes which arena it reads (`Stubs/MappedReads.cs`), and closing one waits for these reads before it unmaps the memory. Reach mapped memory only through `MemorySegment`.
 - Two places keep memory that Java lets go, because clearing new memory costs more here. `TermVectorsConsumer` keeps its first blocks from one document to the next. Every clone of a mapped input has a `MemorySegment` of its own, because a segment remembers which thread reads it.
 - `Lucene/Internal/Vectorization/Simd*.cs` stand in for Java's Panama classes: `System.Numerics.Vector` for floats, on the port also instructions of x86 and ARM for bytes, four bits and quantization, with exactly the results of the scalar code. On `main` bytes use the scalar code.
 - `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.

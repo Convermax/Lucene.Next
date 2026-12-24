@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Search;
@@ -14,7 +13,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     {
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
         {
-            foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
+            foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 foreach (string value in values)
@@ -46,7 +45,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), null);
                 scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -113,7 +112,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
                 scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -172,7 +171,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
                 scorer.Score(new AnonymousLeafCollector2(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -202,7 +201,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     scorer.SetMinCompetitiveScore(MathUtils.NextUp(2 + 1));
                     break;
                 default:
-                    DummySystem.@out.Println(i);
+                    JavaSystem.@out.Println(i);
                     Fail();
                     break;
             }
@@ -222,7 +221,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), null);
                 scorer.Score(new AnonymousLeafCollector3(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -278,7 +277,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2, scorer3), null);
                 scorer.Score(new AnonymousLeafCollector4(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -339,7 +338,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2, scorer3), null);
                 scorer.Score(new AnonymousLeafCollector5(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -569,7 +568,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
                 // Doc 0: has A (score=2), filter matches
                 // Doc 1: has A+C (score=2+1=3), filter matches
                 // Doc 2: has C (score=1), filter matches
@@ -647,7 +646,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "A")));
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
                 // acceptDocs that excludes doc 1
                 Bits acceptDocs = new AnonymousBits1(numDocs);
                 bulkScorer.Score(new AnonymousLeafCollector8(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
@@ -716,14 +715,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         FakeScorer fox = new FakeScorer("fox");
         fox.cost = 900;
         fox.maxScore = 1.1F;
-        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, DummyArrays.AsList<Scorer>(the, quick, fox), null);
+        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, Arrays.AsList<Scorer>(the, quick, fox), null);
         the.docID = 4;
         the.maxScoreUpTo = 130;
         quick.docID = 4;
         quick.maxScoreUpTo = 999;
         fox.docID = 10;
         fox.maxScoreUpTo = 1200;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are essential
@@ -732,7 +731,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         // less than the minimum score of every clause
         scorer.scorable.minCompetitiveScore = 0.09F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are still essential
@@ -741,7 +740,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         // equal to the maximum score of `the`
         scorer.scorable.minCompetitiveScore = 0.1F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are still essential
@@ -750,7 +749,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         // gt than the minimum score of `the`
         scorer.scorable.minCompetitiveScore = 0.11F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the is non essential
@@ -760,7 +759,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(the, scorer.allScorers[0].scorer);
         // equal to the sum of the max scores of the and quick
         scorer.scorable.minCompetitiveScore = 1.1F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the is non essential
@@ -770,7 +769,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(the, scorer.allScorers[0].scorer);
         // greater than the sum of the max scores of the and quick
         scorer.scorable.minCompetitiveScore = 1.11F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -782,7 +781,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // equal to the sum of the max scores of the and fox
         scorer.scorable.minCompetitiveScore = 1.2F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -794,7 +793,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of the and fox
         scorer.scorable.minCompetitiveScore = 1.21F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -806,7 +805,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // equal to the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.1F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -818,7 +817,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.11F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -830,7 +829,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.11F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -842,7 +841,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // equal to the sum of the max scores of all terms
         scorer.scorable.minCompetitiveScore = 2.2F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -854,7 +853,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of all terms
         scorer.scorable.minCompetitiveScore = 2.21F;
-        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         // no possible match in this window
         AssertFalse(scorer.PartitionScorers());
@@ -914,7 +913,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
                 // Score with a max that allows a second inner window.
                 // After the first window, filter.doc = NO_MORE_DOCS (no filter matches >= 4096).
                 // Essential queue top is at INNER_WINDOW_SIZE + 4 (< max), triggering the bug

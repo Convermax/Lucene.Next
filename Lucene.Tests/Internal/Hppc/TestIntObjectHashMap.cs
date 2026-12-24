@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -39,8 +37,8 @@ public class TestIntObjectHashMap : LuceneTestCase
     private static void AssertSortedListEquals(int[] array, params int[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
-        DummyArrays.Sort(elements);
+        Arrays.Sort(array);
+        Arrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 
@@ -49,7 +47,7 @@ public class TestIntObjectHashMap : LuceneTestCase
     /// </summary>
     private static void AssertSortedListEquals(IList<object> array, params object[] elements)
     {
-        DummyAssert.AssertEquals(DummyArrays.AsList(elements), array.Stream().Sorted().ToList());
+        JUnitAssert.AssertEquals(Arrays.AsList(elements), array.Stream().Sorted().ToList());
     }
 
     private readonly int value0 = Vcast(0);

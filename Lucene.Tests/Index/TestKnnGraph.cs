@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene104;
@@ -361,8 +360,8 @@ public class TestKnnGraph : LuceneTestCase
         AssertEquals(results.ToString(), expected.Length, results.scoreDocs.Length);
         for (int i = expected.Length - 1; i >= 0; i--)
         {
-            AssertEquals("doc mismatch at idx: " + i + " results: " + DummyArrays.ToString(results.scoreDocs), expected[i], results.scoreDocs[i].doc);
-            AssertEquals("score mismatch at idx: " + i + " results: " + DummyArrays.ToString(results.scoreDocs), expectedScores[i], results.scoreDocs[i].score, 0.01F);
+            AssertEquals("doc mismatch at idx: " + i + " results: " + Arrays.ToString(results.scoreDocs), expected[i], results.scoreDocs[i].doc);
+            AssertEquals("score mismatch at idx: " + i + " results: " + Arrays.ToString(results.scoreDocs), expectedScores[i], results.scoreDocs[i].score, 0.01F);
         }
     }
 
@@ -429,7 +428,7 @@ public class TestKnnGraph : LuceneTestCase
                     int id = int.Parse(storedFields.Document(i)["id"]);
                     // documents with KnnGraphValues have the expected vectors
                     float[] scratch = vectorValues.VectorValue(iterator.Index());
-                    AssertArrayEquals("vector did not match for doc " + i + ", id=" + id + ": " + DummyArrays.ToString(scratch), values[id], scratch, 0);
+                    AssertArrayEquals("vector did not match for doc " + i + ", id=" + id + ": " + Arrays.ToString(scratch), values[id], scratch, 0);
                     numDocsWithVectors++;
                 }
 
@@ -477,7 +476,7 @@ public class TestKnnGraph : LuceneTestCase
                         else
                         {
                             int[] friendsCopy = new int[friends.Count];
-                            DummyArrays.SetAll(friendsCopy, (i) => friends[i]);
+                            Arrays.SetAll(friendsCopy, (i) => friends[i]);
                             graphOnLevel[node] = friendsCopy;
                         }
 

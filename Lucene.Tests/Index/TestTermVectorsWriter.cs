@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Search;
@@ -7,7 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Index;
 

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -174,7 +173,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println(s);
+            JavaSystem.@out.Println(s);
         }
     }
 }

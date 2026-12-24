@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
 using Lucene.Document;
@@ -647,7 +646,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             mappedA[i] = offset[arr[i]];
         }
 
-        DummyArrays.Sort(mappedA);
+        Arrays.Sort(mappedA);
         return mappedA;
     }
 
@@ -952,11 +951,11 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     private void AssertLevel0Neighbors(OnHeapHnswGraph graph, int node, params int[] expected)
     {
-        DummyArrays.Sort(expected);
+        Arrays.Sort(expected);
         NeighborArray nn = graph.GetNeighbors(0, node);
         int[] actual = ArrayUtil.CopyOfSubArray(nn.Nodes(), 0, nn.Size());
-        DummyArrays.Sort(actual);
-        AssertArrayEquals("expected: " + DummyArrays.ToString(expected) + " actual: " + DummyArrays.ToString(actual), expected, actual);
+        Arrays.Sort(actual);
+        AssertArrayEquals("expected: " + Arrays.ToString(expected) + " actual: " + Arrays.ToString(actual), expected, actual);
     }
 
     public virtual void TestRandom()
@@ -1011,7 +1010,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
 
         double overlap = totalMatches / (double)((100 * topK));
-        DummySystem.@out.Println("overlap=" + overlap + " totalMatches=" + totalMatches);
+        JavaSystem.@out.Println("overlap=" + overlap + " totalMatches=" + totalMatches);
         AssertTrue("overlap=" + overlap, overlap > 0.9);
     }
 
@@ -1221,7 +1220,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     public virtual void TestConcurrentMergeScoresAboutAsManyVectorsAsSerialMerge()
     {
         int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 1500, 2000), TestUtil.NextInt(Random(), 1000, 1500), TestUtil.NextInt(Random(), 500, 1000) };
-        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        IList<T> vectors = RandomVectors(Arrays.Stream(segmentSizes).Sum());
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             BuildMergeIndex(dir, vectors, segmentSizes, Set.Of<int>());
@@ -1232,7 +1231,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 string message = String.Format(Locale.ROOT, "serial merge scored {0} vectors, concurrent merge scored {1}", serial.scoreCount, concurrent.scoreCount);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(message);
+                    JavaSystem.@out.Println(message);
                 }
 
                 AssertTrue(message, concurrent.scoreCount < serial.scoreCount * 1.25);
@@ -1247,7 +1246,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     public virtual void TestConcurrentMergeWithOneWorkerBuildsSameGraphAsSerialMerge()
     {
         int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 500, 1000), TestUtil.NextInt(Random(), 200, 500), TestUtil.NextInt(Random(), 50, 200) };
-        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        IList<T> vectors = RandomVectors(Arrays.Stream(segmentSizes).Sum());
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             BuildMergeIndex(dir, vectors, segmentSizes, Set.Of<int>());
@@ -1271,7 +1270,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     public virtual void TestConcurrentMergeRecallComparableToSerialMerge()
     {
         int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 1000, 1500), TestUtil.NextInt(Random(), 500, 1000), TestUtil.NextInt(Random(), 200, 500), TestUtil.NextInt(Random(), 50, 200) };
-        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        IList<T> vectors = RandomVectors(Arrays.Stream(segmentSizes).Sum());
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             BuildMergeIndex(dir, vectors, segmentSizes, Set.Of<int>());
@@ -1293,7 +1292,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     public virtual void TestConcurrentMergeRecallWithDeletesInBaseGraph()
     {
         int[] segmentSizes = new int[] { TestUtil.NextInt(Random(), 1500, 2000), TestUtil.NextInt(Random(), 500, 800), TestUtil.NextInt(Random(), 200, 400) };
-        IList<T> vectors = RandomVectors(DummyArrays.Stream(segmentSizes).Sum());
+        IList<T> vectors = RandomVectors(Arrays.Stream(segmentSizes).Sum());
         // a fifth of the largest segment: few enough for it to stay the base graph
         HashSet<int> deleted = new HashSet<int>();
         while (deleted.Count < segmentSizes[0] / 5)
@@ -1324,7 +1323,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         string message = String.Format(Locale.ROOT, "{0} {1}: serial recall {2:F3}, concurrent recall {3:F3}", GetVectorEncoding(), similarityFunction, serialRecall, concurrentRecall);
         if (VERBOSE)
         {
-            DummySystem.@out.Println(message);
+            JavaSystem.@out.Println(message);
         }
 
         AssertTrue(message, concurrentRecall > 0.8);
@@ -1622,8 +1621,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     private int ComputeOverlap(int[] a, int[] b)
     {
-        DummyArrays.Sort(a);
-        DummyArrays.Sort(b);
+        Arrays.Sort(a);
+        Arrays.Sort(b);
         int overlap = 0;
         for (int i = 0, j = 0; i < a.Length && j < b.Length;)
         {

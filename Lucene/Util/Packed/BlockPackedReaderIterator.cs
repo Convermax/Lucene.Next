@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using static Lucene.Util.BitUtil;
 using static Lucene.Util.Packed.AbstractBlockPackedWriter;
@@ -205,7 +204,7 @@ public sealed class BlockPackedReaderIterator
             throw new InvalidOperationException("minEquals0||minValue!=0");
         if (bitsPerValue == 0)
         {
-            DummyArrays.Fill(values, minValue);
+            Arrays.Fill(values, minValue);
         }
         else
         {

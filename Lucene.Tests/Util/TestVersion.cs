@@ -1,6 +1,4 @@
 using System.Reflection;
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -210,7 +208,7 @@ public class TestVersion : LuceneTestCase
     public virtual void TestLatestVersionCommonBuild()
     {
         // common-build.xml sets 'tests.LUCENE_VERSION', if not, we skip this test!
-        string commonBuildVersion = DummySystem.GetProperty("tests.LUCENE_VERSION");
+        string commonBuildVersion = JavaSystem.GetProperty("tests.LUCENE_VERSION");
         AssumeTrue("Null 'tests.LUCENE_VERSION' test property. You should run the tests with the official Lucene build file", commonBuildVersion != null);
         AssertEquals("Version.LATEST does not match the one given in tests.LUCENE_VERSION property", Version.LATEST.ToString(), commonBuildVersion);
     }

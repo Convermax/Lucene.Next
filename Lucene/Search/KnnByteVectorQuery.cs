@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Util;
@@ -108,12 +107,12 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
         if (base.Equals(o) == false)
             return false;
         KnnByteVectorQuery that = (KnnByteVectorQuery)(o);
-        return DummyArrays.Equals(target, that.target);
+        return Arrays.Equals(target, that.target);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(base.GetHashCode(), DummyArrays.GetHashCode(target));
+        return Objects.Hash(base.GetHashCode(), Arrays.GetHashCode(target));
     }
 
     /// <summary>

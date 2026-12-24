@@ -1,9 +1,4 @@
 using Lucene.Codecs;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -17,7 +12,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -33,7 +28,7 @@ public class TestCodecReported : WithNestedTests
         public virtual void TestDummy()
         {
             codecName = Codec.GetDefault().GetName();
-            DummyAssert.Fail();
+            JUnitAssert.Fail();
         }
     }
 
@@ -41,7 +36,7 @@ public class TestCodecReported : WithNestedTests
     public virtual void TestCorrectCodecReported()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));
-        DummyAssert.AssertEquals(1, r.GetFailureCount());
-        DummyAssert.AssertTrue(base.GetSysErr(), base.GetSysErr().Contains("codec=" + Nested1.codecName));
+        JUnitAssert.AssertEquals(1, r.GetFailureCount());
+        JUnitAssert.AssertTrue(base.GetSysErr(), base.GetSysErr().Contains("codec=" + Nested1.codecName));
     }
 }

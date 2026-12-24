@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util;
@@ -41,7 +40,7 @@ public sealed class LSBRadixSorter
 
     private static bool Sort(int[] array, int len, int[] histogram, int shift, int[] dest)
     {
-        DummyArrays.Fill(histogram, 0);
+        Arrays.Fill(histogram, 0);
         BuildHistogram(array, len, histogram, shift);
         if (histogram[0] == len)
         {

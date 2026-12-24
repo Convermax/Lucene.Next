@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Intervals;
 
 internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
@@ -7,7 +5,7 @@ internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
     internal readonly IntervalIterator a;
     internal readonly IntervalIterator b;
     internal bool bpos;
-    protected FilteringIntervalIterator(IntervalIterator a, IntervalIterator b) : base(DummyArrays.AsList(a, b))
+    protected FilteringIntervalIterator(IntervalIterator a, IntervalIterator b) : base(Arrays.AsList(a, b))
     {
         this.a = a;
         this.b = b;

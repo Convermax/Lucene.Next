@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Geo;
 
@@ -188,9 +187,9 @@ public sealed class Polygon : LatLonGeometry
     {
         int prime = 31;
         int result = 1;
-        result = prime * result + DummyArrays.GetHashCode(holes);
-        result = prime * result + DummyArrays.GetHashCode(polyLats);
-        result = prime * result + DummyArrays.GetHashCode(polyLons);
+        result = prime * result + Arrays.GetHashCode(holes);
+        result = prime * result + Arrays.GetHashCode(polyLats);
+        result = prime * result + Arrays.GetHashCode(polyLons);
         return result;
     }
 
@@ -203,11 +202,11 @@ public sealed class Polygon : LatLonGeometry
         if (GetType() != obj.GetType())
             return false;
         Polygon other = (Polygon)(obj);
-        if (!DummyArrays.Equals(holes, other.holes))
+        if (!Arrays.Equals(holes, other.holes))
             return false;
-        if (!DummyArrays.Equals(polyLats, other.polyLats))
+        if (!Arrays.Equals(polyLats, other.polyLats))
             return false;
-        if (!DummyArrays.Equals(polyLons, other.polyLons))
+        if (!Arrays.Equals(polyLons, other.polyLons))
             return false;
         return true;
     }
@@ -224,7 +223,7 @@ public sealed class Polygon : LatLonGeometry
         if (holes.Length > 0)
         {
             sb.Append(", holes=");
-            sb.Append(DummyArrays.ToString(holes));
+            sb.Append(Arrays.ToString(holes));
         }
 
         return sb.ToString();

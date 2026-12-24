@@ -1,5 +1,4 @@
 using System.Reflection;
-using J2N;
 using Lucene.Analysis.Boost;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Th;

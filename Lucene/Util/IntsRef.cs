@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -90,7 +89,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
 
     public bool IntsEquals(IntsRef other)
     {
-        return DummyArrays.Equals(this.ints, this.offset, this.offset + this.length, other.ints, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.ints, this.offset, this.offset + this.length, other.ints, other.offset, other.offset + other.length);
     }
 
     /// <summary>
@@ -98,7 +97,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public int CompareTo(IntsRef other)
     {
-        return DummyArrays.Compare(this.ints, this.offset, this.offset + this.length, other.ints, other.offset, other.offset + other.length);
+        return Arrays.Compare(this.ints, this.offset, this.offset + this.length, other.ints, other.offset, other.offset + other.length);
     }
 
     public override string ToString()

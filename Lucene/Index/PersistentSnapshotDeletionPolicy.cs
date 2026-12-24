@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Util;

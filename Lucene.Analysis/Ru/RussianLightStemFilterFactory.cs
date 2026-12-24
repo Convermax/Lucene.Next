@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Ru;
 
 public class RussianLightStemFilterFactory : TokenFilterFactory

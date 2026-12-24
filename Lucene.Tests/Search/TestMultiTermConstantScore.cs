@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
@@ -18,7 +17,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     internal static IndexReader reader;
     public static void AssertEquals(string m, int e, int a)
     {
-        DummyAssert.AssertEquals(m, e, a);
+        JUnitAssert.AssertEquals(m, e, a);
     }
 
     public TestMultiTermConstantScore()
@@ -74,7 +73,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         TermRangeQuery query = TermRangeQuery.NewStringRange(f, l, h, il, ih, method);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: query=" + query + " method=" + method);
+            JavaSystem.@out.Println("TEST: query=" + query + " method=" + method);
         }
 
         return query;
@@ -212,7 +211,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         IndexSearcher search = NewSearcher(reader);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: reader=" + reader);
+            JavaSystem.@out.Println("TEST: reader=" + reader);
         }
 
         int medId = ((maxId - minId) / 2);

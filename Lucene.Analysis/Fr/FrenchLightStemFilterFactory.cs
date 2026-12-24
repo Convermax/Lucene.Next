@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Fr;
 
 public class FrenchLightStemFilterFactory : TokenFilterFactory

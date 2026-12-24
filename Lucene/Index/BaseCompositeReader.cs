@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
-
 namespace Lucene.Index;
 
 public abstract class BaseCompositeReader<R> : CompositeReader
@@ -34,12 +31,12 @@ public abstract class BaseCompositeReader<R> : CompositeReader
     {
         if (subReadersSorter != null)
         {
-            DummyArrays.Sort(subReaders, subReadersSorter);
+            Arrays.Sort(subReaders, subReadersSorter);
         }
 
         this.subReaders = subReaders;
         this.subReadersSorter = subReadersSorter;
-        this.subReadersList = Collections.UnmodifiableList(DummyArrays.AsList<R>(subReaders));
+        this.subReadersList = Collections.UnmodifiableList(Arrays.AsList<R>(subReaders));
         // build starts array
         starts = new int[subReaders.Length + 1];
         long maxDoc = 0;
@@ -57,7 +54,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             {
                 // A single index has too many documents and it is corrupt (IndexWriter prevents this as of
                 // LUCENE-6299)
-                throw new Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, DummyArrays.ToString(subReaders));
+                throw new Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, Arrays.ToString(subReaders));
             }
             else
             {

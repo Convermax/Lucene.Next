@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -241,7 +240,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         Analyzer analyzer = new ClassicAnalyzer();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
-        DummyArrays.Fill(chars, 'x');
+        Arrays.Fill(chars, 'x');
         Lucene.Document.Document doc = new Lucene.Document.Document();
         string bigTerm = new string(chars);
         // This produces a too-long term:

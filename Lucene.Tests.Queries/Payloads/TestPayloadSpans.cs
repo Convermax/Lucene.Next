@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -314,7 +313,7 @@ public class TestPayloadSpans : LuceneTestCase
         {
             foreach (string payload in payloadSet)
             {
-                DummySystem.@out.Println("match:" + payload);
+                JavaSystem.@out.Println("match:" + payload);
             }
         }
 
@@ -411,7 +410,7 @@ public class TestPayloadSpans : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\nSpans Dump --");
+                    JavaSystem.@out.Println("\nSpans Dump --");
                 }
 
                 collector.Reset();

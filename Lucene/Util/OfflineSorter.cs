@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Store;
 
@@ -32,7 +30,7 @@ public class OfflineSorter
     private readonly int valueLength;
     private readonly string tempFileNamePrefix;
     private readonly ExecutorService exec;
-    private readonly Semaphore partitionsInRAM;
+    private readonly Support.Semaphore partitionsInRAM;
     /// <summary>
     /// A bit more descriptive unit for constructors.
     /// </summary>
@@ -213,7 +211,7 @@ public class OfflineSorter
             maxPartitionsInRAM = 1;
         }
 
-        this.partitionsInRAM = new Semaphore(maxPartitionsInRAM, maxPartitionsInRAM);
+        this.partitionsInRAM = new Support.Semaphore(maxPartitionsInRAM);
         if (ramBufferSize.bytes < ABSOLUTE_MIN_SORT_BUFFER_SIZE)
         {
             throw new ArgumentException(MIN_BUFFER_SIZE_MSG + ": " + ramBufferSize.bytes);
@@ -260,7 +258,7 @@ public class OfflineSorter
     public virtual string Sort(string inputFileName)
     {
         sortInfo = new Lucene.Util.OfflineSorter.SortInfo(this);
-        long startMS = DummySystem.CurrentTimeMillis();
+        long startMS = JavaSystem.CurrentTimeMillis();
         IList<Future<Partition>> segments = new List<Future<Partition>>();
         int[] levelCounts = new int[1];
         // So we can remove any partially written temp files on exception:
@@ -337,7 +335,7 @@ public class OfflineSorter
                 // exception:
                 if (Asserts.Enabled && !(trackingDir.GetCreatedFiles().Count == 1 && trackingDir.GetCreatedFiles().Contains(result)))
                     throw new InvalidOperationException("trackingDir.GetCreatedFiles().Count==1&&trackingDir.GetCreatedFiles().Contains(result)");
-                sortInfo.totalTimeMS = DummySystem.CurrentTimeMillis() - startMS;
+                sortInfo.totalTimeMS = JavaSystem.CurrentTimeMillis() - startMS;
                 CodecUtil.CheckFooter(@is.@in);
                 return result;
             }
@@ -432,7 +430,7 @@ public class OfflineSorter
 
         try
         {
-            long start = DummySystem.CurrentTimeMillis();
+            long start = JavaSystem.CurrentTimeMillis();
             SortableBytesRefArray buffer;
             bool exhausted = false;
             if (valueLength != -1)
@@ -493,7 +491,7 @@ public class OfflineSorter
                 }
             }
 
-            sortInfo.readTimeMS += DummySystem.CurrentTimeMillis() - start;
+            sortInfo.readTimeMS += JavaSystem.CurrentTimeMillis() - start;
             return new Partition(buffer, exhausted);
         }
         catch (Exception t)
@@ -683,9 +681,9 @@ public class OfflineSorter
                 using (ByteSequencesWriter @out = this.pclass.GetWriter(tempFile, part.buffer.Size()))
                 {
                     BytesRef spare;
-                    long startMS = DummySystem.CurrentTimeMillis();
+                    long startMS = JavaSystem.CurrentTimeMillis();
                     BytesRefIterator iter = part.buffer.GetEnumerator(this.pclass.comparator);
-                    this.pclass.sortInfo.sortTimeMS.AddAndGet(DummySystem.CurrentTimeMillis() - startMS);
+                    this.pclass.sortInfo.sortTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
                     int count = 0;
                     while ((spare = iter.Next()) != null)
                     {
@@ -755,7 +753,7 @@ public class OfflineSorter
             PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>(((ft) => ft.current), this.pclass.comparator));
             Lucene.Util.OfflineSorter.ByteSequencesReader[] streams = new Lucene.Util.OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
-            long startMS = DummySystem.CurrentTimeMillis();
+            long startMS = JavaSystem.CurrentTimeMillis();
             try
             {
                 using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT), totalCount))
@@ -814,7 +812,7 @@ public class OfflineSorter
                         CodecUtil.CheckFooter(reader.@in);
                     }
 
-                    this.pclass.sortInfo.mergeTimeMS.AddAndGet(DummySystem.CurrentTimeMillis() - startMS);
+                    this.pclass.sortInfo.mergeTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
                 }
             }
             finally

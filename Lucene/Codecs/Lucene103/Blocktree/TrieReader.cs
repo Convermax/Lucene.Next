@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;

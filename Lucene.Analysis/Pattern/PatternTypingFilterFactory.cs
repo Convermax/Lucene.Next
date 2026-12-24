@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Util;
 using static Lucene.Analysis.Pattern.PatternTypingFilter;
 

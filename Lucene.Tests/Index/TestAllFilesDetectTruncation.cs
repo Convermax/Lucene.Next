@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Store;
@@ -61,7 +60,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             long number = Random().NextInt(10);
             pointNumber.SetLongValue(number);
             dvNumber.SetLongValue(number);
-            DummyArrays.Fill(vector.VectorValue(), i % 4);
+            Arrays.Fill(vector.VectorValue(), i % 4);
             riw.AddDocument(doc);
         }
 
@@ -98,7 +97,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                 throw new InvalidOperationException("victimLength>0");
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
+                JavaSystem.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
             }
 
             foreach (string name in dir.ListAll())

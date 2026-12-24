@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Xunit;
 using static Lucene.Tests.Util.LuceneTestCase;
 
@@ -93,8 +91,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             throw new System.IO.IOException(nameof(UnsupportedEncodingException), e);
         }
 
-        DummySystem.SetOut(capturedSystemOut);
-        DummySystem.SetErr(capturedSystemErr);
+        JavaSystem.SetOut(capturedSystemOut);
+        JavaSystem.SetErr(capturedSystemErr);
     }
 
     /// <summary>
@@ -284,14 +282,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     public static void CheckCaptureStreams()
     {
         // Make sure we still hold the right references to wrapper streams.
-        if (DummySystem.@out != capturedSystemOut)
+        if (JavaSystem.@out != capturedSystemOut)
         {
-            throw new InvalidOperationException("Something has changed System.out to: " + DummySystem.@out.GetType().GetName());
+            throw new InvalidOperationException("Something has changed System.out to: " + JavaSystem.@out.GetType().GetName());
         }
 
-        if (DummySystem.err != capturedSystemErr)
+        if (JavaSystem.err != capturedSystemErr)
         {
-            throw new InvalidOperationException("Something has changed DummySystem.err to: " + DummySystem.err.GetType().GetName());
+            throw new InvalidOperationException("Something has changed JavaSystem.err to: " + JavaSystem.err.GetType().GetName());
         }
     }
 
@@ -316,7 +314,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// </summary>
     private static bool IsRepeatingTestCases()
     {
-        return DummySystem.SystemPropertyAsInt(DummySystem.SYSPROP_ITERATIONS(), 1) > 1;
+        return JavaSystem.SystemPropertyAsInt(JavaSystem.SYSPROP_ITERATIONS(), 1) > 1;
     }
 
     /// <summary>

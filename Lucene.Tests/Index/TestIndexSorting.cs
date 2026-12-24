@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Codecs;
@@ -10,7 +8,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
@@ -2289,7 +2287,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc1.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc1);
         w.AddDocument(new Lucene.Document.Document());
-        IList<Sort> indexSorts = DummyArrays.AsList(null, new Sort(new SortField("bar", SortField.Type.LONG)));
+        IList<Sort> indexSorts = Arrays.AsList(null, new Sort(new SortField("bar", SortField.Type.LONG)));
         foreach (Sort sort in indexSorts)
         {
             Lucene.Store.Directory dir2 = NewDirectory();
@@ -2577,7 +2575,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc1.SetMergePolicy(NewLogMergePolicy());
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now index pre-sorted");
+            JavaSystem.@out.Println("TEST: now index pre-sorted");
         }
 
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
@@ -2598,7 +2596,7 @@ public class TestIndexSorting : LuceneTestCase
         Collections.Shuffle(docs, Random());
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now index with index-time sorting");
+            JavaSystem.@out.Println("TEST: now index with index-time sorting");
         }
 
         RandomIndexWriter w2 = new RandomIndexWriter(random2, dir2, iwc2);
@@ -2618,7 +2616,7 @@ public class TestIndexSorting : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now force merge");
+            JavaSystem.@out.Println("TEST: now force merge");
         }
 
         w2.ForceMerge(1);
@@ -2626,7 +2624,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.DirectoryReader r2 = w2.GetReader();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
+            JavaSystem.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
         }
 
         AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().sort);
@@ -2728,7 +2726,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort sort = RandomSort();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
+            JavaSystem.@out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
         }
 
         // no index sorting, all search-time sorting:
@@ -2748,13 +2746,13 @@ public class TestIndexSorting : LuceneTestCase
             docs.Add(docValues);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: doc id=" + id);
-                DummySystem.@out.Println("  int=" + docValues.intValue);
-                DummySystem.@out.Println("  long=" + docValues.longValue);
-                DummySystem.@out.Println("  float=" + docValues.floatValue);
-                DummySystem.@out.Println("  double=" + docValues.doubleValue);
-                DummySystem.@out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
-                DummySystem.@out.Println("  mvf=" + DummyArrays.ToString(docValues.floatValues));
+                JavaSystem.@out.Println("TEST: doc id=" + id);
+                JavaSystem.@out.Println("  int=" + docValues.intValue);
+                JavaSystem.@out.Println("  long=" + docValues.longValue);
+                JavaSystem.@out.Println("  float=" + docValues.floatValue);
+                JavaSystem.@out.Println("  double=" + docValues.doubleValue);
+                JavaSystem.@out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
+                JavaSystem.@out.Println("  mvf=" + Arrays.ToString(docValues.floatValues));
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2811,7 +2809,7 @@ public class TestIndexSorting : LuceneTestCase
             int maxSegmentCount = TestUtil.NextInt(Random(), 1, 5);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
+                JavaSystem.@out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
             }
 
             w2.ForceMerge(maxSegmentCount);
@@ -2824,23 +2822,23 @@ public class TestIndexSorting : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
+                JavaSystem.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
             }
 
             TopDocs hits1 = s1.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, int.MaxValue));
             TopDocs hits2 = s2.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, 1));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
+                JavaSystem.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
                 foreach (ScoreDoc scoreDoc in hits1.scoreDocs)
                 {
-                    DummySystem.@out.Println("    " + scoreDoc.doc);
+                    JavaSystem.@out.Println("    " + scoreDoc.doc);
                 }
 
-                DummySystem.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
+                JavaSystem.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
                 foreach (ScoreDoc scoreDoc in hits2.scoreDocs)
                 {
-                    DummySystem.@out.Println("    " + scoreDoc.doc);
+                    JavaSystem.@out.Println("    " + scoreDoc.doc);
                 }
             }
 
@@ -3411,7 +3409,7 @@ public class TestIndexSorting : LuceneTestCase
             {
                 ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                 {
-                    writer.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document()));
+                    writer.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document()));
                 }));
                 AssertEquals("a parent field must be set in order to use document blocks with index sorting; see IndexWriterConfig#setParentField", ex.GetMessage());
             }
@@ -3429,13 +3427,13 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                IList<Action> runnabels = DummyArrays.AsList((() =>
+                IList<Action> runnabels = Arrays.AsList((() =>
                 {
                     ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
-                        writer.AddDocuments(DummyArrays.AsList(doc, new Lucene.Document.Document()));
+                        writer.AddDocuments(Arrays.AsList(doc, new Lucene.Document.Document()));
                     }));
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }), (() =>
@@ -3444,7 +3442,7 @@ public class TestIndexSorting : LuceneTestCase
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
-                        writer.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), doc));
+                        writer.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), doc));
                     }));
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }));
@@ -3498,7 +3496,7 @@ public class TestIndexSorting : LuceneTestCase
                     parent.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     parent.Add(new NumericDocValuesField("id", i));
                     parent.Add(new NumericDocValuesField("foo", Random().NextInt()));
-                    w.AddDocuments(DummyArrays.AsList(child1, child2, parent));
+                    w.AddDocuments(Arrays.AsList(child1, child2, parent));
                     if (Rarely())
                     {
                         w.Commit();

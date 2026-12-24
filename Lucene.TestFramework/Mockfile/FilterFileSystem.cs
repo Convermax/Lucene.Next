@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Mockfile;
 
 public class FilterFileSystem : FileSystem
@@ -74,7 +72,7 @@ public class FilterFileSystem : FileSystem
         });
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<FileSystemInfo>, IEnumerator<FileSystemInfo>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<FileSystemInfo>, IEnumerator<FileSystemInfo>
     {
         public override bool HasNext()
         {
@@ -110,7 +108,7 @@ public class FilterFileSystem : FileSystem
         });
     }
 
-    private sealed class AnonymousIEnumerator1 : Java2CSAdapterIterator<FileStore>, IEnumerator<FileStore>
+    private sealed class AnonymousIEnumerator1 : JavaIteratorAdapter<FileStore>, IEnumerator<FileStore>
     {
         public override bool HasNext()
         {

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Search.Similarities;
@@ -88,7 +87,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestDMQHit()
     {
-        Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit"))), 0);
+        Query query = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("test", "hit"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -97,7 +96,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestDMQHitOrMiss()
     {
-        Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("test", "miss"))), 0);
+        Query query = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("test", "miss"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -106,7 +105,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestDMQHitOrEmpty()
     {
-        Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("empty", "miss"))), 0);
+        Query query = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("empty", "miss"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);

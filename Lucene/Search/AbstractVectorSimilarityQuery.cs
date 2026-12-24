@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Util;
@@ -261,7 +260,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             // Sort in ascending order of docid
-            DummyArrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+            Arrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
             float[] cachedScore = new float[1];
             DocIdSetIterator iterator = new AnonymousDocIdSetIterator(scoreDocs, boost, cachedScore);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
@@ -295,7 +294,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             public override int Advance(int target)
             {
-                index = DummyArrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+                index = Arrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
                 if (index < 0)
                 {
                     index = -1 - index;

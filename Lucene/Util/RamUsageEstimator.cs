@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 

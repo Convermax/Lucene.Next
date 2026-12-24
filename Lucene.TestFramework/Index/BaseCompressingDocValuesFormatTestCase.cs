@@ -1,10 +1,9 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Packed;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Index;
 

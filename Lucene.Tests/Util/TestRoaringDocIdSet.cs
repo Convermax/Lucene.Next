@@ -1,14 +1,13 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Tests.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util;
 
 public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 {
-    public override RoaringDocIdSet CopyOf(System.BitSet bs, int length)
+    public override RoaringDocIdSet CopyOf(JavaBitSet bs, int length)
     {
         RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(length);
         for (int i = bs.NextSetBit(0); i != -1; i = bs.NextSetBit(i + 1))
@@ -19,7 +18,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         return builder.Build();
     }
 
-    public override void AssertEquals(int numBits, System.BitSet ds1, RoaringDocIdSet ds2)
+    public override void AssertEquals(int numBits, JavaBitSet ds1, RoaringDocIdSet ds2)
     {
         base.AssertEquals(numBits, ds1, ds2);
         AssertEquals(ds1.Cardinality(), ds2.Cardinality());
@@ -28,7 +27,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestDocIDRunEndContiguousWithinBlock()
     {
         int maxDoc = Random().NextInt(2, 50000);
-        System.BitSet bs = new System.BitSet();
+        JavaBitSet bs = new JavaBitSet();
         int start = Random().NextInt(0, maxDoc - 1);
         int end = Random().NextInt(start + 1, maxDoc);
         for (int d = start; d < end; d++)
@@ -44,7 +43,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         int boundary = 1 << 16;
         int maxDoc = boundary + 100;
-        System.BitSet bs = new System.BitSet();
+        JavaBitSet bs = new JavaBitSet();
         for (int d = boundary - 3; d < boundary; d++)
         {
             bs.Set(d);
@@ -58,7 +57,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         int boundary = 1 << 16;
         int maxDoc = boundary + 100;
-        System.BitSet bs = new System.BitSet();
+        JavaBitSet bs = new JavaBitSet();
         for (int d = boundary - 3; d < boundary + 7; d++)
         {
             bs.Set(d);
@@ -68,10 +67,10 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         AssertDocIDRunEndMatches(bs, maxDoc, set);
     }
 
-    private static System.BitSet RandomBitSet(int numBits, float percentSet)
+    private static JavaBitSet RandomBitSet(int numBits, float percentSet)
     {
         int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
-        System.BitSet set = new System.BitSet(numBits);
+        JavaBitSet set = new JavaBitSet(numBits);
         if (numBitsSet >= numBits)
         {
             set.Set(0, numBits);
@@ -100,7 +99,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         for (int iter = 0; iter < iters; iter++)
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
-            System.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
+            JavaBitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
             if (bs.IsEmpty())
             {
                 AssertNull(CopyOf(bs, maxDoc).GetEnumerator());
@@ -111,7 +110,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         }
     }
 
-    private static int ExpectedDocIDRunEnd(System.BitSet bs, int maxDoc, int doc)
+    private static int ExpectedDocIDRunEnd(JavaBitSet bs, int maxDoc, int doc)
     {
         int end = doc + 1;
         while (end < maxDoc && bs[end])
@@ -122,7 +121,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         return end;
     }
 
-    private static void AssertDocIDRunEndMatches(System.BitSet bs, int maxDoc, RoaringDocIdSet set)
+    private static void AssertDocIDRunEndMatches(JavaBitSet bs, int maxDoc, RoaringDocIdSet set)
     {
         DocIdSetIterator it = set.GetEnumerator();
         AssertNotNull(it);
@@ -139,7 +138,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         long bytesSparseValues;
         long bytesDenseRange;
         {
-            System.BitSet expected = new System.BitSet(maxDoc);
+            JavaBitSet expected = new JavaBitSet(maxDoc);
             expected.Set(10, 79);
             expected.Set(80);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
@@ -151,7 +150,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         }
 
         {
-            System.BitSet expected = new System.BitSet(maxDoc);
+            JavaBitSet expected = new JavaBitSet(maxDoc);
             expected.Set(10, 80);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(10, 80);
@@ -169,7 +168,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         long bytesSparseValues;
         long bytesDenseRange;
         {
-            System.BitSet expected = new System.BitSet(maxDoc);
+            JavaBitSet expected = new JavaBitSet(maxDoc);
             expected.Set(7, 42999);
             expected.Set(43000);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
@@ -181,7 +180,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         }
 
         {
-            System.BitSet expected = new System.BitSet(maxDoc);
+            JavaBitSet expected = new JavaBitSet(maxDoc);
             expected.Set(7, 43000);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(7, 43000);
@@ -196,7 +195,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestAddRangeCrossesBlockBoundary()
     {
         int maxDoc = 70000;
-        System.BitSet expected = new System.BitSet(maxDoc);
+        JavaBitSet expected = new JavaBitSet(maxDoc);
         expected.Set(65530, 65545);
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         b.Add(65530, 65545);
@@ -206,7 +205,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestAddRangeAfterSingletonAdd()
     {
         int maxDoc = 1000;
-        System.BitSet expected = new System.BitSet(maxDoc);
+        JavaBitSet expected = new JavaBitSet(maxDoc);
         expected.Set(5);
         expected.Set(100, 200);
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
@@ -228,7 +227,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 
         )
         {
-            System.BitSet expected = new System.BitSet(maxDoc);
+            JavaBitSet expected = new JavaBitSet(maxDoc);
             expected.Set(0);
             // contiguous-range after the singleton at doc 0
             int docsInRange = blockCardinality - 1;
@@ -248,7 +247,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         b.Add(10, 10);
         b.Add(0, 100);
-        System.BitSet expected = new System.BitSet(maxDoc);
+        JavaBitSet expected = new JavaBitSet(maxDoc);
         expected.Set(0, 100);
         AssertEquals(maxDoc, expected, b.Build());
     }
@@ -256,7 +255,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestAddRandomRange()
     {
         int maxDoc = Random().NextInt(10, 250000);
-        System.BitSet expected = new System.BitSet(maxDoc);
+        JavaBitSet expected = new JavaBitSet(maxDoc);
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         int index = 0;
         int iters = 0;
@@ -315,7 +314,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         int blockSize = 1 << 16;
         int maxDoc = blockSize * Random().NextInt(1, 5) + Random().NextInt(blockSize);
-        System.BitSet bs = new System.BitSet(maxDoc);
+        JavaBitSet bs = new JavaBitSet(maxDoc);
         bs.Set(0, maxDoc);
         AssertRamBytesUsed(bs, maxDoc);
         // all blocks but the one holding the missing doc remain full

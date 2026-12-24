@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 internal class TestRuleSetupTeardownChained : TestRule
@@ -28,12 +26,12 @@ internal class TestRuleSetupTeardownChained : TestRule
             // test because this would obscure the original exception?
             if (!this.pclass.setupCalled)
             {
-                DummyAssert.Fail("One of the overrides of setUp does not propagate the call.");
+                JUnitAssert.Fail("One of the overrides of setUp does not propagate the call.");
             }
 
             if (!this.pclass.teardownCalled)
             {
-                DummyAssert.Fail("One of the overrides of tearDown does not propagate the call.");
+                JUnitAssert.Fail("One of the overrides of tearDown does not propagate the call.");
             }
         }
 

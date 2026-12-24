@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Store;
 
 public sealed class SimpleFSLockFactory : FSLockFactory

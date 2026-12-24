@@ -1,8 +1,6 @@
-using J2N;
-
 namespace Lucene.Util;
 
-public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnumerator<T>
+public sealed class MergedIterator<T> : JavaIteratorAdapter<T>, IPeekableEnumerator<T>
     where T : IComparable<T>
 {
     private T current;

@@ -1,7 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
@@ -53,14 +51,14 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         bool indexMatchedGood = expectedIndexMatchedOutput.ContentEquals(indexMatched);
         if (!outputGood || !indexMatchedGood || false)
         {
-            DummySystem.@out.Println("Pattern : " + pattern);
-            DummySystem.@out.Println("Replac. : " + replacement);
-            DummySystem.@out.Println("Input   : " + input);
-            DummySystem.@out.Println("Output  : " + output);
-            DummySystem.@out.Println("Expected: " + expectedOutput);
-            DummySystem.@out.Println("Output/i: " + indexMatched);
-            DummySystem.@out.Println("Expected: " + expectedIndexMatchedOutput);
-            DummySystem.@out.Println();
+            JavaSystem.@out.Println("Pattern : " + pattern);
+            JavaSystem.@out.Println("Replac. : " + replacement);
+            JavaSystem.@out.Println("Input   : " + input);
+            JavaSystem.@out.Println("Output  : " + output);
+            JavaSystem.@out.Println("Expected: " + expectedOutput);
+            JavaSystem.@out.Println("Output/i: " + indexMatched);
+            JavaSystem.@out.Println("Expected: " + expectedIndexMatchedOutput);
+            JavaSystem.@out.Println();
         }
 
         AssertTrue("Output doesn't match.", outputGood);
@@ -189,13 +187,13 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         for (int i = 0; i < input.Length; i++)
         {
             Matcher matcher = p.Matcher(input.Substring(0, i));
-            long t = DummySystem.NanoTime();
+            long t = JavaSystem.NanoTime();
             if (matcher.Find())
             {
-                DummySystem.@out.Println(matcher.Group());
+                JavaSystem.@out.Println(matcher.Group());
             }
 
-            DummySystem.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(DummySystem.NanoTime() - t));
+            JavaSystem.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(JavaSystem.NanoTime() - t));
         }
     }
 

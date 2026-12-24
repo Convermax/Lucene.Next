@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -138,7 +137,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nITER op=" + op + " nrtReaderNumDocs=" + nrtReaderNumDocs + " writerNumDocs=" + writerNumDocs + " r=" + r + " r.numDocs()=" + r.NumDocs());
+                JavaSystem.@out.Println("\nITER op=" + op + " nrtReaderNumDocs=" + nrtReaderNumDocs + " writerNumDocs=" + writerNumDocs + " r=" + r + " r.numDocs()=" + r.NumDocs());
             }
 
             AssertEquals(nrtReaderNumDocs, r.NumDocs());
@@ -148,7 +147,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                 case 0:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  add doc id=" + op);
+                        JavaSystem.@out.Println("  add doc id=" + op);
                     }
 
                     // add doc
@@ -161,7 +160,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                 case 1:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  delete doc");
+                        JavaSystem.@out.Println("  delete doc");
                     }
 
                     // delete docs
@@ -170,7 +169,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         int id = Random().NextInt(op);
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    id=" + id);
+                            JavaSystem.@out.Println("    id=" + id);
                         }
 
                         w.DeleteDocuments(new Term("id", "" + id));
@@ -178,7 +177,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("    really deleted");
+                                JavaSystem.@out.Println("    really deleted");
                             }
 
                             writerNumDocs--;
@@ -188,7 +187,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    nothing to delete yet");
+                            JavaSystem.@out.Println("    nothing to delete yet");
                         }
                     }
 
@@ -197,7 +196,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     // reopen NRT reader
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  reopen NRT reader");
+                        JavaSystem.@out.Println("  reopen NRT reader");
                     }
 
                     Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -207,7 +206,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         r = r2;
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    got new reader oldNumDocs=" + nrtReaderNumDocs + " newNumDocs=" + writerNumDocs);
+                            JavaSystem.@out.Println("    got new reader oldNumDocs=" + nrtReaderNumDocs + " newNumDocs=" + writerNumDocs);
                         }
 
                         nrtReaderNumDocs = writerNumDocs;
@@ -217,7 +216,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("    reader is unchanged");
+                            JavaSystem.@out.Println("    reader is unchanged");
                         }
 
                         AssertEquals(nrtReaderNumDocs, r.NumDocs());
@@ -233,7 +232,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("  close writer and open new writer from non-NRT reader numDocs=" + w.GetDocStats().numDocs);
+                                JavaSystem.@out.Println("  close writer and open new writer from non-NRT reader numDocs=" + w.GetDocStats().numDocs);
                             }
 
                             w.Dispose();
@@ -247,7 +246,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("  rollback writer and open new writer from NRT reader numDocs=" + w.GetDocStats().numDocs);
+                                JavaSystem.@out.Println("  rollback writer and open new writer from NRT reader numDocs=" + w.GetDocStats().numDocs);
                             }
 
                             w.Rollback();
@@ -266,7 +265,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                 case 4:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    commit");
+                        JavaSystem.@out.Println("    commit");
                     }
 
                     w.Commit();

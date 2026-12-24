@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Miscellaneous.CapitalizationFilter;
@@ -9,7 +8,7 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
 {
     public virtual void TestCapitalization()
     {
-        CharArraySet keep = new CharArraySet(DummyArrays.AsList("and", "the", "it", "BIG"), false);
+        CharArraySet keep = new CharArraySet(Arrays.AsList("and", "the", "it", "BIG"), false);
         AssertCapitalizesTo("kiTTEN", new string[] { "Kitten" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
         AssertCapitalizesTo("and", new string[] { "And" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
         AssertCapitalizesTo("AnD", new string[] { "And" }, true, keep, true, null, 0, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);

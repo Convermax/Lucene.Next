@@ -1,11 +1,10 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
 
 namespace Lucene.Tests.Util.Fst;
 
-public class FSTTester<T> : DummyAssert
+public class FSTTester<T> : JUnitAssert
      where T : class
 {
     public readonly Random random;
@@ -327,24 +326,24 @@ public class FSTTester<T> : DummyAssert
 
         if (LuceneTestCase.VERBOSE && pairs.Count <= 20 && fst != null)
         {
-            DummySystem.@out.Println("Printing FST as dot file to stdout:");
-            //Writer w = new System.IO.StreamWriter(DummySystem.@out, Encoding.Default);
-            TextWriter w = DummySystem.@out;
+            JavaSystem.@out.Println("Printing FST as dot file to stdout:");
+            //Writer w = new System.IO.StreamWriter(JavaSystem.@out, Encoding.Default);
+            TextWriter w = JavaSystem.@out;
 
             Lucene.Util.Fst.Util.ToDot(fst, w, false, false);
             w.Flush();
-            DummySystem.@out.Println("END dot file");
+            JavaSystem.@out.Println("END dot file");
         }
 
         if (LuceneTestCase.VERBOSE)
         {
             if (fst == null)
             {
-                DummySystem.@out.Println("  fst has 0 nodes (fully pruned)");
+                JavaSystem.@out.Println("  fst has 0 nodes (fully pruned)");
             }
             else
             {
-                DummySystem.@out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
+                JavaSystem.@out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
             }
         }
 
@@ -381,13 +380,13 @@ public class FSTTester<T> : DummyAssert
 
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now verify " + pairs.Count + " terms");
+            JavaSystem.@out.Println("TEST: now verify " + pairs.Count + " terms");
             foreach (InputOutput<T> pair in pairs)
             {
                 AssertNotNull(pair);
                 AssertNotNull(pair.input);
                 AssertNotNull(pair.output);
-                DummySystem.@out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
+                JavaSystem.@out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
             }
         }
 
@@ -397,7 +396,7 @@ public class FSTTester<T> : DummyAssert
         // them correctly
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TEST: check valid terms/next()");
+            JavaSystem.@out.Println("TEST: check valid terms/next()");
         }
 
         {
@@ -407,7 +406,7 @@ public class FSTTester<T> : DummyAssert
                 IntsRef term = pair.input;
                 if (LuceneTestCase.VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
+                    JavaSystem.@out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
                 }
 
                 T output = Run(fst, term, null);
@@ -432,7 +431,7 @@ public class FSTTester<T> : DummyAssert
         // find random matching word and make sure it's valid
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TEST: verify random accepted terms");
+            JavaSystem.@out.Println("TEST: verify random accepted terms");
         }
 
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -447,7 +446,7 @@ public class FSTTester<T> : DummyAssert
         // test IntsRefFSTEnum.seek:
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TEST: verify seek");
+            JavaSystem.@out.Println("TEST: verify seek");
         }
 
         IntsRefFSTEnum<T> fstEnum = new IntsRefFSTEnum<T>(fst);
@@ -456,7 +455,7 @@ public class FSTTester<T> : DummyAssert
         {
             if (LuceneTestCase.VERBOSE)
             {
-                DummySystem.@out.Println("  iter=" + iter);
+                JavaSystem.@out.Println("  iter=" + iter);
             }
 
             if (random.NextBoolean())
@@ -476,7 +475,7 @@ public class FSTTester<T> : DummyAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                DummySystem.@out.Println("  do non-exist seekExact term=" + InputToString(inputMode, term));
+                                JavaSystem.@out.Println("  do non-exist seekExact term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekExact(term);
@@ -486,7 +485,7 @@ public class FSTTester<T> : DummyAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                DummySystem.@out.Println("  do non-exist seekFloor term=" + InputToString(inputMode, term));
+                                JavaSystem.@out.Println("  do non-exist seekFloor term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekFloor(term);
@@ -496,7 +495,7 @@ public class FSTTester<T> : DummyAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                DummySystem.@out.Println("  do non-exist seekCeil term=" + InputToString(inputMode, term));
+                                JavaSystem.@out.Println("  do non-exist seekCeil term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekCeil(term);
@@ -509,7 +508,7 @@ public class FSTTester<T> : DummyAssert
                             AssertNotNull("got null but expected term=" + InputToString(inputMode, pairs[pos].input), seekResult);
                             if (LuceneTestCase.VERBOSE)
                             {
-                                DummySystem.@out.Println("    got " + InputToString(inputMode, seekResult.input));
+                                JavaSystem.@out.Println("    got " + InputToString(inputMode, seekResult.input));
                             }
 
                             AssertEquals("expected " + InputToString(inputMode, pairs[pos].input) + " but got " + InputToString(inputMode, seekResult.input), pairs[pos].input, seekResult.input);
@@ -522,7 +521,7 @@ public class FSTTester<T> : DummyAssert
                             AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.input)), seekResult);
                             if (LuceneTestCase.VERBOSE)
                             {
-                                DummySystem.@out.Println("    got null");
+                                JavaSystem.@out.Println("    got null");
                             }
                         }
 
@@ -539,7 +538,7 @@ public class FSTTester<T> : DummyAssert
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        DummySystem.@out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
+                        JavaSystem.@out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekExact(pair.input);
@@ -548,7 +547,7 @@ public class FSTTester<T> : DummyAssert
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        DummySystem.@out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
+                        JavaSystem.@out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekFloor(pair.input);
@@ -557,7 +556,7 @@ public class FSTTester<T> : DummyAssert
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        DummySystem.@out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
+                        JavaSystem.@out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekCeil(pair.input);
@@ -571,7 +570,7 @@ public class FSTTester<T> : DummyAssert
 
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("TEST: mixed next/seek");
+            JavaSystem.@out.Println("TEST: mixed next/seek");
         }
 
         // test mixed next/seek
@@ -580,7 +579,7 @@ public class FSTTester<T> : DummyAssert
         {
             if (LuceneTestCase.VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter " + iter);
+                JavaSystem.@out.Println("TEST: iter " + iter);
             }
 
             // reset:
@@ -595,7 +594,7 @@ public class FSTTester<T> : DummyAssert
                     upto++;
                     if (LuceneTestCase.VERBOSE)
                     {
-                        DummySystem.@out.Println("  do next");
+                        JavaSystem.@out.Println("  do next");
                     }
 
                     isDone = fstEnum.Next() == null;
@@ -618,7 +617,7 @@ public class FSTTester<T> : DummyAssert
                                 AssertTrue(upto != -1);
                                 if (LuceneTestCase.VERBOSE)
                                 {
-                                    DummySystem.@out.Println("  do non-exist seekFloor(" + InputToString(inputMode, term) + ")");
+                                    JavaSystem.@out.Println("  do non-exist seekFloor(" + InputToString(inputMode, term) + ")");
                                 }
 
                                 isDone = fstEnum.SeekFloor(term) == null;
@@ -627,7 +626,7 @@ public class FSTTester<T> : DummyAssert
                             {
                                 if (LuceneTestCase.VERBOSE)
                                 {
-                                    DummySystem.@out.Println("  do non-exist seekCeil(" + InputToString(inputMode, term) + ")");
+                                    JavaSystem.@out.Println("  do non-exist seekCeil(" + InputToString(inputMode, term) + ")");
                                 }
 
                                 isDone = fstEnum.SeekCeil(term) == null;
@@ -655,7 +654,7 @@ public class FSTTester<T> : DummyAssert
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            DummySystem.@out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            JavaSystem.@out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
                         }
 
                         isDone = fstEnum.SeekCeil(pairs[upto].input) == null;
@@ -664,7 +663,7 @@ public class FSTTester<T> : DummyAssert
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            DummySystem.@out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            JavaSystem.@out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
                         }
 
                         isDone = fstEnum.SeekFloor(pairs[upto].input) == null;
@@ -675,11 +674,11 @@ public class FSTTester<T> : DummyAssert
                 {
                     if (!isDone)
                     {
-                        DummySystem.@out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
+                        JavaSystem.@out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
                     }
                     else
                     {
-                        DummySystem.@out.Println("    got null");
+                        JavaSystem.@out.Println("    got null");
                     }
                 }
 

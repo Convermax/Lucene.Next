@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 public class TestRuleAssertionsRequired : TestRule
@@ -49,7 +47,7 @@ public class TestRuleAssertionsRequired : TestRule
                 msg += " but -Dtests.asserts=false";
             }
 
-            DummySystem.err.Println(msg);
+            JavaSystem.err.Println(msg);
             throw new Exception(msg);
         }
     }

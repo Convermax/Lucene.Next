@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -78,15 +73,15 @@ public class TestBeforeAfterOverrides : WithNestedTests
     public virtual void TestBefore()
     {
         Result result = JUnitCore.RunClasses(typeof(Before3));
-        DummyAssert.AssertEquals(1, result.GetFailureCount());
-        DummyAssert.AssertTrue(result.GetFailures()[0].GetTrace().Contains("There are overridden methods"));
+        JUnitAssert.AssertEquals(1, result.GetFailureCount());
+        JUnitAssert.AssertTrue(result.GetFailures()[0].GetTrace().Contains("There are overridden methods"));
     }
 
     [Fact]
     public virtual void TestAfter()
     {
         Result result = JUnitCore.RunClasses(typeof(Before3));
-        DummyAssert.AssertEquals(1, result.GetFailureCount());
-        DummyAssert.AssertTrue(result.GetFailures()[0].GetTrace().Contains("There are overridden methods"));
+        JUnitAssert.AssertEquals(1, result.GetFailureCount());
+        JUnitAssert.AssertTrue(result.GetFailures()[0].GetTrace().Contains("There are overridden methods"));
     }
 }

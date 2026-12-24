@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -10,7 +9,7 @@ public class MultiCollector : Collector
     /// </summary>
     public static Collector Wrap(params Collector[] collectors)
     {
-        return Wrap(DummyArrays.AsList(collectors));
+        return Wrap(Arrays.AsList(collectors));
     }
 
     /// <summary>

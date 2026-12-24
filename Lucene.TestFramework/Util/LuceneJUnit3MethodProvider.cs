@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
-using J2N;
 using Lucene.Tests.Util;
 using Xunit;
 using Xunit.Internal;
@@ -362,7 +361,7 @@ internal class CustomTraceListener
 
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
-    internal static readonly int TestTimeoutMs = DummySystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SYSPROP_NIGHTLY, false) ? 300_000 : 60_000;
+    internal static readonly int TestTimeoutMs = JavaSystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SYSPROP_NIGHTLY, false) ? 300_000 : 60_000;
     static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = TestTimeoutMs };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly) : base(xunitTestAssembly)
     {

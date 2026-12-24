@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;
@@ -130,13 +129,13 @@ public class XYLine : XYGeometry
             return false;
         }
 
-        return DummyArrays.Equals(x, line.x) && DummyArrays.Equals(y, line.y);
+        return Arrays.Equals(x, line.x) && Arrays.Equals(y, line.y);
     }
 
     public override int GetHashCode()
     {
-        int result = DummyArrays.GetHashCode(x);
-        result = 31 * result + DummyArrays.GetHashCode(y);
+        int result = Arrays.GetHashCode(x);
+        result = 31 * result + Arrays.GetHashCode(y);
         return result;
     }
 

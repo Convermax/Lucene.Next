@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Ro;
 
 public class RomanianNormalizationFilterFactory : TokenFilterFactory

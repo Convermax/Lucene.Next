@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Internal.Hppc;
 using static Lucene.Util.Automaton.RegExp.Kind;
 

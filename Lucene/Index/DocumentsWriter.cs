@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document.Column;
 using Lucene.Search;
 using Lucene.Util;

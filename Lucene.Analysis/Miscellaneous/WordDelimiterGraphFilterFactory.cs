@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Util;
 using static Lucene.Analysis.Miscellaneous.WordDelimiterGraphFilter;
 using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;

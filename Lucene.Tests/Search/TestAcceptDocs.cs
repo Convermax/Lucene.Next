@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -26,7 +25,7 @@ public class TestAcceptDocs : LuceneTestCase
         Bits liveDocsBits = liveDocs.AsReadOnlyBits();
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(liveDocsBits, maxDoc);
         AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier((() => DocIdSetIterator.All(maxDoc)), liveDocsBits, maxDoc);
-        foreach (AcceptDocs acceptDocs in DummyArrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
+        foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
             Bits acceptBits = acceptDocs.Bits();
             AssertEquals(maxDoc, acceptBits.Length());
@@ -53,7 +52,7 @@ public class TestAcceptDocs : LuceneTestCase
         int maxDoc = 5;
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(null, maxDoc);
         AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier((() => DocIdSetIterator.All(maxDoc)), null, maxDoc);
-        foreach (AcceptDocs acceptDocs in DummyArrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
+        foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
             DocIdSetIterator iterator = acceptDocs.GetEnumerator();
             AssertEquals(-1, iterator.DocID());

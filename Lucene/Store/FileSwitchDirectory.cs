@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -120,7 +119,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         }
 
         string[] result = files.ToArray();
-        DummyArrays.Sort(result);
+        Arrays.Sort(result);
         return result;
     }
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Index;
@@ -91,7 +90,7 @@ public sealed class GraphTokenStreamFiniteStrings
         for (int i = 0; i < numT; i++)
         {
             det.GetNextTransition(transition);
-            tokens.AddAll(DummyArrays.AsList(this.tokens).SubList(transition.min, transition.max + 1));
+            tokens.AddAll(Arrays.AsList(this.tokens).SubList(transition.min, transition.max + 1));
         }
 
         return tokens;
@@ -122,7 +121,7 @@ public sealed class GraphTokenStreamFiniteStrings
         return new AnonymousIEnumerator(it, this);
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<TokenStream>, IEnumerator<TokenStream>, IPeekableEnumerator<TokenStream>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<TokenStream>, IEnumerator<TokenStream>, IPeekableEnumerator<TokenStream>
     {
         internal IntsRef current;
         internal bool finished = false;
@@ -187,11 +186,11 @@ public sealed class GraphTokenStreamFiniteStrings
         }
 
         int numStates = det.GetNumStates();
-        System.BitSet visited = new System.BitSet(numStates);
+        JavaBitSet visited = new JavaBitSet(numStates);
         int[] depth = new int[det.GetNumStates()];
         int[] low = new int[det.GetNumStates()];
         int[] parent = new int[det.GetNumStates()];
-        DummyArrays.Fill(parent, -1);
+        Arrays.Fill(parent, -1);
         IntArrayList points = new IntArrayList();
         ArticulationPointsRecurse(undirect.Finish(), 0, 0, depth, low, parent, visited, points);
         return points.Reverse().ToArray();
@@ -272,7 +271,7 @@ public sealed class GraphTokenStreamFiniteStrings
         return builder.Finish();
     }
 
-    private static void ArticulationPointsRecurse(Lucene.Util.Automaton.Automaton a, int state, int d, int[] depth, int[] low, int[] parent, System.BitSet visited, IntArrayList points)
+    private static void ArticulationPointsRecurse(Lucene.Util.Automaton.Automaton a, int state, int d, int[] depth, int[] low, int[] parent, JavaBitSet visited, IntArrayList points)
     {
         visited.Set(state);
         depth[state] = d;

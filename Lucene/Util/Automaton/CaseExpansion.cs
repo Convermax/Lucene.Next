@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Automaton;
 
 internal sealed class CaseExpansion

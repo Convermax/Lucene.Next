@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
 
 namespace Lucene.Analysis.Pattern;
 
@@ -20,7 +19,7 @@ public class PatternReplaceFilterFactory : TokenFilterFactory
     {
         pattern = GetPattern(args, "pattern");
         replacement = Get(args, "replacement");
-        replaceAll = "all".Equals(Get(args, "replace", DummyArrays.AsList("all", "first"), "all"));
+        replaceAll = "all".Equals(Get(args, "replace", Arrays.AsList("all", "first"), "all"));
         ignoreKeywords = GetBoolean(args, "ignoreKeywords", false);
         if (!args.IsEmpty())
         {

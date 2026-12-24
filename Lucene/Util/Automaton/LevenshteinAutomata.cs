@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
@@ -51,7 +50,7 @@ public class LevenshteinAutomata
         }
 
         alphabet = set.ToArray();
-        DummyArrays.Sort(alphabet);
+        Arrays.Sort(alphabet);
         rangeLower = new int[alphabet.Length + 2];
         rangeUpper = new int[alphabet.Length + 2];
         // calculate the unicode range intervals that exclude the alphabet

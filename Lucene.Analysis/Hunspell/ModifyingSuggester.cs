@@ -1,7 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-
 namespace Lucene.Analysis.Hunspell;
 
 internal class ModifyingSuggester
@@ -174,7 +170,7 @@ internal class ModifyingSuggester
                     continue;
                 }
 
-                if (candidate.Contains(" ") && DummyArrays.Stream(candidate.SplitJava(" ")).AllMatch(this.CheckSimpleWord))
+                if (candidate.Contains(" ") && Arrays.Stream(candidate.SplitJava(" ")).AllMatch(this.CheckSimpleWord))
                 {
                     result.Add(CreateSuggestion(candidate));
                 }

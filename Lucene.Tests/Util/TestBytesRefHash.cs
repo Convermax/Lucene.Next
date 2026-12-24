@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using static Lucene.Util.BytesRefHash;
 
@@ -123,7 +120,7 @@ public class TestBytesRefHash : LuceneTestCase
         {
             int numEntries = 0;
             int size = 797;
-            System.BitSet bits = new System.BitSet(size);
+            JavaBitSet bits = new JavaBitSet(size);
             for (int i = 0; i < size; i++)
             {
                 string str;

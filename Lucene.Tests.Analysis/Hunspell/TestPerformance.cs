@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -12,7 +11,7 @@ public class TestPerformance : LuceneTestCase
     private static System.IO.DirectoryInfo corporaDir;
     public TestPerformance()
     {
-        string dir = DummySystem.GetProperty("hunspell.corpora");
+        string dir = JavaSystem.GetProperty("hunspell.corpora");
         Assume.AssumeFalse("Requires test word corpora at -Dhunspell.corpora=...", dir == null);
         corporaDir = new DirectoryInfo(dir);
     }
@@ -79,10 +78,10 @@ public class TestPerformance : LuceneTestCase
 
     private Dictionary LoadDictionary(string code)
     {
-        long start = DummySystem.NanoTime();
+        long start = JavaSystem.NanoTime();
         System.IO.DirectoryInfo aff = FindAffFile(code);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
-        DummySystem.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start) + "ms");
+        JavaSystem.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - start) + "ms");
         return dictionary;
     }
 
@@ -102,7 +101,7 @@ public class TestPerformance : LuceneTestCase
             Measure("Stemming " + code, words.Count, ((blackHole) => StemWords(words, stemmer, blackHole)));
             Measure("Multi-threaded stemming " + code, words.Count, ((blackHole) =>
             {
-                IList<Future<DummyVoid>> futures = new List<Future<DummyVoid>>();
+                IList<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
                 for (int i = 0; i < cpus; i++)
                 {
                     Stemmer localStemmer = new Stemmer(dictionary);
@@ -135,7 +134,7 @@ public class TestPerformance : LuceneTestCase
             AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
         }
 
-        DummySystem.@out.Println();
+        JavaSystem.@out.Println();
     }
 
     private void StemWords(IList<string> words, Stemmer stemmer, Action<object> blackHole)
@@ -156,7 +155,7 @@ public class TestPerformance : LuceneTestCase
         Suggester optimized = @base.WithSuggestibleEntryCache().WithFragmentChecker(FragmentChecker(dictionary, code));
         Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.THROW_EXCEPTION, checkCanceled);
         IList<string> words = LoadWords(code, wordCount, dictionary).Stream().Distinct().Filter(((w) => HasQuickSuggestions(speller, @base, optimized, w))).ToList();
-        DummySystem.@out.Println("Checking " + words.Count + " misspelled words");
+        JavaSystem.@out.Println("Checking " + words.Count + " misspelled words");
         Measure("Suggestions for " + code, words.Count, ((blackHole) =>
         {
             foreach (string word in words)
@@ -164,17 +163,17 @@ public class TestPerformance : LuceneTestCase
                 blackHole.Accept(optimized.SuggestNoTimeout(word, checkCanceled));
             }
         }));
-        DummySystem.@out.Println();
+        JavaSystem.@out.Println();
     }
 
     private static FragmentChecker.FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
     {
-        long started = DummySystem.NanoTime();
+        long started = JavaSystem.NanoTime();
         var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, (() =>
         {
         }));
-        long elapsed = TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - started);
-        DummySystem.@out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
+        long elapsed = TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - started);
+        JavaSystem.@out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
         if ("de".Equals(langCode))
         {
             return ((word, start, end) => word.CharAt(0) != '-' && word.CharAt(word.Length - 1) != '-' && trigram.HasImpossibleFragmentAround(word, start, end));
@@ -199,7 +198,7 @@ public class TestPerformance : LuceneTestCase
         }
         catch (SuggestionTimeoutException _)
         {
-            DummySystem.@out.Println("Timeout happened for " + word + ", skipping");
+            JavaSystem.@out.Println("Timeout happened for " + word + ", skipping");
             return false;
         }
 
@@ -276,13 +275,13 @@ public class TestPerformance : LuceneTestCase
         IList<long> times = new List<long>();
         for (int i = 0; i < 7; i++)
         {
-            long start = DummySystem.NanoTime();
+            long start = JavaSystem.NanoTime();
             iteration(consumer);
-            times.Add(TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start));
+            times.Add(TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - start));
         }
 
         double average = times.Stream().MapToLong(v => v).Average().OrElseThrow();
-        DummySystem.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + times));
+        JavaSystem.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + times));
     }
 
     private delegate void Iteration(Action<object> blackHole);

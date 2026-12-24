@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 using Lucene.Util.Packed;

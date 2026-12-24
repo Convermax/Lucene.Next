@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search;
@@ -86,7 +85,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    private abstract class BaseRecursiveAction/* : Callable<DummyVoid>*/
+    private abstract class BaseRecursiveAction/* : Callable<JavaVoid>*/
     {
         protected readonly TaskExecutor executor;
         protected readonly int depth;
@@ -113,14 +112,14 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             return problemSize > FORK_THRESHOLD;
         }
 
-        public abstract DummyVoid Call();
+        public abstract JavaVoid Call();
         protected void InvokeAll(params BaseRecursiveAction[] actions)
         {
             if (Asserts.Enabled && !(executor != null))
                 throw new InvalidOperationException("Only call invokeAll if shouldFork returned true");
             try
             {
-                executor.InvokeAll(DummyArrays.AsList(actions.Select(a => (Callable<DummyVoid>)(() => { a.Call(); return default; })).ToArray()));
+                executor.InvokeAll(Arrays.AsList(actions.Select(a => (Callable<JavaVoid>)(() => { a.Call(); return default; })).ToArray()));
             }
             catch (System.IO.IOException e)
             {
@@ -148,7 +147,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             try
             {
-                DummyArrays.Fill(docFreqs, 0);
+                Arrays.Fill(docFreqs, 0);
                 for (int i = docs.offset, end = docs.offset + docs.length; i < end; ++i)
                 {
                     int doc = docs.ints[i];
@@ -169,11 +168,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
         }
 
-        public override DummyVoid Call()
+        public override JavaVoid Call()
         {
             if (depth > 0)
             {
-                DummyArrays.Sort(docIDs.ints, docIDs.offset, docIDs.offset + docIDs.length);
+                Arrays.Sort(docIDs.ints, docIDs.offset, docIDs.offset + docIDs.length);
             }
             else
             {
@@ -313,7 +312,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     // Give all docs from the same block the same bias, which is the sum of biases of all
                     // documents in the block. This helps ensure that the follow-up sort() call preserves the
                     // block structure.
-                    DummyArrays.Fill(biases, i, i + numChildren + 1, (float)(cumulativeBias));
+                    Arrays.Fill(biases, i, i + numChildren + 1, (float)(cumulativeBias));
                     i += numChildren + 1;
                 }
             }
@@ -503,7 +502,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             this.threadLocal = threadLocal;
         }
 
-        public override DummyVoid Call()
+        public override JavaVoid Call()
         {
             int problemSize = to - from;
             if (problemSize > 1 && ShouldFork(problemSize, docs.Length))
@@ -1247,7 +1246,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             {
                 using (Lucene.Store.IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
                 {
-                    DummyArrays.Stream(buckets).ForEach(((b) => b.Reset(output)));
+                    Arrays.Stream(buckets).ForEach(((b) => b.Reset(output)));
                     if (shift == 0)
                     {
                         Consume(sourceFileName, Consumer(shift));

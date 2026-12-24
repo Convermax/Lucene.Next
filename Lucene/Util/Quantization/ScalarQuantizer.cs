@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using static Lucene.Search.DocIdSetIterator;
@@ -141,7 +140,7 @@ public class ScalarQuantizer
             }
         }
 
-        DummyArrays.Sort(vectorsToTake);
+        Arrays.Sort(vectorsToTake);
         return vectorsToTake;
     }
 
@@ -512,7 +511,7 @@ public class ScalarQuantizer
         // If we have 1 or 2 values, we can't calculate the quantiles, simply return the min and max
         if (arr.Length <= 2)
         {
-            DummyArrays.Sort(arr);
+            Arrays.Sort(arr);
             return new float[]
             {
                 arr[0],

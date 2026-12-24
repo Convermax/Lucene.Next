@@ -2,11 +2,6 @@ using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Store;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -21,7 +16,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Lucene.Util.Fst.Util;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -55,10 +50,10 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         // We are suppressing output anyway so dump the failures.
         foreach (Failure f in r.GetFailures())
         {
-            DummySystem.@out.Println(f.GetTrace());
+            JavaSystem.@out.Println(f.GetTrace());
         }
 
-        DummyAssert.AssertEquals("Expected exactly one failure.", 1, r.GetFailureCount());
-        DummyAssert.AssertTrue("Expected unreferenced files assertion.", r.GetFailures()[0].GetTrace().Contains("unreferenced files:"));
+        JUnitAssert.AssertEquals("Expected exactly one failure.", 1, r.GetFailureCount());
+        JUnitAssert.AssertTrue("Expected unreferenced files assertion.", r.GetFailures()[0].GetTrace().Contains("unreferenced files:"));
     }
 }

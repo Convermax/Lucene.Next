@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public abstract class TimSorter : Lucene.Util.Sorter
@@ -157,7 +155,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
     internal virtual void Reset(int from, int to)
     {
         stackSize = 0;
-        DummyArrays.Fill(runEnds, 0);
+        Arrays.Fill(runEnds, 0);
         runEnds[0] = from;
         this.to = to;
         int length = to - from;

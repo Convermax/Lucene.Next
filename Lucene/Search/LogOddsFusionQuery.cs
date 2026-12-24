@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -469,7 +468,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
         })).Collect(Collectors.Joining(" & ", "LogOdds(", ")^" + JavaText.Format(alpha)));
         if (signalWeights != null)
         {
-            return @base + " w=" + DummyArrays.ToString(signalWeights);
+            return @base + " w=" + Arrays.ToString(signalWeights);
         }
 
         return @base;
@@ -482,7 +481,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     private bool EqualsTo(LogOddsFusionQuery other)
     {
-        return alpha == other.alpha && Objects.Equals(clauses, other.clauses) && DummyArrays.Equals(signalWeights, other.signalWeights) && DummyArrays.Equals(logitMin, other.logitMin) && DummyArrays.Equals(logitMax, other.logitMax);
+        return alpha == other.alpha && Objects.Equals(clauses, other.clauses) && Arrays.Equals(signalWeights, other.signalWeights) && Arrays.Equals(logitMin, other.logitMin) && Arrays.Equals(logitMax, other.logitMax);
     }
 
     public override int GetHashCode()
@@ -490,9 +489,9 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
         int h = ClassHash();
         h = 31 * h + FloatUtils.FloatToIntBits(alpha);
         h = 31 * h + Objects.GetHashCode(clauses);
-        h = 31 * h + DummyArrays.GetHashCode(signalWeights);
-        h = 31 * h + DummyArrays.GetHashCode(logitMin);
-        h = 31 * h + DummyArrays.GetHashCode(logitMax);
+        h = 31 * h + Arrays.GetHashCode(signalWeights);
+        h = 31 * h + Arrays.GetHashCode(logitMin);
+        h = 31 * h + Arrays.GetHashCode(logitMax);
         return h;
     }
 

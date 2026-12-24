@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 public class TestRamUsageTesterOnWildAnimals : LuceneTestCase
@@ -38,7 +36,7 @@ public class TestRamUsageTesterOnWildAnimals : LuceneTestCase
 
         if (lower + 1 < UPPERLIMIT)
         {
-            DummyAssert.Fail("Max object chain length till stack overflow: " + lower);
+            JUnitAssert.Fail("Max object chain length till stack overflow: " + lower);
         }
     }
 }

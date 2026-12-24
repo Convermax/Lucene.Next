@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -62,7 +57,7 @@ public class TestHunspellRepositoryTestCases
         Action test = (() => TestSpellChecking.CheckSpellCheckerExpectations(pathPrefix));
         if (EXPECTED_FAILURES.Contains(testName))
         {
-            DummyAssert.AssertThrows(typeof(Exception), test);
+            JUnitAssert.AssertThrows(typeof(Exception), test);
         }
         else
         {

@@ -1,11 +1,6 @@
 using Lucene.Search;
 using Lucene.Util;
 using Org.Assertj.Core.Api;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -115,44 +110,44 @@ public class TestLuceneTestCaseJupiter
         {
             public T1(Random rnd)
             {
-                DummyAssert.AssertNotNull(rnd);
+                JUnitAssert.AssertNotNull(rnd);
             }
 
             [BeforeAll]
             internal static void BeforeAll(Random rnd)
             {
-                DummyAssert.AssertNotNull(rnd);
+                JUnitAssert.AssertNotNull(rnd);
             }
 
             [BeforeEach]
             internal virtual void BeforeEach(Random rnd)
             {
-                DummyAssert.AssertNotNull(rnd);
+                JUnitAssert.AssertNotNull(rnd);
             }
 
             [Test]
             internal virtual void TestMethod(Random rnd)
             {
-                DummyAssert.AssertNotNull(rnd);
+                JUnitAssert.AssertNotNull(rnd);
             }
 
             [Test]
             internal virtual void TestMethodWithSupplier(Func<Random> supplier)
             {
-                DummyAssert.AssertNotNull(supplier);
-                DummyAssert.AssertNotNull(supplier.Get());
+                JUnitAssert.AssertNotNull(supplier);
+                JUnitAssert.AssertNotNull(supplier.Get());
             }
 
             [AfterEach]
             internal virtual void AfterEach(Random rnd)
             {
-                DummyAssert.AssertNotNull(rnd);
+                JUnitAssert.AssertNotNull(rnd);
             }
 
             [AfterAll]
             internal static void AfterAll(Random rnd)
             {
-                DummyAssert.AssertNotNull(rnd);
+                JUnitAssert.AssertNotNull(rnd);
             }
         }
     }
@@ -202,7 +197,7 @@ public class TestLuceneTestCaseJupiter
         public virtual void TestNoFailureLeavesMarkerClear()
         {
             TestKitBuilder(typeof(SuccessfulSuite)).Execute().AllEvents().AssertThatEvents().DoNotHave(Event(FinishedWithFailure()));
-            DummyAssert.AssertTrue(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
+            JUnitAssert.AssertTrue(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
         }
 
         internal class SuccessfulSuite : LuceneTestCaseJupiter
@@ -220,7 +215,7 @@ public class TestLuceneTestCaseJupiter
             {
                 CallAtPointcut.pointcuts = Map.Of(pointcut, Assertions.Fail());
                 TestKitBuilder(typeof(CallAtPointcut)).Execute().AllEvents().AssertThatEvents().HaveAtLeast(1, Event(FinishedWithFailure()));
-                DummyAssert.AssertFalse(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
+                JUnitAssert.AssertFalse(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
             }))));
         }
 
@@ -247,7 +242,7 @@ public class TestLuceneTestCaseJupiter
                 {
                     CallAtPointcut.pointcuts = Map.OfEntries(entry);
                     TestKitBuilder(typeof(CallAtPointcut)).Execute();
-                    DummyAssert.AssertTrue(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
+                    JUnitAssert.AssertTrue(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
                 }));
             }));
         }
@@ -256,7 +251,7 @@ public class TestLuceneTestCaseJupiter
         public virtual void TestFailBecauseOfLeakedThreads()
         {
             TestKitBuilder(typeof(FailBecauseOfLeakedThreads)).Execute().AllEvents().AssertThatEvents().HaveAtLeast(1, Event(FinishedWithFailure()));
-            DummyAssert.AssertFalse(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
+            JUnitAssert.AssertFalse(LuceneTestCaseJupiter.suiteFailureTracker.WasSuccessful());
         }
 
         [DetectThreadLeaks.LingerTime(millis: 0)]

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Search;
@@ -42,7 +41,7 @@ public class Test2BPoints : LuceneTestCase
             w.AddDocument(doc);
             if (VERBOSE && i % 100000 == 0)
             {
-                DummySystem.@out.Println(i + " of " + numDocs + "...");
+                JavaSystem.@out.Println(i + " of " + numDocs + "...");
             }
         }
 
@@ -53,7 +52,7 @@ public class Test2BPoints : LuceneTestCase
         AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Size() > int.MaxValue);
         r.Dispose();
         w.Dispose();
-        DummySystem.@out.Println("TEST: now CheckIndex");
+        JavaSystem.@out.Println("TEST: now CheckIndex");
         TestUtil.CheckIndex(dir);
         dir.Dispose();
     }
@@ -88,7 +87,7 @@ public class Test2BPoints : LuceneTestCase
             w.AddDocument(doc);
             if (VERBOSE && i % 100000 == 0)
             {
-                DummySystem.@out.Println(i + " of " + numDocs + "...");
+                JavaSystem.@out.Println(i + " of " + numDocs + "...");
             }
         }
 
@@ -99,7 +98,7 @@ public class Test2BPoints : LuceneTestCase
         AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Size() > int.MaxValue);
         r.Dispose();
         w.Dispose();
-        DummySystem.@out.Println("TEST: now CheckIndex");
+        JavaSystem.@out.Println("TEST: now CheckIndex");
         TestUtil.CheckIndex(dir);
         dir.Dispose();
     }

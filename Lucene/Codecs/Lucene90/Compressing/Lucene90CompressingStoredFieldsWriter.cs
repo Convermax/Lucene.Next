@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 using Lucene.Store;
@@ -474,7 +473,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         bool v = true;
         try
         {
-            v = bool.Parse(DummySystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
+            v = bool.Parse(JavaSystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
         catch (SecurityException _)
         {

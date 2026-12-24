@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -36,8 +35,8 @@ public class TestStressIndexing : LuceneTestCase
             }
             catch (Exception e)
             {
-                DummySystem.@out.Println(Thread.CurrentThread + ": exc");
-                e.PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println(Thread.CurrentThread + ": exc");
+                e.PrintStackTrace(JavaSystem.@out);
                 failed = true;
             }
         }

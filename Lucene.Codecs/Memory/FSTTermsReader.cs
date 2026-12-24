@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -805,7 +804,7 @@ public class FSTTermsReader : FieldsProducer
         where T : class
     {
         List<FST.Arc<T>> queue = new List<FST.Arc<T>>();
-        System.BitSet seen = new System.BitSet();
+        JavaBitSet seen = new JavaBitSet();
         FST.BytesReader reader = fst.GetBytesReader();
         FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc<T>());
         queue.Add(startArc);

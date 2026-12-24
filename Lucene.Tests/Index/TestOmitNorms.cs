@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Tests.Analysis;

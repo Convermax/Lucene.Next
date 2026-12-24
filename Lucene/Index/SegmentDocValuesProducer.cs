@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Internal.Hppc;
 
@@ -203,7 +202,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
             return producers[0].GetSortedNumeric(field);
         }
 
-        return OverlaySortedNumericDocValues.From(field, DummyArrays.AsList(producers));
+        return OverlaySortedNumericDocValues.From(field, Arrays.AsList(producers));
     }
 
     public override SortedSetDocValues GetSortedSet(FieldInfo field)

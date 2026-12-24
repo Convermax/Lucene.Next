@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-USUAL = ['J2N', 'J2N.IO', 'J2N.Text', 'J2N.Threading', 'J2N.Threading.Atomic', 'System', 'System.Collections.Concurrent',
+USUAL = ['System', 'System.Collections.Concurrent',
          'System.Collections.Generic', 'System.Collections.ObjectModel', 'System.Diagnostics', 'System.Globalization', 'System.Linq', 'System.Numerics',
          'System.Text', 'System.Text.RegularExpressions', 'System.Threading']
 LEFT_ALONE = ('tools/', 'Snowball/Algorithms/')

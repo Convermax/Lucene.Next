@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.BaseSortTestCase;
 
 namespace Lucene.Util;
@@ -51,15 +50,15 @@ public class SelectorBenchmark
     {
         if (Asserts.Enabled && !(false))
             throw new InvalidOperationException("Disable assertions to run the benchmark");
-        Random random = new Random(unchecked((int)DummySystem.NanoTime()));
+        Random random = new Random(unchecked((int)JavaSystem.NanoTime()));
         int seed = random.NextInt();
-        DummySystem.@out.Println("SEED: " + seed);
-        DummySystem.@out.Println("WARMUP");
+        JavaSystem.@out.Println("SEED: " + seed);
+        JavaSystem.@out.Println("WARMUP");
         BenchmarkSelectors(Strategy.RANDOM, random, seed);
-        DummySystem.@out.Println();
+        JavaSystem.@out.Println();
         foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
-            DummySystem.@out.Println(strategy);
+            JavaSystem.@out.Println(strategy);
             BenchmarkSelectors(strategy, random, seed);
         }
     }
@@ -68,10 +67,10 @@ public class SelectorBenchmark
     {
         foreach (SelectorFactory selectorFactory in Enum.GetValues<SelectorFactory>())
         {
-            DummySystem.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.Name());
+            JavaSystem.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.Name());
             random = new Random(seed);
             BenchmarkSelector(strategy, selectorFactory, random);
-            DummySystem.@out.Println();
+            JavaSystem.@out.Println();
         }
     }
 
@@ -82,7 +81,7 @@ public class SelectorBenchmark
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
             Selector selector = selectorFactory.Build(clone, strategy);
-            long startTimeNs = DummySystem.NanoTime();
+            long startTimeNs = JavaSystem.NanoTime();
             int k = random.NextInt(clone.Length);
             int kIncrement = random.NextInt(clone.Length / 14) * 2 + 1;
             for (int j = 0; j < LOOPS; j++)
@@ -96,7 +95,7 @@ public class SelectorBenchmark
                 }
             }
 
-            DummySystem.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
+            JavaSystem.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startTimeNs));
         }
     }
 

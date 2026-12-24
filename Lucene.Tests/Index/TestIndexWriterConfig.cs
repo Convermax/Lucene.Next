@@ -1,5 +1,4 @@
 using System.Reflection;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Search;

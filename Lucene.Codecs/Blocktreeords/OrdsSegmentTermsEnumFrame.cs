@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -586,7 +585,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             startBytePos = suffixesReader.GetPosition();
             suffixesReader.SkipBytes(suffixLength);
             // Compare suffix and target.
-            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
             }
@@ -671,7 +670,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             }
 
             // Compare suffix and target.
-            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
             }

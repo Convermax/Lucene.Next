@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Index;
 
 public class QueryTimeoutImpl /*: QueryTimeout*/
@@ -20,7 +18,7 @@ public class QueryTimeoutImpl /*: QueryTimeout*/
             timeAllowed = long.MaxValue;
         }
 
-        timeoutAt = DummySystem.NanoTime() + TimeUnit.NANOSECONDS.Convert(timeAllowed, TimeUnit.MILLISECONDS);
+        timeoutAt = JavaSystem.NanoTime() + TimeUnit.NANOSECONDS.Convert(timeAllowed, TimeUnit.MILLISECONDS);
     }
 
     /// <summary>
@@ -38,7 +36,7 @@ public class QueryTimeoutImpl /*: QueryTimeout*/
     /// </summary>
     public virtual bool ShouldExit()
     {
-        return timeoutAt != null && DummySystem.NanoTime() - timeoutAt > 0;
+        return timeoutAt != null && JavaSystem.NanoTime() - timeoutAt > 0;
     }
 
     /// <summary>
@@ -51,6 +49,6 @@ public class QueryTimeoutImpl /*: QueryTimeout*/
 
     public override string ToString()
     {
-        return "timeoutAt: " + timeoutAt + " (System.nanoTime(): " + DummySystem.NanoTime() + ")";
+        return "timeoutAt: " + timeoutAt + " (System.nanoTime(): " + JavaSystem.NanoTime() + ")";
     }
 }

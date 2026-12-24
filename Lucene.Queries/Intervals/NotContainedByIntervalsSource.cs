@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Intervals;
 
 internal class NotContainedByIntervalsSource : DifferenceIntervalsSource

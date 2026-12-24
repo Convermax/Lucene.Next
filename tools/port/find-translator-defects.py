@@ -64,7 +64,7 @@ def main(java, checkout):
 
 def never_thrown(checkout):
     texts = {}
-    for project in ['Dummy', *MODULES.values()]:
+    for project in ['Lucene.Support', *MODULES.values()]:
         for path in (checkout / project).rglob('*.cs'):
             if not {'obj', 'bin'} & set(path.parts):
                 texts[path] = re.sub(r'//.*', '', path.read_text(encoding='utf-8-sig'))

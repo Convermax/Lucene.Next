@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -78,7 +77,7 @@ public class TestBengaliNormalizer : BaseTokenStreamTestCase
             }
             catch (Exception e)
             {
-                DummySystem.err.Println("normalizer failed on input: '" + randomBengali + "' (" + Escape(randomBengali) + ")");
+                JavaSystem.err.Println("normalizer failed on input: '" + randomBengali + "' (" + Escape(randomBengali) + ")");
                 throw;
             }
         }

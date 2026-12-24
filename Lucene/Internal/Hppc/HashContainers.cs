@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using static Lucene.Util.BitUtil;
 
 namespace Lucene.Internal.Hppc;

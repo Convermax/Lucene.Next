@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFilter>
@@ -26,7 +24,7 @@ public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFil
         return next;
     }
 
-    private static bool IsGradleSerializerStackFrame(J2N.StackFrame f)
+    private static bool IsGradleSerializerStackFrame(StackFrame f)
     {
         string methodName = f.GetMethodName(), className = f.GetClassName();
         return ("deserializeWorker".Equals(methodName) && "org.gradle.process.internal.worker.messaging.WorkerConfigSerializer".Equals(className));

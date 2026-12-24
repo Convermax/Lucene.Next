@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -234,14 +233,14 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         MultiTermQuery wildcardQuery = new WildcardQuery(new Term("field", "term*"));
         SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite rewrite = new SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite(size, SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite.DF_THEN_TTF_ORDER);
         SpanOrQuery query = (SpanOrQuery)rewrite.Rewrite(s, wildcardQuery);
-        IList<SpanQuery> clauses = DummyArrays.AsList(query.GetClauses());
+        IList<SpanQuery> clauses = Arrays.AsList(query.GetClauses());
         AssertEquals(size, clauses.Count);
         HashSet<string> actual = new HashSet<string>();
         foreach (SpanQuery clause in clauses)
         {
             actual.Add(clause.ToString("field"));
         }
-        HashSet<string> expected = new HashSet<string>(DummyArrays.AsList("term8", "term54", "term1", "term3", "term5", "term7", "term9", "term11"));
+        HashSet<string> expected = new HashSet<string>(Arrays.AsList("term8", "term54", "term1", "term3", "term5", "term7", "term9", "term11"));
         AssertEquals(expected, actual);
         r.Dispose();
         dir.Dispose();

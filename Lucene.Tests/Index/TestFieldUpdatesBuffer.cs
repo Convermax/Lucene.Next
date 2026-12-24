@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -146,7 +145,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
     internal virtual DocValuesUpdate.BinaryDocValuesUpdate GetRandomBinaryUpdate(int docIdUpTo)
     {
-        string termField = RandomPicks.RandomFrom(Random(), DummyArrays.AsList("id", "_id", "some_other_field"));
+        string termField = RandomPicks.RandomFrom(Random(), Arrays.AsList("id", "_id", "some_other_field"));
         string docId = "" + Random().NextInt(10);
         DocValuesUpdate.BinaryDocValuesUpdate value = new DocValuesUpdate.BinaryDocValuesUpdate(new Term(termField, docId), "binary", Rarely() ? null : new BytesRef(TestUtil.RandomRealisticUnicodeString(Random())));
         return Rarely() ? value.PrepareForApply(docIdUpTo) : value;
@@ -154,7 +153,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
     internal virtual DocValuesUpdate.NumericDocValuesUpdate GetRandomNumericUpdate(int docIdUpTo)
     {
-        string termField = RandomPicks.RandomFrom(Random(), DummyArrays.AsList("id", "_id", "some_other_field"));
+        string termField = RandomPicks.RandomFrom(Random(), Arrays.AsList("id", "_id", "some_other_field"));
         string docId = "" + Random().NextInt(10);
         DocValuesUpdate.NumericDocValuesUpdate value = new DocValuesUpdate.NumericDocValuesUpdate(new Term(termField, docId), "numeric", Rarely() ? null : Random().NextInt(100));
         return Rarely() ? value.PrepareForApply(docIdUpTo) : value;
@@ -248,7 +247,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
         IList<DocValuesUpdate.NumericDocValuesUpdate> updates = new List<DocValuesUpdate.NumericDocValuesUpdate>();
         int numUpdates = 1 + Random().NextInt(1000);
         Counter counter = Counter.NewCounter();
-        string termField = RandomPicks.RandomFrom(Random(), DummyArrays.AsList("id", "_id", "some_other_field"));
+        string termField = RandomPicks.RandomFrom(Random(), Arrays.AsList("id", "_id", "some_other_field"));
         long docValue = 1 + Random().NextInt(1000);
         DocValuesUpdate.NumericDocValuesUpdate randomUpdate = new DocValuesUpdate.NumericDocValuesUpdate(new Term(termField, Convert.ToString(Random().NextInt(1000))), "numeric", docValue);
         randomUpdate = randomUpdate.PrepareForApply(0);

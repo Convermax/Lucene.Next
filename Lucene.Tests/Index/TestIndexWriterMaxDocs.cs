@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -312,7 +311,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
         Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(dir2);
         IndexReader[] subReaders = new IndexReader[copies + 1];
-        DummyArrays.Fill(subReaders, ir);
+        Arrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
         MultiReader mr = new MultiReader(subReaders);
         AssertEquals(IndexWriter.MAX_DOCS, mr.MaxDoc());
@@ -350,7 +349,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
         Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(dir2);
         IndexReader[] subReaders = new IndexReader[copies + 1];
-        DummyArrays.Fill(subReaders, ir);
+        Arrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Index;
 
 public sealed class ReaderUtil
@@ -143,8 +141,8 @@ public sealed class ReaderUtil
         {
             int[][] docIdsByLeaf1 = new int[numLeaves][];
             int[][] ordinalsByLeaf1 = new int[numLeaves][];
-            DummyArrays.Fill(docIdsByLeaf1, EMPTY_INT_ARRAY);
-            DummyArrays.Fill(ordinalsByLeaf1, EMPTY_INT_ARRAY);
+            Arrays.Fill(docIdsByLeaf1, EMPTY_INT_ARRAY);
+            Arrays.Fill(ordinalsByLeaf1, EMPTY_INT_ARRAY);
             return new PartitionedHits(docIdsByLeaf1, ordinalsByLeaf1);
         }
 
@@ -157,7 +155,7 @@ public sealed class ReaderUtil
             packed[i] = ((long)globalDocIds[i] << 32) | (i & 0xFFFFFFFFL);
         }
 
-        DummyArrays.Sort(packed);
+        Arrays.Sort(packed);
 
         // Partition into per-leaf slices via binary search on each leaf's end boundary
         int[][] docIdsByLeaf = new int[numLeaves][];
@@ -175,7 +173,7 @@ public sealed class ReaderUtil
                 continue;
             }
 
-            int to = DummyArrays.BinarySearch(packed, from, packed.Length, leafEndPacked);
+            int to = Arrays.BinarySearch(packed, from, packed.Length, leafEndPacked);
             if (to < 0)
             {
                 to = -to - 1;
@@ -198,9 +196,9 @@ public sealed class ReaderUtil
             from = to;
         }
 
-        DummyArrays.Fill(docIdsByLeaf, leafIdx, numLeaves, EMPTY_INT_ARRAY);
+        Arrays.Fill(docIdsByLeaf, leafIdx, numLeaves, EMPTY_INT_ARRAY);
 
-        DummyArrays.Fill(ordinalsByLeaf, leafIdx, numLeaves, EMPTY_INT_ARRAY);
+        Arrays.Fill(ordinalsByLeaf, leafIdx, numLeaves, EMPTY_INT_ARRAY);
         return new PartitionedHits(docIdsByLeaf, ordinalsByLeaf);
     }
 }

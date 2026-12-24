@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Wikipedia;

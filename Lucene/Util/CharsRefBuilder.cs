@@ -1,7 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-
 namespace Lucene.Util;
 
 public class CharsRefBuilder : IAppendable
@@ -143,7 +139,7 @@ public class CharsRefBuilder : IAppendable
     /// <summary>
     /// Appends the given array to this CharsRef
     /// </summary>
-    public virtual J2N.Text.IAppendable Append(char[] otherChars, int otherOffset, int otherLength)
+    public virtual IAppendable Append(char[] otherChars, int otherOffset, int otherLength)
     {
         int newLen = @ref.length + otherLength;
         Grow(newLen);
@@ -191,12 +187,12 @@ public class CharsRefBuilder : IAppendable
         return this.Append(CharBuffer.Wrap(value));
     }
 
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int end)
+    public IAppendable Append(string? value, int startIndex, int end)
     {
         return this.Append(CharBuffer.Wrap(value), startIndex, end);
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
+    public IAppendable Append(System.Text.StringBuilder? value)
     {
         if (value == null)
             return Append(NULL_STRING);
@@ -207,7 +203,7 @@ public class CharsRefBuilder : IAppendable
         return this;
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int start, int end)
+    public IAppendable Append(System.Text.StringBuilder? value, int start, int end)
     {
         if (value == null)
             return Append(NULL_STRING);
@@ -219,17 +215,17 @@ public class CharsRefBuilder : IAppendable
         return this;
     }
 
-    public J2N.Text.IAppendable Append(char[]? value)
+    public IAppendable Append(char[]? value)
     {
         return value == null ? Append(NULL_STRING) : Append(value, 0, value.Length);
     }
 
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
+    IAppendable IAppendable.Append(char value)
     {
         return Append(value);
     }
 
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char[]? value, int startIndex, int count)
+    IAppendable IAppendable.Append(char[]? value, int startIndex, int count)
     {
         return Append(value, startIndex, count);
     }

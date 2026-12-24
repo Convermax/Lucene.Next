@@ -1,12 +1,7 @@
 using static Lucene.Util.VectorUtil;
 using Lucene.Util;
-using static System.ValueLayout;
-using static System.VectorOperators;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
+using static ValueLayout;
+using static VectorOperators;
 using System;
 using System.Collections.Generic;
 using System.Numerics;

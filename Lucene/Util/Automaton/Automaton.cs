@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
@@ -27,7 +25,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// state has not added any transitions yet, followed by number of transitions.
     /// </summary>
     private int[] states;
-    private readonly System.BitSet isAccept;
+    private readonly JavaBitSet isAccept;
     /// <summary>
     /// Holds toState, min, max for each transition.
     /// </summary>
@@ -52,7 +50,7 @@ public class Automaton : Accountable, TransitionAccessor
     public Automaton(int numStates, int numTransitions)
     {
         states = new int[numStates * 2];
-        isAccept = new System.BitSet(numStates);
+        isAccept = new JavaBitSet(numStates);
         transitions = new int[numTransitions * 3];
         destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
         minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
@@ -108,7 +106,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <p>expert: Use {@link #isAccept(int)} instead, unless you really need to scan bits.
     /// </summary>
     /// <remarks>@lucene.internal This method signature may change in the future</remarks>
-    public virtual System.BitSet GetAcceptStates()
+    public virtual JavaBitSet GetAcceptStates()
     {
         return isAccept;
     }
@@ -206,7 +204,7 @@ public class Automaton : Accountable, TransitionAccessor
 
         nextState += other.nextState;
         int otherNumStates = other.GetNumStates();
-        System.BitSet otherAcceptStates = other.GetAcceptStates();
+        JavaBitSet otherAcceptStates = other.GetAcceptStates();
         int state = 0;
         while (state < otherNumStates && (state = otherAcceptStates.NextSetBit(state)) != -1)
         {
@@ -777,7 +775,7 @@ public class Automaton : Accountable, TransitionAccessor
         }
 
         int[] points = pointset.ToArray();
-        DummyArrays.Sort(points);
+        Arrays.Sort(points);
         return points;
     }
 
@@ -902,7 +900,7 @@ public class Automaton : Accountable, TransitionAccessor
         if (obj == null || GetType() != obj.GetType())
             return false;
         Lucene.Util.Automaton.Automaton other = (Lucene.Util.Automaton.Automaton)(obj);
-        return nextState == other.nextState && nextTransition == other.nextTransition && deterministic == other.deterministic && isAccept.Equals(other.isAccept) && DummyArrays.Equals(states, 0, nextState, other.states, 0, other.nextState) && DummyArrays.Equals(transitions, 0, nextTransition, other.transitions, 0, other.nextTransition);
+        return nextState == other.nextState && nextTransition == other.nextTransition && deterministic == other.deterministic && isAccept.Equals(other.isAccept) && Arrays.Equals(states, 0, nextState, other.states, 0, other.nextState) && Arrays.Equals(transitions, 0, nextTransition, other.transitions, 0, other.nextTransition);
     }
 
     /// <summary>
@@ -913,7 +911,7 @@ public class Automaton : Accountable, TransitionAccessor
     public class Builder
     {
         private int nextState = 0;
-        private readonly System.BitSet isAccept;
+        private readonly JavaBitSet isAccept;
         private int[] transitions;
         private int nextTransition = 0;
         /// <summary>
@@ -931,7 +929,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <param name = "numTransitions">Number of transitions.</param>
         public Builder(int numStates, int numTransitions)
         {
-            isAccept = new System.BitSet(numStates);
+            isAccept = new JavaBitSet(numStates);
             transitions = new int[numTransitions * 4];
             sorter = new AnonymousInPlaceMergeSorter2(this);
         }

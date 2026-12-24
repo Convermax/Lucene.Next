@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;

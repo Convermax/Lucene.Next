@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document.Column;
 using Lucene.Search;
@@ -90,7 +89,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     {
         int dictSize = dictionary.Count;
         int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
-        DummyArrays.Fill(ordToHash, 0, dictSize, -1);
+        Arrays.Fill(ordToHash, 0, dictSize, -1);
         int batchDocID;
         while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
         {
@@ -130,7 +129,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             throw new InvalidOperationException("firstDocID>lastDocID");
         int dictSize = dictionary.Count;
         int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
-        DummyArrays.Fill(ordToHash, 0, dictSize, -1);
+        Arrays.Fill(ordToHash, 0, dictSize, -1);
         int processed = 0;
         try
         {
@@ -214,7 +213,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     private static int[] SortDocValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedDocValues oldValues)
     {
         int[] ords = new int[maxDoc];
-        DummyArrays.Fill(ords, -1);
+        Arrays.Fill(ords, -1);
         int docID;
         while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
         {

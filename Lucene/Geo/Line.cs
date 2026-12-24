@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Geo;
 
@@ -131,13 +130,13 @@ public class Line : LatLonGeometry
             return false;
         }
 
-        return DummyArrays.Equals(lats, line.lats) && DummyArrays.Equals(lons, line.lons);
+        return Arrays.Equals(lats, line.lats) && Arrays.Equals(lons, line.lons);
     }
 
     public override int GetHashCode()
     {
-        int result = DummyArrays.GetHashCode(lats);
-        result = 31 * result + DummyArrays.GetHashCode(lons);
+        int result = Arrays.GetHashCode(lats);
+        result = 31 * result + Arrays.GetHashCode(lons);
         return result;
     }
 

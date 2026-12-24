@@ -1,4 +1,3 @@
-using J2N.IO;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;

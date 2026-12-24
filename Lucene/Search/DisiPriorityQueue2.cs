@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search;
 
 internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
@@ -9,7 +7,7 @@ internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
     {
         if (top2 != null)
         {
-            return DummyArrays.AsList(top, top2).GetEnumerator();
+            return Arrays.AsList(top, top2).GetEnumerator();
         }
         else if (top != null)
         {

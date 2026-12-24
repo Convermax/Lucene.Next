@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Knn;
 
@@ -103,13 +102,13 @@ public abstract class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && base.Equals(o) && DummyArrays.Equals(target, ((ByteVectorSimilarityQuery)(o)).target);
+        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((ByteVectorSimilarityQuery)(o)).target);
     }
 
     public override int GetHashCode()
     {
         int result = base.GetHashCode();
-        result = 31 * result + DummyArrays.GetHashCode(target);
+        result = 31 * result + Arrays.GetHashCode(target);
         return result;
     }
 }

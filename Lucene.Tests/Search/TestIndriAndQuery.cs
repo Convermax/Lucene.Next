@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -71,7 +70,7 @@ public class TestIndriAndQuery : LuceneTestCase
     {
         BooleanClause clause1 = new BooleanClause(Tq("body", "george"), Occur.SHOULD);
         BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.SHOULD);
-        IndriAndQuery q = new IndriAndQuery(DummyArrays.AsList(clause1, clause2));
+        IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
         {
@@ -88,7 +87,7 @@ public class TestIndriAndQuery : LuceneTestCase
     {
         BooleanClause clause1 = new BooleanClause(Tq("body", "president"), Occur.SHOULD);
         BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.SHOULD);
-        IndriAndQuery q = new IndriAndQuery(DummyArrays.AsList(clause1, clause2));
+        IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
         {
@@ -120,13 +119,13 @@ public class TestIndriAndQuery : LuceneTestCase
 
     protected virtual void PrintHits(string test, ScoreDoc[] h, IndexSearcher searcher)
     {
-        DummySystem.err.Println("------- " + test + " -------");
+        JavaSystem.err.Println("------- " + test + " -------");
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
             Lucene.Document.Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
-            DummySystem.err.Println("#" + i + ": " + score + " - " + d["body"]);
+            JavaSystem.err.Println("#" + i + ": " + score + " - " + d["body"]);
         }
     }
 }

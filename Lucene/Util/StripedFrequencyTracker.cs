@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 /// <summary>
@@ -148,7 +146,7 @@ public sealed class StripedFrequencyTracker : Accountable
         internal Stripe(int size, int sentinel)
         {
             buffer = new int[size];
-            DummyArrays.Fill(buffer, sentinel);
+            Arrays.Fill(buffer, sentinel);
         }
 
         internal void Add(int key)

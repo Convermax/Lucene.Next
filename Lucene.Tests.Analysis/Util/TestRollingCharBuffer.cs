@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Analysis.Util;
@@ -25,7 +24,7 @@ public class TestRollingCharBuffer : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter + " s.length()=" + s.Length);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter + " s.length()=" + s.Length);
             }
 
             buffer.Reset(new System.IO.StringReader(s));
@@ -35,7 +34,7 @@ public class TestRollingCharBuffer : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  cycle nextRead=" + nextRead + " avail=" + availCount);
+                    JavaSystem.@out.Println("  cycle nextRead=" + nextRead + " avail=" + availCount);
                 }
 
                 if (availCount == 0 || random.NextBoolean())
@@ -43,7 +42,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                     // Read next char
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    new char");
+                        JavaSystem.@out.Println("    new char");
                     }
 
                     AssertEquals(s.CharAt(nextRead), buffer[nextRead]);
@@ -56,7 +55,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                     int pos = TestUtil.NextInt(random, nextRead - availCount, nextRead - 1);
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    old char pos=" + pos);
+                        JavaSystem.@out.Println("    old char pos=" + pos);
                     }
 
                     AssertEquals(s.CharAt(pos), buffer[pos]);
@@ -86,7 +85,7 @@ public class TestRollingCharBuffer : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    slice start=" + start + " length=" + length);
+                        JavaSystem.@out.Println("    slice start=" + start + " length=" + length);
                     }
 
                     AssertEquals(s.Substring(start, length), new string(buffer.Get(start, length)));
@@ -97,7 +96,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                     int toFree = random.NextInt(availCount);
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    free " + toFree + " (avail=" + (availCount - toFree) + ")");
+                        JavaSystem.@out.Println("    free " + toFree + " (avail=" + (availCount - toFree) + ")");
                     }
 
                     buffer.FreeBefore(nextRead - (availCount - toFree));

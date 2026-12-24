@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Mockfile;
 
 public class DisableFsyncFS : FilterFileSystemProvider

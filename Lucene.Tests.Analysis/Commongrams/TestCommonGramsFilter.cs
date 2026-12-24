@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
@@ -7,7 +6,7 @@ namespace Lucene.Analysis.Commongrams;
 
 public class TestCommonGramsFilter : BaseTokenStreamTestCase
 {
-    private static readonly CharArraySet commonWords = new CharArraySet(DummyArrays.AsList("s", "a", "b", "c", "d", "the", "of"), false);
+    private static readonly CharArraySet commonWords = new CharArraySet(Arrays.AsList("s", "a", "b", "c", "d", "the", "of"), false);
     public virtual void TestReset()
     {
         string input = "How the s a brown s cow d like A B thing?";

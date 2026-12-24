@@ -1,12 +1,11 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
 using static Lucene.Codecs.Simpletext.SimpleTextFieldsWriter;
-using LongPair = Lucene.Util.Fst.PairOutputs<J2N.Long, J2N.Long>.Pair<J2N.Long, J2N.Long>;
+using LongPair = Lucene.Util.Fst.PairOutputs<Lucene.Support.Long, Lucene.Support.Long>.Pair<Lucene.Support.Long, Lucene.Support.Long>;
 
 namespace Lucene.Codecs.Simpletext;
 

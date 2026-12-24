@@ -1,5 +1,4 @@
 using System.Reflection;
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util.Hnsw;

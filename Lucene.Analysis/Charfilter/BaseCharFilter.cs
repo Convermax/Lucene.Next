@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Charfilter;
@@ -22,7 +21,7 @@ public abstract class BaseCharFilter : CharFilter
             return currentOff;
         }
 
-        int index = DummyArrays.BinarySearch(offsets, 0, size, currentOff);
+        int index = Arrays.BinarySearch(offsets, 0, size, currentOff);
         if (index < -1)
         {
             index = -2 - index;
@@ -59,7 +58,7 @@ public abstract class BaseCharFilter : CharFilter
         }
 
         if (Asserts.Enabled && !((size == 0 || off >= offsets[size - 1])))
-            throw new InvalidOperationException("Offset #" + size + "(" + off + ") is less than the last recorded offset " + offsets[size - 1] + "\n" + DummyArrays.ToString(offsets) + "\n" + DummyArrays.ToString(diffs));
+            throw new InvalidOperationException("Offset #" + size + "(" + off + ") is less than the last recorded offset " + offsets[size - 1] + "\n" + Arrays.ToString(offsets) + "\n" + Arrays.ToString(diffs));
         if (size == 0 || off != offsets[size - 1])
         {
             offsets[size] = off;

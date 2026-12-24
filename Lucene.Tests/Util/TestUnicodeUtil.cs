@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 
@@ -70,19 +68,19 @@ public class TestUnicodeUtil : LuceneTestCase
             utf32 = ArrayUtil.Grow(utf32, utf8Len);
             int utf32Len = UnicodeUtil.UTF8toUTF32(NewBytesRef(utf8, 0, utf8Len), utf32);
             int[] codePoints = s.CodePoints().ToArray();
-            if (!DummyArrays.Equals(codePoints, 0, codePoints.Length, utf32, 0, codePoints.Length))
+            if (!Arrays.Equals(codePoints, 0, codePoints.Length, utf32, 0, codePoints.Length))
             {
-                DummySystem.@out.Println("FAILED");
+                JavaSystem.@out.Println("FAILED");
                 for (int j = 0; j < s.Length; j++)
                 {
-                    DummySystem.@out.Println("  char[" + j + "]=" + Integer.ToHexString(s.CharAt(j)));
+                    JavaSystem.@out.Println("  char[" + j + "]=" + Integer.ToHexString(s.CharAt(j)));
                 }
 
-                DummySystem.@out.Println();
+                JavaSystem.@out.Println();
                 AssertEquals(codePoints.Length, utf32Len);
                 for (int j = 0; j < codePoints.Length; j++)
                 {
-                    DummySystem.@out.Println("  " + Integer.ToHexString(utf32[j]) + " vs " + Integer.ToHexString(codePoints[j]));
+                    JavaSystem.@out.Println("  " + Integer.ToHexString(utf32[j]) + " vs " + Integer.ToHexString(codePoints[j]));
                 }
 
                 Fail("mismatch");

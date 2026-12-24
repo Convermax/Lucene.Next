@@ -1,5 +1,4 @@
 using System.Numerics;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search;
@@ -48,7 +47,7 @@ public class TestBKD : LuceneTestCase
                 NumericUtils.IntToSortableBytes(42, queryMin[0], 0);
                 byte[][] queryMax = new byte[1][].Init(4);
                 NumericUtils.IntToSortableBytes(87, queryMax[0], 0);
-                System.BitSet hits = new System.BitSet();
+                JavaBitSet hits = new JavaBitSet();
                 r.Intersect(GetIntersectVisitor(hits, queryMin, queryMax, config));
                 for (int docID = 0; docID < 100; docID++)
                 {
@@ -73,21 +72,21 @@ public class TestBKD : LuceneTestCase
             BKDWriter w = new BKDWriter(numDocs, dir, "tmp", config, maxMB, numDocs);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: numDims=" + numDims + " numIndexDims=" + numIndexDims + " numDocs=" + numDocs);
+                JavaSystem.@out.Println("TEST: numDims=" + numDims + " numIndexDims=" + numIndexDims + " numDocs=" + numDocs);
             }
 
             int[][] docs = new int[numDocs][];
             byte[] scratch = new byte[4 * numDims];
             int[] minValue = new int[numDims];
             int[] maxValue = new int[numDims];
-            DummyArrays.Fill(minValue, int.MaxValue);
-            DummyArrays.Fill(maxValue, int.MinValue);
+            Arrays.Fill(minValue, int.MaxValue);
+            Arrays.Fill(maxValue, int.MinValue);
             for (int docID = 0; docID < numDocs; docID++)
             {
                 int[] values = new int[numDims];
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  docID=" + docID);
+                    JavaSystem.@out.Println("  docID=" + docID);
                 }
 
                 for (int dim = 0; dim < numDims; dim++)
@@ -106,7 +105,7 @@ public class TestBKD : LuceneTestCase
                     NumericUtils.IntToSortableBytes(values[dim], scratch, dim * sizeof(int));
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    " + dim + " -> " + values[dim]);
+                        JavaSystem.@out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -139,7 +138,7 @@ public class TestBKD : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("\nTEST: iter=" + iter);
+                        JavaSystem.@out.Println("\nTEST: iter=" + iter);
                     }
 
                     // Random N dims rect query:
@@ -162,7 +161,7 @@ public class TestBKD : LuceneTestCase
                         NumericUtils.IntToSortableBytes(queryMax[dim], queryMaxBytes[dim], 0);
                     }
 
-                    System.BitSet hits = new System.BitSet();
+                    JavaBitSet hits = new JavaBitSet();
                     r.Intersect(GetIntersectVisitor(hits, queryMinBytes, queryMaxBytes, config));
                     for (int docID = 0; docID < numDocs; docID++)
                     {
@@ -205,7 +204,7 @@ public class TestBKD : LuceneTestCase
                 BigInteger[] values = new BigInteger[numDims];
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  docID=" + docID);
+                    JavaSystem.@out.Println("  docID=" + docID);
                 }
 
                 for (int dim = 0; dim < numDims; dim++)
@@ -214,7 +213,7 @@ public class TestBKD : LuceneTestCase
                     NumericUtils.BigIntToSortableBytes(values[dim], numBytesPerDim, scratch, dim * numBytesPerDim);
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    " + dim + " -> " + values[dim]);
+                        JavaSystem.@out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -239,7 +238,7 @@ public class TestBKD : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("\nTEST: iter=" + iter);
+                        JavaSystem.@out.Println("\nTEST: iter=" + iter);
                     }
 
                     // Random N dims rect query:
@@ -262,7 +261,7 @@ public class TestBKD : LuceneTestCase
                         NumericUtils.BigIntToSortableBytes(queryMax[dim], numBytesPerDim, queryMaxBytes[dim], 0);
                     }
 
-                    System.BitSet hits = new System.BitSet();
+                    JavaBitSet hits = new JavaBitSet();
                     pointValues.Intersect(GetIntersectVisitor(hits, queryMinBytes, queryMaxBytes, config));
                     for (int docID = 0; docID < numDocs; docID++)
                     {
@@ -340,8 +339,8 @@ public class TestBKD : LuceneTestCase
                 }
             }
 
-            string[] files = DummyArrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).ToArray();
-            AssertTrue("files=" + DummyArrays.ToString(files), files.Length == 0);
+            string[] files = Arrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).ToArray();
+            AssertTrue("files=" + Arrays.ToString(files), files.Length == 0);
             dir.Dispose();
         }
     }
@@ -650,7 +649,7 @@ public class TestBKD : LuceneTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numValues=" + numValues + " numDataDims=" + numDataDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim + " maxPointsInLeafNode=" + maxPointsInLeafNode + " maxMB=" + maxMB);
+            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDataDims=" + numDataDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim + " maxPointsInLeafNode=" + maxPointsInLeafNode + " maxMB=" + maxMB);
         }
 
         IList<long> toMerge = null;
@@ -705,14 +704,14 @@ public class TestBKD : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  ord=" + ord + " docID=" + docID + " lastDocIDBase=" + lastDocIDBase);
+                    JavaSystem.@out.Println("  ord=" + ord + " docID=" + docID + " lastDocIDBase=" + lastDocIDBase);
                 }
 
                 for (int dim = 0; dim < numDataDims; dim++)
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    " + dim + " -> " + new BytesRef(docValues[ord][dim]));
+                        JavaSystem.@out.Println("    " + dim + " -> " + new BytesRef(docValues[ord][dim]));
                     }
 
                     Array.Copy(docValues[ord][dim], 0, scratch, dim * numBytesPerDim, numBytesPerDim);
@@ -791,7 +790,7 @@ public class TestBKD : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\nTEST: iter=" + iter);
+                    JavaSystem.@out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -803,7 +802,7 @@ public class TestBKD : LuceneTestCase
                     Random().NextBytes(queryMin[dim]);
                     queryMax[dim] = new byte[numBytesPerDim];
                     Random().NextBytes(queryMax[dim]);
-                    if (DummyArrays.CompareUnsigned(queryMin[dim], 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                    if (Arrays.CompareUnsigned(queryMin[dim], 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                     {
                         byte[] x = queryMin[dim];
                         queryMin[dim] = queryMax[dim];
@@ -811,14 +810,14 @@ public class TestBKD : LuceneTestCase
                     }
                 }
 
-                System.BitSet expected = new System.BitSet();
+                JavaBitSet expected = new JavaBitSet();
                 for (int ord = 0; ord < numValues; ord++)
                 {
                     bool matches = true;
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
                         byte[] x = docValues[ord][dim];
-                        if (DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                        if (Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                         {
                             matches = false;
                             break;
@@ -842,7 +841,7 @@ public class TestBKD : LuceneTestCase
                 }
 
                 BKDConfig config = new BKDConfig(numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode);
-                System.BitSet hits = new System.BitSet();
+                JavaBitSet hits = new JavaBitSet();
                 pointValues.Intersect(GetIntersectVisitor(hits, queryMin, queryMax, config));
                 AssertHits(hits, expected);
                 hits.Clear();
@@ -957,7 +956,7 @@ public class TestBKD : LuceneTestCase
         AssertEquals(size, tree.Size());
     }
 
-    private void AssertHits(System.BitSet hits, System.BitSet expected)
+    private void AssertHits(JavaBitSet hits, JavaBitSet expected)
     {
         int limit = Math.Max(expected.Count(), hits.Count());
         for (int docID = 0; docID < limit; docID++)
@@ -966,7 +965,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(System.BitSet hits, byte[][] queryMin, byte[][] queryMax, BKDConfig config)
+    private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(JavaBitSet hits, byte[][] queryMin, byte[][] queryMax, BKDConfig config)
     {
         return new AnonymousLuceneIndexPointValuesIntersectVisitor1(hits, config, queryMin, queryMax);
     }
@@ -983,7 +982,7 @@ public class TestBKD : LuceneTestCase
             // System.out.println("visit check docID=" + docID);
             for (int dim = 0; dim < config.numIndexDims; dim++)
             {
-                if (DummyArrays.CompareUnsigned(packedValue, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMin[dim], 0, config.bytesPerDim) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMax[dim], 0, config.bytesPerDim) > 0)
+                if (Arrays.CompareUnsigned(packedValue, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMin[dim], 0, config.bytesPerDim) < 0 || Arrays.CompareUnsigned(packedValue, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMax[dim], 0, config.bytesPerDim) > 0)
                 {
                     // System.out.println("  no");
                     return;
@@ -1026,11 +1025,11 @@ public class TestBKD : LuceneTestCase
             bool crosses = false;
             for (int dim = 0; dim < config.numIndexDims; dim++)
             {
-                if (DummyArrays.CompareUnsigned(maxPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMin[dim], 0, config.bytesPerDim) < 0 || DummyArrays.CompareUnsigned(minPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMax[dim], 0, config.bytesPerDim) > 0)
+                if (Arrays.CompareUnsigned(maxPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMin[dim], 0, config.bytesPerDim) < 0 || Arrays.CompareUnsigned(minPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMax[dim], 0, config.bytesPerDim) > 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;
                 }
-                else if (DummyArrays.CompareUnsigned(minPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMin[dim], 0, config.bytesPerDim) < 0 || DummyArrays.CompareUnsigned(maxPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMax[dim], 0, config.bytesPerDim) > 0)
+                else if (Arrays.CompareUnsigned(minPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMin[dim], 0, config.bytesPerDim) < 0 || Arrays.CompareUnsigned(maxPacked, dim * config.bytesPerDim, dim * config.bytesPerDim + config.bytesPerDim, queryMax[dim], 0, config.bytesPerDim) > 0)
                 {
                     crosses = true;
                 }
@@ -1046,11 +1045,11 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        private readonly System.BitSet hits;
+        private readonly JavaBitSet hits;
         private readonly BKDConfig config;
         private readonly byte[][] queryMin;
         private readonly byte[][] queryMax;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(System.BitSet hits, BKDConfig config, byte[][] queryMin, byte[][] queryMax)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(JavaBitSet hits, BKDConfig config, byte[][] queryMin, byte[][] queryMax)
         {
             this.hits = hits;
             this.config = config;
@@ -1350,7 +1349,7 @@ public class TestBKD : LuceneTestCase
             }
             else
             {
-                int mismatch = DummyArrays.Mismatch(packedValue, previous);
+                int mismatch = Arrays.Mismatch(packedValue, previous);
                 if (mismatch != -1)
                 {
                     if (hasChanged == false)
@@ -1542,7 +1541,7 @@ public class TestBKD : LuceneTestCase
                 {
                     Random().NextBytes(pointValue);
                 }
-                while (DummyArrays.Equals(pointValue, uniquePointValue));
+                while (Arrays.Equals(pointValue, uniquePointValue));
                 w.Add(pointValue, i);
             }
         }
@@ -1625,7 +1624,7 @@ public class TestBKD : LuceneTestCase
 
         public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            if (DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, maxPackedValue, 0, numBytesPerDim) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, minPackedValue, 0, numBytesPerDim) < 0)
+            if (Arrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, maxPackedValue, 0, numBytesPerDim) > 0 || Arrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, minPackedValue, 0, numBytesPerDim) < 0)
             {
                 return Relation.CELL_OUTSIDE_QUERY;
             }

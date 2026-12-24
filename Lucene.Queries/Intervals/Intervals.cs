@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Search;
@@ -83,7 +82,7 @@ public sealed class Intervals
     /// </summary>
     public static IntervalsSource Phrase(params IntervalsSource[] subSources)
     {
-        return BlockIntervalsSource.Build(DummyArrays.AsList(subSources));
+        return BlockIntervalsSource.Build(Arrays.AsList(subSources));
     }
 
     /// <summary>
@@ -93,7 +92,7 @@ public sealed class Intervals
     /// </summary>
     public static IntervalsSource Or(params IntervalsSource[] subSources)
     {
-        return Or(true, DummyArrays.AsList(subSources));
+        return Or(true, Arrays.AsList(subSources));
     }
 
     /// <summary>
@@ -104,7 +103,7 @@ public sealed class Intervals
     /// <param name = "subSources">the sources to combine</param>
     public static IntervalsSource Or(bool rewrite, params IntervalsSource[] subSources)
     {
-        return Or(rewrite, DummyArrays.AsList(subSources));
+        return Or(rewrite, Arrays.AsList(subSources));
     }
 
     /// <summary>
@@ -371,7 +370,7 @@ public sealed class Intervals
     /// <param name = "subSources">an ordered set of {@link IntervalsSource} objects</param>
     public static IntervalsSource Ordered(params IntervalsSource[] subSources)
     {
-        return OrderedIntervalsSource.Build(DummyArrays.AsList(subSources));
+        return OrderedIntervalsSource.Build(Arrays.AsList(subSources));
     }
 
     /// <summary>
@@ -385,7 +384,7 @@ public sealed class Intervals
     /// <param name = "subSources">an unordered set of {@link IntervalsSource}s</param>
     public static IntervalsSource Unordered(params IntervalsSource[] subSources)
     {
-        return UnorderedIntervalsSource.Build(DummyArrays.AsList(subSources));
+        return UnorderedIntervalsSource.Build(Arrays.AsList(subSources));
     }
 
     /// <summary>
@@ -521,7 +520,7 @@ public sealed class Intervals
 
         if (minShouldMatch > sources.Length)
         {
-            return new NoMatchIntervalsSource("Too few sources to match minimum of [" + minShouldMatch + "]: " + DummyArrays.ToString(sources));
+            return new NoMatchIntervalsSource("Too few sources to match minimum of [" + minShouldMatch + "]: " + Arrays.ToString(sources));
         }
 
         return new MinimumShouldMatchIntervalsSource(sources, minShouldMatch);

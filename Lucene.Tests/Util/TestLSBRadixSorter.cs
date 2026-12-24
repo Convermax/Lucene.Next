@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util.Packed;
 
@@ -26,7 +25,7 @@ public class TestLSBRadixSorter : LuceneTestCase
     public virtual void Test(LSBRadixSorter sorter, int[] arr, int len)
     {
         int[] expected = ArrayUtil.CopyOfSubArray(arr, 0, len);
-        DummyArrays.Sort(expected);
+        Arrays.Sort(expected);
         int numBits = 0;
         for (int i = 0; i < len; ++i)
         {
@@ -140,7 +139,7 @@ public class TestLSBRadixSorter : LuceneTestCase
                 expected[i] ^= int.MinValue;
             }
 
-            DummyArrays.Sort(expected);
+            Arrays.Sort(expected);
             for (int i = 0; i < expected.Length; ++i)
             {
                 expected[i] ^= int.MinValue;

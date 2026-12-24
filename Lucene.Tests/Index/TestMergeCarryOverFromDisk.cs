@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -468,7 +466,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                         AssertArrayEquals("replacement doc snv", new long[] { 101 }, snvVals);
                     }
                     // doc 5 (multi-valued base) collapsed to a single value by the carried update
-                    if (DummyArrays.Equals(snvVals, new long[] { 205 }))
+                    if (Arrays.Equals(snvVals, new long[] { 205 }))
                     {
                         sawCarriedSnv = true;
                     }

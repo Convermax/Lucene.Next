@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 
@@ -10,16 +9,16 @@ public sealed class IndexUpgrader
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void PrintUsage()
     {
-        DummySystem.err.Println("Upgrades an index so all segments created with a previous Lucene version are rewritten.");
-        DummySystem.err.Println("Usage:");
-        DummySystem.err.Println("  java " + typeof(IndexUpgrader).GetName() + " [-delete-prior-commits] [-verbose] [-dir-impl X] indexDir");
-        DummySystem.err.Println("This tool keeps only the last commit in an index; for this");
-        DummySystem.err.Println("reason, if the incoming index has more than one commit, the tool");
-        DummySystem.err.Println("refuses to run by default. Specify -delete-prior-commits to override");
-        DummySystem.err.Println("this, allowing the tool to delete all but the last commit.");
-        DummySystem.err.Println("Specify a " + typeof(FSDirectory).GetSimpleName() + " implementation through the -dir-impl option to force its use. If no package is specified the " + typeof(FSDirectory).Namespace + " package will be used.");
-        DummySystem.err.Println("WARNING: This tool may reorder document IDs!");
-        DummySystem.Exit(1);
+        JavaSystem.err.Println("Upgrades an index so all segments created with a previous Lucene version are rewritten.");
+        JavaSystem.err.Println("Usage:");
+        JavaSystem.err.Println("  java " + typeof(IndexUpgrader).GetName() + " [-delete-prior-commits] [-verbose] [-dir-impl X] indexDir");
+        JavaSystem.err.Println("This tool keeps only the last commit in an index; for this");
+        JavaSystem.err.Println("reason, if the incoming index has more than one commit, the tool");
+        JavaSystem.err.Println("refuses to run by default. Specify -delete-prior-commits to override");
+        JavaSystem.err.Println("this, allowing the tool to delete all but the last commit.");
+        JavaSystem.err.Println("Specify a " + typeof(FSDirectory).GetSimpleName() + " implementation through the -dir-impl option to force its use. If no package is specified the " + typeof(FSDirectory).Namespace + " package will be used.");
+        JavaSystem.err.Println("WARNING: This tool may reorder document IDs!");
+        JavaSystem.Exit(1);
     }
 
     /// <summary>
@@ -50,14 +49,14 @@ public sealed class IndexUpgrader
             }
             else if ("-verbose".Equals(arg))
             {
-                @out = new PrintStreamInfoStream(DummySystem.@out);
+                @out = new PrintStreamInfoStream(JavaSystem.@out);
             }
             else if ("-dir-impl".Equals(arg))
             {
                 if (i == args.Length - 1)
                 {
-                    DummySystem.@out.Println("ERROR: missing value for -dir-impl option");
-                    DummySystem.Exit(1);
+                    JavaSystem.@out.Println("ERROR: missing value for -dir-impl option");
+                    JavaSystem.Exit(1);
                 }
 
                 i++;

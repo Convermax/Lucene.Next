@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using Lucene.Util.Packed;
 
@@ -31,7 +30,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         if (Asserts.Enabled && !(tableSize >= values.Length * 3L / 2))
             throw new InvalidOperationException("tableSize>=values.length*3L/2");
         table = new long[tableSize];
-        DummyArrays.Fill(table, MISSING);
+        Arrays.Fill(table, MISSING);
         mask = tableSize - 1;
         bool hasMissingValue = false;
         int size = 0;
@@ -112,7 +111,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     /// </summary>
     internal LongStream Stream()
     {
-        LongStream stream = DummyArrays.Stream(table).Filter(((v) => v != MISSING));
+        LongStream stream = Arrays.Stream(table).Filter(((v) => v != MISSING));
         if (hasMissingValue)
         {
             stream = LongStream.Concat(LongStream.Of(MISSING), stream);
@@ -123,14 +122,14 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     public override int GetHashCode()
     {
-        return Objects.Hash(size, minValue.GetHashCode(), maxValue.GetHashCode(), mask, hasMissingValue.GetHashCode(), DummyArrays.GetHashCode(table));
+        return Objects.Hash(size, minValue.GetHashCode(), maxValue.GetHashCode(), mask, hasMissingValue.GetHashCode(), Arrays.GetHashCode(table));
     }
 
     public override bool Equals(object obj)
     {
         if (obj is DocValuesLongHashSet that)
         {
-            return size == that.size && minValue == that.minValue && maxValue == that.maxValue && mask == that.mask && hasMissingValue == that.hasMissingValue && DummyArrays.Equals(table, that.table);
+            return size == that.size && minValue == that.minValue && maxValue == that.maxValue && mask == that.mask && hasMissingValue == that.hasMissingValue && Arrays.Equals(table, that.table);
         }
 
         return false;

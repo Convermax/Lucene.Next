@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Codecs.Simpletext;
@@ -1483,7 +1482,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 doc.Add(new SortedNumericDocValuesField("dv", value));
             }
 
-            DummyArrays.Sort(valueArray);
+            Arrays.Sort(valueArray);
             for (int j = 0; j < valueCount; j++)
             {
                 doc.Add(new StoredField("stored", Convert.ToString(valueArray[j])));
@@ -2437,7 +2436,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // index some docs
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: now add numDocs=" + numDocs);
+            JavaSystem.@out.Println("\nTEST: now add numDocs=" + numDocs);
         }
 
         for (int i = 0; i < numDocs; i++)

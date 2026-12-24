@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Cjk;
 using Lucene.Analysis.Pattern;
 using Lucene.Tests.Analysis;

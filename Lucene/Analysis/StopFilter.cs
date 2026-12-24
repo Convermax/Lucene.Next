@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis;
@@ -53,7 +52,7 @@ public class StopFilter : FilteringTokenFilter
     /// <returns>a Set containing the words</returns>
     public static CharArraySet MakeStopSet(string[] stopWords, bool ignoreCase)
     {
-        return MakeStopSet(DummyArrays.AsList(Objects.RequireNonNull(stopWords, "stopWords")), ignoreCase);
+        return MakeStopSet(Arrays.AsList(Objects.RequireNonNull(stopWords, "stopWords")), ignoreCase);
     }
 
     /// <summary>

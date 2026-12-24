@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Mockfile;
 using Lucene.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
@@ -67,7 +65,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
             throw new InvalidOperationException("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
-            DummySystem.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
+            JavaSystem.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
             return;
         }
 
@@ -111,13 +109,13 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         if (targetClass.IsAnnotationPresent(typeof(SuppressFileSystemsAttribute)))
         {
             SuppressFileSystemsAttribute a = targetClass.GetAnnotation<SuppressFileSystemsAttribute>(typeof(SuppressFileSystemsAttribute));
-            avoid.AddAll(DummyArrays.AsList(a.value));
+            avoid.AddAll(Arrays.AsList(a.value));
         }
 
         FileSystem fs = FileSystems.GetDefault();
         if (LuceneTestCase.INFOSTREAM && Allowed(avoid, typeof(VerboseFS)))
         {
-            fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(DummySystem.@out)).GetFileSystem(null);
+            fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.@out)).GetFileSystem(null);
         }
 
         Random random = randomSupplier.Get();
@@ -173,7 +171,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
         if (LuceneTestCase.VERBOSE)
         {
-            DummySystem.@out.Println("filesystem: " + fs.Provider());
+            JavaSystem.@out.Println("filesystem: " + fs.Provider());
         }
 
         return fs.Provider().GetFileSystem(new Uri("file:///"));
@@ -181,7 +179,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
     private System.IO.FileSystemInfo InitializeJavaTempDir()
     {
-        System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("java.io.tmpdir")));
+        System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(JavaSystem.GetProperty("tempDir", JavaSystem.GetProperty("java.io.tmpdir")));
         Files.CreateDirectories(javaTempDir);
         if (Asserts.Enabled && !(Files.IsDirectory(javaTempDir)))
             throw new InvalidOperationException("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
@@ -216,7 +214,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                     Type suiteClass = targetClassSupplier.Get();
                     if (suiteClass.IsAnnotationPresent(typeof(SuppressTempFileChecksAttribute)))
                     {
-                        DummySystem.err.Println("WARNING: Leftover undeleted temporary files (bugUrl: " + suiteClass.GetAnnotation<SuppressTempFileChecksAttribute>(typeof(SuppressTempFileChecksAttribute)).bugUrl + "): " + e.GetMessage());
+                        JavaSystem.err.Println("WARNING: Leftover undeleted temporary files (bugUrl: " + suiteClass.GetAnnotation<SuppressTempFileChecksAttribute>(typeof(SuppressTempFileChecksAttribute)).bugUrl + "): " + e.GetMessage());
                         return;
                     }
 
@@ -228,7 +226,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         {
             if (tempDirBasePath != null)
             {
-                DummySystem.err.Println("NOTE: leaving temporary files on disk at: " + tempDirBasePath);
+                JavaSystem.err.Println("NOTE: leaving temporary files on disk at: " + tempDirBasePath);
             }
         }
 

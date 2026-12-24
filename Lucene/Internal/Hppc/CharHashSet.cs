@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Internal.Hppc;
@@ -293,7 +292,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, EMPTY_KEY);
+        Arrays.Fill(keys, EMPTY_KEY);
     }
 
     public virtual void Release()

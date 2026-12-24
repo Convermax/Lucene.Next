@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -18,7 +17,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         NFARunAutomaton runAutomaton = new NFARunAutomaton(nfa);
         long estimation = runAutomaton.RamBytesUsed();
         long actual = RamUsageTester.RamUsed(runAutomaton);
-        DummyAssert.AssertEquals((double)(actual), (double)(estimation), (double)(actual) * 0.3);
+        JUnitAssert.AssertEquals((double)(actual), (double)(estimation), (double)(actual) * 0.3);
     }
 
     public virtual void TestWithRandomRegex()
@@ -204,7 +203,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         for (int n = 0; n < repeat; n++)
         {
             int[] acceptedString = randomStringGen.GetRandomAcceptedString(Random());
-            AssertTrue("regExp: " + regExp + " testString: " + DummyArrays.ToString(acceptedString), candidate.Run(acceptedString));
+            AssertTrue("regExp: " + regExp + " testString: " + Arrays.ToString(acceptedString), candidate.Run(acceptedString));
         }
     }
 
@@ -213,7 +212,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         for (int n = 0; n < repeat; n++)
         {
             int[] randomString = Random().Ints(Random().NextInt(50), 0, Character.MaxCodePoint).ToArray();
-            AssertEquals("regExp: " + regExp + " testString: " + DummyArrays.ToString(randomString), Operations.Run(dfa, new IntsRef(randomString, 0, randomString.Length)), candidate.Run(randomString));
+            AssertEquals("regExp: " + regExp + " testString: " + Arrays.ToString(randomString), Operations.Run(dfa, new IntsRef(randomString, 0, randomString.Length)), candidate.Run(randomString));
         }
     }
 }

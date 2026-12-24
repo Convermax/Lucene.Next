@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Text;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -109,7 +108,7 @@ public class AttributeSource
         }
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<AttributeImpl>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<AttributeImpl>
     {
         private State state;
         public void Remove()

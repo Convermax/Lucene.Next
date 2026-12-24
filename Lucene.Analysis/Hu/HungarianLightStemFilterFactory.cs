@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Hu;
 
 public class HungarianLightStemFilterFactory : TokenFilterFactory

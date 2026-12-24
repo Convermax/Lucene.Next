@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Text;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Util;
@@ -632,7 +631,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 @out.WriteByte((byte)(1));
                 if (Asserts.Enabled && !(sciId.Length == StringHelper.ID_LENGTH))
-                    throw new InvalidOperationException("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
+                    throw new InvalidOperationException("invalid SegmentCommitInfo#id: " + Arrays.ToString(sciId));
                 @out.WriteBytes(sciId, 0, sciId.Length);
             }
             else
@@ -793,9 +792,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 lastGen = gen;
                 string[] files = directory.ListAll();
                 string[] files2 = directory.ListAll();
-                DummyArrays.Sort(files);
-                DummyArrays.Sort(files2);
-                if (!DummyArrays.Equals(files, files2))
+                Arrays.Sort(files);
+                Arrays.Sort(files2);
+                if (!Arrays.Equals(files, files2))
                 {
                     // listAll() is weakly consistent, this means we hit "concurrent modification exception"
                     continue;
@@ -809,7 +808,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
                 if (gen == -1)
                 {
-                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + DummyArrays.ToString(files));
+                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + Arrays.ToString(files));
                 }
                 else if (gen > lastGen)
                 {

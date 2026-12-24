@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search;
@@ -61,7 +60,7 @@ public class BKDReader : PointValues
         }
 
         this.minPackedValue = minPackedValue;
-        if (DummyArrays.Equals(maxPackedValue, minPackedValue))
+        if (Arrays.Equals(maxPackedValue, minPackedValue))
         {
             // save heap for edge case of only a single value
             this.maxPackedValue = minPackedValue;

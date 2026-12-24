@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
 using Lucene.Document;
@@ -15,7 +13,7 @@ using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -209,7 +207,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     {
         // This does not necessarily have to be all similarity functions, but
         // differences should be considered carefully.
-        var expectedValues = DummyArrays.Stream(Enum.GetValues<VectorSimilarityFunction>()).ToList();
+        var expectedValues = Arrays.Stream(Enum.GetValues<VectorSimilarityFunction>()).ToList();
         AssertEquals(Lucene99HnswVectorsReader.SIMILARITY_FUNCTIONS, expectedValues);
     }
 

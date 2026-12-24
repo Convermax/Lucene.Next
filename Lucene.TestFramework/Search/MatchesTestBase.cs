@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -229,7 +228,7 @@ public abstract class MatchesTestBase : LuceneTestCase
                 continue;
             }
 
-            HashSet<string> expectedQueries = new HashSet<string>(DummyArrays.AsList(expectedNames[i]));
+            HashSet<string> expectedQueries = new HashSet<string>(Arrays.AsList(expectedNames[i]));
             HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v => v.GetName()).Collect(Collectors.ToSet<string>());
             HashSet<string> unexpected = new HashSet<string>(actualQueries);
             unexpected.RemoveAll(expectedQueries);
@@ -309,7 +308,7 @@ public abstract class MatchesTestBase : LuceneTestCase
         int upTo = 0;
         while (it.Next())
         {
-            HashSet<TermMatch> expectedMatches = new HashSet<TermMatch>(DummyArrays.AsList(expected[upTo]));
+            HashSet<TermMatch> expectedMatches = new HashSet<TermMatch>(Arrays.AsList(expected[upTo]));
             MatchesIterator submatches = it.GetSubMatches();
             while (submatches.Next())
             {

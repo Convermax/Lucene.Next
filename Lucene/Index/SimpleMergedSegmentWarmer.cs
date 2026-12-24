@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -17,7 +16,7 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
 
     public virtual void Warm(LeafReader reader)
     {
-        long startTime = DummySystem.CurrentTimeMillis();
+        long startTime = JavaSystem.CurrentTimeMillis();
         int indexedCount = 0;
         int docValuesCount = 0;
         int normsCount = 0;
@@ -69,7 +68,7 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
         var dummy = reader.TermVectors()[0];
         if (infoStream.IsEnabled("SMSW"))
         {
-            infoStream.Message("SMSW", "Finished warming segment: " + reader + ", indexed=" + indexedCount + ", docValues=" + docValuesCount + ", norms=" + normsCount + ", time=" + (DummySystem.CurrentTimeMillis() - startTime));
+            infoStream.Message("SMSW", "Finished warming segment: " + reader + ", indexed=" + indexedCount + ", docValues=" + docValuesCount + ", norms=" + normsCount + ", time=" + (JavaSystem.CurrentTimeMillis() - startTime));
         }
     }
 }

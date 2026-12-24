@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -38,8 +37,8 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     {
         // should be enough
         byte[] compressed = new byte[len * 3 + 16];
-        Special.ByteBuffer bb = Special.ByteBuffer.Wrap(decompressed);
-        ByteBuffersDataInput input = new ByteBuffersDataInput(DummyArrays.AsList(bb)).Slice(off, len);
+        ByteBuffer bb = ByteBuffer.Wrap(decompressed);
+        ByteBuffersDataInput input = new ByteBuffersDataInput(Arrays.AsList(bb)).Slice(off, len);
         ByteArrayDataOutput @out = new ByteArrayDataOutput(compressed);
         compressor.Compress(input, @out);
         int compressedLen = @out.GetPosition();
@@ -156,7 +155,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     public virtual void TestConstant()
     {
         byte[] decompressed = new byte[TestUtil.NextInt(Random(), 1, 10000)];
-        DummyArrays.Fill(decompressed, (byte)(Random().NextInt()));
+        Arrays.Fill(decompressed, (byte)(Random().NextInt()));
         Test(decompressed);
     }
 

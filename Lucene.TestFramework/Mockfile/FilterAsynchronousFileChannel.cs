@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Mockfile;
 
 public class FilterAsynchronousFileChannel : AsynchronousFileChannel
@@ -60,22 +58,22 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         return @delegate.TryLock(position, size, shared);
     }
 
-    public override void Read<A>(Special.ByteBuffer dst, long position, A attachment, CompletionHandler<int, A> handler)
+    public override void Read<A>(ByteBuffer dst, long position, A attachment, CompletionHandler<int, A> handler)
     {
         @delegate.Read(dst, position, attachment, handler);
     }
 
-    public override Future<int> Read(Special.ByteBuffer dst, long position)
+    public override Future<int> Read(ByteBuffer dst, long position)
     {
         return @delegate.Read(dst, position);
     }
 
-    public override void Write<A>(Special.ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)
+    public override void Write<A>(ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)
     {
         @delegate.Write(src, position, attachment, handler);
     }
 
-    public override Future<int> Write(Special.ByteBuffer src, long position)
+    public override Future<int> Write(ByteBuffer src, long position)
     {
         return @delegate.Write(src, position);
     }

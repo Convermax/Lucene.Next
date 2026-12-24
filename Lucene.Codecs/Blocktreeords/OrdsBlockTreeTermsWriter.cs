@@ -5,7 +5,6 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
-using J2N;
 
 namespace Lucene.Codecs.Blocktreeords;
 

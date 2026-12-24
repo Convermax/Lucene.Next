@@ -1,6 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Tests.Util;
 

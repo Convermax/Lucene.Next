@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 
 namespace Lucene.Analysis.Util;
 
@@ -180,13 +178,13 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return new string(buf, 0, Size());
     }
 
-    public J2N.Text.IAppendable Append(string? value)
+    public IAppendable Append(string? value)
     {
         Write(value ?? "null");
         return this;
     }
 
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
+    public IAppendable Append(string? value, int startIndex, int count)
     {
         string s = value ?? "null";
         Objects.CheckFromIndexSize(startIndex, count, s.Length);
@@ -196,7 +194,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
+    public IAppendable Append(System.Text.StringBuilder? value)
     {
         if (value == null)
         {
@@ -206,7 +204,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return Append(value, 0, value.Length);
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    public IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
     {
         if (value == null)
             return Append((string?)null, startIndex, count);
@@ -217,7 +215,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public J2N.Text.IAppendable Append(char[]? value)
+    public IAppendable Append(char[]? value)
     {
         if (value == null)
         {
@@ -228,7 +226,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
+    public IAppendable Append(char[]? value, int startIndex, int count)
     {
         if (value == null)
             return Append((string?)null, startIndex, count);

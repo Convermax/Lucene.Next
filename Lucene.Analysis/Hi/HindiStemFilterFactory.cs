@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Hi;
 
 public class HindiStemFilterFactory : TokenFilterFactory

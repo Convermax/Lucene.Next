@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -139,7 +137,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(80, w.GetDocStats().numDocs);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: delete docs");
+            JavaSystem.@out.Println("\nTEST: delete docs");
         }
 
         w.DeleteDocuments(new Term("content", "0"));
@@ -148,7 +146,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(60, w.GetDocStats().numDocs);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: forceMergeDeletes2");
+            JavaSystem.@out.Println("\nTEST: forceMergeDeletes2");
         }
 
         ((TieredMergePolicy)(w.GetConfig().GetMergePolicy())).SetForceMergeDeletesPctAllowed(10.0);
@@ -166,7 +164,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + iter);
+                JavaSystem.@out.Println("TEST: iter=" + iter);
             }
 
             Lucene.Store.Directory dir = NewDirectory();
@@ -190,7 +188,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             int targetCount = TestUtil.NextInt(Random(), 1, segmentCount);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
+                JavaSystem.@out.Println("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
             }
 
             w.ForceMerge(targetCount);
@@ -250,7 +248,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         r.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: delete doc");
+            JavaSystem.@out.Println("\nTEST: delete doc");
         }
 
         w.DeleteDocuments(new Term("id", "" + (42 + 17)));
@@ -427,7 +425,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         tmp.SetMaxMergedSegmentMB(maxMergedSegmentSizeMB);
         if (VERBOSE)
         {
-            DummySystem.@out.Printf(Locale.ROOT, "TEST: maxMergedSegmentSizeMB=%.2f%n", maxMergedSegmentSizeMB);
+            JavaSystem.@out.Printf(Locale.ROOT, "TEST: maxMergedSegmentSizeMB=%.2f%n", maxMergedSegmentSizeMB);
         }
 
         // create simulated 30 segment index where each segment is 1 MB
@@ -442,13 +440,13 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int maxSegmentCountAfterForceMerge = Random().NextInt(10) + 3;
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
+            JavaSystem.@out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
         }
 
         Lucene.Index.MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: specification=" + specification);
+            JavaSystem.@out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);
@@ -461,7 +459,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int manySegmentsCount = AtLeast(100);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: manySegmentsCount=" + manySegmentsCount);
+            JavaSystem.@out.Println("TEST: manySegmentsCount=" + manySegmentsCount);
         }
 
         oneSegmentSizeMB = 0.1D;
@@ -474,7 +472,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: specification=" + specification);
+            JavaSystem.@out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);

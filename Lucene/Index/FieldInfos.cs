@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 using static Lucene.Index.FieldInfo;
 
@@ -122,7 +121,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
             // sorted, use it directly. This is an optimization when reading a segment with all fields
             // since the FieldInfo[] is sorted.
             byNumber = infos;
-            values = DummyArrays.AsList(byNumber);
+            values = Arrays.AsList(byNumber);
         }
         else
         {
@@ -141,19 +140,19 @@ public class FieldInfos : IEnumerable<FieldInfo>
             if (maxFieldNumber == infos.Length - 1)
             {
                 // No fields are missing, use byNumber.
-                values = DummyArrays.AsList(byNumber);
+                values = Arrays.AsList(byNumber);
             }
             else
             {
                 if (!fieldNumberStrictlyAscending)
                 {
                     // The below code is faster than
-                    // DummyArrays.stream(byNumber).filter(Objects::nonNull).toList(),
+                    // Arrays.stream(byNumber).filter(Objects::nonNull).toList(),
                     // mainly when the input FieldInfo[] is small compared to maxFieldNumber.
-                    DummyArrays.Sort(infos, WrapperUtils.Create<FieldInfo>((fi1, fi2) => fi1.number.CompareTo(fi2.number)));
+                    Arrays.Sort(infos, WrapperUtils.Create<FieldInfo>((fi1, fi2) => fi1.number.CompareTo(fi2.number)));
                 }
 
-                values = DummyArrays.AsList(infos);
+                values = Arrays.AsList(infos);
             }
         }
     }

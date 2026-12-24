@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
@@ -23,7 +21,7 @@ public class TestForceMergeForever : LuceneTestCase
                 first = false;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: maxNumSegments merge");
+                    JavaSystem.@out.Println("TEST: maxNumSegments merge");
                 }
 
                 mergeCount.IncrementAndGet();

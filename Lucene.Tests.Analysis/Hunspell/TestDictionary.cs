@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -343,7 +341,7 @@ public class TestDictionary : LuceneTestCase
         AssertEquals("is:past_2 po:verb st:lie; is:present po:verb; po:noun", actual);
         DictEntries sing = dic.LookupEntries("sing");
         AssertEquals(1, sing.Count);
-        AssertEquals(DummyArrays.AsList("sang", "sung"), sing.GetMorphologicalValues(0, "al:"));
+        AssertEquals(Arrays.AsList("sang", "sung"), sing.GetMorphologicalValues(0, "al:"));
         AssertEquals("al:abaléar po:verbo ts:transitiva", dic.LookupEntries("unsupported1").GetMorphologicalData(0));
         AssertEquals("", dic.LookupEntries("unsupported2").GetMorphologicalData(0));
     }

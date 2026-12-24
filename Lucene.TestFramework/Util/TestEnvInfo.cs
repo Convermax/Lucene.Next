@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Search.Similarities;
 using Lucene.Util;
@@ -25,7 +24,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         System.IO.StringWriter sw = new System.IO.StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         pw.Println((TEST_ENV_LEAD + " codec=" + codec) + (", sim=" + similarity) + (", locale=" + locale) + (", timezone=" + timeZone));
-        pw.Println("NOTE: " + (DummySystem.GetProperty("os.name") + " ") + (DummySystem.GetProperty("os.version") + " ") + (DummySystem.GetProperty("os.arch") + "/" + DummySystem.GetProperty("java.vendor")) + (" " + DummySystem.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
+        pw.Println("NOTE: " + (JavaSystem.GetProperty("os.name") + " ") + (JavaSystem.GetProperty("os.version") + " ") + (JavaSystem.GetProperty("os.arch") + "/" + JavaSystem.GetProperty("java.vendor")) + (" " + JavaSystem.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
         pw.Flush();
         return sw.ToString();
     }
@@ -34,7 +33,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
     {
         if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE, StringComparison.Ordinal))
         {
-            DummySystem.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
+            JavaSystem.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
         }
 
         StringBuilder b = new StringBuilder();
@@ -42,7 +41,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         extraArguments.Accept(b);
         // Pass the master seed.
         AddVmOpt(b, "tests.seed", seed);
-        AddVmOpt(b, "tests.jvmargs", DummySystem.GetProperty("tests.jvmargs"));
+        AddVmOpt(b, "tests.jvmargs", JavaSystem.GetProperty("tests.jvmargs"));
         // Test groups and multipliers.
         if (RANDOM_MULTIPLIER != DefaultRandomMultiplier())
             AddVmOpt(b, "tests.multiplier", RANDOM_MULTIPLIER);
@@ -85,7 +84,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
             AddVmOpt(b, "tests.asserts", "false");
         }
 
-        AddVmOpt(b, "tests.file.encoding", DummySystem.GetProperty("file.encoding"));
+        AddVmOpt(b, "tests.file.encoding", JavaSystem.GetProperty("file.encoding"));
         return b.ToString();
     }
 

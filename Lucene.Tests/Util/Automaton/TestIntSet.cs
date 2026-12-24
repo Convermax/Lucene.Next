@@ -1,7 +1,6 @@
-using J2N;
 using Lucene.Tests.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util.Automaton;
 

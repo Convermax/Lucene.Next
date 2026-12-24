@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
@@ -124,7 +123,7 @@ public class TestAutomatonQuery : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: run aq=" + query);
+            JavaSystem.@out.Println("TEST: run aq=" + query);
         }
 
         return searcher.Search(query, 5).totalHits.value;

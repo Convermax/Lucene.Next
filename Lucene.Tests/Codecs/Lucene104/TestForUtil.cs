@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Vectorization;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -64,7 +63,7 @@ public class TestForUtil : LuceneTestCase
                     ints[j] = checked((int)restored[j]);
                 }
 
-                AssertArrayEquals(DummyArrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BLOCK_SIZE, (i + 1) * ForUtil.BLOCK_SIZE), ints);
+                AssertArrayEquals(Arrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BLOCK_SIZE, (i + 1) * ForUtil.BLOCK_SIZE), ints);
                 AssertEquals(ForUtil.NumBytes(bitsPerValue), @in.GetFilePointer() - currentFilePointer);
             }
 

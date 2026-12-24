@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public sealed class TernaryLongHeap
@@ -15,7 +13,7 @@ public sealed class TernaryLongHeap
     /// <param name = "initialValue">the value to fill the heap with.</param>
     public TernaryLongHeap(int size, long initialValue) : this(size <= 0 ? 1 : size)
     {
-        DummyArrays.Fill(heap, 1, size + 1, initialValue);
+        Arrays.Fill(heap, 1, size + 1, initialValue);
         this.size = size;
     }
 

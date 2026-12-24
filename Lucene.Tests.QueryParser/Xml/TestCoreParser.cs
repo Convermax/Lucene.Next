@@ -5,12 +5,6 @@ using Lucene.Queries.Spans;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using Org.Xml.Sax;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -96,7 +90,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestDisjunctionMaxQueryXML()
     {
         Query q = Parse("DisjunctionMaxQuery.xml");
-        Query expected = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("a", "merger")), new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("b", "verger"))), 0.3F)), 0.0F);
+        Query expected = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("a", "merger")), new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("b", "verger"))), 0.3F)), 0.0F);
         AssertEquals(expected, q);
     }
 

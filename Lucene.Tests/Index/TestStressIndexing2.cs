@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -53,7 +52,7 @@ public class TestStressIndexing2 : LuceneTestCase
             // increase iterations for better testing
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\n\nTEST: top iter=" + i);
+                JavaSystem.@out.Println("\n\nTEST: top iter=" + i);
             }
 
             sameFieldOrder = Random().NextBoolean();
@@ -68,19 +67,19 @@ public class TestStressIndexing2 : LuceneTestCase
             Lucene.Store.Directory dir2 = NewDirectory();
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  nThreads=" + nThreads + " iter=" + iter + " range=" + range + " doPooling=" + doReaderPooling + " sameFieldOrder=" + sameFieldOrder + " mergeFactor=" + mergeFactor + " maxBufferedDocs=" + maxBufferedDocs);
+                JavaSystem.@out.Println("  nThreads=" + nThreads + " iter=" + iter + " range=" + range + " doPooling=" + doReaderPooling + " sameFieldOrder=" + sameFieldOrder + " mergeFactor=" + mergeFactor + " maxBufferedDocs=" + maxBufferedDocs);
             }
 
             Dictionary<string, Lucene.Document.Document> docs = IndexRandom(nThreads, iter, range, dir1, doReaderPooling);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: index serial");
+                JavaSystem.@out.Println("TEST: index serial");
             }
 
             IndexSerial(Random(), docs, dir2);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: verify");
+                JavaSystem.@out.Println("TEST: verify");
             }
 
             VerifyEquals(dir1, dir2, "id");
@@ -234,17 +233,17 @@ public class TestStressIndexing2 : LuceneTestCase
             LeafReader sub = ctx.Reader();
             Bits liveDocs = sub.GetLiveDocs();
             StoredFields storedFields = sub.StoredFields();
-            DummySystem.@out.Println("  " + ((SegmentReader)(sub)).GetSegmentInfo());
+            JavaSystem.@out.Println("  " + ((SegmentReader)(sub)).GetSegmentInfo());
             for (int docID = 0; docID < sub.MaxDoc(); docID++)
             {
                 Lucene.Document.Document doc = storedFields.Document(docID);
                 if (liveDocs == null || liveDocs[docID])
                 {
-                    DummySystem.@out.Println("    docID=" + docID + " id:" + doc["id"]);
+                    JavaSystem.@out.Println("    docID=" + docID + " id:" + doc["id"]);
                 }
                 else
                 {
-                    DummySystem.@out.Println("    DEL docID=" + docID + " id:" + doc["id"]);
+                    JavaSystem.@out.Println("    DEL docID=" + docID + " id:" + doc["id"]);
                 }
             }
         }
@@ -265,9 +264,9 @@ public class TestStressIndexing2 : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nr1 docs:");
+            JavaSystem.@out.Println("\nr1 docs:");
             PrintDocs(r1);
-            DummySystem.@out.Println("\nr2 docs:");
+            JavaSystem.@out.Println("\nr2 docs:");
             PrintDocs(r2);
         }
 
@@ -358,9 +357,9 @@ public class TestStressIndexing2 : LuceneTestCase
             }
             catch (Exception t)
             {
-                DummySystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2 + " term=" + term);
-                DummySystem.@out.Println("  d1=" + r1.StoredFields().Document(id1));
-                DummySystem.@out.Println("  d2=" + r2.StoredFields().Document(id2));
+                JavaSystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2 + " term=" + term);
+                JavaSystem.@out.Println("  d1=" + r1.StoredFields().Document(id1));
+                JavaSystem.@out.Println("  d2=" + r2.StoredFields().Document(id2));
                 throw;
             }
 
@@ -371,32 +370,32 @@ public class TestStressIndexing2 : LuceneTestCase
             }
             catch (Exception e)
             {
-                DummySystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2);
+                JavaSystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2);
                 Fields tv1 = r1.TermVectors()[id1];
-                DummySystem.@out.Println("  d1=" + tv1);
+                JavaSystem.@out.Println("  d1=" + tv1);
                 if (tv1 != null)
                 {
                     PostingsEnum dpEnum = null;
                     PostingsEnum dEnum = null;
                     foreach (string field in tv1)
                     {
-                        DummySystem.@out.Println("    " + field + ":");
+                        JavaSystem.@out.Println("    " + field + ":");
                         Terms terms3 = tv1.Terms(field);
                         AssertNotNull(terms3);
                         Lucene.Index.TermsEnum termsEnum3 = terms3.GetEnumerator();
                         BytesRef term2;
                         while ((term2 = termsEnum3.Next()) != null)
                         {
-                            DummySystem.@out.Println("      " + term2.Utf8ToString() + ": freq=" + termsEnum3.TotalTermFreq());
+                            JavaSystem.@out.Println("      " + term2.Utf8ToString() + ": freq=" + termsEnum3.TotalTermFreq());
                             dpEnum = termsEnum3.Postings(dpEnum, PostingsEnum.ALL);
                             if (terms3.HasPositions())
                             {
                                 AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
                                 int freq = dpEnum.Freq();
-                                DummySystem.@out.Println("        doc=" + dpEnum.DocID() + " freq=" + freq);
+                                JavaSystem.@out.Println("        doc=" + dpEnum.DocID() + " freq=" + freq);
                                 for (int posUpto = 0; posUpto < freq; posUpto++)
                                 {
-                                    DummySystem.@out.Println("          pos=" + dpEnum.NextPosition());
+                                    JavaSystem.@out.Println("          pos=" + dpEnum.NextPosition());
                                 }
                             }
                             else
@@ -405,37 +404,37 @@ public class TestStressIndexing2 : LuceneTestCase
                                 AssertNotNull(dEnum);
                                 AssertTrue(dEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
                                 int freq = dEnum.Freq();
-                                DummySystem.@out.Println("        doc=" + dEnum.DocID() + " freq=" + freq);
+                                JavaSystem.@out.Println("        doc=" + dEnum.DocID() + " freq=" + freq);
                             }
                         }
                     }
                 }
 
                 Fields tv2 = r2.TermVectors()[id2];
-                DummySystem.@out.Println("  d2=" + tv2);
+                JavaSystem.@out.Println("  d2=" + tv2);
                 if (tv2 != null)
                 {
                     PostingsEnum dpEnum = null;
                     PostingsEnum dEnum = null;
                     foreach (string field in tv2)
                     {
-                        DummySystem.@out.Println("    " + field + ":");
+                        JavaSystem.@out.Println("    " + field + ":");
                         Terms terms3 = tv2.Terms(field);
                         AssertNotNull(terms3);
                         Lucene.Index.TermsEnum termsEnum3 = terms3.GetEnumerator();
                         BytesRef term2;
                         while ((term2 = termsEnum3.Next()) != null)
                         {
-                            DummySystem.@out.Println("      " + term2.Utf8ToString() + ": freq=" + termsEnum3.TotalTermFreq());
+                            JavaSystem.@out.Println("      " + term2.Utf8ToString() + ": freq=" + termsEnum3.TotalTermFreq());
                             dpEnum = termsEnum3.Postings(dpEnum, PostingsEnum.ALL);
                             if (dpEnum != null)
                             {
                                 AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
                                 int freq = dpEnum.Freq();
-                                DummySystem.@out.Println("        doc=" + dpEnum.DocID() + " freq=" + freq);
+                                JavaSystem.@out.Println("        doc=" + dpEnum.DocID() + " freq=" + freq);
                                 for (int posUpto = 0; posUpto < freq; posUpto++)
                                 {
-                                    DummySystem.@out.Println("          pos=" + dpEnum.NextPosition());
+                                    JavaSystem.@out.Println("          pos=" + dpEnum.NextPosition());
                                 }
                             }
                             else
@@ -444,7 +443,7 @@ public class TestStressIndexing2 : LuceneTestCase
                                 AssertNotNull(dEnum);
                                 AssertTrue(dEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
                                 int freq = dEnum.Freq();
-                                DummySystem.@out.Println("        doc=" + dEnum.DocID() + " freq=" + freq);
+                                JavaSystem.@out.Println("        doc=" + dEnum.DocID() + " freq=" + freq);
                             }
                         }
                     }
@@ -577,7 +576,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 AssertEquals(termsEnum1.DocFreq(), termsEnum2.DocFreq());
             AssertEquals("len1=" + len1 + " len2=" + len2 + " deletes?=" + hasDeletes, term1, term2);
             // sort info2 to get it into ascending docid
-            DummyArrays.Sort(info2, 0, len2);
+            Arrays.Sort(info2, 0, len2);
             // now compare
             for (int i = 0; i < len1; i++)
             {
@@ -777,7 +776,7 @@ public class TestStressIndexing2 : LuceneTestCase
         public virtual string GetUTF8String(int nTokens)
         {
             int upto = 0;
-            DummyArrays.Fill(buffer, (char)(0));
+            Arrays.Fill(buffer, (char)(0));
             for (int i = 0; i < nTokens; i++)
                 upto = AddUTF8Token(upto);
             return new string(buffer, 0, upto);
@@ -872,7 +871,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": indexing id:" + idString);
+                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": indexing id:" + idString);
             }
 
             w.UpdateDocument(new Term("id", idString), d);
@@ -885,7 +884,7 @@ public class TestStressIndexing2 : LuceneTestCase
             string idString = GetIdString();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": del id:" + idString);
+                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": del id:" + idString);
             }
 
             w.DeleteDocuments(new Term("id", idString));
@@ -897,7 +896,7 @@ public class TestStressIndexing2 : LuceneTestCase
             string idString = GetIdString();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": del query id:" + idString);
+                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": del query id:" + idString);
             }
 
             w.DeleteDocuments(new TermQuery(new Term("id", idString)));

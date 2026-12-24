@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.En;
 using Lucene.Analysis.Tokenattributes;
@@ -149,7 +148,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         Analyzer a4 = new AnonymousAnalyzer();
         AssertAnalyzesTo(a4, "SAL_S8371 - SAL", new string[] { "SAL_S8371", "SAL", "S", "8371", "-", "SAL" }, new int[] { 1, 0, 1, 1, 1, 1 });
         int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        CharArraySet protWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("NUTCH")), false);
+        CharArraySet protWords = new CharArraySet(new HashSet<string>(Arrays.AsList("NUTCH")), false);
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer1(flags, protWords);
         /* in this case, works as expected. */
@@ -448,7 +447,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(Arrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -491,7 +490,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(Arrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -532,7 +531,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (random.NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(Arrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -939,7 +938,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             string text = RandomWDFText();
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: text=" + text + " len=" + text.Length);
+                JavaSystem.@out.Println("\nTEST: text=" + text + " len=" + text.Length);
             }
 
             int flags = 0;
@@ -1002,7 +1001,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         {
             foreach (string path in expected)
             {
-                DummySystem.@out.Println("  " + path);
+                JavaSystem.@out.Println("  " + path);
             }
         }
 
@@ -1093,7 +1092,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
     public virtual void TestProtectedWords()
     {
         TokenStream tokens = new CannedTokenStream(new Token("foo17-bar", 0, 9), new Token("foo-bar", 0, 7));
-        CharArraySet protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("foo17-BAR")), true);
+        CharArraySet protectedWords = new CharArraySet(new HashSet<string>(Arrays.AsList("foo17-BAR")), true);
         WordDelimiterGraphFilter wdf = new WordDelimiterGraphFilter(tokens, GENERATE_WORD_PARTS | PRESERVE_ORIGINAL | CATENATE_ALL, protectedWords);
         AssertGraphStrings(wdf, "foo17-bar foo bar", "foo17-bar foo-bar", "foo17-bar foobar");
     }

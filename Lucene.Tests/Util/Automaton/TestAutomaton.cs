@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using static Lucene.Tests.Util.Automaton.AutomatonTestUtil;
@@ -186,7 +183,7 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestConcatenate2()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(DummyArrays.AsList(Automata.MakeString("m"), Automata.MakeAnyString(), Automata.MakeString("n"), Automata.MakeAnyString()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(Arrays.AsList(Automata.MakeString("m"), Automata.MakeAnyString(), Automata.MakeString("n"), Automata.MakeAnyString()));
         AutomatonTestUtil.AssertCleanNFA(a);
         a = Operations.Determinize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(Operations.Run(a, "mn"));
@@ -197,7 +194,7 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestUnion1()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(DummyArrays.AsList(Automata.MakeString("foobar"), Automata.MakeString("barbaz")));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Arrays.AsList(Automata.MakeString("foobar"), Automata.MakeString("barbaz")));
         AutomatonTestUtil.AssertMinimalDFA(a);
         AssertTrue(Operations.Run(a, "foobar"));
         AssertTrue(Operations.Run(a, "barbaz"));
@@ -206,7 +203,7 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestUnion2()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(DummyArrays.AsList(Automata.MakeString("foobar"), Automata.MakeString(""), Automata.MakeString("barbaz")));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Arrays.AsList(Automata.MakeString("foobar"), Automata.MakeString(""), Automata.MakeString("barbaz")));
         AutomatonTestUtil.AssertMinimalDFA(a);
         AssertTrue(Operations.Run(a, "foobar"));
         AssertTrue(Operations.Run(a, "barbaz"));
@@ -223,7 +220,7 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestMinimize2()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(DummyArrays.AsList(Automata.MakeString("foobar"), Automata.MakeString("boobar")));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Arrays.AsList(Automata.MakeString("foobar"), Automata.MakeString("boobar")));
         Lucene.Util.Automaton.Automaton aMin = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(Operations.RemoveDeadStates(a), DEFAULT_DETERMINIZE_WORK_LIMIT), aMin));
     }
@@ -416,7 +413,7 @@ public class TestAutomaton : LuceneTestCase
                     s[s.Length - j - 1] = x;
                 }
 
-                // System.out.println("TEST:   iter2=" + iter2 + " s=" + DummyArrays.toString(s));
+                // System.out.println("TEST:   iter2=" + iter2 + " s=" + Arrays.toString(s));
                 // Make sure reversed automaton accepts it
                 AssertTrue(Operations.Run(rda, new IntsRef(s, 0, s.Length)));
             }
@@ -527,7 +524,7 @@ public class TestAutomaton : LuceneTestCase
         Lucene.Util.Automaton.Automaton a1 = Automata.MakeString("foobar");
         Lucene.Util.Automaton.Automaton a2 = Automata.MakeString("boobar");
         Lucene.Util.Automaton.Automaton a3 = Automata.MakeString("beebar");
-        Lucene.Util.Automaton.Automaton a = Operations.Union(DummyArrays.AsList(a1, a2, a3));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Arrays.AsList(a1, a2, a3));
         // this is why we have makeStringUnion()
         AutomatonTestUtil.AssertCleanNFA(a);
         AssertMatches(a, "foobar", "beebar", "boobar");
@@ -656,7 +653,7 @@ public class TestAutomaton : LuceneTestCase
         AutomatonTestUtil.AssertMinimalDFA(a1);
         Lucene.Util.Automaton.Automaton a2 = Automata.MakeString("baz");
         AutomatonTestUtil.AssertMinimalDFA(a2);
-        Lucene.Util.Automaton.Automaton a3 = Operations.Concatenate(DummyArrays.AsList(a1, a2));
+        Lucene.Util.Automaton.Automaton a3 = Operations.Concatenate(Arrays.AsList(a1, a2));
         AutomatonTestUtil.AssertMinimalDFA(a3);
     }
 
@@ -751,7 +748,7 @@ public class TestAutomaton : LuceneTestCase
             case 0:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  randomNoOp: determinize");
+                    JavaSystem.@out.Println("  randomNoOp: determinize");
                 }
 
                 return Operations.Determinize(a, int.MaxValue);
@@ -760,7 +757,7 @@ public class TestAutomaton : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  randomNoOp: minimize");
+                        JavaSystem.@out.Println("  randomNoOp: minimize");
                     }
 
                     return MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
@@ -769,7 +766,7 @@ public class TestAutomaton : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  randomNoOp: skip op=minimize: too many states (" + a.GetNumStates() + ")");
+                        JavaSystem.@out.Println("  randomNoOp: skip op=minimize: too many states (" + a.GetNumStates() + ")");
                     }
 
                     return a;
@@ -778,14 +775,14 @@ public class TestAutomaton : LuceneTestCase
             case 2:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  randomNoOp: removeDeadStates");
+                    JavaSystem.@out.Println("  randomNoOp: removeDeadStates");
                 }
 
                 return Operations.RemoveDeadStates(a);
             case 3:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  randomNoOp: reverse reverse");
+                    JavaSystem.@out.Println("  randomNoOp: reverse reverse");
                 }
 
                 a = Operations.Reverse(a);
@@ -794,21 +791,21 @@ public class TestAutomaton : LuceneTestCase
             case 4:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  randomNoOp: concat empty string");
+                    JavaSystem.@out.Println("  randomNoOp: concat empty string");
                 }
 
                 return Operations.Concatenate(ListUtils.Of(a, Automata.MakeEmptyString()));
             case 5:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  randomNoOp: union empty automaton");
+                    JavaSystem.@out.Println("  randomNoOp: union empty automaton");
                 }
 
                 return Operations.Union(ListUtils.Of(a, Automata.MakeEmpty()));
             case 6:
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  randomNoOp: do nothing!");
+                    JavaSystem.@out.Println("  randomNoOp: do nothing!");
                 }
 
                 return a;
@@ -839,7 +836,7 @@ public class TestAutomaton : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: unionTerms: use union");
+                JavaSystem.@out.Println("TEST: unionTerms: use union");
             }
 
             IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
@@ -854,7 +851,7 @@ public class TestAutomaton : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: unionTerms: use makeStringUnion");
+                JavaSystem.@out.Println("TEST: unionTerms: use makeStringUnion");
             }
 
             IList<BytesRef> termsList = new List<BytesRef>(terms);
@@ -877,7 +874,7 @@ public class TestAutomaton : LuceneTestCase
         int iters = AtLeast(100);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numTerms=" + numTerms + " iters=" + iters);
+            JavaSystem.@out.Println("TEST: numTerms=" + numTerms + " iters=" + iters);
         }
 
         HashSet<BytesRef> terms = new HashSet<BytesRef>();
@@ -892,7 +889,7 @@ public class TestAutomaton : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + iter + " numTerms=" + terms.Count + " a.numStates=" + a.GetNumStates());
+                JavaSystem.@out.Println("TEST: iter=" + iter + " numTerms=" + terms.Count + " a.numStates=" + a.GetNumStates());
             }
 
             switch (Random().NextInt(15))
@@ -902,7 +899,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=concat prefix");
+                            JavaSystem.@out.Println("  op=concat prefix");
                         }
 
                         HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
@@ -931,7 +928,7 @@ public class TestAutomaton : LuceneTestCase
                         BytesRef suffix = NewBytesRef(GetRandomString());
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=concat suffix " + suffix);
+                            JavaSystem.@out.Println("  op=concat suffix " + suffix);
                         }
 
                         HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
@@ -952,7 +949,7 @@ public class TestAutomaton : LuceneTestCase
                     // determinize
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  op=determinize");
+                        JavaSystem.@out.Println("  op=determinize");
                     }
 
                     a = Operations.Determinize(a, int.MaxValue);
@@ -963,7 +960,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=minimize");
+                            JavaSystem.@out.Println("  op=minimize");
                         }
 
                         // minimize
@@ -971,7 +968,7 @@ public class TestAutomaton : LuceneTestCase
                     }
                     else if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  skip op=minimize: too many states (" + a.GetNumStates() + ")");
+                        JavaSystem.@out.Println("  skip op=minimize: too many states (" + a.GetNumStates() + ")");
                     }
 
                     break;
@@ -980,7 +977,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=union");
+                            JavaSystem.@out.Println("  op=union");
                         }
 
                         HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
@@ -1001,7 +998,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=optional");
+                            JavaSystem.@out.Println("  op=optional");
                         }
 
                         // NOTE: This can add a dead state:
@@ -1015,7 +1012,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=minus finite");
+                            JavaSystem.@out.Println("  op=minus finite");
                         }
 
                         if (terms.Count > 0)
@@ -1060,7 +1057,7 @@ public class TestAutomaton : LuceneTestCase
 
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=minus infinite prefixes=" + prefixes);
+                            JavaSystem.@out.Println("  op=minus infinite prefixes=" + prefixes);
                         }
 
                         foreach (int prefix in prefixes)
@@ -1101,7 +1098,7 @@ public class TestAutomaton : LuceneTestCase
                         int count = TestUtil.NextInt(Random(), 10, 20);
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=intersect infinite count=" + count);
+                            JavaSystem.@out.Println("  op=intersect infinite count=" + count);
                         }
 
                         // intersect infinite
@@ -1115,7 +1112,7 @@ public class TestAutomaton : LuceneTestCase
 
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  prefixes=" + prefixes);
+                            JavaSystem.@out.Println("  prefixes=" + prefixes);
                         }
 
                         foreach (int prefix in prefixes.Stream().MapToInt(v => v).ToArray())
@@ -1152,7 +1149,7 @@ public class TestAutomaton : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    DummySystem.@out.Println("  drop term=" + term);
+                                    JavaSystem.@out.Println("  drop term=" + term);
                                 }
                                 toRemove.Add(it.Current);
                             }
@@ -1160,7 +1157,7 @@ public class TestAutomaton : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    DummySystem.@out.Println("  keep term=" + term);
+                                    JavaSystem.@out.Println("  keep term=" + term);
                                 }
                             }
                         }
@@ -1176,7 +1173,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=reverse");
+                            JavaSystem.@out.Println("  op=reverse");
                         }
 
                         a = Operations.Reverse(a);
@@ -1193,7 +1190,7 @@ public class TestAutomaton : LuceneTestCase
                 case 10:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  op=randomNoOp");
+                        JavaSystem.@out.Println("  op=randomNoOp");
                     }
 
                     a = RandomNoOp(a);
@@ -1207,7 +1204,7 @@ public class TestAutomaton : LuceneTestCase
                         int digits = Convert.ToString(max).Length;
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=union interval min=" + min + " max=" + max + " digits=" + digits);
+                            JavaSystem.@out.Println("  op=union interval min=" + min + " max=" + max + " digits=" + digits);
                         }
 
                         a = Operations.Union(ListUtils.Of(a, Automata.MakeDecimalInterval(min, max, digits)));
@@ -1235,7 +1232,7 @@ public class TestAutomaton : LuceneTestCase
                 case 12:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  op=remove the empty string");
+                        JavaSystem.@out.Println("  op=remove the empty string");
                     }
 
                     a = AutomatonTestUtil.Minus(a, Automata.MakeEmptyString(), DEFAULT_DETERMINIZE_WORK_LIMIT);
@@ -1244,7 +1241,7 @@ public class TestAutomaton : LuceneTestCase
                 case 13:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  op=add the empty string");
+                        JavaSystem.@out.Println("  op=add the empty string");
                     }
 
                     a = Operations.Union(ListUtils.Of(a, Automata.MakeEmptyString()));
@@ -1256,7 +1253,7 @@ public class TestAutomaton : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  op=concat finite automaton");
+                            JavaSystem.@out.Println("  op=concat finite automaton");
                         }
 
                         int count = Random().NextBoolean() ? 2 : 3;
@@ -1270,7 +1267,7 @@ public class TestAutomaton : LuceneTestCase
                         {
                             foreach (BytesRef term in addTerms)
                             {
-                                DummySystem.@out.Println("    term=" + term);
+                                JavaSystem.@out.Println("    term=" + term);
                             }
                         }
 
@@ -1281,7 +1278,7 @@ public class TestAutomaton : LuceneTestCase
                             // suffix
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("  do suffix");
+                                JavaSystem.@out.Println("  do suffix");
                             }
 
                             a = Operations.Concatenate(ListUtils.Of(a, RandomNoOp(a2)));
@@ -1301,7 +1298,7 @@ public class TestAutomaton : LuceneTestCase
                             // prefix
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("  do prefix");
+                                JavaSystem.@out.Println("  do prefix");
                             }
 
                             a = Operations.Concatenate(ListUtils.Of(RandomNoOp(a2), a));
@@ -1348,7 +1345,7 @@ public class TestAutomaton : LuceneTestCase
         AssertTrue(sorted.Length <= a.GetNumStates());
         Lucene.Util.Automaton.Automaton a2 = new Lucene.Util.Automaton.Automaton();
         int[] stateMap = new int[a.GetNumStates()];
-        DummyArrays.Fill(stateMap, -1);
+        Arrays.Fill(stateMap, -1);
         Transition transition = new Transition();
         foreach (int state in sorted)
         {
@@ -1403,12 +1400,12 @@ public class TestAutomaton : LuceneTestCase
             HashSet<IntsRef> actual = TestOperations.GetFiniteStrings(a);
             if (expected.SetEquals(actual) == false)
             {
-                DummySystem.@out.Println("FAILED:");
+                JavaSystem.@out.Println("FAILED:");
                 foreach (IntsRef term in expected)
                 {
                     if (actual.Contains(term) == false)
                     {
-                        DummySystem.@out.Println("  term=" + term + " should be accepted but isn't");
+                        JavaSystem.@out.Println("  term=" + term + " should be accepted but isn't");
                     }
                 }
 
@@ -1416,7 +1413,7 @@ public class TestAutomaton : LuceneTestCase
                 {
                     if (expected.Contains(term) == false)
                     {
-                        DummySystem.@out.Println("  term=" + term + " is accepted but should not be");
+                        JavaSystem.@out.Println("  term=" + term + " is accepted but should not be");
                     }
                 }
 
@@ -1440,15 +1437,15 @@ public class TestAutomaton : LuceneTestCase
         }
         catch (InvalidOperationException ae)
         {
-            DummySystem.@out.Println("TEST: FAILED: not same");
-            DummySystem.@out.Println("  terms (count=" + terms.Count + "):");
+            JavaSystem.@out.Println("TEST: FAILED: not same");
+            JavaSystem.@out.Println("  terms (count=" + terms.Count + "):");
             foreach (BytesRef term in terms)
             {
-                DummySystem.@out.Println("    " + term);
+                JavaSystem.@out.Println("    " + term);
             }
 
-            DummySystem.@out.Println("  automaton:");
-            DummySystem.@out.Println(a.ToDot());
+            JavaSystem.@out.Println("  automaton:");
+            JavaSystem.@out.Println(a.ToDot());
             // a.writeDot("fail");
             throw;
         }
@@ -1465,7 +1462,7 @@ public class TestAutomaton : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: minTerm=" + minTerm + " minInclusive=" + minInclusive + " maxTerm=" + maxTerm + " maxInclusive=" + maxInclusive);
+            JavaSystem.@out.Println("TEST: minTerm=" + minTerm + " minInclusive=" + minInclusive + " maxTerm=" + maxTerm + " maxInclusive=" + maxInclusive);
         }
 
         Lucene.Util.Automaton.Automaton a = Automata.MakeBinaryInterval(minTerm, minInclusive, maxTerm, maxInclusive);
@@ -1473,17 +1470,17 @@ public class TestAutomaton : LuceneTestCase
         if (minA.GetNumStates() != a.GetNumStates())
         {
             AssertTrue(minA.GetNumStates() < a.GetNumStates());
-            DummySystem.@out.Println("Original was not minimal:");
-            DummySystem.@out.Println("Original:\n" + a.ToDot());
-            DummySystem.@out.Println("Minimized:\n" + minA.ToDot());
-            DummySystem.@out.Println("minTerm=" + minTerm + " minInclusive=" + minInclusive);
-            DummySystem.@out.Println("maxTerm=" + maxTerm + " maxInclusive=" + maxInclusive);
+            JavaSystem.@out.Println("Original was not minimal:");
+            JavaSystem.@out.Println("Original:\n" + a.ToDot());
+            JavaSystem.@out.Println("Minimized:\n" + minA.ToDot());
+            JavaSystem.@out.Println("minTerm=" + minTerm + " minInclusive=" + minInclusive);
+            JavaSystem.@out.Println("maxTerm=" + maxTerm + " maxInclusive=" + maxInclusive);
             Fail("automaton was not minimal");
         }
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println(a.ToDot());
+            JavaSystem.@out.Println(a.ToDot());
         }
 
         return a;
@@ -1649,7 +1646,7 @@ public class TestAutomaton : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  check term=" + term + " expected=" + expected);
+                    JavaSystem.@out.Println("  check term=" + term + " expected=" + expected);
                 }
 
                 IntsRefBuilder intsBuilder = new IntsRefBuilder();

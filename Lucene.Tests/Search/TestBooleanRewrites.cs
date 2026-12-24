@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -281,17 +280,17 @@ public class TestBooleanRewrites : LuceneTestCase
             }
             catch (InvalidOperationException e)
             {
-                DummySystem.@out.Println(query);
+                JavaSystem.@out.Println(query);
                 Query rewritten = query;
                 do
                 {
                     query = rewritten;
                     rewritten = query.Rewrite(searcher1);
-                    DummySystem.@out.Println(rewritten);
+                    JavaSystem.@out.Println(rewritten);
                     TopDocs tdx = searcher2.Search(rewritten, 100);
                     if (td2.totalHits.value != tdx.totalHits.value)
                     {
-                        DummySystem.@out.Println("Bad");
+                        JavaSystem.@out.Println("Bad");
                     }
                 }
                 while (query != rewritten);
@@ -390,8 +389,8 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         AssertEquals(td1.totalHits.value, td2.totalHits.value);
         AssertEquals(td1.scoreDocs.Length, td2.scoreDocs.Length);
-        Dictionary<int, float> expectedScores = DummyArrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((ScoreDoc sd) => sd.doc), ((sd) => sd.score)));
-        HashSet<int> actualResultSet = DummyArrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet<int>());
+        Dictionary<int, float> expectedScores = Arrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((ScoreDoc sd) => sd.doc), ((sd) => sd.score)));
+        HashSet<int> actualResultSet = Arrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet<int>());
         AssertEquals("Set of matching documents differs", expectedScores.KeySet(), actualResultSet);
         foreach (ScoreDoc scoreDoc in td2.scoreDocs)
         {

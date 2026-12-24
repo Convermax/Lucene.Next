@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Packed;
 
 internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
@@ -24,7 +22,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     };
     public static bool IsSupported(int bitsPerValue)
     {
-        return DummyArrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) >= 0;
+        return Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) >= 0;
     }
 
     private static int RequiredCapacity(int valueCount, int valuesPerBlock)
@@ -43,7 +41,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
     public override void Clear()
     {
-        DummyArrays.Fill(blocks, 0L);
+        Arrays.Fill(blocks, 0L);
     }
 
     public override long RamBytesUsed()
@@ -204,7 +202,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             blockValue = blockValue | (val << (i * bitsPerValue));
         }
 
-        DummyArrays.Fill(blocks, fromBlock, toBlock, blockValue);
+        Arrays.Fill(blocks, fromBlock, toBlock, blockValue);
         // fill the gap
         for (int i = valuesPerBlock * toBlock; i < toIndex; ++i)
         {

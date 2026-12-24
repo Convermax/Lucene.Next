@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
@@ -16,7 +15,7 @@ public sealed class FrenchAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Default set of articles for ElisionFilter
     /// </summary>
-    public static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(DummyArrays.AsList("l", "m", "t", "qu", "n", "s", "j", "d", "c", "jusqu", "quoiqu", "lorsqu", "puisqu"), true));
+    public static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("l", "m", "t", "qu", "n", "s", "j", "d", "c", "jusqu", "quoiqu", "lorsqu", "puisqu"), true));
     /// <summary>
     /// Contains words that should be indexed but not stemmed.
     /// </summary>

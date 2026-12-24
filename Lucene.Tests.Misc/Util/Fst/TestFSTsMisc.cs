@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Fst;
@@ -37,7 +36,7 @@ public class TestFSTsMisc : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter " + iter);
+                JavaSystem.@out.Println("\nTEST: iter " + iter);
             }
 
             for (int inputMode = 0; inputMode < 2; inputMode++)
@@ -57,13 +56,13 @@ public class TestFSTsMisc : LuceneTestCase
 
     private void DoTest(int inputMode, IntsRef[] terms)
     {
-        DummyArrays.Sort(terms);
+        Arrays.Sort(terms);
         // Up to two positive ints, shared, generally but not
         // monotonically increasing
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: now test UpToTwoPositiveIntOutputs");
+                JavaSystem.@out.Println("TEST: now test UpToTwoPositiveIntOutputs");
             }
 
             UpToTwoPositiveIntOutputs outputs = UpToTwoPositiveIntOutputs.GetSingleton(true);
@@ -108,7 +107,7 @@ public class TestFSTsMisc : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: now test OneOrMoreOutputs");
+                JavaSystem.@out.Println("TEST: now test OneOrMoreOutputs");
             }
 
             PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();

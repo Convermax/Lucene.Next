@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Document;
@@ -130,7 +129,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     doc2.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
                     try
                     {
-                        iw.AddDocuments(DummyArrays.AsList(doc, doc2));
+                        iw.AddDocuments(Arrays.AsList(doc, doc2));
                         // we made it, sometimes delete our docs
                         if (Random().NextBoolean())
                         {
@@ -248,17 +247,17 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         }
         catch (Exception t)
         {
-            DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+            JavaSystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            DummySystem.@out.Println(exceptionLog.ToString(UTF8));
-            DummySystem.@out.Flush();
+            JavaSystem.@out.Println(exceptionLog.ToString(UTF8));
+            JavaSystem.@out.Flush();
             Rethrow.DoRethrow(t);
         }
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            DummySystem.@out.Println(exceptionLog.ToString(UTF8));
+            JavaSystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
+            JavaSystem.@out.Println(exceptionLog.ToString(UTF8));
         }
     }
 

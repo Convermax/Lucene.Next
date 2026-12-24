@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Hnsw;
 
 public class NeighborArray
@@ -160,7 +158,7 @@ public class NeighborArray
             count++;
         }
 
-        DummyArrays.Sort(uncheckedIndexes);
+        Arrays.Sort(uncheckedIndexes);
         return uncheckedIndexes;
     }
 
@@ -224,8 +222,8 @@ public class NeighborArray
     {
         size = 0;
         sortedNodeSize = 0;
-        DummyArrays.Fill(nodes, 0, size, 0);
-        DummyArrays.Fill(scores, 0, size, 0F);
+        Arrays.Fill(nodes, 0, size, 0);
+        Arrays.Fill(scores, 0, size, 0F);
     }
 
     internal virtual void RemoveLast()
@@ -261,7 +259,7 @@ public class NeighborArray
 
     private int AscSortFindRightMostInsertionPoint(float newScore, int bound)
     {
-        int insertionPoint = DummyArrays.BinarySearch(scores, 0, bound, newScore);
+        int insertionPoint = Arrays.BinarySearch(scores, 0, bound, newScore);
         if (insertionPoint >= 0)
         {
             // find the right most position with the same score

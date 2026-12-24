@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -16,7 +15,7 @@ public class TestStringSorter : LuceneTestCase
     private void Test(BytesRef[] refs, int len, IComparer<BytesRef> comparator)
     {
         BytesRef[] expected = ArrayUtil.CopyOfSubArray(refs, 0, len);
-        DummyArrays.Sort(expected);
+        Arrays.Sort(expected);
         new AnonymousStringSorter(comparator, refs).Sort(0, len);
         BytesRef[] actual = ArrayUtil.CopyOfSubArray(refs, 0, len);
         AssertArrayEquals(expected, actual);
@@ -51,7 +50,7 @@ public class TestStringSorter : LuceneTestCase
     private void TestStable(BytesRef[] refs, int len, IComparer<BytesRef> comparator)
     {
         BytesRef[] expected = ArrayUtil.CopyOfSubArray(refs, 0, len);
-        DummyArrays.Sort(expected);
+        Arrays.Sort(expected);
         int[] ord = new int[len];
         IntStream.Range(0, len).ForEach(((i) => ord[i] = i));
         new AnonymousStableStringSorter(comparator, len, ord, refs).Sort(0, len);

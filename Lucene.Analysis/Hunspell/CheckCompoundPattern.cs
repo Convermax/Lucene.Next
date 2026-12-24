@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;

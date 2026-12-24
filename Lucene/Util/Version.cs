@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using J2N;
-using J2N.Text;
 
 namespace Lucene.Util;
 

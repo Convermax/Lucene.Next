@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -130,8 +129,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         }
         catch (InvalidOperationException ae)
         {
-            DummySystem.@out.Println("TEST FAILED; IW infoStream output:");
-            DummySystem.@out.Println(baos.ToString(Encoding.UTF8));
+            JavaSystem.@out.Println("TEST FAILED; IW infoStream output:");
+            JavaSystem.@out.Println(baos.ToString(Encoding.UTF8));
             throw;
         }
 
@@ -147,7 +146,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("executing merge " + merge.SegString());
+                    JavaSystem.@out.Println("executing merge " + merge.SegString());
                 }
 
                 mergeSource.Merge(merge);

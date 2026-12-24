@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -93,14 +92,14 @@ public class TestTermdocPerf : LuceneTestCase
     public virtual int DoTest(int iter, int ndocs, int maxTF, float percentDocs)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        long start = DummySystem.NanoTime();
+        long start = JavaSystem.NanoTime();
         AddDocs(Random(), dir, ndocs, "foo", "val", maxTF, percentDocs);
-        long end = DummySystem.NanoTime();
+        long end = JavaSystem.NanoTime();
         if (VERBOSE)
-            DummySystem.@out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
+            JavaSystem.@out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
         Lucene.Index.TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
-        start = DummySystem.NanoTime();
+        start = JavaSystem.NanoTime();
         int ret = 0;
         PostingsEnum tdocs = null;
         Random random = new Random(Random().NextInt());
@@ -114,9 +113,9 @@ public class TestTermdocPerf : LuceneTestCase
             }
         }
 
-        end = DummySystem.NanoTime();
+        end = JavaSystem.NanoTime();
         if (VERBOSE)
-            DummySystem.@out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.NANOSECONDS.ToMillis(end - start));
+            JavaSystem.@out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         return ret;
     }
 

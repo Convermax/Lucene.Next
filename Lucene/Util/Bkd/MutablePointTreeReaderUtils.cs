@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Util.Packed;
 
@@ -117,7 +116,7 @@ public sealed class MutablePointTreeReaderUtils
             int cmp = comparator(pivot.bytes, pivot.offset + start, scratch2.bytes, scratch2.offset + start);
             if (cmp == 0)
             {
-                cmp = DummyArrays.CompareUnsigned(pivot.bytes, pivot.offset + config.PackedIndexBytesLength(), pivot.offset + config.PackedBytesLength(), scratch2.bytes, scratch2.offset + config.PackedIndexBytesLength(), scratch2.offset + config.PackedBytesLength());
+                cmp = Arrays.CompareUnsigned(pivot.bytes, pivot.offset + config.PackedIndexBytesLength(), pivot.offset + config.PackedBytesLength(), scratch2.bytes, scratch2.offset + config.PackedIndexBytesLength(), scratch2.offset + config.PackedBytesLength());
                 if (cmp == 0)
                 {
                     cmp = pivotDoc - reader.GetDocID(j);
@@ -188,7 +187,7 @@ public sealed class MutablePointTreeReaderUtils
             if (k < dataCmpBytes)
             {
                 reader.GetValue(j, scratch2);
-                int cmp = DummyArrays.CompareUnsigned(pivot.bytes, pivot.offset + dataStart, pivot.offset + dataEnd, scratch2.bytes, scratch2.offset + dataStart, scratch2.offset + dataEnd);
+                int cmp = Arrays.CompareUnsigned(pivot.bytes, pivot.offset + dataStart, pivot.offset + dataEnd, scratch2.bytes, scratch2.offset + dataStart, scratch2.offset + dataEnd);
                 if (cmp != 0)
                 {
                     return cmp;

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Util;
@@ -159,7 +158,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] selectedTerms = DummyArrays.Stream(fieldTerms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
+        Term[] selectedTerms = Arrays.Stream(fieldTerms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
         if (selectedTerms.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);

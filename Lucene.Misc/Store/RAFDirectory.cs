@@ -1,10 +1,5 @@
 using Lucene.Store;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -133,7 +128,7 @@ public class RAFDirectory : FSDirectory
         /// <summary>
         /// IndexInput methods
         /// </summary>
-        protected override void ReadInternal(Special.ByteBuffer b)
+        protected override void ReadInternal(ByteBuffer b)
         {
             lock (file)
             {

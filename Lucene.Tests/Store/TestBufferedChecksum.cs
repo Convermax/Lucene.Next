@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -153,9 +151,9 @@ public class TestBufferedChecksum : LuceneTestCase
     {
         int ix = Random().NextInt(input.Length / 4);
         int remaining = sizeof(long) - ix & 7;
-        Special.ByteBuffer bb = Special.ByteBuffer.Wrap(input);
+        ByteBuffer bb = ByteBuffer.Wrap(input);
         bb.Position = ix;
-        Special.LongBuffer b = bb.Order(ByteOrder.LittleEndian).AsLongBuffer();
+        LongBuffer b = bb.Order(ByteOrder.LittleEndian).AsLongBuffer();
         long[] longInput = new long[(input.Length - ix) / sizeof(long)];
         b.Get(longInput, 0, longInput.Length);
         checksum.Update(input, 0, ix);

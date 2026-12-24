@@ -1,5 +1,4 @@
 using System.Net;
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 using static Lucene.Document.RangeFieldQuery;
@@ -61,7 +60,7 @@ public class InetAddressRange : Lucene.Document.Field
         byte[] minEncoded = InetAddressPoint.Encode(min);
         byte[] maxEncoded = InetAddressPoint.Encode(max);
         // ensure min is lt max
-        if (DummyArrays.CompareUnsigned(minEncoded, 0, BYTES, maxEncoded, 0, BYTES) > 0)
+        if (Arrays.CompareUnsigned(minEncoded, 0, BYTES, maxEncoded, 0, BYTES) > 0)
         {
             throw new ArgumentException("min value cannot be greater than max value for InetAddressRange field");
         }

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Packed;
 
 internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
@@ -48,7 +46,7 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
             @in.ReadBytes(nextBlocks, 0, blocksToRead);
             if (blocksToRead < nextBlocks.Length)
             {
-                DummyArrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)(0));
+                Arrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)(0));
             }
 
             bulkOperation.Decode(nextBlocks, 0, nextValues.longs, 0, iterations);

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Automaton;
 
 public class FiniteStringsIterator
@@ -19,7 +17,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Tracks which states are in the current path, for cycle detection.
     /// </summary>
-    private readonly System.BitSet pathStates;
+    private readonly JavaBitSet pathStates;
     /// <summary>
     /// Builder for current finite string.
     /// </summary>
@@ -58,7 +56,7 @@ public class FiniteStringsIterator
         }
 
         this.@string = new IntsRefBuilder();
-        this.pathStates = new System.BitSet(a.GetNumStates());
+        this.pathStates = new JavaBitSet(a.GetNumStates());
         this.@string.SetLength(0);
         this.emitEmptyString = a.IsAccept(0);
         // Start iteration with node startState.

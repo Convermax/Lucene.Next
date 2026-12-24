@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -277,7 +276,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     public virtual void TestNullDictionaryEntryThrows()
     {
-        IList<BytesRef> dict = DummyArrays.AsList(new BytesRef("a"), null);
+        IList<BytesRef> dict = Arrays.AsList(new BytesRef("a"), null);
         ExpectThrows(typeof(ArgumentException), (() => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, dict, new int[0], new int[0])));
     }
 

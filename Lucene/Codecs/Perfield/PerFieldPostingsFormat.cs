@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -132,7 +131,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
-            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull).Map(v => v.GetEnumerator().AsPeekable()).ToArray()));
+            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, Arrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull).Map(v => v.GetEnumerator().AsPeekable()).ToArray()));
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(indexedFieldNames);
             // Merge postings
             try

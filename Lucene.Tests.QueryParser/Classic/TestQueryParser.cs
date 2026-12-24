@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;

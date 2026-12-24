@@ -1,8 +1,5 @@
 using System.Reflection;
 using System.Text;
-using J2N;
-using J2N.IO;
-using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Tests.Util;
@@ -146,10 +143,10 @@ public sealed class RamUsageTester
         {
             return alignedShallowInstanceSize;
         }
-        else if (ob is Special.ByteBuffer)
+        else if (ob is ByteBuffer)
         {
             // Approximate ByteBuffers with their underlying storage (ignores field overhead).
-            return ByteArraySize(((Special.ByteBuffer)(ob)).Capacity);
+            return ByteArraySize(((ByteBuffer)(ob)).Capacity);
         }
         else if (isSystemModule.Test(obClazz) && ob is System.Collections.IDictionary dic)
         {
@@ -246,7 +243,7 @@ public sealed class RamUsageTester
             A<string>(typeof(string), ((v) => CharArraySize(v.Length))); // may not be correct with Java 9's compact strings!
             A<StringBuilder>(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity)));
             // Approximate the underlying long[] buffer.
-            A<System.BitSet>(typeof(System.BitSet), ((v) => (v.Count() / (sizeof(byte) * 8))));
+            A<JavaBitSet>(typeof(JavaBitSet), ((v) => (v.Count() / (sizeof(byte) * 8))));
             // Types with large buffers:
             A<MemoryStream>(typeof(System.IO.MemoryStream), ((v) => ByteArraySize((int)v.Length)));
             // For File and Path, we just take the length of String representation as

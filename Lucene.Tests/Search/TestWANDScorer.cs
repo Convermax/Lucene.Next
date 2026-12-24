@@ -1,11 +1,10 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -59,7 +58,7 @@ public class TestWANDScorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
+        foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             foreach (string value in values)
@@ -154,7 +153,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
@@ -209,7 +208,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B", "B" }, new string[] { "B", "C" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B", "B" }, new string[] { "B", "C" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
@@ -244,7 +243,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
@@ -277,7 +276,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
@@ -321,7 +320,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
@@ -353,7 +352,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
@@ -395,7 +394,7 @@ public class TestWANDScorer : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
+                foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)

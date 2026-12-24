@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Tests.Util;
 
@@ -18,7 +17,7 @@ public class VocabularyAssert
         while ((inputWord = vocReader.ReadLine()) != null)
         {
             string expectedWord = outputReader.ReadLine();
-            DummyAssert.AssertNotNull(expectedWord);
+            JUnitAssert.AssertNotNull(expectedWord);
             BaseTokenStreamTestCase.CheckOneTerm(a, inputWord, expectedWord);
         }
     }

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Spans;
 
 public class NearSpansOrdered : ConjunctionSpans

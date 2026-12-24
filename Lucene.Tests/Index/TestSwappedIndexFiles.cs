@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -53,8 +52,8 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: dir1 files: " + DummyArrays.ToString(dir1.ListAll()));
-            DummySystem.@out.Println("TEST: dir2 files: " + DummyArrays.ToString(dir2.ListAll()));
+            JavaSystem.@out.Println("TEST: dir1 files: " + Arrays.ToString(dir1.ListAll()));
+            JavaSystem.@out.Println("TEST: dir2 files: " + Arrays.ToString(dir2.ListAll()));
         }
 
         foreach (string name in dir1.ListAll())
@@ -72,7 +71,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: swap file " + victim);
+            JavaSystem.@out.Println("TEST: swap file " + victim);
         }
 
         using (BaseDirectoryWrapper dirCopy = NewDirectory())
@@ -95,9 +94,9 @@ public class TestSwappedIndexFiles : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
         }
     }
 }

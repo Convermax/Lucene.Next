@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -456,6 +455,6 @@ public sealed class MultiTermsEnum : BaseTermsEnum
 
     public override string ToString()
     {
-        return "MultiTermsEnum(" + DummyArrays.ToString(subs) + ")";
+        return "MultiTermsEnum(" + Arrays.ToString(subs) + ")";
     }
 }

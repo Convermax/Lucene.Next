@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -10,7 +8,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 {
     public virtual void TestDenseWithGap()
     {
-        IList<string> words = DummyArrays.AsList("ah", "bi", "cj", "dk", "fl", "gm");
+        IList<string> words = Arrays.AsList("ah", "bi", "cj", "dk", "fl", "gm");
         IList<BytesRef> entries = new List<BytesRef>();
         foreach (string word in words)
         {
@@ -88,14 +86,14 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static void PrintStats(FSTCompiler<object> fstCompiler, long ramBytesUsed, double directAddressingMemoryIncreasePercent)
     {
-        DummySystem.@out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
-        DummySystem.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "{0:F2} MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.ENGLISH, " ({0:F2} % increase with direct addressing)", directAddressingMemoryIncreasePercent));
-        DummySystem.@out.Println("num nodes = " + fstCompiler.nodeCount);
+        JavaSystem.@out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
+        JavaSystem.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "{0:F2} MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.ENGLISH, " ({0:F2} % increase with direct addressing)", directAddressingMemoryIncreasePercent));
+        JavaSystem.@out.Println("num nodes = " + fstCompiler.nodeCount);
         long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
-        DummySystem.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
-        DummySystem.@out.Println("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
-        DummySystem.@out.Println("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
-        DummySystem.@out.Println("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
+        JavaSystem.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
+        JavaSystem.@out.Println("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
+        JavaSystem.@out.Println("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
+        JavaSystem.@out.Println("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
     }
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
@@ -175,7 +173,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             }
         }
 
-        DummySystem.@out.Println("continuous arcs = " + continuousArcCount + ", direct addressing arcs = " + directAddressingArcCount + ", binary search arcs = " + binarySearchArcCount + " list arcs = " + listArcCount);
+        JavaSystem.@out.Println("continuous arcs = " + continuousArcCount + ", direct addressing arcs = " + directAddressingArcCount + ", binary search arcs = " + binarySearchArcCount + " list arcs = " + listArcCount);
     }
 
     private static void MeasureFSTOversizing(string wordsFilePath)
@@ -215,24 +213,24 @@ public class TestFSTDirectAddressing : LuceneTestCase
     {
         using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(new DirectoryInfo(fstFilePath))))
         {
-            DummySystem.@out.Println("Reading FST");
-            long startTimeMs = DummySystem.NanoTime();
+            JavaSystem.@out.Println("Reading FST");
+            long startTimeMs = JavaSystem.NanoTime();
             FST<CharsRef> originalFst = new FST<CharsRef>(FST.ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
-            long endTimeMs = DummySystem.NanoTime();
-            DummySystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+            long endTimeMs = JavaSystem.NanoTime();
+            JavaSystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             foreach (float oversizingFactor in ListUtils.Of(0F, 0F, 0F, 1F, 1F, 1F))
             {
-                DummySystem.@out.Println("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
-                startTimeMs = DummySystem.NanoTime();
+                JavaSystem.@out.Println("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
+                startTimeMs = JavaSystem.NanoTime();
                 FST<CharsRef> fst = Recompile(originalFst, oversizingFactor);
-                endTimeMs = DummySystem.NanoTime();
-                DummySystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
-                DummySystem.@out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
-                DummySystem.@out.Println("FST enum");
-                startTimeMs = DummySystem.NanoTime();
+                endTimeMs = JavaSystem.NanoTime();
+                JavaSystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                JavaSystem.@out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
+                JavaSystem.@out.Println("FST enum");
+                startTimeMs = JavaSystem.NanoTime();
                 Walk(fst);
-                endTimeMs = DummySystem.NanoTime();
-                DummySystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                endTimeMs = JavaSystem.NanoTime();
+                JavaSystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             }
         }
     }

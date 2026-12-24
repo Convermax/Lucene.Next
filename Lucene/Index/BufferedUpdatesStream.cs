@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Internal.Hppc;
 using Lucene.Store;
 using Lucene.Util;
@@ -191,7 +189,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
     private void WaitApply(HashSet<FrozenBufferedUpdates> waitFor, Lucene.Index.IndexWriter writer)
     {
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         int packetCount = waitFor.Count;
         if (waitFor.IsEmpty())
         {
@@ -233,7 +231,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
         }
     }
 

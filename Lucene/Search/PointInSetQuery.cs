@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Index.PointValues;
@@ -442,7 +441,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             if (Asserts.Enabled && !(packedValue.Length == pointBytes.Length))
                 throw new InvalidOperationException("packedValue.length==pointBytes.length");
-            if (DummyArrays.Equals(packedValue, pointBytes))
+            if (Arrays.Equals(packedValue, pointBytes))
             {
                 // The point for this doc matches the point we are querying on
                 Visit(docID);
@@ -453,7 +452,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             if (Asserts.Enabled && !(packedValue.Length == pointBytes.Length))
                 throw new InvalidOperationException("packedValue.length==pointBytes.length");
-            if (DummyArrays.Equals(packedValue, pointBytes))
+            if (Arrays.Equals(packedValue, pointBytes))
             {
                 // The point for this set of docs matches the point we are querying on
                 adder.Add(iterator);
@@ -505,7 +504,7 @@ public abstract class PointInSetQuery : Query, Accountable
         return new AnonymousAbstractCollection(this);
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<byte[]>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<byte[]>
     {
         internal int upto = 0;
         public override bool HasNext()

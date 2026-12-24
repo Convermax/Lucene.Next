@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using static Lucene.Search.LateInteractionFloatValuesSource;
@@ -94,7 +93,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(fieldName, DummyArrays.DeepHashCode(queryVector), vectorSimilarityFunction, scoreFunction);
+        return Objects.Hash(fieldName, Arrays.DeepHashCode(queryVector), vectorSimilarityFunction, scoreFunction);
     }
 
     public override bool Equals(object obj)
@@ -104,12 +103,12 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         if (obj == null || GetType() != obj.GetType())
             return false;
         LateInteractionFloatValuesSource other = (LateInteractionFloatValuesSource)(obj);
-        return Objects.Equals(fieldName, other.fieldName) && vectorSimilarityFunction == other.vectorSimilarityFunction && scoreFunction == other.scoreFunction && DummyArrays.DeepEquals(queryVector, other.queryVector);
+        return Objects.Equals(fieldName, other.fieldName) && vectorSimilarityFunction == other.vectorSimilarityFunction && scoreFunction == other.scoreFunction && Arrays.DeepEquals(queryVector, other.queryVector);
     }
 
     public override string ToString()
     {
-        return "LateInteractionFloatValuesSource(fieldName=" + fieldName + " similarityFunction=" + vectorSimilarityFunction + " scoreFunction=" + scoreFunction.GetType() + " queryVector=" + DummyArrays.DeepToString(queryVector) + ")";
+        return "LateInteractionFloatValuesSource(fieldName=" + fieldName + " similarityFunction=" + vectorSimilarityFunction + " scoreFunction=" + scoreFunction.GetType() + " queryVector=" + Arrays.DeepToString(queryVector) + ")";
     }
 
     public override bool IsCacheable(LeafReaderContext ctx)

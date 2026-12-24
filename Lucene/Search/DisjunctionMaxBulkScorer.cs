@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -79,7 +78,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
                 top = scorers.UpdateTop();
             }
             while (top.next < windowMax);
-            // Then replay, resetting windowScores entries inline to avoid a full DummyArrays.fill
+            // Then replay, resetting windowScores entries inline to avoid a full Arrays.fill
             collector.SetScorer(topLevelScorable);
             for (int windowDoc = windowMatches.NextSetBit(0); windowDoc != DocIdSetIterator.NO_MORE_DOCS; windowDoc = windowMatches.NextSetBit(windowDoc + 1))
             {

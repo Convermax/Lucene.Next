@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Search.Knn;
@@ -213,7 +211,7 @@ public class HnswGraphBuilder : HnswBuilder
             throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
         }
 
-        long startNs = DummySystem.NanoTime();
+        long startNs = JavaSystem.NanoTime();
         long progressStartNs = mergeStartTimeNs != -1 ? mergeStartTimeNs : startNs;
         for (int node = minOrd; node < maxOrd; node++)
         {
@@ -224,7 +222,7 @@ public class HnswGraphBuilder : HnswBuilder
             }
         }
 
-        long chunkedElapsedNs = DummySystem.NanoTime() - startNs;
+        long chunkedElapsedNs = JavaSystem.NanoTime() - startNs;
         if (cumulativeWorkTimeNs is not null)
         {
             cumulativeWorkTimeNs.AddAndGet(chunkedElapsedNs);
@@ -382,7 +380,7 @@ public class HnswGraphBuilder : HnswBuilder
 
     private void PrintGraphBuildStatus(int node, long startNs)
     {
-        double elapsedMs = (DummySystem.NanoTime() - startNs) / 1000000.0;
+        double elapsedMs = (JavaSystem.NanoTime() - startNs) / 1000000.0;
         infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built {0} in {1:F2} ms", node, elapsedMs));
     }
 
@@ -580,7 +578,7 @@ public class HnswGraphBuilder : HnswBuilder
 
     private void ConnectComponents()
     {
-        long start = DummySystem.NanoTime();
+        long start = JavaSystem.NanoTime();
         for (int level = 0; level < hnsw.NumLevels(); level++)
         {
             if (ConnectComponents(level) == false)
@@ -594,7 +592,7 @@ public class HnswGraphBuilder : HnswBuilder
 
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
-            infoStream.Message(HNSW_COMPONENT, "connectComponents " + (DummySystem.NanoTime() - start) / 1000000 + " ms");
+            infoStream.Message(HNSW_COMPONENT, "connectComponents " + (JavaSystem.NanoTime() - start) / 1000000 + " ms");
         }
     }
 

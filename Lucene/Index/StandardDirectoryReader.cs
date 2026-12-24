@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 
@@ -246,7 +245,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
 
         // Make a best effort to detect when the app illegally "rm -rf" their
         // index while a reader was open, and then called openIfChanged:
-        if (oldReader != null && DummyArrays.Equals(commitInfo.info.GetId(), oldReader.GetSegmentInfo().info.GetId()) == false)
+        if (oldReader != null && Arrays.Equals(commitInfo.info.GetId(), oldReader.GetSegmentInfo().info.GetId()) == false)
         {
             throw new InvalidOperationException("same segment " + commitInfo.info.name + " has invalid doc count change; likely you are re-opening a reader after illegally removing index files yourself and building a new index in their place.  Use IndexWriter.deleteAll or open a new IndexWriter using OpenMode.CREATE instead");
         }

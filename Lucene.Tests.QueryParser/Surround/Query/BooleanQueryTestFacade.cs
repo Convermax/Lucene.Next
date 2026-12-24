@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Queryparser.Surround.Parser;
 using Lucene.Search;
@@ -12,10 +11,10 @@ public class BooleanQueryTestFacade
     internal readonly int[] expectedDocNrs;
     internal SingleFieldTestDb dBase;
     internal string fieldName;
-    internal DummyAssert testCase;
+    internal JUnitAssert testCase;
     internal BasicQueryFactory qf;
     internal bool verbose = true;
-    public BooleanQueryTestFacade(string queryText, int[] expectedDocNrs, SingleFieldTestDb dBase, string fieldName, DummyAssert testCase, BasicQueryFactory qf)
+    public BooleanQueryTestFacade(string queryText, int[] expectedDocNrs, SingleFieldTestDb dBase, string fieldName, JUnitAssert testCase, BasicQueryFactory qf)
     {
         this.queryText = queryText;
         this.expectedDocNrs = expectedDocNrs;
@@ -58,8 +57,8 @@ public class BooleanQueryTestFacade
             float score = scorer.Score();
             docNr += docBase;
             /* System.out.println(docNr + " '" + dBase.getDocs()[docNr] + "': " + score); */
-            DummyAssert.AssertTrue(this.pclass.queryText + ": positive score", score > 0.0);
-            DummyAssert.AssertTrue(this.pclass.queryText + ": too many hits", totalMatched < this.pclass.expectedDocNrs.Length);
+            JUnitAssert.AssertTrue(this.pclass.queryText + ": positive score", score > 0.0);
+            JUnitAssert.AssertTrue(this.pclass.queryText + ": too many hits", totalMatched < this.pclass.expectedDocNrs.Length);
             int i;
             for (i = 0; i < this.pclass.expectedDocNrs.Length; i++)
             {
@@ -72,7 +71,7 @@ public class BooleanQueryTestFacade
 
             if (i == this.pclass.expectedDocNrs.Length)
             {
-                DummyAssert.AssertTrue(this.pclass.queryText + ": doc nr for hit not expected: " + docNr, false);
+                JUnitAssert.AssertTrue(this.pclass.queryText + ": doc nr for hit not expected: " + docNr, false);
             }
 
             totalMatched++;
@@ -85,7 +84,7 @@ public class BooleanQueryTestFacade
 
         internal virtual void CheckNrHits()
         {
-            DummyAssert.AssertEquals(this.pclass.queryText + ": nr of hits", this.pclass.expectedDocNrs.Length, totalMatched);
+            JUnitAssert.AssertEquals(this.pclass.queryText + ": nr of hits", this.pclass.expectedDocNrs.Length, totalMatched);
         }
 
         private readonly BooleanQueryTestFacade pclass;
@@ -95,8 +94,8 @@ public class BooleanQueryTestFacade
     {
         if (verbose)
         {
-            DummySystem.@out.Println();
-            DummySystem.@out.Println("Query: " + queryText);
+            JavaSystem.@out.Println();
+            JavaSystem.@out.Println("Query: " + queryText);
         }
 
         SrndQuery lq = QueryParser.Parse(queryText);
@@ -112,7 +111,7 @@ public class BooleanQueryTestFacade
         c.CheckNrHits();
     }
 
-    private sealed class AnonymousCollectorManager(BooleanQueryTestFacade outer, SetOnce<TestCollector> collector) : CollectorManager<Collector, DummyVoid>
+    private sealed class AnonymousCollectorManager(BooleanQueryTestFacade outer, SetOnce<TestCollector> collector) : CollectorManager<Collector, JavaVoid>
     {
         public Collector NewCollector()
         {
@@ -121,7 +120,7 @@ public class BooleanQueryTestFacade
             return c;
         }
 
-        public DummyVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

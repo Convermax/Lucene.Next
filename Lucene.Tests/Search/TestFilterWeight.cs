@@ -1,5 +1,4 @@
 using System.Reflection;
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Search;

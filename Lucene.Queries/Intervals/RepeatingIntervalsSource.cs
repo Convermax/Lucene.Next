@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 
@@ -210,14 +209,14 @@ internal class RepeatingIntervalsSource : IntervalsSource
         public override int NextDoc()
         {
             started = exhausted = false;
-            DummyArrays.Fill(cache, -1);
+            Arrays.Fill(cache, -1);
             return @in.NextDoc();
         }
 
         public override int Advance(int target)
         {
             started = exhausted = false;
-            DummyArrays.Fill(cache, -1);
+            Arrays.Fill(cache, -1);
             return @in.Advance(target);
         }
 

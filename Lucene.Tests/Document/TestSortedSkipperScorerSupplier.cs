@@ -3,7 +3,7 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Document;
 

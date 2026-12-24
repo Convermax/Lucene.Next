@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 using Lucene.Store;
@@ -63,7 +62,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         this.numDirtyChunks = reader.numDirtyChunks;
         this.numDirtyDocs = reader.numDirtyDocs;
         this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
-        DummyArrays.Fill(prefetchedBlockIDCache, -1);
+        Arrays.Fill(prefetchedBlockIDCache, -1);
         this.merging = merging;
         this.state = new BlockState(this);
         this.closed = false;
@@ -97,7 +96,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             chunkSize = metaIn.ReadVInt();
             decompressor = compressionMode.NewDecompressor();
             this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
-            DummyArrays.Fill(prefetchedBlockIDCache, -1);
+            Arrays.Fill(prefetchedBlockIDCache, -1);
             this.merging = false;
             this.state = new BlockState(this);
             // NOTE: data file is too costly to verify checksum against all the bytes on open,

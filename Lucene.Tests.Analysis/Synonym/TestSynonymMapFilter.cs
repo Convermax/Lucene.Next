@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Index;
@@ -23,7 +22,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
+            JavaSystem.@out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
         }
 
         CharsRefBuilder inputCharsRef = new CharsRefBuilder();
@@ -43,7 +42,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
+            JavaSystem.@out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
         }
 
         tokensIn.SetReader(new System.IO.StringReader(input));
@@ -54,7 +53,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                JavaSystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
             }
 
             AssertTrue(expectedUpto < expected.Length);
@@ -68,7 +67,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                     AssertTrue(tokensOut.IncrementToken());
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                        JavaSystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
                     }
                 }
 
@@ -112,7 +111,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensOut.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  incr: END");
+            JavaSystem.@out.Println("  incr: END");
         }
 
         AssertEquals(expectedUpto, expected.Length);
@@ -245,7 +244,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         int numInputs = doc.Length / 2;
         bool[] keepOrigs = new bool[numInputs];
         bool[] hasMatch = new bool[numInputs];
-        DummyArrays.Fill(keepOrigs, false);
+        Arrays.Fill(keepOrigs, false);
         string[] outputs = new string[numInputs + maxOutputLength];
         OneSyn[] matches = new OneSyn[numInputs];
         foreach (OneSyn syn in syns)
@@ -396,7 +395,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string document = GetRandomString('a', alphabetSize, docLen);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: doc=" + document);
+            JavaSystem.@out.Println("TEST: doc=" + document);
         }
 
         int numSyn = AtLeast(5);
@@ -405,7 +404,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         bool dedup = Random().NextBoolean();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  dedup=" + dedup);
+            JavaSystem.@out.Println("  dedup=" + dedup);
         }
 
         b = new SynonymMap.Builder(dedup);
@@ -428,7 +427,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             Add(synIn, synOut, s.keepOrig);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + s.@out + " keepOrig=" + s.keepOrig);
+                JavaSystem.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + s.@out + " keepOrig=" + s.keepOrig);
             }
         }
 
@@ -452,7 +451,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string expected = SlowSynMatcher(document, syns, 5);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: expected=" + expected);
+            JavaSystem.@out.Println("TEST: expected=" + expected);
         }
 
         Verify(document, expected);
@@ -657,7 +656,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             int numEntries = AtLeast(10);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
+                JavaSystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
 
             for (int j = 0; j < numEntries; j++)

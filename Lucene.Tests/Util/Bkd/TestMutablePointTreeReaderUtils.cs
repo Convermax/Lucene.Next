@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Tests.Util;
@@ -25,7 +24,7 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
         Point[] points = CreateRandomPoints(config, maxDoc, new int[1], isDocIdIncremental);
         DummyPointsReader reader = new DummyPointsReader(points);
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, points.Length);
-        DummyArrays.Sort(points, new AnonymousIComparer());
+        Arrays.Sort(points, new AnonymousIComparer());
         AssertNotSame(points, reader.points);
         AssertEquals(points.Length, reader.points.Length);
         // Check doc IDs are in ascending order.
@@ -82,12 +81,12 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
             int offset = sortedDim * config.bytesPerDim;
             BytesRef previousValue = reader.points[i - 1].packedValue;
             BytesRef currentValue = reader.points[i].packedValue;
-            int cmp = DummyArrays.CompareUnsigned(previousValue.bytes, previousValue.offset + offset, previousValue.offset + offset + config.bytesPerDim, currentValue.bytes, currentValue.offset + offset, currentValue.offset + offset + config.bytesPerDim);
+            int cmp = Arrays.CompareUnsigned(previousValue.bytes, previousValue.offset + offset, previousValue.offset + offset + config.bytesPerDim, currentValue.bytes, currentValue.offset + offset, currentValue.offset + offset + config.bytesPerDim);
             if (cmp == 0)
             {
                 int dataDimOffset = config.PackedIndexBytesLength();
                 int dataDimsLength = (config.numDims - config.numIndexDims) * config.bytesPerDim;
-                cmp = DummyArrays.CompareUnsigned(previousValue.bytes, previousValue.offset + dataDimOffset, previousValue.offset + dataDimOffset + dataDimsLength, currentValue.bytes, currentValue.offset + dataDimOffset, currentValue.offset + dataDimOffset + dataDimsLength);
+                cmp = Arrays.CompareUnsigned(previousValue.bytes, previousValue.offset + dataDimOffset, previousValue.offset + dataDimOffset + dataDimsLength, currentValue.bytes, currentValue.offset + dataDimOffset, currentValue.offset + dataDimOffset + dataDimsLength);
                 if (cmp == 0)
                 {
                     cmp = reader.points[i - 1].doc - reader.points[i].doc;
@@ -118,12 +117,12 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
         for (int i = 0; i < points.Length; ++i)
         {
             BytesRef value = reader.points[i].packedValue;
-            int cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + offset, value.offset + offset + config.bytesPerDim, pivotValue.bytes, pivotValue.offset + offset, pivotValue.offset + offset + config.bytesPerDim);
+            int cmp = Arrays.CompareUnsigned(value.bytes, value.offset + offset, value.offset + offset + config.bytesPerDim, pivotValue.bytes, pivotValue.offset + offset, pivotValue.offset + offset + config.bytesPerDim);
             if (cmp == 0)
             {
                 int dataDimOffset = config.PackedIndexBytesLength();
                 int dataDimsLength = (config.numDims - config.numIndexDims) * config.bytesPerDim;
-                cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + dataDimOffset, value.offset + dataDimOffset + dataDimsLength, pivotValue.bytes, pivotValue.offset + dataDimOffset, pivotValue.offset + dataDimOffset + dataDimsLength);
+                cmp = Arrays.CompareUnsigned(value.bytes, value.offset + dataDimOffset, value.offset + dataDimOffset + dataDimsLength, pivotValue.bytes, pivotValue.offset + dataDimOffset, pivotValue.offset + dataDimOffset + dataDimsLength);
                 if (cmp == 0)
                 {
                     cmp = reader.points[i].doc - reader.points[pivot].doc;

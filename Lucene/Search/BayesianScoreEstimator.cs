@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -81,7 +80,7 @@ public class BayesianScoreEstimator
             allScoreArrays.Add(scores);
             // Base rate: fraction of docs above 95th percentile
             float[] sorted = (float[])scores.Clone();
-            DummyArrays.Sort(sorted);
+            Arrays.Sort(sorted);
             int pIdx = (int)((sorted.Length * PERCENTILE_THRESHOLD));
             pIdx = Math.Min(pIdx, sorted.Length - 1);
             float threshold = sorted[pIdx];
@@ -118,7 +117,7 @@ public class BayesianScoreEstimator
         }
 
         // beta = median
-        DummyArrays.Sort(allScores);
+        Arrays.Sort(allScores);
         float beta = allScores[allScores.Length / 2];
         // alpha = 1 / std
         double mean = 0;

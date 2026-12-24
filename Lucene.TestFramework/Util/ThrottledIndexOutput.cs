@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 
@@ -64,12 +63,12 @@ public class ThrottledIndexOutput : FilterIndexOutput
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {
-        long before = DummySystem.NanoTime();
+        long before = JavaSystem.NanoTime();
         // TODO: sometimes, write only half the bytes, then
         // sleep, then 2nd half, then sleep, so we sometimes
         // interrupt having only written not all bytes
         @out.WriteBytes(b, offset, length);
-        timeElapsed += DummySystem.NanoTime() - before;
+        timeElapsed += JavaSystem.NanoTime() - before;
         pendingBytes += length;
         Sleep(GetDelay(false));
     }

@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.RamUsageEstimator;
 
 namespace Lucene.Util;
@@ -137,11 +136,11 @@ public sealed class ByteBlockPool : Accountable
                 for (int i = 0; i < bufferUpto; i++)
                 {
                     // Fully zero fill buffers that we fully used
-                    DummyArrays.Fill(buffers[i], (byte)(0));
+                    Arrays.Fill(buffers[i], (byte)(0));
                 }
 
                 // Partial zero fill the final buffer
-                DummyArrays.Fill(buffers[bufferUpto], 0, byteUpto, (byte)(0));
+                Arrays.Fill(buffers[bufferUpto], 0, byteUpto, (byte)(0));
             }
 
             if (bufferUpto > 0 || !reuseFirst)
@@ -149,7 +148,7 @@ public sealed class ByteBlockPool : Accountable
                 int offset = reuseFirst ? 1 : 0;
                 // Recycle all but the first buffer
                 allocator.RecycleByteBlocks(buffers, offset, 1 + bufferUpto);
-                DummyArrays.Fill(buffers, offset, 1 + bufferUpto, null);
+                Arrays.Fill(buffers, offset, 1 + bufferUpto, null);
             }
 
             if (reuseFirst)

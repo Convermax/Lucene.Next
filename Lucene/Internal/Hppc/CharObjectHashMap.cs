@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
@@ -386,7 +385,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, EMPTY_KEY); /*  */
+        Arrays.Fill(keys, EMPTY_KEY); /*  */
     }
 
     public virtual void Release()

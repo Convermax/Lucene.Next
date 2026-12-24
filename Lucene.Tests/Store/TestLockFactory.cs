@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -43,7 +42,7 @@ public class TestLockFactory : LuceneTestCase
         }
         catch (Exception e)
         {
-            e.PrintStackTrace(DummySystem.@out);
+            e.PrintStackTrace(JavaSystem.@out);
             Fail("Should not have hit an IOException with no locking");
         }
 

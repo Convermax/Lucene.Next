@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util.Packed;
 
 namespace Lucene.Util.Fst;

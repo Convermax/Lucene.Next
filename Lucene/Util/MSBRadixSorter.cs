@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -156,7 +155,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
         }
         else
         {
-            DummyArrays.Fill(histogram, 0);
+            Arrays.Fill(histogram, 0);
         }
 
         int commonPrefixLength = ComputeCommonPrefixLengthAndBuildHistogram(from, to, k, histogram);

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -40,7 +38,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
         {
             if (LuceneTestCase.VERBOSE)
             {
-                DummySystem.@out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
+                JavaSystem.@out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
             }
 
             throw new AccessDeniedException("VirusCheckingFS is randomly refusing to delete file \"" + path + "\"");

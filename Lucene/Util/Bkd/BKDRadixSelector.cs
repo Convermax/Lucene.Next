@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Bkd;
 
 public sealed class BKDRadixSelector
@@ -139,7 +137,7 @@ public sealed class BKDRadixSelector
                     int startIndex = Math.Min(dimCommonPrefix, config.bytesPerDim);
                     int endIndex = Math.Min(commonPrefixPosition, config.bytesPerDim);
                     packedValueDocID = pointValue.PackedValueDocIDBytes();
-                    int j = DummyArrays.Mismatch(scratch, startIndex, endIndex, packedValueDocID.bytes, packedValueDocID.offset + offset + startIndex, packedValueDocID.offset + offset + endIndex);
+                    int j = Arrays.Mismatch(scratch, startIndex, endIndex, packedValueDocID.bytes, packedValueDocID.offset + offset + startIndex, packedValueDocID.offset + offset + endIndex);
                     if (j == -1)
                     {
                         if (commonPrefixPosition > config.bytesPerDim)
@@ -147,11 +145,11 @@ public sealed class BKDRadixSelector
                             // Tie-break on data dimensions + docID
                             int startTieBreak = config.PackedIndexBytesLength();
                             int endTieBreak = startTieBreak + commonPrefixPosition - config.bytesPerDim;
-                            int k = DummyArrays.Mismatch(scratch, config.bytesPerDim, commonPrefixPosition, packedValueDocID.bytes, packedValueDocID.offset + startTieBreak, packedValueDocID.offset + endTieBreak);
+                            int k = Arrays.Mismatch(scratch, config.bytesPerDim, commonPrefixPosition, packedValueDocID.bytes, packedValueDocID.offset + startTieBreak, packedValueDocID.offset + endTieBreak);
                             if (k != -1)
                             {
                                 commonPrefixPosition = config.bytesPerDim + k;
-                                DummyArrays.Fill(histogram, 0);
+                                Arrays.Fill(histogram, 0);
                                 histogram[scratch[commonPrefixPosition] & 0xff] = i - from;
                             }
                         }
@@ -159,7 +157,7 @@ public sealed class BKDRadixSelector
                     else
                     {
                         commonPrefixPosition = dimCommonPrefix + j;
-                        DummyArrays.Fill(histogram, 0);
+                        Arrays.Fill(histogram, 0);
                         histogram[scratch[commonPrefixPosition] & 0xff] = i - from;
                     }
 

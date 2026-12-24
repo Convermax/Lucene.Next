@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using static Lucene.Search.BooleanClause;
@@ -78,7 +77,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
         q1.Add(new TermQuery(t1), Occur.SHOULD);
         q1.Add(new TermQuery(t2), Occur.SHOULD);
-        DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(t1), new TermQuery(t2)), 0.5F);
+        DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(t1), new TermQuery(t2)), 0.5F);
         AssertSameSet(q1.Build(), q2);
     }
 

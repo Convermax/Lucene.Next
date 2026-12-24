@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;

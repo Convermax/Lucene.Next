@@ -1,6 +1,5 @@
 using System.Runtime.ExceptionServices;
 using System.Text;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -27,7 +26,7 @@ public sealed class IOUtils
     /// <param name = "objects">objects to call <code>close()</code> on</param>
     public static void Dispose(params IDisposable[] objects)
     {
-        Dispose(DummyArrays.AsList(objects));
+        Dispose(Arrays.AsList(objects));
     }
 
     /// <summary>
@@ -66,7 +65,7 @@ public sealed class IOUtils
     /// <param name = "objects">objects to call <code>close()</code> on</param>
     public static void CloseWhileSuppressingExceptions(Exception ex, params IDisposable[] objects)
     {
-        CloseWhileSuppressingExceptions(ex, DummyArrays.AsList(objects));
+        CloseWhileSuppressingExceptions(ex, Arrays.AsList(objects));
     }
 
     /// <summary>
@@ -114,7 +113,7 @@ public sealed class IOUtils
     /// <param name = "objects">objects to call <code>close()</code> on</param>
     public static void CloseWhileHandlingException(params IDisposable[] objects)
     {
-        CloseWhileHandlingException(DummyArrays.AsList(objects));
+        CloseWhileHandlingException(Arrays.AsList(objects));
     }
 
     /// <summary>
@@ -223,7 +222,7 @@ public sealed class IOUtils
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, params string[] files)
     {
-        DeleteFilesIgnoringExceptions(dir, DummyArrays.AsList(files));
+        DeleteFilesIgnoringExceptions(dir, Arrays.AsList(files));
     }
 
     /// <summary>
@@ -268,7 +267,7 @@ public sealed class IOUtils
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, params string[] files)
     {
-        DeleteFilesSuppressingExceptions(ex, dir, DummyArrays.AsList(files));
+        DeleteFilesSuppressingExceptions(ex, dir, Arrays.AsList(files));
     }
 
     /// <summary>
@@ -309,7 +308,7 @@ public sealed class IOUtils
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(params System.IO.FileSystemInfo[] files)
     {
-        DeleteFilesIgnoringExceptions(DummyArrays.AsList(files));
+        DeleteFilesIgnoringExceptions(Arrays.AsList(files));
     }
 
     /// <summary>
@@ -341,7 +340,7 @@ public sealed class IOUtils
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, params System.IO.DirectoryInfo[] files)
     {
-        DeleteFilesSuppressingExceptions(ex, DummyArrays.AsList(files));
+        DeleteFilesSuppressingExceptions(ex, Arrays.AsList(files));
     }
 
     /// <summary>
@@ -375,7 +374,7 @@ public sealed class IOUtils
     /// <param name = "files">files to delete</param>
     public static void DeleteFilesIfExist(params System.IO.FileSystemInfo[] files)
     {
-        DeleteFilesIfExist(DummyArrays.AsList(files));
+        DeleteFilesIfExist(Arrays.AsList(files));
     }
 
     /// <summary>

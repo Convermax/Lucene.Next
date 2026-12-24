@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search.Similarities;
@@ -345,7 +344,7 @@ public class PhraseQuery : Query
                 {
                     Term[] terms2 = new Term[terms.Length];
                     Array.Copy(terms, 0, terms2, 0, terms.Length);
-                    DummyArrays.Sort(terms2);
+                    Arrays.Sort(terms2);
                     this.terms = terms2;
                 }
             }
@@ -366,7 +365,7 @@ public class PhraseQuery : Query
                 Term[] terms2 = terms.ToArray();
                 if (nTerms > 1)
                 {
-                    DummyArrays.Sort(terms2);
+                    Arrays.Sort(terms2);
                 }
 
                 this.terms = terms2;
@@ -430,7 +429,7 @@ public class PhraseQuery : Query
                 return false;
             if (terms == null)
                 return other.terms == null;
-            return DummyArrays.Equals(terms, other.terms);
+            return Arrays.Equals(terms, other.terms);
         }
     }
 
@@ -678,7 +677,7 @@ public class PhraseQuery : Query
 
     private bool EqualsTo(PhraseQuery other)
     {
-        return slop == other.slop && DummyArrays.Equals(terms, other.terms) && DummyArrays.Equals(positions, other.positions);
+        return slop == other.slop && Arrays.Equals(terms, other.terms) && Arrays.Equals(positions, other.positions);
     }
 
     /// <summary>
@@ -688,8 +687,8 @@ public class PhraseQuery : Query
     {
         int h = ClassHash();
         h = 31 * h + slop;
-        h = 31 * h + DummyArrays.GetHashCode(terms);
-        h = 31 * h + DummyArrays.GetHashCode(positions);
+        h = 31 * h + Arrays.GetHashCode(terms);
+        h = 31 * h + Arrays.GetHashCode(positions);
         return h;
     }
 }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
@@ -275,7 +274,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             oldOrd++;
         }
 
-        DummyArrays.Sort(newDocIds);
+        Arrays.Sort(newDocIds);
         int newOrd = 0;
         foreach (int newDocId in newDocIds)
         {

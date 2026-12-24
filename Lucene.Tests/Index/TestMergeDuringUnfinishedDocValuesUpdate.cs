@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -41,7 +40,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
             w.FlushNextBuffer();
 
             // Give "a" a "tag" value: a field new to the two segments being merged.
-            FutureTask<DummyVoid> lateUpdate = new FutureTask<DummyVoid>((Callable<DummyVoid>)(() =>
+            FutureTask<JavaVoid> lateUpdate = new FutureTask<JavaVoid>((Callable<JavaVoid>)(() =>
             {
                 w.UpdateBinaryDocValue(new Term("id", "a"), "tag", new BytesRef("a"));
                 w.AddDocument(new Lucene.Document.Document());

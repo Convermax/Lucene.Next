@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -35,8 +34,8 @@ public class TestStressRamUsageEstimator : LuceneTestCase
         GC.Collect();
         GC.WaitForPendingFinalizers();
         long after = GC.GetGCMemoryInfo().TotalCommittedBytes;
-        DummySystem.@out.Println("mx:  " + RamUsageEstimator.HumanReadableUnits(after - before));
-        DummySystem.@out.Println("rue: " + RamUsageEstimator.HumanReadableUnits(ShallowSizeOf(all)));
+        JavaSystem.@out.Println("mx:  " + RamUsageEstimator.HumanReadableUnits(after - before));
+        JavaSystem.@out.Println("rue: " + RamUsageEstimator.HumanReadableUnits(ShallowSizeOf(all)));
         guard = all;
     }
 

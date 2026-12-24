@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Index.IndexFileNames;
@@ -401,7 +400,7 @@ public class MMapDirectory : FSDirectory
         int ret = RefCountedSharedArena.DEFAULT_MAX_PERMITS;
         try
         {
-            string str = DummySystem.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
+            string str = JavaSystem.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
             if (str != null)
             {
                 ret = int.Parse(str, CultureInfo.InvariantCulture);

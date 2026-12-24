@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Queryparser.Classic;
 

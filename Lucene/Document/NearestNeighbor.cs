@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
@@ -211,7 +210,7 @@ internal class NearestNeighbor
         // Holds closest collected points seen so far:
         NearestHitQueue hitQueue = new NearestHitQueue(n);
         // Holds all cells, sorted by closest to the point:
-        Special.PriorityQueue<Cell> cellQueue = new Special.PriorityQueue<Cell>();
+        JavaPriorityQueue<Cell> cellQueue = new JavaPriorityQueue<Cell>();
         NearestVisitor visitor = new NearestVisitor(hitQueue, n, pointLat, pointLon);
         // Add root cell for each reader into the queue:
         for (int i = 0; i < readers.Count; i++)

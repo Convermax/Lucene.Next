@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Geo;
 using Lucene.Tests.Util;
 
@@ -112,7 +111,7 @@ public class TestXYPolygon : LuceneTestCase
         AssertEquals(polygon, copy);
         AssertEquals(polygon.GetHashCode(), copy.GetHashCode());
         XYPolygon otherPolygon = ShapeTestUtil.NextPolygon();
-        if (DummyArrays.Equals(polygon.GetPolyX(), otherPolygon.GetPolyX()) == false || DummyArrays.Equals(polygon.GetPolyY(), otherPolygon.GetPolyY()) == false || DummyArrays.Equals<XYPolygon>(polygon.GetHoles(), otherPolygon.GetHoles(), (XYPolygon l, XYPolygon r) => r.Equals(r)) == false)
+        if (Arrays.Equals(polygon.GetPolyX(), otherPolygon.GetPolyX()) == false || Arrays.Equals(polygon.GetPolyY(), otherPolygon.GetPolyY()) == false || Arrays.Equals<XYPolygon>(polygon.GetHoles(), otherPolygon.GetHoles(), (XYPolygon l, XYPolygon r) => r.Equals(r)) == false)
         {
             AssertNotEquals(polygon, otherPolygon);
             AssertNotEquals(polygon.GetHashCode(), otherPolygon.GetHashCode());

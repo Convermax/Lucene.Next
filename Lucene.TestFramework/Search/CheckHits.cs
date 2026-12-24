@@ -1,13 +1,12 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search;
 
-public class CheckHits : DummyAssert
+public class CheckHits : JUnitAssert
 {
     /// <summary>
     /// Tests that all documents up to maxDoc which are *not* in the expected result set, have an
@@ -279,7 +278,7 @@ public class CheckHits : DummyAssert
         searcher.Search(query, new AnonymousCollectorManager(query, defaultFieldName, searcher, deep));
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<ExplanationAsserter, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<ExplanationAsserter, JavaVoid>
     {
         private Query query;
         private string defaultFieldName;
@@ -299,7 +298,7 @@ public class CheckHits : DummyAssert
             return new ExplanationAsserter(query, defaultFieldName, searcher, deep);
         }
 
-        public DummyVoid Reduce(ICollection<ExplanationAsserter> collectors)
+        public JavaVoid Reduce(ICollection<ExplanationAsserter> collectors)
         {
             return null;
         }
@@ -316,7 +315,7 @@ public class CheckHits : DummyAssert
         searcher.Search(query, new AnonymousCollectorManager1(query, searcher));
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<MatchesAsserter, DummyVoid>
+    private sealed class AnonymousCollectorManager1 : CollectorManager<MatchesAsserter, JavaVoid>
     {
         private Query query;
         private IndexSearcher searcher;
@@ -332,7 +331,7 @@ public class CheckHits : DummyAssert
             return new MatchesAsserter(query, searcher);
         }
 
-        public DummyVoid Reduce(ICollection<MatchesAsserter> collectors)
+        public JavaVoid Reduce(ICollection<MatchesAsserter> collectors)
         {
             return null;
         }
@@ -503,7 +502,7 @@ public class CheckHits : DummyAssert
             base.Search(q, new AnonymousCollectorManager2(q, this));
         }
 
-        private sealed class AnonymousCollectorManager2 : CollectorManager<ExplanationAsserter, DummyVoid>
+        private sealed class AnonymousCollectorManager2 : CollectorManager<ExplanationAsserter, JavaVoid>
         {
             private Query q;
             private ExplanationAssertingSearcher pclass;
@@ -519,7 +518,7 @@ public class CheckHits : DummyAssert
                 return new ExplanationAsserter(q, null, pclass);
             }
 
-            public DummyVoid Reduce(ICollection<ExplanationAsserter> collectors)
+            public JavaVoid Reduce(ICollection<ExplanationAsserter> collectors)
             {
                 return null;
             }

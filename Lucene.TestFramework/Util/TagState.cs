@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]

@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Compress;

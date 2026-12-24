@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using static Lucene.Search.TotalHits;
 
@@ -20,7 +19,7 @@ public class SortRescorer : Rescorer
         // Copy ScoreDoc[] and sort by ascending docID:
         ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
         IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt<ScoreDoc>(((sd) => sd.doc));
-        DummyArrays.Sort(hits, docIdComparator);
+        Arrays.Sort(hits, docIdComparator);
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue).NewCollector();
         // Now merge sort docIDs from hits, with reader's leaves:
@@ -60,7 +59,7 @@ public class SortRescorer : Rescorer
         if (Asserts.Enabled && !(hits.Length == rescoredDocs.scoreDocs.Length))
             throw new InvalidOperationException("hits.length==rescoredDocs.scoreDocs.length");
         ScoreDoc[] rescoredDocsClone = (ScoreDoc[])rescoredDocs.scoreDocs.Clone();
-        DummyArrays.Sort(rescoredDocsClone, docIdComparator);
+        Arrays.Sort(rescoredDocsClone, docIdComparator);
         for (int i = 0; i < rescoredDocsClone.Length; ++i)
         {
             rescoredDocsClone[i].score = hits[i].score;

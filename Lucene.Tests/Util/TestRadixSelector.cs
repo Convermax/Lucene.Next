@@ -1,7 +1,6 @@
-using J2N;
 using Lucene.Tests.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util;
 
@@ -67,7 +66,7 @@ public class TestRadixSelector : LuceneTestCase
     {
         int k = TestUtil.NextInt(Random(), from, to - 1);
         BytesRef[] expected = (BytesRef[])arr.Clone();
-        DummyArrays.Sort(expected, from, to);
+        Arrays.Sort(expected, from, to);
         BytesRef[] actual = (BytesRef[])arr.Clone();
         int enforcedMaxLen = Random().NextBoolean() ? maxLen : int.MaxValue;
         RadixSelector selector = new AnonymousRadixSelector(enforcedMaxLen, actual);

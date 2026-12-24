@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -114,7 +112,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: IndexerThread: cycle");
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: IndexerThread: cycle");
                 }
 
                 this.pclass.doFail.Set(this);
@@ -136,8 +134,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": EXC: ");
-                        re.PrintStackTrace(DummySystem.@out);
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": EXC: ");
+                        re.PrintStackTrace(JavaSystem.@out);
                     }
 
                     try
@@ -146,16 +144,16 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     }
                     catch (System.IO.IOException ioe)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": unexpected exception1");
-                        ioe.PrintStackTrace(DummySystem.@out);
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": unexpected exception1");
+                        ioe.PrintStackTrace(JavaSystem.@out);
                         failure = ioe;
                         break;
                     }
                 }
                 /*catch (Exception t)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": unexpected exception2");
-                    t.PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": unexpected exception2");
+                    t.PrintStackTrace(JavaSystem.@out);
                     failure = t;
                     break;
                 }*/
@@ -170,8 +168,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": unexpected exception3");
-                    t.PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": unexpected exception3");
+                    t.PrintStackTrace(JavaSystem.@out);
                     failure = t;
                     break;
                 }
@@ -192,8 +190,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOW FAIL: " + name);
-                    new Exception().PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOW FAIL: " + name);
+                    new Exception().PrintStackTrace(JavaSystem.@out);
                 }
 
                 throw new Exception(Thread.CurrentThread.GetName() + ": intentionally failing at " + name);
@@ -214,7 +212,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: start testRandomExceptions");
+            JavaSystem.@out.Println("\nTEST: start testRandomExceptions");
         }
 
         Lucene.Store.Directory dir = NewDirectory();
@@ -225,7 +223,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // writer.setMaxBufferedDocs(10);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: initial commit");
+            JavaSystem.@out.Println("TEST: initial commit");
         }
 
         writer.Commit();
@@ -233,13 +231,13 @@ public class TestIndexWriterExceptions : LuceneTestCase
         thread.Run();
         if (thread.failure != null)
         {
-            thread.failure.PrintStackTrace(DummySystem.@out);
+            thread.failure.PrintStackTrace(JavaSystem.@out);
             Fail("thread " + thread.GetName() + ": hit unexpected failure");
         }
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: commit after thread start");
+            JavaSystem.@out.Println("TEST: commit after thread start");
         }
 
         writer.Commit();
@@ -249,8 +247,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
         catch (Exception t)
         {
-            DummySystem.@out.Println("exception during close:");
-            t.PrintStackTrace(DummySystem.@out);
+            JavaSystem.@out.Println("exception during close:");
+            t.PrintStackTrace(JavaSystem.@out);
             writer.Rollback();
         }
 
@@ -295,8 +293,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
         catch (Exception t)
         {
-            DummySystem.@out.Println("exception during close:");
-            t.PrintStackTrace(DummySystem.@out);
+            JavaSystem.@out.Println("exception during close:");
+            t.PrintStackTrace(JavaSystem.@out);
             writer.Rollback();
         }
 
@@ -601,7 +599,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: cycle i=" + i);
+                JavaSystem.@out.Println("TEST: cycle i=" + i);
             }
 
             Lucene.Store.Directory dir = NewDirectory();
@@ -621,8 +619,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             System.IO.IOException ioe = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => finalWriter.AddDocument(finalDoc)));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: hit expected exception");
-                ioe.PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println("TEST: hit expected exception");
+                ioe.PrintStackTrace(JavaSystem.@out);
             }
 
             if (0 == i)
@@ -636,7 +634,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             writer.Dispose();
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: open reader");
+                JavaSystem.@out.Println("TEST: open reader");
             }
 
             IndexReader reader = DirectoryReader.Open(dir);
@@ -893,8 +891,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 lock (this)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: hit unexpected exception");
-                    t.PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: hit unexpected exception");
+                    t.PrintStackTrace(JavaSystem.@out);
                 }
 
                 Fail();
@@ -925,8 +923,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     didFail = true;
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: now throw exc:");
-                        new Exception().PrintStackTrace(DummySystem.@out);
+                        JavaSystem.@out.Println("TEST: now throw exc:");
+                        new Exception().PrintStackTrace(JavaSystem.@out);
                     }
 
                     throw new System.IO.IOException("now failing on purpose during sync");
@@ -1045,7 +1043,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             AssertTrue("failOnCommit=" + failure.failOnCommit + " failOnDeleteFile=" + failure.failOnDeleteFile + " failOnSyncMetadata=" + failure.failOnSyncMetadata + "", failure.failOnCommit && (failure.failOnDeleteFile || failure.failOnSyncMetadata));
             w.Rollback();
             string[] files = dir.ListAll();
-            AssertTrue(files.Length == fileCount || (files.Length == fileCount + 1 && DummyArrays.AsList(files).Contains(IndexWriter.WRITE_LOCK_NAME)));
+            AssertTrue(files.Length == fileCount || (files.Length == fileCount + 1 && Arrays.AsList(files).Contains(IndexWriter.WRITE_LOCK_NAME)));
             dir.Dispose();
         }
     }
@@ -1067,7 +1065,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter " + i);
+                JavaSystem.@out.Println("\nTEST: iter " + i);
             }
 
             MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
@@ -1993,7 +1991,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             num++;
             if (VERBOSE && num % 1000000 == 0)
             {
-                DummySystem.@out.Println("indexed: " + num);
+                JavaSystem.@out.Println("indexed: " + num);
             }
 
             return true;
@@ -2143,8 +2141,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now fail; thread=" + Thread.CurrentThread.GetName() + " exc:");
-                    new Exception().PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println("TEST: now fail; thread=" + Thread.CurrentThread.GetName() + " exc:");
+                    new Exception().PrintStackTrace(JavaSystem.@out);
                 }
 
                 throw new FakeIOException();
@@ -2246,8 +2244,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now fail; thread=" + Thread.CurrentThread.GetName() + " exc:");
-                    new Exception().PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println("TEST: now fail; thread=" + Thread.CurrentThread.GetName() + " exc:");
+                    new Exception().PrintStackTrace(JavaSystem.@out);
                 }
 
                 didFail.Set(true);
@@ -2266,7 +2264,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 Exception e = ExpectThrows(typeof(Exception), (() => writer.Rollback()));
                 AssertEquals("boom", e.GetMessage());
-                AssertEquals("has suppressed exceptions: " + DummyArrays.ToString(e.GetSuppressed()), 0, e.GetSuppressed().Length);
+                AssertEquals("has suppressed exceptions: " + Arrays.ToString(e.GetSuppressed()), 0, e.GetSuppressed().Length);
                 AssertNull(e.GetCause());
             }
         }

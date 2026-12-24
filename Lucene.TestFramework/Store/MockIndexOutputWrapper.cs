@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -70,8 +69,8 @@ public class MockIndexOutputWrapper : FilterIndexOutput
             message += ")";
             if (LuceneTestCase.VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": MDW: now throw fake disk full");
-                new Exception().PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": MDW: now throw fake disk full");
+                new Exception().PrintStackTrace(JavaSystem.@out);
             }
 
             throw new System.IO.IOException(message);

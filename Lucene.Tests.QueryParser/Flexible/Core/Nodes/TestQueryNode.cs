@@ -1,9 +1,4 @@
 using Lucene.Tests.Util;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -27,8 +22,8 @@ public class TestQueryNode : LuceneTestCase
     {
         QueryNode nodeA = new FieldQueryNode("foo", "A", 0, 1);
         QueryNode nodeB = new FieldQueryNode("foo", "B", 1, 2);
-        BooleanQueryNode bq = new BooleanQueryNode(DummyArrays.AsList(nodeA));
-        bq.Add(DummyArrays.AsList(nodeB));
+        BooleanQueryNode bq = new BooleanQueryNode(Arrays.AsList(nodeA));
+        bq.Add(Arrays.AsList(nodeB));
         AssertEquals(2, bq.GetChildren().Count);
     }
 

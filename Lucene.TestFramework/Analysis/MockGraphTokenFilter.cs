@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Util;
@@ -27,7 +26,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     {
         if (DEBUG)
         {
-            DummySystem.@out.Println("MockGraphTF.afterPos");
+            JavaSystem.@out.Println("MockGraphTF.afterPos");
         }
 
         if (random.NextInt(7) == 5)
@@ -35,7 +34,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
             int posLength = TestUtil.NextInt(random, 1, 5);
             if (DEBUG)
             {
-                DummySystem.@out.Println("  do insert! posLen=" + posLength);
+                JavaSystem.@out.Println("  do insert! posLen=" + posLength);
             }
 
             Position posEndData = positions[outputPos + posLength];
@@ -60,7 +59,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
                 offsetAtt.SetOffset(positions[outputPos].startOffset, posEndData.endOffset);
                 if (DEBUG)
                 {
-                    DummySystem.@out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
+                    JavaSystem.@out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
                 } // TODO: set TypeAtt too?
             }
             else
@@ -88,7 +87,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     {
         if (DEBUG)
         {
-            DummySystem.@out.Println("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
+            JavaSystem.@out.Println("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
         }
 
         if (random == null)

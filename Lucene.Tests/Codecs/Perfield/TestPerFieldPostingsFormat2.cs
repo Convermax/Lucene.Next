@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Memory;
 using Lucene.Document;
 using Lucene.Index;
@@ -88,7 +87,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: make new index");
+            JavaSystem.@out.Println("TEST: make new index");
         }
 
         Lucene.Index.IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
@@ -100,7 +99,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: addDocs3");
+            JavaSystem.@out.Println("TEST: addDocs3");
         }
 
         AddDocs3(writer, 10);
@@ -119,7 +118,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         // swap in new codec for currently written segments
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: add docs w/ Standard codec for content field");
+            JavaSystem.@out.Println("TEST: add docs w/ Standard codec for content field");
         }
 
         AddDocs2(writer, 10);
@@ -132,7 +131,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: add more docs w/ new codec");
+            JavaSystem.@out.Println("TEST: add more docs w/ new codec");
         }
 
         AddDocs2(writer, 10);
@@ -143,7 +142,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertEquals(40, writer.GetDocStats().maxDoc);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now optimize");
+            JavaSystem.@out.Println("TEST: now optimize");
         }
 
         writer.ForceMerge(1);
@@ -159,7 +158,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: assertQuery " + t);
+            JavaSystem.@out.Println("\nTEST: assertQuery " + t);
         }
 
         IndexReader reader = DirectoryReader.Open(dir);
@@ -331,7 +330,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         iwriter.ForceMerge(1, true);
         iwriter.Dispose();
         AssertEquals(1, pf1.nbMergeCalls);
-        AssertEquals(new HashSet<string>(DummyArrays.AsList("f1", "f2")), new HashSet<string>(pf1.fieldNames));
+        AssertEquals(new HashSet<string>(Arrays.AsList("f1", "f2")), new HashSet<string>(pf1.fieldNames));
         AssertEquals(1, pf2.nbMergeCalls);
         AssertEquals(Collections.SingletonList("f4"), pf2.fieldNames);
         directory.Dispose();

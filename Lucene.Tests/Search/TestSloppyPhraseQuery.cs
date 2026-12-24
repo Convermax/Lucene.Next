@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -250,14 +249,14 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
             return new AnonymousSimpleCollector();
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

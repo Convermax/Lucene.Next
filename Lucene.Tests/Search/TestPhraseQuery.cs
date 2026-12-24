@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -658,7 +657,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         string[] docs = ArrayUtil.CopyArray(DOCS);
-        Collections.Shuffle(DummyArrays.AsList(docs), Random());
+        Collections.Shuffle(Arrays.AsList(docs), Random());
         foreach (string value in DOCS)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -669,7 +668,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = NewSearcher(r);
-        foreach (Query query in DummyArrays.AsList(new PhraseQuery("f", "b", "c"), new PhraseQuery("f", "e", "f"), new PhraseQuery("f", "d", "d")))
+        foreach (Query query in Arrays.AsList(new PhraseQuery("f", "b", "c"), new PhraseQuery("f", "e", "f"), new PhraseQuery("f", "d", "d")))
         {
             for (int topN = 1; topN <= 2; ++topN)
             {
@@ -722,7 +721,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         for (int i = 0; i < impacts.Length; ++i)
         {
             AssertEquals(docIdUpTo[i], actual.GetDocIdUpTo(i));
-            AssertEquals(DummyArrays.AsList(impacts[i]), CopyOf(actual.GetImpacts(i)));
+            AssertEquals(Arrays.AsList(impacts[i]), CopyOf(actual.GetImpacts(i)));
         }
     }
 
@@ -778,7 +777,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             public override FreqAndNormBuffer GetImpacts(int level)
             {
                 FreqAndNormBuffer buffer = new FreqAndNormBuffer();
-                DummyArrays.Stream(this.pclass.impacts[level]).ForEach(((impact) => buffer.Add(impact.freq, impact.norm)));
+                Arrays.Stream(this.pclass.impacts[level]).ForEach(((impact) => buffer.Add(impact.freq, impact.norm)));
                 return buffer;
             }
 

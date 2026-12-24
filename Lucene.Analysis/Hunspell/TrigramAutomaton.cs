@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 

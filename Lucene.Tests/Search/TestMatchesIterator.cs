@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Search;
@@ -421,7 +420,7 @@ public class TestMatchesIterator : MatchesTestBase
                 actualCount++;
             }
 
-            AssertEquals("Sub-iterator count is not right for: " + DummyArrays.ToString(counts), expectedCount, actualCount);
+            AssertEquals("Sub-iterator count is not right for: " + Arrays.ToString(counts), expectedCount, actualCount);
         }
     }
 

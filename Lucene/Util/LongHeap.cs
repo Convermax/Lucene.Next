@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public sealed class LongHeap
@@ -14,7 +12,7 @@ public sealed class LongHeap
     /// <param name = "initialValue">the value to fill the heap with.</param>
     public LongHeap(int size, long initialValue) : this(size)
     {
-        DummyArrays.Fill(heap, 1, size + 1, initialValue);
+        Arrays.Fill(heap, 1, size + 1, initialValue);
         this.size = size;
     }
 

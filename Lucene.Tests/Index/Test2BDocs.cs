@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -31,22 +30,22 @@ public class Test2BDocs : LuceneTestCase
             w.AddDocument(doc);
             if (i % (10 * 1000 * 1000) == 0)
             {
-                DummySystem.@out.Println("indexed: " + i);
-                DummySystem.@out.Flush();
+                JavaSystem.@out.Println("indexed: " + i);
+                JavaSystem.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        DummySystem.@out.Println("verifying...");
-        DummySystem.@out.Flush();
+        JavaSystem.@out.Println("verifying...");
+        JavaSystem.@out.Flush();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
         term.bytes[0] = (byte)('a');
         term.length = 1;
         long skips = 0;
         Random rnd = Random();
-        long start = DummySystem.NanoTime();
+        long start = JavaSystem.NanoTime();
         foreach (LeafReaderContext context in r.Leaves())
         {
             LeafReader reader = context.Reader();
@@ -90,8 +89,8 @@ public class Test2BDocs : LuceneTestCase
 
         r.Dispose();
         dir.Dispose();
-        long end = DummySystem.NanoTime();
-        DummySystem.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
+        long end = JavaSystem.NanoTime();
+        JavaSystem.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
         if (Asserts.Enabled && !(skips > 0))
             throw new InvalidOperationException("skips>0");
     }

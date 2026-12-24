@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
@@ -46,8 +45,8 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 
     public override void Clear()
     {
-        DummyArrays.Fill(bits, null);
-        DummyArrays.Fill(indices, 0L);
+        Arrays.Fill(bits, null);
+        Arrays.Fill(indices, 0L);
         nonZeroLongCount = 0;
         ramBytesUsed = BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
     }

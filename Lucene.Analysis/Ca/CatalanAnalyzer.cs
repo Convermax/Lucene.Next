@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
@@ -15,7 +14,7 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
     /// File containing default Catalan stopwords.
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ca.stopwords.txt";
-    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(DummyArrays.AsList("d", "l", "m", "n", "s", "t"), true));
+    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("d", "l", "m", "n", "s", "t"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Queries.Function.Valuesource;
@@ -83,7 +82,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: setUp");
+            JavaSystem.@out.Println("TEST: setUp");
         }
 
         // prepare a small index with just a few documents.
@@ -117,7 +116,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: setUp full merge");
+                JavaSystem.@out.Println("TEST: setUp full merge");
             }
 
             iw.ForceMerge(1);
@@ -126,7 +125,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         iw.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: setUp done close");
+            JavaSystem.@out.Println("TEST: setUp done close");
         }
     }
 
@@ -208,7 +207,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println(o.ToString());
+            JavaSystem.@out.Println(o.ToString());
         }
     }
 }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Search.Similarities;
 
 namespace Lucene.Search.Similarities;

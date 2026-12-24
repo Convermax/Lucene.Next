@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 
@@ -125,7 +124,7 @@ public class FingerprintFilter : TokenFilter
 
         // Sort the set of deduplicated tokens and combine
         object[] items = uniqueTerms.ToArray();
-        DummyArrays.Sort(items, WrapperUtils.Create<object>((o1, o2) =>
+        Arrays.Sort(items, WrapperUtils.Create<object>((o1, o2) =>
         {
             char[] v1 = (char[])(o1);
             char[] v2 = (char[])(o2);

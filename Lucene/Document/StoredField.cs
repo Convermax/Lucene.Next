@@ -1,7 +1,6 @@
 using Lucene.Index;
 // javadocs
 using Lucene.Util;
-using J2N.Text;
 
 namespace Lucene.Document;
 

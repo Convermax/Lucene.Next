@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -23,12 +22,12 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         }
 
         this.scorers = scorers.ToArray();
-        DummyArrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((scorer) => scorer.GetEnumerator().Cost())));
-        this.scorables = DummyArrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
-        this.iterators = DummyArrays.Stream(this.scorers).Map(v => v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
+        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((scorer) => scorer.GetEnumerator().Cost())));
+        this.scorables = Arrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
+        this.iterators = Arrays.Stream(this.scorers).Map(v => v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
         lead = iterators[0];
         this.sumOfOtherClauses = new double[this.scorers.Length];
-        DummyArrays.Fill(sumOfOtherClauses, double.PositiveInfinity);
+        Arrays.Fill(sumOfOtherClauses, double.PositiveInfinity);
         this.maxDoc = maxDoc;
     }
 

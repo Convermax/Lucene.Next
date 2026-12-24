@@ -1,5 +1,4 @@
 using System.Text.Unicode;
-using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.In;
@@ -12,7 +11,7 @@ internal class IndicNormalizer
     {
         internal readonly int flag;
         internal readonly int @base;
-        internal System.BitSet decompMask;
+        internal JavaBitSet decompMask;
         internal ScriptData(int flag, int @base)
         {
             this.flag = flag;
@@ -40,7 +39,7 @@ internal class IndicNormalizer
         decompositions = BuildDecompositions();
         foreach (ScriptData sd in scripts.Values())
         {
-            sd.decompMask = new System.BitSet(0x7F);
+            sd.decompMask = new JavaBitSet(0x7F);
             for (int i = 0; i < decompositions.Length; i++)
             {
                 int ch = decompositions[i][0];

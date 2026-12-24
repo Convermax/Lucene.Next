@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Search.BooleanClause;
@@ -147,7 +146,7 @@ public sealed class BlendedTermQuery : Query
 
         public override Query Rewrite(Query[] subQueries)
         {
-            return new DisjunctionMaxQuery(DummyArrays.AsList(subQueries), tieBreakerMultiplier);
+            return new DisjunctionMaxQuery(Arrays.AsList(subQueries), tieBreakerMultiplier);
         }
 
         public override bool Equals(object obj)
@@ -223,15 +222,15 @@ public sealed class BlendedTermQuery : Query
 
     private bool EqualsTo(BlendedTermQuery other)
     {
-        return DummyArrays.Equals(terms, other.terms) && DummyArrays.Equals(contexts, other.contexts, ReferenceEquals) && DummyArrays.Equals(boosts, other.boosts) && rewriteMethod.Equals(other.rewriteMethod);
+        return Arrays.Equals(terms, other.terms) && Arrays.Equals(contexts, other.contexts, ReferenceEquals) && Arrays.Equals(boosts, other.boosts) && rewriteMethod.Equals(other.rewriteMethod);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
-        h = 31 * h + DummyArrays.GetHashCode(terms);
-        h = 31 * h + DummyArrays.GetHashCode(contexts);
-        h = 31 * h + DummyArrays.GetHashCode(boosts);
+        h = 31 * h + Arrays.GetHashCode(terms);
+        h = 31 * h + Arrays.GetHashCode(contexts);
+        h = 31 * h + Arrays.GetHashCode(boosts);
         h = 31 * h + rewriteMethod.GetHashCode();
         return h;
     }
@@ -301,7 +300,7 @@ public sealed class BlendedTermQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] termsToVisit = DummyArrays.Stream(terms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
+        Term[] termsToVisit = Arrays.Stream(terms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
         if (termsToVisit.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
@@ -315,7 +314,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0);
+        Arrays.Fill(keys, 0);
     }
 
     public virtual void Release()

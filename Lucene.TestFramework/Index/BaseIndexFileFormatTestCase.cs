@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
 using ConcurrentCollections;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Codecs.Simpletext;
@@ -179,7 +178,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// </summary>
     protected virtual ICollection<string> ExcludedExtensionsFromByteCounts()
     {
-        return new HashSet<string>(DummyArrays.AsList("si", "lock"));
+        return new HashSet<string>(Arrays.AsList("si", "lock"));
     }
 
     /// <summary>
@@ -197,7 +196,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         if (VERBOSE)
         {
-            cfg.SetInfoStream(DummySystem.@out);
+            cfg.SetInfoStream(JavaSystem.@out);
         }
 
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
@@ -684,17 +683,17 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         }
         catch (Exception t)
         {
-            DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+            JavaSystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
-            DummySystem.@out.Flush();
+            JavaSystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
+            JavaSystem.@out.Flush();
             Rethrow.DoRethrow(t);
         }
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
+            JavaSystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
+            JavaSystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
         }
     }
 
@@ -953,7 +952,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         leafReader.CheckIntegrity();
         IDictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
         HashSet<string> unreadFiles = new HashSet<string>(dir.GetFiles());
-        DummySystem.@out.Println(DummyArrays.ToString(dir.ListAll()));
+        JavaSystem.@out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
         AssertTrue("Some files have not been open: " + unreadFiles, unreadFiles.IsEmpty());

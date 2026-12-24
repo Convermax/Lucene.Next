@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Analysis.Standard;
@@ -315,7 +314,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     {
         StringBuilder sb = new StringBuilder();
         char[] whitespace = new char[4094];
-        DummyArrays.Fill(whitespace, ' ');
+        Arrays.Fill(whitespace, ' ');
         sb.Append(whitespace);
         sb.Append("testing 1234");
         string input = sb.ToString();

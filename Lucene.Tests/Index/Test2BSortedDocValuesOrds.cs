@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -38,15 +37,15 @@ public class Test2BSortedDocValuesOrds : LuceneTestCase
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
-                DummySystem.@out.Println("indexed: " + i);
-                DummySystem.@out.Flush();
+                JavaSystem.@out.Println("indexed: " + i);
+                JavaSystem.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        DummySystem.@out.Println("verifying...");
-        DummySystem.@out.Flush();
+        JavaSystem.@out.Println("verifying...");
+        JavaSystem.@out.Flush();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         int counter = 0;
         foreach (LeafReaderContext context in r.Leaves())

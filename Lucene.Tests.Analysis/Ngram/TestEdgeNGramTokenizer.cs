@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
@@ -152,7 +151,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
     public virtual void TestFewTokenChars()
     {
         char[] chrs = new char[TestUtil.NextInt(Random(), 4000, 5000)];
-        DummyArrays.Fill(chrs, ' ');
+        Arrays.Fill(chrs, ' ');
         for (int i = 0; i < chrs.Length; ++i)
         {
             if (Random().NextFloat() < 0.1)

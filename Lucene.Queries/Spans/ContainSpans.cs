@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Spans;
 
 internal abstract class ContainSpans : ConjunctionSpans
@@ -7,7 +5,7 @@ internal abstract class ContainSpans : ConjunctionSpans
     internal Spans sourceSpans;
     internal Spans bigSpans;
     internal Spans littleSpans;
-    internal ContainSpans(Spans bigSpans, Spans littleSpans, Spans sourceSpans) : base(DummyArrays.AsList(bigSpans, littleSpans))
+    internal ContainSpans(Spans bigSpans, Spans littleSpans, Spans sourceSpans) : base(Arrays.AsList(bigSpans, littleSpans))
     {
         this.bigSpans = Objects.RequireNonNull(bigSpans);
         this.littleSpans = Objects.RequireNonNull(littleSpans);

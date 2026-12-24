@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Fst;
 
 public abstract class FSTEnum<T>

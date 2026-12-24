@@ -9,11 +9,6 @@ using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHand
 using Lucene.Queryparser.Flexible.Standard.Parser;
 using Lucene.Queryparser.Flexible.Standard.Processors;
 using Lucene.Search;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;

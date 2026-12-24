@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -100,7 +99,7 @@ public sealed class Sort
             return false;
         }
 
-        return DummyArrays.Equals(this.fields, other.fields);
+        return Arrays.Equals(this.fields, other.fields);
     }
 
     /// <summary>
@@ -108,7 +107,7 @@ public sealed class Sort
     /// </summary>
     public override int GetHashCode()
     {
-        return 0x45aaf665 + DummyArrays.GetHashCode(fields);
+        return 0x45aaf665 + Arrays.GetHashCode(fields);
     }
 
     /// <summary>

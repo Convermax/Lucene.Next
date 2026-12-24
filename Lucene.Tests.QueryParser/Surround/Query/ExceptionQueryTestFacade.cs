@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Queryparser.Surround.Parser;
 
 namespace Lucene.Queryparser.Surround.Query;
@@ -23,14 +22,14 @@ public class ExceptionQueryTestFacade
             lq = QueryParser.Parse(queryText);
             if (verbose)
             {
-                DummySystem.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
+                JavaSystem.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
             }
         }
         catch (Lucene.Queryparser.Surround.Parser.ParseException e)
         {
             if (verbose)
             {
-                DummySystem.@out.Println("Parse exception for query:\n" + queryText + "\n" + e.GetMessage());
+                JavaSystem.@out.Println("Parse exception for query:\n" + queryText + "\n" + e.GetMessage());
             }
 
             pass = true;

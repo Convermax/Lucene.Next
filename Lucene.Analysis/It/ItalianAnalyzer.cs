@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
@@ -14,7 +13,7 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
     /// File containing default Italian stopwords.
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "italian_stop.txt";
-    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(DummyArrays.AsList("c", "l", "all", "dall", "dell", "nell", "sull", "coll", "pell", "gl", "agl", "dagl", "degl", "negl", "sugl", "un", "m", "t", "s", "v", "d"), true));
+    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("c", "l", "all", "dall", "dell", "nell", "sull", "coll", "pell", "gl", "agl", "dagl", "degl", "negl", "sugl", "un", "m", "t", "s", "v", "d"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

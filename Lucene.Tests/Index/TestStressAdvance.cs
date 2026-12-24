@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -16,7 +15,7 @@ public class TestStressAdvance : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             Lucene.Store.Directory dir = NewDirectory();
@@ -30,7 +29,7 @@ public class TestStressAdvance : LuceneTestCase
             int num = AtLeast(4097);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: numDocs=" + num);
+                JavaSystem.@out.Println("\nTEST: numDocs=" + num);
             }
 
             for (int id = 0; id < num; id++)
@@ -49,7 +48,7 @@ public class TestStressAdvance : LuceneTestCase
                 w.AddDocument(doc);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\nTEST: doc upto " + id);
+                    JavaSystem.@out.Println("\nTEST: doc upto " + id);
                 }
             }
 
@@ -78,7 +77,7 @@ public class TestStressAdvance : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\nTEST: iter=" + iter + " iter2=" + iter2);
+                    JavaSystem.@out.Println("\nTEST: iter=" + iter + " iter2=" + iter2);
                 }
 
                 AssertEquals(TermsEnum.SeekStatus.FOUND, te.SeekCeil(new BytesRef("a")));
@@ -99,7 +98,7 @@ public class TestStressAdvance : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("test");
+            JavaSystem.@out.Println("test");
         }
 
         int upto = -1;
@@ -107,7 +106,7 @@ public class TestStressAdvance : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  cycle upto=" + upto + " of " + expected.Count);
+                JavaSystem.@out.Println("  cycle upto=" + upto + " of " + expected.Count);
             }
 
             int docID;
@@ -116,7 +115,7 @@ public class TestStressAdvance : LuceneTestCase
                 // test nextDoc()
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("    do nextDoc");
+                    JavaSystem.@out.Println("    do nextDoc");
                 }
 
                 upto++;
@@ -128,7 +127,7 @@ public class TestStressAdvance : LuceneTestCase
                 int inc = TestUtil.NextInt(Random(), 1, expected.Count - 1 - upto);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("    do advance inc=" + inc);
+                    JavaSystem.@out.Println("    do advance inc=" + inc);
                 }
 
                 upto += inc;
@@ -139,7 +138,7 @@ public class TestStressAdvance : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  expect docID=" + DocIdSetIterator.NO_MORE_DOCS + " actual=" + docID);
+                    JavaSystem.@out.Println("  expect docID=" + DocIdSetIterator.NO_MORE_DOCS + " actual=" + docID);
                 }
 
                 AssertEquals(DocIdSetIterator.NO_MORE_DOCS, docID);
@@ -148,7 +147,7 @@ public class TestStressAdvance : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  expect docID=" + expected[upto] + " actual=" + docID);
+                    JavaSystem.@out.Println("  expect docID=" + expected[upto] + " actual=" + docID);
                 }
 
                 AssertTrue(docID != DocIdSetIterator.NO_MORE_DOCS);

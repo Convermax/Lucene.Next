@@ -1,13 +1,10 @@
-using J2N;
-using J2N.IO;
-using J2N.Threading.Atomic;
 using Lucene.Codecs.Lucene95;
 using Lucene.Codecs.Lucene99;
 using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Store;
 using Lucene.Util.Hnsw;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Index.VectorSimilarityFunction;
 
 namespace Lucene.Codecs.Hnsw;
@@ -389,7 +386,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     /// </summary>
     public static byte[] Concat(params float[][] arrays)
     {
-        var bb = Special.ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
+        var bb = ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
         using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
         {
             foreach (var fa in arrays)

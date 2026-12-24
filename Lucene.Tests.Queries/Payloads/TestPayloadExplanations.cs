@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Tests.Search;

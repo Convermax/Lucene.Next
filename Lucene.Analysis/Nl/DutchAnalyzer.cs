@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;

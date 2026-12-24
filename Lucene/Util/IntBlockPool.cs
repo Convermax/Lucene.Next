@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public class IntBlockPool
@@ -101,11 +99,11 @@ public class IntBlockPool
                 for (int i = 0; i < bufferUpto; i++)
                 {
                     // Fully zero fill buffers that we fully used
-                    DummyArrays.Fill(buffers[i], 0);
+                    Arrays.Fill(buffers[i], 0);
                 }
 
                 // Partial zero fill the final buffer
-                DummyArrays.Fill(buffers[bufferUpto], 0, intUpto, 0);
+                Arrays.Fill(buffers[bufferUpto], 0, intUpto, 0);
             }
 
             if (bufferUpto > 0 || !reuseFirst)
@@ -113,7 +111,7 @@ public class IntBlockPool
                 int offset = reuseFirst ? 1 : 0;
                 // Recycle all but the first buffer
                 allocator.RecycleIntBlocks(buffers, offset, 1 + bufferUpto);
-                DummyArrays.Fill(buffers, offset, bufferUpto + 1, null);
+                Arrays.Fill(buffers, offset, bufferUpto + 1, null);
             }
 
             if (reuseFirst)

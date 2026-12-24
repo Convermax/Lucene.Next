@@ -1,7 +1,6 @@
-using J2N;
 using Lucene.Tests.Geo;
 using Lucene.Tests.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Tests.Geo.GeoTestUtil;
 
 namespace Lucene.Geo;

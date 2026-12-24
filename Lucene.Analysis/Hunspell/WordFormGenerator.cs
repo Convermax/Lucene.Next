@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -138,7 +137,7 @@ public class WordFormGenerator
 
     private static char[] SortAndDeduplicate(char[] flags)
     {
-        DummyArrays.Sort(flags);
+        Arrays.Sort(flags);
         for (int i = 1; i < flags.Length; i++)
         {
             if (flags[i] == flags[i - 1])
@@ -464,7 +463,7 @@ public class WordFormGenerator
         {
             IComparer<string> stemSorter = Comparator.Comparing(((string s) => existingStems.Contains(s))).ThenComparing(WrapperUtils.Create(((string s) => stemsToForms[s].Count))).Reversed();
             IList<string> sortedStems = stemsToForms.KeySet().Stream().Sorted(stemSorter).ToList();
-            Special.PriorityQueue<State> queue = new Special.PriorityQueue<State>(solutionFitness);
+            JavaPriorityQueue<State> queue = new JavaPriorityQueue<State>(solutionFitness);
             HashSet<Dictionary<string, HashSet<FlagSet>>> visited = new HashSet<Dictionary<string, HashSet<FlagSet>>>(StemToFlagsComparer.Instance);
             queue.Offer(new State(Map.Of<string, HashSet<FlagSet>>(), wordSet.Count, 0, 0));
             State result = null;

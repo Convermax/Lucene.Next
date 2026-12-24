@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -26,8 +25,8 @@ public class TestTransactions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + " TEST: now fail on purpose");
-                    new Exception().PrintStackTrace(DummySystem.@out);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + " TEST: now fail on purpose");
+                    new Exception().PrintStackTrace(JavaSystem.@out);
                 }
 
                 throw new System.IO.IOException("now failing randomly but on purpose");
@@ -53,7 +52,7 @@ public class TestTransactions : LuceneTestCase
                 int iterations = 0;
                 do
                 {
-                    DummySystem.@out.Println(++iterations);
+                    JavaSystem.@out.Println(++iterations);
                     if (AnyErrors())
                         break;
                     DoWork();
@@ -62,8 +61,8 @@ public class TestTransactions : LuceneTestCase
             }
             catch (Exception e)
             {
-                DummySystem.@out.Println(Thread.CurrentThread + ": exc");
-                e.PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println(Thread.CurrentThread + ": exc");
+                e.PrintStackTrace(JavaSystem.@out);
                 failed = true;
             }
         }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -25,7 +24,7 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
         DoubleValuesSource source = valuesSource.Rewrite(searcher);
         // this will still alter scores, we clone to retain hits ordering in firstPassTopDocs
         ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
-        DummyArrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
+        Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         LeafReaderContext ctx = leaves[0];
         int currLeaf = 0;
@@ -57,7 +56,7 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
             hits = ArrayUtil.CopyOfSubArray(hits, 0, topN);
         }
 
-        DummyArrays.Sort(hits, ScoreDoc.COMPARATOR);
+        Arrays.Sort(hits, ScoreDoc.COMPARATOR);
         return new TopDocs(firstPassTopDocs.totalHits, hits);
     }
 

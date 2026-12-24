@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
@@ -96,7 +95,7 @@ public class BulkScorerWrapperScorer : Scorer
                 this.pclass.Refill(target);
             }
 
-            this.pclass.i = DummyArrays.BinarySearch(this.pclass.docs, this.pclass.i + 1, this.pclass.bufferLength, target);
+            this.pclass.i = Arrays.BinarySearch(this.pclass.docs, this.pclass.i + 1, this.pclass.bufferLength, target);
             if (this.pclass.i < 0)
             {
                 this.pclass.i = -1 - this.pclass.i;

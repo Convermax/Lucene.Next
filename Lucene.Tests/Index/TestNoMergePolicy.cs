@@ -1,5 +1,4 @@
 using System.Reflection;
-using J2N;
 using Lucene.Tests.Index;
 
 namespace Lucene.Index;
@@ -23,7 +22,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
     {
         AssertTrue(typeof(NoMergePolicy).IsSealed);
         ConstructorInfo[] ctors = typeof(NoMergePolicy).GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-        AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
+        AssertEquals("expected 1 private ctor only: " + Arrays.ToString(ctors), 1, ctors.Length);
         AssertTrue("that 1 should be private: " + ctors[0], ctors[0].IsPrivate);
     }
 

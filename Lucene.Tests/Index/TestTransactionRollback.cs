@@ -48,13 +48,13 @@ public class TestTransactionRollback : LuceneTestCase
         {
             expectedLastRecordId -= 10;
             RollBackLast(expectedLastRecordId);
-            System.BitSet expecteds = new System.BitSet(100);
+            JavaBitSet expecteds = new JavaBitSet(100);
             expecteds.Set(1, (expectedLastRecordId + 1), true);
             CheckExpecteds(expecteds);
         }
     }
 
-    private void CheckExpecteds(System.BitSet expecteds)
+    private void CheckExpecteds(JavaBitSet expecteds)
     {
         IndexReader r = DirectoryReader.Open(dir);
         // Perhaps not the most efficient approach but meets our

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -307,8 +305,8 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             }
             catch (Exception ex)
             {
-                DummySystem.@out.Println("FAILED exc:");
-                ex.PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println("FAILED exc:");
+                ex.PrintStackTrace(JavaSystem.@out);
                 throw new Exception(nameof(Exception), ex);
             }
         }

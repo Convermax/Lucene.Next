@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -31,7 +30,7 @@ public class TestStoredFieldsInt : LuceneTestCase
         {
             int[] docIDs = new int[Random().NextInt(5000) + 1];
             int bpv = TestUtil.NextInt(Random(), 1, 31);
-            DummyArrays.Fill(docIDs, TestUtil.NextInt(Random(), 0, (1 << bpv) - 1));
+            Arrays.Fill(docIDs, TestUtil.NextInt(Random(), 0, (1 << bpv) - 1));
             Test(dir, docIDs);
         }
     }

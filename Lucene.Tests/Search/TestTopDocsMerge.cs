@@ -1,12 +1,11 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -138,7 +137,7 @@ public class TestTopDocsMerge : LuceneTestCase
         };
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: make index");
+            JavaSystem.@out.Println("TEST: make index");
         }
 
         {
@@ -180,7 +179,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 doc.Add(new NumericDocValuesField("int", intValue));
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  doc=" + doc);
+                    JavaSystem.@out.Println("  doc=" + doc);
                 }
 
                 w.AddDocument(doc);
@@ -255,7 +254,7 @@ public class TestTopDocsMerge : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs + 5);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
+                JavaSystem.@out.Println("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
             }
 
             int from = -1;
@@ -321,16 +320,16 @@ public class TestTopDocsMerge : LuceneTestCase
             {
                 if (useFrom)
                 {
-                    DummySystem.@out.Println("from=" + from + " size=" + size);
+                    JavaSystem.@out.Println("from=" + from + " size=" + size);
                 }
 
-                DummySystem.@out.Println("  top search: " + topHits.totalHits.value + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
+                JavaSystem.@out.Println("  top search: " + topHits.totalHits.value + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
                 if (topHits.scoreDocs != null)
                 {
                     for (int hitIDX = 0; hitIDX < topHits.scoreDocs.Length; hitIDX++)
                     {
                         ScoreDoc sd = topHits.scoreDocs[hitIDX];
-                        DummySystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                        JavaSystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
                     }
                 }
             }
@@ -370,12 +369,12 @@ public class TestTopDocsMerge : LuceneTestCase
                 shardHits[shardIDX] = subHits;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.value + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
+                    JavaSystem.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.value + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
                     if (subHits.scoreDocs != null)
                     {
                         foreach (ScoreDoc sd in subHits.scoreDocs)
                         {
-                            DummySystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                            JavaSystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
                         }
                     }
                 }

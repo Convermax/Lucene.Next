@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Util;
@@ -29,7 +28,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
                 LateInteractionRescorer rescorer = LateInteractionRescorer.Create(LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
-                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
                 StoredFields storedFields = reader.StoredFields();
                 for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
@@ -65,7 +64,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
                 LateInteractionRescorer rescorer = LateInteractionRescorer.Create("bad-test-field", lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
-                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
                 for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
                 {
@@ -76,7 +75,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 LateInteractionRescorer rescorerWithFallback = LateInteractionRescorer.WithFallbackToFirstPassScore("bad-test-field", lateIQueryVector, vectorSimilarityFunction);
                 knnHits = s.Search(knnQuery, 5 * topN);
                 rerankedHits = rescorerWithFallback.Rescore(s, knnHits, topN);
-                knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
+                knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
                 for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
                 {

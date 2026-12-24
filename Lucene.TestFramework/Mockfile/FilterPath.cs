@@ -1,11 +1,9 @@
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
 
-public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unwrappable<System.IO.FileSystemInfo>
+public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unwrappable<System.IO.FileSystemInfo>
 {
     /// <summary>
     /// The underlying {@code Path} instance.
@@ -192,7 +190,7 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
         return new AnonymousIEnumerator(this, iterator);
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<System.IO.FileSystemInfo>, IEnumerator<System.IO.FileSystemInfo>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<System.IO.FileSystemInfo>, IEnumerator<System.IO.FileSystemInfo>
     {
         public override bool HasNext()
         {

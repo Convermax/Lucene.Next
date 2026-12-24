@@ -1,11 +1,6 @@
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -35,7 +30,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public override void DoTestNRTThreads()
     {
         // if we are not the fork
-        if (DummySystem.GetProperty("tests.crashmode") == null)
+        if (JavaSystem.GetProperty("tests.crashmode") == null)
         {
             // try up to 10 times to create an index
             for (int i = 0; i < 10; i++)
@@ -69,7 +64,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public virtual void ForkTest(int crashDelayMs)
     {
         IList<string> cmd = new List<string>();
-        cmd.Add(new FileSystemInfo(Path.Join(DummySystem.GetProperty("java.home"), "bin", "java")).ToString());
+        cmd.Add(new FileSystemInfo(Path.Join(JavaSystem.GetProperty("java.home"), "bin", "java")).ToString());
         cmd.Add("-Xmx512m");
         cmd.Add("-Dtests.crashmode=true");
         // passing NIGHTLY to this test makes it run for much longer, easier to catch it in the act...
@@ -83,7 +78,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         ProcessBuilder pb = new ProcessBuilder(cmd).Directory(tempDir.ToFile()).RedirectInput(Redirect.INHERIT).RedirectErrorStream(true);
         Process p = pb.Start();
         // We pump everything to stderr.
-        System.IO.TextWriter childOut = DummySystem.err;
+        System.IO.TextWriter childOut = JavaSystem.err;
         ThreadWrapper stdoutPumper = ThreadPumper.Start(p.StandardInput.BaseStream, childOut);
         try
         {
@@ -138,7 +133,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                 }
                 catch (System.IO.IOException e)
                 {
-                    DummySystem.err.Println("Couldn't pipe from the forked process: " + e);
+                    JavaSystem.err.Println("Couldn't pipe from the forked process: " + e);
                 }
             }
 
@@ -188,7 +183,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.err.Println("Checking index: " + dirPath);
+                            JavaSystem.err.Println("Checking index: " + dirPath);
                         }
 
                         // LUCENE-4738: if we crashed while writing first

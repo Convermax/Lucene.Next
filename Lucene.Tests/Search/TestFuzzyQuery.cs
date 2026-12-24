@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -70,7 +68,7 @@ public class TestFuzzyQuery : LuceneTestCase
         query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.defaultMaxEdits, 0);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("3 documents should match", 3, hits.Length);
-        IList<string> order = DummyArrays.AsList("bbbbb", "abbbb", "aabbb");
+        IList<string> order = Arrays.AsList("bbbbb", "abbbb", "aabbb");
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
@@ -84,7 +82,7 @@ public class TestFuzzyQuery : LuceneTestCase
         query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.defaultMaxEdits, 0, 2, false);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("only 2 documents should match", 2, hits.Length);
-        order = DummyArrays.AsList("bbbbb", "abbbb");
+        order = Arrays.AsList("bbbbb", "abbbb");
         for (int i = 0; i < hits.Length; i++)
         {
             string term = storedFields.Document(hits[i].doc)["field"];

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Util;
@@ -76,7 +75,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     private int DocIdToReaderId(int doc)
     {
         Objects.CheckIndex(doc, docStarts[docStarts.Length - 1]);
-        int readerId = DummyArrays.BinarySearch(docStarts, doc);
+        int readerId = Arrays.BinarySearch(docStarts, doc);
         if (readerId < 0)
         {
             readerId = -2 - readerId;
@@ -87,7 +86,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override StoredFieldsReader GetFieldsReader()
     {
-        StoredFieldsReader[] readers = DummyArrays.Stream(codecReaders).Map(v => v.GetFieldsReader()).ToArray();
+        StoredFieldsReader[] readers = Arrays.Stream(codecReaders).Map(v => v.GetFieldsReader()).ToArray();
         return new SlowCompositeStoredFieldsReaderWrapper(this, readers, docStarts);
     }
 
@@ -116,7 +115,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override StoredFieldsReader Clone()
         {
-            return new SlowCompositeStoredFieldsReaderWrapper(pclass, DummyArrays.Stream(readers).Map(v => v.Clone()).ToArray(), docStarts);
+            return new SlowCompositeStoredFieldsReaderWrapper(pclass, Arrays.Stream(readers).Map(v => v.Clone()).ToArray(), docStarts);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -194,7 +193,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override TermVectorsReader GetTermVectorsReader()
     {
-        TermVectorsReader[] readers = DummyArrays.Stream(codecReaders).Map(v => v.GetTermVectorsReader()).ToArray();
+        TermVectorsReader[] readers = Arrays.Stream(codecReaders).Map(v => v.GetTermVectorsReader()).ToArray();
         return new SlowCompositeTermVectorsReaderWrapper(this, readers, docStarts);
     }
 
@@ -216,7 +215,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override TermVectorsReader Clone()
         {
-            return new SlowCompositeTermVectorsReaderWrapper(pclass, DummyArrays.Stream(readers).Map(v => v.Clone()).ToArray(), docStarts);
+            return new SlowCompositeTermVectorsReaderWrapper(pclass, Arrays.Stream(readers).Map(v => v.Clone()).ToArray(), docStarts);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -268,7 +267,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             this.pclass = pclass;
             this.codecReaders = codecReaders;
-            this.producers = DummyArrays.Stream(codecReaders).Map(v => v.GetNormsReader()).ToArray();
+            this.producers = Arrays.Stream(codecReaders).Map(v => v.GetNormsReader()).ToArray();
         }
 
         public override void Dispose()
@@ -399,7 +398,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             this.pclass = pclass;
             this.codecReaders = codecReaders;
-            this.producers = DummyArrays.Stream(codecReaders).Map(v => v.GetDocValuesReader()).ToArray();
+            this.producers = Arrays.Stream(codecReaders).Map(v => v.GetDocValuesReader()).ToArray();
             this.docStarts = docStarts;
         }
 
@@ -524,7 +523,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override FieldsProducer GetPostingsReader()
     {
-        FieldsProducer[] producers = DummyArrays.Stream(codecReaders).Map(v => v.GetPostingsReader()).ToArray();
+        FieldsProducer[] producers = Arrays.Stream(codecReaders).Map(v => v.GetPostingsReader()).ToArray();
         return new SlowCompositeFieldsProducerWrapper(producers, docStarts);
     }
 
@@ -606,7 +605,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             this.pclass = pclass;
             this.codecReaders = codecReaders;
-            this.readers = DummyArrays.Stream(codecReaders).Map(v => v.GetPointsReader()).ToArray();
+            this.readers = Arrays.Stream(codecReaders).Map(v => v.GetPointsReader()).ToArray();
             this.docStarts = docStarts;
         }
 
@@ -878,7 +877,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             this.pclass = pclass;
             this.codecReaders = codecReaders;
-            this.readers = DummyArrays.Stream(codecReaders).Map(v => v.GetVectorReader()).ToArray();
+            this.readers = Arrays.Stream(codecReaders).Map(v => v.GetVectorReader()).ToArray();
             this.docStarts = docStarts;
         }
 
@@ -1216,7 +1215,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         private static int BinarySearchStarts(int[] starts, int ord, int from, int to)
         {
-            int pos = DummyArrays.BinarySearch(starts, from, to, ord);
+            int pos = Arrays.BinarySearch(starts, from, to, ord);
             if (pos < 0)
             {
                 // subtract one since binarySearch returns an *insertion point*
@@ -1226,7 +1225,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 while (pos < starts.Length - 1 && starts[pos + 1] == ord)
                 {
-                    // DummyArrays.binarySearch can return any of a sequence of repeated value
+                    // Arrays.binarySearch can return any of a sequence of repeated value
                     // but we always want the last one
                     ++pos;
                 }

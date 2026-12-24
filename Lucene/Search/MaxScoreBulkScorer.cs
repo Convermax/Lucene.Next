@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -520,7 +519,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // scoring based on wacky weights.
         Array.Copy(allScorers, 0, scratch, 0, allScorers.Length);
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
-        DummyArrays.Sort(scratch, WrapperUtils.Create<DisiWrapper>((scorer1, scorer2) =>
+        Arrays.Sort(scratch, WrapperUtils.Create<DisiWrapper>((scorer1, scorer2) =>
         {
             return DoubleUtils.Compare((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
         }));

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
@@ -60,7 +59,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
             throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
         }
 
-        long startTimeNs = DummySystem.NanoTime();
+        long startTimeNs = JavaSystem.NanoTime();
 
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
@@ -88,7 +87,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
-            double elapsedMs = (DummySystem.NanoTime() - startTimeNs) / 1_000_000.0;
+            double elapsedMs = (JavaSystem.NanoTime() - startTimeNs) / 1_000_000.0;
             infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: {0} vectors from merging {1} graphs in {2:F2} ms", maxOrd, graphs.Length, elapsedMs));
         }
 
@@ -105,7 +104,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
         // add nodes in the join set directly to the graph
         // sort for stability
         int[] nodes = j.ToArray();
-        DummyArrays.Sort(nodes);
+        Arrays.Sort(nodes);
         foreach (int node in nodes)
         {
             AddGraphNode(ordMapS[node]);

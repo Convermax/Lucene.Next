@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Tests.Util;
 using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
@@ -442,7 +441,7 @@ public class TestHnswUtil : LuceneTestCase
                 {
                     if (nodes[level][node] != null)
                     {
-                        buf.Append("  ").Append(node).Append(':').Append(DummyArrays.ToString(nodes[level][node])).Append("\n");
+                        buf.Append("  ").Append(node).Append(':').Append(Arrays.ToString(nodes[level][node])).Append("\n");
                     }
                 }
             }

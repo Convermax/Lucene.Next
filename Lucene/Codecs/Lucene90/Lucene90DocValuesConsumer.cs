@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
@@ -535,7 +534,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             {
                 numBitsPerValue = DirectWriter.UnsignedBitsRequired(uniqueValues.Count() - 1);
                 long[] sortedUniqueValues = uniqueValues.ToArray();
-                DummyArrays.Sort(sortedUniqueValues);
+                Arrays.Sort(sortedUniqueValues);
                 // tablesize
                 meta.WriteInt(sortedUniqueValues.Length);
                 foreach (long v in sortedUniqueValues)

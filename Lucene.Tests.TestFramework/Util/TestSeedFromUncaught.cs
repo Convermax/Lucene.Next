@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -55,7 +50,7 @@ public class TestSeedFromUncaught : WithNestedTests
         AssertFailureCount(1, result);
         Failure f = result.GetFailures()[0];
         string trace = f.GetTrace();
-        DummyAssert.AssertTrue(trace.Contains("SeedInfo.seed("));
-        DummyAssert.AssertTrue(trace.Contains("foobar"));
+        JUnitAssert.AssertTrue(trace.Contains("SeedInfo.seed("));
+        JUnitAssert.AssertTrue(trace.Contains("foobar"));
     }
 }

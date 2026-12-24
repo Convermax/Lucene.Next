@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -24,7 +23,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             double maxMBSortInHeap = 3.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                JavaSystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             // sneaky impersonation!
@@ -123,7 +122,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
                     {
                         Random().NextBytes(pointValue);
                     }
-                    while (DummyArrays.Equals(pointValue, uniquePointValue));
+                    while (Arrays.Equals(pointValue, uniquePointValue));
                     doc.Add(new BinaryPoint("f", pointValue));
                     totalValues++;
                 }
@@ -208,7 +207,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
         public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            if (DummyArrays.CompareUnsigned(uniquePointValue, 0, 3, maxPackedValue, 0, 3) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, 3, minPackedValue, 0, 3) < 0)
+            if (Arrays.CompareUnsigned(uniquePointValue, 0, 3, maxPackedValue, 0, 3) > 0 || Arrays.CompareUnsigned(uniquePointValue, 0, 3, minPackedValue, 0, 3) < 0)
             {
                 return Relation.CELL_OUTSIDE_QUERY;
             }
@@ -259,7 +258,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
                         Random().NextBytes(pointValue[0]);
                         Random().NextBytes(pointValue[1]);
                     }
-                    while (DummyArrays.Equals(pointValue[0], uniquePointValue[0]) || DummyArrays.Equals(pointValue[1], uniquePointValue[1]));
+                    while (Arrays.Equals(pointValue[0], uniquePointValue[0]) || Arrays.Equals(pointValue[1], uniquePointValue[1]));
                     doc.Add(new BinaryPoint("f", pointValue));
                     totalValues++;
                 }
@@ -344,7 +343,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
             for (int dim = 0; dim < 2; ++dim)
             {
-                if (DummyArrays.CompareUnsigned(uniquePointValue[dim], 0, 3, maxPackedValue, dim * 3, dim * 3 + 3) > 0 || DummyArrays.CompareUnsigned(uniquePointValue[dim], 0, 3, minPackedValue, dim * 3, dim * 3 + 3) < 0)
+                if (Arrays.CompareUnsigned(uniquePointValue[dim], 0, 3, maxPackedValue, dim * 3, dim * 3 + 3) > 0 || Arrays.CompareUnsigned(uniquePointValue[dim], 0, 3, minPackedValue, dim * 3, dim * 3 + 3) < 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;
                 }

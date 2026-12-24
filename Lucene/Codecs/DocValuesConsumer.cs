@@ -1,10 +1,8 @@
 using System.Collections;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Packed;
 using static Lucene.Search.DocIdSetIterator;
-using Number = System.DummyNumber;
 
 namespace Lucene.Codecs;
 
@@ -1243,7 +1241,7 @@ public abstract class DocValuesConsumer : IDisposable
 
     public abstract void Dispose();
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<Number>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<Number>
     {
         public override bool HasNext()
         {

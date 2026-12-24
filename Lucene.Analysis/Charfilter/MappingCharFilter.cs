@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Util;
 using Lucene.Internal.Hppc;
 using Lucene.Util;

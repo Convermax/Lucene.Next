@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -45,7 +40,7 @@ public class TestMaxFailuresRule : WithNestedTests
                 fail = true;
             }
 
-            DummyAssert.AssertFalse(fail);
+            JUnitAssert.AssertFalse(fail);
         }
     }
 
@@ -57,12 +52,12 @@ public class TestMaxFailuresRule : WithNestedTests
         StringBuilder results = new StringBuilder();
         core.AddListener(new AnonymousRunListener(results));
         Result result = core.Run(typeof(Nested));
-        DummyAssert.AssertEquals(500, result.GetRunCount());
-        DummyAssert.AssertEquals(0, result.GetIgnoreCount());
-        DummyAssert.AssertEquals(2, result.GetFailureCount());
+        JUnitAssert.AssertEquals(500, result.GetRunCount());
+        JUnitAssert.AssertEquals(0, result.GetIgnoreCount());
+        JUnitAssert.AssertEquals(2, result.GetFailureCount());
         // Make sure we had exactly two failures followed by assumption-failures
         // resulting from ignored tests.
-        DummyAssert.AssertTrue(results.ToString(), results.ToString().Matches("(S*F){2}A+"));
+        JUnitAssert.AssertTrue(results.ToString(), results.ToString().Matches("(S*F){2}A+"));
     }
 
     private sealed class AnonymousRunListener : RunListener
@@ -162,8 +157,8 @@ public class TestMaxFailuresRule : WithNestedTests
         }
 
         base.prevSysOut.Println(results.ToString());
-        DummyAssert.AssertEquals(Nested2.TOTAL_ITERS, result.GetRunCount());
-        DummyAssert.AssertEquals(results.ToString(), "SFAAAAAAAA", results.ToString());
+        JUnitAssert.AssertEquals(Nested2.TOTAL_ITERS, result.GetRunCount());
+        JUnitAssert.AssertEquals(results.ToString(), "SFAAAAAAAA", results.ToString());
     }
 
     private sealed class AnonymousRunListener1 : RunListener
@@ -192,7 +187,7 @@ public class TestMaxFailuresRule : WithNestedTests
         {
             // failure
             lastTest = 'F';
-            DummySystem.@out.Println(failure.GetMessage());
+            JavaSystem.@out.Println(failure.GetMessage());
         }
 
         public void TestFinished(Description description)

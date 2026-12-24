@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using static Lucene.Codecs.Uniformsplit.Sharedterms.STUniformSplitPostingsFormat;

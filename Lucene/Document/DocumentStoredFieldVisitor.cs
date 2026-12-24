@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Document;
@@ -21,7 +20,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
     /// </summary>
     public DocumentStoredFieldVisitor(params string[] fields)
     {
-        fieldsToAdd = new HashSet<string>(DummyArrays.AsList(fields));
+        fieldsToAdd = new HashSet<string>(Arrays.AsList(fields));
     }
 
     /// <summary>

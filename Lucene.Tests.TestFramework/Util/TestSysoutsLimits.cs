@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -49,7 +44,7 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            DummySystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
+            JavaSystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
         }
     }
 
@@ -59,25 +54,25 @@ public class TestSysoutsLimits : WithNestedTests
         JUnitCore core = new JUnitCore();
         Result result = core.Run(typeof(OverSoftLimit));
         string msg = result.GetFailures().Stream().Map(((failure) => failure.GetMessage())).Collect(Collectors.Joining("\n"));
-        DummyAssert.AssertTrue(msg, msg.Contains("The test or suite printed 10 bytes"));
+        JUnitAssert.AssertTrue(msg, msg.Contains("The test or suite printed 10 bytes"));
     }
 
     [Fact]
     public virtual void TestNotEnforcedWhenRepeatingTestCases()
     {
-        string iters = DummySystem.SYSPROP_ITERATIONS();
+        string iters = JavaSystem.SYSPROP_ITERATIONS();
         try
         {
             // Still apply limit for single iter.
-            DummySystem.SetProperty(iters, "1");
-            DummyAssert.AssertEquals(1, new JUnitCore().Run(typeof(OverSoftLimit)).GetFailureCount());
+            JavaSystem.SetProperty(iters, "1");
+            JUnitAssert.AssertEquals(1, new JUnitCore().Run(typeof(OverSoftLimit)).GetFailureCount());
 
-            DummySystem.SetProperty(iters, "3");
-            DummyAssert.AssertEquals(0, new JUnitCore().Run(typeof(OverSoftLimit)).GetFailureCount());
+            JavaSystem.SetProperty(iters, "3");
+            JUnitAssert.AssertEquals(0, new JUnitCore().Run(typeof(OverSoftLimit)).GetFailureCount());
         }
         finally
         {
-            DummySystem.ClearProperty(iters);
+            JavaSystem.ClearProperty(iters);
         }
     }
 
@@ -87,7 +82,7 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            DummySystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
+            JavaSystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
         }
     }
 
@@ -97,7 +92,7 @@ public class TestSysoutsLimits : WithNestedTests
         JUnitCore core = new JUnitCore();
         Result result = core.Run(typeof(UnderLimit));
         string msg = result.GetFailures().Stream().Map(((failure) => failure.GetMessage())).Collect(Collectors.Joining("\n"));
-        DummyAssert.AssertTrue(msg, msg.IsEmpty());
+        JUnitAssert.AssertTrue(msg, msg.IsEmpty());
     }
 
     [TestRuleLimitSysouts.Limit(bytes: 10, hardLimit: 20)]
@@ -106,14 +101,14 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            DummySystem.@out.Print("1234567890");
-            DummySystem.@out.Print("-marker1-");
-            DummySystem.@out.Print("-marker2-");
-            DummySystem.@out.Flush();
-            DummySystem.@out.Print("-marker3-");
-            DummySystem.@out.Flush();
-            DummySystem.@out.Print("-marker4-");
-            DummySystem.@out.Flush();
+            JavaSystem.@out.Print("1234567890");
+            JavaSystem.@out.Print("-marker1-");
+            JavaSystem.@out.Print("-marker2-");
+            JavaSystem.@out.Flush();
+            JavaSystem.@out.Print("-marker3-");
+            JavaSystem.@out.Flush();
+            JavaSystem.@out.Print("-marker4-");
+            JavaSystem.@out.Flush();
         }
     }
 
@@ -122,7 +117,7 @@ public class TestSysoutsLimits : WithNestedTests
         JUnitCore core = new JUnitCore();
         Result result = core.Run(typeof(OverHardLimit));
         string msg = result.GetFailures().Stream().Map(((failure) => failure.GetMessage())).Collect(Collectors.Joining("\n"));
-        DummyAssert.AssertTrue(msg, msg.Contains("Hard limit was enforced"));
-        DummyAssert.AssertTrue(msg, msg.Contains("The test or suite printed 46 bytes"));
+        JUnitAssert.AssertTrue(msg, msg.Contains("Hard limit was enforced"));
+        JUnitAssert.AssertTrue(msg, msg.Contains("The test or suite printed 46 bytes"));
     }
 }

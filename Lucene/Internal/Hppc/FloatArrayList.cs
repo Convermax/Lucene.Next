@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
@@ -303,11 +302,11 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         {
             if (newSize < elementsCount)
             {
-                DummyArrays.Fill(buffer, newSize, elementsCount, 0F);
+                Arrays.Fill(buffer, newSize, elementsCount, 0F);
             }
             else
             {
-                DummyArrays.Fill(buffer, elementsCount, newSize, 0F);
+                Arrays.Fill(buffer, elementsCount, newSize, 0F);
             }
         }
         else
@@ -341,7 +340,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public virtual void Clear()
     {
-        DummyArrays.Fill(buffer, 0, elementsCount, 0F);
+        Arrays.Fill(buffer, 0, elementsCount, 0F);
         this.elementsCount = 0;
     }
 
@@ -427,7 +426,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public override string ToString()
     {
-        return DummyArrays.ToString(this.ToArray());
+        return Arrays.ToString(this.ToArray());
     }
 
     public virtual long RamBytesUsed()
@@ -440,7 +439,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public virtual FloatArrayList Sort()
     {
-        DummyArrays.Sort(buffer, 0, elementsCount);
+        Arrays.Sort(buffer, 0, elementsCount);
         return this;
     }
 

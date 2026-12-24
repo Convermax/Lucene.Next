@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Runtime.Intrinsics;
-using J2N;
 
 namespace Lucene.Util.Compress;
 
@@ -53,7 +52,7 @@ public sealed class LZ4
         if (Asserts.Enabled && !(o1 < o2))
             throw new InvalidOperationException("o1<o2");
         // never -1 because lengths always differ
-        return DummyArrays.Mismatch(b, o1, limit, b, o2, limit);
+        return Arrays.Mismatch(b, o1, limit, b, o2, limit);
     }
 
     /// <summary>
@@ -248,7 +247,7 @@ public sealed class LZ4
     {
         if (matchDec == 1)
         {
-            DummyArrays.Fill(dest, dOff, dOff + matchLen, dest[dOff - 1]);
+            Arrays.Fill(dest, dOff, dOff + matchLen, dest[dOff - 1]);
         }
         else
         {
@@ -558,9 +557,9 @@ public sealed class LZ4
         public HighCompressionHashTable()
         {
             hashTable = new int[HASH_TABLE_SIZE_HC];
-            DummyArrays.Fill(hashTable, -1);
+            Arrays.Fill(hashTable, -1);
             chainTable = new short[MAX_DISTANCE];
-            DummyArrays.Fill(chainTable, unchecked((short)(0xFFFF)));
+            Arrays.Fill(chainTable, unchecked((short)(0xFFFF)));
         }
 
         internal override void Reset(byte[] bytes, int off, int len)
@@ -576,20 +575,20 @@ public sealed class LZ4
                 int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
                 if (startOffset < endOffset)
                 {
-                    DummyArrays.Fill(chainTable, startOffset, endOffset, unchecked((short)(0xFFFF)));
+                    Arrays.Fill(chainTable, startOffset, endOffset, unchecked((short)(0xFFFF)));
                 }
                 else
                 {
-                    DummyArrays.Fill(chainTable, 0, endOffset, unchecked((short)(0xFFFF)));
-                    DummyArrays.Fill(chainTable, startOffset, chainTable.Length, unchecked((short)(0xFFFF)));
+                    Arrays.Fill(chainTable, 0, endOffset, unchecked((short)(0xFFFF)));
+                    Arrays.Fill(chainTable, startOffset, chainTable.Length, unchecked((short)(0xFFFF)));
                 }
             }
             else
             {
                 // The last call to compress was done on a large enough amount of data
                 // that it's fine to reset both tables
-                DummyArrays.Fill(hashTable, -1);
-                DummyArrays.Fill(chainTable, unchecked((short)(0xFFFF)));
+                Arrays.Fill(hashTable, -1);
+                Arrays.Fill(chainTable, unchecked((short)(0xFFFF)));
             }
 
             this.bytes = bytes;

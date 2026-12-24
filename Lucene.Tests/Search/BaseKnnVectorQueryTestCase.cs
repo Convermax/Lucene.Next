@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
@@ -12,7 +10,7 @@ using Lucene.Util;
 using static Lucene.Index.VectorEncoding;
 using static Lucene.Search.DocIdSetIterator;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 

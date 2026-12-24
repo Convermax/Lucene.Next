@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Standard;
 
@@ -13,7 +12,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     public static readonly CharArraySet ENGLISH_STOP_WORDS_SET;
     static EnglishAnalyzer()
     {
-        List<string> stopWords = DummyArrays.AsList("a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then", "there", "these", "they", "this", "to", "was", "will", "with");
+        List<string> stopWords = Arrays.AsList("a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then", "there", "these", "they", "this", "to", "was", "will", "with");
         CharArraySet stopSet = new CharArraySet(stopWords, false);
         ENGLISH_STOP_WORDS_SET = CharArraySet.UnmodifiableSet(stopSet);
     }

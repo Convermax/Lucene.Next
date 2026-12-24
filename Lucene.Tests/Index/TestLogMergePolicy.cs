@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using static Lucene.Index.MergePolicy;

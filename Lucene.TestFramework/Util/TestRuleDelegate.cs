@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
-
 namespace Lucene.Tests.Util;
 
 internal sealed class TestRuleDelegate<T> : TestRule

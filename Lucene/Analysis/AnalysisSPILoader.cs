@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis;

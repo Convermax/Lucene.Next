@@ -1,8 +1,7 @@
-using J2N;
 using Lucene.Tests.Util;
-using static System.MatcherAssert;
+using static Lucene.Support.MatcherAssert;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util;
 
@@ -153,7 +152,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         PriorityQueue<int?> pq = new IntegerQueue(6);
         IList<string> elements = new List<string>();
-        foreach (string s in DummyArrays.AsList("a", "b", "c", "d", "e", "f"))
+        foreach (string s in Arrays.AsList("a", "b", "c", "d", "e", "f"))
         {
             if (Random().NextBoolean())
             {
@@ -173,7 +172,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         PriorityQueue<int?> pq = new IntegerQueue(10);
         IList<string> elements = new List<string>();
-        foreach (string s in DummyArrays.AsList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"))
+        foreach (string s in Arrays.AsList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"))
         {
             if (Random().NextBoolean())
             {

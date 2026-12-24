@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
@@ -82,7 +81,7 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
     {
         StringBuilder sb = new StringBuilder();
         char[] whitespace = new char[4094];
-        DummyArrays.Fill(whitespace, '\n');
+        Arrays.Fill(whitespace, '\n');
         sb.Append(whitespace);
         sb.Append("testing 1234");
         string input = sb.ToString();
@@ -102,7 +101,7 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
 
         string input = sb.ToString();
         char[] token = new char[1024];
-        DummyArrays.Fill(token, 'a');
+        Arrays.Fill(token, 'a');
         string expectedToken = new string(token);
         string[] expected = new[]
         {

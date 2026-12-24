@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util.Automaton;
 
@@ -78,7 +77,7 @@ public abstract class QueryVisitor
     {
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
-            termSet.AddAll(DummyArrays.AsList(terms));
+            termSet.AddAll(Arrays.AsList(terms));
         }
 
         private readonly HashSet<Term> termSet;

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -239,7 +238,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             AssertEquals(search.scoreDocs[1].score, search.scoreDocs[2].score, 0.0F);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             // doc 2 and 3 only get a score from low freq terms
-            AssertEquals(new HashSet<string>(DummyArrays.AsList("2", "3")), new HashSet<string>(DummyArrays.AsList(r.StoredFields().Document(search.scoreDocs[1].doc)["id"], r.StoredFields().Document(search.scoreDocs[2].doc)["id"])));
+            AssertEquals(new HashSet<string>(Arrays.AsList("2", "3")), new HashSet<string>(Arrays.AsList(r.StoredFields().Document(search.scoreDocs[1].doc)["id"], r.StoredFields().Document(search.scoreDocs[2].doc)["id"])));
         }
 
         {
@@ -264,7 +263,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.SetHighFreqMinimumNumberShouldMatch(2.0F);
             TopDocs search = s.Search(query, 10);
             AssertEquals(search.totalHits.value, 2);
-            AssertEquals(new HashSet<string>(DummyArrays.AsList("0", "2")), new HashSet<string>(DummyArrays.AsList(r.StoredFields().Document(search.scoreDocs[0].doc)["id"], r.StoredFields().Document(search.scoreDocs[1].doc)["id"])));
+            AssertEquals(new HashSet<string>(Arrays.AsList("0", "2")), new HashSet<string>(Arrays.AsList(r.StoredFields().Document(search.scoreDocs[0].doc)["id"], r.StoredFields().Document(search.scoreDocs[1].doc)["id"])));
         }
 
         IOUtils.Dispose(r, w, dir, analyzer);

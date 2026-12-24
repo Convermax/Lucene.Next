@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Tokenattributes;
@@ -271,7 +268,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         t.CopyBuffer(termBuffer, 0, termLength);
     }
 
-    public J2N.Text.IAppendable Append(string? value, int start, int end)
+    public IAppendable Append(string? value, int start, int end)
     {
         if (value == null)
             return Append(CharBuffer.Wrap("null"), start, end);
@@ -284,7 +281,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int start, int end)
+    public IAppendable Append(System.Text.StringBuilder? value, int start, int end)
     {
         if (value == null)
             return Append(CharBuffer.Wrap("null"), start, end);
@@ -297,14 +294,14 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    public J2N.Text.IAppendable Append(char[]? value)
+    public IAppendable Append(char[]? value)
     {
         if (value == null)
             return AppendNull();
         return Append(value, 0, value.Length);
     }
 
-    public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
+    public IAppendable Append(char[]? value, int startIndex, int count)
     {
         if (value == null)
             return AppendNull();
@@ -316,17 +313,17 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
+    IAppendable IAppendable.Append(char value)
     {
         return Append(value);
     }
 
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(string? value)
+    IAppendable IAppendable.Append(string? value)
     {
         return Append(value);
     }
 
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(System.Text.StringBuilder? value)
+    IAppendable IAppendable.Append(System.Text.StringBuilder? value)
     {
         return Append(value);
     }

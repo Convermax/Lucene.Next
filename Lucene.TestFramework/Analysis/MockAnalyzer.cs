@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
@@ -125,11 +123,11 @@ public sealed class MockAnalyzer : Analyzer
                 {
                     if (val == int.MaxValue)
                     {
-                        DummySystem.@out.Println("MockAnalyzer: field=" + fieldName + " gets variable length payloads");
+                        JavaSystem.@out.Println("MockAnalyzer: field=" + fieldName + " gets variable length payloads");
                     }
                     else if (val != -1)
                     {
-                        DummySystem.@out.Println("MockAnalyzer: field=" + fieldName + " gets fixed length=" + val + " payloads");
+                        JavaSystem.@out.Println("MockAnalyzer: field=" + fieldName + " gets fixed length=" + val + " payloads");
                     }
                 }
 

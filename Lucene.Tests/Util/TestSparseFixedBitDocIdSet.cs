@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 public class TestSparseFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
 {
-    public override BitDocIdSet CopyOf(System.BitSet bs, int length)
+    public override BitDocIdSet CopyOf(JavaBitSet bs, int length)
     {
         SparseFixedBitSet set = new SparseFixedBitSet(length);
         // SparseFixedBitSet can be sensitive to the order of insertion so

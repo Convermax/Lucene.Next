@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Store;
@@ -61,7 +58,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
                 mayMerge.Set(segmentCount > maxNumSegments);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: now forceMerge(maxNumSegments=" + maxNumSegments + ") vs segmentCount=" + segmentCount);
+                    JavaSystem.@out.Println("TEST: now forceMerge(maxNumSegments=" + maxNumSegments + ") vs segmentCount=" + segmentCount);
                 }
 
                 writer.ForceMerge(maxNumSegments);
@@ -82,7 +79,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
                     MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
                     if (merge != null)
                     {
-                        DummySystem.@out.Println("TEST: we should not need any merging, yet merge policy returned merge " + merge);
+                        JavaSystem.@out.Println("TEST: we should not need any merging, yet merge policy returned merge " + merge);
                         throw new InvalidOperationException();
                     }
                 }
@@ -417,7 +414,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("Write amplification for append-only: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
+            JavaSystem.@out.Println("Write amplification for append-only: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
         }
     }
 
@@ -486,10 +483,10 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
+            JavaSystem.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
             int totalDelCount = segmentInfos.AsList().Stream().MapToInt(v => v.GetDelCount()).Sum();
             int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(v => v.MaxDoc()).Sum();
-            DummySystem.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
+            JavaSystem.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
         }
     }
 

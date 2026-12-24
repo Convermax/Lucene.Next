@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public abstract class BytesRefComparator : IComparer<BytesRef>
@@ -26,7 +24,7 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
 
         public override int Compare(BytesRef o1, BytesRef o2, int k)
         {
-            return DummyArrays.CompareUnsigned(o1.bytes, o1.offset + k, o1.offset + o1.length, o2.bytes, o2.offset + k, o2.offset + o2.length);
+            return Arrays.CompareUnsigned(o1.bytes, o1.offset + k, o1.offset + o1.length, o2.bytes, o2.offset + k, o2.offset + o2.length);
         }
     }
 

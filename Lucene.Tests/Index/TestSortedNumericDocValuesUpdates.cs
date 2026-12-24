@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -524,7 +523,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
             writer.AddDocument(Doc(i, vals));
             long[] sorted = (long[])vals.Clone();
-            DummyArrays.Sort(sorted); // a sorted-numeric column returns its values ascending, keeping dups
+            Arrays.Sort(sorted); // a sorted-numeric column returns its values ascending, keeping dups
             expected.Put("doc-" + i, sorted);
             if (Rarely())
             {
@@ -594,7 +593,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                 }
 
                 long[] sorted = (long[])vals.Clone();
-                DummyArrays.Sort(sorted);
+                Arrays.Sort(sorted);
                 expectedVal.Put("doc-" + id, sorted);
                 writer.AddDocument(doc);
             }
@@ -815,7 +814,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
             writer.AddDocument(Doc(i, vals));
             long[] sorted = (long[])vals.Clone();
-            DummyArrays.Sort(sorted); // a sorted-numeric column returns its values ascending, keeping dups
+            Arrays.Sort(sorted); // a sorted-numeric column returns its values ascending, keeping dups
             expected.Put("doc-" + i, sorted);
             if (Rarely())
             {

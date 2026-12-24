@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Queryparser.Classic;
 using Lucene.Search;

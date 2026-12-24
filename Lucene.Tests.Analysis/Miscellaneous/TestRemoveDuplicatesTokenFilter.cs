@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Synonym;
 using Lucene.Analysis.Tokenattributes;
@@ -24,7 +23,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestDups(string expected, params Token[] tokens)
     {
-        IEnumerator<Token> toks = DummyArrays.AsList(tokens).GetEnumerator();
+        IEnumerator<Token> toks = Arrays.AsList(tokens).GetEnumerator();
         TokenStream ts = new RemoveDuplicatesTokenFilter((new AnonymousTokenStream(toks)));
         AssertTokenStreamContents(ts, expected.SplitRegex("\\s"));
     }

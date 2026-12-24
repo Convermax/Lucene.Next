@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Geo;
@@ -108,7 +107,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
     }
 
     // result class used for testing. holds an id+distance.
-    // we sort these with DummyArrays.sort and compare with lucene's results
+    // we sort these with Arrays.sort and compare with lucene's results
     internal class Result : IComparable<Result>
     {
         internal int id;
@@ -217,7 +216,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
                 expected[doc] = new Result(id, distance);
             }
 
-            DummyArrays.Sort(expected);
+            Arrays.Sort(expected);
             // randomize the topN a bit
             int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
             // sort by distance, then ID

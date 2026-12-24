@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
 using Lucene.Index;
 
 namespace Lucene.Search;

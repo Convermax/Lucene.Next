@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -43,7 +42,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
     {
         int maxSize = Math.Min(size, GetMaxSize());
-        Special.PriorityQueue<ScoreTerm> stQueue = new Special.PriorityQueue<ScoreTerm>();
+        JavaPriorityQueue<ScoreTerm> stQueue = new JavaPriorityQueue<ScoreTerm>();
         CollectTerms(indexSearcher.GetIndexReader(), query, new AnonymousTermCollector(stQueue, maxSize));
         B b = GetTopLevelBuilder();
         ScoreTerm[] scoreTerms = stQueue.ToArray();
@@ -80,10 +79,10 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
 
         // for assert:
         private BytesRefBuilder lastTerm;
-        private Special.PriorityQueue<ScoreTerm> stQueue;
+        private JavaPriorityQueue<ScoreTerm> stQueue;
         private int maxSize;
 
-        public AnonymousTermCollector(Special.PriorityQueue<ScoreTerm> stQueue, int maxSize)
+        public AnonymousTermCollector(JavaPriorityQueue<ScoreTerm> stQueue, int maxSize)
         {
             this.stQueue = stQueue;
             this.maxSize = maxSize;

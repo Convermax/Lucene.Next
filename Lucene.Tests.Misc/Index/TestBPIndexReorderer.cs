@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
@@ -282,7 +281,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                 ints[i] = Random().NextInt(int.MaxValue);
             }
 
-            DummyArrays.Sort(ints, 0, len);
+            Arrays.Sort(ints, 0, len);
             DoTestReadWriteInts(ints, len);
             // incremental
             for (int i = 0; i < len; ++i)

@@ -1,10 +1,8 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Document.StoredValue.Type;
-using Number = System.DummyNumber;
 
 namespace Lucene.Document.Column;
 

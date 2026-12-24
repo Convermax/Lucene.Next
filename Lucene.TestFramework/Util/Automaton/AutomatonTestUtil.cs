@@ -1,12 +1,10 @@
-using J2N;
-using J2N.IO;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using Nito.Collections;
 
 namespace Lucene.Tests.Util.Automaton;
 
-public class AutomatonTestUtil : DummyAssert
+public class AutomatonTestUtil : JUnitAssert
 {
     /// <summary>
     /// Default maximum number of states that {@link Operations#determinize} should create.
@@ -428,7 +426,7 @@ public class AutomatonTestUtil : DummyAssert
 
         Lucene.Util.Automaton.Automaton result = builder.Finish();
         int s = 0;
-        System.BitSet acceptStates = a.GetAcceptStates();
+        JavaBitSet acceptStates = a.GetAcceptStates();
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
@@ -646,7 +644,7 @@ public class AutomatonTestUtil : DummyAssert
             return true;
         }
 
-        return IsFinite(new Transition(), a, 0, new System.BitSet(a.GetNumStates()), new System.BitSet(a.GetNumStates()), 0);
+        return IsFinite(new Transition(), a, 0, new JavaBitSet(a.GetNumStates()), new JavaBitSet(a.GetNumStates()), 0);
     }
 
     /// <summary>
@@ -655,7 +653,7 @@ public class AutomatonTestUtil : DummyAssert
     /// </summary>
      // TODO: not great that this is recursive... in theory a
     // large automata could exceed java's stack so the maximum level of recursion is bounded to 1000
-    private static bool IsFinite(Transition scratch, Lucene.Util.Automaton.Automaton a, int state, System.BitSet path, System.BitSet visited, int level)
+    private static bool IsFinite(Transition scratch, Lucene.Util.Automaton.Automaton a, int state, JavaBitSet path, JavaBitSet visited, int level)
     {
         if (level > MAX_RECURSION_LEVEL)
         {

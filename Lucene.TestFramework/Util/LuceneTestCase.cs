@@ -1,6 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Tests.Codecs.Asserting;
 using Xunit;
@@ -36,7 +34,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     {
         public NightlyAttribute() : base()
         {
-            if (DummySystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, false))
+            if (JavaSystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, false))
             {
                 Timeout = Lucene.Net.Tests.TestFramework.LuceneXunitMethodProvider.TestTimeoutMs;
             }
@@ -234,8 +232,8 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
     static LuceneTestCase()
     {
-        int maxFailures = DummySystem.SystemPropertyAsInt(SYSPROP_MAXFAILURES, int.MaxValue);
-        bool failFast = DummySystem.SystemPropertyAsBoolean(SYSPROP_FAILFAST, false);
+        int maxFailures = JavaSystem.SystemPropertyAsInt(SYSPROP_MAXFAILURES, int.MaxValue);
+        bool failFast = JavaSystem.SystemPropertyAsBoolean(SYSPROP_FAILFAST, false);
         if (failFast)
         {
             if (maxFailures == int.MaxValue)
@@ -244,7 +242,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             }
             else
             {
-                DummySystem.err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
+                JavaSystem.err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
             }
         }
 
@@ -313,7 +311,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         private static TestFrameworkInfra testFrameworkInfra;
         protected override void Before()
         {
-            int maxCalls = int.Parse(DummySystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
+            int maxCalls = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
             Func<Random> supplier = (() => RandomizedContext.Current().GetRandom());
             if (maxCalls > 0)
             {
@@ -321,7 +319,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
                 supplier = (() => new MaxCallCountRandom(prevSupplier(), maxCalls));
             }
 
-            int maxAcquires = int.Parse(DummySystem.GetProperty(SYSPROP_RANDOM_MAXACQUIRES, "0"));
+            int maxAcquires = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXACQUIRES, "0"));
             if (maxAcquires > 0)
             {
                 var prevSupplier = supplier;

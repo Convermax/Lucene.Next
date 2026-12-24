@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using J2N;
 using Lucene.Codecs.Hnsw;
 using Lucene.Store;
 
@@ -15,7 +14,7 @@ public abstract class VectorizationProvider
         var vs = Optional<int>.Empty();
         try
         {
-            vs = Stream<string>.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(v => !Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
+            vs = Stream<string>.OfNullable(JavaSystem.GetProperty("tests.vectorsize")).Filter(v => !Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
         }
         catch (SecurityException _)
         {
@@ -31,7 +30,7 @@ public abstract class VectorizationProvider
         int runtimeVersion = DEFAULT_UPPER_JAVA_FEATURE_VERSION;
         try
         {
-            string str = DummySystem.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
+            string str = JavaSystem.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
             if (str != null)
             {
                 runtimeVersion = Math.Max(int.Parse(str, CultureInfo.InvariantCulture), runtimeVersion);

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -55,7 +53,7 @@ public class TestTermInSetQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
-        IList<BytesRef> queryTerms = DummyArrays.Stream(otherTerms).Collect(Collectors.ToList<BytesRef>());
+        IList<BytesRef> queryTerms = Arrays.Stream(otherTerms).Collect(Collectors.ToList<BytesRef>());
         queryTerms.Add(denseTerm);
         TermInSetQuery query = new TermInSetQuery(field, queryTerms);
         TopDocs topDocs = searcher.Search(query, numDocs);

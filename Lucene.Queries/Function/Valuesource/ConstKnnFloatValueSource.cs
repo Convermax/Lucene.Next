@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -26,7 +25,7 @@ public class ConstKnnFloatValueSource : ValueSource
 
         public override string StrVal(int doc)
         {
-            return DummyArrays.ToString(this.pclass.vector);
+            return Arrays.ToString(this.pclass.vector);
         }
 
         public override string ToString(int doc)
@@ -48,16 +47,16 @@ public class ConstKnnFloatValueSource : ValueSource
         if (o == null || GetType() != o.GetType())
             return false;
         ConstKnnFloatValueSource other = (ConstKnnFloatValueSource)(o);
-        return DummyArrays.Equals(vector, other.vector);
+        return Arrays.Equals(vector, other.vector);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(GetType().GetHashCode(), DummyArrays.GetHashCode(vector));
+        return Objects.Hash(GetType().GetHashCode(), Arrays.GetHashCode(vector));
     }
 
     public override string Description()
     {
-        return "ConstKnnFloatValueSource(" + DummyArrays.ToString(vector) + ')';
+        return "ConstKnnFloatValueSource(" + Arrays.ToString(vector) + ')';
     }
 }

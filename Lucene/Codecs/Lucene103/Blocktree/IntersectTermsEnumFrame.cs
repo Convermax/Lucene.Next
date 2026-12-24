@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -183,7 +182,7 @@ internal sealed class IntersectTermsEnumFrame
 
         if (allEqual)
         {
-            DummyArrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ite.@in.ReadByte());
+            Arrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ite.@in.ReadByte());
         }
         else
         {

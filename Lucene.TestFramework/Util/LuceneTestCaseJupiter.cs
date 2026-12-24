@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Document;
 using Lucene.Util;
 using Xunit;
@@ -157,7 +156,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
 
         // required to detect failures in dynamic tests.
-        public void InterceptDynamicTest(Invocation<DummyVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
+        public void InterceptDynamicTest(Invocation<JavaVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
         {
             try
             {
@@ -374,7 +373,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
 
         // Required to detect failures in dynamic tests.
-        public virtual void InterceptDynamicTest(Invocation<DummyVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
+        public virtual void InterceptDynamicTest(Invocation<JavaVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
         {
             try
             {
@@ -423,7 +422,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
             else
             {
-                DummySystem.err.Println(msg);
+                JavaSystem.err.Println(msg);
             }
         }
 

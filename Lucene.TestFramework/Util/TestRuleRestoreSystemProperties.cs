@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 public class TestRuleRestoreSystemProperties : TestRuleAdapter
@@ -22,7 +20,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
             throw new InvalidOperationException("restore.IsEmpty()");
         foreach (string key in propertyNames)
         {
-            restore.Put(key, DummySystem.GetProperty(key));
+            restore.Put(key, JavaSystem.GetProperty(key));
         }
     }
 
@@ -35,11 +33,11 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
                 restore.TryGetValue(key, out string? value);
                 if (value == null)
                 {
-                    DummySystem.ClearProperty(key);
+                    JavaSystem.ClearProperty(key);
                 }
                 else
                 {
-                    DummySystem.SetProperty(key, value);
+                    JavaSystem.SetProperty(key, value);
                 }
             }
             catch (SecurityException e)

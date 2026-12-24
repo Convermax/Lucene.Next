@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Store;
 using static Lucene.Index.MergePolicy.OneMergeProgress;
 
@@ -116,7 +114,7 @@ public class MergeRateLimiter : RateLimiter
         // is using multiple intra-threads, they will all be paused independently.
         lastNS.UpdateAndGet(((last) =>
         {
-            long curNS = DummySystem.NanoTime();
+            long curNS = JavaSystem.NanoTime();
             // Time we should sleep until; this is purely instantaneous
             // rate (just adds seconds onto the last time we had paused to);
             // maybe we should also offer decayed recent history one?
@@ -147,7 +145,7 @@ public class MergeRateLimiter : RateLimiter
             curPauseNS = MAX_PAUSE_NS;
         }
 
-        long start = DummySystem.NanoTime();
+        long start = JavaSystem.NanoTime();
         try
         {
             mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == Volatile.Read(ref mbPerSec)));
@@ -157,7 +155,7 @@ public class MergeRateLimiter : RateLimiter
             throw new Util.ThreadInterruptedException(ie);
         }
 
-        return DummySystem.NanoTime() - start;
+        return JavaSystem.NanoTime() - start;
     }
 
     public override long GetMinPauseCheckBytes()

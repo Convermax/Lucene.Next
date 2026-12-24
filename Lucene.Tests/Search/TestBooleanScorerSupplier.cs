@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
@@ -126,11 +125,11 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             subs.Put(occur, new List<ScorerSupplier>());
         }
 
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42));
         AssertEquals(42, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost());
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12));
         AssertEquals(12, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost());
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(20));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(20));
         AssertEquals(12, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost());
     }
 
@@ -257,8 +256,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         }
 
         // If the clauses are less costly than the lead cost, the min cost is the new lead cost
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42, 12));
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12, 12));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42, 12));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12, 12));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[long.MaxValue]; // triggers assertions as a side-effect
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
         subs = new EnumMap<Lucene.Search.BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(Lucene.Search.BooleanClause.Occur));
@@ -268,8 +267,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         }
 
         // If the lead cost is less that the clauses' cost, then we don't modify it
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42, 7));
-        subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12, 7));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42, 7));
+        subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12, 7));
         Scorer anotherDummy = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[7]; // triggers assertions as a side-effect
     }
 

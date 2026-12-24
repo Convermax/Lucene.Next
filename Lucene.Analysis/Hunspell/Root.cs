@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.Hunspell;
 
 record Root<T>(T word, int entryId) : IComparable<Root<T>>

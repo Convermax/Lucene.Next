@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 
 namespace Lucene.Analysis;
 
@@ -198,7 +196,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
         {
             if (key != null)
             {
-                h += DummyArrays.GetHashCode(key);
+                h += Arrays.GetHashCode(key);
             }
         }
 

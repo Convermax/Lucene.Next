@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Store.RateLimiter;
@@ -42,14 +40,14 @@ public sealed class TestRateLimiter : LuceneTestCase
             threads[i].Start();
         }
 
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         startingGun.CountDown();
         foreach (ThreadWrapper thread in threads)
         {
             thread.Join();
         }
 
-        long endNS = DummySystem.NanoTime();
+        long endNS = JavaSystem.NanoTime();
         double actualMBPerSec = (totBytes.Get() / 1024.0 / 1024.0) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
         // TODO: this may false trip .... could be we can only assert that it never exceeds the max, so
         // slow jenkins doesn't trip:

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -205,7 +204,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
             TopDocs td2 = s2.Search(q2, reader.MaxDoc(), sort);
             AssertTrue("too many hits: " + td1.totalHits.value + " > " + td2.totalHits.value, td1.totalHits.value <= td2.totalHits.value);
             // fill the superset into a bitset
-            System.BitSet bitset = new System.BitSet();
+            JavaBitSet bitset = new JavaBitSet();
             for (int i = 0; i < td2.scoreDocs.Length; i++)
             {
                 bitset.Set(td2.scoreDocs[i].doc);

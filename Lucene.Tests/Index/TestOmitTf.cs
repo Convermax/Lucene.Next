@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Search;
@@ -178,14 +177,14 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
             return new AnonymousScoreAssertingCollector();
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -201,14 +200,14 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
             return new AnonymousScoreAssertingCollector1();
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -225,14 +224,14 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager2 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager2 : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
             return new AnonymousScoreAssertingCollector2();
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -249,14 +248,14 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
             return new AnonymousScoreAssertingCollector3();
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Search;
@@ -124,8 +123,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         reader.Dispose();
         writer.Dispose();
         FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 0, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        IList<int> docsDeleted = DummyArrays.AsList(1, 3, 7, 8, DocIdSetIterator.NO_MORE_DOCS);
-        IList<DocValuesFieldUpdates> updates = DummyArrays.AsList(SingleUpdate(docsDeleted, 10, true));
+        IList<int> docsDeleted = Arrays.AsList(1, 3, 7, 8, DocIdSetIterator.NO_MORE_DOCS);
+        IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(docsDeleted, 10, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -143,8 +142,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertFalse(deletes.GetLiveDocs()[7]);
         AssertFalse(deletes.GetLiveDocs()[8]);
         AssertTrue(deletes.GetLiveDocs()[9]);
-        docsDeleted = DummyArrays.AsList(1, 2, DocIdSetIterator.NO_MORE_DOCS);
-        updates = DummyArrays.AsList(SingleUpdate(docsDeleted, 10, true));
+        docsDeleted = Arrays.AsList(1, 2, DocIdSetIterator.NO_MORE_DOCS);
+        updates = Arrays.AsList(SingleUpdate(docsDeleted, 10, true));
         fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
         foreach (DocValuesFieldUpdates update in updates)
         {
@@ -186,8 +185,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
         FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        IList<int> docsDeleted = DummyArrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS);
-        IList<DocValuesFieldUpdates> updates = DummyArrays.AsList(SingleUpdate(docsDeleted, 3, true));
+        IList<int> docsDeleted = Arrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS);
+        IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(docsDeleted, 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -231,7 +230,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
         FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        IList<DocValuesFieldUpdates> updates = DummyArrays.AsList(SingleUpdate(DummyArrays.AsList(0, 1, DocIdSetIterator.NO_MORE_DOCS), 3, false));
+        IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(Arrays.AsList(0, 1, DocIdSetIterator.NO_MORE_DOCS), 3, false));
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -251,7 +250,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertEquals(0, deletes.NumPendingDeletes());
         segmentInfo.AdvanceDocValuesGen();
         fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
-        updates = DummyArrays.AsList(SingleUpdate(DummyArrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS), 3, true));
+        updates = Arrays.AsList(SingleUpdate(Arrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS), 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());

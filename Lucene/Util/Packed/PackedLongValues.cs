@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document.Column;
 using static Lucene.Util.Packed.PackedInts;
 
@@ -270,7 +269,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
             {
                 PackIfFull();
                 int toFill = Math.Min(count, pending.Length - pendingOff);
-                DummyArrays.Fill(pending, pendingOff, pendingOff + toFill, value);
+                Arrays.Fill(pending, pendingOff, pendingOff + toFill, value);
                 pendingOff += toFill;
                 count -= toFill;
                 size += toFill;

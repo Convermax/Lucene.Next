@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 internal abstract class StableStringSorter : StringSorter

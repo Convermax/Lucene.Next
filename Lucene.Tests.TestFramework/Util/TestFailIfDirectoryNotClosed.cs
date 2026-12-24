@@ -1,10 +1,5 @@
 using Lucene.Store;
 using Org.Assertj.Core.Api;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -18,7 +13,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -33,7 +28,7 @@ public class TestFailIfDirectoryNotClosed : WithNestedTests
         public virtual void TestDummy()
         {
             Lucene.Store.Directory dir = LuceneTestCase.NewDirectory();
-            DummySystem.@out.Println(dir.ToString());
+            JavaSystem.@out.Println(dir.ToString());
         }
     }
 

@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Document;
@@ -244,45 +243,45 @@ internal sealed class IndexingChain : Accountable
         // aborting on any exception from this method
         Sorter.PackableDocMap sortMap = MaybeSortSegment(state);
         int maxDoc = state.segmentInfo.MaxDoc();
-        long t0 = DummySystem.NanoTime();
+        long t0 = JavaSystem.NanoTime();
         WriteNorms(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write norms");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to write norms");
         }
 
         SegmentReadState readState = new SegmentReadState(state.directory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT, state.segmentSuffix);
-        t0 = DummySystem.NanoTime();
+        t0 = JavaSystem.NanoTime();
         WriteDocValues(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write docValues");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to write docValues");
         }
 
-        t0 = DummySystem.NanoTime();
+        t0 = JavaSystem.NanoTime();
         WritePoints(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write points");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to write points");
         }
 
-        t0 = DummySystem.NanoTime();
+        t0 = JavaSystem.NanoTime();
         vectorValuesConsumer.Flush(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write vectors");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to write vectors");
         }
 
         // it's possible all docs hit non-aborting exceptions...
-        t0 = DummySystem.NanoTime();
+        t0 = JavaSystem.NanoTime();
         storedFieldsConsumer.Finish(maxDoc);
         storedFieldsConsumer.Flush(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to finish stored fields");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to finish stored fields");
         }
 
-        t0 = DummySystem.NanoTime();
+        t0 = JavaSystem.NanoTime();
         Dictionary<string, TermsHashPerField> fieldsToFlush = new Dictionary<string, TermsHashPerField>();
         foreach (PerField outerPerField in fieldHash)
         {
@@ -320,18 +319,18 @@ internal sealed class IndexingChain : Accountable
 
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write postings and finish vectors");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to write postings and finish vectors");
         }
 
         // Important to save after asking consumer to flush so
         // consumer can alter the FieldInfo* if necessary.  EG,
         // FreqProxTermsWriter does this with
         // FieldInfo.storePayload.
-        t0 = DummySystem.NanoTime();
+        t0 = JavaSystem.NanoTime();
         indexWriterConfig.GetCodec().FieldInfosFormat().Write(state.directory, state.segmentInfo, "", state.fieldInfos, IOContext.DEFAULT);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write fieldInfos");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to write fieldInfos");
         }
 
         return sortMap;
@@ -523,7 +522,7 @@ internal sealed class IndexingChain : Accountable
         }
         finally
         {
-            DummyArrays.Fill(fieldHash, null);
+            Arrays.Fill(fieldHash, null);
         }
     }
 
@@ -2181,7 +2180,7 @@ internal sealed class IndexingChain : Accountable
                         {
                             BytesRef bigTerm = invertState.termAttribute.GetBytesRef();
                             byte[] prefix = ArrayUtil.CopyOfSubArray(bigTerm.bytes, bigTerm.offset, bigTerm.offset + 30);
-                            string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose UTF8 encoding is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped.  Please correct the analyzer to not produce such terms.  The " + "prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...', original message: " + e.GetMessage();
+                            string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose UTF8 encoding is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped.  Please correct the analyzer to not produce such terms.  The " + "prefix of the first immense term is: '" + Arrays.ToString(prefix) + "...', original message: " + e.GetMessage();
                             if (infoStream.IsEnabled("IW"))
                             {
                                 infoStream.Message("IW", "ERROR: " + msg);
@@ -2259,7 +2258,7 @@ internal sealed class IndexingChain : Accountable
             catch (MaxBytesLengthExceededException e)
             {
                 byte[] prefix = ArrayUtil.CopyOfSubArray(binaryValue.bytes, binaryValue.offset, binaryValue.offset + 30);
-                string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose length is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped. The prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...'";
+                string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose length is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped. The prefix of the first immense term is: '" + Arrays.ToString(prefix) + "...'";
                 if (infoStream.IsEnabled("IW"))
                 {
                     infoStream.Message("IW", "ERROR: " + msg);

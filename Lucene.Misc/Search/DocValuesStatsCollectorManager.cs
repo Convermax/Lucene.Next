@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 
 namespace Lucene.Misc.Search;

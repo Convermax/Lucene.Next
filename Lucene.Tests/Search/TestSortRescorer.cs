@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -143,7 +142,7 @@ public class TestSortRescorer : LuceneTestCase
         }
 
         int reverseInt = reverse ? -1 : 1;
-        DummyArrays.Sort(expected, new AnonymousIComparer(reverseInt, r, idToNum));
+        Arrays.Sort(expected, new AnonymousIComparer(reverseInt, r, idToNum));
         int[] rescored = hits2.scoreDocs.Select(d => d.doc).ToArray();
         AssertArrayEquals(expected, rescored);
         r.Dispose();

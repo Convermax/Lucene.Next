@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Store;
 
 namespace Lucene.Tests.Util;
@@ -22,7 +21,7 @@ internal sealed class AssertDirectoryClosed : IDisposable
         {
             if (failureMarker.WasSuccessful() && dir.IsOpen())
             {
-                DummyAssert.Fail(MSG_PREFIX + dir);
+                JUnitAssert.Fail(MSG_PREFIX + dir);
             }
         }
         finally

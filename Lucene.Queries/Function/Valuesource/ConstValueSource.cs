@@ -1,7 +1,5 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Queries.Function.Docvalues;
-using Number = System.DummyNumber;
 
 namespace Lucene.Queries.Function.Valuesource;
 

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
@@ -96,7 +94,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
             }
             catch (Exception ex)
             {
-                ex.PrintStackTrace(DummySystem.@out);
+                ex.PrintStackTrace(JavaSystem.@out);
                 this.failure = ex;
                 throw new Exception(nameof(Exception), ex);
             }

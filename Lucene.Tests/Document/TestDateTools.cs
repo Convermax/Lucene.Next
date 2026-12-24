@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Util;
 using CultureInfo = System.Globalization.CultureInfo;
 
@@ -38,7 +36,7 @@ public class TestDateTools : LuceneTestCase
     {
         long time = DateTools.StringToTime("197001010000");
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new J2N.GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
+        Calendar cal = new GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
         cal.Clear();
         cal.Set(1970, 0, 1, 0, 0, 0); // hour, minute, second
         cal[Calendar.MILLISECOND] = 0;
@@ -101,7 +99,7 @@ public class TestDateTools : LuceneTestCase
     public virtual void TestRound()
     {
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new J2N.GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
+        Calendar cal = new GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
         cal.Clear();
         cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.MILLISECOND] = 333;

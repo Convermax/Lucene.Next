@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -119,7 +118,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: onInit");
+                JavaSystem.@out.Println("TEST: onInit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -132,7 +131,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: onCommit");
+                JavaSystem.@out.Println("TEST: onCommit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -233,7 +232,7 @@ public class TestDeletionPolicy : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         ExpirationTimeDeletionPolicy policy = (ExpirationTimeDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         Dictionary<string, string> commitData = new Dictionary<string, string>();
-        commitData.Put("commitTime", DummySystem.NanoTime().ToString());
+        commitData.Put("commitTime", JavaSystem.NanoTime().ToString());
         writer.SetLiveCommitData(commitData.EntrySet());
         writer.Commit();
         writer.Dispose();
@@ -243,7 +242,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             // Record last time when writer performed deletes of
             // past commits
-            lastDeleteTime = DummySystem.NanoTime();
+            lastDeleteTime = JavaSystem.NanoTime();
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy);
             conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
             writer = new Lucene.Index.IndexWriter(dir, conf);
@@ -254,7 +253,7 @@ public class TestDeletionPolicy : LuceneTestCase
             }
 
             commitData = new Dictionary<string, string>();
-            commitData.Put("commitTime", DummySystem.NanoTime().ToString());
+            commitData.Put("commitTime", JavaSystem.NanoTime().ToString());
             writer.SetLiveCommitData(commitData.EntrySet());
             writer.Commit();
             writer.Dispose();
@@ -308,7 +307,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: cycle pass=" + pass);
+                JavaSystem.@out.Println("TEST: cycle pass=" + pass);
             }
 
             bool useCompoundFile = (pass % 2) != 0;
@@ -336,7 +335,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: open writer for forceMerge");
+                    JavaSystem.@out.Println("TEST: open writer for forceMerge");
                 }
 
                 writer = new Lucene.Index.IndexWriter(dir, conf);

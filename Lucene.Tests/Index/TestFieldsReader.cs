@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -110,7 +108,7 @@ public class TestFieldsReader : LuceneTestCase
             }
         }
 
-        protected override void ReadInternal(Special.ByteBuffer b)
+        protected override void ReadInternal(ByteBuffer b)
         {
             SimOutage();
             @delegate.Seek(GetFilePointer());

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -80,14 +78,14 @@ public class TestConjunctions : LuceneTestCase
         IOUtils.Dispose(r, w, dir);
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<TestCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<TestCollector, JavaVoid>
     {
         public TestCollector NewCollector()
         {
             return new TestCollector();
         }
 
-        public DummyVoid Reduce(ICollection<TestCollector> collectors)
+        public JavaVoid Reduce(ICollection<TestCollector> collectors)
         {
             foreach (TestCollector collector in collectors)
             {

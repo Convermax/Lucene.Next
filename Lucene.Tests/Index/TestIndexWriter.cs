@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Codecs;
@@ -120,9 +118,9 @@ public class TestIndexWriter : LuceneTestCase
         string[] startFiles = dir.ListAll();
         new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))).Rollback();
         string[] endFiles = dir.ListAll();
-        DummyArrays.Sort(startFiles);
-        DummyArrays.Sort(endFiles);
-        if (!DummyArrays.Equals(startFiles, endFiles))
+        Arrays.Sort(startFiles);
+        Arrays.Sort(endFiles);
+        if (!Arrays.Equals(startFiles, endFiles))
         {
             Fail(message + ": before delete:\n    " + String.Join("\n    ", startFiles) + "\n  after delete:\n    " + String.Join("\n    ", endFiles));
         }
@@ -421,7 +419,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Commit();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: now add empty doc");
+            JavaSystem.@out.Println("\nTEST: now add empty doc");
         }
 
         writer.AddDocument(new Lucene.Document.Document());
@@ -482,7 +480,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + i);
+                JavaSystem.@out.Println("TEST: iter=" + i);
             }
 
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
@@ -662,7 +660,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         internal readonly CharTermAttribute termAtt;
         internal readonly PositionIncrementAttribute posIncrAtt;
-        internal readonly IEnumerator<string> terms = DummyArrays.AsList("a", "b", "c").GetEnumerator();
+        internal readonly IEnumerator<string> terms = Arrays.AsList("a", "b", "c").GetEnumerator();
         internal bool first = true;
 
         public AnonymousTokenStream()
@@ -1037,7 +1035,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             try
             {
-                log.Println("index files: " + DummyArrays.ToString(dir.ListAll()));
+                log.Println("index files: " + Arrays.ToString(dir.ListAll()));
             }
             catch (System.IO.IOException ioe)
             {
@@ -1334,12 +1332,12 @@ public class TestIndexWriter : LuceneTestCase
         int extraFileCount = files.Length - origFiles.Length;
         if (extraFileCount == 1)
         {
-            AssertTrue(DummyArrays.AsList(files).Contains(IndexWriter.WRITE_LOCK_NAME));
+            AssertTrue(Arrays.AsList(files).Contains(IndexWriter.WRITE_LOCK_NAME));
         }
         else
         {
-            DummyArrays.Sort(origFiles);
-            DummyArrays.Sort(files);
+            Arrays.Sort(origFiles);
+            Arrays.Sort(files);
             AssertArrayEquals(origFiles, files);
         }
 
@@ -1357,7 +1355,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (IndexWriter.WRITE_LOCK_NAME.Equals(file) || file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
             {
-                if (file.LastIndexOf('.') < 0 || !DummyArrays.AsList("fdm", "fdt", "tvm", "tvd", "tmp").Contains(file.Substring(file.LastIndexOf('.') + 1)))
+                if (file.LastIndexOf('.') < 0 || !Arrays.AsList("fdm", "fdt", "tvm", "tvd", "tmp").Contains(file.Substring(file.LastIndexOf('.') + 1)))
                 {
                     ++computedExtraFileCount;
                 }
@@ -1477,7 +1475,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, new StringSplitAnalyzer());
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
-        DummyArrays.Fill(chars, 'x');
+        Arrays.Fill(chars, 'x');
         Lucene.Document.Document hugeDoc = new Lucene.Document.Document();
         string bigTerm = new string(chars);
         // This contents produces a too-long term:
@@ -1644,7 +1642,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     Lucene.Document.Document subdoc = new Lucene.Document.Document();
                     subdoc.Add(new StringField("id", "" + i, Field.Store.NO));
-                    w.AddDocuments(DummyArrays.AsList(subdoc));
+                    w.AddDocuments(Arrays.AsList(subdoc));
                 }
 
                 w.Commit();
@@ -1653,7 +1651,7 @@ public class TestIndexWriter : LuceneTestCase
                 AssertFalse(si.AsList()[0].info.GetHasBlocks());
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", "XXX", Field.Store.NO));
-                w.AddDocuments(DummyArrays.AsList(doc, doc));
+                w.AddDocuments(Arrays.AsList(doc, doc));
                 w.Commit();
                 si = w.CloneSegmentInfos();
                 AssertEquals(2, si.Count());
@@ -2267,7 +2265,7 @@ public class TestIndexWriter : LuceneTestCase
             return new AnonymousIEnumerator1<T>(this, docIter);
         }
 
-        private sealed class AnonymousIEnumerator1<T> : Java2CSAdapterIterator<T>
+        private sealed class AnonymousIEnumerator1<T> : JavaIteratorAdapter<T>
         {
             internal int count = 0;
             public override bool HasNext()
@@ -2332,7 +2330,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: i=" + i);
+                JavaSystem.@out.Println("\nTEST: i=" + i);
             }
 
             try
@@ -2358,7 +2356,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  at close: " + DummyArrays.ToString(dir.ListAll()));
+                JavaSystem.@out.Println("  at close: " + Arrays.ToString(dir.ListAll()));
             }
 
             if (mode != 0)
@@ -2924,7 +2922,7 @@ public class TestIndexWriter : LuceneTestCase
             d.Add(new NumericDocValuesField("nvd", 1));
             w.UpdateDocument(new Term("id", "1"), d);
             w.Commit();
-            HashSet<string> files = new HashSet<string>(DummyArrays.AsList(dir.ListAll()));
+            HashSet<string> files = new HashSet<string>(Arrays.AsList(dir.ListAll()));
             int numIters = 10 + Random().NextInt(50);
             for (int i = 0; i < numIters; i++)
             {
@@ -2945,7 +2943,7 @@ public class TestIndexWriter : LuceneTestCase
                 }
 
                 w.PrepareCommit();
-                IList<string> newFiles = new List<string>(DummyArrays.AsList(dir.ListAll()));
+                IList<string> newFiles = new List<string>(Arrays.AsList(dir.ListAll()));
                 newFiles.RemoveAll(files);
                 string randomFile = RandomPicks.RandomFrom(Random(), newFiles);
                 toClose.Add(dir.OpenInput(randomFile, IOContext.DEFAULT));
@@ -3517,8 +3515,8 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("soft_delete"));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(null, new Lucene.Document.Document(), new NumericDocValuesField("soft_delete", 1))));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(new Term("id", "1"), new Lucene.Document.Document())));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, DummyArrays.AsList(new Lucene.Document.Document()), new NumericDocValuesField("soft_delete", 1))));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(new Term("id", "1"), DummyArrays.AsList(new Lucene.Document.Document()))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, Arrays.AsList(new Lucene.Document.Document()), new NumericDocValuesField("soft_delete", 1))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(new Term("id", "1"), Arrays.AsList(new Lucene.Document.Document()))));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
@@ -3625,16 +3623,16 @@ public class TestIndexWriter : LuceneTestCase
                             {
                                 if (Random().NextBoolean())
                                 {
-                                    writer.UpdateDocuments(new Term("id", id), DummyArrays.AsList(doc, doc));
+                                    writer.UpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc));
                                 }
                                 else
                                 {
-                                    writer.UpdateDocuments(new TermQuery(new Term("id", id)), DummyArrays.AsList(doc, doc));
+                                    writer.UpdateDocuments(new TermQuery(new Term("id", id)), Arrays.AsList(doc, doc));
                                 }
                             }
                             else
                             {
-                                writer.SoftUpdateDocuments(new Term("id", id), DummyArrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
+                                writer.SoftUpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
                             }
                         }
                         else
@@ -3905,7 +3903,7 @@ public class TestIndexWriter : LuceneTestCase
         Predicate<string> filter = ((file) => file.StartsWith("segments") == false && file.Equals("write.lock") == false);
         // remove segment files we don't know if we have committed and what is kept around
         HashSet<string> segFiles = new HashSet<string>(writer.CloneSegmentInfos().Files(true)).Stream().Filter(filter).Collect(Collectors.ToSet<string>());
-        HashSet<string> dirFiles = DummyArrays.Stream(writer.GetDirectory().ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Filter(filter).Collect(Collectors.ToSet<string>());
+        HashSet<string> dirFiles = Arrays.Stream(writer.GetDirectory().ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Filter(filter).Collect(Collectors.ToSet<string>());
         AssertEquals(segFiles.Count, dirFiles.Count);
     }
 
@@ -4299,7 +4297,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         AtomicBoolean stopped = new AtomicBoolean();
-        Special.Semaphore indexedDocs = new Special.Semaphore(0);
+        Support.Semaphore indexedDocs = new Support.Semaphore(0);
         ThreadWrapper indexer = new ThreadWrapper((() =>
         {
             while (stopped.Get() == false)
@@ -4438,7 +4436,7 @@ public class TestIndexWriter : LuceneTestCase
         using (SearcherManager sm = new SearcherManager(writer, new SearcherFactory()))
         {
             var value = 10 + Random().NextInt(1000);
-            Special.Semaphore numOperations = new Special.Semaphore(value);
+            Support.Semaphore numOperations = new Support.Semaphore(value);
             bool singleDoc = Random().NextBoolean();
             ThreadWrapper[] threads = new ThreadWrapper[1 + Random().NextInt(4)];
             CountDownLatch latch = new CountDownLatch(threads.Length);
@@ -4525,7 +4523,7 @@ public class TestIndexWriter : LuceneTestCase
         using (SearcherManager sm = new SearcherManager(writer, new SearcherFactory()))
         {
             int value = 10 + Random().NextInt(1000);
-            Special.Semaphore numOperations = new Special.Semaphore(value);
+            Support.Semaphore numOperations = new Support.Semaphore(value);
             bool singleDoc = Random().NextBoolean();
             ThreadWrapper[] threads = new ThreadWrapper[1 + Random().NextInt(4)];
             CountDownLatch latch = new CountDownLatch(threads.Length);
@@ -5144,11 +5142,11 @@ public class TestIndexWriter : LuceneTestCase
                     child2.Add(new StringField("id", Convert.ToString(1), Field.Store.YES));
                     Lucene.Document.Document parent = new Lucene.Document.Document();
                     parent.Add(new StringField("id", Convert.ToString(1), Field.Store.YES));
-                    writer.AddDocuments(DummyArrays.AsList(child1, child2, parent));
+                    writer.AddDocuments(Arrays.AsList(child1, child2, parent));
                     writer.Flush();
                     if (Random().NextBoolean())
                     {
-                        writer.AddDocuments(DummyArrays.AsList(child1, child2, parent));
+                        writer.AddDocuments(Arrays.AsList(child1, child2, parent));
                     }
                 }
                 else

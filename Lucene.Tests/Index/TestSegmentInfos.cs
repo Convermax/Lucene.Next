@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Store;
@@ -182,7 +181,7 @@ public class TestSegmentInfos : LuceneTestCase
                         CodecUtil.ChecksumEntireFile(@in);
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("TEST: Altering the file did not update the checksum, aborting...");
+                            JavaSystem.@out.Println("TEST: Altering the file did not update the checksum, aborting...");
                         }
 
                         return;
@@ -201,7 +200,7 @@ public class TestSegmentInfos : LuceneTestCase
         }
 
         AssertTrue("No segments file found", corrupt);
-        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
         dir.Dispose();
         corruptDir.Dispose();
     }
@@ -235,10 +234,10 @@ public class TestSegmentInfos : LuceneTestCase
             AssertEquals(1, (int)BitUtil.VH_BE_INT.Get(bytes, pos));
             BitUtil.VH_BE_INT.Set(bytes, pos, int.MaxValue);
 
-            ChecksumIndexInput corrupt = new BufferedChecksumIndexInput(new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(Special.ByteBuffer.Wrap(bytes))), "corrupt"));
+            ChecksumIndexInput corrupt = new BufferedChecksumIndexInput(new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(ByteBuffer.Wrap(bytes))), "corrupt"));
             Lucene.Index.CorruptIndexException e = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), () => SegmentInfos.ReadCommit(dir, corrupt, sis.GetGeneration()));
             // The checksum failure is thrown, with the delta count check suppressed.
-            AssertTrue(DummyArrays.Stream(e.GetSuppressed()).AnyMatch(t => t.GetMessage().Contains("doc-values overlay delta count")));
+            AssertTrue(Arrays.Stream(e.GetSuppressed()).AnyMatch(t => t.GetMessage().Contains("doc-values overlay delta count")));
         }
     }
 

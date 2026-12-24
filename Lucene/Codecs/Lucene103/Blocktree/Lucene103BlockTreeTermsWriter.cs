@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -709,7 +708,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         private void PushTerm(BytesRef text)
         {
             // Find common prefix between last term and current term:
-            int prefixLength = DummyArrays.Mismatch(lastTerm.Bytes(), 0, lastTerm.Length(), text.bytes, text.offset, text.offset + text.length);
+            int prefixLength = Arrays.Mismatch(lastTerm.Bytes(), 0, lastTerm.Length(), text.bytes, text.offset, text.offset + text.length);
             if (prefixLength == -1)
             {
                 // Only happens for the first term, if it is empty
@@ -754,7 +753,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             if (numTerms > 0)
             {
                 // if (DEBUG) System.out.println("BTTW: finish prefixStarts=" +
-                // DummyArrays.toString(prefixStarts));
+                // Arrays.toString(prefixStarts));
                 // Add empty term to force closing of all final blocks:
                 PushTerm(new BytesRef());
                 // TODO: if pending.size() is already 1 with a non-zero prefix length

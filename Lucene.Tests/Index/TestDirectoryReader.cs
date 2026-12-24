@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -448,10 +447,10 @@ public class TestDirectoryReader : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(dirFile);
         // we will hit NoSuchFileException in MDW since we nuked it!
         dir.SetCheckIndexOnClose(false);
-        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
         IOUtils.Rm(dirFile);
         // Make sure we still get a CorruptIndexException (not NPE):
-        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 

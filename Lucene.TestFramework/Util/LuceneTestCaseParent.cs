@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Codecs.Bitvectors;
@@ -23,7 +21,7 @@ using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Util;
 
-public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
+public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 {
     private static readonly TestRuleMarkFailure defaultSuiteFailureMarker = new TestRuleMarkFailure();
     private static readonly FieldToType defaultFieldToType = new FieldToType();
@@ -131,17 +129,17 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// True if and only if tests are run in verbose mode. If this flag is false tests are not expected
     /// to print any messages. Enforced with {@link TestRuleLimitSysouts}.
     /// </summary>
-    public static readonly bool VERBOSE = DummySystem.SystemPropertyAsBoolean("tests.verbose", false);
+    public static readonly bool VERBOSE = JavaSystem.SystemPropertyAsBoolean("tests.verbose", false);
     /// <summary>
     /// Enables or disables dumping of {@link InfoStream} messages.
     /// </summary>
-    public static readonly bool INFOSTREAM = DummySystem.SystemPropertyAsBoolean("tests.infostream", VERBOSE);
+    public static readonly bool INFOSTREAM = JavaSystem.SystemPropertyAsBoolean("tests.infostream", VERBOSE);
     /// <summary>
     /// True if {@code tests.asserts} is enabled (either explicitly via the build option or, if not
     /// present, by the default assertion status on this class).
     /// </summary>
     // The asserts themselves hang on the switch Lucene.Asserts, see Asserts.
-    public static readonly bool TEST_ASSERTS_ENABLED = DummySystem.SystemPropertyAsBoolean("tests.asserts", true);
+    public static readonly bool TEST_ASSERTS_ENABLED = JavaSystem.SystemPropertyAsBoolean("tests.asserts", true);
     /// <summary>
     /// The default (embedded resource) lines file.
     /// </summary>
@@ -155,39 +153,39 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// <summary>
     /// Gets the codec to run tests with.
     /// </summary>
-    public static readonly string TEST_CODEC = DummySystem.GetProperty("tests.codec", "random");
+    public static readonly string TEST_CODEC = JavaSystem.GetProperty("tests.codec", "random");
     /// <summary>
     /// Gets the postingsFormat to run tests with.
     /// </summary>
-    public static readonly string TEST_POSTINGSFORMAT = DummySystem.GetProperty("tests.postingsformat", "random");
+    public static readonly string TEST_POSTINGSFORMAT = JavaSystem.GetProperty("tests.postingsformat", "random");
     /// <summary>
     /// Gets the docValuesFormat to run tests with
     /// </summary>
-    public static readonly string TEST_DOCVALUESFORMAT = DummySystem.GetProperty("tests.docvaluesformat", "random");
+    public static readonly string TEST_DOCVALUESFORMAT = JavaSystem.GetProperty("tests.docvaluesformat", "random");
     /// <summary>
     /// Gets the directory to run tests with
     /// </summary>
-    public static readonly string TEST_DIRECTORY = DummySystem.GetProperty("tests.directory", "random");
+    public static readonly string TEST_DIRECTORY = JavaSystem.GetProperty("tests.directory", "random");
     /// <summary>
     /// The line file used in tests (by {@link LineFileDocs}).
     /// </summary>
-    public static readonly string TEST_LINE_DOCS_FILE = DummySystem.GetProperty("tests.linedocsfile", DEFAULT_LINE_DOCS_FILE);
+    public static readonly string TEST_LINE_DOCS_FILE = JavaSystem.GetProperty("tests.linedocsfile", DEFAULT_LINE_DOCS_FILE);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.Nightly} tests should run.
     /// </summary>
-    public static readonly bool TEST_NIGHTLY = DummySystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, typeof(LuceneTestCase.NightlyAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
+    public static readonly bool TEST_NIGHTLY = JavaSystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, typeof(LuceneTestCase.NightlyAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.Weekly} tests should run.
     /// </summary>
-    public static readonly bool TEST_WEEKLY = DummySystem.SystemPropertyAsBoolean(SYSPROP_WEEKLY, typeof(LuceneTestCase.WeeklyAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
+    public static readonly bool TEST_WEEKLY = JavaSystem.SystemPropertyAsBoolean(SYSPROP_WEEKLY, typeof(LuceneTestCase.WeeklyAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.Monster} tests should run.
     /// </summary>
-    public static readonly bool TEST_MONSTER = DummySystem.SystemPropertyAsBoolean(SYSPROP_MONSTER, typeof(LuceneTestCase.MonsterAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
+    public static readonly bool TEST_MONSTER = JavaSystem.SystemPropertyAsBoolean(SYSPROP_MONSTER, typeof(LuceneTestCase.MonsterAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.AwaitsFix} tests should run.
     /// </summary>
-    public static readonly bool TEST_AWAITSFIX = DummySystem.SystemPropertyAsBoolean(SYSPROP_AWAITSFIX, typeof(LuceneTestCase.AwaitsFixAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
+    public static readonly bool TEST_AWAITSFIX = JavaSystem.SystemPropertyAsBoolean(SYSPROP_AWAITSFIX, typeof(LuceneTestCase.AwaitsFixAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Throttling, see {@link MockDirectoryWrapper#setThrottling(MockDirectoryWrapper.Throttling)}.
     /// </summary>
@@ -196,7 +194,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// A random multiplier which you should use when writing random tests: multiply it by the number
     /// of iterations to scale your tests (for nightly builds).
     /// </summary>
-    public static readonly int RANDOM_MULTIPLIER = DummySystem.SystemPropertyAsInt("tests.multiplier", DefaultRandomMultiplier());
+    public static readonly int RANDOM_MULTIPLIER = JavaSystem.SystemPropertyAsInt("tests.multiplier", DefaultRandomMultiplier());
     /// <summary>
     /// Compute the default value of the random multiplier (based on {@link #TEST_NIGHTLY}).
     /// </summary>
@@ -212,9 +210,9 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     static LuceneTestCaseParent()
     {
         bool defaultValue = false;
-        foreach (string property in DummyArrays.AsList("tests.leaveTemporary", "tests.leavetemporary", "tests.leavetmpdir"))
+        foreach (string property in Arrays.AsList("tests.leaveTemporary", "tests.leavetemporary", "tests.leavetmpdir"))
         {
-            defaultValue |= DummySystem.SystemPropertyAsBoolean(property, false);
+            defaultValue |= JavaSystem.SystemPropertyAsBoolean(property, false);
         }
 
         LEAVE_TEMPORARY = defaultValue;
@@ -225,7 +223,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// <summary>
     /// Filesystem-based {@link Directory} implementations.
     /// </summary>
-    protected static readonly IList<string> FS_DIRECTORIES = DummyArrays.AsList("NIOFSDirectory", "MMapDirectory");
+    protected static readonly IList<string> FS_DIRECTORIES = Arrays.AsList("NIOFSDirectory", "MMapDirectory");
     /// <summary>
     /// All {@link Directory} implementations.
     /// </summary>
@@ -349,7 +347,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         return IOUtils.RequireResourceNonNull(this.GetType().GetResourceAsStream(name), name);
     }
 
-    // these hide the deprecated DummyAssert.assertThat method
+    // these hide the deprecated JUnitAssert.assertThat method
     public static void AssertThat<T, U>(T actual, Matcher<U> matcher) where T : U
     {
         MatcherAssert.AssertThat(actual, matcher);
@@ -1296,7 +1294,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// </summary>
     public static IList<string> GetJvmForkArguments()
     {
-        string forkArgsFile = DummySystem.GetProperty("tests.jvmForkArgsFile");
+        string forkArgsFile = JavaSystem.GetProperty("tests.jvmForkArgsFile");
         System.IO.DirectoryInfo forkArgsPath;
         if (forkArgsFile == null || !Files.IsRegularFile(forkArgsPath = new System.IO.DirectoryInfo(forkArgsFile)))
         {
@@ -1400,7 +1398,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     [SafeVarargs]
     public static HashSet<T> AsSet<T>(params T[] args)
     {
-        return new HashSet<T>(DummyArrays.AsList(args));
+        return new HashSet<T>(Arrays.AsList(args));
     }
 
     /// <summary>
@@ -1434,7 +1432,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     /// <remarks>@see#dumpIterator(String, Iterator, PrintStream)</remarks>
     public static void DumpArray(string label, object[] objs, System.IO.Stream stream)
     {
-        IEnumerator<object> iter = (null == objs) ? null : DummyArrays.AsList(objs).GetEnumerator();
+        IEnumerator<object> iter = (null == objs) ? null : Arrays.AsList(objs).GetEnumerator();
         DumpIterator(label, iter, stream);
     }
 
@@ -1833,7 +1831,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
             // that when there are separate instances of
             // IndexWriter created we see "IW 0", "IW 1", "IW 2",
             // ... instead of just always "IW 0":
-            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(DummySystem.@out));
+            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.@out));
         }
 
         if (Rarely(r))
@@ -2238,8 +2236,8 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
             // its possible to be empty, if we "change" a value to what it had before.
             if (diff.Length > 0)
             {
-                DummySystem.@out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
-                DummySystem.@out.Println(diff);
+                JavaSystem.@out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
+                JavaSystem.@out.Println(diff);
             }
         }
     }
@@ -2477,7 +2475,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     private static Lucene.Store.Directory NewFileSwitchDirectory(Random random, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2)
     {
-        IList<string> fileExtensions = DummyArrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
+        IList<string> fileExtensions = Arrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
         Collections.Shuffle(fileExtensions, random);
         fileExtensions = fileExtensions.SubList(0, 1 + random.NextInt(fileExtensions.Count));
         return new FileSwitchDirectory(new HashSet<string>(fileExtensions), dir1, dir2, true);
@@ -2624,7 +2622,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                     // will create no FC insanity in atomic case, as ParallelLeafReader has own cache key:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
+                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
                     }
 
                     r = (r is LeafReader) ? new ParallelLeafReader((LeafReader)(r)) : new ParallelCompositeReader((CompositeReader)(r));
@@ -2644,7 +2642,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                         // will create no FC insanity as ParallelLeafReader has own cache key:
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
+                            JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
                         }
 
                         r = new ParallelLeafReader(new FieldFilterLeafReader(ar, fields, false), new FieldFilterLeafReader(ar, fields, true));
@@ -2657,7 +2655,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                     // along our reader:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
+                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
                     }
 
                     if (r is LeafReader)
@@ -2673,7 +2671,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                 case 3:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
+                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
                     }
 
                     if (r is LeafReader)
@@ -2693,7 +2691,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                 case 4:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
+                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
                     }
 
                     if (r is CodecReader)
@@ -2727,7 +2725,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("wrapReader wrapped: " + r);
+            JavaSystem.@out.Println("wrapReader wrapped: " + r);
         }
 
         return r;
@@ -2959,7 +2957,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
                 ex = sharedExecutor.Get();
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("NOTE: newSearcher using shared ExecutorService");
+                    JavaSystem.@out.Println("NOTE: newSearcher using shared ExecutorService");
                 }
             }
 

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Fst;
 
 public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>

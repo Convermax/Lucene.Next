@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -27,8 +26,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// </summary>
     public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost) : base(matchCost)
     {
-        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) => (DocIdSetIterator)p.postings)).ToList());
-        ImpactsSource impactsSource = MergeImpacts(DummyArrays.Stream(postings).Map(((p) => p.impacts)).ToArray());
+        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map(((p) => (DocIdSetIterator)p.postings)).ToList());
+        ImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map(((p) => p.impacts)).ToArray());
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
         if (scoreMode == ScoreMode.TOP_SCORES)
         {

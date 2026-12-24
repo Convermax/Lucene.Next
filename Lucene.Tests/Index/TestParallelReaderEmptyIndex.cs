@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -51,7 +50,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: make 1st writer");
+                JavaSystem.@out.Println("\nTEST: make 1st writer");
             }
 
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -70,7 +69,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             Lucene.Index.IndexWriterConfig dontMergeConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: make 2nd writer");
+                JavaSystem.@out.Println("\nTEST: make 2nd writer");
             }
 
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(rd1, dontMergeConfig);

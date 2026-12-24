@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
@@ -430,7 +429,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         }
 
         int[] fieldNums = fieldNumsSet.ToArray();
-        DummyArrays.Sort(fieldNums);
+        Arrays.Sort(fieldNums);
         int numDistinctFields = fieldNums.Length;
         if (Asserts.Enabled && !(numDistinctFields > 0))
             throw new InvalidOperationException("numDistinctFields>0");
@@ -460,7 +459,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         {
             foreach (FieldData fd in dd.fields)
             {
-                int fieldNumIndex = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
+                int fieldNumIndex = Arrays.BinarySearch(fieldNums, fd.fieldNum);
                 if (Asserts.Enabled && !(fieldNumIndex >= 0))
                     throw new InvalidOperationException("fieldNumIndex>=0");
                 writer.Add(fieldNumIndex);
@@ -477,12 +476,12 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         // check if fields always have the same flags
         bool nonChangingFlags = true;
         int[] fieldFlags = new int[fieldNums.Length];
-        DummyArrays.Fill(fieldFlags, -1);
+        Arrays.Fill(fieldFlags, -1);
         foreach (DocData dd in pendingDocs)
         {
             foreach (FieldData fd in dd.fields)
             {
-                int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
+                int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
                 if (Asserts.Enabled && !(fieldNumOff >= 0))
                     throw new InvalidOperationException("fieldNumOff>=0");
                 if (fieldFlags[fieldNumOff] == -1)
@@ -652,7 +651,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
                 hasOffsets |= fd.hasOffsets;
                 if (fd.hasOffsets && fd.hasPositions)
                 {
-                    int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
+                    int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
                     int pos = 0;
                     for (int i = 0; i < fd.numTerms; ++i)
                     {
@@ -692,7 +691,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             {
                 if ((fd.flags & OFFSETS) != 0)
                 {
-                    int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
+                    int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
                     float cpt = charsPerTerm[fieldNumOff];
                     int pos = 0;
                     for (int i = 0; i < fd.numTerms; ++i)
@@ -866,7 +865,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         bool v = true;
         try
         {
-            v = bool.Parse(DummySystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
+            v = bool.Parse(JavaSystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
         catch (SecurityException _)
         {

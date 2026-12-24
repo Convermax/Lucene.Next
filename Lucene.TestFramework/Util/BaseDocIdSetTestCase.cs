@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -10,13 +9,13 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// <summary>
     /// Create a copy of the given {@link BitSet} which has <code>length</code> bits.
     /// </summary>
-    public abstract T CopyOf(System.BitSet bs, int length);
+    public abstract T CopyOf(JavaBitSet bs, int length);
     /// <summary>
     /// Test length=0.
     /// </summary>
     public virtual void TestNoBit()
     {
-        System.BitSet bs = new System.BitSet(1);
+        JavaBitSet bs = new JavaBitSet(1);
         T copy = CopyOf(bs, 1);
         AssertEquals(1, bs, copy);
     }
@@ -26,7 +25,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// </summary>
     public virtual void Test1Bit()
     {
-        System.BitSet bs = new System.BitSet(1);
+        JavaBitSet bs = new JavaBitSet(1);
         if (Random().NextBoolean())
         {
             bs.Set(0);
@@ -41,7 +40,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// </summary>
     public virtual void Test2Bits()
     {
-        System.BitSet bs = new System.BitSet(2);
+        JavaBitSet bs = new JavaBitSet(2);
         if (Random().NextBoolean())
         {
             bs.Set(0);
@@ -75,13 +74,13 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            System.BitSet scopedset = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
+            JavaBitSet scopedset = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
             T scopedcopy = CopyOf(scopedset, numBits);
             AssertEquals(numBits, scopedset, scopedcopy);
         }
 
         // test one doc
-        System.BitSet set = new System.BitSet(numBits);
+        JavaBitSet set = new JavaBitSet(numBits);
         // 0 first
         set.Set(0);
         T copy = CopyOf(set, numBits);
@@ -103,7 +102,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             }
 
             iterations++;
-            set = new System.BitSet(numBits);
+            set = new JavaBitSet(numBits);
             for (int d = random.NextInt(10); d < numBits; d += inc)
             {
                 set.Set(d);
@@ -126,7 +125,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             int pow = random.NextInt(20);
             int maxDoc = TestUtil.NextInt(random, 1, 1 << pow);
             int numDocs = TestUtil.NextInt(random, 0, Math.Min(maxDoc, 1 << TestUtil.NextInt(random, 0, pow)));
-            System.BitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(maxDoc, numDocs);
+            JavaBitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(maxDoc, numDocs);
             AssertRamBytesUsed(set, maxDoc);
         }
     }
@@ -135,7 +134,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// Assert that {@link DocIdSet#ramBytesUsed()} of a copy of the given {@link BitSet} matches its
     /// measured heap usage.
     /// </summary>
-    protected virtual void AssertRamBytesUsed(System.BitSet set, int length)
+    protected virtual void AssertRamBytesUsed(JavaBitSet set, int length)
     {
         DocIdSet copy = CopyOf(set, length);
         long actualBytes = RamBytesUsed(copy, length);
@@ -147,7 +146,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// Assert that the content of the {@link DocIdSet} is the same as the content of the {@link
     /// BitSet}.
     /// </summary>
-    public virtual void AssertEquals(int numBits, System.BitSet ds1, T ds2)
+    public virtual void AssertEquals(int numBits, JavaBitSet ds1, T ds2)
     {
         Random random = Random();
         // nextDoc
@@ -216,8 +215,8 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     private long RamBytesUsed(DocIdSet set, int length)
     {
         Dummy dummy = new Dummy();
-        dummy.o1 = CopyOf(new System.BitSet(length), length);
-        System.BitSet full = new System.BitSet(length);
+        dummy.o1 = CopyOf(new JavaBitSet(length), length);
+        JavaBitSet full = new JavaBitSet(length);
         full.Set(0, length);
         dummy.o2 = CopyOf(full, length);
         dummy.o3 = set;
@@ -243,7 +242,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            System.BitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
+            JavaBitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
             T copy = CopyOf(set, numBits);
             int from = TestUtil.NextInt(Random(), 0, numBits - 1);
             int to = TestUtil.NextInt(Random(), from, numBits + 5);
@@ -280,7 +279,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
     public virtual void TestIntoBitSetBoundChecks()
     {
-        System.BitSet set = new System.BitSet();
+        JavaBitSet set = new JavaBitSet();
         set.Set(20);
         set.Set(42);
         T copy = CopyOf(set, 256);

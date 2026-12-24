@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -66,7 +65,7 @@ public class TestSearch : LuceneTestCase
             @out.Println("Query: " + query.ToString("contents"));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: query=" + query);
+                JavaSystem.@out.Println("TEST: query=" + query);
             }
 
             hits = searcher.Search(query, 1000, sort).scoreDocs;

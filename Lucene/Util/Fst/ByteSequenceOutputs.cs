@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Fst;
 
 public sealed class ByteSequenceOutputs : Outputs<BytesRef>
@@ -21,7 +19,7 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
             throw new InvalidOperationException("output1!=null");
         if (Asserts.Enabled && !(output2 != null))
             throw new InvalidOperationException("output2!=null");
-        int mismatchPos = DummyArrays.Mismatch(output1.bytes, output1.offset, output1.offset + output1.length, output2.bytes, output2.offset, output2.offset + output2.length);
+        int mismatchPos = Arrays.Mismatch(output1.bytes, output1.offset, output1.offset + output1.length, output2.bytes, output2.offset, output2.offset + output2.length);
         if (mismatchPos == 0)
         {
             // no common prefix

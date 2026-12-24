@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Store;
 
@@ -309,7 +308,7 @@ internal sealed class DocIdsWriter
         // make ghost bits clear for FixedBitSet.
         if (longLen < scratchLongs.length)
         {
-            DummyArrays.Fill(scratchLongs.longs, longLen, scratchLongs.longs.Length, 0);
+            Arrays.Fill(scratchLongs.longs, longLen, scratchLongs.longs.Length, 0);
         }
 
         scratchLongs.length = longLen;

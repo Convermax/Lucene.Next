@@ -1,10 +1,5 @@
 using Lucene.Tests.Util;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -92,12 +87,12 @@ public class TestStressLockFactories : LuceneTestCase
         }
         catch (Exception e)
         {
-            DummySystem.err.Println("Server failed");
+            JavaSystem.err.Println("Server failed");
             int client = 0;
             foreach (Process p in processes)
             {
-                DummySystem.err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
-                DummySystem.err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
+                JavaSystem.err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
+                JavaSystem.err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
                 client++;
             }
 
@@ -131,9 +126,9 @@ public class TestStressLockFactories : LuceneTestCase
 
                 if (doFail)
                 {
-                    DummySystem.err.Println(reason);
-                    DummySystem.err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
-                    DummySystem.err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
+                    JavaSystem.err.Println(reason);
+                    JavaSystem.err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
+                    JavaSystem.err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
                     Fail(reason);
                 }
 

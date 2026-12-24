@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using static Lucene.Util.Packed.AbstractBlockPackedWriter;
 using static Lucene.Util.Packed.PackedInts;

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Search;
 
@@ -16,7 +15,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         byte[] bMin = InetAddressPoint.Encode(min);
         IPAddress max = NextInetaddress();
         byte[] bMax = InetAddressPoint.Encode(max);
-        if (DummyArrays.CompareUnsigned(bMin, 0, bMin.Length, bMax, 0, bMin.Length) > 0)
+        if (Arrays.CompareUnsigned(bMin, 0, bMin.Length, bMax, 0, bMin.Length) > 0)
         {
             return new IpRange(max, min);
         }
@@ -35,10 +34,10 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             case 0:
                 return NetworkingUtils.GetByAddress(b);
             case 1:
-                DummyArrays.Fill(b, (byte)(0xff));
+                Arrays.Fill(b, (byte)(0xff));
                 return NetworkingUtils.GetByAddress(b);
             case 2:
-                DummyArrays.Fill(b, (byte)(42));
+                Arrays.Fill(b, (byte)(42));
                 return NetworkingUtils.GetByAddress(b);
             default:
                 Random().NextBytes(b);
@@ -139,7 +138,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         {
             IPAddress v = (IPAddress)(val);
             byte[] e = InetAddressPoint.Encode(v);
-            if (DummyArrays.CompareUnsigned(min, 0, e.Length, e, 0, e.Length) < 0)
+            if (Arrays.CompareUnsigned(min, 0, e.Length, e, 0, e.Length) < 0)
             {
                 max = e;
                 maxAddress = v;
@@ -160,7 +159,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         {
             IPAddress v = (IPAddress)(val);
             byte[] e = InetAddressPoint.Encode(v);
-            if (DummyArrays.CompareUnsigned(max, 0, e.Length, e, 0, e.Length) > 0)
+            if (Arrays.CompareUnsigned(max, 0, e.Length, e, 0, e.Length) > 0)
             {
                 min = e;
                 minAddress = v;
@@ -175,25 +174,25 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         public override bool IsEqual(Range o)
         {
             IpRange other = (IpRange)(o);
-            return DummyArrays.Equals(min, other.min) && DummyArrays.Equals(max, other.max);
+            return Arrays.Equals(min, other.min) && Arrays.Equals(max, other.max);
         }
 
         protected override bool IsDisjoint(Range o)
         {
             IpRange other = (IpRange)(o);
-            return DummyArrays.CompareUnsigned(min, 0, min.Length, other.max, 0, min.Length) > 0 || DummyArrays.CompareUnsigned(max, 0, max.Length, other.min, 0, max.Length) < 0;
+            return Arrays.CompareUnsigned(min, 0, min.Length, other.max, 0, min.Length) > 0 || Arrays.CompareUnsigned(max, 0, max.Length, other.min, 0, max.Length) < 0;
         }
 
         protected override bool IsWithin(Range o)
         {
             IpRange other = (IpRange)(o);
-            return DummyArrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) >= 0 && DummyArrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) <= 0;
+            return Arrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) >= 0 && Arrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) <= 0;
         }
 
         protected override bool Contains(Range o)
         {
             IpRange other = (IpRange)(o);
-            return DummyArrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) <= 0 && DummyArrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) >= 0;
+            return Arrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) <= 0 && Arrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) >= 0;
         }
 
         public override string ToString()

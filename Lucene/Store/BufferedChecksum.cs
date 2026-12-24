@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -96,7 +94,7 @@ public class BufferedChecksum : Checksum
                 return;
         }
 
-        Special.LongBuffer b = Special.ByteBuffer.Wrap(buffer).Order(ByteOrder.LittleEndian).AsLongBuffer();
+        LongBuffer b = ByteBuffer.Wrap(buffer).Order(ByteOrder.LittleEndian).AsLongBuffer();
         int capacityInLong = buffer.Length / sizeof(long);
         while (len > 0)
         {

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -7,9 +6,8 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static System.MatcherAssert;
+using static Lucene.Support.MatcherAssert;
 using static Lucene.Index.IndexWriterConfig;
-using Number = System.DummyNumber;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;

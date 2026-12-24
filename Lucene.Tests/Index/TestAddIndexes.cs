@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Memory;
 using Lucene.Document;
@@ -324,7 +323,7 @@ public class TestAddIndexes : LuceneTestCase
         writer = NewWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(4).SetMergePolicy(NewLogMergePolicy(4)));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: now addIndexes");
+            JavaSystem.@out.Println("\nTEST: now addIndexes");
         }
 
         writer.AddIndexes(aux, new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(aux)));
@@ -539,7 +538,7 @@ public class TestAddIndexes : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("No. of addIndexes merges returned by MergePolicy: " + mergeSpec.merges.Count);
+                JavaSystem.@out.Println("No. of addIndexes merges returned by MergePolicy: " + mergeSpec.merges.Count);
             }
 
             return mergeSpec;
@@ -610,7 +609,7 @@ public class TestAddIndexes : LuceneTestCase
             this.mergesToDo = mergesToDo;
             if (VERBOSE)
             {
-                DummySystem.@out.Println("PartialMergeScheduler configured to mark all merges as failed, " + "after triggering [" + mergesToDo + "] merges.");
+                JavaSystem.@out.Println("PartialMergeScheduler configured to mark all merges as failed, " + "after triggering [" + mergesToDo + "] merges.");
             }
         }
 
@@ -976,7 +975,7 @@ public class TestAddIndexes : LuceneTestCase
 
         internal override void Handle(Exception t)
         {
-            t.PrintStackTrace(DummySystem.@out);
+            t.PrintStackTrace(JavaSystem.@out);
             lock (failures)
             {
                 failures.Add(t);
@@ -990,7 +989,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 0:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[]) then full merge");
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[]) then full merge");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1013,7 +1012,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 1:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[])");
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[])");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1021,7 +1020,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 2:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(LeafReader[])");
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(LeafReader[])");
                     }
 
                     TestUtil.AddIndexesSlowly(writer2, readers);
@@ -1029,7 +1028,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 3:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[]) then maybeMerge");
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[]) then maybeMerge");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1038,7 +1037,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 4:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: commit");
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: commit");
                     }
 
                     writer2.Commit();
@@ -1078,7 +1077,7 @@ public class TestAddIndexes : LuceneTestCase
         {
             if (!(t is ObjectDisposedException) && !(t is NullReferenceException))
             {
-                t.PrintStackTrace(DummySystem.@out);
+                t.PrintStackTrace(JavaSystem.@out);
                 lock (failures)
                 {
                     failures.Add(t);
@@ -1114,7 +1113,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 0:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes + full merge");
+                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes + full merge");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1123,7 +1122,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 1:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes");
+                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1131,7 +1130,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 2:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes(LR[])");
+                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes(LR[])");
                     }
 
                     TestUtil.AddIndexesSlowly(writer2, readers);
@@ -1139,7 +1138,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 3:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": full merge");
+                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": full merge");
                     }
 
                     writer2.ForceMerge(1);
@@ -1147,7 +1146,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 4:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": commit");
+                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": commit");
                     }
 
                     writer2.Commit();
@@ -1177,7 +1176,7 @@ public class TestAddIndexes : LuceneTestCase
 
             if (report)
             {
-                t.PrintStackTrace(DummySystem.@out);
+                t.PrintStackTrace(JavaSystem.@out);
                 lock (failures)
                 {
                     failures.Add(t);
@@ -1197,14 +1196,14 @@ public class TestAddIndexes : LuceneTestCase
         // Close w/o first stopping/joining the threads
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now close(false)");
+            JavaSystem.@out.Println("TEST: now close(false)");
         }
 
         c.Dispose(false);
         c.JoinThreads();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: done join threads");
+            JavaSystem.@out.Println("TEST: done join threads");
         }
 
         c.CloseDir();
@@ -1222,7 +1221,7 @@ public class TestAddIndexes : LuceneTestCase
         // Close w/o first stopping/joining the threads
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now force rollback");
+            JavaSystem.@out.Println("TEST: now force rollback");
         }
 
         c.didClose = true;
@@ -1614,13 +1613,13 @@ public class TestAddIndexes : LuceneTestCase
         w2.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: now open w3");
+            JavaSystem.@out.Println("\nTEST: now open w3");
         }
 
         Lucene.Index.IndexWriterConfig iwc3 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         if (VERBOSE)
         {
-            iwc3.SetInfoStream(DummySystem.@out);
+            iwc3.SetInfoStream(JavaSystem.@out);
         }
 
         Lucene.Index.IndexWriter w3 = new Lucene.Index.IndexWriter(dir2, iwc3);
@@ -1656,13 +1655,13 @@ public class TestAddIndexes : LuceneTestCase
         w2.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: now open w3");
+            JavaSystem.@out.Println("\nTEST: now open w3");
         }
 
         Lucene.Index.IndexWriterConfig iwc3 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         if (VERBOSE)
         {
-            iwc3.SetInfoStream(DummySystem.@out);
+            iwc3.SetInfoStream(JavaSystem.@out);
         }
 
         Lucene.Index.IndexWriter w3 = new Lucene.Index.IndexWriter(dir2, iwc3);
@@ -1914,9 +1913,9 @@ public class TestAddIndexes : LuceneTestCase
         iwc1.SetParentField("foobar");
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
         Lucene.Document.Document parent = new Lucene.Document.Document();
-        w1.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
+        w1.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
         w1.Commit();
-        w1.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
+        w1.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
         w1.Commit();
         // so the index sort is in fact burned into the index:
         w1.ForceMerge(1);

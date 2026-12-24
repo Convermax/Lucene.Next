@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -44,7 +43,7 @@ public class NIOFSDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Reads bytes with {@link FileChannel#read(Special.ByteBuffer, long)}
+    /// Reads bytes with {@link FileChannel#read(ByteBuffer, long)}
     /// </summary>
     internal sealed class NIOFSIndexInput : BufferedIndexInput
     {
@@ -113,7 +112,7 @@ public class NIOFSDirectory : FSDirectory
             return end - off;
         }
 
-        protected override void ReadInternal(Special.ByteBuffer b)
+        protected override void ReadInternal(ByteBuffer b)
         {
             long pos = GetFilePointer() + off;
             if (pos + b.Remaining > end)

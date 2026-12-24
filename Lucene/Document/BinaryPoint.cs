@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -232,7 +231,7 @@ public sealed class BinaryPoint : Lucene.Document.Field
 
         // Don't unexpectedly change the user's incoming values array:
         byte[][] sortedValues = (byte[][])values.Clone();
-        DummyArrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => DummyArrays.CompareUnsigned(a, 0, a.Length, b, 0, b.Length)));
+        Arrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => Arrays.CompareUnsigned(a, 0, a.Length, b, 0, b.Length)));
         BytesRef encoded = new BytesRef(new byte[bytesPerDim]);
         return new AnonymousPointInSetQuery(field, 1, bytesPerDim, new AnonymousStream(sortedValues, encoded));
     }

@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -125,8 +120,8 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested1));
         AssertFailureCount(1, runClasses);
-        DummyAssert.AssertEquals(1, runClasses.GetRunCount());
-        DummyAssert.AssertTrue(runClasses.GetFailures()[0].GetTrace().Contains("foobar"));
+        JUnitAssert.AssertEquals(1, runClasses.GetRunCount());
+        JUnitAssert.AssertTrue(runClasses.GetFailures()[0].GetTrace().Contains("foobar"));
     }
 
     [Fact]
@@ -134,7 +129,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested2));
         AssertFailureCount(3, runClasses);
-        DummyAssert.AssertEquals(3, runClasses.GetRunCount());
+        JUnitAssert.AssertEquals(3, runClasses.GetRunCount());
         List<string> foobars = new List<string>();
         foreach (Failure f in runClasses.GetFailures())
         {
@@ -146,7 +141,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         }
 
         Collections.Sort(foobars);
-        DummyAssert.AssertEquals("[foobar1, foobar2, foobar3]", DummyArrays.ToString(foobars.ToArray()));
+        JUnitAssert.AssertEquals("[foobar1, foobar2, foobar3]", Arrays.ToString(foobars.ToArray()));
     }
 
     [Fact]
@@ -154,7 +149,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested3));
         AssertFailureCount(1, runClasses);
-        DummyAssert.AssertEquals(1, runClasses.GetRunCount());
-        DummyAssert.AssertTrue(runClasses.GetFailures()[0].GetTrace().Contains("foobar"));
+        JUnitAssert.AssertEquals(1, runClasses.GetRunCount());
+        JUnitAssert.AssertTrue(runClasses.GetFailures()[0].GetTrace().Contains("foobar"));
     }
 }

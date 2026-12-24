@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -42,7 +40,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
         // Calling close() on the original reader and wrapped reader should only close
         // the original reader once (as per Closeable.close() contract that close() is
         // idempotent)
-        IList<Lucene.Index.DirectoryReader> readers = DummyArrays.AsList(reader, wrapped);
+        IList<Lucene.Index.DirectoryReader> readers = Arrays.AsList(reader, wrapped);
         Collections.Shuffle(readers, Random());
         IOUtils.Dispose(readers);
         w.Dispose();

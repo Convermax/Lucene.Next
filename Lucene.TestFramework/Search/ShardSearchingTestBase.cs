@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -55,7 +54,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            DummySystem.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
+            JavaSystem.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
 
         // Broadcast new field stats for this node to all
@@ -462,7 +461,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             if (VERBOSE)
             {
-                iwc.SetInfoStream(new PrintStreamInfoStream(DummySystem.@out));
+                iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.@out));
             }
 
             writer = new Lucene.Index.IndexWriter(dir, iwc);
@@ -583,7 +582,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 using (LineFileDocs docs = new LineFileDocs(Random()))
                 {
                     int numDocs = 0;
-                    while (DummySystem.NanoTime() < this.pclass.endTimeNanos)
+                    while (JavaSystem.NanoTime() < this.pclass.endTimeNanos)
                     {
                         int what = Random().NextInt(3);
                         NodeState node = this.pclass.nodes[Random().NextInt(this.pclass.nodes.Length)];
@@ -616,8 +615,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             }
             catch (Exception t)
             {
-                DummySystem.@out.Println("FAILED:");
-                t.PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println("FAILED:");
+                t.PrintStackTrace(JavaSystem.@out);
                 throw new Exception(nameof(Exception), t);
             }
         }
@@ -631,7 +630,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     private ThreadWrapper changeIndicesThread;
     protected virtual void Start(int numNodes, double runTimeSec, int maxSearcherAgeSeconds)
     {
-        endTimeNanos = DummySystem.NanoTime() + (long)((runTimeSec * 1000000000));
+        endTimeNanos = JavaSystem.NanoTime() + (long)((runTimeSec * 1000000000));
         this.maxSearcherAgeSeconds = maxSearcherAgeSeconds;
         nodes = new NodeState[numNodes];
         for (int nodeID = 0; nodeID < numNodes; nodeID++)

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Search;
 
@@ -45,7 +44,7 @@ public class FieldDoc : ScoreDoc
         // fields information
         StringBuilder sb = new StringBuilder(base.ToString());
         sb.Append(" fields=");
-        sb.Append(DummyArrays.ToString(fields));
+        sb.Append(Arrays.ToString(fields));
         return sb.ToString();
     }
 }

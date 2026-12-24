@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Index;
@@ -185,7 +184,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             }
 
             oldToNewOrdinalMap[i] = new int[graphReaders[i].graphSize];
-            DummyArrays.Fill(oldToNewOrdinalMap[i], -1);
+            Arrays.Fill(oldToNewOrdinalMap[i], -1);
         }
 
         KnnVectorValues.DocIndexIterator mergedVectorIterator = mergedVectorValues.GetEnumerator();

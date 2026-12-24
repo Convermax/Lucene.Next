@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Packed;
@@ -224,7 +223,7 @@ public interface IndexSorter
             int[] values = new int[maxDoc];
             if (this.missingValue != null)
             {
-                DummyArrays.Fill(values, this.missingValue.Value);
+                Arrays.Fill(values, this.missingValue.Value);
             }
 
             while (true)
@@ -305,7 +304,7 @@ public interface IndexSorter
             long[] values = new long[maxDoc];
             if (this.missingValue != null)
             {
-                DummyArrays.Fill(values, this.missingValue.Value);
+                Arrays.Fill(values, this.missingValue.Value);
             }
 
             while (true)
@@ -371,7 +370,7 @@ public interface IndexSorter
             float[] values = new float[maxDoc];
             if (this.missingValue != null)
             {
-                DummyArrays.Fill(values, this.missingValue.Value);
+                Arrays.Fill(values, this.missingValue.Value);
             }
 
             while (true)
@@ -437,7 +436,7 @@ public interface IndexSorter
             double[] values = new double[maxDoc];
             if (missingValue != null)
             {
-                DummyArrays.Fill(values, missingValue.Value);
+                Arrays.Fill(values, missingValue.Value);
             }
 
             while (true)
@@ -536,7 +535,7 @@ public interface IndexSorter
             }
 
             int[] ords = new int[maxDoc];
-            DummyArrays.Fill(ords, missingOrd);
+            Arrays.Fill(ords, missingOrd);
             int docID;
             while ((docID = sorted.NextDoc()) != NO_MORE_DOCS)
             {
@@ -594,7 +593,7 @@ public interface IndexSorter
             }
 
             int[] lastDoc = new int[readers.Count];
-            DummyArrays.Fill(lastDoc, -1);
+            Arrays.Fill(lastDoc, -1);
             return new AnonymousComparableValues1(this, lastDoc, values, heads);
         }
 

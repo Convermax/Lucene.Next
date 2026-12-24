@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Store;
 using Lucene.Util;
 
@@ -110,7 +108,7 @@ public abstract class MergePolicy
         ///     condition</param>
         public virtual void PauseNanos(long pauseNanos, PauseReason reason, Func<bool> condition)
         {
-            long start = DummySystem.NanoTime();
+            long start = JavaSystem.NanoTime();
             AtomicInt64 timeUpdate = pauseTimesNS[reason];
             pauseLock.Lock();
             try
@@ -123,7 +121,7 @@ public abstract class MergePolicy
             finally
             {
                 pauseLock.Unlock();
-                timeUpdate.AddAndGet(DummySystem.NanoTime() - start);
+                timeUpdate.AddAndGet(JavaSystem.NanoTime() - start);
             }
         }
 
@@ -763,9 +761,9 @@ public abstract class MergePolicy
             return b.ToString();
         }
 
-        internal virtual CompletableFuture<DummyVoid> GetMergeCompletedFutures()
+        internal virtual CompletableFuture<JavaVoid> GetMergeCompletedFutures()
         {
-            return CompletableFuture<DummyVoid>.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray());
+            return CompletableFuture<JavaVoid>.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray());
         }
 
         /// <summary>
@@ -775,7 +773,7 @@ public abstract class MergePolicy
         {
             try
             {
-                CompletableFuture<DummyVoid> future = GetMergeCompletedFutures();
+                CompletableFuture<JavaVoid> future = GetMergeCompletedFutures();
                 future.Get();
                 return true;
             }
@@ -800,7 +798,7 @@ public abstract class MergePolicy
         {
             try
             {
-                CompletableFuture<DummyVoid> future = GetMergeCompletedFutures();
+                CompletableFuture<JavaVoid> future = GetMergeCompletedFutures();
                 future.Get(timeout, unit);
                 return true;
             }
@@ -1227,9 +1225,9 @@ public abstract class MergePolicy
         /// already-completed future if no merges were scheduled.
         /// </summary>
         /// <returns>future that completes when merges finish</returns>
-        public CompletableFuture<DummyVoid> AwaitAsync()
+        public CompletableFuture<JavaVoid> AwaitAsync()
         {
-            return spec == null ? CompletableFuture<DummyVoid>.CompletedFuture(null) : spec.GetMergeCompletedFutures();
+            return spec == null ? CompletableFuture<JavaVoid>.CompletedFuture(null) : spec.GetMergeCompletedFutures();
         }
 
         public override string ToString()

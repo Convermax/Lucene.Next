@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-
 namespace Lucene.Util;
 
 public sealed class BitUtil
@@ -22,7 +19,7 @@ public sealed class BitUtil
     {
         try
         {
-            var prop = DummySystem.GetProperty("tests.seed");
+            var prop = JavaSystem.GetProperty("tests.seed");
             if (prop != null)
             {
                 return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;

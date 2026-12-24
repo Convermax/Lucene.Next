@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Tests.Store;
@@ -175,7 +172,7 @@ public class TestOfflineSorter : LuceneTestCase
         Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
         WriteAll(unsorted, data);
         Lucene.Store.IndexOutput golden = dir.CreateTempOutput("golden", "tmp", IOContext.DEFAULT);
-        DummyArrays.Sort(data, unsignedByteOrderComparator);
+        Arrays.Sort(data, unsignedByteOrderComparator);
         WriteAll(golden, data);
         string sorted = sorter.Sort(unsorted.GetName());
         // System.out.println("Input size [MB]: " + unsorted.length() / (1024 * 1024));

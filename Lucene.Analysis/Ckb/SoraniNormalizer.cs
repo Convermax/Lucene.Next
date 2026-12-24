@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ckb;

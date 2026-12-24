@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Index.PointValues;
@@ -552,8 +551,8 @@ public abstract class PointRangeQuery : Query
     {
         int hash = ClassHash();
         hash = 31 * hash + field.GetHashCode();
-        hash = 31 * hash + DummyArrays.GetHashCode(lowerPoint);
-        hash = 31 * hash + DummyArrays.GetHashCode(upperPoint);
+        hash = 31 * hash + Arrays.GetHashCode(lowerPoint);
+        hash = 31 * hash + Arrays.GetHashCode(upperPoint);
         hash = 31 * hash + numDims;
         hash = 31 * hash + bytesPerDim.GetHashCode();
         return hash;
@@ -566,7 +565,7 @@ public abstract class PointRangeQuery : Query
 
     private bool EqualsTo(PointRangeQuery other)
     {
-        return Objects.Equals(field, other.field) && numDims == other.numDims && bytesPerDim == other.bytesPerDim && DummyArrays.Equals(lowerPoint, other.lowerPoint) && DummyArrays.Equals(upperPoint, other.upperPoint);
+        return Objects.Equals(field, other.field) && numDims == other.numDims && bytesPerDim == other.bytesPerDim && Arrays.Equals(lowerPoint, other.lowerPoint) && Arrays.Equals(upperPoint, other.upperPoint);
     }
 
     public override string ToString(string field)

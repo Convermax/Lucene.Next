@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
 using Lucene.Codecs;
@@ -509,7 +508,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         }
 
         this.indexSort = sort;
-        this.indexSortFields = DummyArrays.Stream(sort.GetSort()).Map(v => v.GetField()).Collect(Collectors.ToSet<string>());
+        this.indexSortFields = Arrays.Stream(sort.GetSort()).Map(v => v.GetField()).Collect(Collectors.ToSet<string>());
         return this;
     }
 

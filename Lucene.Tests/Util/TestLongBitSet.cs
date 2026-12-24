@@ -1,11 +1,10 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
 
 public class TestLongBitSet : LuceneTestCase
 {
-    internal virtual void DoGet(System.BitSet a, LongBitSet b)
+    internal virtual void DoGet(JavaBitSet a, LongBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         long max = b.Length();
@@ -18,7 +17,7 @@ public class TestLongBitSet : LuceneTestCase
         }
     }
 
-    internal virtual void DoNextSetBit(System.BitSet a, LongBitSet b)
+    internal virtual void DoNextSetBit(JavaBitSet a, LongBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int aa = -1;
@@ -32,7 +31,7 @@ public class TestLongBitSet : LuceneTestCase
         while (aa >= 0);
     }
 
-    internal virtual void DoPrevSetBit(System.BitSet a, LongBitSet b)
+    internal virtual void DoPrevSetBit(JavaBitSet a, LongBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int aa = a.Count() + Random().NextInt(100);
@@ -70,12 +69,12 @@ public class TestLongBitSet : LuceneTestCase
 
     internal virtual void DoRandomSets(int maxSize, int iter, int mode)
     {
-        System.BitSet a0 = null;
+        JavaBitSet a0 = null;
         LongBitSet b0 = null;
         for (int i = 0; i < iter; i++)
         {
             int sz = TestUtil.NextInt(Random(), 2, maxSize);
-            System.BitSet a = new System.BitSet(sz);
+            JavaBitSet a = new JavaBitSet(sz);
             LongBitSet b = new LongBitSet(sz);
             // test the various ways of setting bits
             if (sz > 0)
@@ -112,13 +111,13 @@ public class TestLongBitSet : LuceneTestCase
             int fromIndex, toIndex;
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            System.BitSet aa = (System.BitSet)(a.Clone());
+            JavaBitSet aa = (JavaBitSet)(a.Clone());
             aa.Flip(fromIndex, toIndex);
             LongBitSet bb = b.Clone();
             bb.Flip(fromIndex, toIndex);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (System.BitSet)(a.Clone());
+            aa = (JavaBitSet)(a.Clone());
             aa.Clear(fromIndex, toIndex);
             bb = b.Clone();
             bb.Clear(fromIndex, toIndex);
@@ -127,7 +126,7 @@ public class TestLongBitSet : LuceneTestCase
             DoPrevSetBit(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (System.BitSet)(a.Clone());
+            aa = (JavaBitSet)(a.Clone());
             aa.Set(fromIndex, toIndex);
             bb = b.Clone();
             bb.Set(fromIndex, toIndex);
@@ -137,13 +136,13 @@ public class TestLongBitSet : LuceneTestCase
             if (b0 != null && b0.Length() <= b.Length())
             {
                 AssertEquals(a.Cardinality(), b.Cardinality());
-                System.BitSet a_and = (System.BitSet)(a.Clone());
+                JavaBitSet a_and = (JavaBitSet)(a.Clone());
                 a_and.And(a0);
-                System.BitSet a_or = (System.BitSet)(a.Clone());
+                JavaBitSet a_or = (JavaBitSet)(a.Clone());
                 a_or.Or(a0);
-                System.BitSet a_xor = (System.BitSet)(a.Clone());
+                JavaBitSet a_xor = (JavaBitSet)(a.Clone());
                 a_xor.Xor(a0);
-                System.BitSet a_andn = (System.BitSet)(a.Clone());
+                JavaBitSet a_andn = (JavaBitSet)(a.Clone());
                 a_andn.AndNot(a0);
                 LongBitSet b_and = b.Clone();
                 AssertEquals(b, b_and);
@@ -285,9 +284,9 @@ public class TestLongBitSet : LuceneTestCase
         return bs;
     }
 
-    private System.BitSet MakeBitSet(int[] a)
+    private JavaBitSet MakeBitSet(int[] a)
     {
-        System.BitSet bs = new System.BitSet();
+        JavaBitSet bs = new JavaBitSet();
         foreach (int e in a)
         {
             bs.Set(e);
@@ -299,7 +298,7 @@ public class TestLongBitSet : LuceneTestCase
     private void CheckPrevSetBitArray(int[] a, int numBits)
     {
         LongBitSet obs = MakeLongBitSet(a, numBits);
-        System.BitSet bs = MakeBitSet(a);
+        JavaBitSet bs = MakeBitSet(a);
         DoPrevSetBit(bs, obs);
     }
 
@@ -313,7 +312,7 @@ public class TestLongBitSet : LuceneTestCase
     private void CheckNextSetBitArray(int[] a, int numBits)
     {
         LongBitSet obs = MakeLongBitSet(a, numBits);
-        System.BitSet bs = MakeBitSet(a);
+        JavaBitSet bs = MakeBitSet(a);
         DoNextSetBit(bs, obs);
     }
 

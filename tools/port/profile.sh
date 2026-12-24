@@ -18,6 +18,6 @@ echo "For whom libc clears and copies memory, mostly for new objects:"
 perf script -i "$work/data" -F ip,sym,dso 2> /dev/null | awk '
   /^$/ { if (top ~ /libc\.so/ && who != "") n[who]++; stacks++; top = who = ""; next }
   top == "" { top = $0 }
-  who == "" && match($0, /\[(Lucene|Dummy|speed-check)[A-Za-z.]*\] [^(]*/) { who = substr($0, RSTART, RLENGTH) }
+  who == "" && match($0, /\[(Lucene|speed-check)[A-Za-z.]*\] [^(]*/) { who = substr($0, RSTART, RLENGTH) }
   END { for (w in n) printf "%6.2f%%  %s\n", 100 * n[w] / stacks, w }' | sort -rn | head -12
 rm -f /tmp/perf-"$process".map /tmp/perfinfo-"$process".map

@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -61,7 +58,7 @@ public class TestSearchWithThreads : LuceneTestCase
         }
 
         if (VERBOSE)
-            DummySystem.@out.Println(numThreads + " threads did " + netSearch.Get() + " searches");
+            JavaSystem.@out.Println(numThreads + " threads did " + netSearch.Get() + " searches");
         r.Dispose();
         dir.Dispose();
     }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene90.Tests;
 using Lucene.Index;
 using Lucene.Store;
@@ -127,7 +126,7 @@ public class TestSTBlockReader : LuceneTestCase
 
     private BlockLineDefinition BlockLineDef(int mdpLength, string term, params string[] fields)
     {
-        return new BlockLineDefinition(new TermBytes(mdpLength, new BytesRef(term)), DummyArrays.AsList(fields));
+        return new BlockLineDefinition(new TermBytes(mdpLength, new BytesRef(term)), Arrays.AsList(fields));
     }
 
     private static IList<MockSTBlockLine> GenerateBlockLines(IEnumerable<BlockLineDefinition> blockLineDefinitions)

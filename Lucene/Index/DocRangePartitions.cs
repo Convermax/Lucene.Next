@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Index;
 
@@ -111,7 +110,7 @@ public sealed class DocRangePartitions
         StringBuilder sb = new StringBuilder("DocRangePartitions(outputs=").Append(OutputCount());
         for (int input = 0; input < boundaries.Length; input++)
         {
-            sb.Append(input == 0 ? ", " : " ").Append(DummyArrays.ToString(boundaries[input]));
+            sb.Append(input == 0 ? ", " : " ").Append(Arrays.ToString(boundaries[input]));
         }
 
         return sb.Append(')').ToString();

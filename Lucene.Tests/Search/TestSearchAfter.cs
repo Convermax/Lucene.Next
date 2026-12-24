@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -17,7 +16,7 @@ public class TestSearchAfter : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        allSortFields = new List<SortField>(DummyArrays.AsList(new SortField[] { new SortField("int", SortField.Type.INT, false), new SortField("long", SortField.Type.LONG, false), new SortField("float", SortField.Type.FLOAT, false), new SortField("double", SortField.Type.DOUBLE, false), new SortField("bytes", SortField.Type.STRING, false), new SortField("bytesval", SortField.Type.STRING_VAL, false), new SortField("int", SortField.Type.INT, true), new SortField("long", SortField.Type.LONG, true), new SortField("float", SortField.Type.FLOAT, true), new SortField("double", SortField.Type.DOUBLE, true), new SortField("bytes", SortField.Type.STRING, true), new SortField("bytesval", SortField.Type.STRING_VAL, true), SortField.FIELD_SCORE, SortField.FIELD_DOC }));
+        allSortFields = new List<SortField>(Arrays.AsList(new SortField[] { new SortField("int", SortField.Type.INT, false), new SortField("long", SortField.Type.LONG, false), new SortField("float", SortField.Type.FLOAT, false), new SortField("double", SortField.Type.DOUBLE, false), new SortField("bytes", SortField.Type.STRING, false), new SortField("bytesval", SortField.Type.STRING_VAL, false), new SortField("int", SortField.Type.INT, true), new SortField("long", SortField.Type.LONG, true), new SortField("float", SortField.Type.FLOAT, true), new SortField("double", SortField.Type.DOUBLE, true), new SortField("bytes", SortField.Type.STRING, true), new SortField("bytesval", SortField.Type.STRING_VAL, true), SortField.FIELD_SCORE, SortField.FIELD_DOC }));
         // Also test missing first / last for the "string" sorts:
         foreach (string field in new string[]
         {
@@ -103,7 +102,7 @@ public class TestSearchAfter : LuceneTestCase
             document.Add(new StoredField("id", "" + i));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  add doc id=" + i);
+                JavaSystem.@out.Println("  add doc id=" + i);
             }
 
             foreach (Lucene.Document.Field field in fields)
@@ -114,7 +113,7 @@ public class TestSearchAfter : LuceneTestCase
                     document.Add(field);
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("    " + field);
+                        JavaSystem.@out.Println("    " + field);
                     }
                 }
             }
@@ -131,7 +130,7 @@ public class TestSearchAfter : LuceneTestCase
         searcher = NewSearcher(reader);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  searcher=" + searcher);
+            JavaSystem.@out.Println("  searcher=" + searcher);
         }
     }
 
@@ -193,7 +192,7 @@ public class TestSearchAfter : LuceneTestCase
         int pageSize = TestUtil.NextInt(Random(), 1, maxDoc * 2);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
+            JavaSystem.@out.Println("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
         }
 
         bool doScores;
@@ -223,12 +222,12 @@ public class TestSearchAfter : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  all.totalHits.value()=" + all.totalHits.value);
+            JavaSystem.@out.Println("  all.totalHits.value()=" + all.totalHits.value);
             int upto = 0;
             StoredFields storedFields = searcher.StoredFields();
             foreach (ScoreDoc scoreDoc in all.scoreDocs)
             {
-                DummySystem.@out.Println("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
+                JavaSystem.@out.Println("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
             }
         }
 
@@ -241,7 +240,7 @@ public class TestSearchAfter : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  iter lastBottom=" + lastBottom);
+                    JavaSystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
                 var pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue);
@@ -251,7 +250,7 @@ public class TestSearchAfter : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  iter lastBottom=" + lastBottom);
+                    JavaSystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
                 var pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
@@ -264,7 +263,7 @@ public class TestSearchAfter : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("    " + paged.scoreDocs.Length + " hits on page");
+                JavaSystem.@out.Println("    " + paged.scoreDocs.Length + " hits on page");
             }
 
             if (paged.scoreDocs.Length == 0)
@@ -290,9 +289,9 @@ public class TestSearchAfter : LuceneTestCase
             ScoreDoc sd2 = paged.scoreDocs[i];
             if (VERBOSE)
             {
-                DummySystem.@out.Println("    hit " + (pageStart + i));
-                DummySystem.@out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
-                DummySystem.@out.Println("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
+                JavaSystem.@out.Println("    hit " + (pageStart + i));
+                JavaSystem.@out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
+                JavaSystem.@out.Println("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
             }
 
             AssertEquals(sd1.doc, sd2.doc);

@@ -1,9 +1,4 @@
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -56,13 +51,13 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         for (int i = 0; i < howMuch; i++)
         {
             if (i > 0)
-                DummySystem.@out.Print(",\n");
-            DummySystem.@out.Print(message);
+                JavaSystem.@out.Print(",\n");
+            JavaSystem.@out.Print(message);
             // approximately.
             howMuch -= message.Length;
         }
 
-        DummySystem.@out.Println(".");
+        JavaSystem.@out.Println(".");
     }
 
     [SkippableFact]
@@ -70,10 +65,10 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
     {
         for (int i = 0; i < 20; i++)
         {
-            DummySystem.@out.Println("Emitting sysout line: " + i);
-            DummySystem.err.Println("Emitting syserr line: " + i);
-            DummySystem.@out.Flush();
-            DummySystem.err.Flush();
+            JavaSystem.@out.Println("Emitting sysout line: " + i);
+            JavaSystem.err.Println("Emitting syserr line: " + i);
+            JavaSystem.@out.Flush();
+            JavaSystem.err.Flush();
             RandomizedTest.Sleep(1000);
         }
     }

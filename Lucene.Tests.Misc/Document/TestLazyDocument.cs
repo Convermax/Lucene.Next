@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -119,7 +118,7 @@ public class TestLazyDocument : LuceneTestCase
             }
 
             if (VERBOSE)
-                DummySystem.@out.Println("numFieldValues == " + numFieldValues);
+                JavaSystem.@out.Println("numFieldValues == " + numFieldValues);
             AssertEquals("numFieldValues", 1 + (NUM_VALUES * FIELDS.Length), numFieldValues);
             foreach (string subfieldName in fieldValueCounts.KeySet())
             {
@@ -200,7 +199,7 @@ public class TestLazyDocument : LuceneTestCase
         internal LazyTestingStoredFieldVisitor(LazyDocument l, params string[] fields)
         {
             lazyDoc = l;
-            lazyFieldNames = new HashSet<string>(DummyArrays.AsList(fields));
+            lazyFieldNames = new HashSet<string>(Arrays.AsList(fields));
         }
 
         public override Status NeedsField(FieldInfo fieldInfo)

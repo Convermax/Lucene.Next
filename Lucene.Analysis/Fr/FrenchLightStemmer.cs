@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Fr;

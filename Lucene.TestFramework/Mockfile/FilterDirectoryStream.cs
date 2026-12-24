@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Mockfile;
 
 public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
@@ -35,7 +33,7 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
         return new AnonymousIEnumerator(this, delegateIterator);
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<FileSystemInfo>, IEnumerator<FileSystemInfo>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<FileSystemInfo>, IEnumerator<FileSystemInfo>
     {
         public override bool HasNext()
         {

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Vectorization;
 using Lucene.Util.Packed;
 
@@ -115,7 +114,7 @@ internal sealed class PForUtil
         int bitsPerValue = token & 0x1f;
         if (bitsPerValue == 0)
         {
-            DummyArrays.Fill(ints, 0, ForUtil.BLOCK_SIZE, @in.ReadVInt());
+            Arrays.Fill(ints, 0, ForUtil.BLOCK_SIZE, @in.ReadVInt());
         }
         else
         {

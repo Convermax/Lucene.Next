@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Packed;
 
 public class PackedInts
@@ -511,7 +509,7 @@ public class PackedInts
             if (Asserts.Enabled && !(index >= 0 && index < valueCount))
                 throw new InvalidOperationException("index>=0&&index<valueCount");
             len = Math.Min(len, valueCount - index);
-            DummyArrays.Fill(arr, off, off + len, 0);
+            Arrays.Fill(arr, off, off + len, 0);
             return len;
         }
 

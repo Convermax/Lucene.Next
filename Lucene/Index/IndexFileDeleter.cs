@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -492,7 +491,7 @@ internal sealed class IndexFileDeleter : IDisposable
             throw new InvalidOperationException("Locked()");
         if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(writer)))
             throw new InvalidOperationException("Thread.HoldsLock(writer)");
-        long t0 = DummySystem.NanoTime();
+        long t0 = JavaSystem.NanoTime();
         if (infoStream.IsEnabled("IFD"))
         {
             infoStream.Message("IFD", "now checkpoint \"" + writer.SegString(writer.ToLiveInfos(segmentInfos)) + "\" [" + segmentInfos.Count() + " segments " + "; isCommit = " + isCommit + "]");
@@ -529,7 +528,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
         if (infoStream.IsEnabled("IFD"))
         {
-            long t1 = DummySystem.NanoTime();
+            long t1 = JavaSystem.NanoTime();
             infoStream.Message("IFD", TimeUnit.NANOSECONDS.ToMillis(t1 - t0) + " ms to checkpoint");
         }
     }

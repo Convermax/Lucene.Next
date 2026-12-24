@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -57,7 +56,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         QueryUtils.Check(Random(), loq, searcher);
         ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
         AssertTrue("should have at least 1 hit", hits.Length >= 1);
@@ -92,7 +91,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = new MatchNoDocsQuery("q1");
         Query q2 = new MatchNoDocsQuery("q2");
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         Query rewritten = searcher.Rewrite(loq);
         AssertEquals(MatchNoDocsQuery.INSTANCE, rewritten);
     }
@@ -101,7 +100,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = new MatchNoDocsQuery("q2");
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         Query rewritten = searcher.Rewrite(loq);
         AssertEquals(q1, rewritten);
     }
@@ -111,9 +110,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         Query q3 = new MatchNoDocsQuery("q3");
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F);
         Query rewritten = searcher.Rewrite(loq);
-        LogOddsFusionQuery expected = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery expected = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         AssertEquals(expected, rewritten);
     }
 
@@ -122,9 +121,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         Query q3 = new MatchNoDocsQuery("q3");
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.3F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.3F);
         Query rewritten = searcher.Rewrite(loq);
-        LogOddsFusionQuery expected = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.3F);
+        LogOddsFusionQuery expected = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.3F);
         AssertEquals(expected, rewritten);
     }
 
@@ -139,7 +138,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             0.4F,
             0.2F
         };
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.5F, weights);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F, weights);
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("should rewrite to LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
         LogOddsFusionQuery result = (LogOddsFusionQuery)(rewritten);
@@ -174,7 +173,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             4F,
             3F
         };
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.5F, weights, logitMin, logitMax);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F, weights, logitMin, logitMax);
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("should rewrite to LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
         LogOddsFusionQuery result = (LogOddsFusionQuery)(rewritten);
@@ -194,7 +193,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
 
         )
         {
-            LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), alpha);
+            LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), alpha);
             ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
             AssertTrue("alpha=" + alpha + " should have hits", hits.Length > 0);
             foreach (ScoreDoc hit in hits)
@@ -216,7 +215,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "nonexistent1")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "nonexistent2")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         AssertEquals("no docs should match", 0, searcher.Search(loq, 10).scoreDocs.Length);
     }
 
@@ -224,7 +223,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.COMPLETE, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         Explanation expl = w.Explain(context, 0);
@@ -238,10 +237,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery a = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
-        LogOddsFusionQuery b = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
-        LogOddsFusionQuery c = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.3F);
-        LogOddsFusionQuery d = new LogOddsFusionQuery(DummyArrays.AsList(q2, q1), 0.5F);
+        LogOddsFusionQuery a = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery b = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery c = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.3F);
+        LogOddsFusionQuery d = new LogOddsFusionQuery(Arrays.AsList(q2, q1), 0.5F);
         AssertEquals(a, b);
         AssertEquals(a.GetHashCode(), b.GetHashCode());
         AssertNotEquals(a, c);
@@ -252,7 +251,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         QueryUtils.Check(Random(), loq, searcher);
     }
 
@@ -260,7 +259,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         CheckHits.CheckTopScores(Random(), loq, searcher);
     }
 
@@ -268,7 +267,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = new TermQuery(new Term("body", "alpha"));
         Query q2 = new TermQuery(new Term("body", "beta"));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         string str = loq.ToString("body");
         AssertTrue("should contain LogOdds", str.Contains("LogOdds"));
         AssertTrue("should contain alpha", str.Contains("0.5"));
@@ -279,7 +278,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         Query q3 = Bayesian(new TermQuery(new Term("body", "gamma")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F);
         QueryUtils.Check(Random(), loq, searcher);
         ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
@@ -312,7 +311,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         hybridSearcher.SetSimilarity(new BM25Similarity());
         Query titleQuery = Bayesian(new TermQuery(new Term("title", "lucene")));
         Query bodyQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
-        LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(DummyArrays.AsList(titleQuery, bodyQuery), 0.5F);
+        LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(titleQuery, bodyQuery), 0.5F);
         ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).scoreDocs;
         AssertEquals("should have 2 hits", 2, hits.Length);
         foreach (ScoreDoc hit in hits)
@@ -345,9 +344,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = Bayesian(new TermQuery(new Term("f2", "search")));
         Query q3 = Bayesian(new TermQuery(new Term("f3", "search")));
         float score1 = signalSearcher.Search(q1, 1).scoreDocs[0].score;
-        LogOddsFusionQuery twoSignals = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery twoSignals = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         float score2 = signalSearcher.Search(twoSignals, 1).scoreDocs[0].score;
-        LogOddsFusionQuery threeSignals = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.5F);
+        LogOddsFusionQuery threeSignals = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F);
         float score3 = signalSearcher.Search(threeSignals, 1).scoreDocs[0].score;
         // With softplus gating, more matching signals always produce >= score.
         AssertTrue("3 >= 2 signals", score3 >= score2);
@@ -421,7 +420,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
             // KNN COSINE already produces (0,1) scores via (1+cos)/2
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
-            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(DummyArrays.AsList(textQuery, vectorQuery), 0.5F);
+            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).scoreDocs;
             AssertTrue("should have hits", hits.Length >= 3);
             foreach (ScoreDoc hit in hits)
@@ -461,7 +460,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
 
             AssertTrue("KNN should return doc0", knnFoundDoc0);
             AssertTrue("KNN should return doc2", knnFoundDoc2);
-            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(DummyArrays.AsList(textQuery, vectorQuery), 0.5F);
+            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 20).scoreDocs;
             bool foundTextOnly = false;
             bool foundVectorOnly = false;
@@ -508,7 +507,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         IndexSearcher testSearcher = NewSearcher(testReader);
         Query vecQueryA = new KnnFloatVectorQuery("emb_a", queryA, 3);
         Query vecQueryB = new KnnFloatVectorQuery("emb_b", queryB, 3);
-        LogOddsFusionQuery multiVecQuery = new LogOddsFusionQuery(DummyArrays.AsList(vecQueryA, vecQueryB), 0.5F);
+        LogOddsFusionQuery multiVecQuery = new LogOddsFusionQuery(Arrays.AsList(vecQueryA, vecQueryB), 0.5F);
         ScoreDoc[] hits = testSearcher.Search(multiVecQuery, 3).scoreDocs;
         AssertEquals("all 3 docs should match", 3, hits.Length);
         AssertEquals("doc0 (close to both) should rank first", 0, hits[0].doc);
@@ -523,7 +522,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         {
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
-            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(DummyArrays.AsList(textQuery, vectorQuery), 0.5F);
+            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             BooleanQuery filtered = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "lucene")), BooleanClause.Occur.FILTER).Add(hybridQuery, BooleanClause.Occur.MUST).Build();
             ScoreDoc[] hits = hybridSearcher.Search(filtered, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
@@ -546,7 +545,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         {
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
-            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(DummyArrays.AsList(textQuery, vectorQuery), 0.5F);
+            LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             Query excludeFilter = new TermQuery(new Term("body", "cooking"));
             BooleanQuery excludeQuery = new BooleanQuery.Builder().Add(hybridQuery, BooleanClause.Occur.MUST).Add(excludeFilter, BooleanClause.Occur.MUST_NOT).Build();
             ScoreDoc[] hits = hybridSearcher.Search(excludeQuery, 10).scoreDocs;
@@ -569,8 +568,8 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query textLucene = Bayesian(new TermQuery(new Term("body", "lucene")));
             Query textCooking = Bayesian(new TermQuery(new Term("body", "cooking")));
             Query vecA = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
-            LogOddsFusionQuery hybrid1 = new LogOddsFusionQuery(DummyArrays.AsList(textLucene, vecA), 0.5F);
-            LogOddsFusionQuery hybrid2 = new LogOddsFusionQuery(DummyArrays.AsList(textCooking, vecA), 0.5F);
+            LogOddsFusionQuery hybrid1 = new LogOddsFusionQuery(Arrays.AsList(textLucene, vecA), 0.5F);
+            LogOddsFusionQuery hybrid2 = new LogOddsFusionQuery(Arrays.AsList(textCooking, vecA), 0.5F);
             BooleanQuery orQuery = new BooleanQuery.Builder().Add(hybrid1, BooleanClause.Occur.SHOULD).Add(hybrid2, BooleanClause.Occur.SHOULD).Build();
             ScoreDoc[] hits = hybridSearcher.Search(orQuery, 20).scoreDocs;
             AssertTrue("should have hits", hits.Length > 0);
@@ -648,7 +647,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
         QueryUtils.Check(Random(), loq, searcher);
         ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
         AssertTrue("should have at least 1 hit", hits.Length >= 1);
@@ -667,10 +666,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         // doc1: alpha gamma delta -> matches alpha only
         // doc2: beta gamma delta -> matches beta only
         // Heavy weight on alpha: doc1 (alpha-only) should rank above doc2 (beta-only)
-        LogOddsFusionQuery alphaHeavy = new LogOddsFusionQuery(DummyArrays.AsList(qAlpha, qBeta), 0.5F, new float[] { 0.9F, 0.1F });
+        LogOddsFusionQuery alphaHeavy = new LogOddsFusionQuery(Arrays.AsList(qAlpha, qBeta), 0.5F, new float[] { 0.9F, 0.1F });
         ScoreDoc[] hitsAlpha = searcher.Search(alphaHeavy, 10).scoreDocs;
         // Heavy weight on beta: doc2 (beta-only) should rank above doc1 (alpha-only)
-        LogOddsFusionQuery betaHeavy = new LogOddsFusionQuery(DummyArrays.AsList(qAlpha, qBeta), 0.5F, new float[] { 0.1F, 0.9F });
+        LogOddsFusionQuery betaHeavy = new LogOddsFusionQuery(Arrays.AsList(qAlpha, qBeta), 0.5F, new float[] { 0.1F, 0.9F });
         ScoreDoc[] hitsBeta = searcher.Search(betaHeavy, 10).scoreDocs;
         // Find scores of doc1 and doc2 in each case
         float doc1AlphaHeavy = 0, doc2AlphaHeavy = 0;
@@ -699,7 +698,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F });
         Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.COMPLETE, 1);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         Explanation expl = w.Explain(context, 0);
@@ -711,10 +710,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery a = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
-        LogOddsFusionQuery b = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
-        LogOddsFusionQuery c = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.3F, 0.7F });
-        LogOddsFusionQuery d = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F);
+        LogOddsFusionQuery a = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
+        LogOddsFusionQuery b = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
+        LogOddsFusionQuery c = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.3F, 0.7F });
+        LogOddsFusionQuery d = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         AssertEquals(a, b);
         AssertEquals(a.GetHashCode(), b.GetHashCode());
         AssertNotEquals(a, c);
@@ -725,7 +724,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
         CheckHits.CheckTopScores(Random(), loq, searcher);
     }
 
@@ -733,7 +732,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = new TermQuery(new Term("body", "alpha"));
         Query q2 = new TermQuery(new Term("body", "beta"));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
         string str = loq.ToString("body");
         AssertTrue("should contain LogOdds", str.Contains("LogOdds"));
         AssertTrue("should contain w=", str.Contains("w="));
@@ -744,7 +743,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query sub1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query sub2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(sub1, sub2), 0.5F, new float[] { 0.6F, 0.4F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(sub1, sub2), 0.5F, new float[] { 0.6F, 0.4F });
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("weighted rewrite should produce LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
         LogOddsFusionQuery rewrittenLoq = (LogOddsFusionQuery)(rewritten);
@@ -757,7 +756,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = new TermQuery(new Term("body", "alpha"));
         Query q2 = new TermQuery(new Term("body", "beta"));
-        IList<Query> clauses = DummyArrays.AsList(q1, q2);
+        IList<Query> clauses = Arrays.AsList(q1, q2);
         // Wrong length
         ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(clauses, 0.5F, new float[] { 1.0F })));
         // Negative weight
@@ -772,7 +771,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
         QueryUtils.Check(Random(), loq, searcher);
     }
 
@@ -781,7 +780,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         Query q3 = Bayesian(new TermQuery(new Term("body", "gamma")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2, q3), 0.5F, new float[] { 0.5F, 0.3F, 0.2F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F, new float[] { 0.5F, 0.3F, 0.2F });
         QueryUtils.Check(Random(), loq, searcher);
         ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
@@ -796,7 +795,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         // logit bounds: signal 0 range [-3, 3], signal 1 range [-1, 1]
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F }, new float[] { -3F, -1F }, new float[] { 3F, 1F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F }, new float[] { -3F, -1F }, new float[] { 3F, 1F });
         ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
         foreach (ScoreDoc hit in hits)
@@ -809,7 +808,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Query q1 = Bayesian(new TermQuery(new Term("body", "alpha")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(DummyArrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F }, new float[] { -3F, -1F }, new float[] { 3F, 1F });
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F }, new float[] { -3F, -1F }, new float[] { 3F, 1F });
         CheckHits.CheckTopScores(Random(), loq, searcher);
     }
 

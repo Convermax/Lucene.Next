@@ -1,7 +1,4 @@
 using ConcurrentCollections;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -115,7 +112,7 @@ public abstract class FSDirectory : BaseDirectory
         string[] array = entries.ToArray();
         // Directory.listAll javadocs state that we sort the results here, so we don't let filesystem
         // specifics leak out of this abstraction:
-        DummyArrays.Sort(array);
+        Arrays.Sort(array);
         return array;
     }
 

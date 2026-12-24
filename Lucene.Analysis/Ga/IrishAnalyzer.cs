@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
@@ -15,13 +14,13 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
     /// File containing default Irish stopwords.
     /// </summary>
     public static readonly string DEFAULT_STOPWORD_FILE = "irish_stop.txt";
-    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(DummyArrays.AsList("d", "m", "b"), true));
+    private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("d", "m", "b"), true));
     /// <summary>
     /// When StandardTokenizer splits t‑athair into {t, athair}, we don't want to cause a position
     /// increment, otherwise there will be problems with phrase queries versus tAthair (which would not
     /// have a gap).
     /// </summary>
-    private static readonly CharArraySet HYPHENATIONS = CharArraySet.UnmodifiableSet(new CharArraySet(DummyArrays.AsList("h", "n", "t"), true));
+    private static readonly CharArraySet HYPHENATIONS = CharArraySet.UnmodifiableSet(new CharArraySet(Arrays.AsList("h", "n", "t"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

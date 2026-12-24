@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Store;
 using static Lucene.Index.IndexWriterConfig;
 

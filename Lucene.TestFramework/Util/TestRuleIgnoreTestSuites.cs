@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 public sealed class TestRuleIgnoreTestSuites : TestRule
@@ -46,6 +44,6 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     /// </summary>
     public static bool IsRunningNested()
     {
-        return DummySystem.GetBoolean(PROPERTY_RUN_NESTED);
+        return JavaSystem.GetBoolean(PROPERTY_RUN_NESTED);
     }
 }

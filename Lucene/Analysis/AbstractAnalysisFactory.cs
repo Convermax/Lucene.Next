@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
-using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis;

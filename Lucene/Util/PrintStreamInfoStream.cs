@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
-
 namespace Lucene.Util;
 
 public class PrintStreamInfoStream : InfoStream
@@ -41,7 +38,7 @@ public class PrintStreamInfoStream : InfoStream
     [SuppressForbidden(reason: "System.out/err detection")]
     public virtual bool IsSystemStream()
     {
-        return stream == DummySystem.@out || stream == DummySystem.err;
+        return stream == JavaSystem.@out || stream == JavaSystem.err;
     }
 
     /// <summary>

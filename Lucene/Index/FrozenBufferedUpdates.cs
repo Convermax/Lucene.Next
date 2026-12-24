@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -140,7 +139,7 @@ internal sealed class FrozenBufferedUpdates
             return 0;
         }
 
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         long updateCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
@@ -167,7 +166,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
         }
 
         return updateCount;
@@ -327,7 +326,7 @@ internal sealed class FrozenBufferedUpdates
             return 0;
         }
 
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
@@ -405,7 +404,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
         }
 
         return delCount;
@@ -421,7 +420,7 @@ internal sealed class FrozenBufferedUpdates
         // We apply segment-private deletes on flush:
         if (Asserts.Enabled && !(privateSegment == null))
             throw new InvalidOperationException("privateSegment==null");
-        long startNS = DummySystem.NanoTime();
+        long startNS = JavaSystem.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
@@ -468,7 +467,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Size(), delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Size(), delCount));
         }
 
         return delCount;

@@ -1,13 +1,9 @@
 using System.Globalization;
 using System.Text;
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Index;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Document;
 

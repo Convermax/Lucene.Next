@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Packed;
 
 internal sealed class PackedWriter : PackedInts.Writer
@@ -70,7 +68,7 @@ internal sealed class PackedWriter : PackedInts.Writer
         encoder.Encode(nextValues, 0, nextBlocks, 0, iterations);
         int blockCount = (int)(format.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
         @out.WriteBytes(nextBlocks, blockCount);
-        DummyArrays.Fill(nextValues, 0L);
+        Arrays.Fill(nextValues, 0L);
         off = 0;
     }
 

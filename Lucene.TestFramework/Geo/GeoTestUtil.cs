@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Text;
-using J2N;
 using Lucene.Geo;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -711,7 +710,7 @@ public class GeoTestUtil
         {
             if (o is Polygon[])
             {
-                flattened.AddAll(DummyArrays.AsList((Polygon[])(o)));
+                flattened.AddAll(Arrays.AsList((Polygon[])(o)));
             }
             else
             {

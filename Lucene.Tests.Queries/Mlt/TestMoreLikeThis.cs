@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -205,7 +204,7 @@ public class TestMoreLikeThis : LuceneTestCase
         foreach (BooleanClause clause in clauses)
         {
             Term term = ((TermQuery)(clause.query)).GetTerm();
-            AssertTrue(DummyArrays.AsList(new Term("text", "lucene"), new Term("text", "apache")).Contains(term));
+            AssertTrue(Arrays.AsList(new Term("text", "lucene"), new Term("text", "apache")).Contains(term));
         }
     }
 
@@ -217,8 +216,8 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetFieldNames(new string[] { mltField1, mltField2 });
         Dictionary<string, ICollection<object>> seedDocument = new Dictionary<string, ICollection<object>>();
         string textValue = "apache apache lucene lucene lucene";
-        seedDocument.Put(mltField1, DummyArrays.AsList<object>(textValue));
-        seedDocument.Put(mltField2, DummyArrays.AsList<object>(textValue));
+        seedDocument.Put(mltField1, Arrays.AsList<object>(textValue));
+        seedDocument.Put(mltField2, Arrays.AsList<object>(textValue));
         BooleanQuery query = (BooleanQuery)(mlt.Like(seedDocument));
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected 1 clauses only!", 1, clauses.Count);
@@ -240,8 +239,8 @@ public class TestMoreLikeThis : LuceneTestCase
         string sampleField2 = "text2";
         string textValue1 = "apache apache lucene lucene";
         string textValue2 = "apache2 apache2 lucene2 lucene2 lucene2";
-        seedDocument.Put(mltField, DummyArrays.AsList<object>(textValue1));
-        seedDocument.Put(sampleField2, DummyArrays.AsList<object>(textValue2));
+        seedDocument.Put(mltField, Arrays.AsList<object>(textValue1));
+        seedDocument.Put(sampleField2, Arrays.AsList<object>(textValue2));
         BooleanQuery query = (BooleanQuery)(mlt.Like(seedDocument));
         ICollection<BooleanClause> clauses = query.Clauses();
         HashSet<Term> unexpectedTerms = new HashSet<Term>();
@@ -270,8 +269,8 @@ public class TestMoreLikeThis : LuceneTestCase
         string notMltField = "text2";
         string textValue1 = "apache apache lucene lucene";
         string textValue2 = "apache2 apache2 lucene2 lucene2 lucene2";
-        seedDocument.Put(mltField, DummyArrays.AsList<object>(textValue1));
-        seedDocument.Put(notMltField, DummyArrays.AsList<object>(textValue2));
+        seedDocument.Put(mltField, Arrays.AsList<object>(textValue1));
+        seedDocument.Put(notMltField, Arrays.AsList<object>(textValue2));
         HashSet<Term> expectedTerms = new HashSet<Term>();
         expectedTerms.Add(new Term(mltField, "apache"));
         expectedTerms.Add(new Term(mltField, "lucene"));
@@ -352,7 +351,7 @@ public class TestMoreLikeThis : LuceneTestCase
         foreach (BooleanClause clause in clauses)
         {
             Term term = ((TermQuery)(clause.query)).GetTerm();
-            AssertTrue(DummyArrays.AsList(expectedTerms).Contains(term));
+            AssertTrue(Arrays.AsList(expectedTerms).Contains(term));
         }
 
         // clean up

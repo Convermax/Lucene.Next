@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -17,7 +16,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     internal static Analyzer analyzer;
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
-    internal static readonly IList<string[]> documents = DummyArrays.AsList(new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "-0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "-1" });
+    internal static readonly IList<string[]> documents = Arrays.AsList(new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "-0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "-1" });
     public TestIndexReaderFunctions()
     {
         dir = NewDirectory();
@@ -161,7 +160,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     internal virtual void AssertSort(DoubleValuesSource vs, ScoreDoc[] expected)
     {
         bool reversed = Random().NextBoolean();
-        DummyArrays.Sort(expected, WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)((b.score - a.score)) : (int)((a.score - b.score))));
+        Arrays.Sort(expected, WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)((b.score - a.score)) : (int)((a.score - b.score))));
         int[] expectedDocs = new int[expected.Length];
         for (int i = 0; i < expected.Length; i++)
         {

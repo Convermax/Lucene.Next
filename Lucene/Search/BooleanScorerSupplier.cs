@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 using static Lucene.Search.Weight;
@@ -51,7 +50,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             costs[i++] = ss.Cost();
         }
 
-        return ScorerUtil.CostWithMinShouldMatch(DummyArrays.Stream(costs), optionalScorers.Count, minShouldMatch);
+        return ScorerUtil.CostWithMinShouldMatch(Arrays.Stream(costs), optionalScorers.Count, minShouldMatch);
     }
 
     private long ComputeCost()
@@ -146,7 +145,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         {
             Scorer req = Excl(Req(subs[Occur.FILTER], subs[Occur.MUST], leadCost, false), subs[Occur.MUST_NOT], leadCost);
             Scorer opt = Opt(subs[Occur.SHOULD], minShouldMatch, scoreMode, leadCost, false);
-            return new ConjunctionScorer(DummyArrays.AsList(req, opt), DummyArrays.AsList(req, opt));
+            return new ConjunctionScorer(Arrays.AsList(req, opt), Arrays.AsList(req, opt));
         }
         else
         {

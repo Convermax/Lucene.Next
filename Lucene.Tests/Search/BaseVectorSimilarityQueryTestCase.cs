@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene99;
 using Lucene.Document;
 using Lucene.Index;
@@ -10,7 +9,7 @@ using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using static Lucene.Search.AbstractVectorSimilarityQuery;
 using static Lucene.Search.DocIdSetIterator;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -309,7 +308,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             for (int i = 0; i < scoreDocs1.Length; i++)
             {
                 int idx = i;
-                Optional<ScoreDoc> boostedDoc = DummyArrays.Stream(scoreDocs2).Filter(((d) => d.doc == scoreDocs1[idx].doc)).FindFirst();
+                Optional<ScoreDoc> boostedDoc = Arrays.Stream(scoreDocs2).Filter(((d) => d.doc == scoreDocs1[idx].doc)).FindFirst();
                 AssertTrue(boostedDoc.IsPresent());
                 AssertEquals(boost * scoreDocs1[i].score, boostedDoc.Get().score, delta);
             }
@@ -465,7 +464,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             scores[i] = Compare(queryVector, vectors[i]);
         }
 
-        DummyArrays.Sort(scores);
+        Arrays.Sort(scores);
         return scores[numDocs - targetVisited];
     }
 

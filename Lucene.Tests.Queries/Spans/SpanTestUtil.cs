@@ -1,10 +1,9 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Search;
 
 namespace Lucene.Queries.Spans;
 
-public class SpanTestUtil : DummyAssert
+public class SpanTestUtil : JUnitAssert
 {
     /// <summary>
     /// Adds additional asserts to a spanquery. Highly recommended if you want tests to actually be

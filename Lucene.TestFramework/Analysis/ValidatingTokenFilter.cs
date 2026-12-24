@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.IO;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 
@@ -63,7 +61,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
             pos += posInc;
             if (pos == -1)
             {
-                DumpValidatingTokenFilters(this, DummySystem.err);
+                DumpValidatingTokenFilters(this, JavaSystem.err);
                 throw new InvalidOperationException(name + ": first posInc must be > 0");
             }
         }
@@ -72,7 +70,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
         {
             if (startOffset < lastStartOffset)
             {
-                DumpValidatingTokenFilters(this, DummySystem.err);
+                DumpValidatingTokenFilters(this, JavaSystem.err);
                 throw new InvalidOperationException(name + ": offsets must not go backwards startOffset=" + startOffset + " is < lastStartOffset=" + lastStartOffset);
             }
 
@@ -94,7 +92,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 int oldStartOffset = posToStartOffset[pos];
                 if (oldStartOffset != startOffset)
                 {
-                    DumpValidatingTokenFilters(this, DummySystem.err);
+                    DumpValidatingTokenFilters(this, JavaSystem.err);
                     throw new InvalidOperationException(name + ": inconsistent startOffset at pos=" + pos + ": " + oldStartOffset + " vs " + startOffset + "; token=" + termAtt);
                 }
             }
@@ -113,7 +111,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 int oldEndOffset = posToEndOffset[endPos];
                 if (oldEndOffset != endOffset)
                 {
-                    DumpValidatingTokenFilters(this, DummySystem.err);
+                    DumpValidatingTokenFilters(this, JavaSystem.err);
                     throw new InvalidOperationException(name + ": inconsistent endOffset at pos=" + endPos + ": " + oldEndOffset + " vs " + endOffset + "; token=" + termAtt);
                 }
             }

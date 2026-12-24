@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene90;
 using Lucene.Document;
 using Lucene.Index;
@@ -587,7 +586,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
 
         public override string ToString()

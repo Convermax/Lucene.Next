@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
 using Lucene.Codecs.Perfield;
@@ -102,7 +101,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), (() =>
             {
                 char[] chars = new char[Random().NextInt(500)];
-                DummyArrays.Fill(chars, 'a');
+                Arrays.Fill(chars, 'a');
                 if (chars.Length > 0)
                 {
                     chars[Random().NextInt(chars.Length)] = 'b';
@@ -199,7 +198,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             int sliceSize = size - 2;
             long[] offsetActual = new long[sliceSize + 4];
             int valuesOffset = 2;
-            DummyArrays.Fill(offsetActual, long.MinValue);
+            Arrays.Fill(offsetActual, long.MinValue);
             values.LongValues(sliceSize, docs, docsOffset, offsetActual, valuesOffset, 0);
             for (int i = 0; i < sliceSize; i++)
             {
@@ -610,7 +609,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 field1.SetBytesValue(s1);
                 field2.SetBytesValue(s2);
                 w.AddDocument(doc);
-                ISet<BytesRef> set = new TreeSet<BytesRef>(DummyArrays.AsList(s1, s2));
+                ISet<BytesRef> set = new TreeSet<BytesRef>(Arrays.AsList(s1, s2));
                 @out.WriteVInt(set.Count);
                 foreach (BytesRef @ref in set)
                 {
@@ -830,7 +829,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 doc.Add(new SortedNumericDocValuesField("dv", value));
             }
 
-            DummyArrays.Sort(valueArray);
+            Arrays.Sort(valueArray);
             writeDocValues.Add(valueArray);
             for (int j = 0; j < valueCount; j++)
             {

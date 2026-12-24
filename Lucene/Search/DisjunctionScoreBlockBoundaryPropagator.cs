@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search;
 
 internal sealed class DisjunctionScoreBlockBoundaryPropagator
@@ -26,7 +24,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
             scorer.AdvanceShallow(0);
         }
 
-        DummyArrays.Sort(this.scorers, MAX_SCORE_COMPARATOR);
+        Arrays.Sort(this.scorers, MAX_SCORE_COMPARATOR);
         maxScores = new float[this.scorers.Length];
         for (int i = 0; i < this.scorers.Length; ++i)
         {

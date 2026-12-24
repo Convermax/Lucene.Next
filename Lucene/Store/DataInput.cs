@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Text;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;

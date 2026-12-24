@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -70,12 +69,12 @@ public class Suggestion
             return true;
         if (!(o is Suggestion that))
             return false;
-        return raw.Equals(that.raw) && DummyArrays.Equals(result, that.result);
+        return raw.Equals(that.raw) && Arrays.Equals(result, that.result);
     }
 
     public override int GetHashCode()
     {
-        return 31 * Objects.Hash(raw) + DummyArrays.GetHashCode(result);
+        return 31 * Objects.Hash(raw) + Arrays.GetHashCode(result);
     }
 
     public override string ToString()

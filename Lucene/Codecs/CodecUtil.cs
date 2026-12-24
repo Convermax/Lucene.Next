@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -318,7 +317,7 @@ public sealed class CodecUtil
     {
         byte[] id = new byte[StringHelper.ID_LENGTH];
         @in.ReadBytes(id, 0, id.Length);
-        if (!DummyArrays.Equals(id, expectedID))
+        if (!Arrays.Equals(id, expectedID))
         {
             throw new Lucene.Index.CorruptIndexException("file mismatch, expected id=" + StringHelper.IdToString(expectedID) + ", got=" + StringHelper.IdToString(id), @in);
         }

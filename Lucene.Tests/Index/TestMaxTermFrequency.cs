@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -53,7 +52,7 @@ public class TestMaxTermFrequency : LuceneTestCase
 
     /// <summary>
     /// Makes a bunch of single-char tokens (the max freq will at most be 255). shuffles them around,
-    /// and returns the whole list with DummyArrays.toString(). This works fine because we use
+    /// and returns the whole list with Arrays.toString(). This works fine because we use
     /// lettertokenizer. puts the max-frequency term into expected, to be checked against the norm.
     /// </summary>
     private string AddValue()
@@ -71,7 +70,7 @@ public class TestMaxTermFrequency : LuceneTestCase
 
         expected.Add(max);
         Collections.Shuffle(terms, Random());
-        return DummyArrays.ToString(terms.ToArray());
+        return Arrays.ToString(terms.ToArray());
     }
 
     /// <summary>

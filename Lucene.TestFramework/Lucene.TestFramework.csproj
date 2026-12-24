@@ -63,7 +63,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Dummy.Test\Dummy.Test.csproj" />
+    <ProjectReference Include="..\Lucene.TestSupport\Lucene.TestSupport.csproj" />
     <ProjectReference Include="..\Lucene.Codecs\Lucene.Codecs.csproj" />
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>

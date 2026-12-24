@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -336,7 +335,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
     private static Similarity RandomCompatibleSimilarity()
     {
-        return RandomPicks.RandomFrom(Random(), DummyArrays.AsList<Similarity>(new BM25Similarity(), new BooleanSimilarity(), new ClassicSimilarity(), new LMDirichletSimilarity(), new LMJelinekMercerSimilarity(0.1F)));
+        return RandomPicks.RandomFrom(Random(), Arrays.AsList<Similarity>(new BM25Similarity(), new BooleanSimilarity(), new ClassicSimilarity(), new LMDirichletSimilarity(), new LMJelinekMercerSimilarity(0.1F)));
     }
 
     private void CheckExpectedHits(IndexSearcher searcher, int numHits, Query firstQuery, Query secondQuery)

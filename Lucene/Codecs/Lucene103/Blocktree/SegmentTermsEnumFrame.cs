@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -182,7 +181,7 @@ internal sealed class SegmentTermsEnumFrame
 
         if (allEqual)
         {
-            DummyArrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ste.@in.ReadByte());
+            Arrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ste.@in.ReadByte());
         }
         else
         {
@@ -615,7 +614,7 @@ internal sealed class SegmentTermsEnumFrame
             startBytePos = suffixesReader.GetPosition();
             suffixesReader.SkipBytes(suffixLength);
             // Compare suffix and target.
-            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
             }
@@ -690,7 +689,7 @@ internal sealed class SegmentTermsEnumFrame
             nextEnt = mid + 1;
             startBytePos = mid * suffixLength;
             // Compare suffix and target.
-            cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
                 start = mid + 1;
@@ -790,7 +789,7 @@ internal sealed class SegmentTermsEnumFrame
             }
 
             // Compare suffix and target.
-            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
             }

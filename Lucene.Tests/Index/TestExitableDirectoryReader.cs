@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -6,10 +5,10 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using static System.RandomizedTest;
+using static Lucene.Support.RandomizedTest;
 using static Lucene.Index.ExitableDirectoryReader;
 
-using static System.MatcherAssert;
+using static Lucene.Support.MatcherAssert;
 
 namespace Lucene.Index;
 
@@ -377,7 +376,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
             writer.Dispose();
             Lucene.Index.DirectoryReader directoryReader;
             Lucene.Index.DirectoryReader exitableDirectoryReader;
-            foreach (IOFunction<LeafReader, DocValuesIterator> dvFactory in DummyArrays.AsList<IOFunction<LeafReader, DocValuesIterator>>(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
+            foreach (IOFunction<LeafReader, DocValuesIterator> dvFactory in Arrays.AsList<IOFunction<LeafReader, DocValuesIterator>>(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
             {
                 directoryReader = DirectoryReader.Open(directory);
                 exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, ImmediateQueryTimeout());

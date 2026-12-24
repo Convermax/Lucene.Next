@@ -1,11 +1,9 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Util;
 using Xunit.Internal;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util.Automaton;
 

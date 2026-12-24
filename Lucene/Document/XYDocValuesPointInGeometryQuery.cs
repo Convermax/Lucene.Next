@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Search;
@@ -48,7 +47,7 @@ public class XYDocValuesPointInGeometryQuery : Query
             sb.Append(':');
         }
 
-        sb.Append("geometries(").Append(DummyArrays.ToString(geometries));
+        sb.Append("geometries(").Append(Arrays.ToString(geometries));
         return sb.Append(")").ToString();
     }
 
@@ -60,14 +59,14 @@ public class XYDocValuesPointInGeometryQuery : Query
         }
 
         XYDocValuesPointInGeometryQuery other = (XYDocValuesPointInGeometryQuery)(obj);
-        return field.Equals(other.field) && DummyArrays.Equals(geometries, other.geometries);
+        return field.Equals(other.field) && Arrays.Equals(geometries, other.geometries);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + DummyArrays.GetHashCode(geometries);
+        h = 31 * h + Arrays.GetHashCode(geometries);
         return h;
     }
 

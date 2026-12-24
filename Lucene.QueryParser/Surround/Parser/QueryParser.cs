@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Queryparser.Charstream;
 using Lucene.Queryparser.Surround.Query;
 using static Lucene.Queryparser.Surround.Parser.QueryParserConstants;

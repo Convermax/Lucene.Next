@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene104;
 using Lucene.Document;
@@ -6,7 +5,7 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene99;

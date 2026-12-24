@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Util;
 
 namespace Lucene.Codecs.Simpletext;

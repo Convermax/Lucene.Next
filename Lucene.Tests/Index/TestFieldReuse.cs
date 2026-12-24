@@ -2,7 +2,6 @@ using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Index;
 

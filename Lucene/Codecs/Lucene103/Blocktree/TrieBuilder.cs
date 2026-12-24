@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Util;
 using static Lucene.Codecs.Lucene103.Blocktree.TrieBuilder;
@@ -98,7 +97,7 @@ public class TrieBuilder
                 // Encode and append the min entry in 'other' into the buffer, prefix-encoded against
                 // lastKey.
                 BytesRef lastKeyRef = lastKey.Get();
-                int mismatch = DummyArrays.Mismatch(lastKeyRef.bytes, lastKeyRef.offset, lastKeyRef.offset + lastKeyRef.length, other.minKey.bytes, other.minKey.offset, other.minKey.offset + other.minKey.length);
+                int mismatch = Arrays.Mismatch(lastKeyRef.bytes, lastKeyRef.offset, lastKeyRef.offset + lastKeyRef.length, other.minKey.bytes, other.minKey.offset, other.minKey.offset + other.minKey.length);
                 if (mismatch == -1)
                 {
                     mismatch = Math.Min(lastKeyRef.length, other.minKey.length);

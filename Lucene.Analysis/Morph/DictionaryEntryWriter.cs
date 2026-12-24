@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 
@@ -6,11 +5,11 @@ namespace Lucene.Analysis.Morph;
 
 public abstract class DictionaryEntryWriter
 {
-    protected Special.ByteBuffer buffer;
+    protected ByteBuffer buffer;
     protected readonly IList<string> posDict;
     protected DictionaryEntryWriter(int size)
     {
-        this.buffer = Special.ByteBuffer.Wrap(new byte[size]);
+        this.buffer = ByteBuffer.Wrap(new byte[size]);
         this.posDict = new List<string>();
     }
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene90;
 using Lucene.Document;
 using Lucene.Index;
@@ -144,7 +143,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             new SortField("double", SortField.Type.DOUBLE, reversed),
             new SortField("score", SortField.Type.SCORE)
         };
-        Collections.Shuffle(DummyArrays.AsList(fields), Random());
+        Collections.Shuffle(Arrays.AsList(fields), Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
         return new Sort(ArrayUtil.CopyOfSubArray(fields, 0, numSorts));
     }
@@ -281,7 +280,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
     {
         private DoubleValuesSource vs;
         private DoubleValuesSource rewritten;
@@ -299,7 +298,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             return new AnonymousSimpleCollector(vs, rewritten, q);
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -360,7 +359,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, JavaVoid>
     {
         private DoubleValuesSource vs;
 
@@ -374,7 +373,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             return new AnonymousSimpleCollector1(vs);
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

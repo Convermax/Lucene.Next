@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Store;

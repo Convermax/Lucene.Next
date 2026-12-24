@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using static Lucene.Queries.Spans.FilterSpans;

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Tests.Util;
 
 namespace Lucene.Store;
@@ -28,8 +26,8 @@ public class TestOutputStreamIndexOutput : LuceneTestCase
         @out.WriteLong(1234567890123456789L);
         AssertEquals(offset + 14, @out.GetFilePointer());
         @out.Dispose();
-        // read the primitives using Special.ByteBuffer to ensure encoding in byte array is LE:
-        Special.ByteBuffer buf = Special.ByteBuffer.Wrap(bos.ToArray()).Order(ByteOrder.LittleEndian);
+        // read the primitives using ByteBuffer to ensure encoding in byte array is LE:
+        ByteBuffer buf = ByteBuffer.Wrap(bos.ToArray()).Order(ByteOrder.LittleEndian);
         for (int i = 0; i < offset; i++)
         {
             AssertEquals(i, buf.Get());

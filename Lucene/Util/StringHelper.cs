@@ -2,8 +2,6 @@ using System.Buffers.Binary;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
 
@@ -18,7 +16,7 @@ public abstract class StringHelper
     /// <returns>The number of common elements (from the start of each).</returns>
     public static int BytesDifference(BytesRef priorTerm, BytesRef currentTerm)
     {
-        int mismatch = DummyArrays.Mismatch(priorTerm.bytes, priorTerm.offset, priorTerm.offset + priorTerm.length, currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length);
+        int mismatch = Arrays.Mismatch(priorTerm.bytes, priorTerm.offset, priorTerm.offset + priorTerm.length, currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length);
         if (mismatch < 0)
         {
             throw new ArgumentException("terms out of order: priorTerm=" + priorTerm + ",currentTerm=" + currentTerm);
@@ -53,7 +51,7 @@ public abstract class StringHelper
             return false;
         }
 
-        return DummyArrays.Equals(@ref, 0, prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+        return Arrays.Equals(@ref, 0, prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
     }
 
     /// <summary>
@@ -72,7 +70,7 @@ public abstract class StringHelper
             return false;
         }
 
-        return DummyArrays.Equals(@ref.bytes, @ref.offset, @ref.offset + prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+        return Arrays.Equals(@ref.bytes, @ref.offset, @ref.offset + prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
     }
 
     /// <summary>
@@ -91,7 +89,7 @@ public abstract class StringHelper
             return false;
         }
 
-        return DummyArrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
+        return Arrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
     }
 
     /// <summary>
@@ -105,7 +103,7 @@ public abstract class StringHelper
     public static int GOOD_FAST_HASH_SEED;
     static void StringHelperBaseInit()
     {
-        string prop = DummySystem.GetProperty("tests.seed");
+        string prop = JavaSystem.GetProperty("tests.seed");
         if (prop != null)
         {
             // So if there is a test failure that relied on hash
@@ -114,7 +112,7 @@ public abstract class StringHelper
         }
         else
         {
-            GOOD_FAST_HASH_SEED = (int)(DummySystem.CurrentTimeMillis());
+            GOOD_FAST_HASH_SEED = (int)(JavaSystem.CurrentTimeMillis());
         }
     }
 
@@ -345,9 +343,9 @@ public abstract class StringHelper
         StringHelperBaseInit();
         // 128 bit unsigned mask
         byte[] maskBytes128 = new byte[16];
-        DummyArrays.Fill(maskBytes128, (byte)(0xff));
+        Arrays.Fill(maskBytes128, (byte)(0xff));
         mask128 = NumberUtils.CreateBigInteger(1, maskBytes128);
-        string prop = DummySystem.GetProperty("tests.seed");
+        string prop = JavaSystem.GetProperty("tests.seed");
         // State for xorshift128:
         long x0;
         long x1;
@@ -388,7 +386,7 @@ public abstract class StringHelper
 
         // 64-bit unsigned mask
         byte[] maskBytes64 = new byte[8];
-        DummyArrays.Fill(maskBytes64, (byte)(0xff));
+        Arrays.Fill(maskBytes64, (byte)(0xff));
         BigInteger mask64 = NumberUtils.CreateBigInteger(1, maskBytes64);
         // First make unsigned versions of x0, x1:
         BigInteger unsignedX0 = new BigInteger(x0) & mask64;
@@ -441,7 +439,7 @@ public abstract class StringHelper
         else
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append(DummyArrays.FormatHex(id));
+            sb.Append(Arrays.FormatHex(id));
             if (id.Length != ID_LENGTH)
             {
                 sb.Append(" (INVALID FORMAT)");

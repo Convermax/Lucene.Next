@@ -3,7 +3,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
 // Lists the members that only throw NotImplementedException and that a library can call, with the callers.
-// usage: dotnet run --project tools/port/find-stubs -c Release -- <Dummy.dll> <library.dll>...
+// usage: dotnet run --project tools/port/find-stubs -c Release -- <Lucene.Support.dll, on main Dummy.dll> <library.dll>...
 var stubs = new HashSet<string>();
 var calls = new SortedDictionary<string, SortedSet<string>>();
 foreach (var path in args) Read(path, (reader, method, name, il) =>

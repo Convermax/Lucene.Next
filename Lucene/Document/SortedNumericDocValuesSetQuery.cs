@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -13,7 +12,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
     internal SortedNumericDocValuesSetQuery(string field, long[] numbers)
     {
         this.field = Objects.RequireNonNull(field);
-        DummyArrays.Sort(numbers);
+        Arrays.Sort(numbers);
         this.numbers = new DocValuesLongHashSet(numbers);
     }
 

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Analysis.De;
 
 public class GermanLightStemFilterFactory : TokenFilterFactory

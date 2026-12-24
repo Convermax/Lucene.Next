@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -11,7 +9,7 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using static Lucene.Search.BooleanClause;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 

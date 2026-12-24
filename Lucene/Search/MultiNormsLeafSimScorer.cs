@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
@@ -116,7 +115,7 @@ internal sealed class MultiNormsLeafSimScorer
         }
         else
         {
-            DummyArrays.Fill(normValues, 0, buffer.size, 1L);
+            Arrays.Fill(normValues, 0, buffer.size, 1L);
         }
 
         bulkScorer.Score(buffer.size, buffer.features, normValues, buffer.features);
@@ -195,7 +194,7 @@ internal sealed class MultiNormsLeafSimScorer
             }
             else
             {
-                DummyArrays.Fill(accBuf, 0F);
+                Arrays.Fill(accBuf, 0F);
             }
 
             for (int i = 0; i < normsArr.Length; i++)

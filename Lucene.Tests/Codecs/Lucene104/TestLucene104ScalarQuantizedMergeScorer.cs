@@ -1,6 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
 using Lucene.Document;

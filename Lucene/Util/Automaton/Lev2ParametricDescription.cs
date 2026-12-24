@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Automaton;
 
 internal class Lev2ParametricDescription : Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription

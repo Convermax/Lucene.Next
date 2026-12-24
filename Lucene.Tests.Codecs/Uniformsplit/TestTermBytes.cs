@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -140,6 +139,6 @@ public class TestTermBytes : LuceneTestCase
             throw new InvalidOperationException("insert at least one row");
         if (Asserts.Enabled && !(src[0].Length == 2))
             throw new InvalidOperationException("two columns are mandatory");
-        return DummyArrays.Stream(src).Collect(Collectors.ToMap<string[], string, string>(((kv) => kv[0]), ((kv) => kv[1])));
+        return Arrays.Stream(src).Collect(Collectors.ToMap<string[], string, string>(((kv) => kv[0]), ((kv) => kv[1])));
     }
 }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Internal.Vectorization;
@@ -891,7 +890,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     }
                 }
 
-                DummyArrays.Fill(values, valuesOffset + i, valuesOffset + end, skipper.MinValue(0));
+                Arrays.Fill(values, valuesOffset + i, valuesOffset + end, skipper.MinValue(0));
                 i = end;
             }
 
@@ -1029,7 +1028,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
-            DummyArrays.Fill(values, valuesOffset, valuesOffset + size, entry.minValue);
+            Arrays.Fill(values, valuesOffset, valuesOffset + size, entry.minValue);
             if (size != 0)
             {
                 doc = docs[docsOffset + size - 1];

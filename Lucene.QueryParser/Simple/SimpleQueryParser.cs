@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Search;

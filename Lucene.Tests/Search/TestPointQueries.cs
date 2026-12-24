@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90;
 using Lucene.Document;
@@ -39,7 +36,7 @@ public class TestPointQueries : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
+                JavaSystem.@out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
             }
         }
         else
@@ -48,7 +45,7 @@ public class TestPointQueries : LuceneTestCase
             valueRange = 0;
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: will generate all long values");
+                JavaSystem.@out.Println("TEST: will generate all long values");
             }
         }
     }
@@ -274,10 +271,10 @@ public class TestPointQueries : LuceneTestCase
         long[] values = new long[numValues];
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: use same value=" + value);
+            JavaSystem.@out.Println("TEST: use same value=" + value);
         }
 
-        DummyArrays.Fill(values, value);
+        Arrays.Fill(values, value);
         VerifyLongs(values, null);
     }
 
@@ -304,7 +301,7 @@ public class TestPointQueries : LuceneTestCase
         int numValues = TestUtil.NextInt(Random(), count, count * 2);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numValues=" + numValues);
+            JavaSystem.@out.Println("TEST: numValues=" + numValues);
         }
 
         long[] values = new long[numValues];
@@ -342,7 +339,7 @@ public class TestPointQueries : LuceneTestCase
             byte[] tmp = new byte[8];
             NumericUtils.LongToSortableBytes(v, tmp, 0);
             long v2 = NumericUtils.SortableBytesToLong(tmp, 0);
-            AssertEquals("got bytes=" + DummyArrays.ToString(tmp), v, v2);
+            AssertEquals("got bytes=" + Arrays.ToString(tmp), v, v2);
         }
     }
 
@@ -378,12 +375,12 @@ public class TestPointQueries : LuceneTestCase
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  missingPct=" + missingPct);
-            DummySystem.@out.Println("  deletedPct=" + deletedPct);
+            JavaSystem.@out.Println("  missingPct=" + missingPct);
+            JavaSystem.@out.Println("  deletedPct=" + deletedPct);
         }
 
-        System.BitSet missing = new System.BitSet();
-        System.BitSet deleted = new System.BitSet();
+        JavaBitSet missing = new JavaBitSet();
+        JavaBitSet deleted = new JavaBitSet();
         Lucene.Document.Document doc = null;
         int lastID = -1;
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -406,7 +403,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  missing id=" + id);
+                        JavaSystem.@out.Println("  missing id=" + id);
                     }
                 }
 
@@ -420,7 +417,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  delete id=" + idToDelete);
+                            JavaSystem.@out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -445,7 +442,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  forceMerge(1)");
+                JavaSystem.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -457,7 +454,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            JavaSystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -513,12 +510,12 @@ public class TestPointQueries : LuceneTestCase
                 Query query;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
+                    JavaSystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
                     byte[] tmp = new byte[8];
                     NumericUtils.LongToSortableBytes(lower, tmp, 0);
-                    DummySystem.@out.Println("  lower bytes=" + DummyArrays.ToString(tmp));
+                    JavaSystem.@out.Println("  lower bytes=" + Arrays.ToString(tmp));
                     NumericUtils.LongToSortableBytes(upper, tmp, 0);
-                    DummySystem.@out.Println("  upper bytes=" + DummyArrays.ToString(tmp));
+                    JavaSystem.@out.Println("  upper bytes=" + Arrays.ToString(tmp));
                 }
 
                 if (Random().NextBoolean())
@@ -536,13 +533,13 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
@@ -565,10 +562,10 @@ public class TestPointQueries : LuceneTestCase
         private readonly int iters;
         private readonly IndexSearcher s;
         private readonly IndexReader r;
-        private readonly System.BitSet missing;
-        private readonly System.BitSet deleted;
+        private readonly JavaBitSet missing;
+        private readonly JavaBitSet deleted;
         private readonly long[] values;
-        public AnonymousThreadWrapper(AtomicBoolean failed, CountDownLatch startingGun, int iters, IndexSearcher s, IndexReader r, System.BitSet missing, System.BitSet deleted, long[] values)
+        public AnonymousThreadWrapper(AtomicBoolean failed, CountDownLatch startingGun, int iters, IndexSearcher s, IndexReader r, JavaBitSet missing, JavaBitSet deleted, long[] values)
         {
             this.failed = failed;
             this.startingGun = startingGun;
@@ -599,7 +596,7 @@ public class TestPointQueries : LuceneTestCase
         int sameValuePct = Random().NextInt(100);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: sameValuePct=" + sameValuePct);
+            JavaSystem.@out.Println("TEST: sameValuePct=" + sameValuePct);
         }
 
         byte[][][] docValues = new byte[numValues][][];
@@ -608,7 +605,7 @@ public class TestPointQueries : LuceneTestCase
         int id = 0;
         if (VERBOSE)
         {
-            DummySystem.@out.Println("Picking values: " + numValues);
+            JavaSystem.@out.Println("Picking values: " + numValues);
         }
 
         for (int ord = 0; ord < numValues; ord++)
@@ -669,19 +666,19 @@ public class TestPointQueries : LuceneTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
+            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         int missingPct = Random().NextInt(100);
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  missingPct=" + missingPct);
-            DummySystem.@out.Println("  deletedPct=" + deletedPct);
+            JavaSystem.@out.Println("  missingPct=" + missingPct);
+            JavaSystem.@out.Println("  deletedPct=" + deletedPct);
         }
 
-        System.BitSet missing = new System.BitSet();
-        System.BitSet deleted = new System.BitSet();
+        JavaBitSet missing = new JavaBitSet();
+        JavaBitSet deleted = new JavaBitSet();
         Lucene.Document.Document doc = null;
         int lastID = -1;
         for (int ord = 0; ord < numValues; ord++)
@@ -690,7 +687,7 @@ public class TestPointQueries : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("Adding docs: " + ord);
+                    JavaSystem.@out.Println("Adding docs: " + ord);
                 }
             }
 
@@ -702,7 +699,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  missing id=" + id);
+                        JavaSystem.@out.Println("  missing id=" + id);
                     }
                 }
 
@@ -716,7 +713,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("  delete id=" + idToDelete);
+                            JavaSystem.@out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -733,10 +730,10 @@ public class TestPointQueries : LuceneTestCase
                 doc.Add(new SortedNumericDocValuesField("value", 1));
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("id=" + id);
+                    JavaSystem.@out.Println("id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        DummySystem.@out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
+                        JavaSystem.@out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
                     }
                 }
             }
@@ -747,7 +744,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  forceMerge(1)");
+                JavaSystem.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -759,7 +756,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            JavaSystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -811,7 +808,7 @@ public class TestPointQueries : LuceneTestCase
                     Random().NextBytes(lower[dim]);
                     upper[dim] = new byte[bytesPerDim];
                     Random().NextBytes(upper[dim]);
-                    if (DummyArrays.CompareUnsigned(lower[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
+                    if (Arrays.CompareUnsigned(lower[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
                     {
                         byte[] x = lower[dim];
                         lower[dim] = upper[dim];
@@ -821,26 +818,26 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter);
+                    JavaSystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        DummySystem.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                        JavaSystem.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                     }
                 }
 
                 Query query = BinaryPoint.NewRangeQuery("value", lower, upper);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
+                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
-                System.BitSet expected = new System.BitSet();
+                JavaBitSet expected = new JavaBitSet();
                 for (int ord = 0; ord < numValues; ord++)
                 {
                     int id = ids[ord];
@@ -858,10 +855,10 @@ public class TestPointQueries : LuceneTestCase
                     int id = (int)(docIDToID.LongValue());
                     if (hits[docID] != expected[id])
                     {
-                        DummySystem.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
+                        JavaSystem.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
                         for (int dim = 0; dim < numDims; dim++)
                         {
-                            DummySystem.@out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                            JavaSystem.@out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                             failCount++;
                         }
                     }
@@ -883,10 +880,10 @@ public class TestPointQueries : LuceneTestCase
         private readonly IndexReader r;
         private readonly int numValues;
         private readonly int[] ids;
-        private readonly System.BitSet missing;
-        private readonly System.BitSet deleted;
+        private readonly JavaBitSet missing;
+        private readonly JavaBitSet deleted;
         private readonly byte[][][] docValues;
-        public AnonymousThreadWrapper1(AtomicBoolean failed, CountDownLatch startingGun, int iters, int numDims, int bytesPerDim, IndexSearcher s, IndexReader r, int numValues, int[] ids, System.BitSet missing, System.BitSet deleted, byte[][][] docValues)
+        public AnonymousThreadWrapper1(AtomicBoolean failed, CountDownLatch startingGun, int iters, int numDims, int bytesPerDim, IndexSearcher s, IndexReader r, int numValues, int[] ids, JavaBitSet missing, JavaBitSet deleted, byte[][][] docValues)
         {
             this.failed = failed;
             this.startingGun = startingGun;
@@ -918,13 +915,13 @@ public class TestPointQueries : LuceneTestCase
         int numDims = lower.Length;
         for (int dim = 0; dim < numDims; dim++)
         {
-            if (DummyArrays.CompareUnsigned(value[dim], 0, bytesPerDim, lower[dim], 0, bytesPerDim) < 0)
+            if (Arrays.CompareUnsigned(value[dim], 0, bytesPerDim, lower[dim], 0, bytesPerDim) < 0)
             {
                 // Value is below the lower bound, on this dim
                 return false;
             }
 
-            if (DummyArrays.CompareUnsigned(value[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
+            if (Arrays.CompareUnsigned(value[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
             {
                 // Value is above the upper bound, on this dim
                 return false;
@@ -1187,7 +1184,7 @@ public class TestPointQueries : LuceneTestCase
             double maxMBSortInHeap = 5.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                JavaSystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             return new AnonymousFilterCodec("Lucene84", Codec.GetDefault(), maxPointsInLeafNode, maxMBSortInHeap);
@@ -1342,7 +1339,7 @@ public class TestPointQueries : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
+            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
         }
 
         Lucene.Store.Directory dir;
@@ -1372,7 +1369,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  forceMerge(1)");
+                JavaSystem.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -1384,7 +1381,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            JavaSystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -1452,7 +1449,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: thread=" + Thread.CurrentThread + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
+                    JavaSystem.@out.Println("TEST: thread=" + Thread.CurrentThread + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
                 }
 
                 AssertEquals(expectedCount, s.Count(IntPoint.NewSetQuery("int", this.pclass.ToArray(valuesToQuery))));
@@ -1501,7 +1498,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         // Sort:
-        DummyArrays.Sort(packedValues, new AnonymousIComparer());
+        Arrays.Sort(packedValues, new AnonymousIComparer());
         BytesRef value = new BytesRef();
         value.length = numDims * sizeof(int);
         return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream(packedValues, value));
@@ -1511,7 +1508,7 @@ public class TestPointQueries : LuceneTestCase
     {
         public int Compare(byte[] a, byte[] b)
         {
-            return DummyArrays.CompareUnsigned(a, 0, a.Length, b, 0, a.Length);
+            return Arrays.CompareUnsigned(a, 0, a.Length, b, 0, a.Length);
         }
     }
 
@@ -1717,10 +1714,10 @@ public class TestPointQueries : LuceneTestCase
     /// </summary>
     public virtual void TestPointIntSetBoxed()
     {
-        AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", DummyArrays.AsArray(1, 2, 3)));
-        AssertEquals(FloatPoint.NewSetQuery("foo", 1F, 2F, 3F), FloatPoint.NewSetQuery("foo", DummyArrays.AsList(1F, 2F, 3F)));
-        AssertEquals(LongPoint.NewSetQuery("foo", 1L, 2L, 3L), LongPoint.NewSetQuery("foo", DummyArrays.AsArray(1L, 2L, 3L)));
-        AssertEquals(DoublePoint.NewSetQuery("foo", 1D, 2D, 3D), DoublePoint.NewSetQuery("foo", DummyArrays.AsArray(1D, 2D, 3D)));
+        AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", Arrays.AsArray(1, 2, 3)));
+        AssertEquals(FloatPoint.NewSetQuery("foo", 1F, 2F, 3F), FloatPoint.NewSetQuery("foo", Arrays.AsList(1F, 2F, 3F)));
+        AssertEquals(LongPoint.NewSetQuery("foo", 1L, 2L, 3L), LongPoint.NewSetQuery("foo", Arrays.AsArray(1L, 2L, 3L)));
+        AssertEquals(DoublePoint.NewSetQuery("foo", 1D, 2D, 3D), DoublePoint.NewSetQuery("foo", Arrays.AsArray(1D, 2D, 3D)));
     }
 
     public virtual void TestBasicMultiValuedPointInSetQuery()
@@ -1984,7 +1981,7 @@ public class TestPointQueries : LuceneTestCase
 
         protected override string ToString(byte[] point)
         {
-            return DummyArrays.ToString(point);
+            return Arrays.ToString(point);
         }
     }
 
@@ -2171,7 +2168,7 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(DoublePoint.NewRangeQuery("a", 1, 1000)));
         byte[] zeros = new byte[5];
         byte[] ones = new byte[5];
-        DummyArrays.Fill(ones, (byte)(0xff));
+        Arrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         q2 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         AssertEquals(q1, q2);
@@ -2193,8 +2190,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         PointRangeQuery pq1 = (PointRangeQuery)(q1);
         PointRangeQuery pq2 = (PointRangeQuery)(q2);
-        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = LongPoint.NewExactQuery("a", 1000);
         q2 = LongPoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2203,8 +2200,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = FloatPoint.NewExactQuery("a", 1000);
         q2 = FloatPoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2213,8 +2210,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = DoublePoint.NewExactQuery("a", 1000);
         q2 = DoublePoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2223,10 +2220,10 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         byte[] ones = new byte[5];
-        DummyArrays.Fill(ones, (byte)(0xff));
+        Arrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewExactQuery("a", ones);
         q2 = BinaryPoint.NewExactQuery("a", ones);
         AssertEquals(q1, q2);
@@ -2237,8 +2234,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
     }
 
     public virtual void TestPointInSetEquals()
@@ -2267,7 +2264,7 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(DoublePoint.NewSetQuery("a", 1, 17, 1000)));
         byte[] zeros = new byte[5];
         byte[] ones = new byte[5];
-        DummyArrays.Fill(ones, (byte)(0xff));
+        Arrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         q2 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         AssertEquals(q1, q2);
@@ -2338,7 +2335,7 @@ public class TestPointQueries : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             int[] values = new int[numDims];
-            DummyArrays.Fill(values, i);
+            Arrays.Fill(values, i);
             doc.Add(new IntPoint("f", values));
             w.AddDocument(doc);
         }
@@ -2349,15 +2346,15 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher searcher = NewSearcher(r);
         int[] low = new int[numDims];
         int[] high = new int[numDims];
-        DummyArrays.Fill(high, numDocs - 2);
+        Arrays.Fill(high, numDocs - 2);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        DummyArrays.Fill(low, 1);
+        Arrays.Fill(low, 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        DummyArrays.Fill(high, numDocs - 1);
+        Arrays.Fill(high, numDocs - 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        DummyArrays.Fill(low, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE + 1);
+        Arrays.Fill(low, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE + 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        DummyArrays.Fill(high, numDocs - BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        Arrays.Fill(high, numDocs - BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
         r.Dispose();
         dir.Dispose();
@@ -2520,7 +2517,7 @@ public class TestPointQueries : LuceneTestCase
 
         protected override string ToString(byte[] point)
         {
-            return DummyArrays.ToString(point);
+            return Arrays.ToString(point);
         }
     }
 

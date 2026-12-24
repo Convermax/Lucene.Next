@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -39,7 +38,7 @@ public class TestQueryUtils : LuceneTestCase
     public virtual void TestCheckSkipToDetectsBrokenAdvance()
     {
         Query q = new BrokenAdvanceQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Xunit.Sdk.XunitException), typeof(InvalidOperationException)), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Xunit.Sdk.XunitException), typeof(InvalidOperationException)), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsBrokenAdvance()

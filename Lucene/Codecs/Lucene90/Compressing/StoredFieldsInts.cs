@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
@@ -120,7 +119,7 @@ internal class StoredFieldsInts
         switch (bpv)
         {
             case 0:
-                DummyArrays.Fill(values, offset, offset + count, @in.ReadVInt());
+                Arrays.Fill(values, offset, offset + count, @in.ReadVInt());
                 break;
             case 8:
                 ReadInts8(@in, count, values, offset);

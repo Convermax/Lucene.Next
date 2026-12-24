@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -88,7 +87,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
     /// <summary>
     /// This subclass is an optimization for writing primitives. Don't use outside of this class!
     /// </summary>
-    private sealed class XBufferedOutputStream : DummyBufferedStream
+    private sealed class XBufferedOutputStream : JavaBufferedStream
     {
         internal XBufferedOutputStream(System.IO.Stream @out, int size) : base(@out, size)
         {

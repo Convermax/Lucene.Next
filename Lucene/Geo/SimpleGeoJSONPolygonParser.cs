@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using Number = System.DummyNumber;
 
 namespace Lucene.Geo;
 
@@ -280,13 +277,13 @@ internal class SimpleGeoJSONPolygonParser
                 throw NewParseException("elements of coordinates array must [lat, lon] array, but got wrong element count: " + pointList);
             }
 
-            pointList[0] = ((DummyNumber)pointList[0]).DoubleValue();
+            pointList[0] = ((Number)pointList[0]).DoubleValue();
             if (pointList[0] is double == false)
             {
                 throw NewParseException("elements of coordinates array must [lat, lon] array, but first element is not a Double: " + pointList[0]);
             }
 
-            pointList[1] = ((DummyNumber)pointList[1]).DoubleValue();
+            pointList[1] = ((Number)pointList[1]).DoubleValue();
             if (pointList[1] is double == false)
             {
                 throw NewParseException("elements of coordinates array must [lat, lon] array, but second element is not a Double: " + pointList[1]);

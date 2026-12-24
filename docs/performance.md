@@ -36,10 +36,11 @@ Leave the code that mirrors Java where it is, and put the fast path next to it w
 
 [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet/blob/main/SKILL.md), by one of the JIT's authors, explains how to write such code.
 
-## J2N, stand-ins or plain .NET
+## Stand-ins or plain .NET
 
-- **The package J2N costs no time.** The core calls 21 of its types, mostly atomics and code points, and in a profile of fifteen operations none took more than 0.1 percent. Replacing them gains nothing.
-- **Our own stand-ins in `Dummy/` do now and then**, though they too are called `J2N`. When one shows in a profile, repair the stand-in and leave its callers as they are: `VarHandle<int>` made 24 files faster without a change in them, and they still compare with the Java.
+- **The port does without the package J2N, `main` still has it.** That was not for speed: in a profile of fifteen operations none of its types took more than 0.1 percent. It was used for 35 types, .NET gives the same answers, and what is left of them are thin types of our own.
+- **Our stand-ins do cost time now and then.** When one shows in a profile, repair the stand-in and leave its callers as they are: `VarHandle<int>` made 24 files faster without a change in them, and they still compare with the Java.
+- **Write a place anew, with .NET's own means, only where it pays**: in a hot path, with a measurement, or where a program sees it. Everywhere else the likeness to the Java is worth more. It is what makes the next Java commit a matter of minutes.
 - **In new code take .NET's own type where it behaves like Java's**: `BitOperations`, `BinaryPrimitives`, `Interlocked`, spans, `List`, `Dictionary` with keys that compare by value.
 - **Keep the stand-in where Java differs**: collections equal by content, `null` keys, the order of a `LinkedHashMap`, the format of numbers, regular expressions.
 

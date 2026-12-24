@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -43,7 +42,7 @@ public abstract class RateLimiter
         public SimpleRateLimiter(double mbPerSec)
         {
             SetMBPerSec(mbPerSec);
-            lastNS = DummySystem.NanoTime();
+            lastNS = JavaSystem.NanoTime();
         }
 
         /// <summary>
@@ -77,7 +76,7 @@ public abstract class RateLimiter
         [SuppressForbidden(reason: "Thread sleep")]
         public override long Pause(long bytes)
         {
-            long startNS = DummySystem.NanoTime();
+            long startNS = JavaSystem.NanoTime();
             double secondsToPause = (bytes / 1024.0 / 1024.0) / Volatile.Read(ref this.mbPerSec);
             long targetNS;
             // Sync'd to read + write lastNS:
@@ -134,7 +133,7 @@ public abstract class RateLimiter
                         throw new Util.ThreadInterruptedException(ie);
                     }
 
-                    curNS = DummySystem.NanoTime();
+                    curNS = JavaSystem.NanoTime();
                     continue;
                 }
 

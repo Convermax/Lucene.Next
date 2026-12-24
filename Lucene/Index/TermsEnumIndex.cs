@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using static Lucene.Index.TermsEnum;
 
@@ -133,12 +132,12 @@ public class TermsEnumIndex
         if (currentTermPrefix8 != that.currentTermPrefix8)
         {
             int cmp = LongUtils.CompareUnsigned(currentTermPrefix8, that.currentTermPrefix8);
-            if (Asserts.Enabled && !(Integer.Signum(cmp) == Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
-                throw new InvalidOperationException("Integer.Signum(cmp)==Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes,currentTerm.offset,currentTerm.offset+currentTerm.length,that.currentTerm.bytes,that.currentTerm.offset,that.currentTerm.offset+that.currentTerm.length))");
+            if (Asserts.Enabled && !(Integer.Signum(cmp) == Integer.Signum(Arrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
+                throw new InvalidOperationException("Integer.Signum(cmp)==Integer.Signum(Arrays.CompareUnsigned(currentTerm.bytes,currentTerm.offset,currentTerm.offset+currentTerm.length,that.currentTerm.bytes,that.currentTerm.offset,that.currentTerm.offset+that.currentTerm.length))");
             return cmp;
         }
 
-        return DummyArrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length);
+        return Arrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length);
     }
 
     public override string ToString()
@@ -167,6 +166,6 @@ public class TermsEnumIndex
             return false;
         }
 
-        return DummyArrays.Equals(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.term.Bytes(), 0, that.term.Length());
+        return Arrays.Equals(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.term.Bytes(), 0, that.term.Length());
     }
 }

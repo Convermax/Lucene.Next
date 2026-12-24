@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Search;
 
@@ -147,7 +146,7 @@ public class MoreLikeThisQuery : Query
         result = prime * result + maxQueryTerms;
         result = prime * result + minDocFreq;
         result = prime * result + minTermFrequency;
-        result = prime * result + DummyArrays.GetHashCode(moreLikeFields);
+        result = prime * result + Arrays.GetHashCode(moreLikeFields);
         result = prime * result + FloatUtils.FloatToIntBits(percentTermsToMatch);
         return result;
     }
@@ -159,7 +158,7 @@ public class MoreLikeThisQuery : Query
 
     private bool EqualsTo(MoreLikeThisQuery other)
     {
-        return maxQueryTerms == other.maxQueryTerms && minDocFreq == other.minDocFreq && minTermFrequency == other.minTermFrequency && FloatUtils.FloatToIntBits(percentTermsToMatch) == FloatUtils.FloatToIntBits(other.percentTermsToMatch) && analyzer.Equals(other.analyzer) && fieldName.Equals(other.fieldName) && likeText.Equals(other.likeText) && DummyArrays.Equals(moreLikeFields, other.moreLikeFields) && Objects.Equals(stopWords, other.stopWords);
+        return maxQueryTerms == other.maxQueryTerms && minDocFreq == other.minDocFreq && minTermFrequency == other.minTermFrequency && FloatUtils.FloatToIntBits(percentTermsToMatch) == FloatUtils.FloatToIntBits(other.percentTermsToMatch) && analyzer.Equals(other.analyzer) && fieldName.Equals(other.fieldName) && likeText.Equals(other.likeText) && Arrays.Equals(moreLikeFields, other.moreLikeFields) && Objects.Equals(stopWords, other.stopWords);
     }
 
     public override void Visit(QueryVisitor visitor)

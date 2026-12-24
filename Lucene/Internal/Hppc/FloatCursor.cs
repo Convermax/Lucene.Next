@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Internal.Hppc;
 
 public sealed class FloatCursor

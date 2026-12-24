@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -613,7 +611,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             int numEntries = AtLeast(10);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
+                JavaSystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
 
             for (int j = 0; j < numEntries; j++)
@@ -921,10 +919,10 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         // Makes random syns from random a / b tokens, mapping to random x / y tokens
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: make " + synCount + " syns");
-            DummySystem.@out.Println("  bias for a over b=" + bias);
-            DummySystem.@out.Println("  dedup=" + dedup);
-            DummySystem.@out.Println("  flatten=" + flatten);
+            JavaSystem.@out.Println("TEST: make " + synCount + " syns");
+            JavaSystem.@out.Println("  bias for a over b=" + bias);
+            JavaSystem.@out.Println("  dedup=" + dedup);
+            JavaSystem.@out.Println("  flatten=" + flatten);
         }
 
         int maxSynLength = 0;
@@ -938,7 +936,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             maxSynLength = Math.Max(maxSynLength, syn.@in.Length);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  " + syn);
+                JavaSystem.@out.Println("  " + syn);
             }
 
             Add(b, ToTokenString(syn.@in), ToTokenString(syn.@out), syn.keepOrig);
@@ -957,7 +955,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 {
                     OneSyn syn2 = syns[i];
                     keepOrig |= syn2.keepOrig;
-                    if (DummyArrays.Equals(syn1.@in, syn2.@in))
+                    if (Arrays.Equals(syn1.@in, syn2.@in))
                     {
                         count += syn2.@out.Length;
                     }
@@ -999,24 +997,24 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             string doc = ToTokenString(RandomBinaryChars(50, 100, bias, 'a'));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + iter + " doc=" + doc);
+                JavaSystem.@out.Println("TEST: iter=" + iter + " doc=" + doc);
             }
 
             Lucene.Util.Automaton.Automaton expected = SlowSynFilter(doc, syns, flatten);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  expected:\n" + expected.ToDot());
+                JavaSystem.@out.Println("  expected:\n" + expected.ToDot());
                 if (flatten)
                 {
                     Lucene.Util.Automaton.Automaton unflattened = ToAutomaton(aNoFlattened.TokenStream("field", new System.IO.StringReader(doc)));
-                    DummySystem.@out.Println("  actual unflattened:\n" + unflattened.ToDot());
+                    JavaSystem.@out.Println("  actual unflattened:\n" + unflattened.ToDot());
                 }
             }
 
             Lucene.Util.Automaton.Automaton actual = ToAutomaton(a.TokenStream("field", new System.IO.StringReader(doc)));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  actual:\n" + actual.ToDot());
+                JavaSystem.@out.Println("  actual:\n" + actual.ToDot());
             }
 
             AssertTrue("maxLookaheadUsed=" + synFilter.GetMaxLookaheadUsed() + " maxSynLength=" + maxSynLength, synFilter.GetMaxLookaheadUsed() <= maxSynLength);
@@ -1137,7 +1135,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string[] tokens = doc.SplitRegex(" +");
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  doc has " + tokens.Length + " tokens");
+            JavaSystem.@out.Println("  doc has " + tokens.Length + " tokens");
         }
 
         int i = 0;
@@ -1150,7 +1148,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 throw new InvalidOperationException("tokens[i].Length==1");
             if (VERBOSE)
             {
-                DummySystem.@out.Println("    i=" + i);
+                JavaSystem.@out.Println("    i=" + i);
             }
 
             IList<OneSyn> matches = new List<OneSyn>();
@@ -1198,7 +1196,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 // We have match(es) starting at this token
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  matches @ i=" + i + ": " + matches);
+                    JavaSystem.@out.Println("  matches @ i=" + i + ": " + matches);
                 }
 
                 // We keepOrig if any of the matches said to:

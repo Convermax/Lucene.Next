@@ -1,11 +1,8 @@
-using J2N;
-using J2N.IO;
-
 namespace Lucene.Store;
 
 public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 {
-    private static readonly Special.ByteBuffer EMPTY_BYTEBUFFER = Special.ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
+    private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     /// <summary>
     /// Default buffer size set to {@value #BUFFER_SIZE}.
     /// </summary>
@@ -25,7 +22,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// </summary>
     public static readonly int MERGE_BUFFER_SIZE = 4096;
     private readonly int bufferSize;
-    private Special.ByteBuffer buffer = EMPTY_BYTEBUFFER;
+    private ByteBuffer buffer = EMPTY_BYTEBUFFER;
     // position in file of buffer
     private long bufferStart = 0;
     public override byte ReadByte()
@@ -123,7 +120,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
                 long after = bufferStart + buffer.Position + len;
                 if (after > Length())
                     throw new System.IO.EndOfStreamException("read past EOF: " + this);
-                ReadInternal(Special.ByteBuffer.Wrap(b, offset, len));
+                ReadInternal(ByteBuffer.Wrap(b, offset, len));
                 bufferStart = after;
                 // trigger refill() on read
                 buffer.Limit = (0);
@@ -336,7 +333,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             throw new System.IO.EndOfStreamException("read past EOF: " + this);
         if (buffer == EMPTY_BYTEBUFFER)
         {
-            buffer = Special.ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LittleEndian); // allocate buffer lazily
+            buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LittleEndian); // allocate buffer lazily
             SeekInternal(bufferStart);
         }
 
@@ -358,7 +355,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// Expert: implements buffer refill. Reads bytes from the current position in the input.
     /// </summary>
     /// <param name = "b">the buffer to read bytes into</param>
-    protected abstract void ReadInternal(Special.ByteBuffer b);
+    protected abstract void ReadInternal(ByteBuffer b);
     public override long GetFilePointer()
     {
         return bufferStart + buffer.Position;
@@ -380,9 +377,9 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
     /// <summary>
     /// Expert: implements seek. Sets current position in this file, where the next {@link
-    /// #readInternal(Special.ByteBuffer)} will occur.
+    /// #readInternal(ByteBuffer)} will occur.
     /// </summary>
-    /// <remarks>@see#readInternal(Special.ByteBuffer)</remarks>
+    /// <remarks>@see#readInternal(ByteBuffer)</remarks>
     protected abstract void SeekInternal(long pos);
     public override BufferedIndexInput Clone()
     {
@@ -453,7 +450,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             return clone;
         }
 
-        protected override void ReadInternal(Special.ByteBuffer b)
+        protected override void ReadInternal(ByteBuffer b)
         {
             long start = GetFilePointer();
             if (start + b.Remaining > length)

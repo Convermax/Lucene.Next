@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;

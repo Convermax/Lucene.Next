@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Codecs;
@@ -63,7 +62,7 @@ public class TestTermVectorsReader : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        DummyArrays.Sort(testTerms);
+        Arrays.Sort(testTerms);
         int tokenUpto = 0;
         Random rnd = Random();
         for (int i = 0; i < testTerms.Length; i++)
@@ -82,7 +81,7 @@ public class TestTermVectorsReader : LuceneTestCase
             }
         }
 
-        DummyArrays.Sort(tokens);
+        Arrays.Sort(tokens);
         dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer(this)).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)).SetUseCompoundFile(false));
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);

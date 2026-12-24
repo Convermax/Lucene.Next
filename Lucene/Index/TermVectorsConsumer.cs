@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Util;
@@ -129,7 +128,7 @@ internal class TermVectorsConsumer : TermsHash
     internal virtual void ResetFields()
     {
         // don't hang onto stuff from previous doc
-        DummyArrays.Fill(perFields, null);
+        Arrays.Fill(perFields, null);
         numVectorFields = 0;
     }
 

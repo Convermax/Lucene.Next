@@ -1,8 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Result = Special.Result;
+using Result = Lucene.Support.Result;
 
 namespace Lucene.Tests.Util;
 
@@ -27,7 +22,7 @@ public class TestSetupTeardownChaining : WithNestedTests
         public override void SetUp()
         {
             // missing call.
-            DummySystem.@out.Println("Hello.");
+            JavaSystem.@out.Println("Hello.");
         }
 
         [Fact]
@@ -59,9 +54,9 @@ public class TestSetupTeardownChaining : WithNestedTests
     public virtual void TestSetupChaining()
     {
         Result result = JUnitCore.RunClasses(typeof(NestedSetupChain));
-        DummyAssert.AssertEquals(1, result.GetFailureCount());
+        JUnitAssert.AssertEquals(1, result.GetFailureCount());
         Failure failure = result.GetFailures()[0];
-        DummyAssert.AssertTrue(failure.GetMessage().Contains("One of the overrides of setUp does not propagate the call."));
+        JUnitAssert.AssertTrue(failure.GetMessage().Contains("One of the overrides of setUp does not propagate the call."));
     }
 
     /// <summary>
@@ -71,8 +66,8 @@ public class TestSetupTeardownChaining : WithNestedTests
     public virtual void TestTeardownChaining()
     {
         Result result = JUnitCore.RunClasses(typeof(NestedTeardownChain));
-        DummyAssert.AssertEquals(1, result.GetFailureCount());
+        JUnitAssert.AssertEquals(1, result.GetFailureCount());
         Failure failure = result.GetFailures()[0];
-        DummyAssert.AssertTrue(failure.GetMessage().Contains("One of the overrides of tearDown does not propagate the call."));
+        JUnitAssert.AssertTrue(failure.GetMessage().Contains("One of the overrides of tearDown does not propagate the call."));
     }
 }

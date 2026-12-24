@@ -1,5 +1,3 @@
-using J2N;
-using J2N.IO;
 using Lucene.Util;
 using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 

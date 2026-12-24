@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Geo;
 using Lucene.Search;
 using Lucene.Tests.Geo;
@@ -18,12 +17,12 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override Component2D ToLine2D(params object[] lines)
     {
-        return LatLonGeometry.Create(DummyArrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
+        return LatLonGeometry.Create(Arrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
     }
 
     protected override Component2D ToPolygon2D(params object[] polygons)
     {
-        return LatLonGeometry.Create(DummyArrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
+        return LatLonGeometry.Create(Arrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
     }
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
@@ -33,7 +32,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override Component2D ToPoint2D(params object[] points)
     {
-        double[][] p = DummyArrays.Stream(points.Cast<double[]>()).ToArray();
+        double[][] p = Arrays.Stream(points.Cast<double[]>()).ToArray();
         Point[] pointArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)
         {

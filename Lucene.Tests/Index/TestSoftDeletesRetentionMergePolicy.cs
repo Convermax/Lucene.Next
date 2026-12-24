@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -238,7 +236,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                             Lucene.Document.Document doc = new Lucene.Document.Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             doc.Add(new IntPoint("seq_id", seqId));
-                            writer.SoftUpdateDocuments(new Term("id", id), DummyArrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
+                            writer.SoftUpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
                         }
                         else
                         {

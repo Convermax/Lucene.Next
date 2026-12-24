@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using static Lucene.Geo.GeoUtils;
 using static Lucene.Util.SloppyMath;
 

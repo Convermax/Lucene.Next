@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -65,7 +64,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
             AssertEquals(values[i], a.Get(scratch, i));
         }
 
-        DummyArrays.Sort(values);
+        Arrays.Sort(values);
         BytesRefIterator iterator = a.GetEnumerator(Comparator.NaturalOrder<BytesRef>());
         for (int i = 0; i < count; i++)
         {

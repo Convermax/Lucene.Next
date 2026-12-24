@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -24,7 +23,7 @@ public class TestValueSources : LuceneTestCase
     internal static readonly ValueSource BOGUS_DOUBLE_VS = new DoubleFieldSource("bogus_field");
     internal static readonly ValueSource BOGUS_INT_VS = new IntFieldSource("bogus_field");
     internal static readonly ValueSource BOGUS_LONG_VS = new LongFieldSource("bogus_field");
-    internal static readonly IList<string[]> documents = DummyArrays.AsList(new string[][] { new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "3" } });
+    internal static readonly IList<string[]> documents = Arrays.AsList(new string[][] { new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "3" } });
     public TestValueSources()
     {
         dir = NewDirectory();
@@ -452,7 +451,7 @@ public class TestValueSources : LuceneTestCase
     public virtual void TestMultiBoolFunction()
     {
         // verify toString and description
-        IList<ValueSource> valueSources = new List<ValueSource>(DummyArrays.AsList<ValueSource>(new ConstValueSource(4.1F), new ConstValueSource(1.2F), new DoubleFieldSource("some_double")));
+        IList<ValueSource> valueSources = new List<ValueSource>(Arrays.AsList<ValueSource>(new ConstValueSource(4.1F), new ConstValueSource(1.2F), new DoubleFieldSource("some_double")));
         ValueSource vs = new AnonymousMultiBoolFunction(valueSources);
         AssertEquals("test(const(4.1),const(1.2),double(some_double))", vs.Description());
         LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];

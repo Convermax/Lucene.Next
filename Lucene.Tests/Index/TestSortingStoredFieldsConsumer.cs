@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90.Compressing;
 using Lucene.Document;
@@ -7,7 +5,7 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Index;
 

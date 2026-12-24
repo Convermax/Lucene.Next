@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Bkd;
 
 public sealed class HeapPointWriter : PointWriter
@@ -162,7 +160,7 @@ public sealed class HeapPointWriter : PointWriter
 
     private int CompareDataDimsAndDoc(byte[] blockI, int offsetI, byte[] blockJ, int offsetJ)
     {
-        return DummyArrays.CompareUnsigned(blockI, offsetI, offsetI + dataDimsAndDocLength, blockJ, offsetJ, offsetJ + dataDimsAndDocLength);
+        return Arrays.CompareUnsigned(blockI, offsetI, offsetI + dataDimsAndDocLength, blockJ, offsetJ, offsetJ + dataDimsAndDocLength);
     }
 
     /// <summary>
@@ -179,7 +177,7 @@ public sealed class HeapPointWriter : PointWriter
             {
                 int start = dim * config.bytesPerDim + commonPrefixLengths[dim];
                 int end = dim * config.bytesPerDim + config.bytesPerDim;
-                if (DummyArrays.Mismatch(block, nextPointOffset + start, nextPointOffset + end, block, pointOffset + start, pointOffset + end) != -1)
+                if (Arrays.Mismatch(block, nextPointOffset + start, nextPointOffset + end, block, pointOffset + start, pointOffset + end) != -1)
                 {
                     leafCardinality++;
                     break;

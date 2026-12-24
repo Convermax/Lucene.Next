@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
@@ -89,7 +88,7 @@ public abstract class AbstractBlockPackedWriter
             Flush();
         }
 
-        DummyArrays.Fill(values, 0);
+        Arrays.Fill(values, 0);
         off = values.Length;
         ord += values.Length;
     }
@@ -130,7 +129,7 @@ public abstract class AbstractBlockPackedWriter
 
         if (off < values.Length)
         {
-            DummyArrays.Fill(values, off, values.Length, 0L);
+            Arrays.Fill(values, off, values.Length, 0L);
         }
 
         encoder.Encode(values, 0, blocks, 0, iterations);

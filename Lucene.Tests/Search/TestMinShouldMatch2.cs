@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -108,7 +107,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
 
     private static void AddSome(Lucene.Document.Document doc, string[] values)
     {
-        IList<string> list = DummyArrays.AsList(values);
+        IList<string> list = Arrays.AsList(values);
         Collections.Shuffle(list, Random());
         int howMany = TestUtil.NextInt(Random(), 1, list.Count);
         for (int i = 0; i < howMany; i++)
@@ -253,9 +252,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestNextAllTerms()
     {
         IList<string> termsList = new List<string>();
-        termsList.AddAll(DummyArrays.AsList(commonTerms));
-        termsList.AddAll(DummyArrays.AsList(mediumTerms));
-        termsList.AddAll(DummyArrays.AsList(rareTerms));
+        termsList.AddAll(Arrays.AsList(commonTerms));
+        termsList.AddAll(Arrays.AsList(mediumTerms));
+        termsList.AddAll(Arrays.AsList(rareTerms));
         string[] terms = termsList.ToArray();
         for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
         {
@@ -274,9 +273,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestAdvanceAllTerms()
     {
         IList<string> termsList = new List<string>();
-        termsList.AddAll(DummyArrays.AsList(commonTerms));
-        termsList.AddAll(DummyArrays.AsList(mediumTerms));
-        termsList.AddAll(DummyArrays.AsList(rareTerms));
+        termsList.AddAll(Arrays.AsList(commonTerms));
+        termsList.AddAll(Arrays.AsList(mediumTerms));
+        termsList.AddAll(Arrays.AsList(rareTerms));
         string[] terms = termsList.ToArray();
         for (int amount = 25; amount < 200; amount += 25)
         {
@@ -298,9 +297,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestNextVaryingNumberOfTerms()
     {
         IList<string> termsList = new List<string>();
-        termsList.AddAll(DummyArrays.AsList(commonTerms));
-        termsList.AddAll(DummyArrays.AsList(mediumTerms));
-        termsList.AddAll(DummyArrays.AsList(rareTerms));
+        termsList.AddAll(Arrays.AsList(commonTerms));
+        termsList.AddAll(Arrays.AsList(mediumTerms));
+        termsList.AddAll(Arrays.AsList(rareTerms));
         Collections.Shuffle(termsList, Random());
         for (int numTerms = 2; numTerms <= termsList.Count; numTerms++)
         {
@@ -324,9 +323,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestAdvanceVaryingNumberOfTerms()
     {
         IList<string> termsList = new List<string>();
-        termsList.AddAll(DummyArrays.AsList(commonTerms));
-        termsList.AddAll(DummyArrays.AsList(mediumTerms));
-        termsList.AddAll(DummyArrays.AsList(rareTerms));
+        termsList.AddAll(Arrays.AsList(commonTerms));
+        termsList.AddAll(Arrays.AsList(mediumTerms));
+        termsList.AddAll(Arrays.AsList(rareTerms));
         Collections.Shuffle(termsList, Random());
         for (int amount = 25; amount < 200; amount += 25)
         {

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -124,7 +122,7 @@ public class TestMultiCollector : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<Collector, JavaVoid>
     {
         private IList<Collector> collectors;
 
@@ -138,7 +136,7 @@ public class TestMultiCollector : LuceneTestCase
             return MultiCollector.Wrap(collectors);
         }
 
-        public DummyVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }
@@ -155,7 +153,7 @@ public class TestMultiCollector : LuceneTestCase
         collector1 = new TerminateAfterCollector(collector1, 1);
         collector2 = new TerminateAfterCollector(collector2, 2);
         Scorable scorer = new SimpleScorable();
-        IList<Collector> collectors = DummyArrays.AsList(collector1, collector2);
+        IList<Collector> collectors = Arrays.AsList(collector1, collector2);
         Collections.Shuffle(collectors, Random());
         Collector collector = MultiCollector.Wrap(collectors);
         LeafCollector leafCollector = collector.GetLeafCollector(null);
@@ -894,7 +892,7 @@ public class TestMultiCollector : LuceneTestCase
         return docs;
     }
 
-    private sealed class AnonymousCollectorManager1(int numCollectors, IList<IList<DocIdStreamRecordingCollector>> collectorsPerSlice) : CollectorManager<Collector, DummyVoid>
+    private sealed class AnonymousCollectorManager1(int numCollectors, IList<IList<DocIdStreamRecordingCollector>> collectorsPerSlice) : CollectorManager<Collector, JavaVoid>
     {
         public Collector NewCollector()
         {
@@ -908,7 +906,7 @@ public class TestMultiCollector : LuceneTestCase
             return MultiCollector.Wrap(collectors);
         }
 
-        public DummyVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

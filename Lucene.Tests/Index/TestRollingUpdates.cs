@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Codecs.Memory;
 using Lucene.Document;
@@ -32,7 +31,7 @@ public class TestRollingUpdates : LuceneTestCase
         int numUpdates = (int)((SIZE * (2 + (TEST_NIGHTLY ? 200 * Random().NextDouble() : 5 * Random().NextDouble()))));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numUpdates=" + numUpdates);
+            JavaSystem.@out.Println("TEST: numUpdates=" + numUpdates);
         }
 
         int updateCount = 0;
@@ -52,7 +51,7 @@ public class TestRollingUpdates : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  docIter=" + docIter + " id=" + id);
+                JavaSystem.@out.Println("  docIter=" + docIter + " id=" + id);
             }
 
             ((Lucene.Document.Field)(doc.GetField("docid"))).SetStringValue(myID);
@@ -67,11 +66,11 @@ public class TestRollingUpdates : LuceneTestCase
                 {
                     if (doUpdate)
                     {
-                        DummySystem.@out.Println("  tryDeleteDocument failed");
+                        JavaSystem.@out.Println("  tryDeleteDocument failed");
                     }
                     else
                     {
-                        DummySystem.@out.Println("  tryDeleteDocument succeeded");
+                        JavaSystem.@out.Println("  tryDeleteDocument succeeded");
                     }
                 }
             }
@@ -80,7 +79,7 @@ public class TestRollingUpdates : LuceneTestCase
                 doUpdate = true;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  no searcher: doUpdate=true");
+                    JavaSystem.@out.Println("  no searcher: doUpdate=true");
                 }
             }
 
@@ -113,7 +112,7 @@ public class TestRollingUpdates : LuceneTestCase
                 bool applyDeletions = Random().NextBoolean();
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: reopen applyDeletions=" + applyDeletions);
+                    JavaSystem.@out.Println("TEST: reopen applyDeletions=" + applyDeletions);
                 }
 
                 r = w.GetReader(applyDeletions, false);

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -55,7 +54,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         {
             NextRange(dimensions)
         };
-        DummyArrays.Fill(ranges, theRange);
+        Arrays.Fill(ranges, theRange);
         Verify(ranges);
     }
 
@@ -89,7 +88,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         int dimensions = Dimension();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numDocs=" + numDocs);
+            JavaSystem.@out.Println("TEST: numDocs=" + numDocs);
         }
 
         Range[][] ranges = new Range[numDocs][];
@@ -111,7 +110,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                 ranges[id][0].isMissing = true;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  id=" + id + " is missing");
+                    JavaSystem.@out.Println("  id=" + id + " is missing");
                 }
 
                 continue;
@@ -157,7 +156,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
+                        JavaSystem.@out.Println("  id=" + id + " box=" + Arrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
                     }
                 }
                 else
@@ -174,7 +173,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                                 ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
                                 if (VERBOSE)
                                 {
-                                    DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
+                                    JavaSystem.@out.Println("  id=" + id + " box=" + Arrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
                                 }
                             }
                             else
@@ -183,7 +182,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                                 ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
                                 if (VERBOSE)
                                 {
-                                    DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
+                                    JavaSystem.@out.Println("  id=" + id + " box=" + Arrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
                                 }
                             }
                         }
@@ -244,7 +243,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                 deleted.Add(idToDelete);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  delete id=" + idToDelete);
+                    JavaSystem.@out.Println("  delete id=" + idToDelete);
                 }
             }
         }
@@ -265,7 +264,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // occasionally test open ended bounding ranges
@@ -296,7 +295,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  query=" + query);
+                JavaSystem.@out.Println("  query=" + query);
             }
 
             FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(maxDoc));

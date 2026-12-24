@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -44,13 +43,13 @@ public class TestCompiledAutomaton : LuceneTestCase
             termBytes[idx] = new BytesRef(terms[idx]);
         }
 
-        DummyArrays.Sort(termBytes);
+        Arrays.Sort(termBytes);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: terms in unicode order");
+            JavaSystem.@out.Println("\nTEST: terms in unicode order");
             foreach (BytesRef t in termBytes)
             {
-                DummySystem.@out.Println("  " + t.Utf8ToString());
+                JavaSystem.@out.Println("  " + t.Utf8ToString());
             } // System.out.println(c.utf8.toDot());
         }
 
@@ -59,10 +58,10 @@ public class TestCompiledAutomaton : LuceneTestCase
             string s = Random().NextInt(10) == 1 ? terms[Random().NextInt(terms.Length)] : RandomString();
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: floor(" + s + ")");
+                JavaSystem.@out.Println("\nTEST: floor(" + s + ")");
             }
 
-            int loc = DummyArrays.BinarySearch(termBytes, new BytesRef(s));
+            int loc = Arrays.BinarySearch(termBytes, new BytesRef(s));
             string expected;
             if (loc >= 0)
             {
@@ -84,7 +83,7 @@ public class TestCompiledAutomaton : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  expected=" + expected);
+                JavaSystem.@out.Println("  expected=" + expected);
             }
 
             TestFloor(c, s, expected);

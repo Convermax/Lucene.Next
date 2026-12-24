@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Util;
@@ -123,13 +122,13 @@ public class KnnFloat16VectorQuery : AbstractKnnVectorQuery
         if (base.Equals(o) == false)
             return false;
         KnnFloat16VectorQuery that = (KnnFloat16VectorQuery)o;
-        return DummyArrays.Equals(target, that.target);
+        return Arrays.Equals(target, that.target);
     }
 
     public override int GetHashCode()
     {
         int result = base.GetHashCode();
-        result = 31 * result + DummyArrays.GetHashCode(target);
+        result = 31 * result + Arrays.GetHashCode(target);
         return result;
     }
 

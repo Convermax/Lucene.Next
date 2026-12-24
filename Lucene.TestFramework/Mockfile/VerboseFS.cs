@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Tests.Mockfile;
@@ -95,7 +94,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
         finally
         {
-            Sop("copy" + DummyArrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
+            Sop("copy" + Arrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
         }
     }
 
@@ -112,7 +111,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
         finally
         {
-            Sop("move" + DummyArrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
+            Sop("move" + Arrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
         }
     }
 
@@ -146,7 +145,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
         finally
         {
-            Sop("newOutputStream" + DummyArrays.ToString(options) + ": " + Path(path), exception);
+            Sop("newOutputStream" + Arrays.ToString(options) + ": " + Path(path), exception);
         }
 
         throw new InvalidOperationException();

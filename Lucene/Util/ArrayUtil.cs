@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public sealed class ArrayUtil
@@ -981,7 +979,7 @@ public sealed class ArrayUtil
         }
         else
         {
-            return ((a, aOffset, b, bOffset) => DummyArrays.CompareUnsigned(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes));
+            return ((a, aOffset, b, bOffset) => Arrays.CompareUnsigned(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes));
         }
     }
 

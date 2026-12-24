@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using static Lucene.Search.DocIdSetIterator;
@@ -246,7 +245,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
             {
                 SortedNumericDocValues overlay = Overlay();
                 AssertTrue(overlay.AdvanceExact(doc));
-                AssertArrayEquals(DummyArrays.CopyOf(Expected(doc), consumed), ReadValues(overlay, consumed));
+                AssertArrayEquals(Arrays.CopyOf(Expected(doc), consumed), ReadValues(overlay, consumed));
                 AssertAdvanceExact(overlay, doc, Expected(doc));
             }
         }
@@ -369,7 +368,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
                             v[j] = Random().NextInt(1000);
                         }
 
-                        DummyArrays.Sort(v);
+                        Arrays.Sort(v);
                         docs.Add(d);
                         values.Add(v);
                         model[d] = v;
@@ -423,7 +422,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
                 {
                     AssertEquals(model[doc].Length, overlay.DocValueCount());
                     int count = Random().NextInt(model[doc].Length + 1);
-                    AssertArrayEquals("doc " + doc, DummyArrays.CopyOf(model[doc], count), ReadValues(overlay, count));
+                    AssertArrayEquals("doc " + doc, Arrays.CopyOf(model[doc], count), ReadValues(overlay, count));
                 }
             }
         }

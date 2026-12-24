@@ -1,5 +1,3 @@
-using J2N.Threading.Atomic;
-
 namespace Lucene.Util;
 
 public sealed class SetOnce

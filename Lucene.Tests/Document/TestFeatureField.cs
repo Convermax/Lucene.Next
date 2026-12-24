@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -8,7 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Document;
 

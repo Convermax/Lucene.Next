@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
@@ -94,8 +93,8 @@ public class TestThreadedForceMerge : LuceneTestCase
             catch (Exception t)
             {
                 this.pclass.SetFailed();
-                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exception");
-                t.PrintStackTrace(DummySystem.@out);
+                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exception");
+                t.PrintStackTrace(JavaSystem.@out);
             }
         }
 

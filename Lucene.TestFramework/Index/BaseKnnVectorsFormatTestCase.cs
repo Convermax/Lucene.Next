@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
@@ -1942,7 +1940,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         {
                             if (id2value[id] != null)
                             {
-                                AssertFalse(DummyArrays.Equals(id2value[id], v));
+                                AssertFalse(Arrays.Equals(id2value[id], v));
                             }
                         }
                     }
@@ -2671,7 +2669,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                        JavaSystem.@out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
 
                     resultDocs.Add(scoreDoc.doc);
@@ -2683,7 +2681,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                        JavaSystem.@out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
 
                     if (resultDocs.Contains(scoreDoc.doc))
@@ -2751,7 +2749,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private float[] ComputeLineEmbedding(string line, float[] vector)
     {
-        DummyArrays.Fill(vector, 0);
+        Arrays.Fill(vector, 0);
         int i = 0;
         for (; i < line.Length; i++)
         {

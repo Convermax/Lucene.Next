@@ -1,7 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
-using J2N.IO;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 
 namespace Lucene.Store;
@@ -16,7 +13,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_ONE_BUFFER = ((fileName, output) =>
     {
-        ByteBuffersDataInput dataInput = new ByteBuffersDataInput(DummyArrays.AsList(Special.ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LittleEndian)));
+        ByteBuffersDataInput dataInput = new ByteBuffersDataInput(Arrays.AsList(ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LittleEndian)));
         string inputName = String.Format(Locale.ROOT, "{0} (file={1}, buffers={2})", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
     });

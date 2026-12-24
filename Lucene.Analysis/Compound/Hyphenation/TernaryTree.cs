@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N;
 using Nito.Collections;
 
 namespace Lucene.Analysis.Compound.Hyphenation;

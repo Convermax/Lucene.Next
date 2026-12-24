@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util.Bkd;
@@ -106,18 +105,18 @@ public class TestBKDRadixSort : LuceneTestCase
             radixSelector.HeapRadixSort(points, start, end, splitDim, GetRandomCommonPrefix(config, points, start, end, splitDim));
             byte[] previous = new byte[config.PackedBytesLength()];
             int previousDocId = -1;
-            DummyArrays.Fill(previous, (byte)(0));
+            Arrays.Fill(previous, (byte)(0));
             int dimOffset = splitDim * config.bytesPerDim;
             for (int j = start; j < end; j++)
             {
                 PointValue pointValue = points.GetPackedValueSlice(j);
                 BytesRef value = pointValue.PackedValue();
-                int cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + dimOffset, value.offset + dimOffset + config.bytesPerDim, previous, dimOffset, dimOffset + config.bytesPerDim);
+                int cmp = Arrays.CompareUnsigned(value.bytes, value.offset + dimOffset, value.offset + dimOffset + config.bytesPerDim, previous, dimOffset, dimOffset + config.bytesPerDim);
                 AssertTrue(cmp >= 0);
                 if (cmp == 0)
                 {
                     int dataOffset = config.numIndexDims * config.bytesPerDim;
-                    cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + dataOffset, value.offset + config.PackedBytesLength(), previous, dataOffset, config.PackedBytesLength());
+                    cmp = Arrays.CompareUnsigned(value.bytes, value.offset + dataOffset, value.offset + config.PackedBytesLength(), previous, dataOffset, config.PackedBytesLength());
                     AssertTrue(cmp >= 0);
                 }
 
@@ -149,7 +148,7 @@ public class TestBKDRadixSort : LuceneTestCase
         {
             value = points.GetPackedValueSlice(i);
             bytesRef = value.PackedValue();
-            int diff = DummyArrays.Mismatch(bytesRef.bytes, bytesRef.offset + offset, bytesRef.offset + offset + config.bytesPerDim, firstValue, 0, config.bytesPerDim);
+            int diff = Arrays.Mismatch(bytesRef.bytes, bytesRef.offset + offset, bytesRef.offset + offset + config.bytesPerDim, firstValue, 0, config.bytesPerDim);
             if (diff != -1 && commonPrefixLength > diff)
             {
                 if (diff == 0)

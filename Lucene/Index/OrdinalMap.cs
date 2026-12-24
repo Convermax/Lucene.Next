@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 using Lucene.Util.Packed;
 
@@ -67,8 +66,8 @@ public class OrdinalMap : Accountable
         {
             newToOld = Map(weights);
             oldToNew = Inverse(newToOld);
-            if (Asserts.Enabled && !(DummyArrays.Equals(newToOld, Inverse(oldToNew))))
-                throw new InvalidOperationException("DummyArrays.Equals(newToOld,Inverse(oldToNew))");
+            if (Asserts.Enabled && !(Arrays.Equals(newToOld, Inverse(oldToNew))))
+                throw new InvalidOperationException("Arrays.Equals(newToOld,Inverse(oldToNew))");
         }
 
         internal virtual int NewToOld(int segment)

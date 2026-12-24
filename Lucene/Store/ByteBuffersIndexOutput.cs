@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Store;
 
 public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
@@ -57,7 +55,7 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
         {
             lastChecksumPosition = @delegate.Size();
             checksum.Reset();
-            foreach (Special.ByteBuffer bb in @delegate.ToBufferList())
+            foreach (ByteBuffer bb in @delegate.ToBufferList())
             {
                 checksum.Update(bb);
             }

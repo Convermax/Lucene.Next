@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -120,7 +119,7 @@ public sealed class TermStates
     {
         docFreq = 0;
         totalTermFreq = 0;
-        DummyArrays.Fill(states, null);
+        Arrays.Fill(states, null);
     }
 
     /// <summary>

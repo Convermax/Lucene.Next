@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Tests.Util;
 
@@ -6,7 +5,7 @@ namespace Lucene.Util;
 
 public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 {
-    public override NotDocIdSet CopyOf(System.BitSet bs, int length)
+    public override NotDocIdSet CopyOf(JavaBitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
         for (int doc = bs.NextClearBit(0); doc < length; doc = bs.NextClearBit(doc + 1))
@@ -20,7 +19,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
     public virtual void TestDocIDRunEndContiguousRun()
     {
         int maxDoc = Random().NextInt(2, 1000);
-        System.BitSet bs = new System.BitSet();
+        JavaBitSet bs = new JavaBitSet();
         int start = Random().NextInt(0, maxDoc - 1);
         int end = Random().NextInt(start + 1, maxDoc);
         for (int d = start; d < end; d++)
@@ -37,7 +36,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         for (int iter = 0; iter < iters; iter++)
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
-            System.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
+            JavaBitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
             if (bs.IsEmpty())
             {
                 continue;
@@ -47,10 +46,10 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         }
     }
 
-    private static System.BitSet RandomBitSet(int numBits, float percentSet)
+    private static JavaBitSet RandomBitSet(int numBits, float percentSet)
     {
         int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
-        System.BitSet set = new System.BitSet(numBits);
+        JavaBitSet set = new JavaBitSet(numBits);
         if (numBitsSet >= numBits)
         {
             set.Set(0, numBits);
@@ -73,7 +72,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         return set;
     }
 
-    private static int ExpectedDocIDRunEnd(System.BitSet bs, int maxDoc, int doc)
+    private static int ExpectedDocIDRunEnd(JavaBitSet bs, int maxDoc, int doc)
     {
         int end = doc + 1;
         while (end < maxDoc && bs[end])
@@ -84,7 +83,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         return end;
     }
 
-    private static void AssertDocIDRunEndMatches(System.BitSet bs, int maxDoc, NotDocIdSet set)
+    private static void AssertDocIDRunEndMatches(JavaBitSet bs, int maxDoc, NotDocIdSet set)
     {
         DocIdSetIterator it = set.GetEnumerator();
         AssertNotNull(it);

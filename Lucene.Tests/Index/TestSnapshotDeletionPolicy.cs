@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -143,7 +142,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
                     }
                     catch (Exception t)
                     {
-                        t.PrintStackTrace(DummySystem.@out);
+                        t.PrintStackTrace(JavaSystem.@out);
                         Fail("addDocument failed");
                     }
 

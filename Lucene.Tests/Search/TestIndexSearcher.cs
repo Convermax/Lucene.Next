@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -151,7 +149,7 @@ public class TestIndexSearcher : LuceneTestCase
             IndexReader reader = w.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             // Test multiple queries, some of them are optimized by IndexSearcher.count()
-            foreach (Query query in DummyArrays.AsList<Query>(MatchAllDocsQuery.INSTANCE, MatchNoDocsQuery.INSTANCE, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
+            foreach (Query query in Arrays.AsList<Query>(MatchAllDocsQuery.INSTANCE, MatchNoDocsQuery.INSTANCE, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
             {
                 AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.value);
             }

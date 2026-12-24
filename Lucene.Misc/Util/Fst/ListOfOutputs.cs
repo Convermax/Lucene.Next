@@ -1,7 +1,6 @@
 // javadocs
 using Lucene.Util;
 using Lucene.Util.Fst;
-using J2N;
 using System.Text;
 
 namespace Lucene.Misc.Util.Fst;

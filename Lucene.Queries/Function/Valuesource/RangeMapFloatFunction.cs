@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Queries.Function.Docvalues;
 using Lucene.Search;

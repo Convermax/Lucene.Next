@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 
@@ -120,7 +119,7 @@ public abstract class HnswGraph
             sortedNodes[n] = nodesOnLevel.NextInt();
         }
 
-        DummyArrays.Sort(sortedNodes);
+        Arrays.Sort(sortedNodes);
         return new ArrayNodesIterator(sortedNodes);
     }
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -111,7 +110,7 @@ public class IndexRearranger
     /// </summary>
     private static void CreateRearrangedIndex(Lucene.Index.IndexWriter writer, IndexReader reader, IList<DocumentSelector> selectors, ExecutorService executor)
     {
-        List<Future<DummyVoid>> futures = new List<Future<DummyVoid>>();
+        List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
         foreach (DocumentSelector selector in selectors)
         {
             Action addSegment = (() =>
@@ -121,7 +120,7 @@ public class IndexRearranger
             futures.Add(executor.Submit(addSegment));
         }
 
-        foreach (Future<DummyVoid> future in futures)
+        foreach (Future<JavaVoid> future in futures)
         {
             future.Get();
         }
@@ -146,7 +145,7 @@ public class IndexRearranger
             return;
         }
 
-        List<Future<DummyVoid>> futures = new List<Future<DummyVoid>>();
+        List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
         foreach (LeafReaderContext context in reader.Leaves())
         {
             Action applyDeletesToSegment = (() =>
@@ -156,7 +155,7 @@ public class IndexRearranger
             futures.Add(executor.Submit(applyDeletesToSegment));
         }
 
-        foreach (Future<DummyVoid> future in futures)
+        foreach (Future<JavaVoid> future in futures)
         {
             future.Get();
         }

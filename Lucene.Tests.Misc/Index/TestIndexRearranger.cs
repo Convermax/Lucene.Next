@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -190,7 +189,7 @@ public class TestIndexRearranger : LuceneTestCase
                 Debug.Fail("numericDocValues!=null");
             for (int docid = 0; docid < reader.MaxDoc(); docid++)
             {
-                if (numericDocValues.AdvanceExact(docid) && DummyArrays.AsList(0, 2).Contains((int)(numericDocValues.LongValue())))
+                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(0, 2).Contains((int)(numericDocValues.LongValue())))
                 {
                     filteredSet.Set(docid);
                 }
@@ -210,7 +209,7 @@ public class TestIndexRearranger : LuceneTestCase
                 Debug.Fail("numericDocValues!=null");
             for (int docid = 0; docid < reader.MaxDoc(); docid++)
             {
-                if (numericDocValues.AdvanceExact(docid) && DummyArrays.AsList(3, 5).Contains((int)(numericDocValues.LongValue())))
+                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(3, 5).Contains((int)(numericDocValues.LongValue())))
                 {
                     filteredSet.Set(docid);
                 }
@@ -230,7 +229,7 @@ public class TestIndexRearranger : LuceneTestCase
                 Debug.Fail("numericDocValues!=null");
             for (int docid = 0; docid < reader.MaxDoc(); docid++)
             {
-                if (numericDocValues.AdvanceExact(docid) && DummyArrays.AsList(1, 2, 4, 5).Contains((int)(numericDocValues.LongValue())))
+                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(1, 2, 4, 5).Contains((int)(numericDocValues.LongValue())))
                 {
                     filteredSet.Set(docid);
                 }

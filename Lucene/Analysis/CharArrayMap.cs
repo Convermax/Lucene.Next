@@ -1,7 +1,5 @@
 using System.Collections;
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
@@ -77,8 +75,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public virtual void Clear()
     {
         count = 0;
-        DummyArrays.Fill(keys, null);
-        DummyArrays.Fill(values, default);
+        Arrays.Fill(keys, null);
+        Arrays.Fill(values, default);
     }
 
     /// <summary>
@@ -581,7 +579,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public iterator class so efficient methods are exposed to users
     /// </summary>
-    public class EntryIterator : Java2CSAdapterIterator<MapEntry/*KeyValuePair<object, V>*/>
+    public class EntryIterator : JavaIteratorAdapter<MapEntry/*KeyValuePair<object, V>*/>
     {
         private int pos = -1;
         private int lastPos;

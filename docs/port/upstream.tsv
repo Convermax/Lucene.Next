@@ -810,7 +810,7 @@ id	kind	what	verdict	reviewed	version	note	title
 6910	issue	api	no	2026-12-24	0 comments	API enhancement adding ReuseStrategy ctors to StopwordAnalyzerBase.cs:26; no PR and custom ReuseStrategy not used here	StopwordAnalyzerBase hides Analyzer's constructor with ReuseStrategy [LUCENE-5848]
 6911	issue	bug	no	2026-12-24	9 comments	RAMDirectory is gone in Lucene 11; uschindler noted out-of-bounds docvalues reads are expected to hit EOF	Scary "read past EOF" in RAMDir [LUCENE-5849]
 6916	issue	speed	no	2026-12-24	3 comments	design idea with no PR; BytesRefHash.cs:21 already packs hash bits into ids[] and 2026 comment questions removing length encoding	BytesRefHash can be simplified (and made faster) [LUCENE-5854]
-6917	issue	bug	have	2026-12-24	1 comments	Dummy/Stubs/ReadableByteChannel.cs:18 loops until dst is full or EOF, so Morph/BinaryDictionary.cs:39 cannot hit a short read	BinaryDictionary may fail reading a file [LUCENE-5855]
+6917	issue	bug	have	2026-12-24	1 comments	Lucene.Support/Stubs/ReadableByteChannel.cs:18 loops until dst is full or EOF, so Morph/BinaryDictionary.cs:39 cannot hit a short read	BinaryDictionary may fail reading a file [LUCENE-5855]
 6927	issue	api	no	2026-12-24	3 comments	proposal to fork analyzers module without Version; yonik objected to duplicating module	create fork of analyzers module without Version [LUCENE-5865]
 6928	issue	feature	no	2026-12-24	0 comments	QueryParserBase.cs:505,685 has no toggle to disable regex; subclasses can override GetRegexpQuery, no patch	Provide a way to disable the regular expressions in QueryParser/MultiFieldQueryParser [LUCENE-5866]
 6932	issue	api	no	2026-12-24	5 comments	StoredFieldVisitor numeric method simplification proposal; rmuir objected to losing type info	Simplify StoredFieldsVisitor [LUCENE-5870]
@@ -2456,7 +2456,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16029	issue	format	no	2026-12-24	10 comments	Data-blind quantization changes the vector format; reverted on branch_11x (c72bc6abf18); quantized vectors unused	Data-blind scalar quantization
 16033	issue	bug	have	2026-12-24	1 comments	BlockingFloatHeap was removed on branch_11x (75d47f09c45, #15686) and is not in our tree	Data Race in BlockingFloatHeap
 16034	pull	speed	no	2026-12-24	d623ebed	For diversifying-children (join) queries, which we do not use; draft, its own benchmarks show only overhead	DiversifyingChildren speedup - siblings expansion
-16044	issue	feature	have	2026-12-24	11 comments	The problem is a JDK monitor in FileChannel; ours reads with lock-free RandomAccess.Read (Dummy/Stubs/FileChannel.cs:125)	Introduce a `pread` Directory based on Panama-FFI ?
+16044	issue	feature	have	2026-12-24	11 comments	The problem is a JDK monitor in FileChannel; ours reads with lock-free RandomAccess.Read (Lucene.Support/Stubs/FileChannel.cs:125)	Introduce a `pread` Directory based on Panama-FFI ?
 16045	issue	speed	no	2026-12-24	1 comments	#16690: only helps merges with deletions; rmuir: chunk-wise copy was tried and rejected	Optimize StoredFields merge strategy based on chunk deletion ratio
 16051	pull	other	no	2026-12-24	8220ea22	touches nothing we have, only benchmark-jmh, sandbox	Add ArrayTermInSetQuery to sandbox/ along with a JMH benchmark
 16052	issue	api	no	2026-12-24	1 comments	Removes throws IOException from LeafReader methods; C# has no checked exceptions	Remove declared IOException in LeafReader methods that should not be doing I/O
@@ -2826,7 +2826,7 @@ net-1297	issue	build	no	2026-12-24	4 comments	build, tests, analyzers or project
 net-1300	issue	speed	no	2026-12-24	3 comments	another engine for regular expressions; only pattern filters use one	Investigate Source Generators and PCRE.NET as Replacements for System.Text.Regex
 net-1314	pull	build	no	2026-12-24	6cb6746a	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Lucene API comparison tool, #1022
 net-1331	issue	build	no	2026-12-24	0 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Add `CODEOWNERS` file to automatically request reviews and speed up PR review time
-net-1338	issue	cleanup	wait	2026-12-24	1 comments	IAppendable of the term attribute; decide it with the replacement of J2N	Remove `IAppendable` and `ISpanAppendable` from `ICharTermAttribute` and buffer types
+net-1338	issue	cleanup	no	2026-12-24	1 comments	the interface is ours now and small; without it these files would differ from the Java for nothing	Remove `IAppendable` and `ISpanAppendable` from `ICharTermAttribute` and buffer types
 net-1359	issue	build	no	2026-12-24	1 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Move TestApiConsistency rules into Dev Analyzers
 net-1364	pull	build	no	2026-12-24	34c1cd0c	build, tests, analyzers or project work of Lucene.NET, nothing in the library	`.asf.yaml`: add copilot auto code review
 net-1367	issue	docs	no	2026-12-24	0 comments	documentation or website of Lucene.NET	Website Open Graph meta tag scanner: 5 errors, 4 warnings. Missing basic metadata

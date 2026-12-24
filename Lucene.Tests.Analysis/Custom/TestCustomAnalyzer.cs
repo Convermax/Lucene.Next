@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Charfilter;
 using Lucene.Analysis.Classic;
 using Lucene.Analysis.Core;

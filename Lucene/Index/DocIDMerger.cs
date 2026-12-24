@@ -2,7 +2,6 @@ using static Lucene.Search.DocIdSetIterator;
 // javadocs
 using Lucene.Search;
 using Lucene.Util;
-using J2N;
 
 namespace Lucene.Index;
 

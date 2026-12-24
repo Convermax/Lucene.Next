@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -131,7 +130,7 @@ public class TestManyFields : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + iter + " flushed after docCount=" + docCount);
+                JavaSystem.@out.Println("TEST: iter=" + iter + " flushed after docCount=" + docCount);
             }
 
             if (iter == 0)

@@ -1,9 +1,8 @@
 using System.Text;
-using J2N;
 using Lucene.Tests.Util;
 using static Lucene.Util.ArrayUtil;
 
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Util;
 
@@ -122,17 +121,17 @@ public class TestArrayUtil : LuceneTestCase
         {
             int[] a1 = CreateRandomArray(2000), a2 = (int[])a1.Clone();
             ArrayUtil.IntroSort(a1);
-            DummyArrays.Sort(a2);
+            Arrays.Sort(a2);
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
             a2 = (int[])a1.Clone();
             ArrayUtil.IntroSort(a1, Collections.ReverseOrder<int>());
-            DummyArrays.Sort(a2, Collections.ReverseOrder<int>());
+            Arrays.Sort(a2, Collections.ReverseOrder<int>());
             AssertArrayEquals(a2, a1);
             // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
             ArrayUtil.IntroSort(a1);
-            DummyArrays.Sort(a2);
+            Arrays.Sort(a2);
             AssertArrayEquals(a2, a1);
         }
     }
@@ -158,7 +157,7 @@ public class TestArrayUtil : LuceneTestCase
         {
             int[] a1 = CreateSparseRandomArray(40000), a2 = (int[])a1.Clone();
             ArrayUtil.IntroSort(a1);
-            DummyArrays.Sort(a2);
+            Arrays.Sort(a2);
             AssertArrayEquals(a2, a1);
         }
     }
@@ -170,17 +169,17 @@ public class TestArrayUtil : LuceneTestCase
         {
             int[] a1 = CreateRandomArray(2000), a2 = (int[])a1.Clone();
             ArrayUtil.TimSort(a1);
-            DummyArrays.Sort(a2);
+            Arrays.Sort(a2);
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
             a2 = (int[])a1.Clone();
             ArrayUtil.TimSort(a1, Collections.ReverseOrder<int>());
-            DummyArrays.Sort(a2, Collections.ReverseOrder<int>());
+            Arrays.Sort(a2, Collections.ReverseOrder<int>());
             AssertArrayEquals(a2, a1);
             // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
             ArrayUtil.TimSort(a1);
-            DummyArrays.Sort(a2);
+            Arrays.Sort(a2);
             AssertArrayEquals(a2, a1);
         }
     }
@@ -213,11 +212,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            DummySystem.@out.Println("Before: " + DummyArrays.ToString(items));
+            JavaSystem.@out.Println("Before: " + Arrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            DummySystem.@out.Println("Sorted: " + DummyArrays.ToString(items));
+            JavaSystem.@out.Println("Sorted: " + Arrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -248,11 +247,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            DummySystem.@out.Println("Before: " + DummyArrays.ToString(items));
+            JavaSystem.@out.Println("Before: " + Arrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            DummySystem.@out.Println("Sorted: " + DummyArrays.ToString(items));
+            JavaSystem.@out.Println("Sorted: " + Arrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -299,7 +298,7 @@ public class TestArrayUtil : LuceneTestCase
 
         int k = TestUtil.NextInt(Random(), from, to - 1);
         int[] expected = (int[])arr.Clone();
-        DummyArrays.Sort(expected, from, to);
+        Arrays.Sort(expected, from, to);
         int[] actual = (int[])arr.Clone();
         ArrayUtil.Select(actual, from, to, k, Comparator.NaturalOrder<int>());
         AssertEquals(expected[k], actual[k]);
@@ -514,7 +513,7 @@ public class TestArrayUtil : LuceneTestCase
 
         for (int i = 0; i < sizeof(int); ++i)
         {
-            int expected = DummyArrays.CompareUnsigned(a, aOffset, aOffset + sizeof(int), b, bOffset, bOffset + sizeof(int));
+            int expected = Arrays.CompareUnsigned(a, aOffset, aOffset + sizeof(int), b, bOffset, bOffset + sizeof(int));
             int actual = ArrayUtil.CompareUnsigned4(a, aOffset, b, bOffset);
             AssertEquals(Integer.Signum(expected), Integer.Signum(actual));
             b[bOffset + i] = a[aOffset + i];
@@ -541,7 +540,7 @@ public class TestArrayUtil : LuceneTestCase
 
         for (int i = 0; i < sizeof(long); ++i)
         {
-            int expected = DummyArrays.CompareUnsigned(a, aOffset, aOffset + sizeof(long), b, bOffset, bOffset + sizeof(long));
+            int expected = Arrays.CompareUnsigned(a, aOffset, aOffset + sizeof(long), b, bOffset, bOffset + sizeof(long));
             int actual = ArrayUtil.CompareUnsigned8(a, aOffset, b, bOffset);
             AssertEquals(Integer.Signum(expected), Integer.Signum(actual));
             b[bOffset + i] = a[aOffset + i];

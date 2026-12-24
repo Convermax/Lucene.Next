@@ -1,10 +1,9 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static J2N.DummyAssert;
+using static Lucene.Support.JUnitAssert;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Index;
@@ -218,7 +217,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
             TreeSet<BytesRef> terms = new TreeSet<BytesRef>();
             foreach (int doc in docsWithValues)
             {
-                terms.AddAll(DummyArrays.AsList(outer.values[ids[doc]]));
+                terms.AddAll(Arrays.AsList(outer.values[ids[doc]]));
             }
 
             distinct = terms.ToArray();

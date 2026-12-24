@@ -1,7 +1,5 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Internal.Hppc;
 
@@ -440,7 +438,7 @@ public class TestLongHashSet : LuceneTestCase
     private static void AssertSortedListEquals(long[] array, long[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
+        Arrays.Sort(array);
         AssertArrayEquals(elements, array);
     }
 }

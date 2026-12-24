@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Knn;
@@ -218,7 +217,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 AssertEquals(scoreDocs.Length, topDocs.totalHits.value);
                 AssertEquals(query.Visited(), topDocs.totalHits.value);
                 AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
-                DummyArrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+                Arrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
                 AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
                 AssertEquals(0, query.ReentryCount());
                 for (int i = 0; i < scoreDocs.Length; i++)

@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Util;
@@ -102,7 +101,7 @@ public sealed class BytesRefHash : Accountable
         highMask = ~hashMask;
         this.pool = new BytesRefBlockPool(pool);
         ids = new int[hashSize];
-        DummyArrays.Fill(ids, -1);
+        Arrays.Fill(ids, -1);
         this.bytesStartArray = bytesStartArray;
         bytesStart = bytesStartArray.Init();
         Counter bytesUsed = bytesStartArray.BytesUsed();
@@ -156,7 +155,7 @@ public sealed class BytesRefHash : Accountable
             ids[i] = i;
         }
 
-        DummyArrays.Fill(ids, count, hashSize, -1);
+        Arrays.Fill(ids, count, hashSize, -1);
         return ids;
     }
 
@@ -173,7 +172,7 @@ public sealed class BytesRefHash : Accountable
             throw new InvalidOperationException("We need load factor <= 0.5f to speed up this sort");
         int tmpOffset = count;
         new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact, tmpOffset).Sort(0, count);
-        DummyArrays.Fill(compact, tmpOffset, compact.Length, -1);
+        Arrays.Fill(compact, tmpOffset, compact.Length, -1);
         return compact;
     }
 
@@ -193,7 +192,7 @@ public sealed class BytesRefHash : Accountable
         {
             this.k = k;
             histogram[prefixCommonBucket] = prefixCommonLen;
-            DummyArrays.Fill(compact, tmpOffset + from - prefixCommonLen, tmpOffset + from, prefixCommonBucket);
+            Arrays.Fill(compact, tmpOffset + from - prefixCommonLen, tmpOffset + from, prefixCommonBucket);
             for (int i = from; i < to; ++i)
             {
                 int b = GetBucket(i, k);
@@ -280,7 +279,7 @@ public sealed class BytesRefHash : Accountable
             bytesUsed.AddAndGet(sizeof(int) * (long)(-(hashSize - newSize)));
             hashSize = newSize;
             ids = new int[hashSize];
-            DummyArrays.Fill(ids, -1);
+            Arrays.Fill(ids, -1);
             hashHalfSize = newSize / 2;
             hashMask = newSize - 1;
             highMask = ~hashMask;
@@ -308,7 +307,7 @@ public sealed class BytesRefHash : Accountable
         if (shrunk == false)
         {
             // shrink already cleared the hash entries; otherwise clear them here
-            DummyArrays.Fill(ids, -1);
+            Arrays.Fill(ids, -1);
         }
     }
 
@@ -454,7 +453,7 @@ public sealed class BytesRefHash : Accountable
         int newHighMask = ~newMask;
         bytesUsed.AddAndGet(sizeof(int) * (long)((newSize - ids.Length)));
         ids = new int[newSize];
-        DummyArrays.Fill(ids, -1);
+        Arrays.Fill(ids, -1);
         // rebuild ids from terms in pool pointed by bytesStart
         for (int id = 0; id < count; id++)
         {

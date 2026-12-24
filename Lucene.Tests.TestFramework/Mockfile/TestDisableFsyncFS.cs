@@ -1,5 +1,4 @@
-using J2N;
-using StandardOpenOption = J2N.OpenOption;
+using StandardOpenOption = Lucene.Support.OpenOption;
 
 namespace Lucene.Tests.Mockfile;
 
@@ -20,7 +19,7 @@ public class TestDisableFsyncFS : MockFileSystemTestCase
         FileChannel file = FileChannel.Open(dir.Resolve("file"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
         byte[] bytes = new byte[128];
         Random().NextBytes(bytes);
-        file.Write(Special.ByteBuffer.Wrap(bytes));
+        file.Write(ByteBuffer.Wrap(bytes));
         file.Force(true);
         file.Dispose();
     }

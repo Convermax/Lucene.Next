@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Geo;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -58,10 +57,10 @@ public class TestGeoUtils : LuceneTestCase
                 {
                     if (bboxSays == false)
                     {
-                        DummySystem.@out.Println("centerLat=" + centerLat + " centerLon=" + centerLon + " radiusMeters=" + radiusMeters);
-                        DummySystem.@out.Println("  bbox: lat=" + bbox.minLat + " to " + bbox.maxLat + " lon=" + bbox.minLon + " to " + bbox.maxLon);
-                        DummySystem.@out.Println("  point: lat=" + lat + " lon=" + lon);
-                        DummySystem.@out.Println("  haversin: " + distanceMeters);
+                        JavaSystem.@out.Println("centerLat=" + centerLat + " centerLon=" + centerLon + " radiusMeters=" + radiusMeters);
+                        JavaSystem.@out.Println("  bbox: lat=" + bbox.minLat + " to " + bbox.maxLat + " lon=" + bbox.minLon + " to " + bbox.maxLon);
+                        JavaSystem.@out.Println("  point: lat=" + lat + " lon=" + lon);
+                        JavaSystem.@out.Println("  haversin: " + distanceMeters);
                         Fail("point was within the distance according to haversin, but the bbox doesn't contain it");
                     }
                 }
@@ -294,7 +293,7 @@ public class TestGeoUtils : LuceneTestCase
                             EarthDebugger ed = new EarthDebugger();
                             ed.AddRect(latMin, latMax, lonMin, lonMax);
                             ed.AddCircle(centerLat, centerLon, radius, true);
-                            DummySystem.@out.Println(ed.Finish());
+                            JavaSystem.@out.Println(ed.Finish());
                             throw;
                         }
                     }

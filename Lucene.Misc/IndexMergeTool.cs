@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Misc.Store;
 using Lucene.Store;
@@ -46,7 +45,7 @@ public class IndexMergeTool
                         options.maxSegments = int.Parse(args[++index], CultureInfo.InvariantCulture);
                         break;
                     case "-verbose":
-                        options.config.SetInfoStream(DummySystem.err);
+                        options.config.SetInfoStream(JavaSystem.err);
                         break;
                     default:
                         throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + USAGE);
@@ -79,8 +78,8 @@ public class IndexMergeTool
         }
         catch (ArgumentException e)
         {
-            DummySystem.err.Println(e.GetMessage());
-            DummySystem.Exit(2);
+            JavaSystem.err.Println(e.GetMessage());
+            JavaSystem.Exit(2);
         }
 
         // Try to use hardlinks to source segments, if possible.
@@ -92,15 +91,15 @@ public class IndexMergeTool
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mergedIndex, options.config);
-        DummySystem.@out.Println("Merging...");
+        JavaSystem.@out.Println("Merging...");
         writer.AddIndexes(indexes);
         if (options.maxSegments > 0)
         {
-            DummySystem.@out.Println("Force-merging to " + options.maxSegments + "...");
+            JavaSystem.@out.Println("Force-merging to " + options.maxSegments + "...");
             writer.ForceMerge(options.maxSegments);
         }
 
         writer.Dispose();
-        DummySystem.@out.Println("Done.");
+        JavaSystem.@out.Println("Done.");
     }
 }

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -97,12 +96,12 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestStopwordsPerFieldMaxPercentDocs()
     {
-        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("variedField"), 1F / 2F);
+        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("variedField"), 1F / 2F);
         TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
         // A filter on one Field should not affect queries on another
         AssertTokenStreamContents(protectedTokenStream, new string[] { "boring" });
         protectedAnalyzer.Dispose();
-        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("variedField", "repetitiveField"), 1F / 2F);
+        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("variedField", "repetitiveField"), 1F / 2F);
         protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
         // A filter on the right Field should affect queries on it
         AssertTokenStreamContents(protectedTokenStream, new string[0]);
@@ -111,11 +110,11 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestStopwordsPerFieldMaxDocFreq()
     {
-        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("repetitiveField"), 10);
+        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("repetitiveField"), 10);
         int numStopWords = protectedAnalyzer.GetStopWords("repetitiveField").Length;
         AssertTrue("Should have identified stop words", numStopWords > 0);
         protectedAnalyzer.Dispose();
-        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("repetitiveField", "variedField"), 10);
+        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("repetitiveField", "variedField"), 10);
         int numNewStopWords = protectedAnalyzer.GetStopWords("repetitiveField").Length + protectedAnalyzer.GetStopWords("variedField").Length;
         AssertTrue("Should have identified more stop words", numNewStopWords > numStopWords);
         protectedAnalyzer.Dispose();
@@ -123,7 +122,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestNoFieldNamePollution()
     {
-        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("repetitiveField"), 10);
+        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("repetitiveField"), 10);
         TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
         // Check filter set up OK
         AssertTokenStreamContents(protectedTokenStream, new string[0]);

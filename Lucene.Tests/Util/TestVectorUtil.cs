@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Search;
@@ -589,9 +588,9 @@ public class TestVectorUtil : LuceneTestCase
             b1.size = SlowFilterByScore(b1.docs, b1.scores, minScoreInclusive, upTo);
             b2.size = VectorUtil.FilterByScore(b2.docs, b2.scores, minScoreInclusive, upTo);
             AssertEquals(b1.size, b2.size);
-            AssertTrue(DummyArrays.Equals(b1.docs, 0, b1.size, b2.docs, 0, b2.size));
-            // two double array should be exactly the same, so just use simple DummyArrays.equals
-            AssertTrue(DummyArrays.Equals(b1.scores, 0, b1.size, b2.scores, 0, b2.size));
+            AssertTrue(Arrays.Equals(b1.docs, 0, b1.size, b2.docs, 0, b2.size));
+            // two double array should be exactly the same, so just use simple Arrays.equals
+            AssertTrue(Arrays.Equals(b1.scores, 0, b1.size, b2.scores, 0, b2.size));
         }
     }
 
@@ -950,11 +949,11 @@ public class TestVectorUtil : LuceneTestCase
             Random().NextBytes(d);
             Random().NextBytes(q);
             AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc(q, d));
-            DummyArrays.Fill(d, (byte)sbyte.MaxValue);
-            DummyArrays.Fill(q, (byte)sbyte.MaxValue);
+            Arrays.Fill(d, (byte)sbyte.MaxValue);
+            Arrays.Fill(q, (byte)sbyte.MaxValue);
             AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc(q, d));
-            DummyArrays.Fill(d, unchecked((byte)sbyte.MinValue));
-            DummyArrays.Fill(q, unchecked((byte)sbyte.MinValue));
+            Arrays.Fill(d, unchecked((byte)sbyte.MinValue));
+            Arrays.Fill(q, unchecked((byte)sbyte.MinValue));
             AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc(q, d));
         }
     }
@@ -1008,11 +1007,11 @@ public class TestVectorUtil : LuceneTestCase
             Random().NextBytes(d);
             Random().NextBytes(q);
             AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc(q, d));
-            DummyArrays.Fill(d, (byte)sbyte.MaxValue);
-            DummyArrays.Fill(q, (byte)sbyte.MaxValue);
+            Arrays.Fill(d, (byte)sbyte.MaxValue);
+            Arrays.Fill(q, (byte)sbyte.MaxValue);
             AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc(q, d));
-            DummyArrays.Fill(d, unchecked((byte)sbyte.MinValue));
-            DummyArrays.Fill(q, unchecked((byte)sbyte.MinValue));
+            Arrays.Fill(d, unchecked((byte)sbyte.MinValue));
+            Arrays.Fill(q, unchecked((byte)sbyte.MinValue));
             AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc(q, d));
         }
     }

@@ -5,7 +5,7 @@ namespace Lucene.Util;
 
 public class TestIntArrayDocIdSet : BaseDocIdSetTestCase<IntArrayDocIdSet>
 {
-    public override IntArrayDocIdSet CopyOf(System.BitSet bs, int length)
+    public override IntArrayDocIdSet CopyOf(JavaBitSet bs, int length)
     {
         int[] docs = new int[0];
         int l = 0;

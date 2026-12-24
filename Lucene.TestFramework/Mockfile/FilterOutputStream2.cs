@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Mockfile;
 
 public abstract class FilterOutputStream2 : System.IO.Stream, IDisposable

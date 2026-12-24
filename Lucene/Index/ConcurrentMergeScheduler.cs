@@ -1,9 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using Lucene.Internal.Tests;
 using Lucene.Store;
 using Lucene.Util;
@@ -149,7 +146,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 // core count than the one where the test originally failed:
                 try
                 {
-                    string value = DummySystem.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
+                    string value = JavaSystem.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
                     if (value != null)
                     {
                         coreCount = int.Parse(value, CultureInfo.InvariantCulture);
@@ -393,7 +390,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 }
             }
 
-            long now = DummySystem.NanoTime();
+            long now = JavaSystem.NanoTime();
             StringBuilder message;
             if (Verbose())
             {
@@ -709,7 +706,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
                 if (startStallTime == 0)
                 {
-                    startStallTime = DummySystem.CurrentTimeMillis();
+                    startStallTime = JavaSystem.CurrentTimeMillis();
                     if (Verbose())
                     {
                         Message("    too many merges; stalling...");
@@ -721,7 +718,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
             if (Verbose() && startStallTime != 0)
             {
-                Message("  stalled for " + (DummySystem.CurrentTimeMillis() - startStallTime) + " ms");
+                Message("  stalled for " + (JavaSystem.CurrentTimeMillis() - startStallTime) + " ms");
             }
 
             return true;
@@ -844,7 +841,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 this.pclass.DoMerge(mergeSource, merge);
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} merge segment [{1}] done estSize={2:f1} MB (written={3:f1} MB) runTime={4:f1}s (stopped={5:f1}s, paused={6:f1}s) rate={7}", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(DummySystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} merge segment [{1}] done estSize={2:f1} MB (written={3:f1} MB) runTime={4:f1}s (stopped={5:f1}s, paused={6:f1}s) rate={7}", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(JavaSystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                 }
 
                 this.pclass.RunOnMergeFinished(mergeSource, merge, rateLimiter);
@@ -950,7 +947,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 return;
             }
 
-            long now = DummySystem.NanoTime();
+            long now = JavaSystem.NanoTime();
             // Simplistic closed-loop feedback control: if we find any other similarly
             // sized merges running, then we are falling behind, so we bump up the
             // IO throttle, else we lower it:

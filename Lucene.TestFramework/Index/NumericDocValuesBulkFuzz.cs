@@ -1,10 +1,9 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static J2N.DummyAssert;
+using static Lucene.Support.JUnitAssert;
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Tests.Util.RandomLongValues;
 
@@ -43,7 +42,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
                 values[id][i] = region.NextValue();
             }
 
-            DummyArrays.Sort(values[id]);
+            Arrays.Sort(values[id]);
         }
     }
 

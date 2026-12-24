@@ -1,6 +1,4 @@
 using System.Collections.Concurrent;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Util.RamUsageEstimator;
@@ -1392,7 +1390,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         {
             this.cacheKey = cacheKey;
             this.query = query;
-            this.hash = 31 * DummySystem.IdentityHashCode(cacheKey) + queryHash;
+            this.hash = 31 * JavaSystem.IdentityHashCode(cacheKey) + queryHash;
         }
 
         public override int GetHashCode()

@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -68,8 +66,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: expected exc:");
-                        ioe.PrintStackTrace(DummySystem.@out);
+                        JavaSystem.@out.Println("TEST: expected exc:");
+                        ioe.PrintStackTrace(JavaSystem.@out);
                     }
 
                     if (ioe.GetMessage().StartsWith("fake disk full at") || ioe.GetMessage().Equals("now failing on purpose"))
@@ -86,8 +84,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     {
                         if (noErrors)
                         {
-                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: unexpected IOException:");
-                            ioe.PrintStackTrace(DummySystem.@out);
+                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: unexpected IOException:");
+                            ioe.PrintStackTrace(JavaSystem.@out);
                             error = ioe;
                         }
 
@@ -103,8 +101,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 {
                     if (noErrors)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: unexpected Throwable:");
-                        t.PrintStackTrace(DummySystem.@out);
+                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: unexpected Throwable:");
+                        t.PrintStackTrace(JavaSystem.@out);
                         error = t;
                     }
 
@@ -126,7 +124,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
@@ -183,7 +181,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             using (Lucene.Store.Directory dir = NewDirectory())
@@ -262,7 +260,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: iter=" + iter);
+                JavaSystem.@out.Println("TEST: iter=" + iter);
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
@@ -309,7 +307,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: success=" + success);
+                JavaSystem.@out.Println("TEST: success=" + success);
             }
 
             if (success)
@@ -602,7 +600,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             rollbackLock.Lock();
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now rollback");
+                                JavaSystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now rollback");
                             }
 
                             try
@@ -610,7 +608,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                                 writerRef.Get().Rollback();
                                 if (VERBOSE)
                                 {
-                                    DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": rollback done; now open new writer");
+                                    JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": rollback done; now open new writer");
                                 }
 
                                 writerRef.Set(new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random()))));
@@ -625,7 +623,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             commitLock.Lock();
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now commit");
+                                JavaSystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now commit");
                             }
 
                             try
@@ -652,7 +650,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         case 2:
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now add");
+                                JavaSystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now add");
                             }
 
                             try

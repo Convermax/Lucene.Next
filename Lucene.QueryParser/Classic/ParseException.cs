@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Queryparser.Classic;
 
@@ -13,7 +12,7 @@ public class ParseException : Exception
     /// <summary>
     /// The end of line string for this machine.
     /// </summary>
-    protected static string EOL = DummySystem.GetProperty("line.separator", "\n");
+    protected static string EOL = JavaSystem.GetProperty("line.separator", "\n");
     /// <summary>
     /// This constructor is used by the method "generateParseException" in the generated parser.
     /// Calling this constructor generates a new object of this type with the fields "currentToken",

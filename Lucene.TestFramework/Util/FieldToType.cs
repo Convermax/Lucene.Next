@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Util;
@@ -80,7 +79,7 @@ internal class FieldToType : BeforeAfterCallback
 
                     if (LuceneTestCaseParent.VERBOSE)
                     {
-                        DummySystem.@out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
+                        JavaSystem.@out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
                     }
                 }
             }

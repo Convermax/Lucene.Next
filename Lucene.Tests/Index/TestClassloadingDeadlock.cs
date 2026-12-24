@@ -2,11 +2,6 @@ using Lucene.Codecs;
 using Lucene.Internal.Tests;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -24,7 +19,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 
 [RunWith(typeof(RandomizedRunner))]
-public class TestClassloadingDeadlock : DummyAssert
+public class TestClassloadingDeadlock : JUnitAssert
 {
     private static readonly int MAX_TIME_SECONDS = 30;
     [SuppressForbidden(reason: "Uses Path.toFile because ProcessBuilder requires it.")]
@@ -36,9 +31,9 @@ public class TestClassloadingDeadlock : DummyAssert
         string codecName = new List<string>(avail)[rnd.NextInt(avail.Count)];
         string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
         string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
-        DummySystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
+        JavaSystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
-        args.Add(System.IO.Path.Combine(DummySystem.GetProperty("java.home"), "bin", "java"));
+        args.Add(System.IO.Path.Combine(JavaSystem.GetProperty("java.home"), "bin", "java"));
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
         args.AddAll(ListUtils.Of(GetType().GetName(), codecName, pfName, dvfName));
         // Fork a separate JVM to reinitialize classes.
@@ -64,8 +59,8 @@ public class TestClassloadingDeadlock : DummyAssert
         {
             if (!success)
             {
-                DummySystem.@out.Println("Subprocess emitted the following output:");
-                DummySystem.@out.Write(Files.ReadAllBytes(output));
+                JavaSystem.@out.Println("Subprocess emitted the following output:");
+                JavaSystem.@out.Write(Files.ReadAllBytes(output));
             }
         }
     }
@@ -95,8 +90,8 @@ public class TestClassloadingDeadlock : DummyAssert
             {
                 lock (args)
                 {
-                    DummySystem.err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
-                    t.PrintStackTrace(DummySystem.err);
+                    JavaSystem.err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
+                    t.PrintStackTrace(JavaSystem.err);
                 }
 
                 // signal failure to caller
@@ -107,10 +102,10 @@ public class TestClassloadingDeadlock : DummyAssert
         if (!pool.AwaitTermination(MAX_TIME_SECONDS, TimeUnit.SECONDS))
         {
             // Try to collect stacks so that we can better diagnose the failure.
-            DummySystem.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
+            JavaSystem.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
-                DummySystem.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + DummyArrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
+                JavaSystem.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + Arrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
             }
 
             // signal failure to caller

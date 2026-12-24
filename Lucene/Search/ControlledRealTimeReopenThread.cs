@@ -1,6 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
-
 namespace Lucene.Search;
 
 public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
@@ -16,7 +13,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <summary>
     /// /// Releasing a permit to this semaphore is a signal to the background thread to check again.
     /// </summary>
-    private readonly Special.Semaphore reloadRequests = new Special.Semaphore(0);
+    private readonly Support.Semaphore reloadRequests = new Support.Semaphore(0);
     private readonly object waitingRoom = new object();
     /// <summary>
     /// Create a new thread instance.
@@ -135,7 +132,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                 // changed, so it may wake up and realize it should
                 // not sleep for much or any longer before reopening:
                 reloadRequests.Release();
-                long startNS = DummySystem.NanoTime();
+                long startNS = JavaSystem.NanoTime();
                 while (targetGen > Volatile.Read(ref searchingGen))
                 {
                     if (maxMS < 0)
@@ -144,7 +141,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                     }
                     else
                     {
-                        long msLeft = maxMS - TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startNS);
+                        long msLeft = maxMS - TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startNS);
                         if (msLeft <= 0)
                         {
                             return false;
@@ -163,14 +160,14 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
 
     public override void Run()
     {
-        long lastReopenStartNS = DummySystem.NanoTime();
+        long lastReopenStartNS = JavaSystem.NanoTime();
         while (!finish)
         {
             // TODO: try to guesstimate how long reopen might take based on past data?
             // True if we have someone waiting for reopened searcher:
             bool hasWaiting = waitingGen.Get() > Volatile.Read(ref searchingGen);
             long nextReopenStartNS = lastReopenStartNS + (hasWaiting ? targetMinStaleNS : targetMaxStaleNS);
-            long sleepNS = nextReopenStartNS - DummySystem.NanoTime();
+            long sleepNS = nextReopenStartNS - JavaSystem.NanoTime();
             if (sleepNS > 0)
             {
                 try
@@ -185,7 +182,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
             }
             else
             {
-                lastReopenStartNS = DummySystem.NanoTime();
+                lastReopenStartNS = JavaSystem.NanoTime();
                 try
                 {
                     manager.MaybeRefreshBlocking();

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
@@ -45,7 +44,7 @@ public sealed class MaxScoreCache
             int oldLength = maxScoreCache.Length;
             maxScoreCache = ArrayUtil.Grow(maxScoreCache, size);
             maxScoreCacheUpTo = ArrayUtil.GrowExact(maxScoreCacheUpTo, maxScoreCache.Length);
-            DummyArrays.Fill(maxScoreCacheUpTo, oldLength, maxScoreCacheUpTo.Length, -1);
+            Arrays.Fill(maxScoreCacheUpTo, oldLength, maxScoreCacheUpTo.Length, -1);
         }
     }
 

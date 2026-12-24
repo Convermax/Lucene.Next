@@ -1,11 +1,9 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Codecs.Simpletext;
 

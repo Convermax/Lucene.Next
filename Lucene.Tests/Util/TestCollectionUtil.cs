@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -14,7 +13,7 @@ public class TestCollectionUtil : LuceneTestCase
             a[i] = rnd.NextInt(a.Length);
         }
 
-        return DummyArrays.AsList(a);
+        return Arrays.AsList(a);
     }
 
     public virtual void TestIntroSort()
@@ -63,7 +62,7 @@ public class TestCollectionUtil : LuceneTestCase
     {
         // should produce no exceptions
         // LUCENE-2989
-        IList<int> list = DummyArrays.AsList(new int[0]);
+        IList<int> list = Arrays.AsList(new int[0]);
         CollectionUtil.IntroSort(list);
         CollectionUtil.TimSort(list);
         CollectionUtil.IntroSort(list, Collections.ReverseOrder<int>());

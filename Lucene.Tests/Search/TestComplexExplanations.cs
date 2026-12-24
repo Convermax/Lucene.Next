@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Search;
@@ -52,7 +51,7 @@ public class TestComplexExplanations : BaseExplanationTestCase
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w5"));
         query.Add(new BoostQuery(boostedQuery, 100), Occur.SHOULD);
         TermQuery xxBoostedQuery = new TermQuery(new Term(FIELD, "xx"));
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList<Query>(query.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList<Query>(query.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
         Bqtest(new BoostQuery(q, 0), new int[] { 0, 2, 3 });
     }
 

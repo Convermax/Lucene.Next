@@ -1,5 +1,5 @@
 using Lucene.Store;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Store;
 

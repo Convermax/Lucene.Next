@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 
@@ -7,7 +6,7 @@ namespace Lucene.Analysis.Morph;
 public sealed class ConnectionCostsWriter<T>
 {
     private readonly Type implClazz;
-    private readonly Special.ByteBuffer costs; // array is backward IDs first since get is called using the same backward ID
+    private readonly ByteBuffer costs; // array is backward IDs first since get is called using the same backward ID
     // consecutively. maybe doesn't matter.
     private readonly int forwardSize;
     private readonly int backwardSize;
@@ -19,7 +18,7 @@ public sealed class ConnectionCostsWriter<T>
         this.implClazz = implClazz;
         this.forwardSize = forwardSize;
         this.backwardSize = backwardSize;
-        this.costs = Special.ByteBuffer.Wrap(new byte[2 * backwardSize * forwardSize]);
+        this.costs = ByteBuffer.Wrap(new byte[2 * backwardSize * forwardSize]);
     }
 
     public void Add(int forwardId, int backwardId, int cost)

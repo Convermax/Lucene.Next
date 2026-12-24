@@ -1,5 +1,4 @@
 using System.Numerics;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -238,7 +237,7 @@ public sealed class NumericUtils
             if ((bigIntBytes[0] & 0x80) != 0)
             {
                 // sign extend
-                DummyArrays.Fill(fullBigIntBytes, 0, bigIntSize - bigIntBytes.Length, (byte)(0xff));
+                Arrays.Fill(fullBigIntBytes, 0, bigIntSize - bigIntBytes.Length, (byte)(0xff));
             }
         }
         else if (bigIntBytes.Length == bigIntSize)

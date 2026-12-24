@@ -1,7 +1,5 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Util;
-using StandardOpenOption = J2N.OpenOption;
+using StandardOpenOption = Lucene.Support.OpenOption;
 
 namespace Lucene.Tests.Mockfile;
 

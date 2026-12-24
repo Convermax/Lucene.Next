@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -125,20 +123,20 @@ public class TestPayloadCheckQuery : LuceneTestCase
         CheckHits(stringGT, new int[] { 1125, 1135, 1145, 1155, 1165, 1175, 1185, 1195, 1225, 1235, 1245, 1255, 1265, 1275, 1285, 1295, 1325, 1335, 1345, 1355, 1365, 1375, 1385, 1395, 1425, 1435, 1445, 1455, 1465, 1475, 1485, 1495, 1525, 1535, 1545, 1555, 1565, 1575, 1585, 1595, 1625, 1635, 1645, 1655, 1665, 1675, 1685, 1695, 1725, 1735, 1745, 1755, 1765, 1775, 1785, 1795, 1825, 1835, 1845, 1855, 1865, 1875, 1885, 1895, 1925, 1935, 1945, 1955, 1965, 1975, 1985, 1995 });
         CheckHits(stringGTE, new int[] { 1125, 1135, 1145, 1155, 1165, 1175, 1185, 1195, 1225, 1235, 1245, 1255, 1265, 1275, 1285, 1295, 1325, 1335, 1345, 1355, 1365, 1375, 1385, 1395, 1425, 1435, 1445, 1455, 1465, 1475, 1485, 1495, 1525, 1535, 1545, 1555, 1565, 1575, 1585, 1595, 1625, 1635, 1645, 1655, 1665, 1675, 1685, 1695, 1725, 1735, 1745, 1755, 1765, 1775, 1785, 1795, 1825, 1835, 1845, 1855, 1865, 1875, 1885, 1895, 1925, 1935, 1945, 1955, 1965, 1975, 1985, 1995 });
         // now a not so happy path...
-        SpanQuery stringEQ2many = new SpanPayloadCheckQuery(termFive, DummyArrays.AsList(payloadOne, payloadZero), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.EQ);
+        SpanQuery stringEQ2many = new SpanPayloadCheckQuery(termFive, Arrays.AsList(payloadOne, payloadZero), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.EQ);
         // fewer terms than payloads should not match anything, one wonders if this should be an error,
         // but it's been explicitly ignored previously, so changing it is a possible back compat issue.
         CheckHits(stringEQ2many, new int[] { });
         // now some straight forward two term cases...
-        SpanQuery stringEQ2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.EQ);
+        SpanQuery stringEQ2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), Arrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.EQ);
         CheckHits(stringEQ2, new int[] { 55 });
-        SpanQuery stringGT2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.GT);
+        SpanQuery stringGT2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), Arrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.GT);
         CheckHits(stringGT2, AlignedIntArray("            155,  255,  355,  455,  555,  655,  755,  855,  955,\r\n            1055, 1155, 1255, 1355, 1455, 1555, 1655, 1755, 1855, 1955\r\n            "));
-        SpanQuery stringGTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.GTE);
+        SpanQuery stringGTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), Arrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.GTE);
         CheckHits(stringGTE2, AlignedIntArray("            55,  155,  255,  355,  455,  555,  655,  755,  855,  955,\r\n            1055, 1155, 1255, 1355, 1455, 1555, 1655, 1755, 1855, 1955\r\n            "));
-        SpanQuery stringLT2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LT);
+        SpanQuery stringLT2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), Arrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LT);
         CheckHits(stringLT2, new int[] { 55 });
-        SpanQuery stringLTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LTE);
+        SpanQuery stringLTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), Arrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LTE);
         CheckHits(stringLTE2, new int[] { 55, 155, 255, 355, 455, 555, 655, 755, 855, 955, 1055 }); // note: I can imagine support for SpanOrQuery might be interesting but that's for some other
                                                                                                     // time, currently such support is  made intractable by the fact that reset() gets called and
                                                                                                     // sets "upto" back to zero between SpanOrQuery subclauses.
@@ -159,7 +157,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
     /// </summary>
     private static int[] AlignedIntArray(string ints)
     {
-        return DummyArrays.Stream(ints.Split(",")).Map(v => v.Trim()).MapToInt(int.Parse).ToArray();
+        return Arrays.Stream(ints.Split(",")).Map(v => v.Trim()).MapToInt(int.Parse).ToArray();
     }
 
     public virtual void TestUnorderedPayloadChecks()
@@ -232,9 +230,9 @@ public class TestPayloadCheckQuery : LuceneTestCase
         AssertFalse(query3.Equals(query4));
         // Create an integer and a float encoded payload
         int i = 451;
-        BytesRef intPayload = new BytesRef(Special.ByteBuffer.Allocate(4).PutInt(i).Array);
+        BytesRef intPayload = new BytesRef(ByteBuffer.Allocate(4).PutInt(i).Array);
         float e = 2.71828F;
-        BytesRef floatPayload = new BytesRef(Special.ByteBuffer.Allocate(4).PutFloat(e).Array);
+        BytesRef floatPayload = new BytesRef(ByteBuffer.Allocate(4).PutFloat(e).Array);
         SpanQuery floatLTQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.LT);
         SpanQuery floatLTEQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.LTE);
         SpanQuery floatGTQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.GT);

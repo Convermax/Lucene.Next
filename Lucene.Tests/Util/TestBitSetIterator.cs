@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using static Lucene.Search.DocIdSetIterator;
 

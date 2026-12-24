@@ -1,8 +1,7 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 
@@ -18,7 +17,7 @@ public class TestCollectorManager : LuceneTestCase
         // expect each collector manager to collect:
         Predicate<int> evenPredicate = ((val) => val % 2 == 0);
         Predicate<int> oddPredicate = ((val) => val % 2 == 1);
-        CompositeCollectorManager cm = new CompositeCollectorManager(DummyArrays.AsList(evenPredicate, oddPredicate));
+        CompositeCollectorManager cm = new CompositeCollectorManager(Arrays.AsList(evenPredicate, oddPredicate));
         for (int iter = 0; iter < 100; iter++)
         {
             int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);

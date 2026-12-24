@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -170,7 +169,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         {
             if (depth > 0)
             {
-                DummyArrays.Sort(ids.ints, ids.offset, ids.offset + ids.length);
+                Arrays.Sort(ids.ints, ids.offset, ids.offset + ids.length);
             }
             else
             {
@@ -252,7 +251,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
         internal static void ComputeCentroid(IntsRef ids, FloatVectorValues vectors, float[] centroid, VectorSimilarityFunction vectorSimilarity)
         {
-            DummyArrays.Fill(centroid, 0);
+            Arrays.Fill(centroid, 0);
             for (int i = ids.offset; i < ids.offset + ids.length; i++)
             {
                 VectorUtil.Add(centroid, vectors.VectorValue(ids.ints[i]));

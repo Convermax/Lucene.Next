@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 
 namespace Lucene.Util;
@@ -17,7 +16,7 @@ public sealed class IntArrayDocIdSet : DocIdSet
 
         this.docs = docs;
         if (Asserts.Enabled && !(AssertArraySorted(docs, length)))
-            throw new InvalidOperationException("IntArrayDocIdSet need docs to be sorted" + DummyArrays.ToString(ArrayUtil.CopyOfSubArray(docs, 0, length)));
+            throw new InvalidOperationException("IntArrayDocIdSet need docs to be sorted" + Arrays.ToString(ArrayUtil.CopyOfSubArray(docs, 0, length)));
         this.length = length;
     }
 
@@ -69,7 +68,7 @@ public sealed class IntArrayDocIdSet : DocIdSet
                 bound *= 2;
             }
 
-            i = DummyArrays.BinarySearch(docs, i + bound / 2, Math.Min(i + bound + 1, length), target);
+            i = Arrays.BinarySearch(docs, i + bound / 2, Math.Min(i + bound + 1, length), target);
             if (i < 0)
             {
                 i = -1 - i;

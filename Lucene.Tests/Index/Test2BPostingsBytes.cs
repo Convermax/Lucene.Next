@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Codecs;
@@ -72,7 +71,7 @@ public class Test2BPostingsBytes : LuceneTestCase
         w.Dispose();
         Lucene.Index.DirectoryReader oneThousand = DirectoryReader.Open(dir);
         Lucene.Index.DirectoryReader[] subReaders = new Lucene.Index.DirectoryReader[1000];
-        DummyArrays.Fill(subReaders, oneThousand);
+        Arrays.Fill(subReaders, oneThousand);
         BaseDirectoryWrapper dir2 = NewFSDirectory(CreateTempDir("2BPostingsBytes2"));
         if (dir2 is MockDirectoryWrapper)
         {
@@ -86,7 +85,7 @@ public class Test2BPostingsBytes : LuceneTestCase
         oneThousand.Dispose();
         Lucene.Index.DirectoryReader oneMillion = DirectoryReader.Open(dir2);
         subReaders = new Lucene.Index.DirectoryReader[2000];
-        DummyArrays.Fill(subReaders, oneMillion);
+        Arrays.Fill(subReaders, oneMillion);
         BaseDirectoryWrapper dir3 = NewFSDirectory(CreateTempDir("2BPostingsBytes3"));
         if (dir3 is MockDirectoryWrapper)
         {

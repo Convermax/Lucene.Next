@@ -1,7 +1,5 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Search;
 
@@ -25,7 +23,7 @@ public abstract class QueryRescorer : Rescorer
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {
         ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
-        DummyArrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
+        Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         Query rewritten = searcher.Rewrite(query);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
@@ -109,7 +107,7 @@ public abstract class QueryRescorer : Rescorer
             hits = ArrayUtil.CopyOfSubArray(hits, 0, topN);
         }
 
-        DummyArrays.Sort(hits, sortDocComparator);
+        Arrays.Sort(hits, sortDocComparator);
         return new TopDocs(firstPassTopDocs.totalHits, hits);
     }
 

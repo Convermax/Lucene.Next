@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search.Similarities;
 
 public class IBSimilarity : SimilarityBase

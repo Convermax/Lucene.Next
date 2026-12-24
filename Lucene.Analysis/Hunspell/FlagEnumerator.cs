@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
@@ -16,7 +15,7 @@ internal class FlagEnumerator
 
     internal virtual int Add(char[] chars)
     {
-        DummyArrays.Sort(chars);
+        Arrays.Sort(chars);
         string key = new string(chars);
         if (key.Length > char.MaxValue)
         {

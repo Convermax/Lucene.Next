@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 
 namespace Lucene.Util.Packed;
 
@@ -62,7 +61,7 @@ public sealed class DirectWriter
         }
 
         // Avoid writing bits from values that are outside of the range we need to encode
-        DummyArrays.Fill(nextValues, off, nextValues.Length, 0L);
+        Arrays.Fill(nextValues, off, nextValues.Length, 0L);
         Encode(nextValues, off, nextBlocks, bitsPerValue);
         int blockCount = (int)(PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
         output.WriteBytes(nextBlocks, blockCount);
@@ -198,7 +197,7 @@ public sealed class DirectWriter
 
     private static void CheckBitsPerValue(int bitsPerValue)
     {
-        if (DummyArrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
+        if (Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
         {
             throw new ArgumentException("Unsupported bitsPerValue " + bitsPerValue + ". Did you use bitsRequired?");
         }
@@ -213,7 +212,7 @@ public sealed class DirectWriter
     ///     writer</returns>
     private static int RoundBits(int bitsRequired)
     {
-        int index = DummyArrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsRequired);
+        int index = Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsRequired);
         if (index < 0)
         {
             return SUPPORTED_BITS_PER_VALUE[-index - 1];

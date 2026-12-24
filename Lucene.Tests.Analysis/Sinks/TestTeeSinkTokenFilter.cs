@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -163,7 +162,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         for (int k = 0; k < tokCount.Length; k++)
         {
             StringBuilder buffer = new StringBuilder();
-            DummySystem.@out.Println("-----Tokens: " + tokCount[k] + "-----");
+            JavaSystem.@out.Println("-----Tokens: " + tokCount[k] + "-----");
             for (int i = 0; i < tokCount[k]; i++)
             {
                 buffer.Append(English.IntToEnglish(i).ToUpperCase(Locale.ROOT)).Append(' ');
@@ -186,7 +185,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
             for (int j = 0; j < modCounts.Length; j++)
             {
                 int tfPos = 0;
-                long start = DummySystem.NanoTime();
+                long start = JavaSystem.NanoTime();
                 for (int i = 0; i < 20; i++)
                 {
                     stream = StandardTokenizer(buffer);
@@ -204,11 +203,11 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                     }
                 }
 
-                long finish = DummySystem.NanoTime();
-                DummySystem.@out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                long finish = JavaSystem.NanoTime();
+                JavaSystem.@out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 int sinkPos = 0;
                 // simulate one field with one sink
-                start = DummySystem.NanoTime();
+                start = JavaSystem.NanoTime();
                 for (int i = 0; i < 20; i++)
                 {
                     teeStream = new TeeSinkTokenFilter(StandardTokenizer(buffer));
@@ -227,12 +226,12 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                     }
                 }
 
-                finish = DummySystem.NanoTime();
-                DummySystem.@out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                finish = JavaSystem.NanoTime();
+                JavaSystem.@out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 AssertTrue(sinkPos + " does not equal: " + tfPos, sinkPos == tfPos);
             }
 
-            DummySystem.@out.Println("- End Tokens: " + tokCount[k] + "-----");
+            JavaSystem.@out.Println("- End Tokens: " + tokCount[k] + "-----");
         }
     }
 

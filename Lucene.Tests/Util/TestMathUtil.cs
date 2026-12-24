@@ -1,5 +1,4 @@
 using System.Numerics;
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -46,7 +45,7 @@ public class TestMathUtil : LuceneTestCase
         }
         else
         {
-            return RandomPicks.RandomFrom(Random(), DummyArrays.AsList(long.MinValue, long.MaxValue, 0L, -1L, 1L));
+            return RandomPicks.RandomFrom(Random(), Arrays.AsList(long.MinValue, long.MaxValue, 0L, -1L, 1L));
         }
     }
 

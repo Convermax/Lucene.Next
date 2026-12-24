@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Tests.Util;
 
@@ -31,7 +30,7 @@ public abstract class WithNestedTests : IDisposable
         private TestRuleIgnoreAfterMaxFailures prevRule;
         protected override void Before()
         {
-            if (!IsPropertyEmpty(DummySystem.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(DummySystem.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(DummySystem.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(DummySystem.SYSPROP_ITERATIONS()))
+            if (!IsPropertyEmpty(JavaSystem.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(JavaSystem.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(JavaSystem.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(JavaSystem.SYSPROP_ITERATIONS()))
             {
                 // We're running with a complex test filter that is properly handled by classes
                 // which are executed by RandomizedRunner. The "outer" classes testing
@@ -42,7 +41,7 @@ public abstract class WithNestedTests : IDisposable
             }
 
             // Check zombie threads from previous suites. Don't run if zombies are around.
-            RandomizedTest.AssumeFalse(DummySystem.HasZombieThreads());
+            RandomizedTest.AssumeFalse(JavaSystem.HasZombieThreads());
             TestRuleIgnoreAfterMaxFailures newRule = new TestRuleIgnoreAfterMaxFailures(int.MaxValue);
             prevRule = LuceneTestCase.ReplaceMaxFailureRule(newRule);
             RandomizedTest.AssumeFalse(FailureMarker.HadFailures());
@@ -60,7 +59,7 @@ public abstract class WithNestedTests : IDisposable
 
         private bool IsPropertyEmpty(string propertyName)
         {
-            string value = DummySystem.GetProperty(propertyName);
+            string value = JavaSystem.GetProperty(propertyName);
             return value == null || value.Trim().IsEmpty();
         }
     }
@@ -90,8 +89,8 @@ public abstract class WithNestedTests : IDisposable
         {
             if (marker.HadFailures() && this.pclass.suppressOutputStreams)
             {
-                DummySystem.@out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
-                DummySystem.@out.Println("syserr from nested test: " + this.pclass.GetSysErr());
+                JavaSystem.@out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
+                JavaSystem.@out.Println("syserr from nested test: " + this.pclass.GetSysErr());
             }
         }
     }
@@ -100,34 +99,34 @@ public abstract class WithNestedTests : IDisposable
     {
         if (suppressOutputStreams)
         {
-            prevSysOut = DummySystem.@out;
-            prevSysErr = DummySystem.err;
+            prevSysOut = JavaSystem.@out;
+            prevSysErr = JavaSystem.err;
             sysout = new System.IO.MemoryStream();
             StreamWriter newOut = new System.IO.StreamWriter(sysout, Encoding.UTF8);
             newOut.AutoFlush = true;
-            DummySystem.SetOut(newOut);
+            JavaSystem.SetOut(newOut);
             syserr = new System.IO.MemoryStream();
             StreamWriter newErr = new System.IO.StreamWriter(syserr, Encoding.UTF8);
             newErr.AutoFlush = true;
-            DummySystem.SetErr(newErr);
+            JavaSystem.SetErr(newErr);
         }
 
         FailureMarker.ResetFailures();
-        DummySystem.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
+        JavaSystem.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
     }
 
     public void Dispose()
     {
         if (suppressOutputStreams)
         {
-            DummySystem.@out.Flush();
-            DummySystem.err.Flush();
-            DummySystem.SetOut(prevSysOut);
-            DummySystem.SetErr(prevSysErr);
+            JavaSystem.@out.Flush();
+            JavaSystem.err.Flush();
+            JavaSystem.SetOut(prevSysOut);
+            JavaSystem.SetErr(prevSysErr);
         }
     }
 
-    protected virtual void AssertFailureCount(int expected, Special.Result result)
+    protected virtual void AssertFailureCount(int expected, Result result)
     {
         if (result.GetFailureCount() != expected)
         {
@@ -140,21 +139,21 @@ public abstract class WithNestedTests : IDisposable
                 b.Append(f.GetTrace());
             }
 
-            DummyAssert.AssertFalse("Expected failures: " + expected + " but was " + result.GetFailureCount() + ", failures below: " + b, true);
+            JUnitAssert.AssertFalse("Expected failures: " + expected + " but was " + result.GetFailureCount() + ", failures below: " + b, true);
         }
     }
 
     protected virtual string GetSysOut()
     {
-        DummyAssert.AssertTrue(suppressOutputStreams);
-        DummySystem.@out.Flush();
+        JUnitAssert.AssertTrue(suppressOutputStreams);
+        JavaSystem.@out.Flush();
         return sysout.ToString(Encoding.UTF8);
     }
 
     protected virtual string GetSysErr()
     {
-        DummyAssert.AssertTrue(suppressOutputStreams);
-        DummySystem.err.Flush();
+        JUnitAssert.AssertTrue(suppressOutputStreams);
+        JavaSystem.err.Flush();
         return syserr.ToString(Encoding.UTF8);
     }
 }

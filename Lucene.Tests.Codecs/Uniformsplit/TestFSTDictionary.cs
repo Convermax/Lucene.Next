@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Codecs.Uniformsplit;
 using Lucene.Tests.Util;
@@ -26,7 +25,7 @@ public class TestFSTDictionary : LuceneTestCase
         {
             try
             {
-                CreateFSTDictionary(DummyArrays.AsList(term, term), new int[] { 0, 1 });
+                CreateFSTDictionary(Arrays.AsList(term, term), new int[] { 0, 1 });
                 Fail("Expected exception not thrown");
             }
             catch (Exception e)
@@ -43,14 +42,14 @@ public class TestFSTDictionary : LuceneTestCase
             new BytesRef("a"),
             new BytesRef("b")
         };
-        FSTDictionary indexDictionary = CreateFSTDictionary(DummyArrays.AsList(terms), new int[] { 588, 588 });
+        FSTDictionary indexDictionary = CreateFSTDictionary(Arrays.AsList(terms), new int[] { 588, 588 });
         AssertEquals(588, indexDictionary.Browser().SeekBlock(new BytesRef("a")));
         AssertEquals(588, indexDictionary.Browser().SeekBlock(new BytesRef("b")));
     }
 
     public virtual void TestSerialization()
     {
-        IList<string> vocab = DummyArrays.AsList("aswoon", "asyl", "asyla", "asyllabic");
+        IList<string> vocab = Arrays.AsList("aswoon", "asyl", "asyla", "asyllabic");
         foreach (bool shouldEncode in new bool[]
         {
             false,

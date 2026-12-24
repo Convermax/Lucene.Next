@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Codecs.Uniformsplit;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;

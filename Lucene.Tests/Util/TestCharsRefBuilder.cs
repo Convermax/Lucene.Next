@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;

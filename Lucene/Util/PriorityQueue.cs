@@ -1,5 +1,4 @@
 using System.Collections;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -340,7 +339,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public void Clear()
     {
-        DummyArrays.Fill(heap, 0, size + 1, default(T));
+        Arrays.Fill(heap, 0, size + 1, default(T));
         size = 0;
     }
 
@@ -446,7 +445,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         return GetEnumerator();
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<T?>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<T?>
     {
         internal int i = 1;
         public override bool HasNext()

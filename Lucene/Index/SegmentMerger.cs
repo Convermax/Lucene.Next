@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Util;
@@ -306,13 +305,13 @@ internal sealed class SegmentMerger
         long t0 = 0;
         if (mergeState.infoStream.IsEnabled("SM"))
         {
-            t0 = DummySystem.NanoTime();
+            t0 = JavaSystem.NanoTime();
         }
 
         int numMerged = merger();
         if (mergeState.infoStream.IsEnabled("SM"))
         {
-            mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+            mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
         }
 
         return numMerged;
@@ -323,11 +322,11 @@ internal sealed class SegmentMerger
         long t0 = 0;
         if (mergeState.infoStream.IsEnabled("SM"))
         {
-            t0 = DummySystem.NanoTime();
+            t0 = JavaSystem.NanoTime();
         }
 
         merger(segmentWriteState, segmentReadState);
-        long t1 = DummySystem.NanoTime();
+        long t1 = JavaSystem.NanoTime();
         if (mergeState.infoStream.IsEnabled("SM"))
         {
             mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(t1 - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");

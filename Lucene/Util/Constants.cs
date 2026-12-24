@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 
 namespace Lucene.Util;
@@ -213,11 +212,11 @@ public sealed class Constants
     public static readonly ReadAdvice DEFAULT_READADVICE = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map(((a) => Enum.Parse<ReadAdvice>(a.ToUpperCase(Locale.ROOT)))).OrElse(ReadAdvice.NORMAL);
     private static string GetSysProp(string property)
     {
-        return DummySystem.GetProperty(property);
+        return JavaSystem.GetProperty(property);
     }
 
     private static string GetSysProp(string property, string def)
     {
-        return DummySystem.GetProperty(property, def);
+        return JavaSystem.GetProperty(property, def);
     }
 }

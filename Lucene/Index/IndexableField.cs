@@ -1,9 +1,6 @@
-using J2N.IO;
-using J2N.Text;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Util;
-using Number = System.DummyNumber;
 
 namespace Lucene.Index;
 

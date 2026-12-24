@@ -1,8 +1,7 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static System.RandomizedTest;
+using static Lucene.Support.RandomizedTest;
 
 namespace Lucene.Document;
 

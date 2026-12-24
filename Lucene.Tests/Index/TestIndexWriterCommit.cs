@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Search;
@@ -251,7 +249,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         reader.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: do real full merge");
+            JavaSystem.@out.Println("TEST: do real full merge");
         }
 
         writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
@@ -259,7 +257,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: writer closed");
+            JavaSystem.@out.Println("TEST: writer closed");
         }
 
         TestIndexWriter.AssertNoUnreferencedFiles(dir, "aborted writer after forceMerge");

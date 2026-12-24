@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 
 namespace Lucene.Util;
 
@@ -35,7 +34,7 @@ public class Accountables
         dest.Append(a.ToString());
         dest.Append(": ");
         dest.Append(RamUsageEstimator.HumanReadableUnits(a.RamBytesUsed()));
-        dest.Append(DummySystem.LineSeparator());
+        dest.Append(JavaSystem.LineSeparator());
         foreach (Accountable child in a.GetChildResources())
         {
             ToString(dest, child, depth + 1);

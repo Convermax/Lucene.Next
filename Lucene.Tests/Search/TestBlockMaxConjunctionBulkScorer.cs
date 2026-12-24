@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Util;
@@ -120,7 +119,7 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
 
             if (size == topK.Length)
             {
-                DummyArrays.Sort(topK);
+                Arrays.Sort(topK);
                 scorer.SetMinCompetitiveScore(MathUtils.NextUp(topK[0]));
             }
         }

@@ -1,8 +1,6 @@
-using J2N;
-
 namespace Lucene.Internal.Hppc;
 
-public abstract class AbstractIterator<E> : Java2CSAdapterIterator<E>, IPeekableEnumerator<E>
+public abstract class AbstractIterator<E> : JavaIteratorAdapter<E>, IPeekableEnumerator<E>
     where E : class
 {
     private static readonly int NOT_CACHED = 0;

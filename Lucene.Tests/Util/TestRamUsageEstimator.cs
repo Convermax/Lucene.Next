@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -157,7 +156,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
+        DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), BooleanClause.Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), BooleanClause.Occur.MUST_NOT).Add(dismax, BooleanClause.Occur.MUST).Build();
         long actual = RamUsed(bq);
         long estimated = RamUsageEstimator.SizeOfObject(bq);
@@ -193,13 +192,13 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestPrintValues()
     {
         AssumeTrue("Specify -Dtests.verbose=true to print constants of RamUsageEstimator.", VERBOSE);
-        DummySystem.@out.Println("JVM_IS_HOTSPOT_64BIT = " + JVM_IS_HOTSPOT_64BIT);
-        DummySystem.@out.Println("COMPRESSED_REFS_ENABLED = " + COMPRESSED_REFS_ENABLED);
-        DummySystem.@out.Println("NUM_BYTES_OBJECT_ALIGNMENT = " + NUM_BYTES_OBJECT_ALIGNMENT);
-        DummySystem.@out.Println("NUM_BYTES_OBJECT_REF = " + NUM_BYTES_OBJECT_REF);
-        DummySystem.@out.Println("NUM_BYTES_OBJECT_HEADER = " + NUM_BYTES_OBJECT_HEADER);
-        DummySystem.@out.Println("NUM_BYTES_ARRAY_HEADER = " + NUM_BYTES_ARRAY_HEADER);
-        DummySystem.@out.Println("LONG_SIZE = " + LONG_SIZE);
+        JavaSystem.@out.Println("JVM_IS_HOTSPOT_64BIT = " + JVM_IS_HOTSPOT_64BIT);
+        JavaSystem.@out.Println("COMPRESSED_REFS_ENABLED = " + COMPRESSED_REFS_ENABLED);
+        JavaSystem.@out.Println("NUM_BYTES_OBJECT_ALIGNMENT = " + NUM_BYTES_OBJECT_ALIGNMENT);
+        JavaSystem.@out.Println("NUM_BYTES_OBJECT_REF = " + NUM_BYTES_OBJECT_REF);
+        JavaSystem.@out.Println("NUM_BYTES_OBJECT_HEADER = " + NUM_BYTES_OBJECT_HEADER);
+        JavaSystem.@out.Println("NUM_BYTES_ARRAY_HEADER = " + NUM_BYTES_ARRAY_HEADER);
+        JavaSystem.@out.Println("LONG_SIZE = " + LONG_SIZE);
     }
 
     private class Holder

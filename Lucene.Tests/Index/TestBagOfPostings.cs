@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -29,8 +28,8 @@ public class TestBagOfPostings : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
-            DummySystem.@out.Println("numTerms=" + numTerms);
+            JavaSystem.@out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
+            JavaSystem.@out.Println("numTerms=" + numTerms);
         }
 
         for (int i = 0; i < numTerms; i++)
@@ -49,8 +48,8 @@ public class TestBagOfPostings : LuceneTestCase
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("config: " + iw.w.GetConfig());
-            DummySystem.@out.Println("threadCount=" + threadCount);
+            JavaSystem.@out.Println("config: " + iw.w.GetConfig());
+            JavaSystem.@out.Println("threadCount=" + threadCount);
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];

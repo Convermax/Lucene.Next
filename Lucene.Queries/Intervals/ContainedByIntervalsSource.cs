@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Queries.Intervals;
 
 internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
@@ -11,7 +9,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 
     private readonly IntervalsSource small;
     private readonly IntervalsSource big;
-    private ContainedByIntervalsSource(IntervalsSource small, IntervalsSource big) : base(DummyArrays.AsList(small, big))
+    private ContainedByIntervalsSource(IntervalsSource small, IntervalsSource big) : base(Arrays.AsList(small, big))
     {
         this.small = small;
         this.big = big;

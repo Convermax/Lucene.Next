@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -546,7 +545,7 @@ public class IntersectBlockReader : BlockReader
                 {
                     // Clear the visited states every time curGen wraps (so very infrequently to not impact
                     // average perf).
-                    DummyArrays.Fill(visited, (short)(-1));
+                    Arrays.Fill(visited, (short)(-1));
                 }
 
                 linear = false;

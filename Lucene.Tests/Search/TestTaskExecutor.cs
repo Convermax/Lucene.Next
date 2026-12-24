@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -149,7 +147,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<Collector, JavaVoid>
     {
         private IndexSearcher searcher;
 
@@ -163,7 +161,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             return new AnonymousCollector(searcher);
         }
 
-        public DummyVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }
@@ -258,7 +256,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<Collector, DummyVoid>
+    private sealed class AnonymousCollectorManager1 : CollectorManager<Collector, JavaVoid>
     {
         private DirectoryReader reader;
         private Executor executor;
@@ -274,7 +272,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             return new AnonymousCollector1(reader, executor);
         }
 
-        public DummyVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }
@@ -289,7 +287,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             command();
         }));
         AtomicInt32 tasksExecuted = new AtomicInt32(0);
-        IList<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>();
+        IList<Callable<JavaVoid>> callables = new List<Callable<JavaVoid>>();
         callables.Add((() =>
         {
             tasksExecuted.IncrementAndGet();
@@ -298,7 +296,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         int tasksWithNormalExit = 99;
         for (int i = 0; i < tasksWithNormalExit; i++)
         {
-            callables.Add((Callable<DummyVoid>)(() =>
+            callables.Add((Callable<JavaVoid>)(() =>
             {
                 throw new System.InvalidOperationException("must not be called since the first task failing cancels all subsequent tasks");
             }));
@@ -322,7 +320,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         try
         {
             TaskExecutor taskExecutor = new TaskExecutor(multiThreadedExecutor);
-            IList<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>();
+            IList<Callable<JavaVoid>> callables = new List<Callable<JavaVoid>>();
             // if we have multiple threads, make sure both are started before an exception is thrown,
             // otherwise there may or may not be a suppressed exception
             CountDownLatch latchA = new CountDownLatch(1);
@@ -333,7 +331,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
                 latchB.Await();
                 throw new Exception("exception A");
             }));
-            callables.Add((Callable<DummyVoid>)(() =>
+            callables.Add((Callable<JavaVoid>)(() =>
             {
                 latchB.CountDown();
                 latchA.Await();
@@ -364,12 +362,12 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         int numTasks = Random().NextInt(10, 50);
         int throwingTask = Random().NextInt(numTasks);
         bool error = Random().NextBoolean();
-        IList<Callable<DummyVoid>> tasks = new List<Callable<DummyVoid>>(numTasks);
+        IList<Callable<JavaVoid>> tasks = new List<Callable<JavaVoid>>(numTasks);
         AtomicInt32 executedTasks = new AtomicInt32(0);
         for (int i = 0; i < numTasks; i++)
         {
             int index = i;
-            tasks.Add((Callable<DummyVoid>)(() =>
+            tasks.Add((Callable<JavaVoid>)(() =>
             {
                 if (index == throwingTask)
                 {
@@ -415,7 +413,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
             // enough tasks to cause queuing and rejections on the executor
             int taskCount = 1000;
-            List<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>(taskCount);
+            List<Callable<JavaVoid>> callables = new List<Callable<JavaVoid>>(taskCount);
             AtomicInt32 executedTasks = new AtomicInt32(0);
             for (int i = 0; i < taskCount; i++)
             {

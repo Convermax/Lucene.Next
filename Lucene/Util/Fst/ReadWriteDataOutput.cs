@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using static Lucene.Store.ByteBuffersDataOutput;
 
@@ -10,7 +9,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
     private readonly int blockBits;
     private readonly int blockSize;
     private readonly int blockMask;
-    private IList<Special.ByteBuffer> byteBuffers;
+    private IList<ByteBuffer> byteBuffers;
     // whether this DataOutput is already frozen
     private bool frozen;
     public ReadWriteDataOutput(int blockBits)
@@ -48,7 +47,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         // ensure the ByteBuffer internal array is accessible. The call to toWritableBufferList() above
         // would ensure that it is accessible.
         if (Asserts.Enabled && !(byteBuffers.Stream().AllMatch(v => v.HasArray)))
-            throw new InvalidOperationException("byteBuffers.Stream().AllMatch(Special.ByteBuffer.HasArray())");
+            throw new InvalidOperationException("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");
     }
 
     public FST.BytesReader GetReverseBytesReader()

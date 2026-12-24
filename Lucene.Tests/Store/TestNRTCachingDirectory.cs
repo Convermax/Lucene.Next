@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Search;
@@ -32,7 +31,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         int numDocs = TestUtil.NextInt(Random(), 100, 400);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: numDocs=" + numDocs);
+            JavaSystem.@out.Println("TEST: numDocs=" + numDocs);
         }
 
         IList<BytesRef> ids = new List<BytesRef>();
@@ -76,7 +75,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         string[] cachedFiles = cachedDir.ListCachedFiles();
         foreach (string file in cachedFiles)
         {
-            DummySystem.@out.Println("FAIL: cached file " + file + " remains after sync");
+            JavaSystem.@out.Println("FAIL: cached file " + file + " remains after sync");
         }
 
         AssertEquals(0, cachedFiles.Length);
@@ -173,9 +172,9 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
                     @out.WriteInt(i);
             }
 
-            DummyAssert.AssertEquals(40, nrt.RamBytesUsed());
+            JUnitAssert.AssertEquals(40, nrt.RamBytesUsed());
             nrt.DeleteFile(fn);
-            DummyAssert.AssertEquals(0, nrt.RamBytesUsed());
+            JUnitAssert.AssertEquals(0, nrt.RamBytesUsed());
             // Deletes an unclosed file (write before and after deletion
             using (Lucene.Store.IndexOutput @out = nrt.CreateOutput(fn, ioContext))
             {
@@ -186,7 +185,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
                     @out.WriteInt(i);
             }
 
-            DummyAssert.AssertEquals(0, nrt.RamBytesUsed());
+            JUnitAssert.AssertEquals(0, nrt.RamBytesUsed());
         }
     }
 }

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text;
-using J2N;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -51,7 +50,7 @@ public class InetAddressPoint : Lucene.Document.Field
         InetAddressPointBase();
         MIN_VALUE = Decode(new byte[BYTES]);
         byte[] maxValueBytes = new byte[BYTES];
-        DummyArrays.Fill(maxValueBytes, (byte)(0xFF));
+        Arrays.Fill(maxValueBytes, (byte)(0xFF));
         MAX_VALUE = Decode(maxValueBytes);
     }
 
@@ -295,7 +294,7 @@ public class InetAddressPoint : Lucene.Document.Field
             sortedValues[i] = Encode(values[i]);
         }
 
-        DummyArrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => DummyArrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
+        Arrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => Arrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
         BytesRef encoded = new BytesRef(new byte[BYTES]);
         return new AnonymousPointInSetQuery(field, 1, BYTES, new AnonymousStream(sortedValues, encoded));
     }

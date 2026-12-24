@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
@@ -397,11 +396,11 @@ public class BKDWriter : IDisposable
             {
                 int startOffset = dim * config.bytesPerDim;
                 int endOffset = startOffset + config.bytesPerDim;
-                if (DummyArrays.CompareUnsigned(scratch.bytes, scratch.offset + startOffset, scratch.offset + endOffset, minPackedValue, startOffset, endOffset) < 0)
+                if (Arrays.CompareUnsigned(scratch.bytes, scratch.offset + startOffset, scratch.offset + endOffset, minPackedValue, startOffset, endOffset) < 0)
                 {
                     Array.Copy(scratch.bytes, scratch.offset + startOffset, minPackedValue, startOffset, config.bytesPerDim);
                 }
-                else if (DummyArrays.CompareUnsigned(scratch.bytes, scratch.offset + startOffset, scratch.offset + endOffset, maxPackedValue, startOffset, endOffset) > 0)
+                else if (Arrays.CompareUnsigned(scratch.bytes, scratch.offset + startOffset, scratch.offset + endOffset, maxPackedValue, startOffset, endOffset) > 0)
                 {
                     Array.Copy(scratch.bytes, scratch.offset + startOffset, maxPackedValue, startOffset, config.bytesPerDim);
                 }
@@ -448,8 +447,8 @@ public class BKDWriter : IDisposable
         long dataStartFP = dataOut.GetFilePointer();
         int[] parentSplits = new int[config.numIndexDims];
         Build(0, numLeaves, values, 0, checked((int)pointCount), dataOut, (byte[])minPackedValue.Clone(), (byte[])maxPackedValue.Clone(), parentSplits, splitPackedValues, splitDimensionValues, leafBlockFPs, new int[config.maxPointsInLeafNode]);
-        if (Asserts.Enabled && !(DummyArrays.Equals(parentSplits, new int[config.numIndexDims])))
-            throw new InvalidOperationException("DummyArrays.Equals(parentSplits,newint[config.numIndexDims])");
+        if (Asserts.Enabled && !(Arrays.Equals(parentSplits, new int[config.numIndexDims])))
+            throw new InvalidOperationException("Arrays.Equals(parentSplits,newint[config.numIndexDims])");
         scratchBytesRef1.length = config.bytesPerDim;
         scratchBytesRef1.bytes = splitPackedValues;
         Lucene.Util.LongValues leafFPLongValues = new AnonymousLuceneUtilLongValues(leafBlockFPs);
@@ -815,8 +814,8 @@ public class BKDWriter : IDisposable
         {
             int[] parentSplits = new int[config.numIndexDims];
             Build(0, numLeaves, points, dataOut, radixSelector, (byte[])minPackedValue.Clone(), (byte[])maxPackedValue.Clone(), parentSplits, splitPackedValues, splitDimensionValues, leafBlockFPs, numLeaves, new int[config.maxPointsInLeafNode]);
-            if (Asserts.Enabled && !(DummyArrays.Equals(parentSplits, new int[config.numIndexDims])))
-                throw new InvalidOperationException("DummyArrays.Equals(parentSplits,newint[config.numIndexDims])");
+            if (Asserts.Enabled && !(Arrays.Equals(parentSplits, new int[config.numIndexDims])))
+                throw new InvalidOperationException("Arrays.Equals(parentSplits,newint[config.numIndexDims])");
             if (Asserts.Enabled && !(leafBlockFPs.Size() == numLeaves))
                 throw new InvalidOperationException("leafBlockFPs.Count==numLeaves");
             // If no exception, we should have cleaned everything up:
@@ -1037,8 +1036,8 @@ public class BKDWriter : IDisposable
             negativeDeltas[splitDim] = savNegativeDelta;
             // restore lastSplitValues to what caller originally passed us:
             Array.Copy(savSplitValue, 0, lastSplitValues, splitDim * config.bytesPerDim + prefix, suffix);
-            if (Asserts.Enabled && !(DummyArrays.Equals(lastSplitValues, cmp)))
-                throw new InvalidOperationException("DummyArrays.Equals(lastSplitValues,cmp)");
+            if (Asserts.Enabled && !(Arrays.Equals(lastSplitValues, cmp)))
+                throw new InvalidOperationException("Arrays.Equals(lastSplitValues,cmp)");
             return numBytes + bytes2.Length + leftNumBytes + rightNumBytes;
         }
     }
@@ -1081,7 +1080,7 @@ public class BKDWriter : IDisposable
 
     private void WriteLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int leafCardinality)
     {
-        int prefixLenSum = DummyArrays.Stream(commonPrefixLengths).Sum();
+        int prefixLenSum = Arrays.Stream(commonPrefixLengths).Sum();
         if (prefixLenSum == config.PackedBytesLength())
         {
             // all values in this block are equal
@@ -1234,11 +1233,11 @@ public class BKDWriter : IDisposable
         for (int i = 1; i < count; ++i)
         {
             BytesRef candidate = packedValues(i);
-            if (DummyArrays.CompareUnsigned(min.Bytes(), 0, length, candidate.bytes, candidate.offset + offset, candidate.offset + offset + length) > 0)
+            if (Arrays.CompareUnsigned(min.Bytes(), 0, length, candidate.bytes, candidate.offset + offset, candidate.offset + offset + length) > 0)
             {
                 min.CopyBytes(candidate.bytes, candidate.offset + offset, length);
             }
-            else if (DummyArrays.CompareUnsigned(max.Bytes(), 0, length, candidate.bytes, candidate.offset + offset, candidate.offset + offset + length) < 0)
+            else if (Arrays.CompareUnsigned(max.Bytes(), 0, length, candidate.bytes, candidate.offset + offset, candidate.offset + offset + length) < 0)
             {
                 max.CopyBytes(candidate.bytes, candidate.offset + offset, length);
             }
@@ -1425,7 +1424,7 @@ public class BKDWriter : IDisposable
             if (Asserts.Enabled && !(count <= config.maxPointsInLeafNode))
                 throw new InvalidOperationException("count<=config.MaxPointsInLeafNode()");
             // Compute common prefixes
-            DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);
+            Arrays.Fill(commonPrefixLengths, config.bytesPerDim);
             reader.GetValue(from, scratchBytesRef1);
             for (int i = from + 1; i < to; ++i)
             {
@@ -1538,7 +1537,7 @@ public class BKDWriter : IDisposable
                 // split dimensions. Because it is an expensive operation, the frequency we recompute the
                 // bounds is given
                 // by SPLITS_BEFORE_EXACT_BOUNDS.
-                if (numLeaves != leafBlockFPs.Length && config.numIndexDims > 2 && DummyArrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
+                if (numLeaves != leafBlockFPs.Length && config.numIndexDims > 2 && Arrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
                 {
                     ComputePackedValueBounds(reader, from, to, minPackedValue, maxPackedValue, scratchBytesRef1);
                 }
@@ -1713,7 +1712,7 @@ public class BKDWriter : IDisposable
                 // split dimensions. Because it is an expensive operation, the frequency we recompute the
                 // bounds is given
                 // by SPLITS_BEFORE_EXACT_BOUNDS.
-                if (numLeaves != totalNumLeaves && config.numIndexDims > 2 && DummyArrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
+                if (numLeaves != totalNumLeaves && config.numIndexDims > 2 && Arrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
                 {
                     ComputePackedValueBounds(points, minPackedValue, maxPackedValue);
                 }
@@ -1752,7 +1751,7 @@ public class BKDWriter : IDisposable
 
     private void ComputeCommonPrefixLength(HeapPointWriter heapPointWriter, byte[] commonPrefix, int from, int to)
     {
-        DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);
+        Arrays.Fill(commonPrefixLengths, config.bytesPerDim);
         PointValue value = heapPointWriter.GetPackedValueSlice(from);
         BytesRef packedValue = value.PackedValue();
         for (int dim = 0; dim < config.numDims; dim++)
@@ -1801,7 +1800,7 @@ public class BKDWriter : IDisposable
         int dimOffset = sortedDim * config.bytesPerDim;
         if (ord > 0)
         {
-            int cmp = DummyArrays.CompareUnsigned(lastPackedValue, dimOffset, dimOffset + config.bytesPerDim, packedValue, packedValueOffset + dimOffset, packedValueOffset + dimOffset + config.bytesPerDim);
+            int cmp = Arrays.CompareUnsigned(lastPackedValue, dimOffset, dimOffset + config.bytesPerDim, packedValue, packedValueOffset + dimOffset, packedValueOffset + dimOffset + config.bytesPerDim);
             if (cmp > 0)
             {
                 throw new InvalidOperationException("values out of order: last value=" + new BytesRef(lastPackedValue) + " current value=" + new BytesRef(packedValue, packedValueOffset, config.PackedBytesLength()) + " ord=" + ord);
@@ -1809,7 +1808,7 @@ public class BKDWriter : IDisposable
 
             if (cmp == 0 && config.numDims > config.numIndexDims)
             {
-                cmp = DummyArrays.CompareUnsigned(lastPackedValue, config.PackedIndexBytesLength(), config.PackedBytesLength(), packedValue, packedValueOffset + config.PackedIndexBytesLength(), packedValueOffset + config.PackedBytesLength());
+                cmp = Arrays.CompareUnsigned(lastPackedValue, config.PackedIndexBytesLength(), config.PackedBytesLength(), packedValue, packedValueOffset + config.PackedIndexBytesLength(), packedValueOffset + config.PackedBytesLength());
                 if (cmp > 0)
                 {
                     throw new InvalidOperationException("data values out of order: last value=" + new BytesRef(lastPackedValue) + " current value=" + new BytesRef(packedValue, packedValueOffset, config.PackedBytesLength()) + " ord=" + ord);
@@ -1832,12 +1831,12 @@ public class BKDWriter : IDisposable
         for (int dim = 0; dim < config.numIndexDims; dim++)
         {
             int offset = config.bytesPerDim * dim;
-            if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim, minPackedValue, offset, offset + config.bytesPerDim) < 0)
+            if (Arrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim, minPackedValue, offset, offset + config.bytesPerDim) < 0)
             {
                 return false;
             }
 
-            if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim, maxPackedValue, offset, offset + config.bytesPerDim) > 0)
+            if (Arrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim, maxPackedValue, offset, offset + config.bytesPerDim) > 0)
             {
                 return false;
             }

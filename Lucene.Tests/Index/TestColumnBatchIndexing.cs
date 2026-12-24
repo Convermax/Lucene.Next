@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Document.Column;
 using Lucene.Search;
@@ -678,7 +677,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             secondBatch[1],
             secondBatch[2]
         };
-        DummyArrays.Sort(expected, byFirst);
+        Arrays.Sort(expected, byFirst);
         AssertEquals(expected.Length, collected.Count);
         for (int i = 0; i < expected.Length; i++)
         {
@@ -1471,7 +1470,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             d.snum = new long[n];
             for (int i = 0; i < n; i++)
                 d.snum[i] = (long)(r.NextInt(1000));
-            DummyArrays.Sort(d.snum);
+            Arrays.Sort(d.snum);
         }
 
         if (r.NextFloat() < 0.6F)

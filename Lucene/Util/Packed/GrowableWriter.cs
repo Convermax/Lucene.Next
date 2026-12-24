@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Packed;
 
 public class GrowableWriter : PackedInts.Mutable

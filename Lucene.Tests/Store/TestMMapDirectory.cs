@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Store;
 using Lucene.Util;
 
@@ -331,7 +330,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             var threadFactory = new NamedThreadFactory("testArenas");
             using (var executor = Executors.NewFixedThreadPool(nThreads, threadFactory))
             {
-                var tasks = nameLists.Stream().Map(((l) => new Func<DummyVoid>(new IndicesOpenTask(l, dir).Call))).ToList();
+                var tasks = nameLists.Stream().Map(((l) => new Func<JavaVoid>(new IndicesOpenTask(l, dir).Call))).ToList();
                 var futures = tasks.Stream().Map(t => executor.Submit(t)).ToList();
                 foreach (var future in futures)
                 {
@@ -343,7 +342,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         }
     }
 
-    internal class IndicesOpenTask /*: Callable<DummyVoid>*/
+    internal class IndicesOpenTask /*: Callable<JavaVoid>*/
     {
         internal readonly IList<string> names;
         internal readonly Lucene.Store.Directory dir;
@@ -353,7 +352,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             this.dir = dir;
         }
 
-        public virtual DummyVoid Call()
+        public virtual JavaVoid Call()
         {
             IList<IndexInput> closeables = new List<IndexInput>();
             foreach (var name in names)

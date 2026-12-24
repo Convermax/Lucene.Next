@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using static Lucene.Index.NumericDocValuesFieldUpdates;
@@ -31,7 +30,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates2.Finish();
         updates3.Finish();
         updates4.Finish();
-        IList<DocValuesFieldUpdates.Iterator> iterators = DummyArrays.AsList<DocValuesFieldUpdates.Iterator>(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
+        IList<DocValuesFieldUpdates.Iterator> iterators = Arrays.AsList<DocValuesFieldUpdates.Iterator>(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
         Collections.Shuffle(iterators, Random());
         DocValuesFieldUpdates.Iterator iterator = DocValuesFieldUpdates.MergedIterator(iterators.ToArray());
         AssertEquals(0, iterator.NextDoc());

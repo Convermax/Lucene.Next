@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.En;

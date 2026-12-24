@@ -1,6 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Nito.Collections;
@@ -333,7 +331,7 @@ public sealed class Operations
     private static IntHashSet ToSet(Lucene.Util.Automaton.Automaton a, int offset)
     {
         int numStates = a.GetNumStates();
-        System.BitSet isAccept = a.GetAcceptStates();
+        JavaBitSet isAccept = a.GetAcceptStates();
         IntHashSet result = new IntHashSet();
         int upto = 0;
         while (upto < numStates && (upto = isAccept.NextSetBit(upto)) != -1)
@@ -477,7 +475,7 @@ public sealed class Operations
     /// </summary>
     public static bool HasDeadStates(Lucene.Util.Automaton.Automaton a)
     {
-        System.BitSet liveStates = GetLiveStates(a);
+        JavaBitSet liveStates = GetLiveStates(a);
         int numLive = liveStates.Cardinality();
         int numStates = a.GetNumStates();
         if (Asserts.Enabled && !(numLive <= numStates))
@@ -491,8 +489,8 @@ public sealed class Operations
     /// </summary>
     public static bool HasDeadStatesFromInitial(Lucene.Util.Automaton.Automaton a)
     {
-        System.BitSet reachableFromInitial = GetLiveStatesFromInitial(a);
-        System.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
+        JavaBitSet reachableFromInitial = GetLiveStatesFromInitial(a);
+        JavaBitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromInitial.AndNot(reachableFromAccept);
         return reachableFromInitial.IsEmpty() == false;
     }
@@ -503,8 +501,8 @@ public sealed class Operations
     /// </summary>
     public static bool HasDeadStatesToAccept(Lucene.Util.Automaton.Automaton a)
     {
-        System.BitSet reachableFromInitial = GetLiveStatesFromInitial(a);
-        System.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
+        JavaBitSet reachableFromInitial = GetLiveStatesFromInitial(a);
+        JavaBitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromAccept.AndNot(reachableFromInitial);
         return reachableFromAccept.IsEmpty() == false;
     }
@@ -879,7 +877,7 @@ public sealed class Operations
         }
 
         Deque<int> workList = new Deque<int>();
-        System.BitSet seen = new System.BitSet(a.GetNumStates());
+        JavaBitSet seen = new JavaBitSet(a.GetNumStates());
         workList.Add(0);
         seen.Set(0);
         Transition t = new Transition();
@@ -928,7 +926,7 @@ public sealed class Operations
     /// </summary>
     public static bool IsTotal(Lucene.Util.Automaton.Automaton a, int minAlphabet, int maxAlphabet)
     {
-        System.BitSet states = GetLiveStates(a);
+        JavaBitSet states = GetLiveStates(a);
         Transition spare = new Transition();
         int seenStates = 0;
         for (int state = states.NextSetBit(0); state >= 0; state = states.NextSetBit(state + 1))
@@ -1019,9 +1017,9 @@ public sealed class Operations
     /// Returns the set of live states. A state is "live" if an accept state is reachable from it and
     /// if it is reachable from the initial state.
     /// </summary>
-    private static System.BitSet GetLiveStates(Lucene.Util.Automaton.Automaton a)
+    private static JavaBitSet GetLiveStates(Lucene.Util.Automaton.Automaton a)
     {
-        System.BitSet live = GetLiveStatesFromInitial(a);
+        JavaBitSet live = GetLiveStatesFromInitial(a);
         live.And(GetLiveStatesToAccept(a));
         return live;
     }
@@ -1029,10 +1027,10 @@ public sealed class Operations
     /// <summary>
     /// Returns bitset marking states reachable from the initial state.
     /// </summary>
-    private static System.BitSet GetLiveStatesFromInitial(Lucene.Util.Automaton.Automaton a)
+    private static JavaBitSet GetLiveStatesFromInitial(Lucene.Util.Automaton.Automaton a)
     {
         int numStates = a.GetNumStates();
-        System.BitSet live = new System.BitSet(numStates);
+        JavaBitSet live = new JavaBitSet(numStates);
         if (numStates == 0)
         {
             return live;
@@ -1063,7 +1061,7 @@ public sealed class Operations
     /// <summary>
     /// Returns bitset marking states that can reach an accept state.
     /// </summary>
-    private static System.BitSet GetLiveStatesToAccept(Lucene.Util.Automaton.Automaton a)
+    private static JavaBitSet GetLiveStatesToAccept(Lucene.Util.Automaton.Automaton a)
     {
         Automaton.Builder builder = new Automaton.Builder();
         // NOTE: not quite the same thing as what reverse() does:
@@ -1086,8 +1084,8 @@ public sealed class Operations
 
         Lucene.Util.Automaton.Automaton a2 = builder.Finish();
         Deque<int> workList = new Deque<int>();
-        System.BitSet live = new System.BitSet(numStates);
-        System.BitSet acceptBits = a.GetAcceptStates();
+        JavaBitSet live = new JavaBitSet(numStates);
+        JavaBitSet acceptBits = a.GetAcceptStates();
         int s = 0;
         while (s < numStates && (s = acceptBits.NextSetBit(s)) != -1)
         {
@@ -1121,7 +1119,7 @@ public sealed class Operations
     public static Lucene.Util.Automaton.Automaton RemoveDeadStates(Lucene.Util.Automaton.Automaton a)
     {
         int numStates = a.GetNumStates();
-        System.BitSet liveSet = GetLiveStates(a);
+        JavaBitSet liveSet = GetLiveStates(a);
         if (liveSet.Cardinality() == numStates)
         {
             return a;
@@ -1174,7 +1172,7 @@ public sealed class Operations
         int numStates = a.GetNumStates();
         int numAcceptStatesWithNoTransition = 0;
         int[] acceptStatesWithNoTransition = new int[0];
-        System.BitSet acceptStates = a.GetAcceptStates();
+        JavaBitSet acceptStates = a.GetAcceptStates();
         for (int i = 0; i < numStates; ++i)
         {
             if (acceptStates[i] && a.GetNumTransitions(i) == 0)
@@ -1228,7 +1226,7 @@ public sealed class Operations
 
     private static int Remap(int s, int[] combinedStates)
     {
-        int idx = DummyArrays.BinarySearch(combinedStates, s);
+        int idx = Arrays.BinarySearch(combinedStates, s);
         if (idx >= 0)
         {
             // This state is part of the states that get combined, remap to the first one.
@@ -1454,7 +1452,7 @@ public sealed class Operations
 
         Lucene.Util.Automaton.Automaton result = builder.Finish();
         int s = 0;
-        System.BitSet acceptStates = a.GetAcceptStates();
+        JavaBitSet acceptStates = a.GetAcceptStates();
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
@@ -1564,8 +1562,8 @@ public sealed class Operations
     /// <exception cref = "IllegalArgumentException">if the input automaton has a cycle.</exception>
     private static int TopoSortStates(Lucene.Util.Automaton.Automaton a, int[] states)
     {
-        System.BitSet onStack = new System.BitSet(a.GetNumStates());
-        System.BitSet visited = new System.BitSet(a.GetNumStates());
+        JavaBitSet onStack = new JavaBitSet(a.GetNumStates());
+        JavaBitSet visited = new JavaBitSet(a.GetNumStates());
         var stack = new Deque<int>();
         // Assuming that the initial state is 0.
         stack.Push(0);

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Util;
@@ -209,7 +208,7 @@ public class MergeState
         else
         {
             // do a merge sort of the incoming leaves:
-            long t0 = DummySystem.NanoTime();
+            long t0 = JavaSystem.NanoTime();
             DocMap[] result = MultiSorter.Sort(indexSort, readers);
             if (result == null)
             {
@@ -221,7 +220,7 @@ public class MergeState
                 needsIndexSort = true;
             }
 
-            long t1 = DummySystem.NanoTime();
+            long t1 = JavaSystem.NanoTime();
             if (infoStream.IsEnabled("SM"))
             {
                 infoStream.Message("SM", String.Format(Locale.ROOT, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));

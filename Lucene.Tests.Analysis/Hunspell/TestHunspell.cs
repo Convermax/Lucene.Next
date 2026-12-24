@@ -1,7 +1,4 @@
 using System.Text;
-using J2N;
-using J2N.Text;
-using J2N.Threading.Atomic;
 using static Lucene.Analysis.Hunspell.TimeoutPolicy;
 
 namespace Lucene.Analysis.Hunspell;

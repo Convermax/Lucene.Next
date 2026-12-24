@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -44,7 +43,7 @@ public class Test2BPositions : LuceneTestCase
             w.AddDocument(doc);
             if (VERBOSE && i % 100000 == 0)
             {
-                DummySystem.@out.Println(i + " of " + numDocs + "...");
+                JavaSystem.@out.Println(i + " of " + numDocs + "...");
             }
         }
 

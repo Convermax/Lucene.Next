@@ -1,7 +1,5 @@
 using System.Buffers;
 using System.Text;
-using J2N;
-using J2N.Text;
 
 namespace Lucene.Util;
 
@@ -79,7 +77,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <remarks>@lucene.internal</remarks>
     public bool BytesEquals(BytesRef other)
     {
-        return DummyArrays.Equals(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
     }
 
     /// <summary>
@@ -158,7 +156,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public int CompareTo(BytesRef other)
     {
-        return DummyArrays.CompareUnsigned(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
+        return Arrays.CompareUnsigned(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
     }
 
     /// <summary>

@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -35,12 +34,12 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.SetInfoStream(stream);
         checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         if (VERBOSE)
-            checker.SetInfoStream(DummySystem.@out);
+            checker.SetInfoStream(JavaSystem.@out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
         if (indexStatus.clean == false)
         {
-            DummySystem.@out.Println("CheckIndex failed");
-            DummySystem.@out.Println(bos.ToString(Encoding.UTF8));
+            JavaSystem.@out.Println("CheckIndex failed");
+            JavaSystem.@out.Println(bos.ToString(Encoding.UTF8));
             Fail();
         }
 
@@ -92,7 +91,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
         if (VERBOSE)
-            checker.SetInfoStream(DummySystem.@out);
+            checker.SetInfoStream(JavaSystem.@out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
         AssertTrue(indexStatus.clean);
         checker.Dispose();
@@ -120,7 +119,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         stream.AutoFlush = true;
         checker.SetInfoStream(stream);
         if (VERBOSE)
-            checker.SetInfoStream(DummySystem.@out);
+            checker.SetInfoStream(JavaSystem.@out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
         AssertTrue(indexStatus.clean);
         checker.Dispose();

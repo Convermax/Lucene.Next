@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -452,8 +451,8 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
             if (prevScore > score)
             {
-                DummySystem.@out.Println(prevExplanation);
-                DummySystem.@out.Println(explanation);
+                JavaSystem.@out.Println(prevExplanation);
+                JavaSystem.@out.Println(explanation);
                 Fail("score(" + prevFreq + ")=" + prevScore + " > score(" + freq + ")=" + score);
             }
 
@@ -483,8 +482,8 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 if (prevNormScore < score)
                 {
-                    DummySystem.@out.Println(prevNormExplanation);
-                    DummySystem.@out.Println(explanation);
+                    JavaSystem.@out.Println(prevNormExplanation);
+                    JavaSystem.@out.Println(explanation);
                     Fail("score(" + freq + "," + (norm - 1) + ")=" + prevNormScore + " < score(" + freq + "," + norm + ")=" + score);
                 }
             }
@@ -517,8 +516,8 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 if (prevTermScore < score)
                 {
-                    DummySystem.@out.Println(prevTermExplanation);
-                    DummySystem.@out.Println(explanation);
+                    JavaSystem.@out.Println(prevTermExplanation);
+                    JavaSystem.@out.Println(explanation);
                     Fail("score(" + freq + "," + (prevTerm) + ")=" + prevTermScore + " < score(" + freq + "," + term + ")=" + score);
                 }
             }
@@ -529,19 +528,19 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         {
             if (!success)
             {
-                DummySystem.@out.Println(similarity);
-                DummySystem.@out.Println(corpus);
-                DummySystem.@out.Println(term);
+                JavaSystem.@out.Println(similarity);
+                JavaSystem.@out.Println(corpus);
+                JavaSystem.@out.Println(term);
                 if (norm == 0)
                 {
-                    DummySystem.@out.Println("norms=omitted");
+                    JavaSystem.@out.Println("norms=omitted");
                 }
                 else
                 {
-                    DummySystem.@out.Println("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)(norm)) + ")");
+                    JavaSystem.@out.Println("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)(norm)) + ")");
                 }
 
-                DummySystem.@out.Println("freq=" + freq);
+                JavaSystem.@out.Println("freq=" + freq);
             }
         }
     }

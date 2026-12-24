@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -113,7 +111,7 @@ public class TestIndexWriterReader : LuceneTestCase
         // no merging
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: make index");
+            JavaSystem.@out.Println("TEST: make index");
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, iwc);
@@ -129,13 +127,13 @@ public class TestIndexWriterReader : LuceneTestCase
         newDoc.Add(new Lucene.Document.Field("id", Convert.ToString(8000), DocHelper.STRING_TYPE_STORED_WITH_TVS));
         writer.UpdateDocument(new Term("id", id10), newDoc);
         AssertFalse(r1.IsCurrent());
-        DummySystem.@out.Println("TEST: now get reader");
+        JavaSystem.@out.Println("TEST: now get reader");
         Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(writer);
         AssertTrue(r2.IsCurrent());
         AssertEquals(0, Count(new Term("id", id10), r2));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: verify id");
+            JavaSystem.@out.Println("TEST: verify id");
         }
 
         AssertEquals(1, Count(new Term("id", Convert.ToString(8000)), r2));
@@ -409,7 +407,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
         internal virtual void Handle(Exception t)
         {
-            t.PrintStackTrace(DummySystem.@out);
+            t.PrintStackTrace(JavaSystem.@out);
             lock (failures)
             {
                 failures.Add(t);
@@ -1102,8 +1100,8 @@ public class TestIndexWriterReader : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: now fail; exc:");
-                        new Exception().PrintStackTrace(DummySystem.@out);
+                        JavaSystem.@out.Println("TEST: now fail; exc:");
+                        new Exception().PrintStackTrace(JavaSystem.@out);
                     }
 
                     shouldFail.Set(false);

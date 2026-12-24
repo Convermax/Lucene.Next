@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -32,6 +31,6 @@ public class TestBytesRefAttImpl : LuceneTestCase
 
     public virtual void TestLucene9856()
     {
-        AssertTrue("BytesTermAttributeImpl must explicitly declare to implement TermToBytesRefAttribute", DummyArrays.AsList(typeof(BytesTermAttributeImpl).GetInterfaces()).Contains(typeof(TermToBytesRefAttribute)));
+        AssertTrue("BytesTermAttributeImpl must explicitly declare to implement TermToBytesRefAttribute", Arrays.AsList(typeof(BytesTermAttributeImpl).GetInterfaces()).Contains(typeof(TermToBytesRefAttribute)));
     }
 }

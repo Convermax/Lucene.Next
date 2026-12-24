@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Index;
 
 internal sealed class ConcurrentApproximatePriorityQueue<T>

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Store;
 
 public abstract class FilterDirectory : Lucene.Store.Directory

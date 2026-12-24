@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -22,7 +21,7 @@ public class GetTermInfo
         else
         {
             Usage();
-            DummySystem.Exit(1);
+            JavaSystem.Exit(1);
         }
 
         DoGetTermInfo(dir, new Term(field, inputStr));
@@ -31,11 +30,11 @@ public class GetTermInfo
     public static void DoGetTermInfo(Lucene.Store.Directory dir, Term term)
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        DummySystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
+        JavaSystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
     }
 
     private static void Usage()
     {
-        DummySystem.@out.Println("\n\nusage:\n\t" + "java " + typeof(GetTermInfo).GetName() + " <index dir> field term \n\n");
+        JavaSystem.@out.Println("\n\nusage:\n\t" + "java " + typeof(GetTermInfo).GetName() + " <index dir> field term \n\n");
     }
 }

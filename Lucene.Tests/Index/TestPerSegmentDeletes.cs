@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -121,7 +120,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
          IndexReader r1 = r.getSequentialSubReaders()[0];
          printDelDocs(r1.getLiveDocs());
          int[] docs = toDocsArray(id3, null, r);
-         System.out.println("id3 docs:"+DummyArrays.toString(docs));
+         System.out.println("id3 docs:"+Arrays.toString(docs));
          // there shouldn't be any docs for id:3
          assertTrue(docs == null);
          r.close();
@@ -181,7 +180,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
             return;
         for (int x = 0; x < bits.Length(); x++)
         {
-            DummySystem.@out.Println(x + ":" + bits[x]);
+            JavaSystem.@out.Println(x + ":" + bits[x]);
         }
     }
 

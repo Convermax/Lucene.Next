@@ -1,6 +1,6 @@
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static J2N.RandomBytes;
+using static Lucene.Support.RandomBytes;
 
 namespace Lucene.Store;
 
@@ -183,7 +183,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
-            @in.ReadBytes(Special.ByteBuffer.Allocate(100), 100);
+            @in.ReadBytes(ByteBuffer.Allocate(100), 100);
         }));
     }
 
@@ -216,15 +216,15 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         // buffers with the same content.
         int MB = 1024 * 1024;
         byte[] pageBytes = RandomBytesOfLength(Random(), 4 * MB);
-        Special.ByteBuffer page = Special.ByteBuffer.Wrap(pageBytes);
+        ByteBuffer page = ByteBuffer.Wrap(pageBytes);
         // Add some head shift on the first buffer.
         int shift = RandomIntBetween(0, pageBytes.Length / 2);
         long simulatedLength = RandomLongBetween(0, 2018) + 4L * int.MaxValue;
-        IList<Special.ByteBuffer> buffers = new List<Special.ByteBuffer>();
+        IList<ByteBuffer> buffers = new List<ByteBuffer>();
         long remaining = simulatedLength + shift;
         while (remaining > 0)
         {
-            Special.ByteBuffer bb = page.Duplicate();
+            ByteBuffer bb = page.Duplicate();
             if (bb.Remaining > remaining)
             {
                 bb.Limit = (checked((int)(bb.Position + remaining)));

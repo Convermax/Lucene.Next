@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -35,7 +34,7 @@ public class TestNeverDelete : LuceneTestCase
             IndexCommit ic = r.GetIndexCommit();
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: check files: " + ic.GetFileNames());
+                JavaSystem.@out.Println("TEST: check files: " + ic.GetFileNames());
             }
 
             allFiles.AddAll(ic.GetFileNames());

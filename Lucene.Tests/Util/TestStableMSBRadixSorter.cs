@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 
 namespace Lucene.Util;
@@ -8,7 +7,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
     private void Test(BytesRef[] refs, int len)
     {
         BytesRef[] expected = ArrayUtil.CopyOfSubArray(refs, 0, len);
-        DummyArrays.Sort(expected);
+        Arrays.Sort(expected);
         int maxLength = 0;
         for (int i = 0; i < len; ++i)
         {

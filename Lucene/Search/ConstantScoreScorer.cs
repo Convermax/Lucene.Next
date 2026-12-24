@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -178,7 +177,7 @@ public sealed class ConstantScoreScorer : Scorer
         for (; ; )
         {
             buffer.size = iterator.IntoArray(upTo, buffer.docs);
-            DummyArrays.Fill(buffer.features, 0, buffer.size, score);
+            Arrays.Fill(buffer.features, 0, buffer.size, score);
             if (liveDocs == null || buffer.size == 0)
             {
                 break;

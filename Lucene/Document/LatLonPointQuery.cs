@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Geo;
 using Lucene.Util;
 using static Lucene.Document.ShapeField;
@@ -153,13 +152,13 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
     protected override bool EqualsTo(object o)
     {
-        return base.EqualsTo(o) && DummyArrays.Equals(geometries, ((LatLonPointQuery)(o)).geometries);
+        return base.EqualsTo(o) && Arrays.Equals(geometries, ((LatLonPointQuery)(o)).geometries);
     }
 
     public override int GetHashCode()
     {
         int hash = base.GetHashCode();
-        hash = 31 * hash + DummyArrays.GetHashCode(geometries);
+        hash = 31 * hash + Arrays.GetHashCode(geometries);
         return hash;
     }
 }

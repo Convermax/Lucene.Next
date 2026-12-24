@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -19,8 +18,8 @@ public class TestSynonymMap : LuceneTestCase
             utf16[i] = new CharsRef(s);
         }
 
-        DummyArrays.Sort(utf8);
-        DummyArrays.Sort(utf16, Comparer<CharsRef>.Create(SynonymMap.Builder.CompareCodePoints));
+        Arrays.Sort(utf8);
+        Arrays.Sort(utf16, Comparer<CharsRef>.Create(SynonymMap.Builder.CompareCodePoints));
 
         for (int i = 0; i < numStrings; i++)
         {

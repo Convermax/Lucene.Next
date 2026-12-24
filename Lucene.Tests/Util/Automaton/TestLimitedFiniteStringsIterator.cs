@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using static Lucene.Util.Automaton.TestFiniteStringsIterator;

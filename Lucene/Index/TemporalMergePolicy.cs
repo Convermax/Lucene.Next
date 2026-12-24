@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Store;
@@ -344,7 +343,7 @@ public class TemporalMergePolicy : MergePolicy
 
         // Group only segments that are NOT already merging into time windows
         SortedDictionary<long, IList<SegmentCommitInfo>> windowBuckets = new TreeMap<long, IList<SegmentCommitInfo>>();
-        long now = DummySystem.CurrentTimeMillis();
+        long now = JavaSystem.CurrentTimeMillis();
         foreach (SegmentCommitInfo info in segments)
         {
             // Skip segments that are already being merged
@@ -709,7 +708,7 @@ public class TemporalMergePolicy : MergePolicy
     {
         // Map from window identifier (bucket start timestamp) to segments
         SortedDictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap<long, IList<SegmentCommitInfo>>();
-        long now = DummySystem.CurrentTimeMillis();
+        long now = JavaSystem.CurrentTimeMillis();
         foreach (KeyValuePair<SegmentCommitInfo, SegmentDateRange> entry in segmentDateRanges.EntrySet())
         {
             SegmentCommitInfo segment = entry.GetKey();

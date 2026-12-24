@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public sealed class LongBitSet : Accountable
@@ -315,7 +313,7 @@ public sealed class LongBitSet : Accountable
 
         if (numWords > other.numWords)
         {
-            DummyArrays.Fill(bits, other.numWords, numWords, 0L);
+            Arrays.Fill(bits, other.numWords, numWords, 0L);
         }
     }
 
@@ -430,7 +428,7 @@ public sealed class LongBitSet : Accountable
         }
 
         bits[startWord] |= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, -1L);
+        Arrays.Fill(bits, startWord + 1, endWord, -1L);
         bits[endWord] |= endmask;
     }
 
@@ -464,7 +462,7 @@ public sealed class LongBitSet : Accountable
         }
 
         bits[startWord] &= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, 0L);
+        Arrays.Fill(bits, startWord + 1, endWord, 0L);
         bits[endWord] &= endmask;
     }
 
@@ -496,7 +494,7 @@ public sealed class LongBitSet : Accountable
         }
 
         // Depends on the ghost bits being clear!
-        return DummyArrays.Equals(bits, other.bits);
+        return Arrays.Equals(bits, other.bits);
     }
 
     public override int GetHashCode()

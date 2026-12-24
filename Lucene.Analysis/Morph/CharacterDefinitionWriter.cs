@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs;
 using Lucene.Store;
 
@@ -18,7 +17,7 @@ public sealed class CharacterDefinitionWriter<T>
     public CharacterDefinitionWriter(Type implClazz, byte defaultValue, int classCount, CharacterDefinition.LookupCharacterClass lookupCharClass)
     {
         this.implClazz = implClazz;
-        DummyArrays.Fill(characterCategoryMap, defaultValue);
+        Arrays.Fill(characterCategoryMap, defaultValue);
         this.invokeMap = new bool[classCount];
         this.groupMap = new bool[classCount];
         this.classCount = classCount;

@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Util;
 
 public sealed class TestRuleIgnoreAfterMaxFailures : TestRule
@@ -14,7 +12,7 @@ public sealed class TestRuleIgnoreAfterMaxFailures : TestRule
     ///     equal 1.</param>
     public TestRuleIgnoreAfterMaxFailures(int maxFailures)
     {
-        DummyAssert.AssertTrue("maxFailures must be >= 1: " + maxFailures, maxFailures >= 1);
+        JUnitAssert.AssertTrue("maxFailures must be >= 1: " + maxFailures, maxFailures >= 1);
         this.maxFailures = maxFailures;
     }
 

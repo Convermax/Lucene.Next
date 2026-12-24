@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
@@ -50,8 +49,8 @@ public sealed class MinimizationOperations
         StateList[][] active = new StateList[statesLen][].Init(sigmaLen);
         StateListNode[][] active2 = new StateListNode[statesLen][].Init(sigmaLen);
         LinkedList<IntPair> pending = new LinkedList<IntPair>();
-        System.BitSet pending2 = new System.BitSet(sigmaLen * statesLen);
-        System.BitSet split = new System.BitSet(statesLen), refine = new System.BitSet(statesLen), refine2 = new System.BitSet(statesLen);
+        JavaBitSet pending2 = new JavaBitSet(sigmaLen * statesLen);
+        JavaBitSet split = new JavaBitSet(statesLen), refine = new JavaBitSet(statesLen), refine2 = new JavaBitSet(statesLen);
         for (int q = 0; q < statesLen; q++)
         {
             splitblock[q] = new IntArrayList();

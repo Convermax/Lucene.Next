@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Tests;
 
 namespace Lucene.Store;

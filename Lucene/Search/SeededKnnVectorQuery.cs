@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene90;
 using Lucene.Index;
 using Lucene.Search.Knn;
@@ -205,7 +204,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
                 sortedDocIds[i] = topDocs.scoreDocs[i].doc - ctx.docBase;
             }
 
-            DummyArrays.Sort(sortedDocIds);
+            Arrays.Sort(sortedDocIds);
         }
 
         public override int Advance(int target)

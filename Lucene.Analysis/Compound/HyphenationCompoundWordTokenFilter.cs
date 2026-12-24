@@ -1,6 +1,4 @@
-using J2N;
 using Lucene.Analysis.Compound.Hyphenation;
-using Org.Xml.Sax;
 
 namespace Lucene.Analysis.Compound;
 

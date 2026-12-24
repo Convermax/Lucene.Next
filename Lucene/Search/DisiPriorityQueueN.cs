@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Search;
 
 internal sealed class DisiPriorityQueueN : DisiPriorityQueue
@@ -190,7 +188,7 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
 
     public override void Clear()
     {
-        DummyArrays.Fill(heap, null);
+        Arrays.Fill(heap, null);
         size = 0;
     }
 
@@ -243,6 +241,6 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
 
     public override IEnumerator<DisiWrapper> GetEnumerator()
     {
-        return DummyArrays.AsList(heap).SubList(0, size).GetEnumerator();
+        return Arrays.AsList(heap).SubList(0, size).GetEnumerator();
     }
 }

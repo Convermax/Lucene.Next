@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Internal.Hppc;
 
 namespace Lucene.Util.Automaton;
@@ -87,7 +86,7 @@ internal sealed class StateSet : IntSet
         }
 
         // we need to sort this array since "equals" method depend on this
-        DummyArrays.Sort(arrayCache);
+        Arrays.Sort(arrayCache);
         arrayUpdated = true;
         return arrayCache;
     }

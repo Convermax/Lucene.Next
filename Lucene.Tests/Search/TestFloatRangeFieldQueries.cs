@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -185,7 +184,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         public override bool IsEqual(Range other)
         {
             FloatTestRange o = (FloatTestRange)(other);
-            return DummyArrays.Equals(min, o.min) && DummyArrays.Equals(max, o.max);
+            return Arrays.Equals(min, o.min) && Arrays.Equals(max, o.max);
         }
 
         protected override bool IsDisjoint(Range o)

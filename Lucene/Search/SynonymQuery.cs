@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -95,7 +94,7 @@ public sealed class SynonymQuery : Query
     /// </summary>
     public IList<Term> GetTerms()
     {
-        return DummyArrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToList();
+        return Arrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToList();
     }
 
     /// <summary>
@@ -131,12 +130,12 @@ public sealed class SynonymQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + DummyArrays.GetHashCode(terms) + field.GetHashCode();
+        return 31 * ClassHash() + Arrays.GetHashCode(terms) + field.GetHashCode();
     }
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && field.Equals(((SynonymQuery)(other)).field) && DummyArrays.Equals(terms, ((SynonymQuery)(other)).terms);
+        return SameClassAs(other) && field.Equals(((SynonymQuery)(other)).field) && Arrays.Equals(terms, ((SynonymQuery)(other)).terms);
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)
@@ -163,7 +162,7 @@ public sealed class SynonymQuery : Query
         }
 
         QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
-        Term[] ts = DummyArrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToArray();
+        Term[] ts = Arrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToArray();
         v.ConsumeTerms(this, ts);
     }
 
@@ -236,7 +235,7 @@ public sealed class SynonymQuery : Query
                 return base.Matches(context, doc);
             }
 
-            IList<Term> termList = DummyArrays.Stream(this.pclass.terms).Map(((t) => new Term(this.pclass.field, t.term))).ToList();
+            IList<Term> termList = Arrays.Stream(this.pclass.terms).Map(((t) => new Term(this.pclass.field, t.term))).ToList();
             return MatchesUtils.ForField(this.pclass.field, (() => DisjunctionMatchesIterator.FromTerms(context, doc, GetQuery(), this.pclass.field, termList)));
         }
 

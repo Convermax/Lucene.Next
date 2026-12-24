@@ -1,5 +1,4 @@
 using System.Numerics;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Search.Similarities;

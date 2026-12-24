@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Util;
@@ -23,7 +22,7 @@ public class TestMultiPhraseEnum : LuceneTestCase
         writer.Dispose();
         PostingsEnum p1 = GetOnlyLeafReader(ir).Postings(new Term("field", "foo"), PostingsEnum.POSITIONS);
         PostingsEnum p2 = GetOnlyLeafReader(ir).Postings(new Term("field", "bar"), PostingsEnum.POSITIONS);
-        PostingsEnum union = new MultiPhraseQuery.UnionPostingsEnum(DummyArrays.AsList(p1, p2));
+        PostingsEnum union = new MultiPhraseQuery.UnionPostingsEnum(Arrays.AsList(p1, p2));
         AssertEquals(-1, union.DocID());
         AssertEquals(0, union.NextDoc());
         AssertEquals(2, union.Freq());
@@ -58,7 +57,7 @@ public class TestMultiPhraseEnum : LuceneTestCase
         writer.Dispose();
         PostingsEnum p1 = GetOnlyLeafReader(ir).Postings(new Term("field", "foo"), PostingsEnum.POSITIONS);
         PostingsEnum p2 = GetOnlyLeafReader(ir).Postings(new Term("field", "bar"), PostingsEnum.POSITIONS);
-        PostingsEnum union = new MultiPhraseQuery.UnionPostingsEnum(DummyArrays.AsList(p1, p2));
+        PostingsEnum union = new MultiPhraseQuery.UnionPostingsEnum(Arrays.AsList(p1, p2));
         AssertEquals(-1, union.DocID());
         AssertEquals(0, union.NextDoc());
         AssertEquals(1, union.Freq());

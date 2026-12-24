@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -268,7 +267,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 // don't save arc/output/frame; we only do this
                 // to find out if the target term is before,
                 // equal or after the current term
-                cmp = DummyArrays.CompareUnsigned(term.Bytes(), targetUpto, term.Length(), target.bytes, target.offset + targetUpto, target.offset + target.length);
+                cmp = Arrays.CompareUnsigned(term.Bytes(), targetUpto, term.Length(), target.bytes, target.offset + targetUpto, target.offset + target.length);
             }
 
             if (cmp < 0)
@@ -500,7 +499,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             {
                 // Second compare the rest of the term, but
                 // don't save arc/output/frame:
-                cmp = DummyArrays.CompareUnsigned(term.Bytes(), targetUpto, term.Length(), target.bytes, target.offset + targetUpto, target.offset + target.length);
+                cmp = Arrays.CompareUnsigned(term.Bytes(), targetUpto, term.Length(), target.bytes, target.offset + targetUpto, target.offset + target.length);
             }
 
             if (cmp < 0)

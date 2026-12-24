@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Tests.Util;
 
 namespace Lucene.Internal.Hppc;
@@ -38,8 +36,8 @@ public class TestIntDoubleHashMap : LuceneTestCase
     private static void AssertSortedListEquals(int[] array, params int[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
-        DummyArrays.Sort(elements);
+        Arrays.Sort(array);
+        Arrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 
@@ -49,8 +47,8 @@ public class TestIntDoubleHashMap : LuceneTestCase
     private static void AssertSortedListEquals(double[] array, params double[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
-        DummyArrays.Sort(elements);
+        Arrays.Sort(array);
+        Arrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 

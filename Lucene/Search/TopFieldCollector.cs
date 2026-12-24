@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using static Lucene.Search.TotalHits;
 
@@ -375,7 +374,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         // Get the score docs sorted in doc id order
         topDocs = (ScoreDoc[])topDocs.Clone();
-        DummyArrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+        Arrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), Search.ScoreMode.COMPLETE, 1);
         IList<LeafReaderContext> contexts = searcher.GetIndexReader().Leaves();
         LeafReaderContext currentContext = null;

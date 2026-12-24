@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -276,7 +275,7 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
         xxW1.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
         xxW1.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST_NOT);
         disjuncts.Add(xxW1.Build());
-        DisjunctionMaxQuery dm2 = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w2")), new TermQuery(new Term(FIELD, "w3"))), 0.5F);
+        DisjunctionMaxQuery dm2 = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w2")), new TermQuery(new Term(FIELD, "w3"))), 0.5F);
         disjuncts.Add(dm2);
         q.Add(new DisjunctionMaxQuery(disjuncts, 0.2F), Occur.SHOULD);
         BooleanQuery.Builder builder = new BooleanQuery.Builder();

@@ -1,8 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -349,7 +346,7 @@ public class Dictionary
                     break;
                 case "IGNORE":
                     ignore = SingleArgument(reader, line).ToCharArray();
-                    DummyArrays.Sort(ignore);
+                    Arrays.Sort(ignore);
                     break;
                 case "ICONV":
                 case "OCONV":
@@ -1784,7 +1781,7 @@ public class Dictionary
             for (int i = 0; i < input.Length; i++)
             {
                 char ch = input.CharAt(i);
-                if (ignore != null && DummyArrays.BinarySearch(ignore, ch) >= 0 || ignoreCase && CaseFold(ch) != ch || iconv != null && iconv.MightEndKey(ch))
+                if (ignore != null && Arrays.BinarySearch(ignore, ch) >= 0 || ignoreCase && CaseFold(ch) != ch || iconv != null && iconv.MightEndKey(ch))
                 {
                     return true;
                 }
@@ -1800,7 +1797,7 @@ public class Dictionary
         for (int i = 0; i < input.Length; i++)
         {
             char ch = input.CharAt(i);
-            if (ignore != null && DummyArrays.BinarySearch(ignore, ch) >= 0)
+            if (ignore != null && Arrays.BinarySearch(ignore, ch) >= 0)
             {
                 continue;
             }
@@ -1832,18 +1829,18 @@ public class Dictionary
     internal static char[] ToSortedCharArray(CharHashSet set)
     {
         char[] chars = set.ToArray();
-        DummyArrays.Sort(chars);
+        Arrays.Sort(chars);
         return chars;
     }
 
     internal virtual bool IsSecondStagePrefix(char flag)
     {
-        return DummyArrays.BinarySearch(secondStagePrefixFlags, flag) >= 0;
+        return Arrays.BinarySearch(secondStagePrefixFlags, flag) >= 0;
     }
 
     internal virtual bool IsSecondStageSuffix(char flag)
     {
-        return DummyArrays.BinarySearch(secondStageSuffixFlags, flag) >= 0;
+        return Arrays.BinarySearch(secondStageSuffixFlags, flag) >= 0;
     }
 
     /// <summary>
@@ -1886,7 +1883,7 @@ public class Dictionary
     /// </summary>
     internal static System.IO.DirectoryInfo GetDefaultTempDir()
     {
-        string tmpDir = DummySystem.GetProperty("java.io.tmpdir");
+        string tmpDir = JavaSystem.GetProperty("java.io.tmpdir");
         if (tmpDir == null)
         {
             throw new System.IO.IOException("No temporary path (java.io.tmpdir)?");

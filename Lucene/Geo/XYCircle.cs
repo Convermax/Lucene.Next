@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using static Lucene.Geo.XYEncodingUtils;
 
 namespace Lucene.Geo;

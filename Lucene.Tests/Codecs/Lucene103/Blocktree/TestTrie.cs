@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -150,8 +149,8 @@ public class TestTrie : LuceneTestCase
                             {
                                 if (Asserts.Enabled && !(lastK.CompareTo(key) < 0))
                                     throw new InvalidOperationException("lastK.CompareTo(key)<0");
-                                int mismatch1 = DummyArrays.Mismatch(lastK.bytes, lastK.offset, lastK.offset + lastK.length, key.bytes, key.offset, key.offset + key.length);
-                                int mismatch2 = DummyArrays.Mismatch(k.bytes, k.offset, k.offset + k.length, key.bytes, key.offset, key.offset + key.length);
+                                int mismatch1 = Arrays.Mismatch(lastK.bytes, lastK.offset, lastK.offset + lastK.length, key.bytes, key.offset, key.offset + key.length);
+                                int mismatch2 = Arrays.Mismatch(k.bytes, k.offset, k.offset + k.length, key.bytes, key.offset, key.offset + key.length);
                                 AssertNotFoundOnLevelN(reader, key, Math.Max(mismatch1, mismatch2));
                                 break;
                             }
@@ -183,7 +182,7 @@ public class TestTrie : LuceneTestCase
         for (int i = 0; i < term.length; i++)
         {
             TrieReader.Node found = reader.LookupChild(term.bytes[i + term.offset] & 0xFF, parent, child);
-            DummyAssert.AssertNotNull(found);
+            JUnitAssert.AssertNotNull(found);
             parent = child;
             child = new TrieReader.Node();
         }
@@ -216,7 +215,7 @@ public class TestTrie : LuceneTestCase
                 break;
             }
 
-            DummyAssert.AssertNotNull(found);
+            JUnitAssert.AssertNotNull(found);
             parent = child;
             child = new TrieReader.Node();
         }

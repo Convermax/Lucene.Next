@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util;
 
 public sealed class BytesRefArray : SortableBytesRefArray
@@ -28,7 +26,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
         lastElement = 0;
         currentOffset = 0;
         // TODO: it's trappy that this does not return storage held by int[] offsets array!
-        DummyArrays.Fill(offsets, 0);
+        Arrays.Fill(offsets, 0);
         // no need to 0 fill the buffers we control the allocator
         pool.Reset(false, true);
     }

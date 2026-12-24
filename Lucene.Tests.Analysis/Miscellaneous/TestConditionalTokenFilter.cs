@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using J2N;
 using Lucene.Analysis.Classic;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.De;

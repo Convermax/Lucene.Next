@@ -1,4 +1,3 @@
-using J2N;
 using static Lucene.Util.ByteBlockPool;
 
 namespace Lucene.Util;
@@ -136,7 +135,7 @@ public class BytesRefBlockPool : Accountable
     /// <pre>
     ///     BytesRef bytes = new BytesRef();
     ///     fillTerm(bytes, start);
-    ///     DummyArrays.equals(bytes.bytes, bytes.offset, bytes.offset + length, b.bytes, b.offset, b.offset + b.length);
+    ///     Arrays.equals(bytes.bytes, bytes.offset, bytes.offset + length, b.bytes, b.offset, b.offset + b.length);
     ///  </pre>
     ///
     /// It just saves the work of filling the BytesRef.
@@ -160,7 +159,7 @@ public class BytesRefBlockPool : Accountable
             offset = pos + 2;
         }
 
-        return DummyArrays.Equals(bytes, offset, offset + length, b.bytes, b.offset, b.offset + b.length);
+        return Arrays.Equals(bytes, offset, offset + length, b.bytes, b.offset, b.offset + b.length);
     }
 
     public virtual long RamBytesUsed()

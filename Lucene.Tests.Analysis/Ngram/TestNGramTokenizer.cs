@@ -1,6 +1,3 @@
-using J2N;
-using J2N.IO;
-using J2N.Text;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -242,7 +239,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
     public virtual void TestFewTokenChars()
     {
         char[] chrs = new char[TestUtil.NextInt(Random(), 4000, 5000)];
-        DummyArrays.Fill(chrs, ' ');
+        Arrays.Fill(chrs, ' ');
         for (int i = 0; i < chrs.Length; ++i)
         {
             if (Random().NextFloat() < 0.1)

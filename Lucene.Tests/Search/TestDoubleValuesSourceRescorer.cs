@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -32,7 +31,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
         }
     }
 
-    private static readonly IList<string> dictionary = DummyArrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence", "wizard", "of", "a", "an", "the", "cookie", "golf", "golden", "tennis", "boy", "plays", "likes", "wants");
+    private static readonly IList<string> dictionary = Arrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence", "wizard", "of", "a", "an", "the", "cookie", "golf", "golden", "tennis", "boy", "plays", "likes", "wants");
     internal virtual string RandomSentence()
     {
         int length = Random().NextInt(3, 10);

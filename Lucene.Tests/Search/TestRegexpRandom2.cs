@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
@@ -45,10 +44,10 @@ public class TestRegexpRandom2 : LuceneTestCase
         {
             // utf16 order
             Collections.Sort(terms);
-            DummySystem.@out.Println("UTF16 order:");
+            JavaSystem.@out.Println("UTF16 order:");
             foreach (string s in terms)
             {
-                DummySystem.@out.Println("  " + UnicodeUtil.ToHexString(s));
+                JavaSystem.@out.Println("  " + UnicodeUtil.ToHexString(s));
             }
         }
 
@@ -135,7 +134,7 @@ public class TestRegexpRandom2 : LuceneTestCase
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             if (VERBOSE)
             {
-                DummySystem.@out.Println("TEST: regexp='" + reg + "'");
+                JavaSystem.@out.Println("TEST: regexp='" + reg + "'");
             }
 
             AssertSame(reg);

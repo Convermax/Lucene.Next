@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Util.Packed;
 
 internal class Packed64 : PackedInts.MutableImpl
@@ -277,7 +275,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override void Clear()
     {
-        DummyArrays.Fill(blocks, 0L);
+        Arrays.Fill(blocks, 0L);
     }
 
     public long this[int index]

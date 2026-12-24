@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Index;
@@ -601,7 +600,7 @@ public class QueryBuilder
         return builder.Build();
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<Query>, IEnumerator<Query>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<Query>, IEnumerator<Query>
     {
         public override bool HasNext()
         {

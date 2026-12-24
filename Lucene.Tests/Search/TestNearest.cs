@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Geo;
 using Lucene.Index;
@@ -157,7 +156,7 @@ public class TestNearest : LuceneTestCase
         Lucene.Index.DirectoryReader r = w.GetReader();
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: reader=" + r);
+            JavaSystem.@out.Println("TEST: reader=" + r);
         }
 
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
@@ -168,7 +167,7 @@ public class TestNearest : LuceneTestCase
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             double pointLat = GeoTestUtil.NextLatitude();
@@ -182,11 +181,11 @@ public class TestNearest : LuceneTestCase
                 expectedHits[id] = hit;
             }
 
-            DummyArrays.Sort(expectedHits, new AnonymousIComparer());
+            Arrays.Sort(expectedHits, new AnonymousIComparer());
             int topN = TestUtil.NextInt(Random(), 1, lats.Length);
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nhits for pointLat=" + pointLat + " pointLon=" + pointLon);
+                JavaSystem.@out.Println("\nhits for pointLat=" + pointLat + " pointLon=" + pointLon);
             }
 
             // Also test with MatchAllDocsQuery, sorting by distance:
@@ -201,9 +200,9 @@ public class TestNearest : LuceneTestCase
                 Lucene.Document.Document actualDoc = storedFields.Document(actual.doc);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("hit " + i);
-                    DummySystem.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields.GetValue(0))) + " meters");
-                    DummySystem.@out.Println("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields.GetValue(0) + " meters");
+                    JavaSystem.@out.Println("hit " + i);
+                    JavaSystem.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields.GetValue(0))) + " meters");
+                    JavaSystem.@out.Println("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields.GetValue(0) + " meters");
                 }
 
                 AssertEquals(expected.doc, actual.doc);

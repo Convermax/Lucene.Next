@@ -1,15 +1,12 @@
 using System.Collections.ObjectModel;
-using J2N;
-using J2N.IO;
-using J2N.Text;
 
 namespace Lucene.Analysis.Hunspell;
 
 public class NGramFragmentChecker : FragmentChecker
 {
     private readonly int n;
-    private readonly System.BitSet hashes;
-    private NGramFragmentChecker(int n, System.BitSet hashes)
+    private readonly JavaBitSet hashes;
+    private NGramFragmentChecker(int n, JavaBitSet hashes)
     {
         if (n < 2 || n > 4)
             throw new ArgumentException("N should be between 2 and 4: " + n);
@@ -71,12 +68,12 @@ public class NGramFragmentChecker : FragmentChecker
     public static NGramFragmentChecker FromAllSimpleWords(int n, Dictionary dictionary, Runnable checkCanceled)
     {
         // some empirical numbers
-        System.BitSet hashes = new System.BitSet(1 << (7 + n * 3));
+        JavaBitSet hashes = new JavaBitSet(1 << (7 + n * 3));
         ProcessNGrams(n, dictionary, checkCanceled, CollectHashes(hashes));
         return new NGramFragmentChecker(n, hashes);
     }
 
-    private static NGramConsumer CollectHashes(System.BitSet hashes)
+    private static NGramConsumer CollectHashes(JavaBitSet hashes)
     {
         return ((word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count())));
     }
@@ -90,7 +87,7 @@ public class NGramFragmentChecker : FragmentChecker
     /// <param name = "words">the strings to extract n-grams from</param>
     public static NGramFragmentChecker FromWords(int n, Collection<ICharSequence> words)
     {
-        System.BitSet hashes = new System.BitSet(Integer.HighestOneBit(words.Count) * 4);
+        JavaBitSet hashes = new JavaBitSet(Integer.HighestOneBit(words.Count) * 4);
         NGramConsumer consumer = CollectHashes(hashes);
         foreach (ICharSequence word in words)
         {

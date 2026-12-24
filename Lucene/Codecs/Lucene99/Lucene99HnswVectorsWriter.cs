@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Hnsw;
 using Lucene.Document.Column;
 using Lucene.Index;
@@ -199,7 +198,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 newNodes[n] = oldToNewMap[nodesOnLevel.NextInt()];
             }
 
-            DummyArrays.Sort(newNodes);
+            Arrays.Sort(newNodes);
             nodesByLevel.Add(newNodes);
             levelNodeOffsets[level] = new int[newNodes.Length];
             int nodeOffsetIndex = 0;
@@ -283,7 +282,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             nnodes[i] = oldToNewMap[nnodes[i]];
         }
 
-        DummyArrays.Sort(nnodes, 0, size);
+        Arrays.Sort(nnodes, 0, size);
         int actualSize = 0;
         if (size > 0)
         {
@@ -452,7 +451,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 // Write size in VInt as the neighbors list is typically small
                 long offsetStart = vectorIndex.GetFilePointer();
                 int[] nnodes = neighbors.Nodes();
-                DummyArrays.Sort(nnodes, 0, size);
+                Arrays.Sort(nnodes, 0, size);
                 // Now that we have sorted, do delta encoding to minimize the required bits to store the
                 // information
                 int actualSize = 0;
@@ -523,7 +522,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 {
                     int[] nol = new int[nodesOnLevel.Size()];
                     int numberConsumed = nodesOnLevel.Consume(nol);
-                    DummyArrays.Sort(nol);
+                    Arrays.Sort(nol);
                     if (Asserts.Enabled && !(numberConsumed == nodesOnLevel.Size()))
                         throw new InvalidOperationException("numberConsumed==nodesOnLevel.Count");
                     // number of nodes on a level

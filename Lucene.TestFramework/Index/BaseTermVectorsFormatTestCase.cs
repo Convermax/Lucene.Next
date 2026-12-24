@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
@@ -198,7 +196,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
             if (Rarely())
             {
-                DummyArrays.Fill(payloads, RandomPayload());
+                Arrays.Fill(payloads, RandomPayload());
             }
             else
             {
@@ -330,7 +328,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             this.fieldNames = new string[fieldCount];
             fieldTypes = new FieldType[fieldCount];
             tokenStreams = new RandomTokenStream[fieldCount];
-            DummyArrays.Fill(fieldTypes, this.pclass.FieldType(options));
+            Arrays.Fill(fieldTypes, this.pclass.FieldType(options));
             HashSet<string> usedFileNames = new HashSet<string>();
             for (int i = 0; i < fieldCount; ++i)
             {
@@ -432,7 +430,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     protected virtual void AssertEquals(RandomTokenStream tk, FieldType ft, Terms terms)
     {
         AssertEquals(1, terms.GetDocCount());
-        int termCount = new HashSet<string>(DummyArrays.AsList(tk.terms)).Count;
+        int termCount = new HashSet<string>(Arrays.AsList(tk.terms)).Count;
         AssertEquals(termCount, terms.Size());
         AssertEquals(termCount, terms.GetSumDocFreq());
         AssertEquals(ft.StoreTermVectorPositions, terms.HasPositions());
@@ -445,7 +443,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         }
 
         BytesRef[] sortedTerms = uniqueTerms.ToArray();
-        DummyArrays.Sort(sortedTerms);
+        Arrays.Sort(sortedTerms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         for (int i = 0; i < sortedTerms.Length; ++i)
         {

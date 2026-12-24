@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using static Lucene.Document.Column.LongColumn.NumericKindEnum;
 

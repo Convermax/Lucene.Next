@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Internal.Hppc;
 using static Lucene.Search.DocIdSetIterator;
 

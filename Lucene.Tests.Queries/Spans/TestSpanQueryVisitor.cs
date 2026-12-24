@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -11,7 +10,7 @@ public class TestSpanQueryVisitor : LuceneTestCase
     public virtual void TestExtractTermsEquivalent()
     {
         HashSet<Term> terms = new HashSet<Term>();
-        HashSet<Term> expected = new HashSet<Term>(DummyArrays.AsList(new Term("field1", "t1"), new Term("field1", "tm2"), new Term("field1", "tm3"), new Term("field1", "term4"), new Term("field1", "term5"), new Term("field1", "term6"), new Term("field1", "term7"), new Term("field2", "term10")));
+        HashSet<Term> expected = new HashSet<Term>(Arrays.AsList(new Term("field1", "t1"), new Term("field1", "tm2"), new Term("field1", "tm3"), new Term("field1", "term4"), new Term("field1", "term5"), new Term("field1", "term6"), new Term("field1", "term7"), new Term("field2", "term10")));
         query.Visit(QueryVisitor.TermCollector(terms));
         AssertEquals(expected, terms);
     }

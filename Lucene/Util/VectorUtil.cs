@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
-using J2N;
 using Lucene.Internal.Vectorization;
 
 namespace Lucene.Util;
@@ -29,7 +28,7 @@ public sealed class VectorUtil
 
         float r = IMPL.DotProduct(a, b);
         if (Asserts.Enabled && !(float.IsFinite(r)))
-            throw new InvalidOperationException("not finite: " + r + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
+            throw new InvalidOperationException("not finite: " + r + " from <" + Arrays.ToString(a) + "," + Arrays.ToString(b) + ">");
         return r;
     }
 
@@ -42,7 +41,7 @@ public sealed class VectorUtil
 
         float result = IMPL.DotProduct(a, b);
         if (Asserts.Enabled && !(float.IsFinite(result)))
-            throw new InvalidOperationException("not finite: " + JavaText.Format(result) + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
+            throw new InvalidOperationException("not finite: " + JavaText.Format(result) + " from <" + Arrays.ToString(a) + "," + Arrays.ToString(b) + ">");
         return result;
     }
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -72,13 +71,13 @@ public class TestCrash : LuceneTestCase
         // before any documents were added.
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: initIndex");
+            JavaSystem.@out.Println("TEST: initIndex");
         }
 
         Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: done initIndex");
+            JavaSystem.@out.Println("TEST: done initIndex");
         }
 
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
@@ -87,7 +86,7 @@ public class TestCrash : LuceneTestCase
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: now crash");
+            JavaSystem.@out.Println("TEST: now crash");
         }
 
         Crash(writer);
@@ -157,7 +156,7 @@ public class TestCrash : LuceneTestCase
         dir.Crash();
         /*
          String[] l = dir.list();
-         DummyArrays.sort(l);
+         Arrays.sort(l);
          for(int i=0;i<l.length;i++)
          System.out.println("file " + i + " = " + l[i] + " " + dir.fileLength(l[i]) + " bytes");
          */

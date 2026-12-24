@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Misc.Util;
 
 namespace Lucene.Misc;

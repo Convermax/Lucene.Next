@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;

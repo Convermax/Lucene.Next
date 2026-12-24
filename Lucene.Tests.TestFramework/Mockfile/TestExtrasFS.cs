@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Tests.Mockfile;
 
 public class TestExtrasFS : MockFileSystemTestCase
@@ -31,7 +29,7 @@ public class TestExtrasFS : MockFileSystemTestCase
             }
         }
 
-        AssertEquals(DummyArrays.AsList("extra0"), seen);
+        AssertEquals(Arrays.AsList("extra0"), seen);
         AssertTrue(Files.IsRegularFile(dir.Resolve("foobar").Resolve("extra0")));
     }
 
@@ -51,7 +49,7 @@ public class TestExtrasFS : MockFileSystemTestCase
             }
         }
 
-        AssertEquals(DummyArrays.AsList("extra0"), seen);
+        AssertEquals(Arrays.AsList("extra0"), seen);
         AssertTrue(Files.IsDirectory(dir.Resolve("foobar").Resolve("extra0")));
     }
 

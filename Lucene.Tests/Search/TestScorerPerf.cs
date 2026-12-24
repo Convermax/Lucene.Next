@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -210,7 +209,7 @@ public class TestScorerPerf : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("Average number of matches=" + (nMatches / iter));
+            JavaSystem.@out.Println("Average number of matches=" + (nMatches / iter));
         }
     }
 

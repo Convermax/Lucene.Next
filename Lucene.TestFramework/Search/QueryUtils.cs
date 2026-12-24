@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -8,7 +7,7 @@ using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Search;
 
-public class QueryUtils : DummyAssert
+public class QueryUtils : JUnitAssert
 {
     /// <summary>
     /// Check the types of things query objects should be able to do.
@@ -50,7 +49,7 @@ public class QueryUtils : DummyAssert
 
         public override int GetHashCode()
         {
-            return DummySystem.IdentityHashCode(this);
+            return JavaSystem.IdentityHashCode(this);
         }
     }
 
@@ -526,7 +525,7 @@ public class QueryUtils : DummyAssert
                         sbord.Append(order[i] == skipOp ? " skip()" : " next()");
                     }
 
-                    DummySystem.@out.Println("ERROR matching docs:" + "\n\t" + (doc != scorerDoc ? "--> " : "") + "doc=" + doc + ", scorerDoc=" + scorerDoc + "\n\t" + (!more ? "--> " : "") + "tscorer.more=" + more + "\n\t" + (scoreDiff > maxDiff ? "--> " : "") + "scorerScore=" + scorerScore + " scoreDiff=" + scoreDiff + " maxDiff=" + maxDiff + "\n\t" + (scorerDiff > maxDiff ? "--> " : "") + "scorerScore2=" + scorerScore2 + " scorerDiff=" + scorerDiff + "\n\thitCollector.doc=" + doc + " score=" + score + "\n\t Scorer=" + scorer + "\n\t Query=" + q + "  " + q.GetType().GetName() + "\n\t Searcher=" + s + "\n\t Order=" + sbord + "\n\t Op=" + (op == skipOp ? " skip()" : " next()"));
+                    JavaSystem.@out.Println("ERROR matching docs:" + "\n\t" + (doc != scorerDoc ? "--> " : "") + "doc=" + doc + ", scorerDoc=" + scorerDoc + "\n\t" + (!more ? "--> " : "") + "tscorer.more=" + more + "\n\t" + (scoreDiff > maxDiff ? "--> " : "") + "scorerScore=" + scorerScore + " scoreDiff=" + scoreDiff + " maxDiff=" + maxDiff + "\n\t" + (scorerDiff > maxDiff ? "--> " : "") + "scorerScore2=" + scorerScore2 + " scorerDiff=" + scorerDiff + "\n\thitCollector.doc=" + doc + " score=" + score + "\n\t Scorer=" + scorer + "\n\t Query=" + q + "  " + q.GetType().GetName() + "\n\t Searcher=" + s + "\n\t Order=" + sbord + "\n\t Op=" + (op == skipOp ? " skip()" : " next()"));
                 }
             }
         }

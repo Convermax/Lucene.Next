@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using static Lucene.Geo.Component2D;
 using static Lucene.Geo.GeoEncodingUtils;

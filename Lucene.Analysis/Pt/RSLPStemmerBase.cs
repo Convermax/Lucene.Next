@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using J2N;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Pt;
@@ -65,7 +64,7 @@ public abstract class RSLPStemmerBase
                     throw new Exception("useless exception '" + exceptions[i] + "' does not end with '" + suffix + "'");
             }
 
-            this.exceptions = new CharArraySet(DummyArrays.AsList(exceptions), false);
+            this.exceptions = new CharArraySet(Arrays.AsList(exceptions), false);
         }
 
         public override bool Matches(char[] s, int len)

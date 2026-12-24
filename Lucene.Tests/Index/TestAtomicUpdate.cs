@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -32,7 +31,7 @@ public class TestAtomicUpdate : LuceneTestCase
             catch (Exception e)
             {
                 failure = e;
-                e.PrintStackTrace(DummySystem.@out);
+                e.PrintStackTrace(JavaSystem.@out);
                 throw new Exception(nameof(Exception), e);
             }
         }

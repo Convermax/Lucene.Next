@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene104;
 using Lucene.Document;
 using Lucene.Index;
@@ -102,7 +101,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
                 float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
-                DummyAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1E-5);
+                JUnitAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1E-5);
             }
         }
     }
@@ -130,7 +129,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
             // Step 3: The rescoring field is invalid, so the score should be 0
             foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
             {
-                DummyAssert.AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.score, 1E-5);
+                JUnitAssert.AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.score, 1E-5);
             }
         }
     }
@@ -285,7 +284,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 int topN = 10;
                 IndexSearcher s = new IndexSearcher(reader);
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
-                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 Query lateIQuery = RescoreTopNQuery.CreateLateInteractionQuery(knnQuery, topN, LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs lateIHits = s.Search(lateIQuery, 3 * topN);
                 // total match-set for RescoreTopNQuery is topN

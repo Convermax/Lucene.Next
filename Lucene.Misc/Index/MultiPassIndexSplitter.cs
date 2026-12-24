@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -75,7 +74,7 @@ public class MultiPassIndexSplitter
             }
 
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(outputs[i], new Lucene.Index.IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE));
-            DummySystem.err.Println("Writing part " + (i + 1) + " ...");
+            JavaSystem.err.Println("Writing part " + (i + 1) + " ...");
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
             IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
             // TODO: maybe take List<IR> here?
@@ -83,19 +82,19 @@ public class MultiPassIndexSplitter
             w.Dispose();
         }
 
-        DummySystem.err.Println("Done.");
+        JavaSystem.err.Println("Done.");
     }
 
     public static void Main(string[] args)
     {
         if (args.Length < 5)
         {
-            DummySystem.err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
-            DummySystem.err.Println("\tinputIndex\tpath to input index, multiple values are ok");
-            DummySystem.err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
-            DummySystem.err.Println("\t-num numParts\tnumber of parts to produce");
-            DummySystem.err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
-            DummySystem.Exit(-1);
+            JavaSystem.err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
+            JavaSystem.err.Println("\tinputIndex\tpath to input index, multiple values are ok");
+            JavaSystem.err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
+            JavaSystem.err.Println("\t-num numParts\tnumber of parts to produce");
+            JavaSystem.err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
+            JavaSystem.Exit(-1);
         }
 
         List<IndexReader> indexes = new List<IndexReader>();
@@ -121,7 +120,7 @@ public class MultiPassIndexSplitter
                 System.IO.DirectoryInfo file = new DirectoryInfo(args[i]);
                 if (!Files.IsDirectory(file))
                 {
-                    DummySystem.err.Println("Invalid input path - skipping: " + file);
+                    JavaSystem.err.Println("Invalid input path - skipping: " + file);
                     continue;
                 }
 
@@ -130,13 +129,13 @@ public class MultiPassIndexSplitter
                 {
                     if (!DirectoryReader.IndexExists(dir))
                     {
-                        DummySystem.err.Println("Invalid input index - skipping: " + file);
+                        JavaSystem.err.Println("Invalid input index - skipping: " + file);
                         continue;
                     }
                 }
                 catch (Exception _)
                 {
-                    DummySystem.err.Println("Invalid input index - skipping: " + file);
+                    JavaSystem.err.Println("Invalid input index - skipping: " + file);
                     continue;
                 }
 

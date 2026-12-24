@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Internal.Hppc;
@@ -421,7 +420,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0L); /*  */
+        Arrays.Fill(keys, 0L); /*  */
     }
 
     public virtual void Release()

@@ -1,7 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Text;
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Store;
@@ -1005,7 +1003,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            long startTimeNS = DummySystem.NanoTime();
+            long startTimeNS = JavaSystem.NanoTime();
             Dictionary<int, ISet<string>> newDVFiles = new Dictionary<int, ISet<string>>();
             // Overlay generations staged per field (committed to info only if the whole write succeeds); it
             // also drives file retention: a field keeps the files of the generations it still references.
@@ -1238,7 +1236,7 @@ internal sealed class ReadersAndUpdates
 
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (DummySystem.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
+                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (JavaSystem.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
             }
 
             return true;

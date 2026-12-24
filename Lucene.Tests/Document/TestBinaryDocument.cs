@@ -1,5 +1,4 @@
 using System.Text;
-using J2N.Text;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Index;

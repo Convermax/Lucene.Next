@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -61,7 +60,7 @@ public class TestBoolean2 : LuceneTestCase
         PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, (NUM_FILLER_DOCS / 2));
         if (VERBOSE)
         {
-            DummySystem.@out.Println("TEST: NUM_FILLER_DOCS=" + NUM_FILLER_DOCS + " PRE_FILLER_DOCS=" + PRE_FILLER_DOCS);
+            JavaSystem.@out.Println("TEST: NUM_FILLER_DOCS=" + NUM_FILLER_DOCS + " PRE_FILLER_DOCS=" + PRE_FILLER_DOCS);
         }
 
         if (NUM_FILLER_DOCS * PRE_FILLER_DOCS > 100000)
@@ -145,14 +144,14 @@ public class TestBoolean2 : LuceneTestCase
         int docCount = 0;
         if (VERBOSE)
         {
-            DummySystem.@out.Println("\nTEST: now copy index...");
+            JavaSystem.@out.Println("\nTEST: now copy index...");
         }
 
         do
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println("\nTEST: cycle...");
+                JavaSystem.@out.Println("\nTEST: cycle...");
             }
 
             Lucene.Store.Directory copy = CopyOf(dir2);
@@ -439,7 +438,7 @@ public class TestBoolean2 : LuceneTestCase
         catch (Exception e)
         {
             // For easier debugging
-            DummySystem.@out.Println("failed query: " + q1);
+            JavaSystem.@out.Println("failed query: " + q1);
             throw;
         } // System.out.println("Total hits:"+tot);
     }

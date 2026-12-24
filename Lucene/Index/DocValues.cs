@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -244,7 +243,7 @@ public sealed class DocValues
         if (fi != null)
         {
             DocValuesType actual = fi.GetDocValuesType();
-            throw new InvalidOperationException("unexpected docvalues type " + actual + " for field '" + field + "' " + (expected.Length == 1 ? "(expected=" + expected[0] : "(expected one of " + DummyArrays.ToString(expected)) + "). " + "Re-index with correct docvalues type.");
+            throw new InvalidOperationException("unexpected docvalues type " + actual + " for field '" + field + "' " + (expected.Length == 1 ? "(expected=" + expected[0] : "(expected one of " + Arrays.ToString(expected)) + "). " + "Re-index with correct docvalues type.");
         }
     }
 

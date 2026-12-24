@@ -1,5 +1,4 @@
 using System.Text;
-using J2N;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search.Similarities;
@@ -388,7 +387,7 @@ public class MultiPhraseQuery : Query
 
     private bool EqualsTo(MultiPhraseQuery other)
     {
-        return this.slop == other.slop && TermArraysEquals(this.termArrays, other.termArrays) && DummyArrays.Equals(this.positions, other.positions);
+        return this.slop == other.slop && TermArraysEquals(this.termArrays, other.termArrays) && Arrays.Equals(this.positions, other.positions);
     }
 
     /// <summary>
@@ -396,7 +395,7 @@ public class MultiPhraseQuery : Query
     /// </summary>
     public override int GetHashCode()
     {
-        return ClassHash() ^ slop ^ TermArraysHashCode() ^ DummyArrays.GetHashCode(positions);
+        return ClassHash() ^ slop ^ TermArraysHashCode() ^ Arrays.GetHashCode(positions);
     }
 
     // Breakout calculation of the termArrays hashcode
@@ -405,7 +404,7 @@ public class MultiPhraseQuery : Query
         int hashCode = 1;
         foreach (Term[] termArray in termArrays)
         {
-            hashCode = 31 * hashCode + (termArray == null ? 0 : DummyArrays.GetHashCode(termArray));
+            hashCode = 31 * hashCode + (termArray == null ? 0 : Arrays.GetHashCode(termArray));
         }
 
         return hashCode;
@@ -423,7 +422,7 @@ public class MultiPhraseQuery : Query
         {
             Term[] termArray1 = termArrays1[i];
             Term[] termArray2 = termArrays2[i];
-            if (!(termArray1 == null ? termArray2 == null : DummyArrays.Equals(termArray1, termArray2)))
+            if (!(termArray1 == null ? termArray2 == null : Arrays.Equals(termArray1, termArray2)))
             {
                 return false;
             }
@@ -586,7 +585,7 @@ public class MultiPhraseQuery : Query
 
             internal virtual void Sort()
             {
-                DummyArrays.Sort(array, index, size);
+                Arrays.Sort(array, index, size);
             }
 
             internal virtual void Clear()

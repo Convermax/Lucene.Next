@@ -1,12 +1,10 @@
-using J2N;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Mockfile;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Packed;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Tests.Store;
 
@@ -77,7 +75,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertThat(dir.ListAll(), HasItemInArray(file));
             dir.DeleteFile("foo.txt");
             AssertThat(dir.ListAll(), Not(HasItemInArray(file)));
-            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf(Arrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
             {
                 dir.DeleteFile("foo.txt");
             }));
@@ -645,7 +643,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     Random rnd = new Random(RandomizedTest.RandomInt());
                     while (!stop.Get())
                     {
-                        string[] files = DummyArrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray();
+                        string[] files = Arrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray();
                         if (files.Length > 0)
                         {
                             do
@@ -794,7 +792,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         IOUtils.Rm(tempDir);
         using (Lucene.Store.Directory dir = GetDirectory(tempDir))
         {
-            ExpectThrowsAnyOf<FileNotFoundException>(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(IndexNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(System.IO.FileNotFoundException), typeof(IndexNotFoundException)), (() =>
             {
                 DirectoryReader.Open(dir);
             }));
@@ -964,7 +962,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             Files.Delete(path.Resolve("afile"));
             int fileCount = fsdir.ListAll().Length;
             // fsync it
-            ExpectThrowsAnyOf<FileNotFoundException>(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() =>
             {
                 fsdir.Sync(Collections.Singleton("afile"));
             }));
@@ -1377,7 +1375,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 @in.Dispose();
             }
 
-            HashSet<string> files = DummyArrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet<string>());
+            HashSet<string> files = Arrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet<string>());
             AssertThat(files.ToList(), ContainsInAnyOrder(names.ToArray()));
         }
     }
@@ -1502,7 +1500,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 fsDir.DeleteFile(fileName);
             }));
             // Make sure we cannot open it for reading:
-            ExpectThrowsAnyOf<FileNotFoundException>(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
             {
                 fsDir.OpenInput(fileName, IOContext.DEFAULT);
             }));
@@ -1536,7 +1534,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
             string[] actual = dir.ListAll();
             string[] expected = (string[])actual.Clone();
-            DummyArrays.Sort(expected);
+            Arrays.Sort(expected);
             AssertArrayEquals(expected, actual);
         }
     }

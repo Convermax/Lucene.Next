@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Codecs.Lucene99;
 using Lucene.Document;
 using Lucene.Index;
@@ -8,7 +7,7 @@ using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static System.MatcherAssert.Matchers;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Perfield;
 

@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 using static Lucene.Tests.Analysis.VocabularyAssert;

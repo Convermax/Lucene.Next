@@ -22,7 +22,7 @@ import upstream
 
 LOG = '.tmp/port-commit.log'
 TESTS = ['Lucene.Tests', 'Lucene.Tests.Analysis', 'Lucene.Tests.Codecs', 'Lucene.Tests.Queries', 'Lucene.Tests.QueryParser', 'Lucene.Tests.Misc', 'Lucene.Tests.TestFramework']
-OWN = {'Lucene': 'Lucene.Tests', 'Lucene.TestFramework': 'Lucene.Tests', 'Dummy': 'Lucene.Tests', 'Dummy.Test': 'Lucene.Tests'}
+OWN = {'Lucene': 'Lucene.Tests', 'Lucene.TestFramework': 'Lucene.Tests', 'Lucene.Support': 'Lucene.Tests', 'Lucene.TestSupport': 'Lucene.Tests'}
 JOBS = os.environ.get('JOBS', '4')
 CHANCE = {'TestThreadInterruptDeadlock'}  # fail now and then for a reason docs/java-to-csharp.md gives, "Different on purpose"
 
@@ -100,7 +100,7 @@ def repair(log):
                         if c := re.search(r'\bclass (\w+)', x): around = c.group(1); break
                 l = before + after.replace('(', '(this' if around == of.group(1).split('<')[0] else '(pclass', 1).replace('(this', '(this, ', 1).replace('(pclass', '(pclass, ', 1).replace(', )', ')', 1)
             elif code == 'CS0407' and re.search(r', ([\w.@]+)\);', l): l = re.sub(r', ([\w.@]+)\);', r', () => \1());', l, count=1)  # a method that returns something, where a delegate without a result is wanted
-            elif code == 'CS0452' and 'DummyAssert.AssertSame' in says: l = l.replace('AssertSame(', 'AssertEquals(', 1)  # values have no identity
+            elif code == 'CS0452' and 'JUnitAssert.AssertSame' in says: l = l.replace('AssertSame(', 'AssertEquals(', 1)  # values have no identity
             elif code == 'CS0122' and (m := re.match(r"'(?:[\w.<>]+\.)?(\w+)(?:<.*?>)?\.(\w+)(?:\(.*\))?' is inaccessible", says)):  # Java's outer class sees the private members of a nested one
                 head = next((i for i, x in enumerate(lines) if re.search(rf'\b(class|record|struct) {m.group(1)}\b', x)), None)
                 field = head is not None and next((i for i in range(head, len(lines)) if re.match(rf'\s*private .*\b{m.group(2)}\b\s*(?:[;=(]|$)', lines[i])), None)
@@ -140,10 +140,10 @@ def repair(log):
             elif code in ('CS0266', 'CS0029') and (m := re.search(r"to '(?:System\.Collections\.Generic\.)?(Dictionary|HashSet|List)<", says)) and re.match(rf'[^=(]*(?<![\w.]){m.group(1)}<[^=(]*=', l):
                 l = re.sub(rf'(?<![\w.]){m.group(1)}<', {'Dictionary': 'IDictionary<', 'HashSet': 'ISet<', 'List': 'IList<'}[m.group(1)], l, count=1)  # declared as the interface
             elif code == 'CS1503' and re.match(r'new \w+<>\(', after) and (m := re.search(r"to '(?:[\w.]+\.)?\w+<([\w.<>, ]+)>'", says)): l = before + after.replace('<>', '<' + re.sub(r'\b\w+\.', '', m.group(1)) + '>', 1)  # the diamond of an argument
-            elif code == 'CS1503' and "from 'J2N.Future<J2N.DummyVoid>' to 'J2N.Future<object>'" in says:  # what a Runnable gives: Future<?>
+            elif code == 'CS1503' and "from 'Lucene.Support.Future<Lucene.Support.JavaVoid>' to 'Lucene.Support.Future<object>'" in says:  # what a Runnable gives: Future<?>
                 deep = len(l) - len(l.lstrip())
                 for i, x in enumerate(lines):
-                    if 'Future<object>' in x and abs(i - line) < 60 and len(x) - len(x.lstrip()) >= 8: lines[i] = x.replace('Future<object>', 'Future<DummyVoid>'); count += 1
+                    if 'Future<object>' in x and abs(i - line) < 60 and len(x) - len(x.lstrip()) >= 8: lines[i] = x.replace('Future<object>', 'Future<JavaVoid>'); count += 1
                 l = lines[line - 1]; was = l
             elif code == 'CS1503' and after.startswith('Set.Of<object>()') and (m := re.search(r"to 'System\.Collections\.Generic\.(?:HashSet|ISet)<(.+)>'", says)): l = f'{before}Set.Of<{m.group(1)}>(){after[16:]}'
             elif code == 'CS1503' and "from 'method group' to 'System.IDisposable'" in says and (m := re.match(r'[\w.@]+(?=[,)])', after)): l = f'{before}WrapperUtils.Create({m.group()}){after[m.end():]}'

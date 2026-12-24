@@ -1,5 +1,3 @@
-using J2N;
-using J2N.Text;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -82,14 +80,14 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
             return new AnonymousScoreAssertingCollector();
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -150,7 +148,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
@@ -163,7 +161,7 @@ public class TestSimilarity : LuceneTestCase
             return new AnonymousScoreAssertingCollector1(scores);
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -297,7 +295,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, JavaVoid>
     {
         private float score;
 
@@ -311,7 +309,7 @@ public class TestSimilarity : LuceneTestCase
             return new AnonymousScoreAssertingCollector3(score);
         }
 
-        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
+        public JavaVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

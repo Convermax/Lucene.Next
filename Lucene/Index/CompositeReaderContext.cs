@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Index;
 
 public sealed class CompositeReaderContext : IndexReaderContext
@@ -82,7 +80,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
             {
                 CompositeReader cr = (CompositeReader)(reader);
                 IReadOnlyList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
-                List<IndexReaderContext> children = DummyArrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
+                List<IndexReaderContext> children = Arrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
                 CompositeReaderContext newParent;
                 if (parent == null)
                 {

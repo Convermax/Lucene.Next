@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Knn;
@@ -29,7 +28,7 @@ public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<
 
     internal override bool CheckEquals(float[] vector1, float[] vector2)
     {
-        return DummyArrays.Equals(vector1, vector2);
+        return Arrays.Equals(vector1, vector2);
     }
 
     internal override KnnFloatVectorField GetVectorField(string name, float[] vector, VectorSimilarityFunction function)

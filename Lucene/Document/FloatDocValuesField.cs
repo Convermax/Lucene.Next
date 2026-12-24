@@ -1,5 +1,3 @@
-using J2N;
-
 namespace Lucene.Document;
 
 public class FloatDocValuesField : NumericDocValuesField

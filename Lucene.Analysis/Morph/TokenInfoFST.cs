@@ -1,4 +1,3 @@
-using J2N;
 using Lucene.Util.Fst;
 
 namespace Lucene.Analysis.Morph;

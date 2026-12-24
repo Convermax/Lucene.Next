@@ -1,5 +1,4 @@
 using System.Globalization;
-using J2N;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -417,7 +416,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 throw new InvalidOperationException("or!=0");
             int bitsPerValue = PackedInts.BitsRequired(or);
             int docRange = lastDocID - level0LastDocID;
-            if (Asserts.Enabled && !(docRange == DummyArrays.Stream(docDeltaBuffer).Sum()))
+            if (Asserts.Enabled && !(docRange == Arrays.Stream(docDeltaBuffer).Sum()))
                 throw new InvalidOperationException("docRange==Arrays.Stream(docDeltaBuffer).Sum()");
             int numBitSetLongs = FixedBitSet.Bits2words(docRange);
             int numBitsNextBitsPerValue = Math.Min((sizeof(int) * 8), bitsPerValue + 1) * BLOCK_SIZE;
