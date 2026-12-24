@@ -680,4 +680,13 @@ public class TestRegExpParsing : LuceneTestCase
 
         AssertTrue(result);
     }
+
+    /// <summary>
+    /// A number that no int holds is a mistake in the expression like any other
+    /// </summary>
+    public virtual void TestRepeatCountTooLarge()
+    {
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new RegExp("a{99999999999}"));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new RegExp("a{1,99999999999}"));
+    }
 }

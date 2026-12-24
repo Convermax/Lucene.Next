@@ -339,7 +339,7 @@ id	kind	what	verdict	reviewed	version	note	title
 12237	pull	cleanup	no	2026-12-24	d14f5d4a	Removes a duplicate merge check and changes when it throws; no gain for us	Deduplicate ensureValidMerge check
 12240	issue	bug	no	2026-12-24	0 comments	About Java's checked CloneNotSupportedException; no such thing in .NET.	queryparse throws different exceptions when clone() fails
 12247	pull	bug	wait	2026-12-24	bfd822dd	Swedish light/minimal stemmers cut the n of -ion words; a linguistic rule change nobody reviewed, changes the terms produced	Exclude words ending in -ion from Swedish minimal and light stemmers.
-12251	issue	bug	take	2026-12-24	0 comments	RegExp.cs:1057,1065: huge {n} throws OverflowException; Java's NumberFormatException is an ArgumentException, ours is not.	RegExp.parseRepeatExp is not fully checked.
+12251	issue	bug	have	2026-12-24	0 comments	Java's NumberFormatException is an IllegalArgumentException; ours was an OverflowException and is an ArgumentException now	RegExp.parseRepeatExp is not fully checked.
 12258	pull	cleanup	no	2026-12-24	c91e9b34	values[0] for values[start] in StoredFieldsInts: start is always 0, same bytes	Change offset to start when data is all equals in StoredFieldsInts.java
 12261	issue	speed	no	2026-12-24	0 comments	Saves one short loop per stored-fields chunk at flush; no code, no measurement, negligible.	Optimize Stored Fields Processing by Avoiding Redundant Loop for Checking Array Element Equality
 12262	pull	speed	no	2026-12-24	98c48634	Tracks all-equal values to skip one short loop per stored fields chunk: no measurable gain	Avoid Redundant Loop for Checking Array Element Equality

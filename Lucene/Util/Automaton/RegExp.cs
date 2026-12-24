@@ -1054,7 +1054,7 @@ public class RegExp
                     Next();
                 if (start == pos)
                     throw new ArgumentException("integer expected at position " + pos);
-                int n = int.Parse(originalString.SubstringFromTo(start, pos), CultureInfo.InvariantCulture);
+                int n = ParseRepeatCount(start);
                 int m = -1;
                 if (Match(','))
                 {
@@ -1062,7 +1062,7 @@ public class RegExp
                     while (Peek("0123456789"))
                         Next();
                     if (start != pos)
-                        m = int.Parse(originalString.SubstringFromTo(start, pos), CultureInfo.InvariantCulture);
+                        m = ParseRepeatCount(start);
                 }
                 else
                     m = n;
@@ -1081,6 +1081,15 @@ public class RegExp
         }
 
         return e;
+    }
+
+    // Java's NumberFormatException is an IllegalArgumentException, the exceptions of int.Parse are no ArgumentException
+    private int ParseRepeatCount(int start)
+    {
+        string count = originalString.SubstringFromTo(start, pos);
+        if (!int.TryParse(count, NumberStyles.None, CultureInfo.InvariantCulture, out int n))
+            throw new ArgumentException("For input string: \"" + count + "\"");
+        return n;
     }
 
     internal RegExp ParseComplExp()
