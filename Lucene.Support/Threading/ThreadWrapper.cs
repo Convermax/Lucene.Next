@@ -40,10 +40,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         threads.Add(this.thread, this);
     }
 
-    public static void SetInterruptTimer(int ms)
-    {
-    }
-
     public ThreadWrapper(Runnable r, string name) : this(r)
     {
         this.thread.Name = name;
