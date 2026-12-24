@@ -1,0 +1,29 @@
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+
+public final class Main {
+    private static final Map<String, Consumer<CheckOut>> GROUPS = new LinkedHashMap<>();
+
+    static {
+        GROUPS.put("group1", Group1Collections::run);
+    }
+
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.ROOT);
+        String[] requested = (args.length == 0 || (args.length == 1 && args[0].equals("all")))
+                ? GROUPS.keySet().toArray(new String[0])
+                : args;
+
+        CheckOut out = new CheckOut();
+        for (String name : requested) {
+            Consumer<CheckOut> run = GROUPS.get(name);
+            if (run == null) {
+                System.err.println("Unknown group: " + name);
+                System.exit(2);
+            }
+            run.accept(out);
+        }
+    }
+}
