@@ -63,7 +63,13 @@ public abstract class FieldComparator<T>: FieldComparator
         }
         else
         {
-            return ((IComparable<T>)(first)).CompareTo(second);
+            // To Java -0 is less than 0 and NaN is the greatest number, .NET takes the zeros for equal and NaN for the least.
+            return (first, second) switch
+            {
+                (double a, double b) => DoubleUtils.Compare(a, b),
+                (float a, float b) => FloatUtils.Compare(a, b),
+                _ => ((IComparable<T>)(first)).CompareTo(second)
+            };
         }
     }
 
