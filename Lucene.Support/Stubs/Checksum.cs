@@ -16,9 +16,5 @@ public abstract class Checksum
         Update(bb.Array, bb.Position + bb.ArrayOffset, bb.Remaining);
     }
 
-    public virtual void Update(int b)
-    {
-        byte[] intBytes = BitConverter.GetBytes(b);
-        Update(intBytes);
-    }
+    public abstract void Update(int b);
 }
