@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include shared/Tool.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.9.0
 
 // Lists code that compiles and still differs from Java:
@@ -15,6 +16,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+if (args.Length == 0) throw Usage();
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
 CSharpParseOptions parse = new(LanguageVersion.Preview);

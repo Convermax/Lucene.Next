@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include shared/Tool.cs
 
 // Lists public methods that look like overrides of an interface's default method but are never called through the interface.
 //
@@ -7,7 +8,8 @@
 using System.Reflection;
 using System.Runtime.Loader;
 
-string folder = Path.GetFullPath(args[0]);
+if (args is not [var libraries]) throw Usage();
+string folder = Path.GetFullPath(libraries);
 AssemblyLoadContext.Default.Resolving += (context, name) =>
 {
     string path = Path.Combine(folder, name.Name + ".dll");

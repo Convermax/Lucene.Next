@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include shared/Tool.cs
 
 // Lists the members that only throw NotImplementedException and that a library can call, with the callers.
 //
@@ -8,6 +9,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
+if (args.Length < 2) throw Usage();
 var stubs = new HashSet<string>();
 var calls = new SortedDictionary<string, SortedSet<string>>();
 foreach (var path in args) Read(path, (reader, method, name, il) =>
