@@ -169,6 +169,42 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
         return map.OriginalKeySet().GetEnumerator();
     }
 
+    /// <summary>
+    /// Returns {@code true} if this set matches entries case-insensitively.
+    /// </summary>
+    public virtual bool IsIgnoreCase()
+    {
+        return map.IsIgnoreCase();
+    }
+
+    // Ahead of Java: #16261, sets of the same words are equal and have the same hash code
+    public override bool Equals(object o)
+    {
+        if (o == this)
+            return true;
+        if (!(o is CharArraySet other))
+            return false;
+        if (IsIgnoreCase() != other.IsIgnoreCase())
+            return false;
+        if (Size() != other.Size())
+            return false;
+        return IsSupersetOf(other);
+    }
+
+    public override int GetHashCode()
+    {
+        int h = IsIgnoreCase() ? 1231 : 1237;
+        foreach (char[] key in map.keys)
+        {
+            if (key != null)
+            {
+                h += DummyArrays.GetHashCode(key);
+            }
+        }
+
+        return h;
+    }
+
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("[");

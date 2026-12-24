@@ -426,4 +426,39 @@ public class TestCharArraySet : LuceneTestCase
         set.Add("test2");
         AssertTrue(set.ToString().Contains(", "));
     }
+
+    public virtual void TestEqualsAndHashCode_sameContentSameIgnoreCase()
+    {
+        foreach (bool ignoreCase in new bool[] { false, true })
+        {
+            CharArraySet a = new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), ignoreCase);
+            CharArraySet b = new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), ignoreCase);
+            AssertNotSame(a, b);
+            AssertTrue(a.Equals(b)); // AssertEquals would compare what is in them
+            AssertEquals(a.GetHashCode(), b.GetHashCode());
+        }
+    }
+
+    public virtual void TestEqualsAndHashCode_sameContentDifferentIgnoreCase()
+    {
+        CharArraySet sensitive = new CharArraySet(DummyArrays.AsList("hund", "katze"), false);
+        CharArraySet insensitive = new CharArraySet(DummyArrays.AsList("hund", "katze"), true);
+        AssertFalse(sensitive.Equals(insensitive));
+        AssertNotEquals(sensitive.GetHashCode(), insensitive.GetHashCode());
+    }
+
+    public virtual void TestEqualsAndHashCode_differentContent()
+    {
+        CharArraySet a = new CharArraySet(DummyArrays.AsList("hund"), false);
+        CharArraySet b = new CharArraySet(DummyArrays.AsList("katze"), false);
+        AssertFalse(a.Equals(b));
+    }
+
+    public virtual void TestEqualsAndHashCode_ignoreCaseMixedCasing()
+    {
+        CharArraySet upper = new CharArraySet(DummyArrays.AsList("Hund", "Katze"), true);
+        CharArraySet lower = new CharArraySet(DummyArrays.AsList("hund", "katze"), true);
+        AssertTrue(upper.Equals(lower));
+        AssertEquals(upper.GetHashCode(), lower.GetHashCode());
+    }
 }

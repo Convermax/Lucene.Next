@@ -938,7 +938,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16245	pull	format	no	2026-12-24	07d0deb4	Simple64 for term suffix lengths: changes the terms dictionary format; slower in author's runs	Simple64
 16246	pull	other	no	2026-12-24	531a9d99	touches nothing we have, only highlighter	Fix FVH StringIndexOutOfBoundsException with overlapping token offsets
 16248	pull	memory	taken	2026-12-24	beea9543	payload buffers only for queries that ask for payloads; together with #17024	Allocate postings payload buffers only when the query requests them
-16261	pull	bug	have	2026-12-24	b3257df0	Our AbstractSet stand-in has no Equals/GetHashCode override, so CharArraySet compares by reference and the contract holds (Java compares content)	Fix CharArraySet equals/hashCode contract
+16261	pull	bug	taken	2026-12-24	b3257df0	here they were compared by reference, in Java by content but with hash codes that differ. Without its change of ToString	Fix CharArraySet equals/hashCode contract
 16263	issue	feature	no	2026-12-24	10 comments	Length-aware vector score normalization; benwtrent advises changing the vectors instead	Bias Towards Short Text Segments in Vector Search Results
 16265	issue	test	no	2026-12-24	0 comments	Test of a sandbox query; sandbox is not ported	TestSortedDvMultiRangeQuery.testDuelWithStandardDisjunction failure
 16267	issue	test	no	2026-12-24	0 comments	Explanation messages and their tests	Some more explanation improvements

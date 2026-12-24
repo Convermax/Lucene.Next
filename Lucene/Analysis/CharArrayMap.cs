@@ -37,6 +37,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
+    /// Returns {@code true} if this map matches keys case-insensitively.
+    /// </summary>
+    public virtual bool IsIgnoreCase()
+    {
+        return ignoreCase;
+    }
+
+    /// <summary>
     /// Creates a map from the mappings in another map.
     /// </summary>
     /// <param name = "c">a map whose mappings to be copied</param>
