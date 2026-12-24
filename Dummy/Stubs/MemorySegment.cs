@@ -2,6 +2,7 @@ using J2N;
 using J2N.IO;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace System;
 
@@ -165,7 +166,35 @@ public sealed unsafe class MemorySegment
 
     public bool IsLoaded()
     {
-        return size == 0 || Volatile.Read(ref loadedState[0]);
+        if (size == 0)
+            return true;
+        return OperatingSystem.IsWindows() ? Volatile.Read(ref loadedState[0]) : IsResident();
+    }
+
+    [DllImport("libc")]
+    private static extern int mincore(nint address, nint length, byte* pages);
+
+    // Whether the system has every page of the segment in memory.
+    private bool IsResident()
+    {
+        const int pagesAtOnce = 1024;
+        long pageSize = Environment.SystemPageSize;
+        long start = (long)address & -pageSize;
+        long end = (long)address + size;
+        byte* pages = stackalloc byte[pagesAtOnce];
+        for (; start < end; start += pagesAtOnce * pageSize)
+        {
+            long length = Math.Min(end - start, pagesAtOnce * pageSize);
+            if (mincore((nint)start, (nint)length, pages) != 0)
+                return false;
+            for (int i = 0; i < (length + pageSize - 1) / pageSize; i++)
+            {
+                if ((pages[i] & 1) == 0)
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     public void Load()

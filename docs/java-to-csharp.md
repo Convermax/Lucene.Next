@@ -115,7 +115,7 @@ Known to do less, and accepted:
 - On `main`, an exception that ends a `ThreadWrapper` is thrown again by `Join`, which Java does not do: the test runner there has no other way to see it. So a writer that closes while a merge fails throws, although everything is committed. On the port it is printed, as the JVM does it, or goes to the handler of the test runner.
 - `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
-- Linux's `madvise` is not ported, on `main` neither is `MemorySegment.Load`. They are hints to the system.
+- On `main`, neither Linux's `madvise` nor `MemorySegment.Load` is ported. They are hints to the system.
 - On `main`, `ThreadPoolExecutor` runs its tasks on the calling thread, so one merge never uses several threads. The port has a real pool.
 - On `main`, `Constants.LINUX` is false on Linux too. Do not correct it alone: `NativeAccess` throws once it is true. The port has both right.
 

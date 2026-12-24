@@ -34,6 +34,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace Lucene.Store;
 
@@ -61,7 +63,6 @@ internal sealed class PosixNativeAccess : NativeAccess
     /// Don't need these pages.
     /// </summary>
     public static readonly int POSIX_MADV_DONTNEED = 4;
-    private static readonly MethodHandle MHposix_madvise;
     private static readonly int PAGE_SIZE;
     private static readonly Optional<NativeAccess> INSTANCE;
     private PosixNativeAccess()
@@ -75,63 +76,31 @@ internal sealed class PosixNativeAccess : NativeAccess
 
     static PosixNativeAccess()
     {
-        MethodHandle adviseHandle = null;
         int pagesize = -1;
         PosixNativeAccess instance = null;
-        if (ValueLayout.ADDRESS.ByteSize() == Long.BYTES)
+        if (IntPtr.Size == sizeof(long))
         {
-
             // we only support 64 bits at the moment
             try
             {
-                Linker linker = Linker.NativeLinker();
-                SymbolLookup stdlib = linker.DefaultLookup();
-                adviseHandle = LookupMadvise(linker, stdlib);
-                pagesize = (int)(LookupGetPageSize(linker, stdlib).InvokeExact());
+                pagesize = getpagesize();
                 instance = new PosixNativeAccess();
             }
-            catch (NotSupportedException uoe)
+            catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException)
             {
-                LOG.Warning("Cannot initialize native function bindings: " + uoe.GetMessage());
-            }
-            catch (IllegalCallerException _)
-            {
-                LOG.Warning(String.Format(Locale.ENGLISH, "Lucene has no access to native functions. To enable access to native functions, " + "pass the following on command line: --enable-native-access={0}", Optional.OfNullable(typeof(PosixNativeAccess).GetModule().GetName()).OrElse("ALL-UNNAMED")));
-            }
-            catch (Exception re)
-            {
-                LOG.Warning("Cannot initialize native function bindings (linker is incompatible): " + re.ToString());
-            }
-            catch (Exception e)
-            {
-                throw;
-            }
-            catch (Exception e)
-            {
-                throw new InvalidOperationException(e);
+                LOG.Warning("Cannot initialize native function bindings: " + e.Message);
             }
         }
 
-        MHposix_madvise = adviseHandle;
         PAGE_SIZE = pagesize;
-        INSTANCE = Optional.OfNullable(instance);
+        INSTANCE = instance is null ? Optional<NativeAccess>.Empty() : Optional<NativeAccess>.Of(instance);
     }
 
-    private static MethodHandle LookupMadvise(Linker linker, SymbolLookup stdlib)
-    {
-        return FindFunction(linker, stdlib, "posix_madvise", FunctionDescriptor.Of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
-    }
+    [DllImport("libc")]
+    private static extern int posix_madvise(nint address, nint length, int advice);
 
-    private static MethodHandle LookupGetPageSize(Linker linker, SymbolLookup stdlib)
-    {
-        return FindFunction(linker, stdlib, "getpagesize", FunctionDescriptor.Of(ValueLayout.JAVA_INT));
-    }
-
-    private static MethodHandle FindFunction(Linker linker, SymbolLookup lookup, string name, FunctionDescriptor desc)
-    {
-        MemorySegment symbol = lookup.Find(name).OrElseThrow((() => new NotSupportedException("Platform has no symbol for '" + name + "' in libc.")));
-        return linker.DowncallHandle(symbol, desc);
-    }
+    [DllImport("libc")]
+    private static extern int getpagesize();
 
     public override void Madvise(MemorySegment segment, ReadAdvice readAdvice)
     {
@@ -146,28 +115,16 @@ internal sealed class PosixNativeAccess : NativeAccess
 
     private void Madvise(MemorySegment segment, int advice)
     {
-
         // Note: madvise is bypassed if the segment should be preloaded via MemorySegment#load.
         if (segment.ByteSize() == 0L)
         {
-
-            // empty segments should be excluded, because they may have no address at all
-            return;
+            return; // empty segments should be excluded, because they may have no address at all
         }
 
-        int ret;
-        try
-        {
-            ret = (int)(MHposix_madvise.InvokeExact(segment, segment.ByteSize(), advice));
-        }
-        catch (Exception th)
-        {
-            throw new InvalidOperationException(th);
-        }
-
+        int ret = posix_madvise((nint)segment.Address(), (nint)segment.ByteSize(), advice);
         if (ret != 0)
         {
-            throw new System.IO.IOException(String.Format(Locale.ENGLISH, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address(), segment.ByteSize(), ret));
+            throw new System.IO.IOException(string.Format(CultureInfo.InvariantCulture, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address(), segment.ByteSize(), ret));
         }
     }
 
@@ -175,9 +132,9 @@ internal sealed class PosixNativeAccess : NativeAccess
     {
         return readAdvice switch
         {
-            NORMAL => POSIX_MADV_NORMAL,
-            RANDOM => POSIX_MADV_RANDOM,
-            SEQUENTIAL => POSIX_MADV_SEQUENTIAL
+            ReadAdvice.NORMAL => POSIX_MADV_NORMAL,
+            ReadAdvice.RANDOM => POSIX_MADV_RANDOM,
+            ReadAdvice.SEQUENTIAL => POSIX_MADV_SEQUENTIAL
         };
     }
 
