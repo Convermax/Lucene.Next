@@ -2000,13 +2000,27 @@ sealed partial class Translator
             message = [new(Kind.String, "\"" + source + "\"")];
         }
 
+        List<Token> failed = [TokenList.Operator("!"), .. IsSimple(condition) ? condition : [TokenList.Operator("("), .. condition, TokenList.Operator(")")]];
         t.Splice(i, k + 1,
         [
             TokenList.Name("if", t[i].First, t[i].Blank), TokenList.Operator("("), TokenList.Name("Asserts"), TokenList.Operator("."),
-            TokenList.Name("Enabled"), TokenList.Operator("&&"), TokenList.Operator("!"), TokenList.Operator("("), .. condition, TokenList.Operator(")"),
-            TokenList.Operator(")"), TokenList.Name("throw"), TokenList.Name("new"), TokenList.Name("InvalidOperationException"),
+            TokenList.Name("Enabled"), TokenList.Operator("&&"), .. failed, TokenList.Operator(")"), TokenList.Name("throw"), TokenList.Name("new"), TokenList.Name("InvalidOperationException"),
             TokenList.Operator("("), .. message, TokenList.Operator(")"), TokenList.Operator(";"),
         ]);
+    }
+
+    /// <summary>A name, a call or an element, which needs no brackets behind a "!".</summary>
+    private static bool IsSimple(List<Token> expression)
+    {
+        int depth = 0;
+        foreach (Token x in expression)
+        {
+            int inner = depth + TokenList.Nesting(x.Text);
+            if (depth == 0 && inner == 0 && x.Mark != "gen" && (x.Kind != Kind.Name && x.Text != "." || x.Text is "new" or "instanceof")) return false;
+            depth = inner;
+        }
+
+        return expression[0].Kind == Kind.Name;
     }
 
     /// <summary>
