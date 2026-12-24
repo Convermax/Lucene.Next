@@ -36,11 +36,13 @@ public class ThreadPoolExecutor : ExecutorService
 
     public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue, ThreadFactory threadFactory)
     {
+        ArgumentNullException.ThrowIfNull(synchronousQueue);
         Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, threadFactory);
     }
 
     public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, LinkedBlockingQueue<Runnable> workQueue, ThreadFactory threadFactory)
     {
+        ArgumentNullException.ThrowIfNull(workQueue);
         Init(corePoolSize, maximumPoolSize, keepAliveTime, unit, false, threadFactory);
     }
 
@@ -49,11 +51,12 @@ public class ThreadPoolExecutor : ExecutorService
         if (corePoolSize < 0 || maximumPoolSize <= 0 || maximumPoolSize < corePoolSize || keepAliveTime < 0)
             throw new ArgumentException($"Invalid pool parameters: core={corePoolSize}, max={maximumPoolSize}, keepAlive={keepAliveTime}");
         ArgumentNullException.ThrowIfNull(unit);
+        ArgumentNullException.ThrowIfNull(threadFactory);
         this.corePoolSize = corePoolSize;
         this.maximumPoolSize = maximumPoolSize;
         this.keepAliveNanos = unit.ToNanos(keepAliveTime);
         this.synchronousHandoff = synchronousHandoff;
-        this.threadFactory = threadFactory ?? new ThreadFactory();
+        this.threadFactory = threadFactory;
     }
 
     public override void Execute(Runnable command)

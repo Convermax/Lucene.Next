@@ -141,6 +141,8 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     /// <summary>As in Java, a time of zero waits for ever.</summary>
     public void Join(long millis)
     {
+        if (millis < 0)
+            throw new ArgumentException("timeout value is negative");
         thread.Join(millis == 0 ? System.Threading.Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(millis));
     }
 
@@ -166,7 +168,9 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
 
     public void Sleep(int v)
     {
-        throw new NotImplementedException();
+        if (v < 0)
+            throw new ArgumentException("timeout value is negative");
+        Thread.Sleep(v);
     }
 
     public static bool operator ==(ThreadWrapper l, Thread r)
@@ -191,25 +195,23 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     public static bool operator ==(Thread l, ThreadWrapper r)
     {
         if (l is null && r is null)
-            return false;
-        if (l is null || r is null)
             return true;
+        if (l is null || r is null)
+            return false;
 
         return l.ManagedThreadId == r.thread.ManagedThreadId;
     }
 
     public static bool operator !=(Thread l, ThreadWrapper r)
     {
-        throw new NotImplementedException();
+        return !(l == r);
     }
 
     public static implicit operator ThreadWrapper(Thread b) => ThreadWrapper.Create(b);
 
     public static ThreadWrapper Create(Thread b)
     {
-        if (threads.TryGetValue(b, out var val))
-            return val;
-        return new ThreadWrapper(b);
+        return threads.GetValue(b, static th => new ThreadWrapper(th));
     }
 
     public void Dispose()
@@ -219,6 +221,5 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     private ThreadWrapper(Thread th)
     {
         this.thread = th;
-        threads.Add(this.thread, this);
     }
 }

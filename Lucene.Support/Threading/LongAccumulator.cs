@@ -20,4 +20,6 @@ public class LongAccumulator
     {
         return minValue.Get();
     }
+
+    public override string ToString() => Get().ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

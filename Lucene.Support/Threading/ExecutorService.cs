@@ -2,7 +2,7 @@ namespace Lucene.Support;
 
 public abstract class ExecutorService : Executor, IDisposable
 {
-    private bool shut;
+    private volatile bool shut;
 
     public abstract bool AwaitTermination(long v, TimeUnit sECONDS);
     public abstract void Dispose();
@@ -21,6 +21,7 @@ public abstract class ExecutorService : Executor, IDisposable
 
     public virtual Future<T> Submit<T>(Func<T> call)
     {
+        ArgumentNullException.ThrowIfNull(call);
         if (shut)
             throw new RejectedExecutionException("Already shutdown");
 
@@ -31,6 +32,7 @@ public abstract class ExecutorService : Executor, IDisposable
 
     public Future<JavaVoid> Submit(Action call)
     {
+        ArgumentNullException.ThrowIfNull(call);
         return Submit(() =>
         {
             call();

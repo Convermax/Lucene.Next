@@ -22,4 +22,6 @@ public class LongAdder
     {
         return Interlocked.Read(ref value);
     }
+
+    public override string ToString() => Sum().ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

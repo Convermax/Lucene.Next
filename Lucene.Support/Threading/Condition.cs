@@ -2,41 +2,59 @@ using System.Diagnostics;
 
 namespace Lucene.Support;
 
-//TODO: figure out if this right implementation
 public class Condition : IDisposable
 {
-    private Lock @lock;
-    private SemaphoreSlim sem;
+    private readonly Lock @lock;
+    private readonly object waitSync = new object();
+    private long generation;
 
     public Condition(Lock @lock)
     {
         this.@lock = @lock;
-        this.sem = new SemaphoreSlim(0, int.MaxValue);
     }
 
     public long AwaitNanos(long pauseNanos)
     {
-        var sw = new Stopwatch();
-        sw.Start();
-        if (!sem.Wait(TimeSpan.FromMicroseconds(pauseNanos / 1000d)))
+        if (!@lock.IsHeldByCurrentThread)
+            throw new SynchronizationLockException("Current thread does not hold the lock");
+        if (pauseNanos <= 0)
+            return pauseNanos;
+        long gen = Volatile.Read(ref generation);
+        long start = Stopwatch.GetTimestamp();
+        @lock.Exit();
+        try
         {
-            sw.Stop();
-            return 0;
+            lock (waitSync)
+            {
+                while (Volatile.Read(ref generation) == gen)
+                {
+                    long remaining = pauseNanos - Stopwatch.GetElapsedTime(start).Ticks * 100;
+                    if (remaining <= 0)
+                        return remaining;
+                    int waitMs = (int)Math.Min((remaining - 1) / 1_000_000 + 1, int.MaxValue);
+                    Monitor.Wait(waitSync, waitMs);
+                }
+            }
+            return pauseNanos - Stopwatch.GetElapsedTime(start).Ticks * 100;
         }
-        sw.Stop();
-        return (long)Math.Ceiling(sw.Elapsed.TotalNanoseconds);
+        finally
+        {
+            @lock.Enter();
+        }
     }
 
     public void Dispose()
     {
-        sem.Dispose();
     }
 
     public void SignalAll()
     {
-        while (sem.CurrentCount > 0)
+        if (!@lock.IsHeldByCurrentThread)
+            throw new SynchronizationLockException("Current thread does not hold the lock");
+        lock (waitSync)
         {
-            sem.Release(sem.CurrentCount);
+            generation++;
+            Monitor.PulseAll(waitSync);
         }
     }
 }

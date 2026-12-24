@@ -38,18 +38,21 @@ public sealed class Semaphore
 
     public bool TryAcquire(long timeout, TimeUnit unit)
     {
-        long deadline = Environment.TickCount64 + (unit.ToNanos(timeout) + 999_999) / 1_000_000;
+        ArgumentNullException.ThrowIfNull(unit);
+        long timeoutNanos = unit.ToNanos(timeout);
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
         lock (monitor)
         {
             while (permits < 1)
             {
-                long left = deadline - Environment.TickCount64;
+                long left = timeoutNanos - System.Diagnostics.Stopwatch.GetElapsedTime(start).Ticks * 100;
                 if (left <= 0)
                 {
                     return false;
                 }
 
-                Monitor.Wait(monitor, (int)Math.Min(left, int.MaxValue));
+                int waitMs = (int)Math.Min((left - 1) / 1_000_000 + 1, int.MaxValue);
+                Monitor.Wait(monitor, waitMs);
             }
 
             permits--;
@@ -59,6 +62,8 @@ public sealed class Semaphore
 
     public void Acquire(int count = 1)
     {
+        if (count < 0)
+            throw new ArgumentException($"permits < 0: {count}", nameof(count));
         lock (monitor)
         {
             while (permits < count)
@@ -72,6 +77,8 @@ public sealed class Semaphore
 
     public void Release(int count = 1)
     {
+        if (count < 0)
+            throw new ArgumentException($"permits < 0: {count}", nameof(count));
         lock (monitor)
         {
             permits = checked(permits + count);

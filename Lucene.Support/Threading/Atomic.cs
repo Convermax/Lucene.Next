@@ -103,5 +103,5 @@ public sealed class AtomicReference<T>(T? value = null)
         }
     }
 
-    public override string? ToString() => Get()?.ToString();
+    public override string ToString() => Get()?.ToString() ?? "null";
 }

@@ -71,7 +71,10 @@ public static class ThreadingUtils
 
     public static bool Interrupted()
     {
-        return ThreadWrapper.Create(Thread.CurrentThread).IsInterrupted;
+        var tw = ThreadWrapper.Create(Thread.CurrentThread);
+        bool was = tw.IsInterrupted;
+        tw.IsInterrupted = false;
+        return was;
     }
 
     public static bool HoldsLock(object value)

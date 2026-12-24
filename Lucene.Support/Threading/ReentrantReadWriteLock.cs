@@ -35,6 +35,16 @@ public class ReentrantReadWriteLock : ReadWriteLock
         catch (ThreadInterruptedException)
         {
             interrupted = true;
+            while (!Monitor.IsEntered(sync))
+            {
+                try
+                {
+                    Monitor.Enter(sync);
+                }
+                catch (ThreadInterruptedException)
+                {
+                }
+            }
         }
     }
 

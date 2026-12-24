@@ -12,6 +12,7 @@ public class ScheduledThreadPoolExecutor
 
     public ScheduledThreadPoolExecutor(int corePoolSize, ThreadFactory threadFactory) : this(corePoolSize)
     {
+        ArgumentNullException.ThrowIfNull(threadFactory);
     }
 
     // As in Java, a command that throws ends its own schedule; the returned task carries the exception.

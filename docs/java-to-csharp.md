@@ -126,6 +126,7 @@ Known to do less, and accepted:
 - `Collectors` methods return single-use stateful `Collector` instances rather than reusable collector definitions.
 - `Collectors.ToMap` returns a `Dictionary`, so it rejects `null` keys (where Java's `HashMap` accepts one).
 - `LongStream.Average` returns `Optional<double>` rather than `OptionalDouble`.
+- `ForkJoinPool` runs submitted tasks on the calling thread rather than a work-stealing pool; `RecursiveAction.InvokeAll` uses `Parallel.Invoke`.
 
 ## Different on purpose
 

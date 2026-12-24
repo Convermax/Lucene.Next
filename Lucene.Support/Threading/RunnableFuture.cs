@@ -12,6 +12,7 @@ public class RunnableFuture<T1> : Future<T1>
 
     public RunnableFuture(Func<T1> arg1) : base()
     {
+        ArgumentNullException.ThrowIfNull(arg1);
         this.callback = arg1;
     }
 
@@ -42,6 +43,7 @@ public class RunnableFuture<T1> : Future<T1>
 
     public T1 Get(int v, TimeUnit sECONDS)
     {
+        ArgumentNullException.ThrowIfNull(sECONDS);
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
         var timeout = sECONDS.ToNanos(v);
         lock (sync)

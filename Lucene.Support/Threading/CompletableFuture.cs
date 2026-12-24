@@ -14,24 +14,34 @@ public class CompletableFuture<T1> : Future<T1>
 
     public static CompletableFuture<JavaVoid> AllOf<T>(params CompletableFuture<T>[] completableFutures)
     {
-        //TODO: this is silly
-        var task = Task.WhenAll(completableFutures.Select(f => f.tcs.Task));
-        var res = new CompletableFuture<JavaVoid>();
-        var resTask = task.ContinueWith(task =>
+        ArgumentNullException.ThrowIfNull(completableFutures);
+        if (completableFutures.Length == 0)
+            return new CompletableFuture<JavaVoid>(new JavaVoid());
+        var tasks = new Task[completableFutures.Length];
+        for (int i = 0; i < completableFutures.Length; i++)
         {
-            if (task.IsCanceled)
-                res.tcs.SetCanceled();
-            else if (task.IsFaulted)
-                res.tcs.SetException(task.Exception.InnerExceptions);
+            ArgumentNullException.ThrowIfNull(completableFutures[i]);
+            tasks[i] = completableFutures[i].tcs.Task;
+        }
+        var task = Task.WhenAll(tasks);
+        var res = new CompletableFuture<JavaVoid>();
+        task.ContinueWith(static (t, state) =>
+        {
+            var target = (CompletableFuture<JavaVoid>)state!;
+            if (t.IsCanceled)
+                target.tcs.TrySetException(new OperationCanceledException());
+            else if (t.IsFaulted)
+                target.tcs.TrySetException(t.Exception!.InnerExceptions[0]);
             else
-                res.tcs.SetResult(new JavaVoid());
-        });
-        //task.Start();
+                target.tcs.TrySetResult(new JavaVoid());
+        }, res, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         return res;
     }
 
     public static CompletableFuture<R> SupplyAsync<R>(Func<R> func, ExecutorService executorService)
     {
+        ArgumentNullException.ThrowIfNull(func);
+        ArgumentNullException.ThrowIfNull(executorService);
         var future = new CompletableFuture<R>();
         try
         {
@@ -49,9 +59,7 @@ public class CompletableFuture<T1> : Future<T1>
 
     public bool Complete(T1 success)
     {
-        var res = this.tcs.Task.IsCompleted;
-        tcs.SetResult(success);
-        return !res;
+        return tcs.TrySetResult(success);
     }
 
     public bool CompleteExceptionally(Exception ex)
@@ -61,11 +69,12 @@ public class CompletableFuture<T1> : Future<T1>
 
     public bool IsCompletedExceptionally()
     {
-        return tcs.Task.IsFaulted;
+        return tcs.Task.IsFaulted || tcs.Task.IsCanceled;
     }
 
     public void Get(long timeout, TimeUnit unit)
     {
+        ArgumentNullException.ThrowIfNull(unit);
         Await(TimeSpan.FromMilliseconds(Math.Clamp(unit.ToMillis(timeout), 0, int.MaxValue)));
     }
 
@@ -111,6 +120,7 @@ public class CompletableFuture<T1> : Future<T1>
 
     public T1 Get(int v, TimeUnit sECONDS)
     {
+        ArgumentNullException.ThrowIfNull(sECONDS);
         return Await(TimeSpan.FromMilliseconds(Math.Clamp(sECONDS.ToMillis(v), 0, int.MaxValue)));
     }
 
