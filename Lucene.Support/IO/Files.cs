@@ -41,14 +41,24 @@ public static class Files
     }
 
     // The JDK lets others delete a file it has open, on Windows too.
-    internal static FileStream OpenStream(FileSystemInfo path, FileMode mode, FileAccess access, FileShare share, int bufferSize = 4096, bool useAsync = false)
+    internal static FileStream OpenStream(FileSystemInfo path, FileMode mode, FileAccess access, FileShare share, int bufferSize = 4096, bool useAsync = false, FileOptions options = FileOptions.None)
     {
-        return WithJavaErrors(path, () => new FileStream(path.FullName, mode, access, share | FileShare.Delete, bufferSize, useAsync));
+        if (useAsync)
+            options |= FileOptions.Asynchronous;
+        return WithJavaErrors(path, () => new FileStream(path.FullName, mode, access, share | FileShare.Delete, bufferSize, options));
     }
 
     internal static FileStream OpenStream(FileSystemInfo path, OpenOption[] options, FileShare share, int bufferSize = 4096, bool useAsync = false)
     {
-        return OpenStream(path, ToMode(options), ToAccess(options), share, bufferSize, useAsync);
+        FileOptions fileOptions = options.Contains(OpenOption.DELETE_ON_CLOSE) ? FileOptions.DeleteOnClose : FileOptions.None;
+        bool appendOnly = options.Contains(OpenOption.APPEND) && !options.Contains(OpenOption.CREATE) && !options.Contains(OpenOption.CREATE_NEW);
+        if (appendOnly)
+        {
+            var fs = OpenStream(path, FileMode.Open, ToAccess(options), share, bufferSize, useAsync, fileOptions);
+            fs.Seek(0, SeekOrigin.End);
+            return fs;
+        }
+        return OpenStream(path, ToMode(options), ToAccess(options), share, bufferSize, useAsync, fileOptions);
     }
 
     public static void Copy(FileSystemInfo source, FileSystemInfo target)
@@ -59,26 +69,17 @@ public static class Files
 
     public static void CreateDirectories(FileSystemInfo path)
     {
-        if (path is DirectoryInfo di)
-            di.Create();
-        else
-            new DirectoryInfo(path.ToAbsolutePath().ToString()).Create();
+        string full = path is DirectoryInfo di ? di.FullName : path.ToAbsolutePath().ToString();
+        if (File.Exists(full))
+            throw new FileAlreadyExistsException($"File already exists {full}");
+        if (Directory.Exists(full))
+            return;
+        WithJavaErrors(path, () => Directory.CreateDirectory(full));
     }
 
     public static void CreateDirectory(FileSystemInfo f)
     {
-        if (f is VirtualFileSystemInfo dfi)
-        {
-            dfi.GetFileSystem().Provider().CreateDirectory(f, Array.Empty<FileAttribute<object>>());
-            return;
-        }
-        if (f.Exists)
-            throw new System.IO.IOException("Directory already exists " + f.FullName);
-
-        if (f is DirectoryInfo di)
-            di.Create();
-        else
-            new DirectoryInfo(f.ToAbsolutePath().ToString()).Create();
+        Provider(f).CreateDirectory(f, Array.Empty<FileAttribute<object>>());
     }
 
     public static FileSystemInfo CreateFile(FileSystemInfo lockFile)
@@ -95,7 +96,8 @@ public static class Files
     public static DirectoryInfo CreateTempDirectory(DirectoryInfo di, string prefix)
     {
         string baseDir = di.ToAbsolutePath().ToString();
-        Directory.CreateDirectory(baseDir);
+        if (!Directory.Exists(baseDir))
+            throw new FileNotFoundException(baseDir);
         for (int i = 0; i < 10000; i++)
         {
             string candidate = Path.Combine(baseDir, $"{prefix}{Guid.NewGuid():N}");
@@ -109,7 +111,7 @@ public static class Files
 
     public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object? prefix, object? suffix)
     {
-        string p = prefix?.ToString() ?? "tmp";
+        string p = prefix?.ToString() ?? "";
         string s = suffix?.ToString() ?? ".tmp";
         for (int i = 0; i < 10000; i++)
         {
@@ -191,7 +193,8 @@ public static class Files
 
     public static TextWriter NewBufferedWriter(FileSystemInfo directoryInfo, Encoding uTF_8)
     {
-        return new StreamWriter(new BufferedStream(NewOutputStream(directoryInfo)), uTF_8);
+        var encoding = uTF_8 is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(uTF_8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        return new StreamWriter(new BufferedStream(NewOutputStream(directoryInfo)), encoding);
     }
 
     public static SeekableByteChannel NewByteChannel(FileSystemInfo file, params OpenOption[] options)
@@ -227,17 +230,24 @@ public static class Files
 
     public static Stream NewInputStream(FileSystemInfo path, params OpenOption[] options)
     {
+        foreach (var opt in options)
+        {
+            if (opt is OpenOption.WRITE or OpenOption.APPEND or OpenOption.CREATE or OpenOption.CREATE_NEW)
+                throw new NotSupportedException($"{opt} not allowed");
+        }
         return Provider(path).NewInputStream(path, options);
     }
 
     public static Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
     {
+        if (options.Contains(OpenOption.READ))
+            throw new ArgumentException("READ not allowed");
         return Provider(directoryInfo).NewOutputStream(directoryInfo, options);
     }
 
     internal static bool IsAlreadyExists(IOException ioe)
     {
-        return OperatingSystem.IsWindows() ? ioe.HResult == unchecked((int)0x80070050) : ioe.HResult == 17;
+        return OperatingSystem.IsWindows() ? ioe.HResult is unchecked((int)0x80070050) or unchecked((int)0x800700B7) : ioe.HResult == 17;
     }
 
     internal static FileAccess ToAccess(OpenOption[] options)
@@ -308,25 +318,45 @@ public static class Files
 
     public static long Size(FileSystemInfo value)
     {
-        return new FileInfo(value.FullName).Length;
+        var fi = new FileInfo(value.FullName);
+        if (fi.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target)
+            return target.Length;
+        return fi.Length;
     }
 
     public static void WalkFileTree<T>(FileSystemInfo location, FileVisitor<T> visitor)
     {
-        // Java does not follow links here, so deleting a tree removes a link and leaves its target alone.
-        if (!IsDirectory(location) || new DirectoryInfo(location.FullName).LinkTarget != null)
+        BasicFileAttributes attrs;
+        try
         {
-            visitor.VisitFile(location, ReadAttributes(location, typeof(BasicFileAttributes)));
+            attrs = ReadAttributes(location, typeof(BasicFileAttributes));
+        }
+        catch (IOException e)
+        {
+            visitor.VisitFileFailed(location, e);
             return;
         }
 
-        visitor.PreVisitDirectory(location, ReadAttributes(location, typeof(BasicFileAttributes)));
+        // Java does not follow links here, so deleting a tree removes a link and leaves its target alone.
+        if (!IsDirectory(location) || new DirectoryInfo(location.FullName).LinkTarget != null)
+        {
+            visitor.VisitFile(location, attrs);
+            return;
+        }
+
+        visitor.PreVisitDirectory(location, attrs);
 
         var entries = new List<FileSystemInfo>();
-        using (var stream = NewDirectoryStream(location))
+        try
         {
+            using var stream = NewDirectoryStream(location);
             foreach (var entry in stream)
                 entries.Add(entry);
+        }
+        catch (IOException e)
+        {
+            visitor.PostVisitDirectory(location, e);
+            return;
         }
 
         foreach (var entry in entries)
@@ -387,14 +417,7 @@ public static class Files
 
     public static void CreateLink(FileSystemInfo lnk, FileSystemInfo target)
     {
-        if (lnk is DirectoryInfo)
-        {
-            File.CreateSymbolicLink(lnk.FullName, target.FullName);
-        }
-        else
-        {
-            Directory.CreateSymbolicLink(lnk.FullName, target.FullName);
-        }
+        Provider(lnk).CreateLink(lnk, target);
     }
 
     public static void CreateHardLink(FileSystemInfo link, FileSystemInfo existing)

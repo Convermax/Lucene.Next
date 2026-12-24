@@ -4,11 +4,13 @@ namespace Lucene.Support;
 
 public class DirectoryStream<T1> : IEnumerable<T1>, IDisposable
 {
-    private List<T1>.Enumerator entries;
+    private List<T1>? entries;
+    private bool iteratorReturned;
+    private bool closed;
 
     public DirectoryStream(List<T1> entries)
     {
-        this.entries = entries.GetEnumerator();
+        this.entries = entries;
     }
 
     public DirectoryStream()
@@ -17,12 +19,16 @@ public class DirectoryStream<T1> : IEnumerable<T1>, IDisposable
 
     public virtual void Dispose()
     {
-        entries.Dispose();
+        closed = true;
+        entries = null;
     }
 
     public virtual IEnumerator<T1> GetEnumerator()
     {
-        return entries;
+        if (closed || iteratorReturned)
+            throw new InvalidOperationException();
+        iteratorReturned = true;
+        return (entries ?? []).GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()

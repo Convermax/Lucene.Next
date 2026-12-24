@@ -3,6 +3,7 @@ namespace Lucene.Support;
 public class FilterOutputStream : Stream
 {
     protected Stream @out;
+    private bool disposed;
 
     public FilterOutputStream(Stream @out) : base()
     {
@@ -26,7 +27,12 @@ public class FilterOutputStream : Stream
 
     protected override void Dispose(bool disposing)
     {
-        @out.Dispose();
+        if (disposing && !disposed)
+        {
+            disposed = true;
+            @out.Flush();
+            @out.Dispose();
+        }
         base.Dispose(disposing);
     }
 

@@ -11,6 +11,8 @@ public class ReadableByteChannel
 
     public int Read(ByteBuffer dst)
     {
+        if (dst.IsReadOnly)
+            throw new ArgumentException("Read-only buffer");
         int requested = dst.Remaining;
         if (requested == 0)
             return 0;

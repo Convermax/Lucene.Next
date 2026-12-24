@@ -13,5 +13,11 @@ public sealed class CRC32 : Checksum
     public override long GetValue() => crc.GetCurrentHashAsUInt32();
     public override void Reset() => crc.Reset();
     public override void Update(int b) => crc.Append([(byte)b]);
-    public override void Update(byte[] buffer, int offset, int length) => crc.Append(buffer.AsSpan(offset, length));
+    public override void Update(byte[] buffer, int offset, int length)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        if (offset < 0 || length < 0 || offset > buffer.Length - length)
+            throw new IndexOutOfRangeException();
+        crc.Append(buffer.AsSpan(offset, length));
+    }
 }

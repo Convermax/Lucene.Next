@@ -6,6 +6,14 @@ public static class FSUtils
     {
         if (di is VirtualFileSystemInfo dfs)
             return dfs.GetFileName();
+        if (di.IsAbsolute())
+        {
+            string full = di.FullName;
+            string? root = Path.GetPathRoot(full);
+            string trimmed = Path.TrimEndingDirectorySeparator(full);
+            if (string.IsNullOrEmpty(trimmed) || (root is not null && string.Equals(trimmed, Path.TrimEndingDirectorySeparator(root), StringComparison.Ordinal)))
+                return null!;
+        }
         return new DirectoryInfo(di.Name);
     }
 
@@ -59,17 +67,26 @@ public static class FSUtils
         if (di is VirtualFileSystemInfo dfs)
             return dfs.IsAbsolute();
 
-        return di.ToString() == di.FullName;
+        return Path.IsPathFullyQualified(di.ToString());
     }
 
     public static FileSystemInfo Normalize(this FileSystemInfo di)
     {
-        return new DirectoryInfo(di.ToUri().LocalPath);
+        if (di is VirtualFileSystemInfo dfs)
+            return dfs.Normalize();
+        return new DirectoryInfo(Path.GetFullPath(di.FullName));
     }
 
     public static FileSystemInfo Relativize(this FileSystemInfo di, FileSystemInfo other)
     {
-        return new DirectoryInfo(Path.GetRelativePath(di.FullName, di.FullName));
+        if (di is VirtualFileSystemInfo dfs)
+            return dfs.Relativize(other);
+        string from = Path.GetFullPath(di.FullName);
+        string to = Path.GetFullPath(other.FullName);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!string.Equals(Path.GetPathRoot(from), Path.GetPathRoot(to), comparison))
+            throw new ArgumentException("'other' has different root");
+        return new DirectoryInfo(Path.GetRelativePath(from, to));
     }
 
     public static int CompareTo(this FileSystemInfo di, FileSystemInfo other)
@@ -108,7 +125,19 @@ public static class FSUtils
     {
         if (di is VirtualFileSystemInfo dfs)
             return dfs.ToUri();
-        return new Uri(new Uri("file://"), di.FullName);
+        string full = Path.GetFullPath(di.FullName).Replace('\\', '/');
+        if (!full.StartsWith('/'))
+            full = "/" + full;
+        var parts = full.Split('/');
+        for (int i = 0; i < parts.Length; i++)
+        {
+            if (parts[i].Length == 0)
+                continue;
+            if (OperatingSystem.IsWindows() && i == 1 && parts[i].Length == 2 && parts[i][1] == ':')
+                continue;
+            parts[i] = Uri.EscapeDataString(parts[i]);
+        }
+        return new Uri("file://" + string.Join('/', parts));
     }
 
     public static bool EndsWith(this FileSystemInfo di, FileSystemInfo other)
@@ -145,10 +174,12 @@ public static class FSUtils
     {
         if (di is VirtualFileSystemInfo dfs)
             return dfs.ResolveSibling(other);
+        if (other.IsAbsolute())
+            return other;
         var parent = di.GetParent();
         if (parent is null)
             return other;
-        return parent.Resolve(other.Name);
+        return parent.Resolve(other.ToString());
     }
 
     public static int GetNameCount(this FileSystemInfo di)

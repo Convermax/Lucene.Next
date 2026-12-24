@@ -25,6 +25,7 @@ public class Inflater
 
     public void End()
     {
+        closed = true;
     }
     #region Constants/Readonly
 
@@ -133,6 +134,7 @@ public class Inflater
     /// footer.
     /// </summary>
     private bool noHeader;
+    private bool closed;
 
     private readonly StreamManipulator input;
     private OutputWindow outputWindow;
@@ -432,6 +434,10 @@ public class Inflater
             // What java.util.zip.Inflater throws for damaged data.
             throw new DataFormatException(e.Message, e);
         }
+        catch (InvalidOperationException e)
+        {
+            throw new DataFormatException(e.Message, e);
+        }
     }
 
     private bool DecodeCore()
@@ -596,6 +602,11 @@ public class Inflater
     /// </exception>
     public void SetDictionary(byte[] buffer, int index, int count)
     {
+        if (closed)
+        {
+            throw new NullReferenceException("Inflater has been closed");
+        }
+
         if (buffer == null)
         {
             throw new ArgumentNullException(nameof(buffer));
@@ -611,11 +622,21 @@ public class Inflater
             throw new ArgumentOutOfRangeException(nameof(count));
         }
 
+        if (index > buffer.Length - count)
+        {
+            throw new IndexOutOfRangeException();
+        }
+
+        if (!noHeader && !IsNeedingDictionary)
+        {
+            throw new ArgumentException("Dictionary not needed");
+        }
+
         adler?.Update(new ArraySegment<byte>(buffer, index, count));
 
         if (adler != null && (int)adler.Value != readAdler)
         {
-            throw new SharpZipBaseException("Wrong adler checksum");
+            throw new ArgumentException("Wrong adler checksum");
         }
         adler?.Reset();
         outputWindow.CopyDict(buffer, index, count);
@@ -680,6 +701,11 @@ public class Inflater
     /// </exception>
     public int Inflate(byte[] buffer)
     {
+        if (closed)
+        {
+            throw new NullReferenceException("Inflater has been closed");
+        }
+
         if (buffer == null)
         {
             throw new ArgumentNullException(nameof(buffer));
@@ -717,6 +743,11 @@ public class Inflater
     /// </exception>
     public int Inflate(byte[] buffer, int offset, int count)
     {
+        if (closed)
+        {
+            throw new NullReferenceException("Inflater has been closed");
+        }
+
         if (buffer == null)
         {
             throw new ArgumentNullException(nameof(buffer));

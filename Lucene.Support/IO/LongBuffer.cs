@@ -1,71 +1,140 @@
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 
 namespace Lucene.Support;
 
-public class LongBuffer(ByteBuffer buffer)
+public class LongBuffer
 {
-    private readonly ByteBuffer buffer = buffer;
+    private readonly ByteBuffer? buffer;
+    private readonly long[]? backingArray;
+    private int arrayPos;
+    private readonly int arrayLimit;
+
+    public LongBuffer(ByteBuffer buffer)
+    {
+        this.buffer = buffer;
+    }
+
+    private LongBuffer(long[] backingArray)
+    {
+        this.backingArray = backingArray;
+        arrayLimit = backingArray.Length;
+    }
+
+    private int LimitInLongs => backingArray is not null ? arrayLimit : buffer!.Limit / sizeof(long);
+
     public int Position
     {
-        get { return buffer.Position / sizeof(long); }
-        set { buffer.Position = value * sizeof(long); }
+        get { return backingArray is not null ? arrayPos : buffer!.Position / sizeof(long); }
+        set
+        {
+            if ((uint)value > (uint)LimitInLongs)
+                throw new ArgumentException();
+            if (backingArray is not null)
+                arrayPos = value;
+            else
+                buffer!.Position = value * sizeof(long);
+        }
     }
 
     public int Remaining
     {
-        get { return buffer.Remaining / sizeof(long); }
+        get { return backingArray is not null ? arrayLimit - arrayPos : buffer!.Remaining / sizeof(long); }
+    }
+
+    private long GetAt(int index)
+    {
+        return backingArray is not null
+            ? backingArray[arrayPos + index]
+            : buffer!.GetLong(buffer.Position + index * sizeof(long));
     }
 
     public void Get(long[] destination, int offset, int length)
     {
-        if (buffer.Order == ByteOrder.LittleEndian)
-        {
-            buffer.Get(destination, offset, length, sizeof(long));
-            return;
-        }
+        ArgumentNullException.ThrowIfNull(destination);
+        if (offset < 0 || length < 0 || offset > destination.Length - length)
+            throw new IndexOutOfRangeException();
         if (length > Remaining)
             throw new BufferUnderflowException();
-        var span = buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position);
-        for (int i = 0; i < length; i++)
+        if (length == 0)
+            return;
+
+        if (backingArray is not null)
         {
-            destination[offset + i] = BinaryPrimitives.ReadInt64BigEndian(span.Slice(i * sizeof(long), sizeof(long)));
+            Array.Copy(backingArray, arrayPos, destination, offset, length);
+            arrayPos += length;
+            return;
+        }
+
+        if (buffer!.Order == ByteOrder.LittleEndian)
+        {
+            System.Buffer.BlockCopy(buffer.Array, buffer.ArrayOffset + buffer.Position, destination, offset * sizeof(long), length * sizeof(long));
+        }
+        else
+        {
+            var span = buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position);
+            for (int i = 0; i < length; i++)
+                destination[offset + i] = BinaryPrimitives.ReadInt64BigEndian(span.Slice(i * sizeof(long), sizeof(long)));
         }
         buffer.Position += length * sizeof(long);
     }
 
     public void Put(long[] src)
     {
-        if (buffer.Order == ByteOrder.LittleEndian)
+        ArgumentNullException.ThrowIfNull(src);
+        if (backingArray is not null)
         {
-            buffer.Put(src, 0, src.Length, sizeof(long));
+            if (src.Length > Remaining)
+                throw new BufferOverflowException();
+            Array.Copy(src, 0, backingArray, arrayPos, src.Length);
+            arrayPos += src.Length;
             return;
         }
-        if (buffer.IsReadOnly)
+
+        if (buffer!.IsReadOnly)
             throw new NotSupportedException();
         if (src.Length > Remaining)
             throw new BufferOverflowException();
-        var span = buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position);
-        for (int i = 0; i < src.Length; i++)
+        if (src.Length == 0)
+            return;
+
+        if (buffer.Order == ByteOrder.LittleEndian)
         {
-            BinaryPrimitives.WriteInt64BigEndian(span.Slice(i * sizeof(long), sizeof(long)), src[i]);
+            MemoryMarshal.AsBytes(src.AsSpan()).CopyTo(buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position, src.Length * sizeof(long)));
+        }
+        else
+        {
+            var span = buffer.Array.AsSpan(buffer.ArrayOffset + buffer.Position);
+            for (int i = 0; i < src.Length; i++)
+                BinaryPrimitives.WriteInt64BigEndian(span.Slice(i * sizeof(long), sizeof(long)), src[i]);
         }
         buffer.Position += src.Length * sizeof(long);
     }
 
     public void Put(int bOffset, long[] src, int offset, int length)
     {
-        if (buffer.IsReadOnly)
+        ArgumentNullException.ThrowIfNull(src);
+        if (buffer is not null && buffer.IsReadOnly)
             throw new NotSupportedException();
-        var target = buffer.Array.AsSpan(buffer.ArrayOffset, buffer.Limit / sizeof(long) * sizeof(long));
+        if (offset < 0 || length < 0 || offset > src.Length - length || bOffset < 0 || length > LimitInLongs - bOffset)
+            throw new IndexOutOfRangeException();
+        if (length == 0)
+            return;
+
+        if (backingArray is not null)
+        {
+            Array.Copy(src, offset, backingArray, bOffset, length);
+            return;
+        }
+
+        var target = buffer!.Array.AsSpan(buffer.ArrayOffset, buffer.Limit / sizeof(long) * sizeof(long));
         if (buffer.Order == ByteOrder.LittleEndian)
         {
-            System.Runtime.InteropServices.MemoryMarshal.AsBytes(src.AsSpan(offset, length)).CopyTo(target.Slice(bOffset * sizeof(long), length * sizeof(long)));
+            MemoryMarshal.AsBytes(src.AsSpan(offset, length)).CopyTo(target.Slice(bOffset * sizeof(long), length * sizeof(long)));
             return;
         }
         for (int i = 0; i < length; i++)
-        {
             BinaryPrimitives.WriteInt64BigEndian(target.Slice((bOffset + i) * sizeof(long), sizeof(long)), src[offset + i]);
-        }
     }
 
     public override bool Equals(object? obj)
@@ -77,11 +146,9 @@ public class LongBuffer(ByteBuffer buffer)
         int remaining = Remaining;
         if (remaining != other.Remaining)
             return false;
-        int p1 = buffer.Position;
-        int p2 = other.buffer.Position;
         for (int i = 0; i < remaining; i++)
         {
-            if (buffer.GetLong(p1 + i * sizeof(long)) != other.buffer.GetLong(p2 + i * sizeof(long)))
+            if (GetAt(i) != other.GetAt(i))
                 return false;
         }
         return true;
@@ -90,20 +157,14 @@ public class LongBuffer(ByteBuffer buffer)
     public override int GetHashCode()
     {
         int h = 1;
-        int remaining = Remaining;
-        int pos = buffer.Position;
-        for (int i = 0; i < remaining; i++)
-        {
-            h = unchecked(31 * h + (int)buffer.GetLong(pos + i * sizeof(long)));
-        }
+        for (int i = Remaining - 1; i >= 0; i--)
+            h = unchecked(31 * h + (int)GetAt(i));
         return h;
     }
-    //this used only in unit tests so we dont care about about perf/gc
+
     public static LongBuffer Wrap(long[] src)
     {
-        int newLen = src.Length * sizeof(long);
-        byte[] arr = new byte[newLen];
-        System.Buffer.BlockCopy(src, 0, arr, 0, newLen);
-        return new LongBuffer(ByteBuffer.Wrap(arr)) { buffer = { Order = ByteOrder.LittleEndian } };
+        ArgumentNullException.ThrowIfNull(src);
+        return new LongBuffer(src);
     }
 }

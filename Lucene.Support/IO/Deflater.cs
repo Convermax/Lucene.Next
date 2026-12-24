@@ -16,6 +16,8 @@ public class Deflater
 
     public void End()
     {
+        closed = true;
+        state = CLOSED_STATE;
     }
     #region Deflater Documentation
 
@@ -186,7 +188,7 @@ public class Deflater
         }
         else if (level < NO_COMPRESSION || level > BEST_COMPRESSION)
         {
-            throw new ArgumentOutOfRangeException(nameof(level));
+            throw new ArgumentException("Invalid compression level", nameof(level));
         }
 
         pending = new DeflaterPending();
@@ -357,7 +359,7 @@ public class Deflater
         }
         else if (level < NO_COMPRESSION || level > BEST_COMPRESSION)
         {
-            throw new ArgumentOutOfRangeException(nameof(level));
+            throw new ArgumentException("Invalid compression level", nameof(level));
         }
 
         if (this.level != level)
@@ -431,9 +433,9 @@ public class Deflater
     {
         int origLength = length;
 
-        if (state == CLOSED_STATE)
+        if (closed || state == CLOSED_STATE)
         {
-            throw new InvalidOperationException("Deflater closed");
+            throw new NullReferenceException("Deflater has been closed");
         }
 
         if (state < BUSY_STATE)
@@ -561,10 +563,19 @@ public class Deflater
     /// </exception>
     public void SetDictionary(byte[] dictionary, int index, int count)
     {
+        ArgumentNullException.ThrowIfNull(dictionary);
+        if (index < 0 || count < 0 || index > dictionary.Length - count)
+            throw new IndexOutOfRangeException();
+        if (closed)
+            throw new NullReferenceException("Deflater has been closed");
+        if (state == INIT_STATE)
+            state = SETDICT_STATE;
         engine.SetDictionary(dictionary, index, count);
     }
 
     #region Instance Fields
+
+    private bool closed;
 
     /// <summary>
     /// Compression level.

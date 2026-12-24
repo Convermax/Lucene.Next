@@ -10,6 +10,7 @@ public class FileLock : IDisposable
     }
 
     private bool released;
+    internal Func<bool>? ChannelOpen;
 
     public void Dispose()
     {
@@ -18,7 +19,7 @@ public class FileLock : IDisposable
 
     public bool IsValid()
     {
-        return !released;
+        return !released && (ChannelOpen?.Invoke() ?? true);
     }
 
     public void Release()

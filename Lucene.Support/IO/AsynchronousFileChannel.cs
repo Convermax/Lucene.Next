@@ -53,7 +53,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         stream.Dispose();
     }
 
-    public override void Force(bool metaData) => stream.Flush(true);
+    public override void Force(bool metaData) => RandomAccess.FlushToDisk(stream.SafeFileHandle);
 
     public override bool IsOpen() => open;
 
@@ -79,6 +79,10 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
 
     public override AsynchronousFileChannel Truncate(long size)
     {
+        if (size < 0)
+            throw new ArgumentException("Negative size");
+        if (!stream.CanWrite)
+            throw new InvalidOperationException("Channel is not writable");
         if (size < stream.Length)
             stream.SetLength(size);
         return this;
@@ -86,8 +90,17 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
 
     public override FileLock TryLock(long position, long size, bool shared)
     {
-        stream.Lock(position, size);
-        return new FileLock(() => stream.Unlock(position, size));
+        if (shared)
+            throw new NotSupportedException("shared file locks");
+        try
+        {
+            stream.Lock(position, size);
+        }
+        catch (IOException e) when (OperatingSystem.IsWindows() ? e.HResult == unchecked((int)0x80070021) : e.HResult is 11 or 13 or 35)
+        {
+            return null!;
+        }
+        return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open };
     }
 
     public override void Write<A>(ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)

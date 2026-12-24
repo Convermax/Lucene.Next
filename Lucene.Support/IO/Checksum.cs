@@ -13,7 +13,9 @@ public abstract class Checksum
 
     public void Update(ByteBuffer bb)
     {
-        Update(bb.Array, bb.Position + bb.ArrayOffset, bb.Remaining);
+        int remaining = bb.Remaining;
+        Update(bb.Array, bb.Position + bb.ArrayOffset, remaining);
+        bb.Position += remaining;
     }
 
     public abstract void Update(int b);

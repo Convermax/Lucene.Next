@@ -44,8 +44,12 @@ internal sealed class FileStreamSeekableByteChannel : SeekableByteChannel
 
     public override int Read(ByteBuffer dst)
     {
+        if (dst.IsReadOnly)
+            throw new ArgumentException("Read-only buffer");
+        if (dst.Remaining == 0)
+            return 0;
         int read = stream.Read(dst.Array, dst.ArrayOffset + dst.Position, dst.Remaining);
-        if (read == 0 && dst.Remaining > 0)
+        if (read == 0)
             return -1;
         dst.Position += read;
         return read;
@@ -53,6 +57,10 @@ internal sealed class FileStreamSeekableByteChannel : SeekableByteChannel
 
     public override SeekableByteChannel Truncate(long size)
     {
+        if (size < 0)
+            throw new ArgumentException("Negative size");
+        if (!stream.CanWrite)
+            throw new InvalidOperationException("Channel is not writable");
         if (size < stream.Length)
             stream.SetLength(size);
         if (stream.Position > size)

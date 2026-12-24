@@ -5,6 +5,7 @@ public class JavaBufferedStream : Stream
     private Stream @out;
     protected volatile byte[] buf;
     protected int count = 0;
+    private bool disposed;
 
     public override bool CanRead => false;
 
@@ -24,8 +25,12 @@ public class JavaBufferedStream : Stream
 
     public virtual void Write(int b)
     {
-        var bytes = new byte[] { (byte)(uint)b };
-        this.Write(bytes, 0, bytes.Length);
+        if (count >= buf.Length)
+        {
+            @out.Write(buf, 0, count);
+            count = 0;
+        }
+        buf[count++] = (byte)b;
     }
 
     public override void Flush()
@@ -76,15 +81,20 @@ public class JavaBufferedStream : Stream
 
     public override void Write(byte[] buffer, int offset, int count)
     {
-        if (count + this.count >= buf.Length)
+        if (count >= buf.Length)
+        {
+            if (this.count > 0)
+            {
+                @out.Write(this.buf, 0, this.count);
+                this.count = 0;
+            }
+            @out.Write(buffer, offset, count);
+            return;
+        }
+        if (count > buf.Length - this.count)
         {
             @out.Write(this.buf, 0, this.count);
             this.count = 0;
-        }
-        if (count > buf.Length)
-        {
-            @out.Write(buffer, offset, count);
-            return;
         }
         Array.Copy(buffer, offset, this.buf, this.count, count);
         this.count += count;
@@ -92,7 +102,16 @@ public class JavaBufferedStream : Stream
 
     protected override void Dispose(bool disposing)
     {
-        @out.Dispose();
+        if (disposing && !disposed)
+        {
+            disposed = true;
+            if (count > 0)
+            {
+                @out.Write(buf, 0, count);
+                count = 0;
+            }
+            @out.Dispose();
+        }
         base.Dispose(disposing);
     }
 }

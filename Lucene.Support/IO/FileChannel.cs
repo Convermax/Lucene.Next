@@ -80,6 +80,7 @@ public abstract class FileChannel : IDisposable
 internal class FileChannelImpl : FileChannel
 {
     private FileStream stream;
+    private bool open = true;
 
     public FileChannelImpl(FileStream stream)
     {
@@ -119,10 +120,16 @@ internal class FileChannelImpl : FileChannel
 
     public override int Read(ByteBuffer b, long pos)
     {
+        if (b.IsReadOnly)
+            throw new ArgumentException("Read-only buffer");
+        if (pos < 0)
+            throw new ArgumentException("Negative position");
+        if (b.Remaining == 0)
+            return 0;
         // Java's positional read leaves the channel position alone, so index inputs that share one
         // channel can read concurrently, and it returns -1 at end of file.
         var result = RandomAccess.Read(stream.SafeFileHandle, b.Array.AsSpan(b.ArrayOffset + b.Position, b.Remaining), pos);
-        if (result == 0 && b.Remaining > 0)
+        if (result == 0)
         {
             return -1;
         }
@@ -138,8 +145,12 @@ internal class FileChannelImpl : FileChannel
 
     public override int Read(ByteBuffer dst)
     {
+        if (dst.IsReadOnly)
+            throw new ArgumentException("Read-only buffer");
+        if (dst.Remaining == 0)
+            return 0;
         int read = stream.Read(dst.Array, dst.ArrayOffset + dst.Position, dst.Remaining);
-        if (read == 0 && dst.Remaining > 0)
+        if (read == 0)
             return -1;
         dst.Position += read;
         return read;
@@ -157,6 +168,10 @@ internal class FileChannelImpl : FileChannel
 
     public override FileChannel Truncate(long size)
     {
+        if (size < 0)
+            throw new ArgumentException("Negative size");
+        if (!stream.CanWrite)
+            throw new InvalidOperationException("Channel is not writable");
         if (size < stream.Length)
             stream.SetLength(size);
         if (stream.Position > size)
@@ -176,7 +191,7 @@ internal class FileChannelImpl : FileChannel
         {
             return null;
         }
-        return new FileLock(() => stream.Unlock(position, size));
+        return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open };
     }
 
     // Windows reports ERROR_LOCK_VIOLATION, Unix the errno EAGAIN or EACCES.
@@ -200,16 +215,27 @@ internal class FileChannelImpl : FileChannel
 
     public override int Write(ByteBuffer src, long position)
     {
-        throw new NotImplementedException();
+        if (position < 0)
+            throw new ArgumentException("Negative position");
+        if (!stream.CanWrite)
+            throw new InvalidOperationException("Channel is not writable");
+        int remaining = src.Remaining;
+        if (remaining == 0)
+            return 0;
+        RandomAccess.Write(stream.SafeFileHandle, src.Array.AsSpan(src.ArrayOffset + src.Position, remaining), position);
+        src.Position += remaining;
+        return remaining;
     }
 
     protected override void ImplCloseChannel()
     {
+        open = false;
         stream.Dispose();
     }
 
     public override void Dispose()
     {
+        open = false;
         stream.Dispose();
     }
 

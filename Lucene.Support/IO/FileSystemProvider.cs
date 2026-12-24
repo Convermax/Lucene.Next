@@ -12,14 +12,35 @@ public class FileSystemProvider
 
     public virtual void Copy(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2, CopyOption[] options)
     {
-        Files.WithJavaErrors(directoryInfo2, () => File.Copy(directoryInfo1.FullName, directoryInfo2.FullName, overwrite: false));
+        bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING });
+        Files.WithJavaErrors(directoryInfo2, () =>
+        {
+            if (Directory.Exists(directoryInfo1.FullName))
+            {
+                if (File.Exists(directoryInfo2.FullName) || Directory.Exists(directoryInfo2.FullName))
+                {
+                    if (!overwrite)
+                        throw new FileAlreadyExistsException($"File already exists {directoryInfo2.FullName}");
+                    if (Directory.Exists(directoryInfo2.FullName))
+                        return;
+                    File.Delete(directoryInfo2.FullName);
+                }
+                Directory.CreateDirectory(directoryInfo2.FullName);
+                return;
+            }
+            File.Copy(directoryInfo1.FullName, directoryInfo2.FullName, overwrite);
+        });
     }
 
     public virtual void CreateDirectory(FileSystemInfo directoryInfo, FileAttribute<object>[] attrs)
     {
-        if (Directory.Exists(directoryInfo.FullName) || File.Exists(directoryInfo.FullName))
-            throw new IOException("Directory already exists " + directoryInfo.FullName);
-        Files.WithJavaErrors(directoryInfo, () => Directory.CreateDirectory(directoryInfo.FullName));
+        string full = directoryInfo.FullName;
+        if (Directory.Exists(full) || File.Exists(full))
+            throw new FileAlreadyExistsException($"File already exists {full}");
+        string? parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(full));
+        if (parent is not null && !Directory.Exists(parent))
+            throw new FileNotFoundException(parent);
+        Files.WithJavaErrors(directoryInfo, () => Directory.CreateDirectory(full));
     }
 
     public virtual void CreateLink(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2)
@@ -40,14 +61,15 @@ public class FileSystemProvider
 
     public virtual bool DeleteIfExists(FileSystemInfo directoryInfo)
     {
-        if (File.Exists(directoryInfo.FullName))
+        string full = directoryInfo.FullName;
+        if (File.Exists(full) || new FileInfo(full).LinkTarget is not null)
         {
-            Files.WithJavaErrors(directoryInfo, () => File.Delete(directoryInfo.FullName));
+            Files.WithJavaErrors(directoryInfo, () => File.Delete(full));
             return true;
         }
-        if (Directory.Exists(directoryInfo.FullName))
+        if (Directory.Exists(full) || new DirectoryInfo(full).LinkTarget is not null)
         {
-            Files.WithJavaErrors(directoryInfo, () => Directory.Delete(directoryInfo.FullName));
+            Files.WithJavaErrors(directoryInfo, () => Directory.Delete(full));
             return true;
         }
         return false;
@@ -86,7 +108,24 @@ public class FileSystemProvider
     {
         // The JDK replaces an existing target on an atomic move too, on Windows and on Unix.
         bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING or StandardCopyOption.ATOMIC_MOVE });
-        Files.WithJavaErrors(directoryInfo2, () => File.Move(directoryInfo1.FullName, directoryInfo2.FullName, overwrite));
+        Files.WithJavaErrors(directoryInfo2, () =>
+        {
+            if (Directory.Exists(directoryInfo1.FullName))
+            {
+                if (File.Exists(directoryInfo2.FullName) || Directory.Exists(directoryInfo2.FullName))
+                {
+                    if (!overwrite)
+                        throw new FileAlreadyExistsException($"File already exists {directoryInfo2.FullName}");
+                    if (Directory.Exists(directoryInfo2.FullName))
+                        Directory.Delete(directoryInfo2.FullName);
+                    else
+                        File.Delete(directoryInfo2.FullName);
+                }
+                Directory.Move(directoryInfo1.FullName, directoryInfo2.FullName);
+                return;
+            }
+            File.Move(directoryInfo1.FullName, directoryInfo2.FullName, overwrite);
+        });
     }
 
     public virtual AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo directoryInfo, HashSet<OpenOption> options, ExecutorService? executor, FileAttribute<object>[] attrs)

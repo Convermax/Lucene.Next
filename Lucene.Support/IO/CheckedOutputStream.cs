@@ -43,13 +43,14 @@ public class CheckedOutputStream : Stream
 
     public override void Write(byte[] buffer, int offset, int count)
     {
-        crc.Update(buffer, offset, count);
         @out.Write(buffer, offset, count);
+        crc.Update(buffer, offset, count);
     }
 
     protected override void Dispose(bool disposing)
     {
-        @out.Dispose();
+        if (disposing)
+            @out.Dispose();
         base.Dispose(disposing);
     }
 }
