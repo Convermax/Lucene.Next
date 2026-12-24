@@ -83,6 +83,29 @@ internal static class Group3BuffersFiles
         long putLongLe = MeasureBb(ByteOrder.LittleEndian, b => { b.Position = 0; for (int o = 0; o < 512; o++) b.PutLong(o); });
         long putLongBe = MeasureBb(ByteOrder.BigEndian, b => { b.Position = 0; for (int o = 0; o < 512; o++) b.PutLong(o); });
 
+        byte[] bulkDst = new byte[4096];
+        for (int i = 0; i < 200; i++)
+        {
+            bb.Position = 0;
+            bb.Get(bulkDst, 0, bulkDst.Length);
+        }
+        sw.Restart();
+        for (int i = 0; i < 200_000; i++)
+        {
+            bb.Position = 0;
+            bb.Get(bulkDst, 0, bulkDst.Length);
+        }
+        long getBulkRelMs = sw.ElapsedMilliseconds;
+        sink ^= bulkDst[0];
+
+        for (int i = 0; i < 200; i++)
+            bb.Get(0, bulkDst, 0, bulkDst.Length);
+        sw.Restart();
+        for (int i = 0; i < 200_000; i++)
+            bb.Get(0, bulkDst, 0, bulkDst.Length);
+        long getBulkAbsMs = sw.ElapsedMilliseconds;
+        sink ^= bulkDst[1];
+
         long[] ldst = new long[512];
         int[] idst = new int[1024];
         float[] fdst = new float[1024];
@@ -94,7 +117,7 @@ internal static class Group3BuffersFiles
         long viewFloatBe = MeasureBb(ByteOrder.BigEndian, b => { b.Position = 0; b.AsFloatBuffer().Get(fdst, 0, 1024); });
 
         Console.WriteLine($"CRC32: bulk64k={crcBulkMs}ms byte={crcByteMs}ms bb={crcBbMs}ms (sink={crcSink})");
-        Console.WriteLine($"ByteBuffer: getIntLE={getIntLe}ms getIntBE={getIntBe}ms getLongLE={getLongLe}ms getLongBE={getLongBe}ms putIntLE={putIntLe}ms putIntBE={putIntBe}ms putLongLE={putLongLe}ms putLongBE={putLongBe}ms");
+        Console.WriteLine($"ByteBuffer: getIntLE={getIntLe}ms getIntBE={getIntBe}ms getLongLE={getLongLe}ms getLongBE={getLongBe}ms putIntLE={putIntLe}ms putIntBE={putIntBe}ms putLongLE={putLongLe}ms putLongBE={putLongBe}ms getBulkRel={getBulkRelMs}ms getBulkAbs={getBulkAbsMs}ms");
         Console.WriteLine($"Views: longLE={viewLongLe}ms longBE={viewLongBe}ms intLE={viewIntLe}ms intBE={viewIntBe}ms floatLE={viewFloatLe}ms floatBE={viewFloatBe}ms (sink={sink ^ ldst[0] ^ idst[0]})");
     }
 
@@ -134,9 +157,11 @@ internal static class Group3BuffersFiles
         @out.Line("wrapSlice.arrOff", w2.ArrayOffset);
         @out.Count(5);
 
-        // ByteBuffer.cs owned by lead: Wrap bounds throw ArgumentException instead of IOOBE, Allocate(-1) throws AOORE instead of IAE,
-        // AsReadOnlyBuffer().HasArray is true, self-put bb.Put(bb) succeeds, GetHashCode uses randomized System.HashCode,
-        // and get/put bounds/bad-index checks throw AOORE/BUE/IAE instead of IOOBE.
+        @out.Line("wrap.badOff", @out.Catch(() => ByteBuffer.Wrap(raw, -1, 1)));
+        @out.Line("wrap.badLen", @out.Catch(() => ByteBuffer.Wrap(raw, 0, -1)));
+        @out.Line("wrap.overflow", @out.Catch(() => ByteBuffer.Wrap(raw, 30, 5)));
+        @out.Line("wrap.null", @out.Catch(() => ByteBuffer.Wrap(null!, 0, 0)));
+        @out.Line("alloc.neg", @out.Catch(() => ByteBuffer.Allocate(-1)));
         ByteBuffer a0 = ByteBuffer.Allocate(16);
         byte[] zeros = new byte[16];
         a0.Get(zeros);
@@ -176,7 +201,7 @@ internal static class Group3BuffersFiles
         ByteBuffer ro = b.AsReadOnlyBuffer();
         @out.Line("ro.order", FmtOrder(ro.Order));
         @out.Line("ro.isRo", ro.IsReadOnly);
-        // ByteBuffer.cs owned by lead: ro.HasArray is true (public readonly bool HasArray = true)
+        @out.Line("ro.hasArr", ro.HasArray);
         @out.Line("ro.putByte", @out.Catch(() => ro.Put((byte)5)));
         @out.Line("ro.putInt", @out.Catch(() => ro.PutInt(5)));
         @out.Line("ro.putShort", @out.Catch(() => ro.PutShort((short)5)));
@@ -190,7 +215,7 @@ internal static class Group3BuffersFiles
         b.Put((byte)10).Put((byte)20).Put((byte)30).Put((byte)40);
         b.Position = 1;
         b.Limit = 3;
-        // ByteBuffer.cs owned by lead: self-put b.Put(b) succeeds instead of throwing IAE
+        @out.Line("put.self", @out.Catch(() => b.Put(b)));
 
         ByteBuffer e1 = ByteBuffer.Wrap(new byte[] { 9, 1, 2, 3, 8 });
         ByteBuffer e2 = ByteBuffer.Wrap(new byte[] { 1, 2, 3 });
@@ -198,7 +223,8 @@ internal static class Group3BuffersFiles
         e1.Limit = 4;
         @out.Line("eq.slice", e1.Equals(e2));
         @out.Line("hash.slice", e1.GetHashCode() == e2.GetHashCode());
-        // ByteBuffer.cs owned by lead: GetHashCode uses randomized System.HashCode (Java returns 32737)
+        @out.Line("hash.123", e2.GetHashCode());
+        @out.Line("hash.ff12", ByteBuffer.Wrap(new byte[] { 0xFF, 1, 2 }).GetHashCode());
         @out.Count(2);
 
         ByteBuffer edge = ByteBuffer.Allocate(16);
@@ -208,7 +234,22 @@ internal static class Group3BuffersFiles
         @out.Line("getLong.underflow", @out.Catch(() => edge.GetLong()));
         byte[] tmp = new byte[4];
         @out.Line("getArr.underflow", @out.Catch(() => edge.Get(tmp, 0, 2)));
+        @out.Line("getArr.destOob", @out.Catch(() => edge.Get(tmp, 3, 2)));
+        @out.Line("getArr.negOff", @out.Catch(() => edge.Get(tmp, -1, 1)));
+        @out.Line("getArr.negLen", @out.Catch(() => edge.Get(tmp, 0, -1)));
+        @out.Line("getIdxArr.negIdx", @out.Catch(() => edge.Get(-1, tmp, 0, 1)));
+        @out.Line("getIdxArr.negLen", @out.Catch(() => edge.Get(0, tmp, 0, -1)));
+        @out.Line("getIdxArr.destOob", @out.Catch(() => edge.Get(0, tmp, 3, 2)));
         @out.Line("putArr.overflow", @out.Catch(() => edge.Put(tmp, 0, 2)));
+        @out.Line("putArr.negLen", @out.Catch(() => edge.Put(tmp, 0, -1)));
+        @out.Line("putArr.srcOob", @out.Catch(() => edge.Put(tmp, 3, 2)));
+        // Documented in docs/java-to-csharp.md: ByteBuffer.Get(int) throws ArgumentOutOfRangeException (caught by ByteBuffersDataInput.ReadByte)
+        @out.Line("getIdx.negThrew", @out.Catch(() => edge.Get(-1)) != "OK");
+        @out.Line("getIdx.limThrew", @out.Catch(() => edge.Get(16)) != "OK");
+        @out.Line("getIntIdx.neg", @out.Catch(() => edge.GetInt(-1)));
+        @out.Line("getIntIdx.lim", @out.Catch(() => edge.GetInt(16)));
+        @out.Line("putShortIdx.neg", @out.Catch(() => edge.PutShort(-1, (short)1)));
+        @out.Line("putShortIdx.lim", @out.Catch(() => edge.PutShort(16, (short)1)));
         edge.Limit = 16;
         edge.Position = 15;
         @out.Line("putInt.overflow", @out.Catch(() => edge.PutInt(42)));

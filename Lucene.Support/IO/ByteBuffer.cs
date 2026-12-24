@@ -35,6 +35,7 @@ public class ByteBuffer : IDisposable
             throw new ArgumentOutOfRangeException(nameof(bytesLimit));
 
         IsReadOnly = isReadOnly;
+        HasArray = !isReadOnly;
         Array = bytes;
         ArrayOffset = bytesOffset;
         Capacity = bytesLimit;
@@ -50,9 +51,11 @@ public class ByteBuffer : IDisposable
 
     public override int GetHashCode()
     {
-        var hash = new HashCode();
-        hash.AddBytes(Rest);
-        return hash.ToHashCode();
+        int h = 1;
+        int p = position;
+        for (int i = limit - 1; i >= p; i--)
+            h = unchecked(31 * h + (sbyte)Array[ArrayOffset + i]);
+        return h;
     }
 
     public int Remaining
@@ -103,10 +106,12 @@ public class ByteBuffer : IDisposable
         }
     }
 
-    public readonly bool HasArray = true;
+    public readonly bool HasArray;
 
     public static ByteBuffer Allocate(int byteSize)
     {
+        if (byteSize < 0)
+            throw new ArgumentException("capacity < 0: " + byteSize);
         return new ByteBuffer(pool.Rent(byteSize), byteSize, true);
     }
 
@@ -117,10 +122,13 @@ public class ByteBuffer : IDisposable
 
     public static ByteBuffer Wrap(byte[] array, int startIndex, int length)
     {
+        ArgumentNullException.ThrowIfNull(array);
+        if (startIndex < 0 || length < 0 || startIndex > array.Length - length)
+            throw new IndexOutOfRangeException();
         return new ByteBuffer(array, 0, array.Length)
         {
-            Limit = startIndex + length,
-            Position = startIndex
+            limit = startIndex + length,
+            position = startIndex
         };
     }
 
@@ -128,28 +136,59 @@ public class ByteBuffer : IDisposable
 
     // One check for each value. A span would check twice more, which is a fifth of the time of reading doc values
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private T Read<T>(int index) where T : unmanaged
+    private T ReadAbsolute<T>(int index) where T : unmanaged
     {
-        if (index < 0 || index > limit - Unsafe.SizeOf<T>())
-            ThrowUnderflow(index);
+        if ((ulong)(uint)index + (uint)Unsafe.SizeOf<T>() > (ulong)(uint)limit)
+            ThrowIndexOutOfRange();
         return Unsafe.ReadUnaligned<T>(ref At(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Write<T>(int index, T value) where T : unmanaged
+    private T ReadRelative<T>() where T : unmanaged
+    {
+        int index = position;
+        if (index > limit - Unsafe.SizeOf<T>())
+            ThrowUnderflow();
+        position = index + Unsafe.SizeOf<T>();
+        return Unsafe.ReadUnaligned<T>(ref At(index));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void WriteAbsolute<T>(int index, T value) where T : unmanaged
     {
         if (IsReadOnly)
-            throw new NotSupportedException();
-        if (index < 0 || index > limit - Unsafe.SizeOf<T>())
-            ThrowOverflow(index);
+            ThrowReadOnly();
+        if ((ulong)(uint)index + (uint)Unsafe.SizeOf<T>() > (ulong)(uint)limit)
+            ThrowIndexOutOfRange();
         Unsafe.WriteUnaligned(ref At(index), value);
     }
 
-    [DoesNotReturn]
-    private static void ThrowUnderflow(int index) => throw (index < 0 ? new ArgumentOutOfRangeException(nameof(index)) : new BufferUnderflowException());
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void WriteRelative<T>(T value) where T : unmanaged
+    {
+        if (IsReadOnly)
+            ThrowReadOnly();
+        int index = position;
+        if (index > limit - Unsafe.SizeOf<T>())
+            ThrowOverflow();
+        Unsafe.WriteUnaligned(ref At(index), value);
+        position = index + Unsafe.SizeOf<T>();
+    }
 
     [DoesNotReturn]
-    private static void ThrowOverflow(int index) => throw (index < 0 ? new ArgumentOutOfRangeException(nameof(index)) : new BufferOverflowException());
+    private static void ThrowUnderflow() => throw new BufferUnderflowException();
+
+    [DoesNotReturn]
+    private static void ThrowOverflow() => throw new BufferOverflowException();
+
+    [DoesNotReturn]
+    private static void ThrowIndexOutOfRange() => throw new IndexOutOfRangeException();
+
+    [DoesNotReturn]
+    private static void ThrowArgumentOutOfRange() => throw new ArgumentOutOfRangeException("index");
+
+    [DoesNotReturn]
+    private static void ThrowReadOnly() => throw new NotSupportedException();
 
     private short Ordered(short value) => order == ByteOrder.LittleEndian ? value : BinaryPrimitives.ReverseEndianness(value);
     private int Ordered(int value) => order == ByteOrder.LittleEndian ? value : BinaryPrimitives.ReverseEndianness(value);
@@ -160,7 +199,7 @@ public class ByteBuffer : IDisposable
     {
         int index = position;
         if (index >= limit)
-            ThrowUnderflow(index);
+            ThrowUnderflow();
         position = index + 1;
         return At(index);
     }
@@ -169,7 +208,7 @@ public class ByteBuffer : IDisposable
     public byte Get(int index)
     {
         if ((uint)index >= (uint)limit)
-            throw new ArgumentOutOfRangeException(nameof(index));
+            ThrowArgumentOutOfRange();
         return At(index);
     }
 
@@ -180,6 +219,9 @@ public class ByteBuffer : IDisposable
 
     public void Get(byte[] destination, int offset, int length)
     {
+        ArgumentNullException.ThrowIfNull(destination);
+        if (offset < 0 || length < 0 || offset > destination.Length - length)
+            throw new IndexOutOfRangeException();
         if (length > Remaining)
             throw new BufferUnderflowException();
 
@@ -189,8 +231,9 @@ public class ByteBuffer : IDisposable
 
     public void Get(int excindex, byte[] destination, int offset, int length)
     {
-        if (excindex < 0 || length < 0 || excindex > limit - length)
-            throw new BufferUnderflowException();
+        ArgumentNullException.ThrowIfNull(destination);
+        if (excindex < 0 || length < 0 || excindex > limit - length || offset < 0 || offset > destination.Length - length)
+            throw new IndexOutOfRangeException();
 
         System.Array.Copy(Array, ArrayOffset + excindex, destination, offset, length);
     }
@@ -198,43 +241,37 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetInt()
     {
-        int value = GetInt(position);
-        position += sizeof(int);
-        return value;
+        return Ordered(ReadRelative<int>());
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetInt(int index)
     {
-        return Ordered(Read<int>(index));
+        return Ordered(ReadAbsolute<int>(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public short GetShort()
     {
-        short value = GetShort(position);
-        position += sizeof(short);
-        return value;
+        return Ordered(ReadRelative<short>());
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public short GetShort(int index)
     {
-        return Ordered(Read<short>(index));
+        return Ordered(ReadAbsolute<short>(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long GetLong()
     {
-        long value = GetLong(position);
-        position += sizeof(long);
-        return value;
+        return Ordered(ReadRelative<long>());
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long GetLong(int index)
     {
-        return Ordered(Read<long>(index));
+        return Ordered(ReadAbsolute<long>(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -273,13 +310,16 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutFloat(int index, float value)
     {
-        Write(index, Ordered(BitConverter.SingleToInt32Bits(value)));
+        WriteAbsolute(index, Ordered(BitConverter.SingleToInt32Bits(value)));
     }
 
     public void Put(ByteBuffer block)
     {
         if (IsReadOnly)
             throw new NotSupportedException();
+        ArgumentNullException.ThrowIfNull(block);
+        if (ReferenceEquals(block, this))
+            throw new ArgumentException("The source buffer is this buffer");
 
         int length = block.Remaining;
         if (length > Remaining)
@@ -294,7 +334,9 @@ public class ByteBuffer : IDisposable
     {
         if (IsReadOnly)
             throw new NotSupportedException();
-
+        ArgumentNullException.ThrowIfNull(source);
+        if (offset < 0 || length < 0 || offset > source.Length - length)
+            throw new IndexOutOfRangeException();
         if (length > Remaining)
             throw new BufferOverflowException();
 
@@ -305,36 +347,32 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ByteBuffer Put(byte value)
     {
-        Write(position, value);
-        position++;
+        WriteRelative(value);
         return this;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(int index, short value)
     {
-        Write(index, Ordered(value));
+        WriteAbsolute(index, Ordered(value));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(short value)
     {
-        Write(position, Ordered(value));
-        position += sizeof(short);
+        WriteRelative(Ordered(value));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutLong(long value)
     {
-        Write(position, Ordered(value));
-        position += sizeof(long);
+        WriteRelative(Ordered(value));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ByteBuffer PutInt(int value)
     {
-        Write(position, Ordered(value));
-        position += sizeof(int);
+        WriteRelative(Ordered(value));
         return this;
     }
 
@@ -429,7 +467,11 @@ public class ByteBuffer : IDisposable
             throw new NotSupportedException();
 
         int byteLength = length * destElemSize;
-        int newPosition = GetAndAssertIndex(position, byteLength);
+        int newPosition = position + byteLength;
+        if (newPosition < 0)
+            throw new ArgumentOutOfRangeException(nameof(Position));
+        if (newPosition > limit)
+            throw new BufferOverflowException();
 
         System.Buffer.BlockCopy(src, offset * destElemSize, Array, ArrayOffset + position, byteLength);
 

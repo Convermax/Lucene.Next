@@ -83,9 +83,11 @@ final class Group3BuffersFiles {
         out.line("wrapSlice.arrOff", w2.arrayOffset());
         out.count(5);
 
-        // ByteBuffer.cs owned by lead: Wrap bounds throw ArgumentException instead of IOOBE, Allocate(-1) throws AOORE instead of IAE,
-        // AsReadOnlyBuffer().HasArray is true, self-put bb.Put(bb) succeeds, GetHashCode uses randomized System.HashCode,
-        // and get/put bounds/bad-index checks throw AOORE/BUE/IAE instead of IOOBE.
+        out.line("wrap.badOff", out.catchEx(() -> ByteBuffer.wrap(raw, -1, 1)));
+        out.line("wrap.badLen", out.catchEx(() -> ByteBuffer.wrap(raw, 0, -1)));
+        out.line("wrap.overflow", out.catchEx(() -> ByteBuffer.wrap(raw, 30, 5)));
+        out.line("wrap.null", out.catchEx(() -> ByteBuffer.wrap(null, 0, 0)));
+        out.line("alloc.neg", out.catchEx(() -> ByteBuffer.allocate(-1)));
         ByteBuffer a0 = ByteBuffer.allocate(16);
         byte[] zeros = new byte[16];
         a0.get(zeros);
@@ -125,7 +127,7 @@ final class Group3BuffersFiles {
         ByteBuffer ro = b.asReadOnlyBuffer();
         out.line("ro.order", fmtOrder(ro.order()));
         out.line("ro.isRo", ro.isReadOnly());
-        // ByteBuffer.cs owned by lead: ro.HasArray is true (public readonly bool HasArray = true)
+        out.line("ro.hasArr", ro.hasArray());
         out.line("ro.putByte", out.catchEx(() -> ro.put((byte)5)));
         out.line("ro.putInt", out.catchEx(() -> ro.putInt(5)));
         out.line("ro.putShort", out.catchEx(() -> ro.putShort((short)5)));
@@ -138,14 +140,15 @@ final class Group3BuffersFiles {
         b.clear();
         b.put((byte)10).put((byte)20).put((byte)30).put((byte)40);
         b.position(1).limit(3);
-        // ByteBuffer.cs owned by lead: self-put b.Put(b) succeeds instead of throwing IAE
+        out.line("put.self", out.catchEx(() -> b.put(b)));
 
         ByteBuffer e1 = ByteBuffer.wrap(new byte[] { 9, 1, 2, 3, 8 });
         ByteBuffer e2 = ByteBuffer.wrap(new byte[] { 1, 2, 3 });
         e1.position(1).limit(4);
         out.line("eq.slice", e1.equals(e2));
         out.line("hash.slice", e1.hashCode() == e2.hashCode());
-        // ByteBuffer.cs owned by lead: GetHashCode uses randomized System.HashCode (Java returns 32737)
+        out.line("hash.123", e2.hashCode());
+        out.line("hash.ff12", ByteBuffer.wrap(new byte[] { (byte)0xFF, 1, 2 }).hashCode());
         out.count(2);
 
         ByteBuffer edge = ByteBuffer.allocate(16);
@@ -155,7 +158,21 @@ final class Group3BuffersFiles {
         out.line("getLong.underflow", out.catchEx(edge::getLong));
         byte[] tmp = new byte[4];
         out.line("getArr.underflow", out.catchEx(() -> edge.get(tmp, 0, 2)));
+        out.line("getArr.destOob", out.catchEx(() -> edge.get(tmp, 3, 2)));
+        out.line("getArr.negOff", out.catchEx(() -> edge.get(tmp, -1, 1)));
+        out.line("getArr.negLen", out.catchEx(() -> edge.get(tmp, 0, -1)));
+        out.line("getIdxArr.negIdx", out.catchEx(() -> edge.get(-1, tmp, 0, 1)));
+        out.line("getIdxArr.negLen", out.catchEx(() -> edge.get(0, tmp, 0, -1)));
+        out.line("getIdxArr.destOob", out.catchEx(() -> edge.get(0, tmp, 3, 2)));
         out.line("putArr.overflow", out.catchEx(() -> edge.put(tmp, 0, 2)));
+        out.line("putArr.negLen", out.catchEx(() -> edge.put(tmp, 0, -1)));
+        out.line("putArr.srcOob", out.catchEx(() -> edge.put(tmp, 3, 2)));
+        out.line("getIdx.negThrew", !out.catchEx(() -> edge.get(-1)).equals("OK"));
+        out.line("getIdx.limThrew", !out.catchEx(() -> edge.get(16)).equals("OK"));
+        out.line("getIntIdx.neg", out.catchEx(() -> edge.getInt(-1)));
+        out.line("getIntIdx.lim", out.catchEx(() -> edge.getInt(16)));
+        out.line("putShortIdx.neg", out.catchEx(() -> edge.putShort(-1, (short)1)));
+        out.line("putShortIdx.lim", out.catchEx(() -> edge.putShort(16, (short)1)));
         edge.limit(16).position(15);
         out.line("putInt.overflow", out.catchEx(() -> edge.putInt(42)));
         out.line("putShort.overflow", out.catchEx(() -> edge.putShort((short)42)));
