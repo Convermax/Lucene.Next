@@ -61,6 +61,16 @@ env tests.locale=de-DE tests.directory=NIOFSDirectory ./Lucene.Tests.exe -method
 
 On the port a failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again.
 
+### The nightly tests
+
+More than 200 tests of the port run only with `tests.nightly=true`, and others then do ten times as much:
+
+```
+env tests.nightly=true node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/nightly.tsv --jobs 8
+```
+
+A test then gets 300 seconds and a class 600. `Lucene.Tests` takes about 40 minutes this way, all seven projects less than an hour. Some twenty classes run out of time, which is no failure; the first complete runs, on 2026-12-24, had no crash.
+
 ### On Linux
 
 ```
@@ -78,7 +88,7 @@ On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes 7 to 14 mi
 
 1. **Is it new?** Ask `compare`, not your memory.
 2. **Does it repeat?** Run the class a few times. Build the old code in a second worktree and run both side by side, under the same load.
-3. **Was the machine busy?** A class that needs 15 seconds runs into its limit when several suites and builds run at once. Repeat it alone before you call it a hang.
+3. **Was the machine busy?** A class that needs 15 seconds runs into its limit when several suites and builds run at once. Repeat it alone before you call it a hang. When all classes that ran at the same moment time out together, Docker's machine was out of memory, and `dmesg` there says so: six jobs in a container, not ten.
 4. **Is it the harness?** More often than not it is. The usual signs:
 
 | Sign | Cause |
@@ -105,3 +115,4 @@ A stuck process tells where it hangs: `python tools/port/stacks.py <process id>`
 - **Code that never ran.** A test passes when its threads, its failures or its checks are silently skipped. That was the case for every test that makes the writer fail, until December 2026. When you repair a test, make it fail once.
 - **Memory, and long uptime.** `writer-check readers` holds the one leak that was found.
 - **The other operating system.** Error codes, folder handles, temporary paths and file locks differ.
+- **The other processor.** A branch behind `AdvSimd.IsSupported`, or the one that is left when `Ssse3.IsSupported` is false, never runs here. Compile a copy of the class in which every `IsSupported` is false and compare it with the scalar class, with the largest values and thousands of dimensions. That found sums that did not fit into 16 bits.
