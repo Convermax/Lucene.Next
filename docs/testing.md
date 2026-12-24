@@ -62,6 +62,14 @@ env tests.locale=de-DE tests.directory=NIOFSDirectory ./Lucene.Tests.exe -method
 
 A failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again. The library takes part: from the seed come its hashes, the ids of the segments and, in tests only, the byte order it calls native.
 
+### What comes from xunit
+
+`dotnet test --project Lucene.Tests.Queries` works too, and so does the Test Explorer of Visual Studio: a whole project in one process.
+
+xunit finds the tests, starts them and reports. That a public method named `Test...` is one, what runs before a class, how a dead thread or a leaked file fails it, all this is ours: `LuceneJUnit3MethodProvider.cs` derives six of xunit's runner classes, and the tests themselves call `JUnitAssert`. So a new version of xunit is one number in `Directory.Build.props` and perhaps some arguments in that file. After it, `Lucene.Tests.TestFramework` shows whether failures, skips and time limits still come out as before.
+
+We looked at others in December 2026. NUnit, MSTest and TUnit want an attribute on every test, which Java's do not have, or a runner derived from theirs in the same way. Nothing would be gained.
+
 ### The nightly tests
 
 More than 200 tests run only with `tests.nightly=true`, and others then do ten times as much:

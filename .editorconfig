@@ -63,6 +63,8 @@ dotnet_diagnostic.CS0414.severity = none
 # What xunit advises is for tests that were written for it. These were written for JUnit
 [Lucene.Test*/**.cs]
 dotnet_diagnostic.CS0162.severity = none
+# something that runs when the assembly is loaded: they are the program, nobody else loads them
+dotnet_diagnostic.CA2255.severity = none
 dotnet_diagnostic.CA1304.severity = none
 dotnet_diagnostic.CA1305.severity = none
 dotnet_diagnostic.CA1310.severity = none

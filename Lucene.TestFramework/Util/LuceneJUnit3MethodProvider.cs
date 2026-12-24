@@ -45,14 +45,9 @@ internal sealed class LuceneXunitTestFrameworkExecutor : XunitTestFrameworkExecu
     {
     }
 
-    protected override ITestFrameworkDiscoverer CreateDiscoverer()
+    public override async ValueTask RunTestCases(IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions, CancellationToken cancellationToken)
     {
-        return new LuceneXunitMethodProvider((XunitTestAssembly)TestAssembly);
-    }
-
-    public override async ValueTask RunTestCases(IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions)
-    {
-        await LuceneXunitTestAssemblyRunner.Instance.Run(TestAssembly, testCases, executionMessageSink, executionOptions);
+        await LuceneXunitTestAssemblyRunner.Instance.Run(TestAssembly, testCases, executionMessageSink, executionOptions, cancellationToken);
     }
 }
 
@@ -82,9 +77,10 @@ internal sealed class LuceneXunitTestAssemblyRunner : XunitTestAssemblyRunner
             testCases,
             ctxt.ExplicitOption,
             ctxt.MessageBus,
-            ctxt.AssemblyTestCaseOrderer ?? DefaultTestCaseOrderer.Instance,
             ctxt.Aggregator.Clone(),
             ctxt.CancellationTokenSource,
+            ctxt.ParallelMode,
+            ctxt.Scheduler,
             ctxt.AssemblyFixtureMappings);
     }
 }
@@ -103,9 +99,10 @@ internal sealed class LuceneXunitTestCollectionRunner : XunitTestCollectionRunne
             testCases,
             ctxt.ExplicitOption,
             messageBus,
-            ctxt.TestCaseOrderer ?? DefaultTestCaseOrderer.Instance,
             ctxt.Aggregator.Clone(),
             ctxt.CancellationTokenSource,
+            ctxt.ParallelMode,
+            ctxt.Scheduler,
             ctxt.CollectionFixtureMappings);
     }
 }
@@ -213,7 +210,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         return base.RunTestMethods(ctxt, exception);
     }
 
-    protected override async ValueTask<RunSummary> RunTestMethod(XunitTestClassRunnerContext ctxt, IXunitTestMethod testMethod, IReadOnlyCollection<IXunitTestCase> testCases, object?[] constructorArguments)
+    protected override async ValueTask<RunSummary> RunTestMethod(XunitTestClassRunnerContext ctxt, IXunitTestMethod testMethod, IReadOnlyCollection<IXunitTestCase> testCases)
     {
         RandomizedContext.Current().BeginTest(testMethod.MethodName);
         LuceneTestCaseJupiter.OrderedBeforeAfterCallbacks? testCallbacks = null;
@@ -224,7 +221,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
         }
         try
         {
-            RunSummary summary = await base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
+            RunSummary summary = await base.RunTestMethod(ctxt, testMethod, testCases);
             NoteDeadThreads(summary, "during " + testMethod.MethodName);
             return summary;
         }
@@ -367,6 +364,22 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
     {
     }
 
+    /// <summary>
+    /// The classes that the command line names. Without this, xunit looks for the tests in all 750 classes and then drops what was not asked for,
+    /// which takes longer than most classes run
+    /// </summary>
+    protected override Type[] GetExportedTypes()
+    {
+        string[] arguments = Environment.GetCommandLineArgs();
+        string[] named =
+        [
+            .. arguments.Zip(arguments.Skip(1)).Where(pair => pair.First == "-class").Select(pair => pair.Second),
+            .. arguments.Zip(arguments.Skip(1)).Where(pair => pair.First == "-method").Select(pair => pair.Second[..Math.Max(0, pair.Second.LastIndexOf('.'))]),
+        ];
+        Type?[] types = [.. named.Distinct().Select(name => TestAssembly.Assembly.GetType(name))];
+        return types.Length > 0 && !types.Contains(null) ? types! : base.GetExportedTypes(); // a pattern names no class
+    }
+
     protected override async ValueTask<bool> FindTestsForType(IXunitTestClass testClass, ITestFrameworkDiscoveryOptions discoveryOptions, Func<ITestCase, ValueTask<bool>> discoveryCallback)
     {
         var baseAttr = (FactAttribute?)testClass.Class.GetCustomAttribute<MonsterAttribute>()
@@ -417,6 +430,8 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
                     testMethod,
                     details.TestCaseDisplayName,
                     details.UniqueID,
+                    details.SourceFilePath,
+                    details.SourceLineNumber,
                     string.Format(CultureInfo.CurrentCulture, "Exception during discovery:{0}{1}", Environment.NewLine, ex.Unwrap())
                 );
                 await discoveryCallback(errorTestCase);
