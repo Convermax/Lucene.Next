@@ -1,6 +1,8 @@
 using System.Buffers;
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Lucene.Support;
 
@@ -21,18 +23,17 @@ public class ByteBuffer : IDisposable
             throw new NotImplementedException("We make big assumption here that all platforms we host code a little endian for performance reason");
     }
 
-    public ByteBuffer(byte[] bytes, int length, bool pooled)
+    public ByteBuffer(byte[] bytes, int length, bool pooled) : this(bytes, 0, length)
     {
-        IsReadOnly = false;
-        Array = bytes;
-        ArrayOffset = 0;
-        Capacity = length;
-        limit = length;
         this.pooled = pooled;
     }
 
     public ByteBuffer(byte[] bytes, int bytesOffset, int bytesLimit, bool isReadOnly = false)
     {
+        // Read and Write below look at the limit only, so it must not lie outside the array
+        if ((uint)bytesOffset > (uint)bytes.Length || (uint)bytesLimit > (uint)(bytes.Length - bytesOffset))
+            throw new ArgumentOutOfRangeException(nameof(bytesLimit));
+
         IsReadOnly = isReadOnly;
         Array = bytes;
         ArrayOffset = bytesOffset;
@@ -118,29 +119,58 @@ public class ByteBuffer : IDisposable
     {
         return new ByteBuffer(array, 0, array.Length)
         {
-            position = startIndex,
-            limit = startIndex + length
+            Limit = startIndex + length,
+            Position = startIndex
         };
     }
+
+    private ref byte At(int index) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(Array), ArrayOffset + index);
+
+    // One check for each value. A span would check twice more, which is a fifth of the time of reading doc values
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private T Read<T>(int index) where T : unmanaged
+    {
+        if (index < 0 || index > limit - Unsafe.SizeOf<T>())
+            ThrowUnderflow(index);
+        return Unsafe.ReadUnaligned<T>(ref At(index));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Write<T>(int index, T value) where T : unmanaged
+    {
+        if (IsReadOnly)
+            throw new NotSupportedException();
+        if (index < 0 || index > limit - Unsafe.SizeOf<T>())
+            ThrowOverflow(index);
+        Unsafe.WriteUnaligned(ref At(index), value);
+    }
+
+    [DoesNotReturn]
+    private static void ThrowUnderflow(int index) => throw (index < 0 ? new ArgumentOutOfRangeException(nameof(index)) : new BufferUnderflowException());
+
+    [DoesNotReturn]
+    private static void ThrowOverflow(int index) => throw (index < 0 ? new ArgumentOutOfRangeException(nameof(index)) : new BufferOverflowException());
+
+    private short Ordered(short value) => order == ByteOrder.LittleEndian ? value : BinaryPrimitives.ReverseEndianness(value);
+    private int Ordered(int value) => order == ByteOrder.LittleEndian ? value : BinaryPrimitives.ReverseEndianness(value);
+    private long Ordered(long value) => order == ByteOrder.LittleEndian ? value : BinaryPrimitives.ReverseEndianness(value);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Get()
     {
-        if (position >= limit)
-        {
-            throw new BufferUnderflowException();
-        }
-        return Array[ArrayOffset + position++];
+        int index = position;
+        if (index >= limit)
+            ThrowUnderflow(index);
+        position = index + 1;
+        return At(index);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Get(int index)
     {
         if ((uint)index >= (uint)limit)
-        {
             throw new ArgumentOutOfRangeException(nameof(index));
-        }
-        return Array[ArrayOffset + index];
+        return At(index);
     }
 
     public void Get(byte[] destination)
@@ -168,84 +198,49 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetInt()
     {
-        int newPosition = GetAndAssertIndex(position, sizeof(int));
-
-        int baseOffset = ArrayOffset + position;
-        int result = order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadInt32LittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadInt32BigEndian(Array.AsSpan(baseOffset));
-        position = newPosition;
-        return result;
+        int value = GetInt(position);
+        position += sizeof(int);
+        return value;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetInt(int index)
     {
-        GetAndAssertIndex(index, sizeof(int));
-
-        int baseOffset = ArrayOffset + index;
-        return order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadInt32LittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadInt32BigEndian(Array.AsSpan(baseOffset));
+        return Ordered(Read<int>(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public short GetShort()
     {
-        int newPosition = GetAndAssertIndex(position, sizeof(short));
-
-        int baseOffset = ArrayOffset + position;
-        short result = order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadInt16LittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadInt16BigEndian(Array.AsSpan(baseOffset));
-        position = newPosition;
-        return result;
+        short value = GetShort(position);
+        position += sizeof(short);
+        return value;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public short GetShort(int index)
     {
-        GetAndAssertIndex(index, sizeof(short));
-
-        int baseOffset = ArrayOffset + index;
-        return order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadInt16LittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadInt16BigEndian(Array.AsSpan(baseOffset));
+        return Ordered(Read<short>(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long GetLong()
     {
-        int newPosition = GetAndAssertIndex(position, sizeof(long));
-
-        int baseOffset = ArrayOffset + position;
-        long result = order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadInt64LittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadInt64BigEndian(Array.AsSpan(baseOffset));
-        position = newPosition;
-        return result;
+        long value = GetLong(position);
+        position += sizeof(long);
+        return value;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long GetLong(int index)
     {
-        GetAndAssertIndex(index, sizeof(long));
-
-        int baseOffset = ArrayOffset + index;
-        return order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadInt64LittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadInt64BigEndian(Array.AsSpan(baseOffset));
+        return Ordered(Read<long>(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public float GetFloat(int index)
     {
-        GetAndAssertIndex(index, sizeof(float));
-
-        int baseOffset = ArrayOffset + index;
-        return order == ByteOrder.LittleEndian
-            ? BinaryPrimitives.ReadSingleLittleEndian(Array.AsSpan(baseOffset))
-            : BinaryPrimitives.ReadSingleBigEndian(Array.AsSpan(baseOffset));
+        return BitConverter.Int32BitsToSingle(GetInt(index));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -272,33 +267,13 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ByteBuffer PutFloat(float value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        int newPosition = GetAndAssertIndex(position, sizeof(float));
-
-        int baseOffset = ArrayOffset + position;
-        if (order == ByteOrder.LittleEndian)
-            BinaryPrimitives.WriteSingleLittleEndian(Array.AsSpan(baseOffset), value);
-        else
-            BinaryPrimitives.WriteSingleBigEndian(Array.AsSpan(baseOffset), value);
-        position = newPosition;
-        return this;
+        return PutInt(BitConverter.SingleToInt32Bits(value));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutFloat(int index, float value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        GetAndAssertIndex(index, sizeof(float));
-
-        int baseOffset = ArrayOffset + index;
-        if (order == ByteOrder.LittleEndian)
-            BinaryPrimitives.WriteSingleLittleEndian(Array.AsSpan(baseOffset), value);
-        else
-            BinaryPrimitives.WriteSingleBigEndian(Array.AsSpan(baseOffset), value);
+        Write(index, Ordered(BitConverter.SingleToInt32Bits(value)));
     }
 
     public void Put(ByteBuffer block)
@@ -330,78 +305,36 @@ public class ByteBuffer : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ByteBuffer Put(byte value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        if (position == limit)
-        {
-            throw new BufferOverflowException();
-        }
-        Array[ArrayOffset + position++] = value;
+        Write(position, value);
+        position++;
         return this;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(int index, short value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        GetAndAssertIndex(index, sizeof(short));
-
-        int baseOffset = ArrayOffset + index;
-        if (order == ByteOrder.LittleEndian)
-            BinaryPrimitives.WriteInt16LittleEndian(Array.AsSpan(baseOffset), value);
-        else
-            BinaryPrimitives.WriteInt16BigEndian(Array.AsSpan(baseOffset), value);
+        Write(index, Ordered(value));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutShort(short value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        int newPosition = GetAndAssertIndex(position, sizeof(short));
-
-        int baseOffset = ArrayOffset + position;
-        if (order == ByteOrder.LittleEndian)
-            BinaryPrimitives.WriteInt16LittleEndian(Array.AsSpan(baseOffset), value);
-        else
-            BinaryPrimitives.WriteInt16BigEndian(Array.AsSpan(baseOffset), value);
-        position = newPosition;
+        Write(position, Ordered(value));
+        position += sizeof(short);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PutLong(long value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        int newPosition = GetAndAssertIndex(position, sizeof(long));
-
-        int baseOffset = ArrayOffset + position;
-        if (order == ByteOrder.LittleEndian)
-            BinaryPrimitives.WriteInt64LittleEndian(Array.AsSpan(baseOffset), value);
-        else
-            BinaryPrimitives.WriteInt64BigEndian(Array.AsSpan(baseOffset), value);
-        position = newPosition;
+        Write(position, Ordered(value));
+        position += sizeof(long);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ByteBuffer PutInt(int value)
     {
-        if (IsReadOnly)
-            throw new NotSupportedException();
-
-        int newPosition = GetAndAssertIndex(position, sizeof(int));
-
-        int baseOffset = ArrayOffset + position;
-        if (order == ByteOrder.LittleEndian)
-            BinaryPrimitives.WriteInt32LittleEndian(Array.AsSpan(baseOffset), value);
-        else
-            BinaryPrimitives.WriteInt32BigEndian(Array.AsSpan(baseOffset), value);
-        position = newPosition;
+        Write(position, Ordered(value));
+        position += sizeof(int);
         return this;
     }
 
