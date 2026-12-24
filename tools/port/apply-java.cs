@@ -918,6 +918,7 @@ static partial class Imports
 
     public static void Add(string before, string after, List<string> lines, Twins twins)
     {
+        if (lines.Any(l => l.Contains("CultureInfo.")) && !lines.Contains("using System.Globalization;")) lines.Insert(Math.Max(0, lines.FindIndex(l => l.StartsWith("using "))), "using System.Globalization;");
         foreach ((string import, string[] usings) in Others.Where(other => after.Contains(other.Import) && !before.Contains(other.Import)))
         {
             foreach (string line in usings.Except(lines).ToArray()) lines.Insert(lines.FindLastIndex(l => l.StartsWith("using ")) + 1, line);

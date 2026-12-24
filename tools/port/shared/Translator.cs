@@ -633,8 +633,8 @@ sealed partial class Translator
         ["ByteOrder.BIG_ENDIAN"] = "ByteOrder.BigEndian", ["Float.float16ToFloat"] = "FloatUtils.Float16ToFloat",
         ["Float.floatToFloat16"] = "FloatUtils.FloatToFloat16", ["Integer.compare"] = "Integer.Compare", ["Long.compare"] = "Long.Compare",
         ["Float.compare"] = "FloatUtils.Compare", ["Double.compare"] = "DoubleUtils.Compare", ["Integer.parseInt"] = "int.Parse",
-        ["Long.parseLong"] = "long.Parse", ["Short.parseShort"] = "short.Parse", ["Integer.toString"] = "Convert.ToString",
-        ["Long.toString"] = "Convert.ToString", ["String.valueOf"] = "Convert.ToString", ["Float.isNaN"] = "float.IsNaN",
+        ["Long.parseLong"] = "long.Parse", ["Short.parseShort"] = "short.Parse", ["Integer.toString"] = "JavaText.Format",
+        ["Long.toString"] = "JavaText.Format", ["String.valueOf"] = "JavaText.Format", ["Float.isNaN"] = "float.IsNaN",
         ["Double.isNaN"] = "double.IsNaN", ["Float.isFinite"] = "float.IsFinite", ["Double.isFinite"] = "double.IsFinite",
         ["Math.nextUp"] = "MathUtils.NextUp", ["Math.nextDown"] = "MathUtils.NextDown", ["Math.round"] = "MathUtils.Round",
         ["Math.toIntExact"] = "MathUtils.ToIntExact", ["Math.ceilDiv"] = "MathUtils.CeilDiv", ["Math.floorDiv"] = "MathUtils.FloorDiv",
@@ -1587,6 +1587,7 @@ sealed partial class Translator
 
             IEnumerable<Token> test = parts.SelectMany((part, n) => n > 0 ? [TokenList.Operator("or"), .. part] : part);
             Token name = t[k - 1];
+            if (name.Text == "_") name.Text = "e";
             t.Splice(i + 2, k + 1,
             [
                 TokenList.Name("Exception"), name, t[k], TokenList.Operator("when"), TokenList.Operator("("), TokenList.Name(name.Text),
@@ -1778,6 +1779,17 @@ sealed partial class Translator
         }
     }
 
+    /// <summary>catch (IOException e) { .. } where nothing reads e: C# takes the type alone.</summary>
+    private static void Unread(List<Token> t)
+    {
+        for (int i = t.Count - 4; i >= 0; i--)
+        {
+            if (t[i].Text != "catch" || t[i + 1].Text != "(") continue;
+            int k = t.Close(i + 1);
+            if (t[k + 1].Text == "{" && !t.Between(k, t.Close(k + 1, "{", "}")).Any(y => y.Text == t[k - 1].Text)) t.RemoveAt(k - 1);
+        }
+    }
+
     /// <summary>try (r) { .. } catch (..) { .. }: the resources are closed before the catch block runs, as if they stood in a try of their own.</summary>
     private static void Resources(List<Token> t)
     {
@@ -1789,6 +1801,19 @@ sealed partial class Translator
             t.Insert(e + 1, TokenList.Operator("}"));
             t.InsertRange(i, [TokenList.Name("try", t[i].First, t[i].Blank), TokenList.Operator("{")]);
             t[i + 2].Blank = false;
+        }
+    }
+
+    /// <summary>Integer.parseInt(s): .NET reads a number by the culture of the machine, unless it is told not to.</summary>
+    private static void Numbers(List<Token> t)
+    {
+        for (int i = t.Count - 5; i >= 0; i--)
+        {
+            if (t[i].Text is "Integer" or "Long" or "Short" && t[i + 1].Text == "." && t[i + 2].Text is "parseInt" or "parseLong" or "parseShort"
+                && t[i + 3].Text == "(" && Arguments(t, i + 3) == 1)
+            {
+                t.InsertRange(t.Close(i + 3), [TokenList.Operator(","), TokenList.Name("CultureInfo"), TokenList.Operator("."), TokenList.Name("InvariantCulture")]);
+            }
         }
     }
 
@@ -2126,6 +2151,8 @@ sealed partial class Translator
         string name = head.Count > 0 ? head[^1].Text : "";
         bool constructor = method && head.Count == 1;
         List<string> turned = owner == Body.Interface ? [] : access.Count > 0 ? [.. access] : ["internal"];
+        // nobody can derive from it, but Java's package sees the member
+        if (owner is Body.Sealed or Body.SealedPlain && turned is ["protected"] && !modifiers.Contains("override")) turned = ["internal"];
         if (modifiers.Contains("static")) turned.Add("static");
         if (modifiers.Contains("abstract")) turned.Add("abstract");
         if (modifiers.Contains("override") && (owner is Body.Class or Body.Sealed || name is "ToString" or "Equals" or "GetHashCode"))
@@ -2321,10 +2348,12 @@ sealed partial class Translator
         Resources(t);
         Catches(t);
         Rethrows(t);
+        Unread(t);
         Locks(t);
         Switches(t);
         Iterators(t);
         Formats(t);
+        Numbers(t);
         Functional(t);
         Types types = (names ?? new Dictionary<string, string>())
             .ToImmutableDictionary(n => n.Key, n => new Declared(Regex.Split(n.Value, @"\W")[0], n.Value.EndsWith("[]"), n.Value));
