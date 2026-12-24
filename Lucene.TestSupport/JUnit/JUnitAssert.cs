@@ -212,7 +212,8 @@ public class JUnitAssert
 
     public static void AssertEquals(string? message, int a, int b)
     {
-        WithMessage(message, () => Assert.Equal(a, b));
+        if (a != b) // some tests compare millions, and xUnit takes its time
+            AssertEquals<int>(message, a, b);
     }
 
     public static void AssertEquals(string? message, float a, float b, float precision)
