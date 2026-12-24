@@ -842,7 +842,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             SimpleTextTerms? terms = termsCache.GetValueOrDefault(field);
             if (terms == null)
             {
-                long? fp = fields.GetValueOrDefault(field);
+                long? fp = fields.TryGetValue(field, out long start) ? start : null;
                 if (fp == null)
                 {
                     return null;
