@@ -114,6 +114,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private ICollection<string> filesToCommit;
     private readonly SegmentInfos segmentInfos;
     internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumberMap;
+
+    // Ahead of Java: #16810, updates of a field that existing segments are sorted by are refused, not only
+    // of one in the configured index sort, which may be another or none
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Sort> segmentIndexSorts = new();
+
     internal readonly DocumentsWriter docWriter;
     private readonly EventQueue eventQueue;
     private readonly MergeScheduler.MergeSource mergeSource;
@@ -1005,6 +1010,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
 
             ValidateIndexSort();
+            foreach (SegmentCommitInfo info in segmentInfos)
+            {
+                TrackIndexSort(info.info.GetIndexSort());
+            }
+
             config.GetFlushPolicy().Init(config);
             bufferedUpdatesStream = new BufferedUpdatesStream(infoStream);
             docWriter = new DocumentsWriter(flushNotifications, segmentInfos.GetIndexCreatedVersionMajor(), pendingNumDocs, enableTestPoints, this.NewSegmentName, config, directoryOrig, directory, globalFieldNumberMap);
@@ -1077,6 +1087,33 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     throw new ArgumentException("cannot change previous indexSort=" + segmentIndexSort + " (from segment=" + info + ") to new indexSort=" + indexSort);
                 }
             }
+        }
+    }
+
+    private void TrackIndexSort(Sort sort)
+    {
+        if (sort != null)
+        {
+            foreach (SortField sortField in sort.GetSort())
+            {
+                if (sortField.GetField() != null)
+                {
+                    segmentIndexSorts.TryAdd(sortField.GetField(), sort);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Doc values of a field that segments are sorted by cannot be updated, whether or not this writer
+    /// was configured with that index sort.
+    /// </summary>
+    private void EnsureNotIndexSortField(string field)
+    {
+        Sort sort = config.GetIndexSortFields().Contains(field) ? config.GetIndexSort() : segmentIndexSorts.GetValueOrDefault(field);
+        if (sort != null)
+        {
+            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + sort);
         }
     }
 
@@ -1914,10 +1951,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         EnsureOpen();
         globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.NUMERIC, true);
-        if (config.GetIndexSortFields().Contains(field))
-        {
-            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + config.GetIndexSort());
-        }
+        EnsureNotIndexSortField(field);
 
         try
         {
@@ -1953,10 +1987,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         // Checked before the doc-values-type check below: an index sort field is never binary, so this
         // would otherwise surface as a less clear doc-values-type mismatch.
-        if (config.GetIndexSortFields().Contains(field))
-        {
-            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + config.GetIndexSort());
-        }
+        EnsureNotIndexSortField(field);
 
         globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.BINARY, true);
         try
@@ -1991,10 +2022,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         EnsureOpen();
         // Checked before the doc-values-type check below, mirroring updateNumericDocValue/
         // updateBinaryDocValue, so an index-sort field surfaces this clear message.
-        if (config.GetIndexSortFields().Contains(field))
-        {
-            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + config.GetIndexSort());
-        }
+        EnsureNotIndexSortField(field);
 
         globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.SORTED_NUMERIC, true);
         try
@@ -2054,10 +2082,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // if it exists and the DV type doesn't match or it is not DV only field,
             // we will get an error.
             globalFieldNumberMap.VerifyOrCreateDvOnlyField(f.Name(), dvType, false);
-            if (config.GetIndexSortFields().Contains(f.Name()))
-            {
-                throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + f.Name() + ", sort=" + config.GetIndexSort());
-            }
+            EnsureNotIndexSortField(f.Name());
 
             switch (dvType)
             {
@@ -3332,6 +3357,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
 
                 segmentInfos.AddAll(infos);
+                foreach (SegmentCommitInfo info in infos)
+                {
+                    TrackIndexSort(info.info.GetIndexSort());
+                }
+
                 Checkpoint();
             }
         }

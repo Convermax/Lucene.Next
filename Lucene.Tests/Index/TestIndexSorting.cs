@@ -2116,6 +2116,56 @@ public class TestIndexSorting : LuceneTestCase
         dir.Dispose();
     }
 
+    // the segments stay sorted even if a later writer is opened without the index sort
+    public virtual void TestBadDVUpdateWithoutIndexSort()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.SetIndexSort(new Sort(new SortField("foo", SortField.Type.LONG)));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new StringField("id", NewBytesRef("0"), Field.Store.NO));
+        doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
+        w.AddDocument(doc);
+        w.Dispose();
+
+        Lucene.Index.IndexWriter unsorted = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        string message = "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">";
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unsorted.UpdateNumericDocValue(new Term("id", "0"), "foo", -1));
+        AssertEquals(message, exc.GetMessage());
+        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unsorted.UpdateDocValues(new Term("id", "0"), new NumericDocValuesField("foo", -1)));
+        AssertEquals(message, exc.GetMessage());
+        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unsorted.UpdateBinaryDocValue(new Term("id", "0"), "foo", NewBytesRef("bar")));
+        AssertEquals(message, exc.GetMessage());
+        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unsorted.UpdateSortedNumericDocValue(new Term("id", "0"), "foo", -1));
+        AssertEquals(message, exc.GetMessage());
+        unsorted.Dispose();
+        dir.Dispose();
+    }
+
+    // sorted segments copied in by addIndexes keep their sort in a writer without an index sort
+    public virtual void TestBadDVUpdateAfterAddIndexes()
+    {
+        Lucene.Store.Directory sortedDir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.SetIndexSort(new Sort(new SortField("foo", SortField.Type.LONG)));
+        Lucene.Index.IndexWriter sorted = new Lucene.Index.IndexWriter(sortedDir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new StringField("id", NewBytesRef("0"), Field.Store.NO));
+        doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
+        sorted.AddDocument(doc);
+        sorted.Dispose();
+
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        w.AddIndexes(sortedDir);
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.UpdateNumericDocValue(new Term("id", "0"), "foo", -1));
+        AssertEquals("cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">", exc.GetMessage());
+        w.Dispose();
+        dir.Dispose();
+        sortedDir.Dispose();
+    }
+
     internal class DVUpdateRunnable/* : Runnable*/
     {
         private readonly int numDocs;
