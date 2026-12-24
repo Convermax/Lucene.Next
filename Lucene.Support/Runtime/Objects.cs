@@ -430,15 +430,7 @@ public class Objects
     // Java's lists, sets and maps are equal when their content is; those of .NET compare references.
     public static bool Equals<T>(ICollection<T> a, ICollection<T> b)
     {
-        if (a is null || b is null)
-            return a is null && b is null;
-        if (ReferenceEquals(a, b))
-            return true;
-        if (a is ISet<T> || b is ISet<T>)
-            return a is ISet<T> set && b is ISet<T> && SetEquals(set, b);
-        if (a.Count != b.Count)
-            return false;
-        return SequenceEqualsBoxed(a, b);
+        return Equals((object)a, (object)b);
     }
 
     public static bool Equals<K, V>(IDictionary<K, V> a, IDictionary<K, V> b)
