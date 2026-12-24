@@ -78,11 +78,9 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
                 return this.pclass.pclass.AcceptPosition(candidate);
             }
 
-            private readonly Spans matchSpans;
             private readonly SpanPositionCheckWeight pclass;
             public AnonymousFilterSpans(Spans matchSpans, SpanPositionCheckWeight pclass) : base(matchSpans)
             {
-                this.matchSpans = matchSpans;
                 this.pclass = pclass;
             }
         }

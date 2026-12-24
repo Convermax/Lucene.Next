@@ -3003,17 +3003,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private new readonly Random random;
-        private readonly IndexReader r;
-        private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
         public AnonymousAssertingIndexSearcher(Random random, IndexReader r, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, r, ex)
         {
-            this.random = random;
-            this.r = r;
-            this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
             this.concurrency = concurrency;
@@ -3027,17 +3021,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private new readonly Random random;
-        private readonly IndexReaderContext arg1;
-        private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
         public AnonymousAssertingIndexSearcher1(Random random, IndexReaderContext arg1, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, arg1, ex)
         {
-            this.random = random;
-            this.arg1 = arg1;
-            this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
             this.concurrency = concurrency;
@@ -3051,15 +3039,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private readonly IndexReader r;
-        private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
         public AnonymousIndexSearcher(IndexReader r, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(r, ex)
         {
-            this.r = r;
-            this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
             this.concurrency = concurrency;

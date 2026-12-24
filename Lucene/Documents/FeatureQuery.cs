@@ -85,15 +85,13 @@ internal sealed class FeatureQuery : Query
         private readonly AnonymousWeight aclass;
         private readonly TermsEnum termsEnum;
         private readonly int docFreq;
-        private readonly float boost;
 
-        public AnonymousScorerSupplier(AnonymousWeight aclass, TermsEnum termsEnum, int docFreq, FeatureQuery pclass, float boost)
+        public AnonymousScorerSupplier(AnonymousWeight aclass, TermsEnum termsEnum, int docFreq, FeatureQuery pclass)
         {
             this.pclass = pclass;
             this.aclass = aclass;
             this.termsEnum = termsEnum;
             this.docFreq = docFreq;
-            this.boost = boost;
         }
     }
 
@@ -138,7 +136,7 @@ internal sealed class FeatureQuery : Query
             }
 
             int docFreq = termsEnum.DocFreq();
-            return new AnonymousScorerSupplier(this, termsEnum, docFreq, this.pclass, boost);
+            return new AnonymousScorerSupplier(this, termsEnum, docFreq, this.pclass);
         }
 
         private readonly FeatureQuery pclass;

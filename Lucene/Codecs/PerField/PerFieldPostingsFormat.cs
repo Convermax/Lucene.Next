@@ -120,11 +120,9 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 return group.fields.GetEnumerator();
             }
 
-            private readonly Fields fields;
             private readonly FieldsGroup group;
             public AnonymousLuceneIndexFilterLeafReaderFilterFields(Fields fields, FieldsGroup group) : base(fields)
             {
-                this.fields = fields;
                 this.group = group;
             }
         }

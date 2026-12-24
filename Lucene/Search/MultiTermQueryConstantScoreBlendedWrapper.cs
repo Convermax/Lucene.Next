@@ -92,15 +92,11 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
             return new WeightOrDocIdSetIterator(new DisjunctionDISIApproximation(subs, leadCost));
         }
 
-        private readonly MultiTermQuery query;
-        private readonly float boost;
         private readonly ScoreMode scoreMode;
         private readonly IndexSearcher searcher;
         private readonly MultiTermQueryConstantScoreBlendedWrapper<Q> pclass;
         public AnonymousRewritingWeight(MultiTermQuery query, float boost, ScoreMode scoreMode, IndexSearcher searcher, MultiTermQueryConstantScoreBlendedWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
         {
-            this.query = query;
-            this.boost = boost;
             this.scoreMode = scoreMode;
             this.searcher = searcher;
             this.pclass = pclass;

@@ -30,15 +30,9 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
             return iterator;
         }
 
-        private new readonly float score;
-        private new readonly ScoreMode scoreMode;
-        private new readonly int maxDoc;
         private readonly DocIdSetIterator iterator;
         public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, DocIdSetIterator iterator) : base(score, scoreMode, maxDoc)
         {
-            this.score = score;
-            this.scoreMode = scoreMode;
-            this.maxDoc = maxDoc;
             this.iterator = iterator;
         }
     }

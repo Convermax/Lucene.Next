@@ -36,13 +36,11 @@ internal sealed class SegmentDocValues
             }
         }
 
-        private readonly object arg1;
         private readonly SegmentDocValues pclass;
         private readonly long gen;
         public AnonymousRefCount(DocValuesProducer arg1, SegmentDocValues pclass, long gen) : base(arg1)
         {
             this.pclass = pclass;
-            this.arg1 = arg1;
             this.gen = gen;
         }
     }

@@ -282,11 +282,9 @@ internal abstract class WordStorage
                 base.WriteByte(b);
             }
 
-            private readonly byte[] wordData;
             private readonly Builder pclass;
             public AnonymousByteArrayDataOutput(byte[] wordData, Builder pclass) : base(wordData)
             {
-                this.wordData = wordData;
                 this.pclass = pclass;
             }
         }

@@ -341,16 +341,12 @@ public abstract class FSDirectory : BaseDirectory
 
         internal FSIndexOutput(FSDirectory pclass, string name, params OpenOption[] options) : base("FSIndexOutput(path=\"" + pclass.directory.Resolve(name) + "\")", name, new AnonymousFilterOutputStream(Files.NewOutputStream(pclass.directory.Resolve(name), options)), CHUNK_SIZE)
         {
-            this.pclass = pclass;
         }
 
         private sealed class AnonymousFilterOutputStream : FilterOutputStream
         {
-            private Stream v;
-
             public AnonymousFilterOutputStream(Stream v) : base(v)
             {
-                this.v = v;
             }
 
             // This implementation ensures, that we never write more than CHUNK_SIZE bytes:
@@ -365,8 +361,6 @@ public abstract class FSDirectory : BaseDirectory
                 }
             }
         }
-
-        private readonly FSDirectory pclass;
     }
 
     public override ISet<string> GetPendingDeletions()

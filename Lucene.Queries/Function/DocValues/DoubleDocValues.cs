@@ -109,13 +109,11 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal >= l && docVal <= u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
         public AnonymousValueSourceScorer(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;
@@ -132,13 +130,11 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal >= l && docVal < u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
         public AnonymousValueSourceScorer1(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;
@@ -155,13 +151,11 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal > l && docVal <= u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
         public AnonymousValueSourceScorer2(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;
@@ -178,13 +172,11 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal > l && docVal < u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
         public AnonymousValueSourceScorer3(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;

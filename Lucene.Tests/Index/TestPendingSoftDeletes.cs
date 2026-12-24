@@ -275,12 +275,10 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         internal IEnumerator<int> iter;
         internal int doc = -1;
         private bool hasValue;
-        private IList<int> docsChanged;
 
         public AnonymousIEnumerator(bool hasValue, IList<int> docsChanged)
         {
             this.hasValue = hasValue;
-            this.docsChanged = docsChanged;
             iter = docsChanged.GetEnumerator();
         }
 
@@ -317,19 +315,11 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private sealed class AnonymousDocValuesFieldUpdates : DocValuesFieldUpdates
     {
-        private new readonly int maxDoc;
-        private new readonly long delGen;
-        private new readonly string field;
-        private new readonly DocValuesType type;
         private readonly bool hasValue;
         private readonly IList<int> docsChanged;
 
         public AnonymousDocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type, bool hasValue, IList<int> docsChanged) : base(maxDoc, delGen, field, type)
         {
-            this.maxDoc = maxDoc;
-            this.delGen = delGen;
-            this.field = field;
-            this.type = type;
             this.hasValue = hasValue;
             this.docsChanged = docsChanged;
         }

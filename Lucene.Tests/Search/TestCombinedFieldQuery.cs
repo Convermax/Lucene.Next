@@ -499,7 +499,6 @@ public class TestCombinedFieldQuery : LuceneTestCase
             return new FieldStats(field, shardStatistics.maxDoc + extraMaxDoc, shardStatistics.docCount + extraDocCount, shardStatistics.sumTotalTermFreq + extraSumTotalTermFreq, shardStatistics.sumDocFreq + extraSumDocFreq);
         }
 
-        private new readonly IndexReader reader;
         private readonly int extraSumTotalTermFreqA;
         private readonly int extraSumTotalTermFreqB;
         private readonly int extraSumTotalTermFreqAB;
@@ -508,7 +507,6 @@ public class TestCombinedFieldQuery : LuceneTestCase
         private readonly int extraSumDocFreq;
         public AnonymousIndexSearcher(IndexReader reader, int extraSumTotalTermFreqA, int extraSumTotalTermFreqB, int extraSumTotalTermFreqAB, int extraMaxDoc, int extraDocCount, int extraSumDocFreq) : base(reader)
         {
-            this.reader = reader;
             this.extraSumTotalTermFreqA = extraSumTotalTermFreqA;
             this.extraSumTotalTermFreqB = extraSumTotalTermFreqB;
             this.extraSumTotalTermFreqAB = extraSumTotalTermFreqAB;

@@ -103,13 +103,11 @@ public abstract class LongDocValues : FunctionValues
             return val >= ll && val <= uu;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly LongDocValues pclass;
         private readonly long ll;
         private readonly long uu;
         public AnonymousValueSourceScorer(LeafReaderContext readerContext, FunctionValues values, LongDocValues pclass, long ll, long uu) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.ll = ll;
             this.uu = uu;

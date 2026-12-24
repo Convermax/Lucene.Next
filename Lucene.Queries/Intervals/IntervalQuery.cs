@@ -138,11 +138,9 @@ public sealed class IntervalQuery : Query
                 return new IntervalQuery(this.pclass.pclass.field, this.pclass.pclass.intervalsSource);
             }
 
-            private readonly MatchesIterator mi;
             private readonly IntervalWeight pclass;
             public AnonymousFilterMatchesIterator(MatchesIterator mi, IntervalWeight pclass) : base(mi)
             {
-                this.mi = mi;
                 this.pclass = pclass;
             }
         }

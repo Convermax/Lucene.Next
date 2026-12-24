@@ -833,12 +833,10 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 return null;
             }
 
-            private readonly LeafReader reader;
             private readonly int numDocs;
             private readonly Bits hardLiveDocs;
             public AnonymousFilterLeafReader1(LeafReader reader, int numDocs, Bits hardLiveDocs) : base(reader)
             {
-                this.reader = reader;
                 this.numDocs = numDocs;
                 this.hardLiveDocs = hardLiveDocs;
             }

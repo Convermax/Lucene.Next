@@ -106,7 +106,6 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return values.Cost();
         }
 
-        private readonly ScoreMode scoreMode;
         private readonly SortedSetDocValues values;
         private readonly DocValuesSkipper skipper;
         private readonly LeafReaderContext context;
@@ -115,7 +114,6 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
         public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, SortedSetDocValues values, DocValuesSkipper skipper, LeafReaderContext context, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(score, scoreMode, maxDoc)
         {
-            this.scoreMode = scoreMode;
             this.values = values;
             this.skipper = skipper;
             this.context = context;
@@ -167,17 +165,11 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         }
 
         private readonly SortedSetDocValuesRangeQuery pclass;
-        private readonly DocValuesSkipper skipper;
-        private readonly SortField sortField;
-        private readonly ScoreMode scoreMode;
         private readonly SortedSetDocValues values;
         private readonly SortedDocValues singleton;
         public AnonymousSortedSkipperScorerSupplier(DocValuesSkipper skipper, SortField sortField, float score, ScoreMode scoreMode, SortedSetDocValues values, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(skipper, sortField, score, scoreMode)
         {
             this.pclass = pclass;
-            this.skipper = skipper;
-            this.sortField = sortField;
-            this.scoreMode = scoreMode;
             this.values = values;
             this.singleton = singleton;
         }
@@ -250,12 +242,10 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly float boost;
         private readonly SortedSetDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, SortedSetDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

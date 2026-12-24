@@ -1274,7 +1274,6 @@ public class TestIndexWriterDelete : LuceneTestCase
             sawAfterFlush.Set(true);
         }
 
-        private readonly Directory dir;
         private readonly // Cannot use RandomIndexWriter because we don't want to
         // ever call commit() for this test:
         AtomicInt32 docsInSegment;
@@ -1284,7 +1283,6 @@ public class TestIndexWriterDelete : LuceneTestCase
         public AnonymousLuceneIndexIndexWriter(Directory dir, IndexWriterConfig conf, // ever call commit() for this test:
         AtomicInt32 docsInSegment, AtomicBoolean sawAfterFlush, AtomicBoolean closing) : base(dir, conf)
         {
-            this.dir = dir;
             this.docsInSegment = docsInSegment;
             this.sawAfterFlush = sawAfterFlush;
             this.closing = closing;

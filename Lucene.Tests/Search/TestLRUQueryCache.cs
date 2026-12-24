@@ -1097,7 +1097,6 @@ public class TestLRUQueryCache : LuceneTestCase
             cacheSize.Set(0);
         }
 
-        private readonly LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters;
         private readonly Dictionary<IndexReader.CacheKey, int> indexId;
         private readonly AtomicInt64 hitCount1;
         private readonly AtomicInt64 hitCount2;
@@ -1107,7 +1106,6 @@ public class TestLRUQueryCache : LuceneTestCase
         private readonly AtomicInt64 cacheSize;
         public AnonymousLRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor, int numberOfPartitions, LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters, Dictionary<IndexReader.CacheKey, int> indexId, AtomicInt64 hitCount1, AtomicInt64 hitCount2, AtomicInt64 missCount1, AtomicInt64 missCount2, AtomicInt64 ramBytesUsage, AtomicInt64 cacheSize) : base(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor, numberOfPartitions, cacheCleanUpParameters)
         {
-            this.cacheCleanUpParameters = cacheCleanUpParameters;
             this.indexId = indexId;
             this.hitCount1 = hitCount1;
             this.hitCount2 = hitCount2;

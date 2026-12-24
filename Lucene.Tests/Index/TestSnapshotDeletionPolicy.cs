@@ -287,7 +287,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         for (int i = 0; i < threads.Length; i++)
         {
             int finalI = i;
-            threads[i] = new AnonymousThreadWrapper1(this, snapshots, startingGun, writer, finalI, sdp);
+            threads[i] = new AnonymousThreadWrapper1(snapshots, startingGun, writer, finalI, sdp);
             threads[i].SetName("t" + i);
         }
 
@@ -333,15 +333,13 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             }
         }
 
-        private readonly TestSnapshotDeletionPolicy pclass;
         private readonly IndexCommit[] snapshots;
         private readonly CountDownLatch startingGun;
         private readonly IndexWriter writer;
         private readonly int finalI;
         private readonly SnapshotDeletionPolicy sdp;
-        public AnonymousThreadWrapper1(TestSnapshotDeletionPolicy pclass, IndexCommit[] snapshots, CountDownLatch startingGun, IndexWriter writer, int finalI, SnapshotDeletionPolicy sdp)
+        public AnonymousThreadWrapper1(IndexCommit[] snapshots, CountDownLatch startingGun, IndexWriter writer, int finalI, SnapshotDeletionPolicy sdp)
         {
-            this.pclass = pclass;
             this.snapshots = snapshots;
             this.startingGun = startingGun;
             this.writer = writer;

@@ -302,13 +302,11 @@ public abstract class FunctionValues
             return docVal >= l && docVal <= u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
         public AnonymousValueSourceScorer1(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;
@@ -325,13 +323,11 @@ public abstract class FunctionValues
             return docVal >= l && docVal < u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
         public AnonymousValueSourceScorer2(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;
@@ -348,13 +344,11 @@ public abstract class FunctionValues
             return docVal > l && docVal <= u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
         public AnonymousValueSourceScorer3(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;
@@ -371,13 +365,11 @@ public abstract class FunctionValues
             return docVal > l && docVal < u;
         }
 
-        private readonly LeafReaderContext readerContext;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
         public AnonymousValueSourceScorer4(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
-            this.readerContext = readerContext;
             this.pclass = pclass;
             this.l = l;
             this.u = u;

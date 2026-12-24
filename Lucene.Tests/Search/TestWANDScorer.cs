@@ -842,14 +842,12 @@ public class TestWANDScorer : LuceneTestCase
                 return false;
             }
 
-            private readonly Query query;
             private readonly WANDScorerQuery pclass;
             private readonly IndexSearcher searcher;
             private readonly ScoreMode scoreMode;
             private readonly float boost;
             public AnonymousWeight(Query query, WANDScorerQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
             {
-                this.query = query;
                 this.pclass = pclass;
                 this.searcher = searcher;
                 this.scoreMode = scoreMode;

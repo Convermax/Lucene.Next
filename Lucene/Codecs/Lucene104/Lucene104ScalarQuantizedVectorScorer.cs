@@ -248,11 +248,9 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
                 targetCorrectiveTerms = this.pclass.targetValues.GetCorrectiveTerms(node);
             }
 
-            private readonly KnnVectorValues values;
             private readonly ScalarQuantizedVectorScorerSupplier pclass;
             public AnonymousAbstractUpdateableRandomVectorScorer1(KnnVectorValues values, ScalarQuantizedVectorScorerSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }

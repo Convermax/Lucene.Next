@@ -506,12 +506,10 @@ public abstract class PointRangeQuery : Query
             return true;
         }
 
-        private readonly float boost;
         private readonly PointRangeQuery pclass;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, PointRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

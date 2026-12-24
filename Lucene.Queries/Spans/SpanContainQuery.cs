@@ -39,13 +39,11 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
     {
         internal readonly SpanWeight bigWeight;
         internal readonly SpanWeight littleWeight;
-        private readonly SpanContainQuery pclass;
 
         public SpanContainWeight(SpanContainQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(pclass, searcher, terms, boost)
         {
             this.bigWeight = bigWeight;
             this.littleWeight = littleWeight;
-            this.pclass = pclass;
         }
 
         internal virtual List<Spans> PrepareConjunction(LeafReaderContext context, Postings postings)

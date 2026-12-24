@@ -130,10 +130,8 @@ public class AttributeSource
             return state != null;
         }
 
-        private readonly State initState;
         public AnonymousIEnumerator(State initState)
         {
-            this.initState = initState;
             state = initState;
         }
     }

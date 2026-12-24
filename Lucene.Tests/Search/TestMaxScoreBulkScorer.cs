@@ -1163,11 +1163,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 return @in.DocID();
             }
 
-            private readonly DocIdSetIterator innerIter;
             private readonly AnonymousScorerSupplier pclass;
             public AnonymousFilterDocIdSetIterator(DocIdSetIterator innerIter, AnonymousScorerSupplier pclass) : base(innerIter)
             {
-                this.innerIter = innerIter;
                 this.pclass = pclass;
             }
         }

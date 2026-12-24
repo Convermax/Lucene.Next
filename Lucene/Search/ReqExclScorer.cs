@@ -162,12 +162,10 @@ internal class ReqExclScorer : Scorer
             return matchCost;
         }
 
-        private readonly DocIdSetIterator reqApproximation;
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
         public AnonymousTwoPhaseIterator(DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
         {
-            this.reqApproximation = reqApproximation;
             this.pclass = pclass;
             this.matchCost = matchCost;
         }
@@ -198,12 +196,10 @@ internal class ReqExclScorer : Scorer
             return matchCost;
         }
 
-        private readonly DocIdSetIterator reqApproximation;
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
         public AnonymousTwoPhaseIterator1(DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
         {
-            this.reqApproximation = reqApproximation;
             this.pclass = pclass;
             this.matchCost = matchCost;
         }

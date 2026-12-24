@@ -459,11 +459,9 @@ public class TestTopFieldCollector : LuceneTestCase
     private sealed class AnonymousCollectorManager : CollectorManager<Collector, JavaVoid>
     {
         internal TopFieldCollectorManager topFieldCollectorManager;
-        private Sort sort;
 
         public AnonymousCollectorManager(Sort sort)
         {
-            this.sort = sort;
             topFieldCollectorManager = new TopFieldCollectorManager(sort, TestUtil.NextInt(Random(), 1, 2), int.MaxValue);
         }
 

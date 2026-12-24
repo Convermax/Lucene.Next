@@ -354,7 +354,6 @@ internal sealed class LatLonPointDistanceQuery : Query
             return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost);
         }
 
-        private readonly float boost;
         private readonly LatLonPointDistanceQuery pclass;
         private readonly int maxLat;
         private readonly // create bounding box(es) for the distance range
@@ -375,7 +374,6 @@ internal sealed class LatLonPointDistanceQuery : Query
         int minLon2, // compute exact sort key: avoid any asin() computations
         double sortKey, double axisLat, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.maxLat = maxLat;
             this.minLat = minLat;

@@ -106,12 +106,10 @@ public class TestScorerPerf : LuceneTestCase
                 return false;
             }
 
-            private readonly float boost;
             private readonly BitSetQuery pclass;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight(Query query, float boost, BitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.pclass = pclass;
                 this.scoreMode = scoreMode;
             }

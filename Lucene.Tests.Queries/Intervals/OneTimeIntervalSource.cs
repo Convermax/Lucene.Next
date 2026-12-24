@@ -88,10 +88,8 @@ public class OneTimeIntervalSource : IntervalsSource
             return 0;
         }
 
-        private readonly LeafReaderContext ctx;
         public AnonymousIntervalIterator(LeafReaderContext ctx)
         {
-            this.ctx = ctx;
             maxDoc = ctx.Reader().MaxDoc();
         }
     }

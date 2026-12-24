@@ -255,16 +255,15 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override NormsProducer GetNormsReader()
     {
-        return new SlowCompositeNormsProducer(this, codecReaders);
+        return new SlowCompositeNormsProducer(codecReaders);
     }
 
     private class SlowCompositeNormsProducer : NormsProducer
     {
         private readonly CodecReader[] codecReaders;
         private readonly NormsProducer[] producers;
-        internal SlowCompositeNormsProducer(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders)
+        internal SlowCompositeNormsProducer(CodecReader[] codecReaders)
         {
-            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.producers = Arrays.Stream(codecReaders).Map(v => v.GetNormsReader()).ToArray();
         }
@@ -289,8 +288,6 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
         }
-
-        private readonly SlowCompositeCodecReaderWrapper pclass;
     }
 
     private record DocValuesSub<T>(T sub, int docStart, int ordStart)
@@ -384,7 +381,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override DocValuesProducer GetDocValuesReader()
     {
-        return new SlowCompositeDocValuesProducerWrapper(this, codecReaders, docStarts);
+        return new SlowCompositeDocValuesProducerWrapper(codecReaders, docStarts);
     }
 
     private class SlowCompositeDocValuesProducerWrapper : DocValuesProducer
@@ -393,9 +390,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly DocValuesProducer[] producers;
         private readonly int[] docStarts;
         private readonly Dictionary<string, OrdinalMap> cachedOrdMaps = new Dictionary<string, OrdinalMap>();
-        internal SlowCompositeDocValuesProducerWrapper(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders, int[] docStarts)
+        internal SlowCompositeDocValuesProducerWrapper(CodecReader[] codecReaders, int[] docStarts)
         {
-            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.producers = Arrays.Stream(codecReaders).Map(v => v.GetDocValuesReader()).ToArray();
             this.docStarts = docStarts;
@@ -516,8 +512,6 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             throw new NotSupportedException("This method is for searching not for merging");
         }
-
-        private readonly SlowCompositeCodecReaderWrapper pclass;
     }
 
     public override FieldsProducer GetPostingsReader()
@@ -584,7 +578,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override PointsReader GetPointsReader()
     {
-        return new SlowCompositePointsReaderWrapper(this, codecReaders, docStarts);
+        return new SlowCompositePointsReaderWrapper(codecReaders, docStarts);
     }
 
     private record PointValuesSub(PointValues sub, int docBase) : ValidatedRecord
@@ -600,9 +594,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly CodecReader[] codecReaders;
         private readonly PointsReader[] readers;
         private readonly int[] docStarts;
-        internal SlowCompositePointsReaderWrapper(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders, int[] docStarts)
+        internal SlowCompositePointsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
         {
-            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.readers = Arrays.Stream(codecReaders).Map(v => v.GetPointsReader()).ToArray();
             this.docStarts = docStarts;
@@ -858,13 +851,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.values = values;
             }
         }
-
-        private readonly SlowCompositeCodecReaderWrapper pclass;
     }
 
     public override KnnVectorsReader GetVectorReader()
     {
-        return new SlowCompositeKnnVectorsReaderWrapper(this, codecReaders, docStarts);
+        return new SlowCompositeKnnVectorsReaderWrapper(codecReaders, docStarts);
     }
 
     private class SlowCompositeKnnVectorsReaderWrapper : KnnVectorsReader
@@ -872,9 +863,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly CodecReader[] codecReaders;
         private readonly KnnVectorsReader[] readers;
         private readonly int[] docStarts;
-        internal SlowCompositeKnnVectorsReaderWrapper(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders, int[] docStarts)
+        internal SlowCompositeKnnVectorsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
         {
-            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.readers = Arrays.Stream(codecReaders).Map(v => v.GetVectorReader()).ToArray();
             this.docStarts = docStarts;
@@ -1247,8 +1237,6 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             throw new NotSupportedException();
         }
-
-        private readonly SlowCompositeCodecReaderWrapper pclass;
     }
 
     public override CacheHelper GetCoreCacheHelper()

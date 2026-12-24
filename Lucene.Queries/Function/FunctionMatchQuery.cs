@@ -89,13 +89,11 @@ public sealed class FunctionMatchQuery : Query
             return this.pclass.source.IsCacheable(ctx);
         }
 
-        private readonly float boost;
         private readonly FunctionMatchQuery pclass;
         private readonly DoubleValuesSource vs;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, FunctionMatchQuery pclass, DoubleValuesSource vs, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.vs = vs;
             this.scoreMode = scoreMode;

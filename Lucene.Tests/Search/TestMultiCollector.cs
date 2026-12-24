@@ -43,11 +43,9 @@ public class TestMultiCollector : LuceneTestCase
                 this.pclass.count++;
             }
 
-            private new readonly LeafCollector @in;
             private readonly TerminateAfterCollector pclass;
             public AnonymousFilterLeafCollector(LeafCollector @in, TerminateAfterCollector pclass) : base(@in)
             {
-                this.@in = @in;
                 this.pclass = pclass;
             }
         }

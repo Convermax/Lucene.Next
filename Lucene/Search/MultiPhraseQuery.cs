@@ -302,7 +302,6 @@ public class MultiPhraseQuery : Query
         }
 
         private new readonly string field;
-        private readonly IndexSearcher searcher;
         private new readonly ScoreMode scoreMode;
         private readonly MultiPhraseQuery pclass;
         private readonly Dictionary<Term, TermStates> termStates;
@@ -310,7 +309,6 @@ public class MultiPhraseQuery : Query
         public AnonymousPhraseWeight(Query query, string field, IndexSearcher searcher, ScoreMode scoreMode, MultiPhraseQuery pclass, Dictionary<Term, TermStates> termStates, float boost) : base(query, field, searcher, scoreMode)
         {
             this.field = field;
-            this.searcher = searcher;
             this.scoreMode = scoreMode;
             this.pclass = pclass;
             this.termStates = termStates;

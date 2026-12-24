@@ -356,11 +356,9 @@ public class ColumnBatchTestUtil
                 consumed += length;
             }
 
-            private readonly int n;
             private readonly ContiguousDenseBinaryColumn pclass;
             public AnonymousBytesRefValuesCursor1(int n, ContiguousDenseBinaryColumn pclass) : base(n)
             {
-                this.n = n;
                 this.pclass = pclass;
                 this.@ref = new BytesRef(this.pclass.packed, 0, this.pclass.width);
             }

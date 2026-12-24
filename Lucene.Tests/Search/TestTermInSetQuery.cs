@@ -409,11 +409,9 @@ public class TestTermInSetQuery : LuceneTestCase
                     return base.GetEnumerator();
                 }
 
-                private readonly Terms terms;
                 private readonly TermsCountingLeafReaderWrapper pclass;
                 public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms terms, TermsCountingLeafReaderWrapper pclass) : base(terms)
                 {
-                    this.terms = terms;
                     this.pclass = pclass;
                 }
             }

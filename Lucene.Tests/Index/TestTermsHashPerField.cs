@@ -62,16 +62,10 @@ public class TestTermsHashPerField : LuceneTestCase
             return new FreqProxTermsWriterPerField.FreqProxPostingsArray(size, true, false, false);
         }
 
-        private readonly IntBlockPool intBlockPool;
-        private readonly ByteBlockPool byteBlockPool;
-        private readonly ByteBlockPool termBlockPool;
         private readonly AtomicInt32 newCalled;
         private readonly AtomicInt32 addCalled;
         public AnonymousTermsHashPerField(int streamCount, IntBlockPool intBlockPool, ByteBlockPool byteBlockPool, ByteBlockPool termBlockPool, Counter bytesUsed, TermsHashPerField nextPerField, string fieldName, IndexOptions indexOptions, AtomicInt32 newCalled, AtomicInt32 addCalled) : base(streamCount, intBlockPool, byteBlockPool, termBlockPool, bytesUsed, nextPerField, fieldName, indexOptions)
         {
-            this.intBlockPool = intBlockPool;
-            this.byteBlockPool = byteBlockPool;
-            this.termBlockPool = termBlockPool;
             this.newCalled = newCalled;
             this.addCalled = addCalled;
         }

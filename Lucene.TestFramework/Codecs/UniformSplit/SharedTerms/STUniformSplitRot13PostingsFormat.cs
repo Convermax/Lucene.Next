@@ -33,13 +33,9 @@ public class STUniformSplitRot13PostingsFormat : UniformSplitRot13PostingsFormat
             this.pclass.RecordFieldsMetadataEncodingCall();
         }
 
-        private new readonly PostingsWriterBase postingsWriter;
-        private readonly SegmentWriteState segmentWriteState;
         private readonly STUniformSplitRot13PostingsFormat pclass;
         public AnonymousSTUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, STUniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
         {
-            this.postingsWriter = postingsWriter;
-            this.segmentWriteState = segmentWriteState;
             this.pclass = pclass;
         }
     }

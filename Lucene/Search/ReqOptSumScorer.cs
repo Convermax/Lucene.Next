@@ -185,11 +185,9 @@ internal class ReqOptSumScorer : Scorer
             }
         }
 
-        private readonly DocIdSetIterator reqApproximation;
         private readonly ReqOptSumScorer pclass;
         public AnonymousFilterDocIdSetIterator(DocIdSetIterator reqApproximation, ReqOptSumScorer pclass) : base(reqApproximation)
         {
-            this.reqApproximation = reqApproximation;
             this.pclass = pclass;
         }
     }
@@ -256,12 +254,10 @@ internal class ReqOptSumScorer : Scorer
             return matchCost;
         }
 
-        private new readonly DocIdSetIterator approximation;
         private readonly ReqOptSumScorer pclass;
         private readonly TwoPhaseIterator reqTwoPhase;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, ReqOptSumScorer pclass, TwoPhaseIterator reqTwoPhase) : base(approximation)
         {
-            this.approximation = approximation;
             this.pclass = pclass;
             this.reqTwoPhase = reqTwoPhase;
         }

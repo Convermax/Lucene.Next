@@ -158,12 +158,10 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader().MaxDoc());
         }
 
-        private readonly float boost;
         private readonly SortedNumericDocValuesSetQuery pclass;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, SortedNumericDocValuesSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

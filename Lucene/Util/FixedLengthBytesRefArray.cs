@@ -125,12 +125,10 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly IComparer<BytesRef> comp;
         private readonly FixedLengthBytesRefArray pclass;
         private readonly int[] orderedEntries;
         public AnonymousStringSorter(IComparer<BytesRef> comp, FixedLengthBytesRefArray pclass, int[] orderedEntries) : base(comp)
         {
-            this.comp = comp;
             this.pclass = pclass;
             this.orderedEntries = orderedEntries;
             scratchBytes1.length = this.pclass.valueLength;

@@ -126,10 +126,8 @@ public class TestReqExclBulkScorer : LuceneTestCase
             return iterator.Cost();
         }
 
-        private readonly DocIdSet req;
         public AnonymousBulkScorer(DocIdSet req)
         {
-            this.req = req;
             iterator = req.GetEnumerator();
         }
     }

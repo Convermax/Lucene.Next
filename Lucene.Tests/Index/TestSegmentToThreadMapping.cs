@@ -436,11 +436,8 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
-        private Action<object> value;
-
         public AnonymousIndexSearcher(IndexReader r, Action<object> value) : base(r)
         {
-            this.value = value;
         }
 
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)

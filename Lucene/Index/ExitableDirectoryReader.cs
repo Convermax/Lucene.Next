@@ -144,11 +144,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly NumericDocValues numericDocValues;
             private readonly ExitableFilterAtomicReader pclass;
             public AnonymousFilterNumericDocValues(NumericDocValues numericDocValues, ExitableFilterAtomicReader pclass) : base(numericDocValues)
             {
-                this.numericDocValues = numericDocValues;
                 this.pclass = pclass;
             }
         }
@@ -203,11 +201,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly BinaryDocValues binaryDocValues;
             private readonly ExitableFilterAtomicReader pclass;
             public AnonymousFilterBinaryDocValues(BinaryDocValues binaryDocValues, ExitableFilterAtomicReader pclass) : base(binaryDocValues)
             {
-                this.binaryDocValues = binaryDocValues;
                 this.pclass = pclass;
             }
         }
@@ -266,11 +262,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly SortedDocValues sortedDocValues;
             private readonly ExitableFilterAtomicReader pclass;
             public AnonymousFilterSortedDocValues(SortedDocValues sortedDocValues, ExitableFilterAtomicReader pclass) : base(sortedDocValues)
             {
-                this.sortedDocValues = sortedDocValues;
                 this.pclass = pclass;
             }
         }
@@ -331,11 +325,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly SortedNumericDocValues sortedNumericDocValues;
             private readonly ExitableFilterAtomicReader pclass;
             public AnonymousFilterSortedNumericDocValues(SortedNumericDocValues sortedNumericDocValues, ExitableFilterAtomicReader pclass) : base(sortedNumericDocValues)
             {
-                this.sortedNumericDocValues = sortedNumericDocValues;
                 this.pclass = pclass;
             }
         }
@@ -396,11 +388,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly SortedSetDocValues sortedSetDocValues;
             private readonly ExitableFilterAtomicReader pclass;
             public AnonymousFilterSortedSetDocValues(SortedSetDocValues sortedSetDocValues, ExitableFilterAtomicReader pclass) : base(sortedSetDocValues)
             {
-                this.sortedSetDocValues = sortedSetDocValues;
                 this.pclass = pclass;
             }
         }

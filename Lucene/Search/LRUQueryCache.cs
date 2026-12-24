@@ -837,7 +837,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 return cost;
             }
 
-            private readonly int maxDoc;
             private readonly CachingWrapperWeight pclass;
             private readonly long cost;
             private readonly ScorerSupplier supplier;
@@ -845,7 +844,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             private readonly LeafReaderContext context;
             public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, CachingWrapperWeight pclass, long cost, ScorerSupplier supplier, IndexReader.CacheHelper cacheHelper, LeafReaderContext context) : base(score, scoreMode, maxDoc)
             {
-                this.maxDoc = maxDoc;
                 this.pclass = pclass;
                 this.cost = cost;
                 this.supplier = supplier;

@@ -1300,12 +1300,10 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 return false;
             }
 
-            private readonly float boost;
             private readonly ThrowingBitSetQuery pclass;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight(Query query, float boost, ThrowingBitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.pclass = pclass;
                 this.scoreMode = scoreMode;
             }

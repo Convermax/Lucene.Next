@@ -2951,13 +2951,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             return ExactSearch(context, DocIdSetIterator.All(totalDocs), null);
         }
 
-        private readonly string fieldName;
-        private readonly float[] queryVector;
         private readonly int totalDocs;
         public AnonymousKnnFloatVectorQuery(string fieldName, float[] queryVector, int totalDocs) : base(fieldName, queryVector, totalDocs)
         {
-            this.fieldName = fieldName;
-            this.queryVector = queryVector;
             this.totalDocs = totalDocs;
         }
     }

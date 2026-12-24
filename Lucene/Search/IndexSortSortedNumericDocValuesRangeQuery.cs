@@ -173,13 +173,11 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return fallbackWeight.Count(context);
         }
 
-        private readonly float boost;
         private readonly IndexSortSortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
         private readonly Weight fallbackWeight;
         public AnonymousConstantScoreWeight(Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode, Weight fallbackWeight) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
             this.fallbackWeight = fallbackWeight;

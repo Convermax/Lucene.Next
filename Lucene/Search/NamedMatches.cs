@@ -99,11 +99,9 @@ public class NamedMatches : Matches
                 return new NamedMatches(this.pclass.name, m);
             }
 
-            private readonly Weight w;
             private readonly NamedQuery pclass;
             public AnonymousFilterWeight(Weight w, NamedQuery pclass) : base(w)
             {
-                this.w = w;
                 this.pclass = pclass;
             }
         }

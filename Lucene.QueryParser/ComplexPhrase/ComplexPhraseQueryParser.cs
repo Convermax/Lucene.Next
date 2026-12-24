@@ -30,7 +30,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
     protected override Query GetFieldQuery(string field, string queryText, int slop)
     {
-        ComplexPhraseQuery cpq = new ComplexPhraseQuery(this, field, queryText, slop, inOrder);
+        ComplexPhraseQuery cpq = new ComplexPhraseQuery(field, queryText, slop, inOrder);
         // add to list of phrases to be parsed once
         complexPhrases.Add(cpq);
         // we
@@ -178,9 +178,8 @@ public class ComplexPhraseQueryParser : QueryParser
         internal readonly int slopFactor;
         private readonly bool inOrder;
         private readonly Query[] contents = new Query[1];
-        public ComplexPhraseQuery(ComplexPhraseQueryParser pclass, string field, string phrasedQueryStringContents, int slopFactor, bool inOrder)
+        public ComplexPhraseQuery(string field, string phrasedQueryStringContents, int slopFactor, bool inOrder)
         {
-            this.pclass = pclass;
             this.field = Objects.RequireNonNull(field);
             this.phrasedQueryStringContents = Objects.RequireNonNull(phrasedQueryStringContents);
             this.slopFactor = slopFactor;
@@ -443,7 +442,5 @@ public class ComplexPhraseQueryParser : QueryParser
         {
             return field.Equals(other.field) && phrasedQueryStringContents.Equals(other.phrasedQueryStringContents) && slopFactor == other.slopFactor && inOrder == other.inOrder;
         }
-
-        private readonly ComplexPhraseQueryParser pclass;
     }
 }

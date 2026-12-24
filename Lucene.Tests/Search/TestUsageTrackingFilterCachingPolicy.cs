@@ -159,11 +159,9 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
                 return true;
             }
 
-            private readonly float boost;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight(Query query, float boost, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.scoreMode = scoreMode;
             }
         }

@@ -852,11 +852,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             AssertFalse("FAILED field=" + fieldName + " r=" + r, failed);
         }
 
-        private readonly FileSystemInfo root;
         private readonly AtomicInt64 currentSchemaGen;
         public AnonymousReindexingReader1(FileSystemInfo root, AtomicInt64 currentSchemaGen) : base(root, currentSchemaGen.Get())
         {
-            this.root = root;
             this.currentSchemaGen = currentSchemaGen;
         }
     }
@@ -981,12 +979,10 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             AssertFalse("FAILED r=" + r, failed);
         }
 
-        private readonly FileSystemInfo root;
         private readonly AtomicInt64 currentSchemaGen;
         private readonly AtomicInt64 mergingSchemaGen;
         public AnonymousReindexingReader2(FileSystemInfo root, AtomicInt64 currentSchemaGen, AtomicInt64 mergingSchemaGen) : base(root, currentSchemaGen.Get())
         {
-            this.root = root;
             this.currentSchemaGen = currentSchemaGen;
             this.mergingSchemaGen = mergingSchemaGen;
         }

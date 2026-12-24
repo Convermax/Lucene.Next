@@ -38,14 +38,10 @@ public class TestStoredFieldsConsumer : LuceneTestCase
             finishDocCounter.IncrementAndGet();
         }
 
-        private readonly Directory dir;
-        private readonly SegmentInfo si;
         private readonly AtomicInt32 startDocCounter;
         private readonly AtomicInt32 finishDocCounter;
         public AnonymousStoredFieldsConsumer(Codec codec, Directory dir, SegmentInfo si, AtomicInt32 startDocCounter, AtomicInt32 finishDocCounter) : base(codec, dir, si)
         {
-            this.dir = dir;
-            this.si = si;
             this.startDocCounter = startDocCounter;
             this.finishDocCounter = finishDocCounter;
         }

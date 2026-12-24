@@ -494,11 +494,9 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 return new byte[dim];
             }
 
-            private new readonly FieldInfo fieldInfo;
             private readonly int dim;
             public AnonymousDefaultFieldWriter(FieldInfo fieldInfo, int dim) : base(fieldInfo)
             {
-                this.fieldInfo = fieldInfo;
                 this.dim = dim;
             }
         }
@@ -528,11 +526,9 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 return new float[dim];
             }
 
-            private new readonly FieldInfo fieldInfo;
             private readonly int dim;
             public AnonymousDefaultFieldWriter2(FieldInfo fieldInfo, int dim) : base(fieldInfo)
             {
-                this.fieldInfo = fieldInfo;
                 this.dim = dim;
             }
         }

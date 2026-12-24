@@ -1150,13 +1150,9 @@ public class TestIndexWriter : LuceneTestCase
             return field1;
         }
 
-        private readonly byte[] b;
-        private readonly IndexableFieldType customType;
         private readonly MockTokenizer field1;
         public AnonymousLuceneDocumentField(string name, byte[] b, int offset, int length, IndexableFieldType customType, MockTokenizer field1) : base(name, b, offset, length, customType)
         {
-            this.b = b;
-            this.customType = customType;
             this.field1 = field1;
         }
     }
@@ -1168,11 +1164,9 @@ public class TestIndexWriter : LuceneTestCase
             return field2;
         }
 
-        private readonly object customType2;
         private readonly MockTokenizer field2;
         public AnonymousLuceneDocumentField1(string arg1, string arg2, FieldType customType2, MockTokenizer field2) : base(arg1, arg2, customType2)
         {
-            this.customType2 = customType2;
             this.field2 = field2;
         }
     }

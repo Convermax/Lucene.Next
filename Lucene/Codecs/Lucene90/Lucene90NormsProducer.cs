@@ -416,11 +416,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return entry.normsOffset;
         }
 
-        private new readonly int maxDoc;
         private readonly NormsEntry entry;
         public AnonymousDenseNormsIterator(int maxDoc, NormsEntry entry) : base(maxDoc)
         {
-            this.maxDoc = maxDoc;
             this.entry = entry;
         }
     }
@@ -471,11 +469,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadShort(((long)(doc)) << 1);
         }
 
-        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator2(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
-            this.maxDoc = maxDoc;
             this.slice = slice;
         }
     }
@@ -487,11 +483,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadInt(((long)(doc)) << 2);
         }
 
-        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator3(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
-            this.maxDoc = maxDoc;
             this.slice = slice;
         }
     }
@@ -503,11 +497,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadLong(((long)(doc)) << 3);
         }
 
-        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator4(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
-            this.maxDoc = maxDoc;
             this.slice = slice;
         }
     }
@@ -519,11 +511,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return entry.normsOffset;
         }
 
-        private new readonly IndexedDISI disi;
         private readonly NormsEntry entry;
         public AnonymousSparseNormsIterator(IndexedDISI disi, NormsEntry entry) : base(disi)
         {
-            this.disi = disi;
             this.entry = entry;
         }
     }

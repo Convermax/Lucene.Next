@@ -160,7 +160,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
             public override TermsEnum GetEnumerator()
             {
-                return new BloomFilteredTermsEnum(pclass, delegateTerms, filter);
+                return new BloomFilteredTermsEnum(delegateTerms, filter);
             }
 
             public override long Size()
@@ -221,9 +221,8 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             private Terms delegateTerms;
             private TermsEnum delegateTermsEnum;
             private readonly FuzzySet filter;
-            public BloomFilteredTermsEnum(BloomFilteredFieldsProducer pclass, Terms delegateTerms, FuzzySet filter)
+            public BloomFilteredTermsEnum(Terms delegateTerms, FuzzySet filter)
             {
-                this.pclass = pclass;
                 this.delegateTerms = delegateTerms;
                 this.filter = filter;
             }
@@ -330,8 +329,6 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             {
                 return GetType().GetSimpleName() + "(filter=" + filter.ToString() + ")";
             }
-
-            private readonly BloomFilteredFieldsProducer pclass;
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)

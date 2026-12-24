@@ -369,18 +369,14 @@ public abstract class RangeFieldQuery : Query
             return cost;
         }
 
-        private readonly LeafReader reader;
         private readonly PointValues values;
         private readonly AnonymousConstantScoreWeight aclass;
-        private readonly RangeFieldQuery pclass;
         private readonly ScoreMode scoreMode;
 
-        public AnonymousScorerSupplier1(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, RangeFieldQuery pclass, ScoreMode scoreMode)
+        public AnonymousScorerSupplier1(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, ScoreMode scoreMode)
         {
-            this.reader = reader;
             this.values = values;
             this.aclass = aclass;
-            this.pclass = pclass;
             this.scoreMode = scoreMode;
             result = new DocIdSetBuilder(reader.MaxDoc(), values);
             visitor = this.aclass.GetIntersectVisitor(result);
@@ -424,7 +420,7 @@ public abstract class RangeFieldQuery : Query
             }
             else
             {
-                return new AnonymousScorerSupplier1(reader, values, this, this.pclass, scoreMode);
+                return new AnonymousScorerSupplier1(reader, values, this, scoreMode);
             }
         }
 
@@ -433,13 +429,11 @@ public abstract class RangeFieldQuery : Query
             return true;
         }
 
-        private readonly float boost;
         private readonly RangeFieldQuery pclass;
         private readonly ScoreMode scoreMode;
 
         public AnonymousConstantScoreWeight(Query query, float boost, RangeFieldQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

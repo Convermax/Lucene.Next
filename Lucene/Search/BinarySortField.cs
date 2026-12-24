@@ -171,11 +171,9 @@ public class BinarySortField : SortField
             return this.pclass.GetSortKeyDocValues(context.Reader());
         }
 
-        private readonly object numHits;
         private readonly BinarySortField pclass;
         public AnonymousTermValComparator(int numHits, string arg1, bool arg2, BinarySortField pclass) : base(numHits, arg1, arg2)
         {
-            this.numHits = numHits;
             this.pclass = pclass;
         }
     }

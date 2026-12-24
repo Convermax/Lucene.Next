@@ -93,11 +93,9 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
                 return VectorUtil.NormalizeToUnitInterval(rawScore);
             }
 
-            private readonly Lucene.Index.FloatVectorValues values;
             private readonly CosineSupplier pclass;
             public AnonymousAbstractBulkScorer(Lucene.Index.FloatVectorValues values, CosineSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }
@@ -138,11 +136,9 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
                 return VectorUtil.NormalizeToUnitInterval(rawScore);
             }
 
-            private readonly Lucene.Index.FloatVectorValues values;
             private readonly DotProductSupplier pclass;
             public AnonymousAbstractBulkScorer1(Lucene.Index.FloatVectorValues values, DotProductSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }
@@ -182,11 +178,9 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
                 return VectorUtil.NormalizeDistanceToUnitInterval(rawScore);
             }
 
-            private readonly Lucene.Index.FloatVectorValues values;
             private readonly EuclideanSupplier pclass;
             public AnonymousAbstractBulkScorer2(Lucene.Index.FloatVectorValues values, EuclideanSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }
@@ -227,11 +221,9 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
                 return VectorUtil.ScaleMaxInnerProductScore(rawScore);
             }
 
-            private readonly Lucene.Index.FloatVectorValues values;
             private readonly MaxInnerProductSupplier pclass;
             public AnonymousAbstractBulkScorer3(Lucene.Index.FloatVectorValues values, MaxInnerProductSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }

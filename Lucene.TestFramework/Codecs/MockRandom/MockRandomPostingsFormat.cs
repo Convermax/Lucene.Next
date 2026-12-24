@@ -260,11 +260,9 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         {
         }
 
-        private readonly long seed2;
         private readonly int gap;
         public AnonymousIndexTermSelector(long seed2, int gap)
         {
-            this.seed2 = seed2;
             this.gap = gap;
             rand = new Random((int)seed2);
         }

@@ -735,11 +735,9 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             return null;
         }
 
-        private readonly int numVectors;
         private readonly float finalMinScore;
         public AnonymousAbstractKnnCollector(int numVectors, long visitLimit, KnnSearchStrategy searchStrategy, float finalMinScore) : base(numVectors, visitLimit, searchStrategy)
         {
-            this.numVectors = numVectors;
             this.finalMinScore = finalMinScore;
         }
     }

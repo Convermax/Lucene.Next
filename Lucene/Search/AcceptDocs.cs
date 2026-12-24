@@ -203,11 +203,9 @@ public abstract class AcceptDocs
             return liveDocs[doc];
         }
 
-        private readonly DocIdSetIterator iterator;
         private readonly Bits liveDocs;
         public AnonymousFilteredDocIdSetIterator(DocIdSetIterator iterator, Bits liveDocs) : base(iterator)
         {
-            this.iterator = iterator;
             this.liveDocs = liveDocs;
         }
     }

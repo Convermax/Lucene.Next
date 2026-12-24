@@ -489,11 +489,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return "SortingCodecReader(" + @in + ")";
         }
 
-        private readonly CodecReader reader;
         private readonly LeafMetaData newMetaData;
         public AnonymousFilterCodecReader(CodecReader reader, LeafMetaData newMetaData) : base(reader)
         {
-            this.reader = reader;
             this.newMetaData = newMetaData;
         }
     }

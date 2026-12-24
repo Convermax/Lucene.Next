@@ -128,7 +128,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // reset the minimum competitive score
             minCompetitiveScore = 0F;
             docBase = context.docBase;
-            LeafCollector collector = new AnonymousTopFieldLeafCollector(queue, sort, context, this);
+            LeafCollector collector = new AnonymousTopFieldLeafCollector(queue, context, this);
             if (needsScores)
             {
                 // score-based comparators may need to call score() multiple times, e.g. once for the
@@ -159,15 +159,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 }
             }
 
-            private readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
-            private readonly Sort sort;
-            private readonly LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
+            public AnonymousTopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
             {
-                this.queue = queue;
-                this.sort = sort;
-                this.context = context;
                 this.pclass = pclass;
             }
         }
@@ -202,7 +196,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             minCompetitiveScore = 0F;
             docBase = context.docBase;
             int afterDoc = after.doc - docBase;
-            LeafCollector collector = new AnonymousTopFieldLeafCollector1(queue, sort, context, this, afterDoc);
+            LeafCollector collector = new AnonymousTopFieldLeafCollector1(queue, context, this, afterDoc);
             if (needsScores)
             {
                 // score-based comparators may need to call score() multiple times, e.g. once for the
@@ -251,16 +245,10 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 }
             }
 
-            private readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
-            private readonly Sort sort;
-            private readonly LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, context, true, pclass)
+            public AnonymousTopFieldLeafCollector1(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, context, true, pclass)
             {
-                this.queue = queue;
-                this.sort = sort;
-                this.context = context;
                 this.pclass = pclass;
                 this.afterDoc = afterDoc;
             }

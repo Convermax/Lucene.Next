@@ -184,13 +184,11 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return DocValues.IsCacheable(ctx, this.pclass.query.field);
             }
 
-            private readonly float boost;
             internal readonly MultiTermQueryDocValuesWrapper pclass;
             private readonly ScoreMode scoreMode;
 
             public AnonymousConstantScoreWeight(MultiTermQueryDocValuesWrapper query, float boost, MultiTermQueryDocValuesWrapper pclass, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.pclass = pclass;
                 this.scoreMode = scoreMode;
             }

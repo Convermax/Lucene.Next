@@ -280,12 +280,10 @@ public class TestSortRandom : LuceneTestCase
                 return false;
             }
 
-            private readonly float boost;
             private readonly RandomQuery pclass;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight(Query query, float boost, RandomQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.pclass = pclass;
                 this.scoreMode = scoreMode;
             }

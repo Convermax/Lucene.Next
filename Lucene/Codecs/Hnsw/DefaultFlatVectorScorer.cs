@@ -103,12 +103,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.VectorValue(node));
             }
 
-            private readonly KnnVectorValues vectors;
             private readonly ByteScoringSupplier pclass;
             private readonly byte[] vector;
             public AnonymousAbstractUpdateableRandomVectorScorer(KnnVectorValues vectors, ByteScoringSupplier pclass, byte[] vector) : base(vectors)
             {
-                this.vectors = vectors;
                 this.pclass = pclass;
                 this.vector = vector;
             }
@@ -158,12 +156,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
             }
 
-            private readonly KnnVectorValues vectors;
             private readonly FloatScoringSupplier pclass;
             private readonly float[] vector;
             public AnonymousAbstractUpdateableRandomVectorScorer1(KnnVectorValues vectors, FloatScoringSupplier pclass, float[] vector) : base(vectors)
             {
-                this.vectors = vectors;
                 this.pclass = pclass;
                 this.vector = vector;
             }

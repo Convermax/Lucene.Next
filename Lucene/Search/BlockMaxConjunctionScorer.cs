@@ -74,12 +74,10 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return matchCost;
         }
 
-        private readonly DocIdSetIterator approx;
         private readonly BlockMaxConjunctionScorer pclass;
         private readonly float matchCost;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approx, BlockMaxConjunctionScorer pclass, float matchCost) : base(approx)
         {
-            this.approx = approx;
             this.pclass = pclass;
             this.matchCost = matchCost;
         }

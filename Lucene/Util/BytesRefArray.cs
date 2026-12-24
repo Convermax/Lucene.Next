@@ -153,13 +153,11 @@ public sealed class BytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly IComparer<BytesRef> comp;
         private readonly int[] orderedEntries;
         private readonly BytesRefArray pclass;
 
         public AnonymousStableStringSorter(IComparer<BytesRef> comp, int[] orderedEntries, BytesRefArray pclass) : base(comp)
         {
-            this.comp = comp;
             this.orderedEntries = orderedEntries;
             this.pclass = pclass;
             tmp = new int[this.pclass.Size()];
@@ -180,13 +178,11 @@ public sealed class BytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly IComparer<BytesRef> comp;
         private readonly int[] orderedEntries;
         private readonly BytesRefArray pclass;
 
         public AnonymousStringSorter(IComparer<BytesRef> comp, int[] orderedEntries, BytesRefArray pclass) : base(comp)
         {
-            this.comp = comp;
             this.orderedEntries = orderedEntries;
             this.pclass = pclass;
         }

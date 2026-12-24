@@ -374,11 +374,6 @@ public class TestOfflineSorter : LuceneTestCase
     {
         private readonly Directory dir0;
 
-        public AnonymousCorruptingIndexOutput(Directory dir0, long byteToCorrupt, IndexOutput @out) : base(dir0, byteToCorrupt, @out)
-        {
-            this.dir0 = dir0;
-        }
-
         protected override void CorruptFile()
         {
             string newTempName;
@@ -400,12 +395,10 @@ public class TestOfflineSorter : LuceneTestCase
         }
 
         private new readonly IndexOutput @out;
-        private readonly AnonymousFilterDirectory1 pclass;
-        public AnonymousCorruptingIndexOutput(Directory dir0, long byteToCorrupt, IndexOutput @out, AnonymousFilterDirectory1 pclass) : base(dir0, byteToCorrupt, @out)
+        public AnonymousCorruptingIndexOutput(Directory dir0, long byteToCorrupt, IndexOutput @out) : base(dir0, byteToCorrupt, @out)
         {
             this.dir0 = dir0;
             this.@out = @out;
-            this.pclass = pclass;
         }
     }
 
@@ -423,7 +416,7 @@ public class TestOfflineSorter : LuceneTestCase
             IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             if (prefix.Equals("unsorted"))
             {
-                return new AnonymousCorruptingIndexOutput(dir0, 22, @out, this);
+                return new AnonymousCorruptingIndexOutput(dir0, 22, @out);
             }
             else
             {
@@ -498,11 +491,6 @@ public class TestOfflineSorter : LuceneTestCase
     {
         private readonly Directory dir0;
 
-        public AnonymousCorruptingIndexOutput1(Directory dir0, long byteToCorrupt, IndexOutput @out) : base(dir0, byteToCorrupt, @out)
-        {
-            this.dir0 = dir0;
-        }
-
         protected override void CorruptFile()
         {
             string newTempName;
@@ -524,12 +512,10 @@ public class TestOfflineSorter : LuceneTestCase
         }
 
         private new readonly IndexOutput @out;
-        private readonly AnonymousFilterDirectory3 pclass;
-        public AnonymousCorruptingIndexOutput1(Directory dir0, long byteToCorrupt, IndexOutput @out, AnonymousFilterDirectory3 pclass) : base(dir0, byteToCorrupt, @out)
+        public AnonymousCorruptingIndexOutput1(Directory dir0, long byteToCorrupt, IndexOutput @out) : base(dir0, byteToCorrupt, @out)
         {
             this.dir0 = dir0;
             this.@out = @out;
-            this.pclass = pclass;
         }
     }
 
@@ -548,7 +534,7 @@ public class TestOfflineSorter : LuceneTestCase
             if (corrupted == false && suffix.Equals("sort"))
             {
                 corrupted = true;
-                return new AnonymousCorruptingIndexOutput1(dir0, 544677, @out, this);
+                return new AnonymousCorruptingIndexOutput1(dir0, 544677, @out);
             }
             else
             {
@@ -650,13 +636,9 @@ public class TestOfflineSorter : LuceneTestCase
             other.Dispose();
         }
 
-        private new readonly ChecksumIndexInput @in;
-        private new readonly string name;
         private readonly OfflineSorter.ByteSequencesReader other;
         public AnonymousLuceneUtilOfflineSorterByteSequencesReader(ChecksumIndexInput @in, string name, OfflineSorter.ByteSequencesReader other) : base(@in, name)
         {
-            this.@in = @in;
-            this.name = name;
             this.other = other;
         }
     }

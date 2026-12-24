@@ -269,13 +269,11 @@ public abstract class PointInSetQuery : Query, Accountable
             return true;
         }
 
-        private readonly float boost;
         private readonly PointInSetQuery pclass;
         private readonly ScoreMode scoreMode;
 
         public AnonymousConstantScoreWeight(Query query, float boost, PointInSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

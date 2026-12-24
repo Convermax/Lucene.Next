@@ -357,15 +357,11 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly DirectoryStream<FileSystemInfo> stream;
-        private new readonly FilterFileSystem fileSystem;
         private readonly HandleTrackingFS pclass;
         private readonly FileSystemInfo dir;
         public AnonymousFilterDirectoryStream(HandleTrackingFS pclass, DirectoryStream<FileSystemInfo> stream, FilterFileSystem fileSystem, FileSystemInfo dir) : base(stream, fileSystem)
         {
             this.pclass = pclass;
-            this.stream = stream;
-            this.fileSystem = fileSystem;
             this.dir = dir;
         }
     }

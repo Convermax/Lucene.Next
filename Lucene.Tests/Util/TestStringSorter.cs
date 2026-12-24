@@ -38,11 +38,9 @@ public class TestStringSorter : LuceneTestCase
             refs[j] = tmp;
         }
 
-        private readonly IComparer<BytesRef> comparator;
         private readonly BytesRef[] refs;
         public AnonymousStringSorter(IComparer<BytesRef> comparator, BytesRef[] refs) : base(comparator)
         {
-            this.comparator = comparator;
             this.refs = refs;
         }
     }
@@ -92,14 +90,10 @@ public class TestStringSorter : LuceneTestCase
             ord[j] = tmp;
         }
 
-        private readonly IComparer<BytesRef> comparator;
-        private readonly int len;
         private readonly int[] ord;
         private readonly BytesRef[] refs;
         public AnonymousStableStringSorter(IComparer<BytesRef> comparator, int len, int[] ord, BytesRef[] refs) : base(comparator)
         {
-            this.comparator = comparator;
-            this.len = len;
             this.ord = ord;
             this.refs = refs;
             tmp = new int[len];

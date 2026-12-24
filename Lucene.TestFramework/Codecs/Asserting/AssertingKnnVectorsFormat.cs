@@ -246,11 +246,9 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
                     throw new InvalidOperationException("false");
             }
 
-            private readonly KnnVectorsReader mergeVectorsReader;
             private readonly AtomicInt32 parentMergeFinishCount;
             public AnonymousAssertingKnnVectorsReader(KnnVectorsReader mergeVectorsReader, FieldInfos fis, AtomicInt32 parentMergeFinishCount) : base(mergeVectorsReader, fis)
             {
-                this.mergeVectorsReader = mergeVectorsReader;
                 this.parentMergeFinishCount = parentMergeFinishCount;
             }
         }

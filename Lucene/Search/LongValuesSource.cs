@@ -346,12 +346,10 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 base.SetScorer(scorer);
             }
 
-            private new readonly LeafReaderContext context;
             private readonly LongValuesComparatorSource pclass;
             private readonly LongValuesHolder holder;
             public AnonymousLongLeafComparator(LeafReaderContext context, LongValuesComparatorSource pclass, LongValuesHolder holder, LongComparator aclass) : base(context, aclass, true)
             {
-                this.context = context;
                 this.pclass = pclass;
                 this.holder = holder;
                 workaroundInit();

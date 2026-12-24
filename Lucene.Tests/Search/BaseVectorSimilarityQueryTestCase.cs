@@ -606,15 +606,9 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             }
 
             private readonly CountingQuery pclass;
-            private readonly IndexSearcher searcher;
-            private readonly ScoreMode scoreMode;
-            private readonly float boost;
             public AnonymousWeight(Query query, CountingQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
             {
                 this.pclass = pclass;
-                this.searcher = searcher;
-                this.scoreMode = scoreMode;
-                this.boost = boost;
                 delegateWeight = this.pclass.@delegate.CreateWeight(searcher, scoreMode, boost);
             }
         }

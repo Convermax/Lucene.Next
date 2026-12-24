@@ -100,12 +100,10 @@ public abstract class ConjunctionSpans : Spans
             return matchCost;
         }
 
-        private readonly DocIdSetIterator conjunction;
         private readonly ConjunctionSpans pclass;
         private readonly float matchCost;
         public AnonymousTwoPhaseIterator(DocIdSetIterator conjunction, ConjunctionSpans pclass, float matchCost) : base(conjunction)
         {
-            this.conjunction = conjunction;
             this.pclass = pclass;
             this.matchCost = matchCost;
         }

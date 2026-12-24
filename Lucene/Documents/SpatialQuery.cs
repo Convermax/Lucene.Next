@@ -181,17 +181,11 @@ internal abstract class SpatialQuery : Query
             return GetScorer(reader, score, scoreMode);
         }
 
-        private readonly PointValues values;
-        private readonly SpatialQuery.SpatialVisitor spatialVisitor;
-        private readonly ShapeField.QueryRelation queryRelation;
         private readonly LeafReader reader;
         private readonly float score;
         private readonly ScoreMode scoreMode;
         public AnonymousRelationScorerSupplier(PointValues values, SpatialQuery.SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, LeafReader reader, float score, ScoreMode scoreMode) : base(values, spatialVisitor, queryRelation)
         {
-            this.values = values;
-            this.spatialVisitor = spatialVisitor;
-            this.queryRelation = queryRelation;
             this.reader = reader;
             this.score = score;
             this.scoreMode = scoreMode;
@@ -218,14 +212,12 @@ internal abstract class SpatialQuery : Query
             return this.pclass.QueryIsCacheable(ctx);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly SpatialQuery pclass;
         private readonly SpatialVisitor spatialVisitor;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, SpatialQuery pclass, SpatialVisitor spatialVisitor, ScoreMode scoreMode) : base(query, boost)
         {
-            this.query = query;
             this.boost = boost;
             this.pclass = pclass;
             this.spatialVisitor = spatialVisitor;

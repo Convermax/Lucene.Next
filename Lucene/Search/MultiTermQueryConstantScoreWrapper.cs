@@ -55,15 +55,11 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
             return new WeightOrDocIdSetIterator(builder.Build().GetEnumerator());
         }
 
-        private readonly MultiTermQuery query;
-        private readonly float boost;
         private readonly ScoreMode scoreMode;
         private readonly IndexSearcher searcher;
         private readonly MultiTermQueryConstantScoreWrapper<Q> pclass;
         public AnonymousRewritingWeight(MultiTermQuery query, float boost, ScoreMode scoreMode, IndexSearcher searcher, MultiTermQueryConstantScoreWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
         {
-            this.query = query;
-            this.boost = boost;
             this.scoreMode = scoreMode;
             this.searcher = searcher;
             this.pclass = pclass;

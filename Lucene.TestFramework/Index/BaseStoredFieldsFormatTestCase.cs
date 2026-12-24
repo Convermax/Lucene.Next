@@ -435,16 +435,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         internal readonly int[] queries;
         private AtomicReference<Exception> ex;
-        private int readsPerThread;
-        private int numDocs;
         private DirectoryReader rd;
         private IndexSearcher searcher;
 
         public AnonymousThreadWrapper(AtomicReference<Exception> ex, int readsPerThread, int numDocs, DirectoryReader rd, IndexSearcher searcher)
         {
             this.ex = ex;
-            this.readsPerThread = readsPerThread;
-            this.numDocs = numDocs;
             this.rd = rd;
             this.searcher = searcher;
             queries = new int[readsPerThread];

@@ -144,11 +144,9 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 queryOrd = node;
             }
 
-            private readonly Lucene.Index.KnnVectorValues values;
             private readonly CosineSupplier pclass;
             public AnonymousAbstractUpdateableRandomVectorScorer(Lucene.Index.KnnVectorValues values, CosineSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }
@@ -196,11 +194,9 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 queryOrd = node;
             }
 
-            private readonly Lucene.Index.KnnVectorValues values;
             private readonly DotProductSupplier pclass;
             public AnonymousAbstractUpdateableRandomVectorScorer1(Lucene.Index.KnnVectorValues values, DotProductSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }
@@ -247,11 +243,9 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 queryOrd = node;
             }
 
-            private readonly Lucene.Index.KnnVectorValues values;
             private readonly EuclideanSupplier pclass;
             public AnonymousAbstractUpdateableRandomVectorScorer2(Lucene.Index.KnnVectorValues values, EuclideanSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }
@@ -303,11 +297,9 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 queryOrd = node;
             }
 
-            private readonly Lucene.Index.KnnVectorValues values;
             private readonly MaxInnerProductSupplier pclass;
             public AnonymousAbstractUpdateableRandomVectorScorer3(Lucene.Index.KnnVectorValues values, MaxInnerProductSupplier pclass) : base(values)
             {
-                this.values = values;
                 this.pclass = pclass;
             }
         }

@@ -852,7 +852,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 throw new InvalidOperationException();
             }
 
-            return new AnonymousLuceneStoreChecksumIndexInput(@in.ToString(), this, set, @in);
+            return new AnonymousLuceneStoreChecksumIndexInput(@in.ToString(), set, @in);
         }
 
         private sealed class AnonymousLuceneStoreChecksumIndexInput : ChecksumIndexInput
@@ -895,13 +895,11 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 return @in.GetChecksum();
             }
 
-            private readonly ReadBytesDirectoryWrapper pclass;
             private readonly FixedBitSet set;
             private readonly ChecksumIndexInput @in;
 
-            public AnonymousLuceneStoreChecksumIndexInput(string resourceDescription, ReadBytesDirectoryWrapper pclass, FixedBitSet set, ChecksumIndexInput @in) : base(resourceDescription)
+            public AnonymousLuceneStoreChecksumIndexInput(string resourceDescription, FixedBitSet set, ChecksumIndexInput @in) : base(resourceDescription)
             {
-                this.pclass = pclass;
                 this.set = set;
                 this.@in = @in;
             }

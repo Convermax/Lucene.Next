@@ -90,11 +90,9 @@ public abstract class DictEntry
             return "";
         }
 
-        private new readonly string stem;
         private readonly string flags;
         public AnonymousDictEntry(string stem, string flags) : base(stem)
         {
-            this.stem = stem;
             this.flags = flags;
         }
     }

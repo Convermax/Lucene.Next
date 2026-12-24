@@ -163,19 +163,9 @@ public class SortedSetSortField : SortField
             return SortedSetSelector.Wrap(DocValues.GetSortedSet(context.Reader(), field), this.pclass.selector);
         }
 
-        private readonly int numHits;
-        private readonly string field;
-        private readonly bool sortMissingLast;
-        private readonly bool reverse;
         private readonly SortedSetSortField pclass;
-        private readonly Pruning pruning;
         public AnonymousTermOrdValComparator(int numHits, string field, bool sortMissingLast, bool reverse, Pruning pruning, SortedSetSortField pclass) : base(numHits, field, sortMissingLast, reverse, pruning)
         {
-            this.numHits = numHits;
-            this.field = field;
-            this.sortMissingLast = sortMissingLast;
-            this.pruning = pruning;
-            this.reverse = reverse;
             this.pclass = pclass;
         }
     }

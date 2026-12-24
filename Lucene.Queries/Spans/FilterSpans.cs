@@ -181,11 +181,9 @@ public abstract class FilterSpans : Spans
             return "FilterSpans@asTwoPhaseIterator(in=" + this.pclass.@in + ")";
         }
 
-        private readonly DocIdSetIterator @in;
         private readonly FilterSpans pclass;
         public AnonymousTwoPhaseIterator1(DocIdSetIterator @in, FilterSpans pclass) : base(@in)
         {
-            this.@in = @in;
             this.pclass = pclass;
         }
     }

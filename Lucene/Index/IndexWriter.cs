@@ -7987,12 +7987,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             return builder.Finish();
         }
 
-        private readonly string softDeletesFieldName;
-        private readonly string parentFieldName;
         public AnonymousFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
         {
-            this.softDeletesFieldName = softDeletesFieldName;
-            this.parentFieldName = parentFieldName;
             builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(softDeletesFieldName, parentFieldName));
         }
     }

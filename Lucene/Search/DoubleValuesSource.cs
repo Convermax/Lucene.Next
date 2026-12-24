@@ -734,12 +734,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 base.SetScorer(scorer);
             }
 
-            private new readonly LeafReaderContext context;
             private readonly DoubleValuesComparatorSource pclass;
             private readonly DoubleValuesHolder holder;
             public AnonymousDoubleLeafComparator(LeafReaderContext context, DoubleValuesComparatorSource pclass, DoubleValuesHolder holder, DoubleComparator aclass) : base(context, aclass, true)
             {
-                this.context = context;
                 this.pclass = pclass;
                 this.holder = holder;
                 workaroundInit();

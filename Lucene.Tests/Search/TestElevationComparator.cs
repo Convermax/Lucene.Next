@@ -209,14 +209,12 @@ internal class ElevationComparatorSource : FieldComparatorSource
             return values[slot];
         }
 
-        private readonly int numHits;
         private readonly ElevationComparatorSource pclass;
         internal readonly string fieldname;
 
         public AnonymousFieldComparator(ElevationComparatorSource pclass, int numHits, string fieldname)
         {
             this.pclass = pclass;
-            this.numHits = numHits;
             this.fieldname = fieldname;
             values = new int[numHits];
         }

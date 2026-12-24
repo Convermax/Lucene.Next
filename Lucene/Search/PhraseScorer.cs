@@ -62,11 +62,9 @@ internal class PhraseScorer : Scorer
             return this.pclass.matchCost;
         }
 
-        private new readonly DocIdSetIterator approximation;
         private readonly PhraseScorer pclass;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, PhraseScorer pclass) : base(approximation)
         {
-            this.approximation = approximation;
             this.pclass = pclass;
         }
     }

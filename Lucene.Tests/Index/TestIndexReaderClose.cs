@@ -93,11 +93,9 @@ public class TestIndexReaderClose : LuceneTestCase
             }
         }
 
-        private readonly LeafReader leaf;
         private readonly bool throwOnClose;
         public AnonymousFilterLeafReader(LeafReader leaf, bool throwOnClose) : base(leaf)
         {
-            this.leaf = leaf;
             this.throwOnClose = throwOnClose;
         }
     }

@@ -265,11 +265,9 @@ public class TestQueryParser : QueryParserTestBase
             return base.GetFieldQuery(field, queryText, quoted);
         }
 
-        private readonly string FIELD;
         private readonly int[] type;
         public AnonymousQueryParser3(string FIELD, Analyzer a, int[] type) : base(FIELD, a)
         {
-            this.FIELD = FIELD;
             this.type = type;
         }
     }

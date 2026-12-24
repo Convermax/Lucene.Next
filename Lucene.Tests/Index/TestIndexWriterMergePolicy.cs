@@ -445,12 +445,10 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             base.Merge(merge);
         }
 
-        private readonly Directory directory;
         private readonly CountDownLatch waitForMerge;
         private readonly CountDownLatch waitForUpdate;
         public AnonymousLuceneIndexIndexWriter(Directory directory, IndexWriterConfig conf, CountDownLatch waitForMerge, CountDownLatch waitForUpdate) : base(directory, conf)
         {
-            this.directory = directory;
             this.waitForMerge = waitForMerge;
             this.waitForUpdate = waitForUpdate;
         }
@@ -662,11 +660,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
         }
 
-        private readonly Directory directory;
         private readonly AtomicBoolean mergeAndFail;
         public AnonymousLuceneIndexIndexWriter1(Directory directory, IndexWriterConfig conf, AtomicBoolean mergeAndFail) : base(directory, conf)
         {
-            this.directory = directory;
             this.mergeAndFail = mergeAndFail;
         }
     }

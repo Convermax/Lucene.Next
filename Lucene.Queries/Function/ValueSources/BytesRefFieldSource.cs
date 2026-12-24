@@ -140,13 +140,9 @@ public class BytesRefFieldSource : FieldCacheSource
             return this.pclass.Description() + '=' + StrVal(doc);
         }
 
-        private readonly LeafReaderContext readerContext;
-        private readonly string field;
         private readonly BytesRefFieldSource pclass;
         public AnonymousDocTermsIndexDocValues(ValueSource vs, LeafReaderContext readerContext, string field, BytesRefFieldSource pclass) : base(vs, readerContext, field)
         {
-            this.readerContext = readerContext;
-            this.field = field;
             this.pclass = pclass;
         }
     }

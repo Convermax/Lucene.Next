@@ -288,12 +288,10 @@ public class FieldExistsQuery : Query
             return true;
         }
 
-        private readonly float boost;
         private readonly FieldExistsQuery pclass;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, FieldExistsQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

@@ -247,13 +247,11 @@ public sealed class ConstantScoreQuery : Query
             return innerWeight.Count(context);
         }
 
-        private readonly float boost;
         private readonly Weight innerWeight;
         private readonly ScoreMode scoreMode;
 
         public AnonymousConstantScoreWeight(Query query, float boost, Weight innerWeight, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.innerWeight = innerWeight;
             this.scoreMode = scoreMode;
         }

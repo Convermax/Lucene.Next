@@ -577,14 +577,12 @@ public class PhraseQuery : Query
         }
 
         private new readonly string field;
-        private readonly IndexSearcher searcher;
         private new readonly ScoreMode scoreMode;
         private readonly PhraseQuery pclass;
         private readonly float boost;
         public AnonymousPhraseWeight(Query query, string field, IndexSearcher searcher, ScoreMode scoreMode, PhraseQuery pclass, float boost) : base(query, field, searcher, scoreMode)
         {
             this.field = field;
-            this.searcher = searcher;
             this.scoreMode = scoreMode;
             this.pclass = pclass;
             this.boost = boost;

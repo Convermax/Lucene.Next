@@ -1823,13 +1823,11 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        private readonly int numValues;
         private readonly byte[][] pointValue;
         private readonly int numBytesPerDim;
         private readonly int[] docId;
         public AnonymousMutablePointTree1(int numValues, byte[][] pointValue, int numBytesPerDim, int[] docId)
         {
-            this.numValues = numValues;
             this.pointValue = pointValue;
             this.numBytesPerDim = numBytesPerDim;
             this.docId = docId;

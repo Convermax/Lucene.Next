@@ -204,13 +204,8 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousConditionalTokenFilter2 : ConditionalTokenFilter
     {
-        private Tokenizer source;
-        private Func<TokenStream, ShingleFilter> value;
-
         public AnonymousConditionalTokenFilter2(Tokenizer source, Func<TokenStream, ShingleFilter> value) : base(source, value)
         {
-            this.source = source;
-            this.value = value;
         }
 
         protected override bool ShouldFilter()

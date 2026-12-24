@@ -115,16 +115,10 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return doc;
         }
 
-        private readonly DocValuesSkipper skipper;
-        private readonly SortField sortField;
-        private readonly ScoreMode scoreMode;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly NumericDocValues singleton;
         public AnonymousSortedSkipperScorerSupplier(DocValuesSkipper skipper, SortField sortField, float score, ScoreMode scoreMode, SortedNumericDocValuesRangeQuery pclass, NumericDocValues singleton) : base(skipper, sortField, score, scoreMode)
         {
-            this.skipper = skipper;
-            this.sortField = sortField;
-            this.scoreMode = scoreMode;
             this.pclass = pclass;
             this.singleton = singleton;
         }
@@ -219,12 +213,10 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, this.pclass, singleton);
         }
 
-        private readonly float boost;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, SortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
         }

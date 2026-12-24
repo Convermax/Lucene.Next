@@ -135,18 +135,14 @@ internal sealed class XYPointInGeometryQuery : Query
             return cost;
         }
 
-        private readonly LeafReader reader;
         private readonly PointValues values;
         private readonly AnonymousConstantScoreWeight aclass;
-        private readonly XYPointInGeometryQuery pclass;
         private readonly ScoreMode scoreMode;
 
         public AnonymousScorerSupplier(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree)
         {
-            this.reader = reader;
             this.values = values;
             this.aclass = aclass;
-            this.pclass = pclass;
             this.scoreMode = scoreMode;
             result = new DocIdSetBuilder(reader.MaxDoc(), values);
             visitor = pclass.GetIntersectVisitor(result, tree);
@@ -181,14 +177,12 @@ internal sealed class XYPointInGeometryQuery : Query
             return true;
         }
 
-        private readonly float boost;
         private readonly XYPointInGeometryQuery pclass;
         private readonly ScoreMode scoreMode;
         private readonly Component2D tree;
 
         public AnonymousConstantScoreWeight(Query query, float boost, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree) : base(query, boost)
         {
-            this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
             this.tree = tree;

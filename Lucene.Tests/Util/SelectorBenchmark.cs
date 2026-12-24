@@ -118,7 +118,7 @@ internal static class SelectorBenchmarkSelectorFactoryUtils
         {
             {
                 SelectorBenchmark.SelectorFactory.INTRO_SELECTOR, ("IntroSelector", new  Func<Entry[], Strategy, Selector>((Entry[] arr,Strategy s) => {
-                    return (Selector) new AnonymousIntroSelector(arr, s);
+                    return (Selector) new AnonymousIntroSelector(arr);
                 }))
             }
         };
@@ -127,12 +127,10 @@ internal static class SelectorBenchmarkSelectorFactoryUtils
     {
         Entry pivot;
         private Entry[] arr;
-        private Strategy s;
 
-        public AnonymousIntroSelector(Entry[] arr, Strategy s)
+        public AnonymousIntroSelector(Entry[] arr)
         {
             this.arr = arr;
-            this.s = s;
         }
 
         public override void Swap(int i, int j)

@@ -636,13 +636,11 @@ public class Dictionary
             return morphDataId == 0 ? "" : this.pclass.morphData[morphDataId];
         }
 
-        private readonly string root;
         private readonly Dictionary pclass;
         private readonly int flagId;
         private readonly int morphDataId;
         public AnonymousDictEntry(string root, Dictionary pclass, int flagId, int morphDataId) : base(root)
         {
-            this.root = root;
             this.pclass = pclass;
             this.flagId = flagId;
             this.morphDataId = morphDataId;

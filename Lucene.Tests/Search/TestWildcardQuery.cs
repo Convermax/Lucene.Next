@@ -581,11 +581,9 @@ public class TestWildcardQuery : LuceneTestCase
             return base.Next();
         }
 
-        private new readonly TermsEnum @in;
         private readonly AtomicInt32 counter;
         public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in, AtomicInt32 counter) : base(@in)
         {
-            this.@in = @in;
             this.counter = counter;
         }
     }

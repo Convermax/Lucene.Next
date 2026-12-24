@@ -258,11 +258,9 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private new readonly object context;
         private readonly SortedNumericSortField pclass;
         public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, IntComparator aclass) : base(context, aclass, true)
         {
-            this.context = context;
             this.pclass = pclass;
             workaroundInit();
         }
@@ -290,11 +288,9 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private new readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
         public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, FloatComparator aclass) : base(context, aclass, true)
         {
-            this.context = context;
             this.pclass = pclass;
             workaroundInit();
         }
@@ -322,11 +318,9 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private new readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
         public AnonymousLongLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, LongComparator aclass) : base(context, aclass, true)
         {
-            this.context = context;
             this.pclass = pclass;
             workaroundInit();
         }
@@ -354,11 +348,9 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private new readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
         public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, DoubleComparator aclass) : base(context, aclass, true)
         {
-            this.context = context;
             this.pclass = pclass;
             workaroundInit();
         }

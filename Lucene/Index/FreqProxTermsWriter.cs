@@ -111,12 +111,10 @@ internal sealed class FreqProxTermsWriter : TermsHash
             }
         }
 
-        private readonly Fields fields;
         private readonly FieldInfos infos;
         private readonly Sorter.DocMap docMap;
         public AnonymousLuceneIndexFilterLeafReaderFilterFields(Fields fields, FieldInfos infos, Sorter.DocMap docMap) : base(fields)
         {
-            this.fields = fields;
             this.infos = infos;
             this.docMap = docMap;
         }

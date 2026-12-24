@@ -76,13 +76,9 @@ public abstract class Terms
             return base.NextSeekTerm(term);
         }
 
-        private readonly TermsEnum termsEnum;
-        private readonly CompiledAutomaton compiled;
         private readonly BytesRef startTerm;
         public AnonymousAutomatonTermsEnum(TermsEnum termsEnum, CompiledAutomaton compiled, BytesRef startTerm) : base(termsEnum, compiled)
         {
-            this.termsEnum = termsEnum;
-            this.compiled = compiled;
             this.startTerm = startTerm;
         }
     }

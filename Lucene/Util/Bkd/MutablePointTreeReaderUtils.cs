@@ -125,7 +125,6 @@ public sealed class MutablePointTreeReaderUtils
             return cmp;
         }
 
-        private readonly BytesRef scratch1;
         private readonly MutablePointTree reader;
         private readonly BytesRef scratch2;
         private readonly ArrayUtil.ByteArrayComparator comparator;
@@ -133,7 +132,6 @@ public sealed class MutablePointTreeReaderUtils
         private readonly BKDConfig config;
         public AnonymousIntroSorter(BytesRef scratch1, MutablePointTree reader, BytesRef scratch2, ArrayUtil.ByteArrayComparator comparator, int start, BKDConfig config)
         {
-            this.scratch1 = scratch1;
             this.reader = reader;
             this.scratch2 = scratch2;
             this.comparator = comparator;
@@ -203,7 +201,6 @@ public sealed class MutablePointTreeReaderUtils
         private readonly int dataEnd;
         private readonly MutablePointTree reader;
         private readonly BytesRef scratch2;
-        private readonly BytesRef scratch1;
         private readonly int dimCmpBytes;
         private readonly int dataCmpBytes;
 
@@ -216,7 +213,6 @@ public sealed class MutablePointTreeReaderUtils
             this.dataEnd = dataEnd;
             this.reader = reader;
             this.scratch2 = scratch2;
-            this.scratch1 = scratch1;
             this.dimCmpBytes = dimCmpBytes;
             this.dataCmpBytes = dataCmpBytes;
             pivot = scratch1;

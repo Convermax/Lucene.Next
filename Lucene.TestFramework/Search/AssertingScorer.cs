@@ -361,13 +361,11 @@ public class AssertingScorer : Scorer
             return "AssertingScorer@asTwoPhaseIterator(" + this.pclass.@in + ")";
         }
 
-        private readonly DocIdSetIterator assertingApproximation;
         private readonly AssertingScorer pclass;
         private readonly DocIdSetIterator inApproximation;
         private readonly TwoPhaseIterator @in;
         public AnonymousTwoPhaseIterator(DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation, TwoPhaseIterator @in) : base(assertingApproximation)
         {
-            this.assertingApproximation = assertingApproximation;
             this.pclass = pclass;
             this.inApproximation = inApproximation;
             this.@in = @in;

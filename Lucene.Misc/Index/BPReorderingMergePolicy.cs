@@ -103,7 +103,6 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         public AnonymousLuceneIndexMergePolicyOneMerge(BPReorderingMergePolicy pclass, OneMerge oneMerge, int minNumDocs) : base(oneMerge)
         {
             this.pclass = pclass;
-            this.oneMerge = oneMerge;
             this.minNumDocs = minNumDocs;
         }
 
@@ -142,7 +141,6 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         }
 
         private readonly BPReorderingMergePolicy pclass;
-        private readonly OneMerge oneMerge;
         private readonly int minNumDocs;
     }
 

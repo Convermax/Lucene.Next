@@ -79,11 +79,9 @@ public class TestFilterDirectoryReader : LuceneTestCase
                 return @in.GetReaderCacheHelper();
             }
 
-            private readonly LeafReader reader;
             private readonly NumDocsCountingSubReaderWrapper pclass;
             public AnonymousFilterLeafReader(LeafReader reader, NumDocsCountingSubReaderWrapper pclass) : base(reader)
             {
-                this.reader = reader;
                 this.pclass = pclass;
             }
         }

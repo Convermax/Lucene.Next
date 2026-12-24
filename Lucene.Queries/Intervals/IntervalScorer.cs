@@ -73,11 +73,9 @@ internal class IntervalScorer : Scorer
             return this.pclass.intervals.MatchCost();
         }
 
-        private readonly DocIdSetIterator intervals;
         private readonly IntervalScorer pclass;
         public AnonymousTwoPhaseIterator(DocIdSetIterator intervals, IntervalScorer pclass) : base(intervals)
         {
-            this.intervals = intervals;
             this.pclass = pclass;
         }
     }

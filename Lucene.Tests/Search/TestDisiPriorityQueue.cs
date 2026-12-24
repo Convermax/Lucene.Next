@@ -189,12 +189,10 @@ public class TestDisiPriorityQueue : LuceneTestCase
                 return true;
             }
 
-            private readonly float boost;
             private readonly DummyQuery pclass;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight(Query query, float boost, DummyQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.pclass = pclass;
                 this.scoreMode = scoreMode;
             }

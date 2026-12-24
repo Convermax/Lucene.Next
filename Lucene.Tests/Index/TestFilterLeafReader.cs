@@ -114,11 +114,9 @@ public class TestFilterLeafReader : LuceneTestCase
                 return docsWithTerms[DocID()] ? base.LongValue() : 0L;
             }
 
-            private readonly NumericDocValues ndv;
             private readonly FixedBitSet docsWithTerms;
             public AnonymousFilterNumericDocValues(NumericDocValues ndv, FixedBitSet docsWithTerms) : base(ndv)
             {
-                this.ndv = ndv;
                 this.docsWithTerms = docsWithTerms;
             }
         }

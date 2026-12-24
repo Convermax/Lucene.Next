@@ -146,11 +146,9 @@ public class SpanPayloadCheckQuery : SpanQuery
                 return collector.Match();
             }
 
-            private readonly Lucene.Queries.Spans.Spans matchSpans;
             private readonly PayloadChecker collector;
             public AnonymousFilterSpans(Lucene.Queries.Spans.Spans matchSpans, PayloadChecker collector) : base(matchSpans)
             {
-                this.matchSpans = matchSpans;
                 this.collector = collector;
             }
         }

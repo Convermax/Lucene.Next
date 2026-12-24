@@ -210,12 +210,10 @@ public abstract class AbstractVectorSimilarityQuery : Query
         }
 
         private readonly AbstractVectorSimilarityQuery pclass;
-        private readonly IndexSearcher searcher;
         private readonly float boost;
         public AnonymousWeight(Query query, AbstractVectorSimilarityQuery pclass, IndexSearcher searcher, float boost) : base(query)
         {
             this.pclass = pclass;
-            this.searcher = searcher;
             this.boost = boost;
             filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.COMPLETE_NO_SCORES, 1);
             this.queryTimeout = searcher.GetTimeout();
@@ -345,7 +343,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 return score >= threshold;
             }
 
-            private readonly DocIdSetIterator conjunction;
             private readonly float[] cachedScore;
             private readonly DocIdSetIterator vectorIterator;
             private readonly VectorScorer scorer;
@@ -353,7 +350,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
             private readonly float threshold;
             public AnonymousFilteredDocIdSetIterator(DocIdSetIterator conjunction, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold, float[] cachedScore) : base(conjunction)
             {
-                this.conjunction = conjunction;
                 this.cachedScore = cachedScore;
                 this.vectorIterator = vectorIterator;
                 this.scorer = scorer;

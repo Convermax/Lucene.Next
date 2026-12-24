@@ -91,11 +91,9 @@ public abstract class CharTokenizer : Tokenizer
             return tokenCharPredicate(c);
         }
 
-        private readonly AttributeFactory factory;
         private readonly Func<int, bool> tokenCharPredicate;
         public AnonymousCharTokenizer(AttributeFactory factory, Func<int, bool> tokenCharPredicate) : base(factory)
         {
-            this.factory = factory;
             this.tokenCharPredicate = tokenCharPredicate;
         }
     }
