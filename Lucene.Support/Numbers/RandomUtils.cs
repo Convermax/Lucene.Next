@@ -44,9 +44,14 @@ public static class RandomUtils
 
     public static int NextInt(this Random random)
     {
-        Span<byte> buf = stackalloc byte[4];
-        random.NextBytes(buf);
-        return BitConverter.ToInt32(buf);
+        // One sample so seeded Random advances in lockstep with Next(min, max) (MockRandomPostingsFormat).
+        uint x = (uint)random.Next();
+        x ^= x >> 16;
+        x *= 0x7feb352du;
+        x ^= x >> 15;
+        x *= 0x846ca68bu;
+        x ^= x >> 16;
+        return unchecked((int)x);
     }
 
     public static int NextInt(this Random random, int min, int max)
