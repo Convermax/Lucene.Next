@@ -1,6 +1,5 @@
 using System.Text;
 using J2N;
-using J2N.Numerics;
 using J2N.Text;
 using Lucene.Store;
 using Lucene.Tests.Util;

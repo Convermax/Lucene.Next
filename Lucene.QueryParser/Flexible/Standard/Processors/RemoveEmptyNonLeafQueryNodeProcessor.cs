@@ -3,8 +3,6 @@ using Lucene.Queryparser.Flexible.Core.Nodes;
 using Lucene.Queryparser.Flexible.Core.Processors;
 using J2N;
 using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;

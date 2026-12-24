@@ -112,13 +112,13 @@ public class TestFSTsMisc : LuceneTestCase
             }
 
             PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
-            ListOfOutputs<J2N.Numerics.Int64> outputs = new ListOfOutputs<J2N.Numerics.Int64>(_outputs);
+            ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
             IList<FSTTester<object>.InputOutput<object>> pairs = new List<FSTTester<object>.InputOutput<object>>(terms.Length);
             long lastOutput = 0;
             for (int idx = 0; idx < terms.Length; idx++)
             {
                 int outputCount = TestUtil.NextInt(Random(), 1, 7);
-                IList<J2N.Numerics.Int64> values = new List<J2N.Numerics.Int64>();
+                IList<Long> values = new List<Long>();
                 for (int i = 0; i < outputCount; i++)
                 {
                     // Sometimes go backwards
@@ -173,7 +173,7 @@ public class TestFSTsMisc : LuceneTestCase
     public virtual void TestListOfOutputs()
     {
         PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
-        ListOfOutputs<J2N.Numerics.Int64> outputs = new ListOfOutputs<J2N.Numerics.Int64>(_outputs);
+        ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
         FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         // Add the same input more than once and the outputs
@@ -185,7 +185,7 @@ public class TestFSTsMisc : LuceneTestCase
         FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         object output = Lucene.Util.Fst.Util.Get(fst, new BytesRef("a"));
         AssertNotNull(output);
-        IList<J2N.Numerics.Int64> outputList = outputs.AsList(output);
+        IList<Long> outputList = outputs.AsList(output);
         AssertEquals(3, outputList.Count);
         AssertEquals(1L, outputList[0]);
         AssertEquals(3L, outputList[1]);
@@ -200,7 +200,7 @@ public class TestFSTsMisc : LuceneTestCase
     public virtual void TestListOfOutputsEmptyString()
     {
         PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
-        ListOfOutputs<J2N.Numerics.Int64> outputs = new ListOfOutputs<J2N.Numerics.Int64>(_outputs);
+        ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
         FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(scratch.Get(), 0L);
@@ -214,7 +214,7 @@ public class TestFSTsMisc : LuceneTestCase
         FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         object output = Lucene.Util.Fst.Util.Get(fst, new BytesRef(""));
         AssertNotNull(output);
-        IList<J2N.Numerics.Int64> outputList = outputs.AsList(output);
+        IList<Long> outputList = outputs.AsList(output);
         AssertEquals(4, outputList.Count);
         AssertEquals(0L, outputList[0]);
         AssertEquals(1L, outputList[1]);

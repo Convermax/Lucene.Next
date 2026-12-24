@@ -21,6 +21,6 @@ public class Instant
 
     public long ToEpochMilli()
     {
-        return now.GetMillisecondsSinceUnixEpoch();
+        return new DateTimeOffset(now).ToUnixTimeMilliseconds();
     }
 }

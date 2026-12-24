@@ -55,7 +55,7 @@ public class Calendar
 
     public long GetTimeInMillis()
     {
-        return dt.Value.ToUniversalTime().GetMillisecondsSinceUnixEpoch();
+        return new DateTimeOffset(dt.Value.ToUniversalTime()).ToUnixTimeMilliseconds();
     }
 
     public static Calendar GetInstance(TimeZoneInfo gMT, IFormatProvider? rOOT)

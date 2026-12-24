@@ -464,7 +464,7 @@ def substitute(t, types, classes):
         if x.text == '::' and out and (out[-1].text in (')', ']', 'this') or out[-1].kind == 'id' and out[-1].text[0].islower() and '.' not in out[-1].text) and t[i + 1].text != 'new':
             put('op', '.', x); n = t[i + 1].text; put('id', METHOD.get(n, n[0].upper() + n[1:])); i += 2; continue
         if x.text in ('==', '!=') and n == 'null' and i and t[i - 1].kind == 'id' and types.get(t[i - 1].text, ('',))[0] in ('AtomicInteger', 'AtomicLong', 'AtomicBoolean'):
-            put('op', 'is' if x.text == '==' else 'is not', x); i += 1; continue  # J2N's operator compares the values and fails for null
+            put('op', 'is' if x.text == '==' else 'is not', x); i += 1; continue  # the operator of Long and others compares the values and fails for null
         if x.text == '->': put('op', '=>', x)
         elif x.text == '...':
             put('op', '[]', x); k = len(out) - 1; depth = 0

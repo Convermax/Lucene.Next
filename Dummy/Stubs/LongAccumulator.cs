@@ -20,6 +20,6 @@ public class LongAccumulator
 
     public long Get()
     {
-        return minValue.Value;
+        return minValue.Get();
     }
 }

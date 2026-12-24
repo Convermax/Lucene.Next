@@ -301,7 +301,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                         docValues[i] = new double[numValues];
                         for (int j = 0; j < numValues; j++)
                         {
-                            doc.Add(new SortedNumericDocValuesField(field, BitConversion.DoubleToRawInt64Bits(nextVal)));
+                            doc.Add(new SortedNumericDocValuesField(field, BitConverter.DoubleToInt64Bits(nextVal)));
                             docValues[i][j] = nextVal;
                             ++nextVal;
                         }

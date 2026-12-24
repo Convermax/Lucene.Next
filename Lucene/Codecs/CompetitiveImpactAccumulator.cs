@@ -1,5 +1,4 @@
 using J2N;
-using J2N.Numerics;
 using J2N.Text;
 
 namespace Lucene.Codecs;

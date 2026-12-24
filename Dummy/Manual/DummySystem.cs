@@ -18,7 +18,7 @@ public class DummySystem
 
     public static long CurrentTimeMillis()
     {
-        return DateTime.Now.GetMillisecondsSinceUnixEpoch();
+        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     }
 
     public static void Exit(int exitCode)

@@ -1393,7 +1393,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         {
             while (true)
             {
-                int prev = remaining.Value;
+                int prev = remaining.Get();
                 int next = prev > 0 ? prev - 1 : 0;
                 if (remaining.CompareAndSet(prev, next))
                 {

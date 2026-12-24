@@ -2,7 +2,7 @@ namespace J2N;
 
 public class FloatUtils
 {
-    public static float MIN_NORMAL = J2N.Numerics.Single.MinNormal;
+    public static float MIN_NORMAL = 1.17549435E-38F;
 
     public static int Compare(float f1, float f2)
     {

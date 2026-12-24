@@ -4,8 +4,6 @@ using static Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax;
 using Lucene.Queryparser.Flexible.Standard.Config;
 using J2N;
 using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;

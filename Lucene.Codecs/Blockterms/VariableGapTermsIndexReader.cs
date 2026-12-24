@@ -2,14 +2,13 @@ using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Fst;
-using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Blockterms;
 
 public class VariableGapTermsIndexReader : TermsIndexReaderBase
 {
     private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
-    internal readonly Dictionary<string, FST<Int64>> fields = new Dictionary<string, FST<Int64>>();
+    internal readonly Dictionary<string, FST<Long>> fields = new Dictionary<string, FST<Long>>();
     public VariableGapTermsIndexReader(SegmentReadState state)
     {
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_META_EXTENSION);
@@ -25,15 +24,15 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
                 // Read directory
                 for (int field = metaIn.ReadInt(); field != -1; field = metaIn.ReadInt())
                 {
-                    Int64 indexStart = metaIn.ReadVLong();
+                    Long indexStart = metaIn.ReadVLong();
                     FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                     if (indexIn.GetFilePointer() != indexStart)
                     {
                         throw new Lucene.Index.CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
                     }
 
-                    FST<Int64> fst = new FST<Int64>(FST.ReadMetadata(metaIn, fstOutputs), indexIn);
-                    FST<Int64> previous = fields.Put(fieldInfo.name, fst);
+                    FST<Long> fst = new FST<Long>(FST.ReadMetadata(metaIn, fstOutputs), indexIn);
+                    FST<Long> previous = fields.Put(fieldInfo.name, fst);
                     if (previous != null)
                     {
                         throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
@@ -54,11 +53,11 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
 
     private class IndexEnum : FieldIndexEnum
     {
-        private readonly BytesRefFSTEnum<Int64> fstEnum;
-        private BytesRefFSTEnum<Int64>.InputOutput<Int64> current;
-        public IndexEnum(FST<Int64> fst)
+        private readonly BytesRefFSTEnum<Long> fstEnum;
+        private BytesRefFSTEnum<Long>.InputOutput<Long> current;
+        public IndexEnum(FST<Long> fst)
         {
-            fstEnum = new BytesRefFSTEnum<Int64>(fst);
+            fstEnum = new BytesRefFSTEnum<Long>(fst);
         }
 
         public override BytesRef Term()
@@ -114,7 +113,7 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
 
     public override FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo)
     {
-        FST<Int64> fieldData = fields.GetValueOrDefault(fieldInfo.name);
+        FST<Long> fieldData = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldData == null)
         {
             return null;

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using J2N.IO;
 
 namespace J2N;
 
@@ -299,7 +298,6 @@ public static class StreamUtils
                         uint v => v,
                         long v => v,
                         ulong v => unchecked((long)v),
-                        J2N.Numerics.Number jn => jn.ToInt64(),
                         _ => Convert.ToInt64(raw, CultureInfo.InvariantCulture),
                     };
                     if (raw is ulong ul)
@@ -359,7 +357,6 @@ public static class StreamUtils
                         uint v => v,
                         long v => (ulong)v,
                         ulong v => v,
-                        J2N.Numerics.Number jn => (ulong)jn.ToInt64(),
                         _ => (ulong)Convert.ToInt64(raw, CultureInfo.InvariantCulture),
                     };
                     digits = Convert.ToString(unchecked((long)uval), b);
@@ -383,7 +380,6 @@ public static class StreamUtils
                     float fv => fv,
                     double dv => dv,
                     decimal mv => (double)mv,
-                    J2N.Numerics.Number jn => jn.ToDouble(),
                     _ => Convert.ToDouble(raw, CultureInfo.InvariantCulture),
                 };
                 if (double.IsNaN(dval))
@@ -528,12 +524,6 @@ public static class StreamUtils
     {
         stream.AutoFlush = true;
         return stream;
-    }
-
-    public static long ReadLong(this DataInputStream stream)
-    {
-        // DataInputStream.ReadInt64 is big-endian, as in Java, and throws at end of stream.
-        return stream.ReadInt64();
     }
 
     public static void TransferTo(this TextReader src, TextWriter dst)

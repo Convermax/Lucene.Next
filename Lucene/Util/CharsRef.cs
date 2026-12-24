@@ -141,8 +141,6 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         return new CharsRef(chars, offset + start, end - start);
     }
 
-    public bool HasValue => chars != null;
-
     int ICharSequence.Length => Length();
 
     public char this[int index] => CharAt(index);

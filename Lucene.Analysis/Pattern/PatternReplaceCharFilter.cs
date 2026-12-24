@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using J2N;
-using J2N.Text;
 using Lucene.Analysis.Charfilter;
 
 namespace Lucene.Analysis.Pattern;
@@ -58,10 +57,10 @@ public class PatternReplaceCharFilter : BaseCharFilter
     /// <summary>
     /// Replace pattern in input and mark correction offsets.
     /// </summary>
-    internal virtual ICharSequence ProcessPattern(StringBuilder input)
+    internal virtual string ProcessPattern(StringBuilder input)
     {
         Matcher m = pattern.Matcher(input);
-        StringBuffer cumulativeOutput = new StringBuffer();
+        StringBuilder cumulativeOutput = new StringBuilder();
         int cumulative = 0;
         int lastMatchEnd = 0;
         while (m.Find())
@@ -102,6 +101,6 @@ public class PatternReplaceCharFilter : BaseCharFilter
 
         // Append the remaining output, no further changes to indices.
         m.AppendTail(cumulativeOutput);
-        return cumulativeOutput;
+        return cumulativeOutput.ToString();
     }
 }

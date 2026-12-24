@@ -1,10 +1,8 @@
-using System.Globalization;
-
 namespace J2N;
 
 /// <summary>
-/// Java's Character.toLowerCase and toUpperCase, which know no culture. char.ToLower and J2N's Character.ToLower follow the
-/// machine's, and the invariant culture leaves the two Turkish letters as they are.
+/// Java's Character.toLowerCase and toUpperCase, which know no culture. char.ToLower follows the machine's, and the invariant
+/// culture leaves the two Turkish letters as they are.
 /// </summary>
 public static class CharUtils
 {
@@ -15,7 +13,7 @@ public static class CharUtils
 
     public static int ToLower(int codePoint)
     {
-        return codePoint == '\u0130' ? 'i' : Character.ToLower(codePoint, CultureInfo.InvariantCulture);
+        return Character.ToLower(codePoint);
     }
 
     public static char ToUpper(char c)
@@ -25,6 +23,6 @@ public static class CharUtils
 
     public static int ToUpper(int codePoint)
     {
-        return codePoint == '\u0131' ? 'I' : Character.ToUpper(codePoint, CultureInfo.InvariantCulture);
+        return Character.ToUpper(codePoint);
     }
 }

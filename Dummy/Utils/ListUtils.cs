@@ -1,7 +1,25 @@
 namespace J2N;
 
-public class ListUtils
+public static class ListUtils
 {
+    public static int BinarySearch<T>(this IList<T> list, T value, IComparer<T>? comparer = null)
+    {
+        comparer ??= Comparer<T>.Default;
+        int low = 0, high = list.Count - 1;
+        while (low <= high)
+        {
+            int middle = (int)((uint)(low + high) >> 1), order = comparer.Compare(list[middle], value);
+            if (order == 0)
+                return middle;
+            if (order < 0)
+                low = middle + 1;
+            else
+                high = middle - 1;
+        }
+
+        return ~low;
+    }
+
     public static List<T> CopyOf<T>(IEnumerable<T> dwpts)
     {
         return dwpts.ToList();

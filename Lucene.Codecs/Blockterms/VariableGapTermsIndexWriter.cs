@@ -2,7 +2,6 @@ using J2N;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Fst;
-using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Blockterms;
 
@@ -169,11 +168,11 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
     private class FSTFieldWriter : FieldWriter
     {
-        private readonly FSTCompiler<Int64> fstCompiler;
+        private readonly FSTCompiler<Long> fstCompiler;
         private readonly PositiveIntOutputs fstOutputs;
         private readonly long startTermsFilePointer;
         internal readonly FieldInfo fieldInfo;
-        internal FST<Int64> fst;
+        internal FST<Long> fst;
         private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
         private bool first = true;
         public FSTFieldWriter(FieldInfo fieldInfo, long termsFilePointer, VariableGapTermsIndexWriter pclass)
@@ -181,7 +180,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
             /// <summary>
             /// //// System.out.println("VGW: field=" + fieldInfo.name);
             /// </summary>

@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text;
-using J2N.Threading.Atomic;
 
 namespace J2N;
 
@@ -158,16 +157,5 @@ public static class ThreadingUtils
     public static void Set<T>(this ThreadLocal<T> th, T val)
     {
         th.Value = val;
-    }
-
-    public static T GetAndUpdate<T>(this AtomicReference<T> r, Func<T, T> update)
-        where T : class
-    {
-        while (true)
-        {
-            var previous = r.Value;
-            if (r.CompareAndSet(previous, update(previous)))
-                return previous;
-        }
     }
 }

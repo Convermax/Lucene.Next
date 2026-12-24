@@ -237,8 +237,6 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public bool HasValue => buf != null;
-
     int ICharSequence.Length => len;
 
     public char this[int index] => buf[index];

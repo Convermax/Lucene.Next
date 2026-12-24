@@ -18,7 +18,7 @@ public abstract class Viterbi<T, U>
     private readonly BinaryDictionary<MorphData> dictionary;
     private readonly Dictionary<MorphData> userDictionary;
     protected readonly ConnectionCosts costs;
-    private readonly FST.Arc<J2N.Numerics.Int64> arc = new FST.Arc<J2N.Numerics.Int64>();
+    private readonly FST.Arc<Long> arc = new FST.Arc<Long>();
     private readonly FST.BytesReader fstReader;
     protected readonly IntsRef wordIdRef = new IntsRef();
     private readonly FST.BytesReader userFSTReader;

@@ -3,8 +3,6 @@ using Lucene.Queryparser.Classic;
 using Lucene.Queryparser.Xml.Builders;
 using J2N;
 using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;

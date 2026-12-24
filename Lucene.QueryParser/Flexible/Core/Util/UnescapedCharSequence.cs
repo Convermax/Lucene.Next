@@ -1,7 +1,5 @@
 using J2N;
 using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
@@ -153,8 +151,6 @@ public sealed class UnescapedCharSequence : ICharSequence
     {
         throw new NotImplementedException();
     }
-
-    public bool HasValue => throw new NotImplementedException();
 
     int ICharSequence.Length => Length();
 

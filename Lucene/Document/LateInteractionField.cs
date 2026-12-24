@@ -1,5 +1,5 @@
-using J2N;
-using J2N.IO;
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using Lucene.Util;
 
 namespace Lucene.Document;
@@ -57,10 +57,10 @@ public class LateInteractionField : BinaryDocValuesField
         }
 
         int tokenVectorDimension = value[0].Length;
-        ByteBuffer buffer = ByteBuffer.Allocate(sizeof(int) + value.Length * tokenVectorDimension * sizeof(float)).Order(ByteOrder.LittleEndian);
+        byte[] buffer = new byte[sizeof(int) + value.Length * tokenVectorDimension * sizeof(float)];
         // TODO: Should we store dimension in FieldType to ensure consistency across all documents?
-        buffer.PutInt32(tokenVectorDimension);
-        SingleBuffer floatBuffer = buffer.AsSingleBuffer();
+        BinaryPrimitives.WriteInt32LittleEndian(buffer, tokenVectorDimension);
+        Span<float> floats = MemoryMarshal.Cast<byte, float>(buffer.AsSpan(sizeof(int)));
         for (int i = 0; i < value.Length; i++)
         {
             if (value[i].Length != tokenVectorDimension)
@@ -68,10 +68,10 @@ public class LateInteractionField : BinaryDocValuesField
                 throw new ArgumentException("Composing token vectors should have the same dimension. " + "Mismatching dimensions detected between token[0] and token[" + i + "], " + value[0].Length + " != " + value[i].Length);
             }
 
-            floatBuffer.Put(value[i]);
+            value[i].CopyTo(floats[(i * tokenVectorDimension)..]);
         }
 
-        return new BytesRef(buffer.Array);
+        return new BytesRef(buffer);
     }
 
     /// <summary>
@@ -85,21 +85,19 @@ public class LateInteractionField : BinaryDocValuesField
     /// <returns>decoded multi-vector value</returns>
     public static float[][] Decode(BytesRef payload)
     {
-        ByteBuffer buffer = ByteBuffer.Wrap(payload.bytes, payload.offset, payload.length);
-        buffer.Order(ByteOrder.LittleEndian);
-        int tokenVectorDimension = buffer.GetInt32();
+        ReadOnlySpan<byte> buffer = payload.bytes.AsSpan(payload.offset, payload.length);
+        int tokenVectorDimension = BinaryPrimitives.ReadInt32LittleEndian(buffer);
         int numVectors = (payload.length - sizeof(int)) / (tokenVectorDimension * sizeof(float));
         if (numVectors * tokenVectorDimension * sizeof(float) + sizeof(int) != payload.length)
         {
             throw new ArgumentException("Provided payload does not appear to have been encoded via LateInteractionField.encode. " + "Payload length should be equal to 4 + numVectors * tokenVectorDimension, " + "got " + payload.length + " != 4 + " + numVectors + " * " + tokenVectorDimension);
         }
 
-        var floatBuffer = buffer.AsSingleBuffer();
+        ReadOnlySpan<float> floats = MemoryMarshal.Cast<byte, float>(buffer[sizeof(int)..]);
         float[][] value = new float[numVectors][];
         for (int i = 0; i < numVectors; i++)
         {
-            value[i] = new float[tokenVectorDimension];
-            var dummy = floatBuffer.Get(value[i]);
+            value[i] = floats.Slice(i * tokenVectorDimension, tokenVectorDimension).ToArray();
         }
 
         return value;

@@ -922,7 +922,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         internal readonly ReentrantReadWriteLock.WriteLock writeLock;
         public readonly ISet<QueryCacheKey> mostRecentlyUsedCacheKeys;
         // Ordered from least to most recently used. Reads reorder it, so they lock it besides holding the read lock.
-        private readonly J2N.Collections.Generic.LinkedDictionary<QueryCacheKey, QueryMetadata> uniqueCacheKeys;
+        private readonly LinkedDictionary<QueryCacheKey, QueryMetadata> uniqueCacheKeys;
         internal int maxSize;
         internal readonly long maxRamBytesUsed;
         internal /*volatile*/ long ramBytesUsed;
@@ -941,7 +941,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             ReentrantReadWriteLock @lock = new ReentrantReadWriteLock();
             writeLock = @lock.GetWriteLock();
             readLock = @lock.GetReadLock();
-            uniqueCacheKeys = new J2N.Collections.Generic.LinkedDictionary<QueryCacheKey, QueryMetadata>();
+            uniqueCacheKeys = new LinkedDictionary<QueryCacheKey, QueryMetadata>();
             mostRecentlyUsedCacheKeys = uniqueCacheKeys.KeySet();
             this.maxSize = maxSize;
             this.maxRamBytesUsed = maxRamBytesUsed;

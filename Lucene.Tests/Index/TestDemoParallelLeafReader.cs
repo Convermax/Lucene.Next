@@ -857,7 +857,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
         private readonly System.IO.FileSystemInfo root;
         private readonly AtomicInt64 currentSchemaGen;
-        public AnonymousReindexingReader1(System.IO.FileSystemInfo root, AtomicInt64 currentSchemaGen) : base(root, currentSchemaGen)
+        public AnonymousReindexingReader1(System.IO.FileSystemInfo root, AtomicInt64 currentSchemaGen) : base(root, currentSchemaGen.Get())
         {
             this.root = root;
             this.currentSchemaGen = currentSchemaGen;

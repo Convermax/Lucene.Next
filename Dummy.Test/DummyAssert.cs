@@ -44,8 +44,7 @@ public class DummyAssert
     // A boxed long never equals the J2N number of the same value, in Java both are a Long.
     private static object Plain(object value) => value switch
     {
-        J2N.Numerics.Int64 number => number.ToInt64(),
-        J2N.Numerics.Int32 number => number.ToInt32(),
+        Long number => number.LongValue(),
         _ => value,
     };
 
@@ -150,7 +149,7 @@ public class DummyAssert
         Assert.Same(a, b);
     }
 
-    public static void AssertEquals(J2N.Numerics.Int64 a, J2N.Numerics.Int64 b)
+    public static void AssertEquals(Long a, Long b)
     {
         Assert.Equal(a, b);
     }

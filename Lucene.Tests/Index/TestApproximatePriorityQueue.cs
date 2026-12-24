@@ -7,7 +7,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 {
     public virtual void TestBasics()
     {
-        ApproximatePriorityQueue<J2N.Numerics.Int64> pq = new ApproximatePriorityQueue<J2N.Numerics.Int64>();
+        ApproximatePriorityQueue<Long> pq = new ApproximatePriorityQueue<Long>();
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);
@@ -23,7 +23,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestPollThenAdd()
     {
-        ApproximatePriorityQueue<J2N.Numerics.Int64> pq = new ApproximatePriorityQueue<J2N.Numerics.Int64>();
+        ApproximatePriorityQueue<Long> pq = new ApproximatePriorityQueue<Long>();
         pq.Add(8L, 8L);
         AssertEquals(Long.ValueOf(8L), pq.Poll(((_) => true)));
         AssertNull(pq.Poll(((_) => true)));
@@ -37,7 +37,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestCollision()
     {
-        ApproximatePriorityQueue<J2N.Numerics.Int64> pq = new ApproximatePriorityQueue<J2N.Numerics.Int64>();
+        ApproximatePriorityQueue<Long> pq = new ApproximatePriorityQueue<Long>();
         pq.Add(2L, 2L);
         pq.Add(1L, 1L);
         pq.Add(0L, 0L);
@@ -57,7 +57,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestPollWithPredicate()
     {
-        ApproximatePriorityQueue<J2N.Numerics.Int64> pq = new ApproximatePriorityQueue<J2N.Numerics.Int64>();
+        ApproximatePriorityQueue<Long> pq = new ApproximatePriorityQueue<Long>();
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);
@@ -68,7 +68,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestCollisionPollWithPredicate()
     {
-        ApproximatePriorityQueue<J2N.Numerics.Int64> pq = new ApproximatePriorityQueue<J2N.Numerics.Int64>();
+        ApproximatePriorityQueue<Long> pq = new ApproximatePriorityQueue<Long>();
         pq.Add(2L, 2L);
         pq.Add(1L, 1L);
         pq.Add(0L, 0L);
@@ -82,7 +82,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestRemove()
     {
-        ApproximatePriorityQueue<J2N.Numerics.Int64> pq = new ApproximatePriorityQueue<J2N.Numerics.Int64>();
+        ApproximatePriorityQueue<Long> pq = new ApproximatePriorityQueue<Long>();
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);

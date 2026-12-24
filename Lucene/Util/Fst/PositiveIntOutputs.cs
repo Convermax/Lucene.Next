@@ -1,10 +1,8 @@
-using System.Globalization;
 using J2N;
-using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Util.Fst;
 
-public sealed class PositiveIntOutputs : Outputs<Int64>
+public sealed class PositiveIntOutputs : Outputs<Long>
 {
     private static readonly long NO_OUTPUT = 0L;
     private static readonly PositiveIntOutputs singleton = new PositiveIntOutputs();
@@ -17,7 +15,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         return singleton;
     }
 
-    public override Int64 Common(Int64 output1, Int64 output2)
+    public override Long Common(Long output1, Long output2)
     {
         if (Asserts.Enabled && !(Valid(output1)))
             throw new InvalidOperationException("Valid(output1)");
@@ -37,7 +35,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         }
     }
 
-    public override Int64 Subtract(Int64 output, Int64 inc)
+    public override Long Subtract(Long output, Long inc)
     {
         if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
@@ -59,7 +57,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         }
     }
 
-    public override Int64 Add(Int64 prefix, Int64 output)
+    public override Long Add(Long prefix, Long output)
     {
         if (Asserts.Enabled && !(Valid(prefix)))
             throw new InvalidOperationException("Valid(prefix)");
@@ -79,14 +77,14 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         }
     }
 
-    public override void Write(Int64 output, Lucene.Store.DataOutput @out)
+    public override void Write(Long output, Lucene.Store.DataOutput @out)
     {
         if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
         @out.WriteVLong(output);
     }
 
-    public override Int64 Read(Lucene.Store.DataInput @in)
+    public override Long Read(Lucene.Store.DataInput @in)
     {
         long v = @in.ReadVLong();
         if (v == 0)
@@ -99,7 +97,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         }
     }
 
-    private bool Valid(Int64 o)
+    private bool Valid(Long o)
     {
         if (Asserts.Enabled && !(o != null))
             throw new InvalidOperationException("o!=null");
@@ -108,14 +106,14 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         return true;
     }
 
-    public override Int64 GetNoOutput()
+    public override Long GetNoOutput()
     {
         return NO_OUTPUT;
     }
 
-    public override string OutputToString(Int64 output)
+    public override string OutputToString(Long output)
     {
-        return output.ToString(CultureInfo.InvariantCulture);
+        return output.ToString();
     }
 
     public override string ToString()
@@ -123,7 +121,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         return "PositiveIntOutputs";
     }
 
-    public override long RamBytesUsed(Int64 output)
+    public override long RamBytesUsed(Long output)
     {
         return RamUsageEstimator.SizeOf(output);
     }

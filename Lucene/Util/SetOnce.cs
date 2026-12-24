@@ -77,18 +77,18 @@ public sealed class SetOnce<T> : ICloneable
     public K? TryGet<K>(out K? val)
         where K : struct, T
     {
-        val = set.Value is null
+        val = set.Get() is null
             ? null
-            : (K)set.Value.@object;
+            : (K)set.Get().@object;
         return val;
     }
 
     public K? TryGet<K>(out K? val)
         where K : class, T
     {
-        val = set.Value is null
+        val = set.Get() is null
             ? null
-            : (K)set.Value.@object;
+            : (K)set.Get().@object;
         return val;
     }
 

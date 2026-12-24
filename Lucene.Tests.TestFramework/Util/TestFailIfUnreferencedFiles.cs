@@ -4,8 +4,6 @@ using Lucene.Store;
 using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;

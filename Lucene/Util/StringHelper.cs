@@ -1,8 +1,8 @@
+using System.Buffers.Binary;
 using System.Numerics;
+using System.Security.Cryptography;
 using System.Text;
 using J2N;
-using J2N.IO;
-using J2N.Text;
 using J2N.Threading.Atomic;
 
 namespace Lucene.Util;
@@ -365,40 +365,11 @@ public abstract class StringHelper
         }
         else
         {
-            // seed from /dev/urandom, if its available
-            try
-            {
-                using (DataInputStream @is = new DataInputStream(Files.NewInputStream(new DirectoryInfo("/dev/urandom"))))
-                {
-                    x0 = @is.ReadLong();
-                    x1 = @is.ReadLong();
-                }
-            }
-            catch (Exception _)
-            {
-                // may not be available on this platform
-                // fall back to lower quality randomness from 3 different sources:
-                x0 = DummySystem.NanoTime();
-                x1 = (long)(typeof(StringHelper).GetHashCode()) << 32;
-                StringBuilder sb = new StringBuilder();
-                // Properties can vary across JVM instances:
-                try
-                {
-                    Properties p = DummySystem.GetProperties();
-                    foreach (string s in p.StringPropertyNames())
-                    {
-                        sb.Append(s);
-                        sb.Append(p.GetProperty(s));
-                    }
-
-                    x1 |= (long)sb.ToString().GetHashCode();
-                }
-                catch (SecurityException)
-                {
-                    // getting Properties requires wildcard read-write: may not be allowed
-                    x1 |= (long)typeof(StringBuffer).GetHashCode();
-                }
-            }
+            // Java reads /dev/urandom, and takes the clock and hash codes where there is none
+            Span<byte> seed = stackalloc byte[16];
+            RandomNumberGenerator.Fill(seed);
+            x0 = BinaryPrimitives.ReadInt64LittleEndian(seed);
+            x1 = BinaryPrimitives.ReadInt64LittleEndian(seed[8..]);
         }
 
         // Use a few iterations of xorshift128 to scatter the seed

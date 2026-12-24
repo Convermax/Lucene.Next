@@ -88,7 +88,7 @@ public class MathUtils
             if (start != 0.0d)
             {
                 long transducer = DoubleUtils.DoubleToRawInt64Bits(start);
-                return BitConversion.Int64BitsToDouble(transducer + ((transducer > 0L) ? -1L : 1L));
+                return BitConverter.Int64BitsToDouble(transducer + ((transducer > 0L) ? -1L : 1L));
             }
             else
             { // start == 0.0d && direction < 0.0d
@@ -100,7 +100,7 @@ public class MathUtils
             // Add +0.0 to get rid of a -0.0 (+0.0 + -0.0 => +0.0)
             // then bitwise convert start to integer.
             long transducer = DoubleUtils.DoubleToRawInt64Bits(start + 0.0d);
-            return BitConversion.Int64BitsToDouble(transducer + ((transducer >= 0L) ? 1L : -1L));
+            return BitConverter.Int64BitsToDouble(transducer + ((transducer >= 0L) ? 1L : -1L));
         }
         else if (start == direction)
         {
@@ -121,7 +121,7 @@ public class MathUtils
             if (d == 0.0)
                 return -float.Epsilon;
             else
-                return BitConversion.Int32BitsToSingle(BitConversion.SingleToRawInt32Bits(d) +
+                return BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(d) +
                                                ((d > 0.0d) ? -1 : +1));
         }
     }
@@ -135,7 +135,7 @@ public class MathUtils
             if (d == 0.0)
                 return -double.Epsilon;
             else
-                return BitConversion.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(d) +
+                return BitConverter.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(d) +
                                                ((d > 0.0d) ? -1L : +1L));
         }
     }

@@ -6,8 +6,7 @@ using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
 using static Lucene.Codecs.Simpletext.SimpleTextFieldsWriter;
-using Int64 = J2N.Numerics.Int64;
-using LongPair = Lucene.Util.Fst.PairOutputs<J2N.Numerics.Int64, J2N.Numerics.Int64>.Pair<J2N.Numerics.Int64, J2N.Numerics.Int64>;
+using LongPair = Lucene.Util.Fst.PairOutputs<J2N.Long, J2N.Long>.Pair<J2N.Long, J2N.Long>;
 
 namespace Lucene.Codecs.Simpletext;
 
@@ -684,8 +683,8 @@ internal class SimpleTextFieldsReader : FieldsProducer
         {
             PositiveIntOutputs posIntOutputs = PositiveIntOutputs.GetSingleton();
             FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstCompiler;
-            PairOutputs<Int64, Int64> outputsOuter = new PairOutputs<Int64, Int64>(posIntOutputs, posIntOutputs);
-            PairOutputs<Int64, Int64> outputsInner = new PairOutputs<Int64, Int64>(posIntOutputs, posIntOutputs);
+            PairOutputs<Long, Long> outputsOuter = new PairOutputs<Long, Long>(posIntOutputs, posIntOutputs);
+            PairOutputs<Long, Long> outputsInner = new PairOutputs<Long, Long>(posIntOutputs, posIntOutputs);
             PairOutputs<LongPair, LongPair> outputs = new PairOutputs<LongPair, LongPair>(outputsOuter, outputsInner);
             fstCompiler = new FSTCompiler.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
             IndexInput @in = this.pclass.@in.Clone();

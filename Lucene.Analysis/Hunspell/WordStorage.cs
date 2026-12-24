@@ -482,8 +482,6 @@ internal abstract class WordStorage
                 throw new NotSupportedException();
             }
 
-            public bool HasValue => true;
-
             int ICharSequence.Length => Length();
 
             public char this[int index] => CharAt(index);

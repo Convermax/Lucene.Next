@@ -69,7 +69,7 @@ public class Matcher
             val = csSource.ToString();
     }
 
-    public void AppendReplacement(StringBuffer output, string replacement)
+    public void AppendReplacement(StringBuilder output, string replacement)
     {
         RequireMatch();
         ArgumentNullException.ThrowIfNull(replacement);
@@ -142,7 +142,7 @@ public class Matcher
         appendPos = currentMatch.Index + currentMatch.Length;
     }
 
-    public void AppendTail(StringBuffer output)
+    public void AppendTail(StringBuilder output)
     {
         output.Append(val.Substring(appendPos));
         appendPos = val.Length;
@@ -221,7 +221,7 @@ public class Matcher
     public string ReplaceAll(string replacement)
     {
         Reset();
-        var sb = new StringBuffer();
+        var sb = new StringBuilder();
         while (Find())
             AppendReplacement(sb, replacement);
         AppendTail(sb);
@@ -231,7 +231,7 @@ public class Matcher
     public string ReplaceFirst(string replacement)
     {
         Reset();
-        var sb = new StringBuffer();
+        var sb = new StringBuilder();
         if (Find())
             AppendReplacement(sb, replacement);
         AppendTail(sb);

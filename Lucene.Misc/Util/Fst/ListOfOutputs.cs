@@ -54,9 +54,9 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     private static T Cast(object output)
     {
-        if (typeof(T) == typeof(J2N.Numerics.Int64) && output is long l)
+        if (typeof(T) == typeof(Long) && output is long l)
         {
-            return (T)(object)J2N.Numerics.Int64.GetInstance(l);
+            return (T)(object)(Long)(l);
         }
 
         return (T)output;

@@ -74,7 +74,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
     public override int GetHashCode()
     {
-        long bits = BitConversion.DoubleToRawInt64Bits(constant);
+        long bits = BitConverter.DoubleToInt64Bits(constant);
         return (int)((bits ^ (bits >>> 32)));
     }
 

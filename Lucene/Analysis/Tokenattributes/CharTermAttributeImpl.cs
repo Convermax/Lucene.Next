@@ -17,8 +17,6 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     /// </summary>
     protected BytesRefBuilder builder = new BytesRefBuilder();
 
-    public bool HasValue => termBuffer != null;
-
     int ICharSequence.Length => this.Length();
 
     public char this[int index] => CharAt(index);
@@ -133,10 +131,9 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             {
                 Array.Copy(((CharTermAttribute)(csq)).Buffer, start, termBuffer, termLength, len);
             }
-            else if (csq is CharBuffer && ((CharBuffer)(csq)).HasArray)
+            else if (csq is CharBuffer)
             {
-                CharBuffer cb = (CharBuffer)(csq);
-                Array.Copy(cb.Array, cb.ArrayOffset + cb.Position + start, termBuffer, termLength, len);
+                ((CharBuffer)csq).Span.Slice(start, len).CopyTo(termBuffer.AsSpan(termLength));
             }
             /*else if (csq is StringBuffer)
             {

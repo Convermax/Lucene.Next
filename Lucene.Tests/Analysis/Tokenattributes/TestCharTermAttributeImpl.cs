@@ -186,7 +186,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("1234567890123412345678901234", t.ToString());
         t.Append(CharBuffer.Wrap(new StringBuilder("0123456789")), 5, 7);
         AssertEquals("123456789012341234567890123456", t.ToString());
-        t.Append(CharBuffer.Wrap(new StringBuffer(t)));
+        t.Append(CharBuffer.Wrap(new StringBuilder(t.ToString())));
         AssertEquals("123456789012341234567890123456123456789012341234567890123456", t.ToString());
         // very weird, to test if a subSlice is wrapped correct :)
         CharBuffer buf = CharBuffer.Wrap("0123456789".ToCharArray(), 3, 5);
@@ -219,7 +219,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("0123456789012345678901234567890123456789012345678934567890123456789012345678901234567890123456789", t.ToString());
         t.SetEmpty().Append(CharBuffer.Wrap(new StringBuilder("01234567890123456789")), 5, 17);
         AssertEquals("567890123456", t.ToString());
-        t.Append(new StringBuffer(t));
+        t.Append(new StringBuilder(t.ToString()));
         AssertEquals("567890123456567890123456", t.ToString());
         // very weird, to test if a subSlice is wrapped correct :)
         CharBuffer buf = CharBuffer.Wrap("012345678901234567890123456789".ToCharArray(), 3, 15);
@@ -267,8 +267,6 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         }
 
         public char this[int index] => CharAt(index);
-
-        public bool HasValue => throw new NotImplementedException();
 
         int ICharSequence.Length => Length();
     }
@@ -348,7 +346,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
       csq[j++] = cta;
       csq[j++] = testString;
       csq[j++] = new StringBuilder(sb);
-      csq[j++] = new StringBuffer(sb);
+      csq[j++] = CharBuffer.Wrap(new StringBuilder(sb.ToString()));
       csq[j++] = CharBuffer.wrap(testString.toCharArray());
       csq[j++] = new CharSequence() {
         public char charAt(int i) { return testString.charAt(i); }

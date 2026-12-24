@@ -1,5 +1,5 @@
+using System.Runtime.InteropServices;
 using J2N;
-using J2N.IO;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
 using Lucene.Document.Column;
@@ -160,23 +160,21 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     private void WriteFloat32Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
-        ByteBuffer buffer = ByteBuffer.Allocate(fieldInfo.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
+        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
         foreach (object v in fieldWriter.GetVectors())
         {
-            buffer.AsSingleBuffer().Put((float[])(v));
-            vectorData.WriteBytes(buffer.Array, buffer.Capacity);
+            MemoryMarshal.AsBytes<float>((float[])v).CopyTo(buffer);
+            vectorData.WriteBytes(buffer, buffer.Length);
         }
     }
 
     private void WriteFloat16Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
-        ByteBuffer buffer = ByteBuffer.Allocate(fieldInfo.GetVectorDimension() * sizeof(short)).Order(ByteOrder.LittleEndian);
-        Int16Buffer shortBuffer = buffer.AsInt16Buffer();
+        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
         foreach (object v in fieldWriter.GetVectors())
         {
-            shortBuffer.Rewind();
-            shortBuffer.Put((short[])v);
-            vectorData.WriteBytes(buffer.Array, buffer.Capacity);
+            MemoryMarshal.AsBytes<short>((short[])v).CopyTo(buffer);
+            vectorData.WriteBytes(buffer, buffer.Length);
         }
     }
 
@@ -218,25 +216,23 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     private void WriteSortedFloat32Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
-        ByteBuffer buffer = ByteBuffer.Allocate(fieldInfo.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
+        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
         foreach (int ordinal in ordMap)
         {
             float[] vector = (float[])((fieldWriter as FlatFieldVectorsWriter<float[]>).GetVectors()[ordinal]);
-            buffer.AsSingleBuffer().Put(vector);
-            vectorData.WriteBytes(buffer.Array, buffer.Capacity);
+            MemoryMarshal.AsBytes<float>(vector).CopyTo(buffer);
+            vectorData.WriteBytes(buffer, buffer.Length);
         }
     }
 
     private void WriteSortedFloat16Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
-        ByteBuffer buffer = ByteBuffer.Allocate(fieldInfo.GetVectorDimension() * sizeof(short)).Order(ByteOrder.LittleEndian);
-        Int16Buffer shortBuffer = buffer.AsInt16Buffer();
+        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
         foreach (int ordinal in ordMap)
         {
             short[] vector = (short[])((fieldWriter as FlatFieldVectorsWriter<short[]>).GetVectors()[ordinal]);
-            shortBuffer.Rewind();
-            shortBuffer.Put(vector);
-            vectorData.WriteBytes(buffer.Array, buffer.Capacity);
+            MemoryMarshal.AsBytes<short>(vector).CopyTo(buffer);
+            vectorData.WriteBytes(buffer, buffer.Length);
         }
     }
 
@@ -422,14 +418,14 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, FloatVectorValues floatVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        using Special.ByteBuffer buffer = Special.ByteBuffer.Allocate(floatVectorValues.Dimension() * VectorEncoding.FLOAT32.ByteSize()).Order(ByteOrder.LittleEndian);
+        byte[] buffer = new byte[floatVectorValues.Dimension() * VectorEncoding.FLOAT32.ByteSize()];
         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
         for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {
             // write vector
             float[] value = floatVectorValues.VectorValue(iter.Index());
-            buffer.AsFloatBuffer().Put(value);
-            output.WriteBytes(buffer.Array, buffer.Limit);
+            MemoryMarshal.AsBytes<float>(value).CopyTo(buffer);
+            output.WriteBytes(buffer, buffer.Length);
             docsWithField.Add(docV);
         }
 
@@ -442,16 +438,14 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteFloat16VectorData(Lucene.Store.IndexOutput output, Float16VectorValues float16VectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        ByteBuffer buffer = ByteBuffer.Allocate(float16VectorValues.Dimension() * VectorEncoding.FLOAT16.ByteSize()).Order(ByteOrder.LittleEndian);
-        Int16Buffer shortBuffer = buffer.AsInt16Buffer();
+        byte[] buffer = new byte[float16VectorValues.Dimension() * VectorEncoding.FLOAT16.ByteSize()];
         KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
         for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {
             // write vector
             short[] value = float16VectorValues.VectorValue(iter.Index());
-            shortBuffer.Rewind();
-            shortBuffer.Put(value);
-            output.WriteBytes(buffer.Array, buffer.Limit);
+            MemoryMarshal.AsBytes<short>(value).CopyTo(buffer);
+            output.WriteBytes(buffer, buffer.Length);
             docsWithField.Add(docV);
         }
 

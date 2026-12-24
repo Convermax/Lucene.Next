@@ -1,4 +1,4 @@
-//using Lucene.Tests.Util.Fst.FSTTester<Int64>;
+//using Lucene.Tests.Util.Fst.FSTTester<Long>;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -8,7 +8,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Fst;
-using Lucene.Util;
 using Lucene.Util.Automaton;
 //using Lucene.Util.Fst.BytesRefFSTEnum;
 //using Lucene.Util.Fst.FST;
@@ -18,7 +17,6 @@ using J2N;
 using J2N.IO;
 using J2N.Threading.Atomic;
 using System.Text;
-using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Util.Fst;
 
@@ -115,14 +113,14 @@ public class TestFSTs : LuceneTestCase
             // FST ord pos int
             {
                 PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-                IList<FSTTester<Int64>.InputOutput<Int64>> pairs = new List<FSTTester<Int64>.InputOutput<Int64>>(terms2.Length);
+                IList<FSTTester<Long>.InputOutput<Long>> pairs = new List<FSTTester<Long>.InputOutput<Long>>(terms2.Length);
                 for (int idx = 0; idx < terms2.Length; idx++)
                 {
-                    pairs.Add(new FSTTester<Int64>.InputOutput<Int64>(terms2[idx], (long)(idx)));
+                    pairs.Add(new FSTTester<Long>.InputOutput<Long>(terms2[idx], (long)(idx)));
                 }
 
-                FSTTester<Int64> tester = new FSTTester<Int64>(Random(), dir, inputMode, pairs, outputs);
-                FST<Int64> fst = tester.DoTest();
+                FSTTester<Long> tester = new FSTTester<Long>(Random(), dir, inputMode, pairs, outputs);
+                FST<Long> fst = tester.DoTest();
                 AssertNotNull(fst);
                 AssertEquals(22, tester.nodeCount);
                 AssertEquals(27, tester.arcCount);
@@ -167,57 +165,57 @@ public class TestFSTs : LuceneTestCase
         // PositiveIntOutput (ord)
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            IList<FSTTester<Int64>.InputOutput<Int64>> pairs = new List<FSTTester<Int64>.InputOutput<Int64>>(terms.Length);
+            IList<FSTTester<Long>.InputOutput<Long>> pairs = new List<FSTTester<Long>.InputOutput<Long>>(terms.Length);
             for (int idx = 0; idx < terms.Length; idx++)
             {
-                pairs.Add(new FSTTester<Int64>.InputOutput<Int64>(terms[idx], (long)(idx)));
+                pairs.Add(new FSTTester<Long>.InputOutput<Long>(terms[idx], (long)(idx)));
             }
 
-            new FSTTester<Int64>(Random(), dir, inputMode, pairs, outputs).DoTest();
+            new FSTTester<Long>(Random(), dir, inputMode, pairs, outputs).DoTest();
         }
 
         // PositiveIntOutput (random monotonically increasing positive number)
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            IList<FSTTester<Int64>.InputOutput<Int64>> pairs = new List<FSTTester<Int64>.InputOutput<Int64>>(terms.Length);
+            IList<FSTTester<Long>.InputOutput<Long>> pairs = new List<FSTTester<Long>.InputOutput<Long>>(terms.Length);
             long lastOutput = 0;
             foreach (IntsRef term in terms)
             {
                 long value = lastOutput + Tests.Util.TestUtil.NextInt(Random(), 1, 1000);
                 lastOutput = value;
-                pairs.Add(new FSTTester<Int64>.InputOutput<Int64>(term, value));
+                pairs.Add(new FSTTester<Long>.InputOutput<Long>(term, value));
             }
 
-            new FSTTester<Int64>(Random(), dir, inputMode, pairs, outputs).DoTest();
+            new FSTTester<Long>(Random(), dir, inputMode, pairs, outputs).DoTest();
         }
 
         // PositiveIntOutput (random positive number)
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            IList<FSTTester<Int64>.InputOutput<Int64>> pairs = new List<FSTTester<Int64>.InputOutput<Int64>>(terms.Length);
+            IList<FSTTester<Long>.InputOutput<Long>> pairs = new List<FSTTester<Long>.InputOutput<Long>>(terms.Length);
             foreach (IntsRef term in terms)
             {
-                pairs.Add(new FSTTester<Int64>.InputOutput<Int64>(term, Tests.Util.TestUtil.NextLong(Random(), 0, long.MaxValue)));
+                pairs.Add(new FSTTester<Long>.InputOutput<Long>(term, Tests.Util.TestUtil.NextLong(Random(), 0, long.MaxValue)));
             }
 
-            new FSTTester<Int64>(Random(), dir, inputMode, pairs, outputs).DoTest();
+            new FSTTester<Long>(Random(), dir, inputMode, pairs, outputs).DoTest();
         }
 
         // Pair<ord, (random monotonically increasing positive number>
         {
             PositiveIntOutputs o1 = PositiveIntOutputs.GetSingleton();
             PositiveIntOutputs o2 = PositiveIntOutputs.GetSingleton();
-            PairOutputs<Int64, Int64> outputs = new PairOutputs<Int64, Int64>(o1, o2);
-            IList<FSTTester<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.InputOutput<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>> pairs = new List<FSTTester<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.InputOutput<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>>(terms.Length);
+            PairOutputs<Long, Long> outputs = new PairOutputs<Long, Long>(o1, o2);
+            IList<FSTTester<PairOutputs<Long, Long>.Pair<Long, Long>>.InputOutput<PairOutputs<Long, Long>.Pair<Long, Long>>> pairs = new List<FSTTester<PairOutputs<Long, Long>.Pair<Long, Long>>.InputOutput<PairOutputs<Long, Long>.Pair<Long, Long>>>(terms.Length);
             long lastOutput = 0;
             for (int idx = 0; idx < terms.Length; idx++)
             {
                 long value = lastOutput + Tests.Util.TestUtil.NextInt(Random(), 1, 1000);
                 lastOutput = value;
-                pairs.Add(new FSTTester<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.InputOutput<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(terms[idx], outputs.NewPair((long)(idx), value)));
+                pairs.Add(new FSTTester<PairOutputs<Long, Long>.Pair<Long, Long>>.InputOutput<PairOutputs<Long, Long>.Pair<Long, Long>>(terms[idx], outputs.NewPair((long)(idx), value)));
             }
 
-            new FSTTester<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(Random(), dir, inputMode, pairs, outputs).DoTest();
+            new FSTTester<PairOutputs<Long, Long>.Pair<Long, Long>>(Random(), dir, inputMode, pairs, outputs).DoTest();
         }
 
         // Sequence-of-bytes
@@ -333,7 +331,7 @@ public class TestFSTs : LuceneTestCase
         IndexReader r = DirectoryReader.Open(writer);
         writer.Dispose();
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler.Builder<Int64> builder = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs);
+        FSTCompiler.Builder<Long> builder = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs);
         double suffixRAMLimitMB;
         if (Random().NextInt(10) == 4)
         {
@@ -351,7 +349,7 @@ public class TestFSTs : LuceneTestCase
         }
 
         builder.SuffixRAMLimitMB(suffixRAMLimitMB);
-        FSTCompiler<Int64> fstCompiler = builder.Build();
+        FSTCompiler<Long> fstCompiler = builder.Build();
         bool storeOrd = Random().NextBoolean();
         if (VERBOSE)
         {
@@ -421,7 +419,7 @@ public class TestFSTs : LuceneTestCase
                 }
             }
 
-            FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (VERBOSE)
             {
                 DummySystem.@out.Println("FST: " + docCount + " docs; " + ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs;" + " " + fst.RamBytesUsed() + " bytes");
@@ -432,7 +430,7 @@ public class TestFSTs : LuceneTestCase
                 Random random = new Random(Random().NextInt());
                 // Now confirm BytesRefFSTEnum and TermsEnum act the
                 // same:
-                BytesRefFSTEnum<Int64> fstEnum = new BytesRefFSTEnum<Int64>(fst);
+                BytesRefFSTEnum<Long> fstEnum = new BytesRefFSTEnum<Long>(fst);
                 int num = AtLeast(1000);
                 for (int iter = 0; iter < num; iter++)
                 {
@@ -443,7 +441,7 @@ public class TestFSTs : LuceneTestCase
                     }
 
                     TermsEnum.SeekStatus seekResult = termsEnum.SeekCeil(randomTerm);
-                    BytesRefFSTEnum<Int64>.InputOutput<Int64> fstSeekResult = fstEnum.SeekCeil(randomTerm);
+                    BytesRefFSTEnum<Long>.InputOutput<Long> fstSeekResult = fstEnum.SeekCeil(randomTerm);
                     if (seekResult == TermsEnum.SeekStatus.END)
                     {
                         AssertNull("got " + (fstSeekResult == null ? "null" : fstSeekResult.input.Utf8ToString()) + " but expected null", fstSeekResult);
@@ -479,7 +477,7 @@ public class TestFSTs : LuceneTestCase
                                     DummySystem.@out.Println("  end!");
                                 }
 
-                                BytesRefFSTEnum<Int64>.InputOutput<Int64> nextResult = fstEnum.Next();
+                                BytesRefFSTEnum<Long>.InputOutput<Long> nextResult = fstEnum.Next();
                                 if (nextResult != null)
                                 {
                                     DummySystem.@out.Println("expected null but got: input=" + nextResult.input.Utf8ToString() + " output=" + outputs.OutputToString(nextResult.output));
@@ -512,12 +510,12 @@ public class TestFSTs : LuceneTestCase
             if (storeOrd)
             {
                 // fst stored the ord
-                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), (long)((J2N.Numerics.Int64)(object)(fstEnum.Current().output)));
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), (long)((Long)(object)(fstEnum.Current().output)));
             }
             else
             {
                 // fst stored the docFreq
-                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((J2N.Numerics.Int64)(object)(fstEnum.Current().output)))));
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((Long)(object)(fstEnum.Current().output)))));
             }
         }
     }
@@ -734,7 +732,7 @@ public class TestFSTs : LuceneTestCase
             // Store both ord & docFreq:
             PositiveIntOutputs o1 = PositiveIntOutputs.GetSingleton();
             PositiveIntOutputs o2 = PositiveIntOutputs.GetSingleton();
-            PairOutputs<Int64, Int64> outputs = new PairOutputs<Int64, Int64>(o1, o2);
+            PairOutputs<Long, Long> outputs = new PairOutputs<Long, Long>(o1, o2);
             new AnonymousVisitTerms(dirOut, wordsFileIn, inputMode, outputs, noArcArrays).Run(limit, verify);
         }
         else if (storeOrds)
@@ -758,16 +756,16 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousVisitTerms : VisitTerms<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>
+    private sealed class AnonymousVisitTerms : VisitTerms<PairOutputs<Long, Long>.Pair<Long, Long>>
     {
         internal Random rand;
-        private readonly PairOutputs<Int64, Int64> pairOutputs;
-        public AnonymousVisitTerms(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, PairOutputs<Int64, Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        private readonly PairOutputs<Long, Long> pairOutputs;
+        public AnonymousVisitTerms(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, PairOutputs<Long, Long> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
             this.pairOutputs = outputs;
         }
 
-        protected override PairOutputs<Int64, Int64>.Pair<Int64, Int64> GetOutput(IntsRef input, int ord)
+        protected override PairOutputs<Long, Long>.Pair<Long, Long> GetOutput(IntsRef input, int ord)
         {
             if (ord == 0)
             {
@@ -778,27 +776,27 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousVisitTerms1 : VisitTerms<Int64>
+    private sealed class AnonymousVisitTerms1 : VisitTerms<Long>
     {
-        public AnonymousVisitTerms1(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        public AnonymousVisitTerms1(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Long> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
         }
 
-        protected override Int64 GetOutput(IntsRef input, int ord)
+        protected override Long GetOutput(IntsRef input, int ord)
         {
             return (long)(ord);
         }
     }
 
-    private sealed class AnonymousVisitTerms2 : VisitTerms<Int64>
+    private sealed class AnonymousVisitTerms2 : VisitTerms<Long>
     {
         internal Random rand;
 
-        public AnonymousVisitTerms2(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        public AnonymousVisitTerms2(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Long> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
         }
 
-        protected override Int64 GetOutput(IntsRef input, int ord)
+        protected override Long GetOutput(IntsRef input, int ord)
         {
             if (ord == 0)
             {
@@ -867,19 +865,19 @@ public class TestFSTs : LuceneTestCase
         // final size:
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         // Build an FST mapping BytesRef -> Long
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         BytesRef a = NewBytesRef("a");
         BytesRef b = NewBytesRef("b");
         BytesRef c = NewBytesRef("c");
         fstCompiler.Add(Util.ToIntsRef(a, new IntsRefBuilder()), 17L);
         fstCompiler.Add(Util.ToIntsRef(b, new IntsRefBuilder()), 42L);
         fstCompiler.Add(Util.ToIntsRef(c, new IntsRefBuilder()), 13824324872317238L);
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         AssertEquals(13824324872317238L, (long)(Util.Get(fst, c)));
         AssertEquals(42, (long)(Util.Get(fst, b)));
         AssertEquals(17, (long)(Util.Get(fst, a)));
-        BytesRefFSTEnum<Int64> fstEnum = new BytesRefFSTEnum<Int64>(fst);
-        BytesRefFSTEnum<Int64>.InputOutput<Int64> seekResult;
+        BytesRefFSTEnum<Long> fstEnum = new BytesRefFSTEnum<Long>(fst);
+        BytesRefFSTEnum<Long>.InputOutput<Long> seekResult;
         seekResult = fstEnum.SeekFloor(a);
         AssertNotNull(seekResult);
         AssertEquals(17, (long)(seekResult.output));
@@ -1208,10 +1206,10 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestFinalOutputOnEndState()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE4, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE4, outputs).Build();
         fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("slat"), new IntsRefBuilder()), 10L);
         fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("st"), new IntsRefBuilder()), 17L);
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
         System.IO.StringWriter w = new System.IO.StringWriter();
         Util.ToDot(fst, w, false, false);
@@ -1223,10 +1221,10 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestInternalFinalState()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("stat"), new IntsRefBuilder()), outputs.GetNoOutput());
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("station"), new IntsRefBuilder()), outputs.GetNoOutput());
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         System.IO.StringWriter w = new System.IO.StringWriter();
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp/out.dot"));
         Util.ToDot(fst, w, false, false);
@@ -1243,13 +1241,13 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestSaveDifferentMetaOut()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         // first build the FST from scratch
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17L);
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // save the FST to DataOutput, here it would not matter whether we are saving to different
         // DataOutput for meta or not
         System.IO.MemoryStream outOS = new System.IO.MemoryStream();
@@ -1257,7 +1255,7 @@ public class TestFSTs : LuceneTestCase
         fst.Save(@out, @out);
         // load the FST, which will force it to use FSTStore instead of BytesStore
         ByteArrayDataInput @in = new ByteArrayDataInput(outOS.ToArray());
-        FST<Int64> loadedFST = new FST<Int64>(FST.ReadMetadata(@in, outputs), @in);
+        FST<Long> loadedFST = new FST<Long>(FST.ReadMetadata(@in, outputs), @in);
         // now save the FST again, this time to different DataOutput for meta
         System.IO.MemoryStream metadataOS = new System.IO.MemoryStream();
         OutputStreamDataOutput metaOut = new OutputStreamDataOutput(metadataOS);
@@ -1267,7 +1265,7 @@ public class TestFSTs : LuceneTestCase
         // finally load it again
         ByteArrayDataInput metaIn = new ByteArrayDataInput(metadataOS.ToArray());
         ByteArrayDataInput dataIn = new ByteArrayDataInput(dataOS.ToArray());
-        loadedFST = new FST<Int64>(FST.ReadMetadata(metaIn, outputs), dataIn);
+        loadedFST = new FST<Long>(FST.ReadMetadata(metaIn, outputs), dataIn);
         AssertEquals(22L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aab"), scratch)));
         AssertEquals(7L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aac"), scratch)));
         AssertEquals(17L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("ax"), scratch)));
@@ -1279,14 +1277,14 @@ public class TestFSTs : LuceneTestCase
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         long nothing = outputs.GetNoOutput();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
-        FSTCompiler<Int64>.UnCompiledNode<Int64> rootNode = new FSTCompiler<Int64>.UnCompiledNode<Int64>(fstCompiler, 0);
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long>.UnCompiledNode<Long> rootNode = new FSTCompiler<Long>.UnCompiledNode<Long>(fstCompiler, 0);
         // Add final stop node
         {
-            FSTCompiler<Int64>.UnCompiledNode<Int64> node = new FSTCompiler<Int64>.UnCompiledNode<Int64>(fstCompiler, 0);
+            FSTCompiler<Long>.UnCompiledNode<Long> node = new FSTCompiler<Long>.UnCompiledNode<Long>(fstCompiler, 0);
             node.isFinal = true;
             rootNode.AddArc('a', node);
-            FSTCompiler<Int64>.CompiledNode frozen = new FSTCompiler<Int64>.CompiledNode();
+            FSTCompiler<Long>.CompiledNode frozen = new FSTCompiler<Long>.CompiledNode();
             frozen.node = fstCompiler.AddNode(node);
             rootNode.arcs[0].nextFinalOutput = 17L;
             rootNode.arcs[0].isFinal = true;
@@ -1296,9 +1294,9 @@ public class TestFSTs : LuceneTestCase
 
         // Add non-final stop node
         {
-            FSTCompiler<Int64>.UnCompiledNode<Int64> node = new FSTCompiler<Int64>.UnCompiledNode<Int64>(fstCompiler, 0);
+            FSTCompiler<Long>.UnCompiledNode<Long> node = new FSTCompiler<Long>.UnCompiledNode<Long>(fstCompiler, 0);
             rootNode.AddArc('b', node);
-            FSTCompiler<Int64>.CompiledNode frozen = new FSTCompiler<Int64>.CompiledNode();
+            FSTCompiler<Long>.CompiledNode frozen = new FSTCompiler<Long>.CompiledNode();
             frozen.node = fstCompiler.AddNode(node);
             rootNode.arcs[1].nextFinalOutput = nothing;
             rootNode.arcs[1].output = 42L;
@@ -1306,7 +1304,7 @@ public class TestFSTs : LuceneTestCase
         }
 
         fstCompiler.Finish(fstCompiler.AddNode(rootNode));
-        FST<Int64> fst = new FST<Int64>(fstCompiler.fst.metadata, fstCompiler.GetFSTReader());
+        FST<Long> fst = new FST<Long>(fstCompiler.fst.metadata, fstCompiler.GetFSTReader());
         System.IO.StringWriter w = new System.IO.StringWriter();
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
         Util.ToDot(fst, w, false, false);
@@ -1318,19 +1316,19 @@ public class TestFSTs : LuceneTestCase
         fst.Save(@out, @out);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
-        FST<Int64> fst2 = new FST<Int64>(FST.ReadMetadata(@in, outputs), @in);
+        FST<Long> fst2 = new FST<Long>(FST.ReadMetadata(@in, outputs), @in);
         CheckStopNodes(fst2, outputs);
         @in.Dispose();
         dir.Dispose();
     }
 
-    private void CheckStopNodes(FST<Int64> fst, PositiveIntOutputs outputs)
+    private void CheckStopNodes(FST<Long> fst, PositiveIntOutputs outputs)
     {
-        Int64 nothing = outputs.GetNoOutput();
-        FST.Arc<Int64> startArc = fst.GetFirstArc(new FST.Arc<Int64>());
+        Long nothing = outputs.GetNoOutput();
+        FST.Arc<Long> startArc = fst.GetFirstArc(new FST.Arc<Long>());
         AssertEquals(nothing, startArc.output);
         AssertEquals(nothing, startArc.NextFinalOutput());
-        FST.Arc<Int64> arc = fst.ReadFirstTargetArc(startArc, new FST.Arc<Int64>(), fst.GetBytesReader());
+        FST.Arc<Long> arc = fst.ReadFirstTargetArc(startArc, new FST.Arc<Long>(), fst.GetBytesReader());
         AssertEquals('a', arc.Label());
         AssertEquals(17, arc.NextFinalOutput());
         AssertTrue(arc.IsFinal());
@@ -1340,17 +1338,17 @@ public class TestFSTs : LuceneTestCase
         AssertEquals(42, arc.output);
     }
 
-    internal static readonly IComparer<Int64> minLongComparator = Comparator.NaturalOrder<Int64>();
+    internal static readonly IComparer<Long> minLongComparator = Comparator.NaturalOrder<Long>();
     public virtual void TestShortestPaths()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17L);
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-        Util.TopResults<Int64> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc<Int64>()), outputs.GetNoOutput(), minLongComparator, 3, true);
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        Util.TopResults<Long> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc<Long>()), outputs.GetNoOutput(), minLongComparator, 3, true);
         AssertTrue(res.isComplete);
         AssertEquals(3, res.topN.Count);
         AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
@@ -1364,18 +1362,18 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestRejectNoLimits()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcd"), scratch), 17L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcde"), scratch), 17L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17L);
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         AtomicInt32 rejectCount = new AtomicInt32();
-        Util.TopNSearcher<Int64> searcher = new AnonymousTopNSearcher(fst, 2, 6, minLongComparator, rejectCount);
-        searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc<Int64>()), outputs.GetNoOutput(), true, new IntsRefBuilder());
-        Util.TopResults<Int64> res = searcher.Search();
+        Util.TopNSearcher<Long> searcher = new AnonymousTopNSearcher(fst, 2, 6, minLongComparator, rejectCount);
+        searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc<Long>()), outputs.GetNoOutput(), true, new IntsRefBuilder());
+        Util.TopResults<Long> res = searcher.Search();
         AssertEquals(rejectCount.Get(), 4);
         // rejected(4) + topN(2) <= maxQueueSize(6)
         AssertTrue(res.isComplete);
@@ -1384,16 +1382,16 @@ public class TestFSTs : LuceneTestCase
         AssertEquals(7L, res.topN[0].output);
         rejectCount.Set(0);
         searcher = new AnonymousTopNSearcher1(fst, 2, 5, minLongComparator, rejectCount);
-        searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc<Int64>()), outputs.GetNoOutput(), true, new IntsRefBuilder());
+        searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc<Long>()), outputs.GetNoOutput(), true, new IntsRefBuilder());
         res = searcher.Search();
         AssertEquals(rejectCount.Get(), 4);
         // rejected(4) + topN(2) > maxQueueSize(5)
         AssertFalse(res.isComplete);
     }
 
-    private sealed class AnonymousTopNSearcher : Util.TopNSearcher<Int64>
+    private sealed class AnonymousTopNSearcher : Util.TopNSearcher<Long>
     {
-        protected override bool AcceptResult(IntsRef input, Int64 output)
+        protected override bool AcceptResult(IntsRef input, Long output)
         {
             bool accept = output.IntValue() == 7;
             if (!accept)
@@ -1405,15 +1403,15 @@ public class TestFSTs : LuceneTestCase
         }
 
         private readonly AtomicInt32 rejectCount;
-        public AnonymousTopNSearcher(FST<Int64> fst, int arg1, int arg2, IComparer<Int64> minLongComparator, AtomicInt32 rejectCount) : base(fst, arg1, arg2, minLongComparator)
+        public AnonymousTopNSearcher(FST<Long> fst, int arg1, int arg2, IComparer<Long> minLongComparator, AtomicInt32 rejectCount) : base(fst, arg1, arg2, minLongComparator)
         {
             this.rejectCount = rejectCount;
         }
     }
 
-    private sealed class AnonymousTopNSearcher1 : Util.TopNSearcher<Int64>
+    private sealed class AnonymousTopNSearcher1 : Util.TopNSearcher<Long>
     {
-        protected override bool AcceptResult(IntsRef input, Int64 output)
+        protected override bool AcceptResult(IntsRef input, Long output)
         {
             bool accept = output.IntValue() == 7;
             if (!accept)
@@ -1425,27 +1423,27 @@ public class TestFSTs : LuceneTestCase
         }
 
         private readonly AtomicInt32 rejectCount;
-        public AnonymousTopNSearcher1(FST<Int64> fst, int arg1, int arg2, IComparer<Int64> minLongComparator, AtomicInt32 rejectCount) : base(fst, arg1, arg2, minLongComparator)
+        public AnonymousTopNSearcher1(FST<Long> fst, int arg1, int arg2, IComparer<Long> minLongComparator, AtomicInt32 rejectCount) : base(fst, arg1, arg2, minLongComparator)
         {
             this.rejectCount = rejectCount;
         }
     }
 
     // compares just the weight side of the pair
-    internal static readonly IComparer<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> minPairWeightComparator = Comparator.Comparing<PairOutputs<Int64, Int64>.Pair<Int64, Int64>, Int64>(((left) => left.output1));
+    internal static readonly IComparer<PairOutputs<Long, Long>.Pair<Long, Long>> minPairWeightComparator = Comparator.Comparing<PairOutputs<Long, Long>.Pair<Long, Long>, Long>(((left) => left.output1));
     /// <summary>
     /// like testShortestPaths, but uses pairoutputs so we have both a weight and an output
     /// </summary>
     public virtual void TestShortestPathsWFST()
     {
-        PairOutputs<Int64, Int64> outputs = new PairOutputs<Int64, Int64>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
-        FSTCompiler<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> fstCompiler = new FSTCompiler<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.Builder<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(FST<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.INPUT_TYPE.BYTE1, outputs).Build();
+        PairOutputs<Long, Long> outputs = new PairOutputs<Long, Long>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
+        FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>> fstCompiler = new FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>>.Builder<PairOutputs<Long, Long>.Pair<Long, Long>>(FST<PairOutputs<Long, Long>.Pair<Long, Long>>.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), outputs.NewPair(22L, 57L));
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), outputs.NewPair(7L, 36L));
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), outputs.NewPair(17L, 85L));
-        FST<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-        Util.TopResults<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.Arc<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>()), outputs.GetNoOutput(), minPairWeightComparator, 3, true);
+        FST<PairOutputs<Long, Long>.Pair<Long, Long>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        Util.TopResults<PairOutputs<Long, Long>.Pair<Long, Long>> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST<PairOutputs<Long, Long>.Pair<Long, Long>>.Arc<PairOutputs<Long, Long>.Pair<Long, Long>>()), outputs.GetNoOutput(), minPairWeightComparator, 3, true);
         AssertTrue(res.isComplete);
         AssertEquals(3, res.topN.Count);
         AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
@@ -1472,7 +1470,7 @@ public class TestFSTs : LuceneTestCase
         TreeMap<string, long> slowCompleter = new TreeMap<string, long>();
         TreeSet<string> allPrefixes = new TreeSet<string>();
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         for (int i = 0; i < numWords; i++)
         {
@@ -1498,13 +1496,13 @@ public class TestFSTs : LuceneTestCase
             fstCompiler.Add(Util.ToIntsRef(NewBytesRef(e.GetKey()), scratch), e.GetValue());
         }
 
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         FST.BytesReader reader = fst.GetBytesReader();
         // System.out.println("testing: " + allPrefixes.size() + " prefixes");
         foreach (string prefix in allPrefixes)
         {
             long prefixOutput = 0;
-            FST.Arc<Int64> arc = fst.GetFirstArc(new FST.Arc<Int64>());
+            FST.Arc<Long> arc = fst.GetFirstArc(new FST.Arc<Long>());
             for (int idx = 0; idx < prefix.Length; idx++)
             {
                 if (fst.FindTargetArc(prefix.CharAt(idx), arc, arc, reader) == null)
@@ -1516,22 +1514,22 @@ public class TestFSTs : LuceneTestCase
             }
 
             int topN = Tests.Util.TestUtil.NextInt(random, 1, 10);
-            Util.TopResults<Int64> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minLongComparator, topN, true);
+            Util.TopResults<Long> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minLongComparator, topN, true);
             AssertTrue(r.isComplete);
             // 2. go thru whole treemap (slowCompleter) and check it's actually the best suggestion
-            IList<Result<Int64>> matches = new List<Result<Int64>>();
+            IList<Result<Long>> matches = new List<Result<Long>>();
             // TODO: could be faster... but it's slowCompleter for a reason
             foreach (KeyValuePair<string, long> e in slowCompleter.EntrySet())
             {
                 if (e.GetKey().StartsWith(prefix))
                 {
                     // System.out.println("  consider " + e.getKey());
-                    matches.Add(new Result<Int64>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), e.GetValue() - prefixOutput));
+                    matches.Add(new Result<Long>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), e.GetValue() - prefixOutput));
                 }
             }
 
             AssertTrue(matches.Count > 0);
-            matches.Sort(new TieBreakByInputComparator<Int64>(minLongComparator));
+            matches.Sort(new TieBreakByInputComparator<Long>(minLongComparator));
             if (matches.Count > topN)
             {
                 matches.SubList(topN, matches.Count).Clear();
@@ -1583,8 +1581,8 @@ public class TestFSTs : LuceneTestCase
         int numWords = AtLeast(1000);
         TreeMap<string, TwoLongs> slowCompleter = new TreeMap<string, TwoLongs>();
         TreeSet<string> allPrefixes = new TreeSet<string>();
-        PairOutputs<Int64, Int64> outputs = new PairOutputs<Int64, Int64>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
-        FSTCompiler<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> fstCompiler = new FSTCompiler.Builder<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        PairOutputs<Long, Long> outputs = new PairOutputs<Long, Long>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
+        FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>> fstCompiler = new FSTCompiler.Builder<PairOutputs<Long, Long>.Pair<Long, Long>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         Random random = Random();
         for (int i = 0; i < numWords; i++)
@@ -1615,13 +1613,13 @@ public class TestFSTs : LuceneTestCase
             fstCompiler.Add(Util.ToIntsRef(NewBytesRef(e.GetKey()), scratch), outputs.NewPair(weight, output));
         }
 
-        FST<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<PairOutputs<Long, Long>.Pair<Long, Long>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         FST.BytesReader reader = fst.GetBytesReader();
         // System.out.println("testing: " + allPrefixes.size() + " prefixes");
         foreach (string prefix in allPrefixes)
         {
-            PairOutputs<Int64, Int64>.Pair<Int64, Int64> prefixOutput = outputs.GetNoOutput();
-            FST<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.Arc<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> arc = fst.GetFirstArc(new FST<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>.Arc<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>());
+            PairOutputs<Long, Long>.Pair<Long, Long> prefixOutput = outputs.GetNoOutput();
+            FST<PairOutputs<Long, Long>.Pair<Long, Long>>.Arc<PairOutputs<Long, Long>.Pair<Long, Long>> arc = fst.GetFirstArc(new FST<PairOutputs<Long, Long>.Pair<Long, Long>>.Arc<PairOutputs<Long, Long>.Pair<Long, Long>>());
             for (int idx = 0; idx < prefix.Length; idx++)
             {
                 if (fst.FindTargetArc(prefix.CharAt(idx), arc, arc, reader) == null)
@@ -1633,22 +1631,22 @@ public class TestFSTs : LuceneTestCase
             }
 
             int topN = Tests.Util.TestUtil.NextInt(random, 1, 10);
-            Util.TopResults<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minPairWeightComparator, topN, true);
+            Util.TopResults<PairOutputs<Long, Long>.Pair<Long, Long>> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minPairWeightComparator, topN, true);
             AssertTrue(r.isComplete);
             // 2. go thru whole treemap (slowCompleter) and check it's actually the best suggestion
-            IList<Result<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>> matches = new List<Result<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>>();
+            IList<Result<PairOutputs<Long, Long>.Pair<Long, Long>>> matches = new List<Result<PairOutputs<Long, Long>.Pair<Long, Long>>>();
             // TODO: could be faster... but it's slowCompleter for a reason
             foreach (KeyValuePair<string, TwoLongs> e in slowCompleter.EntrySet())
             {
                 if (e.GetKey().StartsWith(prefix))
                 {
                     // System.out.println("  consider " + e.getKey());
-                    matches.Add(new Result<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
+                    matches.Add(new Result<PairOutputs<Long, Long>.Pair<Long, Long>>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
                 }
             }
 
             AssertTrue(matches.Count > 0);
-            matches.Sort(new TieBreakByInputComparator<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(minPairWeightComparator));
+            matches.Sort(new TieBreakByInputComparator<PairOutputs<Long, Long>.Pair<Long, Long>>(minPairWeightComparator));
             if (matches.Count > topN)
             {
                 matches.SubList(topN, matches.Count).Clear();
@@ -1746,14 +1744,14 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestSimpleDepth()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         BytesRef ab = NewBytesRef("ab");
         BytesRef ac = NewBytesRef("ac");
         BytesRef bd = NewBytesRef("bd");
         fstCompiler.Add(Util.ToIntsRef(ab, new IntsRefBuilder()), 3L);
         fstCompiler.Add(Util.ToIntsRef(ac, new IntsRefBuilder()), 5L);
         fstCompiler.Add(Util.ToIntsRef(bd, new IntsRefBuilder()), 7L);
-        FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         AssertEquals(3, (long)(Util.Get(fst, ab)));
         AssertEquals(5, (long)(Util.Get(fst, ac)));
         AssertEquals(7, (long)(Util.Get(fst, bd)));

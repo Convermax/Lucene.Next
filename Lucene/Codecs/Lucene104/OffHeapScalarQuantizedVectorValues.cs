@@ -1,5 +1,4 @@
 using J2N;
-using J2N.IO;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene90;
 using Lucene.Codecs.Lucene95;
@@ -21,7 +20,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     internal readonly FlatVectorsScorer vectorsScorer;
     internal readonly IndexInput slice;
     internal readonly byte[] vectorValue;
-    internal readonly ByteBuffer byteBuffer;
     internal readonly int byteSize;
     private int lastOrd = -1;
     internal readonly float[] correctiveValues;
@@ -51,8 +49,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         this.encoding = encoding;
         int docPackedLength = isQuerySide ? encoding.GetQueryPackedLength(dimension) : encoding.GetDocPackedLength(dimension);
         this.byteSize = docPackedLength + (sizeof(float) * 3) + sizeof(int);
-        this.byteBuffer = ByteBuffer.Wrap(new byte[docPackedLength]);
-        this.vectorValue = byteBuffer.Array;
+        this.vectorValue = new byte[docPackedLength];
         this.quantizer = quantizer;
     }
 
@@ -74,7 +71,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         }
 
         slice.Seek((long)(targetOrd) * byteSize);
-        slice.ReadBytes(byteBuffer.Array, byteBuffer.ArrayOffset, vectorValue.Length);
+        slice.ReadBytes(vectorValue, 0, vectorValue.Length);
         slice.ReadFloats(correctiveValues, 0, 3);
         quantizedComponentSum = slice.ReadInt();
         lastOrd = targetOrd;

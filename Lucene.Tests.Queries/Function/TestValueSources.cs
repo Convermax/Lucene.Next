@@ -37,7 +37,7 @@ public class TestValueSources : LuceneTestCase
             Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(new StringField("id", doc[0], Field.Store.NO));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
-            document.Add(new NumericDocValuesField("double", BitConversion.DoubleToRawInt64Bits(double.Parse(doc[1]))));
+            document.Add(new NumericDocValuesField("double", BitConverter.DoubleToInt64Bits(double.Parse(doc[1]))));
             document.Add(new NumericDocValuesField("float", FloatUtils.FloatToRawIntBits(float.Parse(doc[2]))));
             document.Add(new NumericDocValuesField("int", int.Parse(doc[3])));
             document.Add(new NumericDocValuesField("long", long.Parse(doc[4])));

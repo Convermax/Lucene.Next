@@ -304,7 +304,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromDoubleField(string field)
     {
-        return FromField(field, BitConversion.Int64BitsToDouble, Monotonicity.INCREASING);
+        return FromField(field, BitConverter.Int64BitsToDouble, Monotonicity.INCREASING);
     }
 
     /// <summary>
@@ -726,7 +726,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
             {
                 ctx = context;
-                return AsNumericDocValues(holder, BitConversion.DoubleToInt64Bits);
+                return AsNumericDocValues(holder, DoubleUtils.DoubleToInt64Bits);
             }
 
             public override void SetScorer(Scorable scorer)

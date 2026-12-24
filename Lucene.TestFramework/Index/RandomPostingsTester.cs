@@ -1,5 +1,4 @@
 using J2N;
-using J2N.Collections.Generic.Extensions;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Internal.Tests;

@@ -1,5 +1,5 @@
+using System.Runtime.InteropServices;
 using J2N;
-using J2N.IO;
 using J2N.Threading.Atomic;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
@@ -182,9 +182,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         if (count > 0)
         {
             meta.WriteVInt(encoding.GetWireNumber());
-            ByteBuffer buffer = ByteBuffer.Allocate(field.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
-            buffer.AsSingleBuffer().Put(clusterCenter);
-            meta.WriteBytes(buffer.Array, buffer.Capacity);
+            byte[] buffer = new byte[field.GetVectorDimension() * sizeof(float)];
+            MemoryMarshal.AsBytes<float>(clusterCenter).CopyTo(buffer);
+            meta.WriteBytes(buffer, buffer.Length);
             meta.WriteInt(FloatUtils.FloatToIntBits(centroidDp));
         }
 

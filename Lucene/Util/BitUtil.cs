@@ -32,7 +32,7 @@ public sealed class BitUtil
         {
         }
 
-        return ByteOrder.NativeOrder;
+        return BitConverter.IsLittleEndian ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
     }
 
     /// <summary>

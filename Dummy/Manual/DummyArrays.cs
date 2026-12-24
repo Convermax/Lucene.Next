@@ -357,7 +357,7 @@ public class DummyArrays
                 return false;
             for (var j = 0; j < a.Length; j++)
             {
-                if (J2N.BitConversion.SingleToInt32Bits(a[j]) != J2N.BitConversion.SingleToInt32Bits(b[j]))
+                if (FloatUtils.FloatToIntBits(a[j]) != FloatUtils.FloatToIntBits(b[j]))
                     return false;
             }
         }
@@ -387,7 +387,7 @@ public class DummyArrays
                 hash = 1;
                 foreach (var value in vector)
                 {
-                    hash = unchecked(31 * hash + J2N.BitConversion.SingleToInt32Bits(value));
+                    hash = unchecked(31 * hash + FloatUtils.FloatToIntBits(value));
                 }
             }
             result = unchecked(31 * result + hash);

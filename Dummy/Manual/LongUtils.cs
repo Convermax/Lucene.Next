@@ -51,14 +51,39 @@ public class LongUtils
         return expectedChecksum.ToString("x", CultureInfo.InvariantCulture);
     }
 
-    public static long ToInt64(string v, int maxRadix)
+    /// <summary>The number that a text means, with digits and letters up to the radix</summary>
+    public static long ToInt64(string v, int radix)
     {
-        return J2N.Numerics.Int64.Parse(v, maxRadix);
+        bool negative = v.StartsWith('-');
+        ReadOnlySpan<char> digits = v.AsSpan(negative || v.StartsWith('+') ? 1 : 0);
+        if (digits.IsEmpty)
+            throw new FormatException($"For input string: \"{v}\"");
+        long value = 0;
+        foreach (char c in digits)
+        {
+            int digit = Character.Digit(c, radix);
+            if (digit < 0)
+                throw new FormatException($"For input string: \"{v}\"");
+            value = checked(value * radix - digit); // below zero there is room for one more
+        }
+
+        return negative ? value : checked(-value);
     }
 
     public static string ToString(long i, int radix)
     {
-        return i.ToString(radix);
+        Span<char> text = stackalloc char[65];
+        int at = text.Length;
+        long rest = i;
+        do
+        {
+            long digit = Math.Abs(rest % radix);
+            text[--at] = (char)(digit < 10 ? '0' + digit : 'a' + digit - 10);
+            rest /= radix;
+        } while (rest != 0);
+        if (i < 0)
+            text[--at] = '-';
+        return new string(text[at..]);
     }
 
     public static string ToUnsignedString(long norm)

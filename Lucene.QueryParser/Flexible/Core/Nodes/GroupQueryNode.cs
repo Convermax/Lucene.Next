@@ -4,8 +4,6 @@ using Lucene.Queryparser.Flexible.Core.Parser;
 using Lucene.Queryparser.Flexible.Messages;
 using J2N;
 using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
