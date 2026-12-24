@@ -18,7 +18,7 @@ namespace Lucene.Codecs.Lucene103.BlockTree;
 /// Memory usage is O(total encoded bytes) during building and O(max key depth) during save.
 /// </para>
 /// </summary>
-public class TrieBuilder
+internal class TrieBuilder
 {
     internal static readonly int SIGN_NO_CHILDREN = 0x00;
     internal static readonly int SIGN_SINGLE_CHILD_WITH_OUTPUT = 0x01;
@@ -35,7 +35,7 @@ public class TrieBuilder
     /// <param name = "hasTerms">false if this on-disk block consists entirely of pointers to child blocks.</param>
     /// <param name = "floorData">will be non-null when a large block of terms sharing a single trie prefix is
     ///     split into multiple on-disk blocks.</param>
-    public record Output(long fp, bool hasTerms, BytesRef floorData)
+    internal record Output(long fp, bool hasTerms, BytesRef floorData)
     {
     }
 
@@ -71,7 +71,7 @@ public class TrieBuilder
     /// The maximum key length across all entries.
     /// </summary>
     private int maxKeyDepth;
-    public static TrieBuilder BytesRefToTrie(BytesRef k, Output v)
+    internal static TrieBuilder BytesRefToTrie(BytesRef k, Output v)
     {
         return new TrieBuilder(k, v);
     }
@@ -493,7 +493,7 @@ public class TrieBuilder
             throw new InvalidOperationException("v==0");
     }
 
-    public enum ChildSaveStrategy
+    internal enum ChildSaveStrategy
     {
         // /**
         //  * Store children labels in a bitset, this is likely the most efficient storage as we can
@@ -597,7 +597,7 @@ public static class ChildSaveStrategyUtils
         }
     }
 
-    public static int NeedBytes(this ChildSaveStrategy strat, int minLabel, int maxLabel, int labelCnt)
+    internal static int NeedBytes(this ChildSaveStrategy strat, int minLabel, int maxLabel, int labelCnt)
     {
         switch (strat)
         {
@@ -618,7 +618,7 @@ public static class ChildSaveStrategyUtils
         }
     }
 
-    public static void Save(this ChildSaveStrategy strat, int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output)
+    internal static void Save(this ChildSaveStrategy strat, int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output)
     {
         switch (strat)
         {
@@ -669,7 +669,7 @@ public static class ChildSaveStrategyUtils
         }
     }
 
-    public static int Lookup(this ChildSaveStrategy strat, int targetLabel, RandomAccessInput @in, long offset, int strategyBytes, int minLabel)
+    internal static int Lookup(this ChildSaveStrategy strat, int targetLabel, RandomAccessInput @in, long offset, int strategyBytes, int minLabel)
     {
         switch (strat)
         {
@@ -756,12 +756,12 @@ public static class ChildSaveStrategyUtils
         }
     }
 
-    public static ChildSaveStrategy ByCode(int code)
+    internal static ChildSaveStrategy ByCode(int code)
     {
         return STRATEGIES_BY_CODE[code].Value;
     }
 
-    public static ChildSaveStrategy? Choose(int minLabel, int maxLabel, int labelCnt)
+    internal static ChildSaveStrategy? Choose(int minLabel, int maxLabel, int labelCnt)
     {
         ChildSaveStrategy? childSaveStrategy = null;
         int strategyBytes = int.MaxValue;

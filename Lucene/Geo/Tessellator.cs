@@ -1582,7 +1582,7 @@ public sealed class Tessellator
     /// <summary>
     /// Circular Doubly-linked list used for polygon coordinates
     /// </summary>
-    public class Node
+    internal class Node
     {
         // node index in the linked list
         internal readonly int idx;

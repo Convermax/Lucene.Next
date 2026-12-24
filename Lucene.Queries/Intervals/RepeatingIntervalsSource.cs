@@ -132,7 +132,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
         internal int cacheBase;
         internal bool started = false;
         internal bool exhausted = false;
-        public DuplicateIntervalIterator(IntervalIterator primary, int copies)
+        internal DuplicateIntervalIterator(IntervalIterator primary, int copies)
         {
             this.@in = primary;
             this.cacheLength = copies;

@@ -118,17 +118,17 @@ public abstract class AnalyzerWrapper : Analyzer
         return GetWrappedAnalyzer(fieldName).GetOffsetGap(fieldName);
     }
 
-    public override TextReader InitReader(string fieldName, TextReader reader)
+    protected internal override TextReader InitReader(string fieldName, TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReader(fieldName, WrapReader(fieldName, reader));
     }
 
-    public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
+    protected internal override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReaderForNormalization(fieldName, WrapReaderForNormalization(fieldName, reader));
     }
 
-    public override AttributeFactory AttributeFactory(string fieldName)
+    protected internal override AttributeFactory AttributeFactory(string fieldName)
     {
         return GetWrappedAnalyzer(fieldName).AttributeFactory(fieldName);
     }

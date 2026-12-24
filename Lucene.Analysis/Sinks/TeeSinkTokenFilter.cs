@@ -95,7 +95,7 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     {
         private readonly States cachedStates;
         private IEnumerator<AttributeSource.State> it = null;
-        public SinkTokenStream(AttributeSource source, States cachedStates) : base(source)
+        internal SinkTokenStream(AttributeSource source, States cachedStates) : base(source)
         {
             this.cachedStates = cachedStates;
         }
@@ -130,7 +130,7 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     /// <summary>
     /// A convenience wrapper for storing the cached states as well the final state of the stream.
     /// </summary>
-    public sealed class States
+    internal sealed class States
     {
         private readonly IList<State> states = new List<State>();
         private State finalState;

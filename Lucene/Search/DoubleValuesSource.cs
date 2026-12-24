@@ -747,7 +747,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         private sealed class AnonymousDoubleLeafComparator : DoubleComparator.DoubleLeafComparator
         {
             internal LeafReaderContext ctx;
-            public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+            protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
             {
                 ctx = context;
                 return AsNumericDocValues(holder, DoubleUtils.DoubleToInt64Bits);

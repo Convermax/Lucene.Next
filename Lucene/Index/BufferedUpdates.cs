@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// hold buffered pending deletes and updates against the to-be-flushed segment. Once the deletes and
 /// updates are pushed (on flush in DocumentsWriter), they are converted to a <see cref="FrozenBufferedUpdates"/> instance and pushed to the <see cref="BufferedUpdatesStream"/>.
 /// </summary>
-public class BufferedUpdates : Accountable
+internal class BufferedUpdates : Accountable
 {
     /* Rough logic: HashMap has an array[Entry] w/ varying
      load factor (say 2 * POINTER).  Entry is object w/
@@ -219,7 +219,7 @@ public class BufferedUpdates : Accountable
             return deleteTerms.EntrySet().Stream().FlatMap((entry) => entry.GetValue().KeySet().Stream().Map((b) => new Term(entry.GetKey(), b))).Collect(Collectors.ToSet<Term>());
         }
 
-        public delegate void DeletedTermConsumer<E>(Term term, int docId);
+        internal delegate void DeletedTermConsumer<E>(Term term, int docId);
 
         /// <summary>
         /// <para>

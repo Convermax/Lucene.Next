@@ -7,7 +7,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class StringSorter : Sorter
 {
-    protected readonly IComparer<BytesRef> cmp;
+    internal readonly IComparer<BytesRef> cmp;
     protected readonly BytesRefBuilder scratch1 = new BytesRefBuilder();
     protected readonly BytesRefBuilder scratch2 = new BytesRefBuilder();
     protected readonly BytesRefBuilder pivotBuilder = new BytesRefBuilder();

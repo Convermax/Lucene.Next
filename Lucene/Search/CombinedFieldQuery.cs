@@ -106,7 +106,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         }
     }
 
-    public record FieldAndWeight(string field, float weight)
+    internal record FieldAndWeight(string field, float weight)
     {
     }
 

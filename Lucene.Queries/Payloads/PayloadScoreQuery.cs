@@ -165,7 +165,7 @@ public class PayloadScoreQuery : SpanQuery
         private readonly PayloadDecoder.ComputePayloadFactor decoder;
         public int payloadsSeen;
         public float payloadScore;
-        public PayloadSpans(PayloadScoreQuery pclass, Lucene.Queries.Spans.Spans @in, PayloadDecoder.ComputePayloadFactor decoder) : base(@in)
+        internal PayloadSpans(PayloadScoreQuery pclass, Lucene.Queries.Spans.Spans @in, PayloadDecoder.ComputePayloadFactor decoder) : base(@in)
         {
             this.pclass = pclass;
             this.decoder = decoder;
@@ -224,7 +224,7 @@ public class PayloadScoreQuery : SpanQuery
             }
         }
 
-        public virtual Explanation GetPayloadExplanation()
+        protected internal virtual Explanation GetPayloadExplanation()
         {
             Explanation expl = this.pclass.function.Explain(DocID(), this.pclass.GetField(), spans.payloadsSeen, spans.payloadScore);
             if (expl.GetValue().FloatValue() < 0)
@@ -244,7 +244,7 @@ public class PayloadScoreQuery : SpanQuery
             return base.ScoreCurrentDoc();
         }
 
-        public override float ScoreCurrentDoc()
+        protected internal override float ScoreCurrentDoc()
         {
             if (this.pclass.includeSpanScore)
             {

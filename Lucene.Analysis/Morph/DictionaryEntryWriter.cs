@@ -19,7 +19,7 @@ public abstract class DictionaryEntryWriter
     /// <summary>
     /// Writes an entry.
     /// </summary>
-    public abstract int PutEntry(string[] entry);
+    protected internal abstract int PutEntry(string[] entry);
     /// <summary>
     /// Flush POS dictionary data.
     /// </summary>

@@ -147,7 +147,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
         return @in.GetIndexCommit();
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         @in.Dispose();
     }

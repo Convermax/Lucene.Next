@@ -44,7 +44,7 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
 
     private class NonOverlappingIterator : RelativeIterator
     {
-        public NonOverlappingIterator(IntervalIterator minuend, IntervalIterator subtrahend) : base(minuend, subtrahend)
+        internal NonOverlappingIterator(IntervalIterator minuend, IntervalIterator subtrahend) : base(minuend, subtrahend)
         {
         }
 

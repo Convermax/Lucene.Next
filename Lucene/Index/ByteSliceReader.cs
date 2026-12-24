@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// the bytes in each slice until we hit the end of that slice at which point we read the forwarding
 /// address of the next slice and then jump to it.
 /// </summary>
-public sealed class ByteSliceReader : DataInput
+internal sealed class ByteSliceReader : DataInput
 {
     internal ByteBlockPool pool;
     internal int bufferUpto;

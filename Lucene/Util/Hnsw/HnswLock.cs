@@ -4,7 +4,7 @@ namespace Lucene.Util.Hnsw;
 /// Provide (read-and-write) striped locks for access to nodes of an <see cref="OnHeapHnswGraph"/>. For use
 /// by <see cref="HnswConcurrentMergeBuilder"/> and its HnswGraphBuilders.
 /// </summary>
-public sealed class HnswLock
+internal sealed class HnswLock
 {
     private static readonly int NUM_LOCKS = 512;
     private readonly ReentrantReadWriteLock[] locks;

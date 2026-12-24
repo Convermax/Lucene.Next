@@ -35,8 +35,8 @@ public class FunctionQuery : Query
     protected class FunctionWeight : Weight
     {
         protected readonly IndexSearcher searcher;
-        public readonly float boost;
-        public readonly Dictionary<object, object> context;
+        protected internal readonly float boost;
+        protected internal readonly Dictionary<object, object> context;
         public FunctionWeight(FunctionQuery pclass, IndexSearcher searcher, float boost) : base(pclass)
         {
             this.searcher = searcher;

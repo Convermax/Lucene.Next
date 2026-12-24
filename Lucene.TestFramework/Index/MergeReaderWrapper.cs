@@ -267,7 +267,7 @@ internal class MergeReaderWrapper : LeafReader
         return store;
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         @in.Dispose();
     }

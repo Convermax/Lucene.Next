@@ -94,12 +94,12 @@ public class FloatComparator : NumericComparator<float>
             base.Copy(slot, doc);
         }
 
-        public override long BottomAsComparableLong()
+        protected internal override long BottomAsComparableLong()
         {
             return NumericUtils.FloatToSortableInt(this.pclass.bottom);
         }
 
-        public override long TopAsComparableLong()
+        protected internal override long TopAsComparableLong()
         {
             return NumericUtils.FloatToSortableInt(this.pclass.topValue);
         }

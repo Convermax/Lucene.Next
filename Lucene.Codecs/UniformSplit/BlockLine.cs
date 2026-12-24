@@ -36,14 +36,14 @@ public class BlockLine : Accountable
     /// <summary>
     /// Constructor used for writing a <see cref="Lucene.Codecs.UniformSplit.BlockLine"/>.
     /// </summary>
-    public BlockLine(TermBytes termBytes, BlockTermState termState) : this(termBytes, -1, termState)
+    protected internal BlockLine(TermBytes termBytes, BlockTermState termState) : this(termBytes, -1, termState)
     {
     }
 
     /// <summary>
     /// Constructor used for reading a <see cref="Lucene.Codecs.UniformSplit.BlockLine"/>.
     /// </summary>
-    public BlockLine(TermBytes termBytes, int termStateRelativeOffset) : this(termBytes, termStateRelativeOffset, null)
+    protected internal BlockLine(TermBytes termBytes, int termStateRelativeOffset) : this(termBytes, termStateRelativeOffset, null)
     {
     }
 
@@ -130,7 +130,7 @@ public class BlockLine : Accountable
         /// Writes the term state details of a line in the details region.
         /// </summary>
         /// <param name = "termStatesOutput">The output pointing to the details region.</param>
-        public virtual void WriteLineTermState(DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
+        protected internal virtual void WriteLineTermState(DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
             if (Asserts.Enabled && !(line.termState != null))
                 throw new InvalidOperationException("line.termState!=null");

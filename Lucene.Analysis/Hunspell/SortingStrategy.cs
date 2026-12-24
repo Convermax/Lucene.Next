@@ -18,13 +18,13 @@ namespace Lucene.Analysis.Hunspell;
 public abstract class SortingStrategy
 {
     internal abstract EntryAccumulator Start();
-    public interface EntryAccumulator
+    internal interface EntryAccumulator
     {
         void AddEntry(string entry);
         EntrySupplier FinishAndSort();
     }
 
-    public interface EntrySupplier : IDisposable
+    internal interface EntrySupplier : IDisposable
     {
         int WordCount();
         /// <summary>

@@ -76,7 +76,7 @@ public class TestPatienceByteVectorQuery : BaseKnnVectorQueryTestCase
         {
         }
 
-        public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+        protected internal override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
         {
             throw new NotSupportedException("exact search is not supported");
         }

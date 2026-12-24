@@ -18,7 +18,7 @@ public class AlcoholicMergePolicy : LogMergePolicy
         maxMergeSize = TestUtil.NextInt(random, 1024 * 1024, int.MaxValue);
     }
 
-    public override // @BlackMagic(level=Voodoo);
+    protected internal override // @BlackMagic(level=Voodoo);
  long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
         int hourOfDay = calendar.Hour;

@@ -101,7 +101,7 @@ public abstract class FilterCodecReader : CodecReader
         return @in.GetMetaData();
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         @in.DoClose();
     }

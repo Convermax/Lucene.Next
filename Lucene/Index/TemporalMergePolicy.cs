@@ -1056,7 +1056,7 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Helper class to store min/max date range for a segment.
     /// </summary>
-    public record SegmentDateRange(long minDate, long maxDate)
+    internal record SegmentDateRange(long minDate, long maxDate)
     {
     }
 }

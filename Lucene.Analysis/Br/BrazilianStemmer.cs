@@ -25,7 +25,7 @@ internal class BrazilianStemmer
     /// </summary>
     /// <param name="term">The term that should be stemmed.</param>
     /// <returns>Discriminator for <c>term</c></returns>
-    public virtual string Stem(string term)
+    protected internal virtual string Stem(string term)
     {
         // altered the term
         bool altered = false;

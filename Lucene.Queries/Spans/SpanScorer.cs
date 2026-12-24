@@ -56,7 +56,7 @@ public class SpanScorer : Scorer
     /// Score the current doc. The default implementation scores the doc with the similarity using the
     /// slop-adjusted <c>Freq</c>.
     /// </summary>
-    public virtual float ScoreCurrentDoc()
+    protected internal virtual float ScoreCurrentDoc()
     {
         if (Asserts.Enabled && !(scorer != null))
             throw new InvalidOperationException(GetType() + " has a null docScorer!");

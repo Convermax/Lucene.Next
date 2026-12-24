@@ -575,7 +575,7 @@ public class QueryBuilder
     /// visited in order and the queries created at each point are merged in the returned boolean
     /// query.
     /// </summary>
-    public virtual Query AnalyzeGraphBoolean(string field, TokenStream source, BooleanClause.Occur @operator)
+    protected internal virtual Query AnalyzeGraphBoolean(string field, TokenStream source, BooleanClause.Occur @operator)
     {
         source.Reset();
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
@@ -657,7 +657,7 @@ public class QueryBuilder
     /// <summary>
     /// Creates graph phrase query from the tokenstream contents
     /// </summary>
-    public virtual Query AnalyzeGraphPhrase(TokenStream source, string field, int phraseSlop)
+    protected internal virtual Query AnalyzeGraphPhrase(TokenStream source, string field, int phraseSlop)
     {
         source.Reset();
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);

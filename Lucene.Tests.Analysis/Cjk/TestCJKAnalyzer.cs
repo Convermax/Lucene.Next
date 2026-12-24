@@ -118,7 +118,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, new CJKBigramFilter(tokenizer));
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(norm, reader);
         }

@@ -98,7 +98,7 @@ public class SortField : IEquatable<object>
     // defaults to determining type dynamically
     private readonly Type type;
     // defaults to natural order
-    public readonly bool reverse;
+    protected internal readonly bool reverse;
     // Used for CUSTOM sort
     private FieldComparatorSource comparatorSource;
     // Used for 'sortMissingFirst/Last'

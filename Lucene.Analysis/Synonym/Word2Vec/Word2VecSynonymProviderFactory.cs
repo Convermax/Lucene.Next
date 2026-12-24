@@ -10,13 +10,13 @@ namespace Lucene.Analysis.Synonym.Word2Vec;
 /// </summary>
 public class Word2VecSynonymProviderFactory
 {
-    public enum Word2VecSupportedFormats
+    internal enum Word2VecSupportedFormats
     {
         DL4J
     }
 
     private static readonly IDictionary<string, Word2VecSynonymProvider> word2vecSynonymProviders = new ConcurrentDictionary<string, Word2VecSynonymProvider>();
-    public static Word2VecSynonymProvider GetSynonymProvider(ResourceLoader loader, string modelFileName, Word2VecSupportedFormats format)
+    internal static Word2VecSynonymProvider GetSynonymProvider(ResourceLoader loader, string modelFileName, Word2VecSupportedFormats format)
     {
         word2vecSynonymProviders.TryGetValue(modelFileName, out Word2VecSynonymProvider? synonymProvider);
         if (synonymProvider == null)

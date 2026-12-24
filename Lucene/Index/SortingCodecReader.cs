@@ -182,7 +182,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// Factory for SortingValuesIterator. This enables us to create new iterators as needed without
     /// recomputing the sorting mappings.
     /// </summary>
-    public class SortingIteratorSupplier/* : Func<SortingValuesIterator>*/
+    internal class SortingIteratorSupplier/* : Func<SortingValuesIterator>*/
     {
         private readonly FixedBitSet docBits;
         private readonly int[] docToOrd;
@@ -211,7 +211,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// </summary>
     /// <param name = "values">the values over which to iterate</param>
     /// <param name = "docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
-    public static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Sorter.DocMap docMap)
+    internal static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Sorter.DocMap docMap)
     {
         int[] docToOrd = new int[docMap.Size()];
         FixedBitSet docBits = new FixedBitSet(docMap.Size());

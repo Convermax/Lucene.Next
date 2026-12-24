@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-public interface SortableBytesRefArray
+internal interface SortableBytesRefArray
 {
     /// <summary>
     /// Append a new value

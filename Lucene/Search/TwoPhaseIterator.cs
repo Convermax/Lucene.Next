@@ -10,7 +10,7 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class TwoPhaseIterator
 {
-    public readonly DocIdSetIterator approximation;
+    protected internal readonly DocIdSetIterator approximation;
     /// <summary>
     /// Takes the approximation to be returned by <see cref="Approximation"/>. Not null.
     /// </summary>

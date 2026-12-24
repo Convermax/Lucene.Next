@@ -1048,7 +1048,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         internal T nextFinalOutput;
     }
 
-    public interface Node
+    internal interface Node
     {
         bool IsCompiled();
     }
@@ -1210,7 +1210,7 @@ public partial class FSTCompiler<T> : FSTCompiler
     /// <summary>
     /// Reusable buffer for building nodes with fixed length arcs (binary search or direct addressing).
     /// </summary>
-    public class FixedLengthArcsBuffer
+    internal class FixedLengthArcsBuffer
     {
         // Initial capacity is the max length required for the header of a node with fixed length arcs:
         // header(byte) + numArcs(vint) + numBytes(vint)

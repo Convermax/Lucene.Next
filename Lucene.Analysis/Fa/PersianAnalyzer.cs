@@ -132,7 +132,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Wraps the Reader with <see cref="PersianCharFilter"/>
     /// </summary>
-    public override TextReader InitReader(string fieldName, TextReader reader)
+    protected override TextReader InitReader(string fieldName, TextReader reader)
     {
         return new PersianCharFilter(reader);
     }

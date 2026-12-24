@@ -21,7 +21,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         public readonly A output1;
         public readonly B output2;
         // use newPair
-        public Pair(A output1, B output2)
+        internal Pair(A output1, B output2)
         {
             this.output1 = output1;
             this.output2 = output2;

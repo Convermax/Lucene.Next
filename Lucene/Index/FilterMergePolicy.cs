@@ -46,7 +46,7 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         return @in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext);
     }
 
-    public override long Size(SegmentCommitInfo info, MergeContext context)
+    protected internal override long Size(SegmentCommitInfo info, MergeContext context)
     {
         return @in.Size(info, context);
     }

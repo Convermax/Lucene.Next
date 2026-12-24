@@ -72,12 +72,12 @@ public partial class FST
     /// </summary>
     internal const byte ARCS_FOR_CONTINUOUS = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
     // Increment version to change it
-    protected const string FILE_FORMAT_NAME = "FST";
+    internal const string FILE_FORMAT_NAME = "FST";
     /// <summary>
     /// First supported version, this is the version that was used when releasing Lucene 7.0.
     /// </summary>
     public const int VERSION_START = 6;
-    protected const int VERSION_LITTLE_ENDIAN = 8;
+    internal const int VERSION_LITTLE_ENDIAN = 8;
     /// <summary>
     /// Version that started storing continuous arcs.
     /// </summary>
@@ -119,11 +119,11 @@ public partial class FST
     public sealed class Arc<T>
         where T : class
     {
-        public int label;
-        public T output;
-        public long target;
+        internal int label;
+        internal T output;
+        internal long target;
         internal byte flags;
-        public T nextFinalOutput;
+        internal T nextFinalOutput;
         internal long nextArc;
         internal byte nodeFlags;
         internal int bytesPerArc;

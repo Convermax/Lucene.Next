@@ -87,7 +87,7 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new CJKWidthCharFilter(reader);
         }

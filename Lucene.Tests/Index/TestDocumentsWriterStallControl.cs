@@ -208,7 +208,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         private AtomicBoolean checkPoint;
         private AtomicBoolean stop;
         private IList<Exception> exceptions;
-        public Waiter(AtomicBoolean stop, AtomicBoolean checkPoint, DocumentsWriterStallControl ctrl, Synchronizer sync, IList<Exception> exceptions) : base("waiter")
+        internal Waiter(AtomicBoolean stop, AtomicBoolean checkPoint, DocumentsWriterStallControl ctrl, Synchronizer sync, IList<Exception> exceptions) : base("waiter")
         {
             this.stop = stop;
             this.checkPoint = checkPoint;
@@ -254,7 +254,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         private AtomicBoolean stop;
         private bool release;
         private IList<Exception> exceptions;
-        public Updater(AtomicBoolean stop, AtomicBoolean checkPoint, DocumentsWriterStallControl ctrl, Synchronizer sync, bool release, IList<Exception> exceptions) : base("updater")
+        internal Updater(AtomicBoolean stop, AtomicBoolean checkPoint, DocumentsWriterStallControl ctrl, Synchronizer sync, bool release, IList<Exception> exceptions) : base("updater")
         {
             this.stop = stop;
             this.checkPoint = checkPoint;
@@ -340,7 +340,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         }
     }
 
-    public static ThreadWrapper[] WaitThreads(int num, DocumentsWriterStallControl ctrl)
+    internal static ThreadWrapper[] WaitThreads(int num, DocumentsWriterStallControl ctrl)
     {
         ThreadWrapper[] array = new ThreadWrapper[num];
         for (int i = 0; i < array.Length; i++)

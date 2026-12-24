@@ -173,7 +173,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 return new ParallelLeafDirectoryReader(pclass, pclass.GetCurrentSchemaGen(), @in);
             }
 
-            public override void DoClose()
+            protected internal override void DoClose()
             {
                 Exception firstExc = null;
                 foreach (LeafReader r in GetSequentialSubReaders())

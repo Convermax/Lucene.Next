@@ -25,10 +25,10 @@ public abstract class AbstractKnnVectorQuery : Query
     // Constant controlling the degree of additional result exploration done during
     // pro-rata search of segments.
     private static readonly int LAMBDA = 16;
-    public readonly string field;
-    public readonly int k;
-    public readonly Query filter;
-    public readonly KnnSearchStrategy searchStrategy;
+    protected internal readonly string field;
+    protected internal readonly int k;
+    protected internal readonly Query filter;
+    protected internal readonly KnnSearchStrategy searchStrategy;
     internal AbstractKnnVectorQuery(string field, int k, Query filter, KnnSearchStrategy searchStrategy)
     {
         this.field = Objects.RequireNonNull(field, "field");
@@ -289,7 +289,7 @@ public abstract class AbstractKnnVectorQuery : Query
         }
     }
 
-    public virtual KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    protected internal virtual KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return new TopKnnCollectorManager(k, searcher);
     }
@@ -334,10 +334,10 @@ public abstract class AbstractKnnVectorQuery : Query
         return (int)Math.Max(1, k * leafProportion + LAMBDA * Math.Sqrt(k * leafProportion * (1 - leafProportion)));
     }
 
-    public abstract TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager);
+    protected internal abstract TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager);
     internal abstract VectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi);
     // We allow this to be overridden so that tests can check what search strategy is used
-    public virtual TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+    protected internal virtual TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
     {
         FieldInfo fi = context.Reader().GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
@@ -417,7 +417,7 @@ public abstract class AbstractKnnVectorQuery : Query
     /// <param name="perLeafResults">array of segment-level kNN results.</param>
     /// <returns>index-level kNN results (no constraint on their ordering).</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual TopDocs MergeLeafResults(TopDocs[] perLeafResults)
+    protected internal virtual TopDocs MergeLeafResults(TopDocs[] perLeafResults)
     {
         return TopDocs.Merge(k, perLeafResults);
     }

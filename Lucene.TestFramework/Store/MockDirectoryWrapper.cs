@@ -1288,7 +1288,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         base.CopyFrom(from, src, dest, context);
     }
 
-    public override void EnsureOpen()
+    protected internal override void EnsureOpen()
     {
         base.EnsureOpen();
     }

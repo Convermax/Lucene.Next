@@ -98,7 +98,7 @@ public sealed class CustomAnalyzer : Analyzer
         this.offsetGap = offsetGap;
     }
 
-    public override TextReader InitReader(string fieldName, TextReader reader)
+    protected override TextReader InitReader(string fieldName, TextReader reader)
     {
         foreach (CharFilterFactory charFilter in charFilters)
         {
@@ -108,7 +108,7 @@ public sealed class CustomAnalyzer : Analyzer
         return reader;
     }
 
-    public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
+    protected override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         foreach (CharFilterFactory charFilter in charFilters)
         {

@@ -235,7 +235,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     internal sealed class BlockPostingsEnum : ImpactsEnum
     {
-        public enum DeltaEncoding
+        internal enum DeltaEncoding
         {
             /// <summary>
             /// Deltas between consecutive docs are stored as packed integers, ie. the block is encoded

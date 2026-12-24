@@ -828,7 +828,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Runs a merge thread to execute a single merge, then exits.
     /// </summary>
-    public class MergeThread : ThreadWrapper, IComparable<MergeThread>
+    protected internal class MergeThread : ThreadWrapper, IComparable<MergeThread>
     {
         internal readonly MergeSource mergeSource;
         internal readonly MergePolicy.OneMerge merge;

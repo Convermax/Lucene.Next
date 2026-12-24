@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// the current position of the <see cref="TermsEnum"/> must be performed via this wrapper class, not
 /// directly on the wrapped <see cref="TermsEnum"/>.
 /// </summary>
-public class TermsEnumIndex
+internal class TermsEnumIndex
 {
     /// <summary>
     /// Copy the first 8 bytes of the given term as a comparable unsigned long. In case the term has

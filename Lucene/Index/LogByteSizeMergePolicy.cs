@@ -32,7 +32,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
         maxMergeSizeForForcedMerge = (long)(DEFAULT_MAX_MERGE_MB_FOR_FORCED_MERGE * 1024 * 1024);
     }
 
-    public override long Size(SegmentCommitInfo info, MergeContext mergeContext)
+    protected internal override long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
         return SizeBytes(info, mergeContext);
     }

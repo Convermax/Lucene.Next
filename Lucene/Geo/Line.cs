@@ -129,7 +129,7 @@ public class Line : LatLonGeometry
         return (double[])lons.Clone();
     }
 
-    public override Component2D ToComponent2D()
+    protected internal override Component2D ToComponent2D()
     {
         return Line2D.Create(this);
     }

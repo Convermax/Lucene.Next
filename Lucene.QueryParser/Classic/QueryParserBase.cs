@@ -39,7 +39,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// The actual operator that parser uses to combine query terms
     /// </summary>
-    public Operator @operator = OR_OPERATOR;
+    internal Operator @operator = OR_OPERATOR;
     internal MultiTermQuery.RewriteMethod multiTermRewriteMethod = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
     internal bool allowLeadingWildcard = false;
     protected string field;

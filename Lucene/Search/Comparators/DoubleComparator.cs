@@ -94,12 +94,12 @@ public class DoubleComparator : NumericComparator<double>
             base.Copy(slot, doc);
         }
 
-        public override long BottomAsComparableLong()
+        protected internal override long BottomAsComparableLong()
         {
             return NumericUtils.DoubleToSortableLong(this.pclass.bottom);
         }
 
-        public override long TopAsComparableLong()
+        protected internal override long TopAsComparableLong()
         {
             return NumericUtils.DoubleToSortableLong(this.pclass.topValue);
         }

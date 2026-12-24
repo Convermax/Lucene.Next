@@ -88,7 +88,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     /// <param name = "gaps">the number of gaps in the candidate</param>
     /// <returns>whether to accept the candidate. An iterator that minimizes returns the narrowest
     ///     candidate that is accepted, so one that is not cannot hide a wider one that is</returns>
-    public delegate bool MatchCallback(int gaps);
+    internal delegate bool MatchCallback(int gaps);
     internal static readonly MatchCallback NO_OP = (_) => true;
 
     internal static MatchCallback CacheIterators(IEnumerable<CachingMatchesIterator> its)

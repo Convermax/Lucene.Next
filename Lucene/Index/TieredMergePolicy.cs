@@ -259,7 +259,7 @@ public class TieredMergePolicy : MergePolicy
     /// <param name = "delCount">number of deleted documents in this segment</param>
     /// <param name = "maxDoc">maxDoc in this segment</param>
     /// <param name = "name">name of the segment</param>
-    public record SegmentSizeAndDocs(SegmentCommitInfo segInfo, long sizeInBytes, int delCount, int maxDoc, string name)
+    internal record SegmentSizeAndDocs(SegmentCommitInfo segInfo, long sizeInBytes, int delCount, int maxDoc, string name)
     {
         /// <summary>
         /// Creates a new SegmentSizeAndDocs from an info, the byte size and deleted doc count

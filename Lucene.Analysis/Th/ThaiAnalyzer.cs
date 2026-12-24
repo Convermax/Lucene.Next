@@ -90,12 +90,12 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Wraps the Reader with <see cref="ThaiCharFilter"/>
     /// </summary>
-    public override TextReader InitReader(string fieldName, TextReader reader)
+    protected override TextReader InitReader(string fieldName, TextReader reader)
     {
         return new ThaiCharFilter(reader);
     }
 
-    public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
+    protected override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         return new ThaiCharFilter(reader);
     }

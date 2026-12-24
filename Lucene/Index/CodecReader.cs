@@ -316,7 +316,7 @@ public abstract class CodecReader : LeafReader
         GetVectorReader().Search(field, target, knnCollector, acceptDocs);
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
     }
 

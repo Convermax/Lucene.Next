@@ -69,7 +69,7 @@ public class KnnFloat16VectorQuery : AbstractKnnVectorQuery
         this.target = VectorUtil.CheckFiniteFloat16(Objects.RequireNonNull(target, "target"));
     }
 
-    public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
         KnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
         LeafReader reader = context.Reader();

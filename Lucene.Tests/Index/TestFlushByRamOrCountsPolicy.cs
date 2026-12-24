@@ -249,7 +249,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         }
     }
 
-    protected virtual void AssertActiveBytesAfter(DocumentsWriterFlushControl flushControl)
+    internal virtual void AssertActiveBytesAfter(DocumentsWriterFlushControl flushControl)
     {
         IEnumerator<DocumentsWriterPerThread> allActiveWriter = flushControl.AllActiveWriters();
         long bytesUsed = 0;

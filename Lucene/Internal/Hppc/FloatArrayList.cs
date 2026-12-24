@@ -418,7 +418,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// <summary>
     /// Compare index-aligned elements against another <see cref="Lucene.Internal.Hppc.FloatArrayList"/>.
     /// </summary>
-    public virtual bool EqualElements(FloatArrayList other)
+    protected internal virtual bool EqualElements(FloatArrayList other)
     {
         int max = Size();
         if (other.Count() != max)

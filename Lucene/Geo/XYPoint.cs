@@ -51,7 +51,7 @@ public sealed class XYPoint : XYGeometry
         return y;
     }
 
-    public override Component2D ToComponent2D()
+    protected internal override Component2D ToComponent2D()
     {
         return Point2D.Create(this);
     }

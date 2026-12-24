@@ -542,7 +542,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return docsWithField;
     }
 
-    public record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, int size, ScalarEncoding scalarEncoding, float[] centroid, float centroidDP, OrdToDocDISIReaderConfiguration ordToDocDISIReaderConfiguration)
+    internal record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, int size, ScalarEncoding scalarEncoding, float[] centroid, float centroidDP, OrdToDocDISIReaderConfiguration ordToDocDISIReaderConfiguration)
     {
         internal static FieldEntry Create(IndexInput input, VectorEncoding vectorEncoding, VectorSimilarityFunction similarityFunction)
         {

@@ -418,7 +418,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     /// <summary>
     /// Compare index-aligned elements against another <see cref="Lucene.Internal.Hppc.LongArrayList"/>.
     /// </summary>
-    public virtual bool EqualElements(LongArrayList other)
+    protected internal virtual bool EqualElements(LongArrayList other)
     {
         int max = Size();
         if (other.Count() != max)

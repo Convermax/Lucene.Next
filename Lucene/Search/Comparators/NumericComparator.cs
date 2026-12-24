@@ -82,7 +82,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             this.competitiveDISIBuilder = BuildCompetitiveDISIBuilder();
         }
 
-        protected virtual CompetitiveDISIBuilder BuildCompetitiveDISIBuilder()
+        internal virtual CompetitiveDISIBuilder BuildCompetitiveDISIBuilder()
         {
             if (this.pclass.pruning == Pruning.NONE)
             {
@@ -119,7 +119,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <param name="field">- field name</param>
         /// <returns>numeric doc values for the field in this segment.</returns>
         /// <exception cref="IOException">If there is a low-level I/O error</exception>
-        public virtual NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected internal virtual NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return DocValues.GetNumeric(context.Reader(), field);
         }
@@ -164,8 +164,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             return competitiveDISIBuilder == null ? null : competitiveDISIBuilder.competitiveIterator;
         }
 
-        public abstract long BottomAsComparableLong();
-        public abstract long TopAsComparableLong();
+        protected internal abstract long BottomAsComparableLong();
+        protected internal abstract long TopAsComparableLong();
         public abstract int CompareBottom(int doc);
         public abstract int CompareTop(int doc);
         private NumericComparator<T> pclass;
@@ -175,7 +175,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     /// <summary>
     /// Constructs a competitive iterator which can be updated during collection
     /// </summary>
-    public abstract class CompetitiveDISIBuilder
+    protected internal abstract class CompetitiveDISIBuilder
     {
         /// <summary>
         /// maxDoc of the current segment

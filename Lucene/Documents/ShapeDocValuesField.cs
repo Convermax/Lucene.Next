@@ -23,7 +23,7 @@ public abstract class ShapeDocValuesField : Field
     /// <summary>
     /// the binary doc value format for this field
     /// </summary>
-    protected readonly ShapeDocValues shapeDocValues;
+    internal readonly ShapeDocValues shapeDocValues;
     /// <summary>
     /// FieldType for ShapeDocValues field
     /// </summary>

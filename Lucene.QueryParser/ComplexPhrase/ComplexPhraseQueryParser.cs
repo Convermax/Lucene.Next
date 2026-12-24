@@ -208,7 +208,7 @@ public class ComplexPhraseQueryParser : QueryParser
         // Called by ComplexPhraseQueryParser for each phrase after the main
         // parse
         // thread is through
-        public virtual void ParsePhraseElements(ComplexPhraseQueryParser qp)
+        protected internal virtual void ParsePhraseElements(ComplexPhraseQueryParser qp)
         {
             string oldDefaultParserField = qp.field;
             try

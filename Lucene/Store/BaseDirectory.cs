@@ -29,7 +29,7 @@ public abstract class BaseDirectory : Directory
         return lockFactory.ObtainLock(this, name);
     }
 
-    public override void EnsureOpen()
+    protected internal override void EnsureOpen()
     {
         if (!isOpen)
         {

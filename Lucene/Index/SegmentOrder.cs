@@ -55,7 +55,7 @@ public abstract class SegmentOrder
 
     private sealed class AnonymousBaseCompositeReader : BaseCompositeReader<LeafReader>
     {
-        public override void DoClose()
+        protected internal override void DoClose()
         {
         }
 

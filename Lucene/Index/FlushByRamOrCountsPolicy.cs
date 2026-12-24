@@ -88,7 +88,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     /// <summary>
     /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.GetMaxBufferedDocs()"/>, otherwise <c>false</c>.
     /// </summary>
-    public virtual bool FlushOnDocCount()
+    protected internal virtual bool FlushOnDocCount()
     {
         return indexWriterConfig.GetMaxBufferedDocs() != IndexWriterConfig.DISABLE_AUTO_FLUSH;
     }
@@ -96,7 +96,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     /// <summary>
     /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.GetRAMBufferSizeMB()"/>, otherwise <c>false</c>.
     /// </summary>
-    public virtual bool FlushOnRAM()
+    protected internal virtual bool FlushOnRAM()
     {
         return indexWriterConfig.GetRAMBufferSizeMB() != IndexWriterConfig.DISABLE_AUTO_FLUSH;
     }

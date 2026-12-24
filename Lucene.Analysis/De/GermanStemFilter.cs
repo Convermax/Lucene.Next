@@ -61,7 +61,7 @@ public sealed class GermanStemFilter : TokenFilter
     /// <summary>
     /// Set a alternative/custom <see cref="GermanStemmer"/> for this filter.
     /// </summary>
-    public void SetStemmer(GermanStemmer stemmer)
+    internal void SetStemmer(GermanStemmer stemmer)
     {
         if (stemmer != null)
         {

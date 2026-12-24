@@ -476,7 +476,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         private readonly List<T> vectors;
         private bool finished;
         private int lastDocID = -1;
-        public static FlatFieldVectorsWriter Create(FieldInfo fieldInfo)
+        internal static FlatFieldVectorsWriter Create(FieldInfo fieldInfo)
         {
             int dim = fieldInfo.GetVectorDimension();
             return fieldInfo.GetVectorEncoding() switch

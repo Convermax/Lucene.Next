@@ -33,7 +33,7 @@ namespace Lucene.Search;
 /// <remarks>Since: 2.9</remarks>
 public abstract class Weight /*: SegmentCacheable*/
 {
-    public readonly Query parentQuery;
+    protected internal readonly Query parentQuery;
     /// <summary>
     /// Sole constructor, typically invoked by sub-classes.
     /// </summary>
@@ -231,7 +231,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// Just wraps a Scorer and performs top scoring using it.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public class DefaultBulkScorer : BulkScorer
+    protected internal class DefaultBulkScorer : BulkScorer
     {
         private readonly Scorer scorer;
         private readonly DocIdSetIterator iterator;

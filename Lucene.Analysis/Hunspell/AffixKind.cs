@@ -1,6 +1,6 @@
 namespace Lucene.Analysis.Hunspell;
 
-public enum AffixKind
+internal enum AffixKind
 {
     PREFIX,
     SUFFIX

@@ -378,7 +378,7 @@ public class OfflineSorter
     /// <summary>
     /// Merge the most recent <c>maxTempFile</c> partitions into a new partition.
     /// </summary>
-    protected virtual void MergePartitions(Directory trackingDir, IList<Future<Partition>> segments)
+    internal virtual void MergePartitions(Directory trackingDir, IList<Future<Partition>> segments)
     {
         IList<Future<Partition>> segmentsToMerge;
         if (segments.Count > maxTempFiles)
@@ -400,7 +400,7 @@ public class OfflineSorter
     /// <summary>
     /// Holds one partition of items, either loaded into memory or based on a file.
     /// </summary>
-    protected class Partition
+    internal class Partition
     {
         public readonly SortableBytesRefArray buffer;
         public readonly bool exhausted;
@@ -432,7 +432,7 @@ public class OfflineSorter
     /// <summary>
     /// Read in a single partition of data, setting isExhausted[0] to true if there are no more items.
     /// </summary>
-    protected virtual Partition ReadPartition(OfflineSorter.ByteSequencesReader reader)
+    internal virtual Partition ReadPartition(OfflineSorter.ByteSequencesReader reader)
     {
         if (partitionsInRAM != null)
         {

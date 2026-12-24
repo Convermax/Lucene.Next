@@ -1159,7 +1159,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 bufferUsed = 0;
             }
 
-            public void Reset(IndexOutput resetOutput)
+            internal void Reset(IndexOutput resetOutput)
             {
                 output = resetOutput;
                 finalBlockSize = 0;
@@ -1320,7 +1320,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    public interface LongConsumer
+    internal interface LongConsumer
     {
         void Accept(long value);
         void OnFinish()

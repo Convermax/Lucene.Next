@@ -89,22 +89,22 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         return indexSearcher.CreateWeight(seedRewritten, ScoreMode.TOP_SCORES, 1F);
     }
 
-    public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
         return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new SeededCollectorManager(knnCollectorManager, this));
     }
 
-    public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    protected internal override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return @delegate.GetKnnCollectorManager(k, searcher);
     }
 
-    public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+    protected internal override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
     {
         return @delegate.ExactSearch(context, acceptIterator, queryTimeout);
     }
 
-    public override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
+    protected internal override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
     {
         return @delegate.MergeLeafResults(perLeafResults);
     }

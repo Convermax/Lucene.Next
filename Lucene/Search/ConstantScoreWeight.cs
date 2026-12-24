@@ -19,7 +19,7 @@ public abstract class ConstantScoreWeight : Weight
     /// <summary>
     /// Return the score produced by this <see cref="Weight"/>.
     /// </summary>
-    public float Score()
+    protected internal float Score()
     {
         return score;
     }

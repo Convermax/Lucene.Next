@@ -7,7 +7,7 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
-public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
+internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)

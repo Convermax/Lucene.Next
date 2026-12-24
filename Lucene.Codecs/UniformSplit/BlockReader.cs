@@ -94,7 +94,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// <param name="dictionaryBrowserSupplier">to load the <c>IndexDictionary.Browser</c> lazily in <see cref="SeekCeil(BytesRef)"/>.</param>
     /// <param name="blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
-    public BlockReader(IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
+    protected internal BlockReader(IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
     {
         this.dictionaryBrowserSupplier = dictionaryBrowserSupplier;
         this.blockInput = blockInput;

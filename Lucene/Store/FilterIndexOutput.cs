@@ -22,11 +22,11 @@ public class FilterIndexOutput : IndexOutput
         return @out;
     }
 
-    public readonly IndexOutput @out;
+    protected internal readonly IndexOutput @out;
     /// <summary>
     /// Creates a FilterIndexOutput with a resource description, name, and wrapped delegate IndexOutput
     /// </summary>
-    public FilterIndexOutput(string resourceDescription, string name, IndexOutput @out) : base(resourceDescription, name)
+    protected internal FilterIndexOutput(string resourceDescription, string name, IndexOutput @out) : base(resourceDescription, name)
     {
         this.@out = @out;
     }

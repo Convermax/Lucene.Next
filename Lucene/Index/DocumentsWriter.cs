@@ -671,7 +671,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         }
     }
 
-    public interface FlushNotifications
+    internal interface FlushNotifications
     {
         /// <summary>
         /// Called when files were written to disk that are not used anymore. It's the implementation's

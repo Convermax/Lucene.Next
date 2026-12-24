@@ -105,7 +105,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         internal int start = -1, end = -1, i = 1;
         internal int slop;
         internal readonly MatchCallback onMatch;
-        public OrderedIntervalIterator(IReadOnlyList<IntervalIterator> subIntervals, MatchCallback onMatch) : base(subIntervals)
+        internal OrderedIntervalIterator(IReadOnlyList<IntervalIterator> subIntervals, MatchCallback onMatch) : base(subIntervals)
         {
             this.onMatch = onMatch;
         }

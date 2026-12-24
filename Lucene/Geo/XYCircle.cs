@@ -74,7 +74,7 @@ public sealed class XYCircle : XYGeometry
         return radius;
     }
 
-    public override Component2D ToComponent2D()
+    protected internal override Component2D ToComponent2D()
     {
         return Circle2D.Create(this);
     }

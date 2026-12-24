@@ -27,9 +27,9 @@ public partial class FieldValueHitQueue
         // All these are required by this class's API - need to return arrays.
         // Therefore, even in the case of a single comparator, store an array
         // anyway.
-        public readonly FieldComparator[] comparators;
+        protected internal readonly FieldComparator[] comparators;
         internal readonly int[] reverseMul;
-        public EntryLessThan(FieldComparator[] comparators, int[] reverseMul)
+        internal EntryLessThan(FieldComparator[] comparators, int[] reverseMul)
         {
             if (Asserts.Enabled && !(comparators.Length == reverseMul.Length))
                 throw new InvalidOperationException("comparators.length==reverseMul.length");

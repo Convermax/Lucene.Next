@@ -270,7 +270,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousIntLeafComparator : IntLeafComparator
     {
-        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
@@ -300,7 +300,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousFloatLeafComparator : FloatLeafComparator
     {
-        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
@@ -330,7 +330,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousLongLeafComparator : LongLeafComparator
     {
-        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
@@ -360,7 +360,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousDoubleLeafComparator : DoubleLeafComparator
     {
-        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }

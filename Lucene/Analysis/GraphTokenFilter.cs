@@ -51,7 +51,7 @@ public abstract class GraphTokenFilter : TokenFilter
     /// Move the root of the graph to the next token in the wrapped TokenStream
     /// </summary>
     /// <returns><c>false</c> if the underlying stream is exhausted</returns>
-    public bool IncrementBaseToken()
+    protected internal bool IncrementBaseToken()
     {
         stackSize = 0;
         graphDepth = 0;
@@ -74,7 +74,7 @@ public abstract class GraphTokenFilter : TokenFilter
     /// Move to the next token in the current route through the graph
     /// </summary>
     /// <returns><c>false</c> if there are not more tokens in the current graph</returns>
-    public bool IncrementGraphToken()
+    protected internal bool IncrementGraphToken()
     {
         if (graphPos < graphDepth)
         {
@@ -100,7 +100,7 @@ public abstract class GraphTokenFilter : TokenFilter
     /// Reset to the root token again, and move down the next route through the graph
     /// </summary>
     /// <returns>false if there are no more routes through the graph</returns>
-    public bool IncrementGraph()
+    protected internal bool IncrementGraph()
     {
         if (baseToken == null)
         {

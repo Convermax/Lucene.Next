@@ -104,7 +104,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         {
         }
 
-        public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+        protected internal override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
         {
             throw new NotSupportedException("exact search is not supported");
         }
@@ -123,7 +123,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             this.maxResults = maxResults;
         }
 
-        public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
             long results = Math.Min(topDocs.totalHits.value, maxResults);

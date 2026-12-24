@@ -62,7 +62,7 @@ public sealed class IndexReaderFunctions
     private class SumTotalTermFreqValuesSource : LongValuesSource
     {
         private readonly string field;
-        public SumTotalTermFreqValuesSource(string field)
+        internal SumTotalTermFreqValuesSource(string field)
         {
             this.field = field;
         }
@@ -112,7 +112,7 @@ public sealed class IndexReaderFunctions
     {
         internal readonly long value;
         internal readonly LongValuesSource parent;
-        public NoCacheConstantLongValuesSource(long value, LongValuesSource parent)
+        internal NoCacheConstantLongValuesSource(long value, LongValuesSource parent)
         {
             this.value = value;
             this.parent = parent;
@@ -189,7 +189,7 @@ public sealed class IndexReaderFunctions
     private class TermFreqDoubleValuesSource : DoubleValuesSource
     {
         private readonly Term term;
-        public TermFreqDoubleValuesSource(Term term)
+        internal TermFreqDoubleValuesSource(Term term)
         {
             this.term = term;
         }
@@ -296,13 +296,13 @@ public sealed class IndexReaderFunctions
         return new IndexReaderDoubleValuesSource((r) => r.GetDocCount(field), "docCount(" + field + ")");
     }
 
-    public delegate double ReaderFunction(IndexReader reader);
+    internal delegate double ReaderFunction(IndexReader reader);
 
     private class IndexReaderDoubleValuesSource : DoubleValuesSource
     {
         private readonly ReaderFunction func;
         private readonly string description;
-        public IndexReaderDoubleValuesSource(ReaderFunction func, string description)
+        internal IndexReaderDoubleValuesSource(ReaderFunction func, string description)
         {
             this.func = func;
             this.description = description;
@@ -353,7 +353,7 @@ public sealed class IndexReaderFunctions
     {
         internal readonly double value;
         internal readonly DoubleValuesSource parent;
-        public NoCacheConstantDoubleValuesSource(double value, DoubleValuesSource parent)
+        internal NoCacheConstantDoubleValuesSource(double value, DoubleValuesSource parent)
         {
             this.value = value;
             this.parent = parent;

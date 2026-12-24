@@ -41,7 +41,7 @@ public abstract class AttributeFactory
     private sealed class DefaultAttributeFactory : AttributeFactory
     {
         private readonly AnonymousClassValue constructors;
-        public DefaultAttributeFactory()
+        internal DefaultAttributeFactory()
         {
             constructors = new AnonymousClassValue(this);
         }

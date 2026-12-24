@@ -49,7 +49,7 @@ internal class NotContainingIntervalsSource : DifferenceIntervalsSource
 
     private class NotContainingIterator : RelativeIterator
     {
-        public NotContainingIterator(IntervalIterator minuend, IntervalIterator subtrahend) : base(minuend, subtrahend)
+        internal NotContainingIterator(IntervalIterator minuend, IntervalIterator subtrahend) : base(minuend, subtrahend)
         {
         }
 

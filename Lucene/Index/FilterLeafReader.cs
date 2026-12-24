@@ -257,7 +257,7 @@ public abstract class FilterLeafReader : LeafReader
         /// <summary>
         /// The underlying PostingsEnum instance.
         /// </summary>
-        public readonly PostingsEnum @in;
+        protected internal readonly PostingsEnum @in;
         /// <summary>
         /// Create a new FilterPostingsEnum
         /// </summary>
@@ -416,7 +416,7 @@ public abstract class FilterLeafReader : LeafReader
         return @in.StoredFields();
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         @in.Dispose();
     }

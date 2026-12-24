@@ -52,7 +52,7 @@ public sealed class Point : LatLonGeometry
         return lon;
     }
 
-    public override Component2D ToComponent2D()
+    protected internal override Component2D ToComponent2D()
     {
         return Point2D.Create(this);
     }

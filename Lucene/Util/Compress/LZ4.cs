@@ -697,7 +697,7 @@ public sealed class LZ4
     /// Compress <c>bytes[off:off+len]</c> into <c>out</c> using at most 16kB of memory. <c>ht</c>
     /// shouldn't be shared across threads but can safely be reused.
     /// </summary>
-    public static void Compress(byte[] bytes, int off, int len, DataOutput @out, LZ4.HashTable ht)
+    internal static void Compress(byte[] bytes, int off, int len, DataOutput @out, LZ4.HashTable ht)
     {
         CompressWithDictionary(bytes, off, 0, len, @out, ht);
     }
@@ -712,7 +712,7 @@ public sealed class LZ4
     /// <c>ht</c> shouldn't be shared across threads but can safely be reused.
     /// </para>
     /// </summary>
-    public static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, DataOutput @out, LZ4.HashTable ht)
+    internal static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, DataOutput @out, LZ4.HashTable ht)
     {
         Objects.CheckFromIndexSize(dictOff, dictLen, bytes.Length);
         Objects.CheckFromIndexSize(dictOff + dictLen, len, bytes.Length);

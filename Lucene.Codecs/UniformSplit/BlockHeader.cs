@@ -52,7 +52,7 @@ public class BlockHeader : Accountable
     /// <summary>
     /// Empty constructor. <see cref="Reset"/> must be called before writing.
     /// </summary>
-    public BlockHeader()
+    protected internal BlockHeader()
     {
     }
 

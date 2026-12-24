@@ -340,7 +340,7 @@ public abstract class CachingCollector : FilterCollector
     }
 
     // visible for other threads in concurrent search mode
-    protected volatile bool cached;
+    internal volatile bool cached;
     private CachingCollector(Collector @in) : base(@in)
     {
         cached = true;

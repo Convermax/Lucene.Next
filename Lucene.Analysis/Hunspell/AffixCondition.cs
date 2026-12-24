@@ -12,7 +12,7 @@ namespace Lucene.Analysis.Hunspell;
 /// PFX flag stripping prefix [condition [morphological_fields...]]
 /// </code>
 /// </summary>
-public interface AffixCondition
+internal interface AffixCondition
 {
     public static string ALWAYS_TRUE_KEY = ".*";
     public static AffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();

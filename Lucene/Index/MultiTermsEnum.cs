@@ -33,7 +33,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// <summary>
     /// Returns sub-reader slices positioned to the current term.
     /// </summary>
-    public TermsEnumWithSlice[] GetMatchArray()
+    internal TermsEnumWithSlice[] GetMatchArray()
     {
         return top;
     }
@@ -67,7 +67,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// The terms array must be newly created TermsEnum, ie <see cref="TermsEnum.Next"/> has not yet been
     /// called.
     /// </summary>
-    public TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
+    internal TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
         if (Asserts.Enabled && !(termsEnumsIndex.Length <= top.Length))
             throw new InvalidOperationException("termsEnumsIndex.length<=top.length");
@@ -399,7 +399,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         return new SlowImpactsEnum(Postings(null, flags));
     }
 
-    public sealed class TermsEnumWithSlice : TermsEnumIndex
+    internal sealed class TermsEnumWithSlice : TermsEnumIndex
     {
         internal readonly ReaderSlice subSlice;
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)

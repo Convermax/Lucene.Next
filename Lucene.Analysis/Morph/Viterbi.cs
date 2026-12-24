@@ -531,7 +531,7 @@ public abstract class Viterbi
     public class Position
     {
         internal int pos;
-        public int count;
+        internal int count;
         // maybe single int array * 5?
         internal int[] costs = new int[8];
         internal int[] lastRightID = new int[8];

@@ -1034,7 +1034,7 @@ public class IndexSearcher
         {
         }
 
-        public static LeafSlice EntireSegments(IList<LeafReaderContext> contexts)
+        internal static LeafSlice EntireSegments(IList<LeafReaderContext> contexts)
         {
             int count = contexts.Count;
             LeafReaderContextPartition[] parts = new LeafReaderContextPartition[count];

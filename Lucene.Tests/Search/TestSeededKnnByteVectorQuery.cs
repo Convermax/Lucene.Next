@@ -225,7 +225,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             return rewritten.Rewrite(indexSearcher);
         }
 
-        public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
         {
             return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new AssertingSeededCollectorManager(new SeededCollectorManager(knnCollectorManager, this), this));
         }

@@ -26,11 +26,11 @@ public abstract class TopDocsCollector<T> : Collector
     /// top scoring documents, while other PQ implementations may hold documents sorted by other
     /// criteria.
     /// </summary>
-    public readonly PriorityQueue<T> pq;
+    protected internal readonly PriorityQueue<T> pq;
     /// <summary>
     /// The total number of documents that the collector encountered.
     /// </summary>
-    public int totalHits;
+    protected internal int totalHits;
     /// <summary>
     /// Whether <c>TotalHits</c> is exact or a lower bound.
     /// </summary>

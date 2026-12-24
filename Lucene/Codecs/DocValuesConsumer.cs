@@ -676,7 +676,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Tracks state of one sorted sub-reader that we are merging
     /// </summary>
-    public class SortedDocValuesSub : DocIDMerger<SortedDocValuesSub>.Sub
+    internal class SortedDocValuesSub : DocIDMerger<SortedDocValuesSub>.Sub
     {
         internal readonly SortedDocValues values;
         internal readonly LongValues map;
@@ -837,7 +837,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// Returns a merged sorted doc values instance from all producers in the provided merge state.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    protected static SortedDocValues MergeSortedValues(IList<SortedDocValuesSub> subs, MergeState mergeState, OrdinalMap map)
+    internal static SortedDocValues MergeSortedValues(IList<SortedDocValuesSub> subs, MergeState mergeState, OrdinalMap map)
     {
         long cost = 0;
         foreach (SortedDocValuesSub sub in subs)

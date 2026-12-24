@@ -116,7 +116,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new ThaiCharFilter(reader);
         }

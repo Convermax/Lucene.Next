@@ -85,7 +85,7 @@ internal sealed class Stemmer
         }
     }
 
-    public delegate bool CaseVariationProcessor(char[] word, int length, WordCase? originalCase);
+    internal delegate bool CaseVariationProcessor(char[] word, int length, WordCase? originalCase);
 
     internal bool VaryCase(char[] word, int length, WordCase wordCase, CaseVariationProcessor processor)
     {
@@ -377,7 +377,7 @@ internal sealed class Stemmer
     /// <param name="outerSuffix">the id of the outer suffix applied to the stem, or -1 if none</param>
     /// <param name="innerSuffix">the id of the inner suffix applied to the stem, or -1 if none</param>
     /// <returns>whether the processing should be continued</returns>
-    public delegate bool RootProcessor(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
+    internal delegate bool RootProcessor(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
 
     private string StemException(int morphDataId)
     {

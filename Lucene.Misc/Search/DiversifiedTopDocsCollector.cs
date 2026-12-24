@@ -262,7 +262,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     public class ScoreDocKey : ScoreDoc
     {
         internal long key;
-        public ScoreDocKey(int doc, float score) : base(doc, score)
+        protected internal ScoreDocKey(int doc, float score) : base(doc, score)
         {
         }
 

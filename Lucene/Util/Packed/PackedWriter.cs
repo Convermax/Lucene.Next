@@ -24,7 +24,7 @@ internal sealed class PackedWriter : PackedInts.Writer
         finished = false;
     }
 
-    public override PackedInts.Format GetFormat()
+    protected internal override PackedInts.Format GetFormat()
     {
         return format;
     }

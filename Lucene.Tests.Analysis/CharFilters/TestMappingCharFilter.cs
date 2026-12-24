@@ -180,7 +180,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(this.pclass.normMap, reader);
         }
@@ -214,7 +214,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(map, reader);
         }
@@ -248,7 +248,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(map, reader);
         }

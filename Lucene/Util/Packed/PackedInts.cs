@@ -554,7 +554,7 @@ public class PackedInts
         /// <summary>
         /// The format used to serialize values.
         /// </summary>
-        public abstract PackedInts.Format GetFormat();
+        protected internal abstract PackedInts.Format GetFormat();
         /// <summary>
         /// Add a value to the stream.
         /// </summary>

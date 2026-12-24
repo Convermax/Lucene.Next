@@ -734,7 +734,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     // pkg-private for testing
-    public record QueryMetadata(Query query, long queryRamBytesUsed)
+    internal record QueryMetadata(Query query, long queryRamBytesUsed)
     {
     }
 
@@ -953,7 +953,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     {
         internal readonly ReentrantReadWriteLock.ReadLock readLock;
         internal readonly ReentrantReadWriteLock.WriteLock writeLock;
-        public readonly ISet<QueryCacheKey> mostRecentlyUsedCacheKeys;
+        internal readonly ISet<QueryCacheKey> mostRecentlyUsedCacheKeys;
         // Ordered from least to most recently used. Reads reorder it, so they lock it besides holding the read lock.
         private readonly LinkedDictionary<QueryCacheKey, QueryMetadata> uniqueCacheKeys;
         internal int maxSize;
@@ -1076,13 +1076,13 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             return uniqueCacheKeys;
         }
 
-        protected virtual void OnQueryCache(QueryCacheKey queryCacheKey, long ramBytesUsed)
+        internal virtual void OnQueryCache(QueryCacheKey queryCacheKey, long ramBytesUsed)
         {
             Interlocked.Add(ref this.ramBytesUsed, ramBytesUsed);
             this.pclass.OnQueryCache(queryCacheKey.query, ramBytesUsed);
         }
 
-        protected virtual void OnQueryEviction(QueryCacheKey queryCacheKey, long ramBytesUsed)
+        internal virtual void OnQueryEviction(QueryCacheKey queryCacheKey, long ramBytesUsed)
         {
             Interlocked.Add(ref this.ramBytesUsed, -ramBytesUsed);
             this.pclass.OnQueryEviction(queryCacheKey.query, ramBytesUsed);
@@ -1362,7 +1362,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         private readonly LRUQueryCache pclass;
     }
 
-    public virtual int GetPartitionNumber(QueryCacheKey queryCacheKey)
+    internal virtual int GetPartitionNumber(QueryCacheKey queryCacheKey)
     {
         return GetPartitionNumber(queryCacheKey.query);
     }
@@ -1407,7 +1407,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
     }
 
-    public class QueryCacheKey : Accountable
+    internal class QueryCacheKey : Accountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(QueryCacheKey));
         internal IndexReader.CacheKey cacheKey;

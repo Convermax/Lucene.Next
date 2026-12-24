@@ -78,7 +78,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
         return null;
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         lock (this)
         {

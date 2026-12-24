@@ -75,7 +75,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
+        protected internal override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
         {
             return new DummyCharFilter(reader, 'b', 'z');
         }

@@ -418,7 +418,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     /// <summary>
     /// Compare index-aligned elements against another <see cref="Lucene.Internal.Hppc.IntArrayList"/>.
     /// </summary>
-    public virtual bool EqualElements(IntArrayList other)
+    protected internal virtual bool EqualElements(IntArrayList other)
     {
         int max = Size();
         if (other.Count() != max)

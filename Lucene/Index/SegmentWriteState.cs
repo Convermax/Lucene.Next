@@ -38,7 +38,7 @@ public class SegmentWriteState
     /// it was deleted/updated at one point, and it's mapped to the docIDUpto, meaning any docID &lt;
     /// docIDUpto containing this term should be deleted/updated.
     /// </summary>
-    public readonly BufferedUpdates segUpdates;
+    internal readonly BufferedUpdates segUpdates;
     /// <summary>
     /// <see cref="FixedBitSet"/> recording live documents; this is only set if there is one or more deleted
     /// documents.
@@ -63,7 +63,7 @@ public class SegmentWriteState
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context) : this(infoStream, directory, segmentInfo, fieldInfos, segUpdates, context, "")
+    internal SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context) : this(infoStream, directory, segmentInfo, fieldInfos, segUpdates, context, "")
     {
     }
 
@@ -71,7 +71,7 @@ public class SegmentWriteState
     /// Constructor which takes segment suffix.
     /// </summary>
     /// <seealso cref="SegmentWriteState(InfoStream, Directory, SegmentInfo, FieldInfos, BufferedUpdates, IOContext)"/>
-    public SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context, string segmentSuffix)
+    internal SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context, string segmentSuffix)
     {
         this.infoStream = infoStream;
         this.segUpdates = segUpdates;

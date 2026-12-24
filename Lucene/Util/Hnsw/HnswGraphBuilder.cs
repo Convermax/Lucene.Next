@@ -55,7 +55,7 @@ public class HnswGraphBuilder : HnswBuilder
     protected readonly GraphBuilderKnnCollector beamCandidates; // for levels of graph where we add the node
     private readonly GraphBuilderKnnCollector beamCandidates0;
     protected internal readonly OnHeapHnswGraph hnsw;
-    protected readonly HnswLock hnswLock;
+    internal readonly HnswLock hnswLock;
     protected InfoStream infoStream = InfoStream.GetDefault();
     private IORunnable abortCheck;
     protected bool frozen;
@@ -124,7 +124,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "hnsw">the graph to build, can be previously initialized</param>
-    protected internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
+    internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
     {
         if (hnsw.MaxConn() <= 0)
         {

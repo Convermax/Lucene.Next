@@ -38,7 +38,7 @@ public abstract class ShapeDocValues
     /// <summary>
     /// the geometry comparator used to check relations
     /// </summary>
-    protected readonly ShapeComparator shapeComparator;
+    internal readonly ShapeComparator shapeComparator;
     /// <summary>
     /// the centroid of the shape docvalue
     /// </summary>
@@ -810,7 +810,7 @@ public abstract class ShapeDocValues
     /// <summary>
     /// Shape Comparator class provides tree traversal relation methods
     /// </summary>
-    public sealed class ShapeComparator
+    internal sealed class ShapeComparator
     {
         private Reader dvReader;
         private readonly Encoder encoder;

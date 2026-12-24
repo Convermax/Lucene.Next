@@ -129,7 +129,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     /// </summary>
     public abstract class NumericDocValuesStats<T> : DocValuesStats<T>
     {
-        public double mean = 0.0;
+        protected internal double mean = 0.0;
         protected double variance = 0.0;
         protected NumericDocValues ndv;
         protected NumericDocValuesStats(string field, T initialMin, T initialMax) : base(field, initialMin, initialMax)
@@ -312,7 +312,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     public abstract class SortedNumericDocValuesStats<T> : DocValuesStats<T>
     {
         protected long valuesCount = 0;
-        public double mean = 0.0;
+        protected internal double mean = 0.0;
         protected double variance = 0.0;
         protected SortedNumericDocValues sndv;
         protected SortedNumericDocValuesStats(string field, T initialMin, T initialMax) : base(field, initialMin, initialMax)

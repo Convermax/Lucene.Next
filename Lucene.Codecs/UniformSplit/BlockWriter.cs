@@ -42,7 +42,7 @@ public class BlockWriter
     internal BytesRef lastTerm;
     protected readonly BlockHeader reusableBlockHeader;
     protected BytesRef scratchBytesRef;
-    public BlockWriter(IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
+    protected internal BlockWriter(IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
         if (Asserts.Enabled && !(blockOutput != null))
             throw new InvalidOperationException("blockOutput!=null");

@@ -94,12 +94,12 @@ public class IntComparator : NumericComparator<int>
             base.Copy(slot, doc);
         }
 
-        public override long BottomAsComparableLong()
+        protected internal override long BottomAsComparableLong()
         {
             return this.pclass.bottom;
         }
 
-        public override long TopAsComparableLong()
+        protected internal override long TopAsComparableLong()
         {
             return this.pclass.topValue;
         }

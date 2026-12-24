@@ -98,7 +98,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
     }
 
     internal char[] @out = new char[256];
-    public virtual string ParseString(string s)
+    protected internal virtual string ParseString(string s)
     {
         int readPos = 0;
         int len = s.Length;

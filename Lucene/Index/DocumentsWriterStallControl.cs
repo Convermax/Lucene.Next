@@ -14,7 +14,7 @@ namespace Lucene.Index;
 /// released and can continue indexing.
 /// </para>
 /// </summary>
-public sealed class DocumentsWriterStallControl
+internal sealed class DocumentsWriterStallControl
 {
     private volatile bool stalled;
     // only with assert

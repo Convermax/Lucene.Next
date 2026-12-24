@@ -356,7 +356,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         private sealed class AnonymousLongLeafComparator : LongComparator.LongLeafComparator
         {
             internal LeafReaderContext ctx;
-            public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+            protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
             {
                 ctx = context;
                 return AsNumericDocValues(holder);

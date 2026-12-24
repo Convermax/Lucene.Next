@@ -389,7 +389,7 @@ public class ParallelLeafReader : LeafReader
         }
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         lock (this)
         {

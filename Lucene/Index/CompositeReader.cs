@@ -83,7 +83,7 @@ public abstract class CompositeReader : IndexReader
     /// </para>
     /// </summary>
     /// <seealso cref="IndexReader.Leaves()"/>
-    public abstract IReadOnlyList<IndexReader> GetSequentialSubReaders();
+    protected internal abstract IReadOnlyList<IndexReader> GetSequentialSubReaders();
     public override CompositeReaderContext GetContext()
     {
         EnsureOpen();

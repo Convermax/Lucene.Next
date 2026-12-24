@@ -266,7 +266,7 @@ public abstract class Analyzer : IDisposable
     /// <param name="fieldName">IndexableField name being indexed</param>
     /// <param name="reader">original Reader</param>
     /// <returns>reader, optionally decorated with CharFilter(s)</returns>
-    public virtual TextReader InitReader(string fieldName, TextReader reader)
+    protected internal virtual TextReader InitReader(string fieldName, TextReader reader)
     {
         return reader;
     }
@@ -275,7 +275,7 @@ public abstract class Analyzer : IDisposable
     /// Wrap the given <see cref="TextReader"/> with <see cref="CharFilter"/>s that make sense for normalization. This
     /// is typically a subset of the <see cref="CharFilter"/>s that are applied in <see cref="InitReader(string, TextReader)"/>. This is used by <see cref="Normalize(string, string)"/>.
     /// </summary>
-    public virtual TextReader InitReaderForNormalization(string fieldName, TextReader reader)
+    protected internal virtual TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         return reader;
     }
@@ -284,7 +284,7 @@ public abstract class Analyzer : IDisposable
     /// Return the <see cref="Lucene.Util.AttributeFactory"/> to be used for <see cref="TokenStream(string, string)">analysis</see> and <see cref="Normalize(string, string)">normalization</see> on the given <c>FieldName</c>. The default
     /// implementation returns <see cref="Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY"/>.
     /// </summary>
-    public virtual AttributeFactory AttributeFactory(string fieldName)
+    protected internal virtual AttributeFactory AttributeFactory(string fieldName)
     {
         return Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
     }

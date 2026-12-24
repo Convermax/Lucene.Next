@@ -195,7 +195,7 @@ public abstract class Directory : IDisposable
     /// Ensures this directory is still open.
     /// </summary>
     /// <exception cref="ObjectDisposedException">if this directory is closed.</exception>
-    public virtual void EnsureOpen()
+    protected internal virtual void EnsureOpen()
     {
     }
 

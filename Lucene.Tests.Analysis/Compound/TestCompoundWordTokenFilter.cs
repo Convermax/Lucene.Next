@@ -279,7 +279,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, filter);
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(normMap, reader);
         }

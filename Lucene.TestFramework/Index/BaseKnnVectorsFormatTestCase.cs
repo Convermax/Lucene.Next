@@ -2946,7 +2946,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousKnnFloatVectorQuery : KnnFloatVectorQuery
     {
-        public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
         {
             return ExactSearch(context, DocIdSetIterator.All(totalDocs), null);
         }

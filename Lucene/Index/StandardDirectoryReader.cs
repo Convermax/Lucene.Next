@@ -529,7 +529,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         }
     }
 
-    public override void DoClose()
+    protected internal override void DoClose()
     {
         IDisposable decRefDeleter = WrapperUtils.Create(() =>
         {

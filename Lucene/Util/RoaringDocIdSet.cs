@@ -299,7 +299,7 @@ public class RoaringDocIdSet : DocIdSet
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(RangeDocIdSet));
         internal readonly short minDocId;
         internal readonly short maxDocId;
-        public RangeDocIdSet(short minDocId, short maxDocId)
+        internal RangeDocIdSet(short minDocId, short maxDocId)
         {
             this.minDocId = minDocId;
             this.maxDocId = maxDocId;

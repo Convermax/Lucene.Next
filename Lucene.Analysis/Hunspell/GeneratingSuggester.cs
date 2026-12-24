@@ -231,7 +231,7 @@ internal class GeneratingSuggester
         }
     }
 
-    public delegate void AffixProcessor(int affixLength, int affixId);
+    internal delegate void AffixProcessor(int affixLength, int affixId);
 
     private bool HasCompatibleFlags(Root<string> root, int affixId)
     {

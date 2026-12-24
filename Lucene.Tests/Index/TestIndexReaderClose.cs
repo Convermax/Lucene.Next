@@ -78,7 +78,7 @@ public class TestIndexReaderClose : LuceneTestCase
             return @in.GetReaderCacheHelper();
         }
 
-        public override void DoClose()
+        protected internal override void DoClose()
         {
             try
             {

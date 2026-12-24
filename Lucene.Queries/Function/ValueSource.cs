@@ -94,7 +94,7 @@ public abstract class ValueSource : IEquatable<object>
     {
         private readonly ValueSource @in;
         private readonly IndexSearcher searcher;
-        public WrappedLongValuesSource(ValueSource @in, IndexSearcher searcher)
+        internal WrappedLongValuesSource(ValueSource @in, IndexSearcher searcher)
         {
             this.@in = @in;
             this.searcher = searcher;
@@ -179,7 +179,7 @@ public abstract class ValueSource : IEquatable<object>
     {
         internal readonly ValueSource @in;
         internal readonly IndexSearcher searcher;
-        public WrappedDoubleValuesSource(ValueSource @in, IndexSearcher searcher)
+        internal WrappedDoubleValuesSource(ValueSource @in, IndexSearcher searcher)
         {
             this.@in = @in;
             this.searcher = searcher;

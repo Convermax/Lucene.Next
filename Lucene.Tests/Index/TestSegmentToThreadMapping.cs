@@ -119,7 +119,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         {
         }
 
-        public override void DoClose()
+        protected internal override void DoClose()
         {
         }
 

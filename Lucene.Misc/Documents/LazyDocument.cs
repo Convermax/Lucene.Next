@@ -114,7 +114,7 @@ public class LazyDocument
         private string name;
         private int fieldNum;
         internal volatile IndexableField realValue = null;
-        public LazyField(LazyDocument pclass, string name, int fieldNum)
+        internal LazyField(LazyDocument pclass, string name, int fieldNum)
         {
             this.pclass = pclass;
             this.name = name;

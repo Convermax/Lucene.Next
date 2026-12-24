@@ -266,7 +266,7 @@ public class QueryUtils : JUnitAssert
             return new AnonymousStoredFields();
         }
 
-        public override void DoClose()
+        protected internal override void DoClose()
         {
         }
 

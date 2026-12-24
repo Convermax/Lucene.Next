@@ -12,7 +12,7 @@ namespace Lucene.Analysis.De;
 /// by Jörg Caumanns (joerg.caumanns at isst.fhg.de).
 /// </para>
 /// </summary>
-public class GermanStemmer
+internal class GermanStemmer
 {
     /// <summary>
     /// Buffer for the terms while stemming them.
@@ -28,7 +28,7 @@ public class GermanStemmer
     /// </summary>
     /// <param name="term">The term that should be stemmed.</param>
     /// <returns>Discriminator for <c>term</c></returns>
-    public virtual string Stem(string term)
+    protected internal virtual string Stem(string term)
     {
         // Use lowercase for medium stemming.
         term = term.ToLowerCase(locale);

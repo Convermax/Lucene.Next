@@ -113,7 +113,7 @@ public abstract class FilterDirectory : Directory
         return @in.GetPendingDeletions();
     }
 
-    public override void EnsureOpen()
+    protected internal override void EnsureOpen()
     {
         @in.EnsureOpen();
     }

@@ -46,7 +46,7 @@ public sealed class NoMergePolicy : MergePolicy
         return null;
     }
 
-    public override long Size(SegmentCommitInfo info, MergeContext context)
+    protected internal override long Size(SegmentCommitInfo info, MergeContext context)
     {
         return long.MaxValue;
     }

@@ -371,7 +371,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
         }
 
-        public override TextReader InitReader(string fieldName, TextReader reader)
+        protected override TextReader InitReader(string fieldName, TextReader reader)
         {
             if ("f1".Equals(fieldName))
             {

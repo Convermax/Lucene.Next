@@ -122,22 +122,22 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
         return "PatienceKnnVectorQuery{" + "saturationThreshold=" + JavaText.Format(saturationThreshold) + ", patience=" + patience + ", delegate=" + @delegate + '}';
     }
 
-    public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    protected internal override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return new PatienceCollectorManager(@delegate.GetKnnCollectorManager(k, searcher), this);
     }
 
-    public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
         return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, knnCollectorManager);
     }
 
-    public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+    protected internal override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
     {
         return @delegate.ExactSearch(context, acceptIterator, queryTimeout);
     }
 
-    public override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
+    protected internal override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
     {
         return @delegate.MergeLeafResults(perLeafResults);
     }
