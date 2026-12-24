@@ -15,9 +15,9 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
         string[] gold = new string[test.Length];
         for (int i = 0; i < test.Length; i++)
         {
-            stemmer.Current = (test[i]);
+            stemmer.SetCurrent(test[i]);
             stemmer.Stem();
-            gold[i] = stemmer.Current;
+            gold[i] = stemmer.GetCurrent();
         }
 
         System.IO.TextReader reader = new System.IO.StringReader(text);

@@ -6,10 +6,10 @@ namespace Lucene.Analysis.Snowball;
 
 public sealed class SnowballFilter : TokenFilter
 {
-    private readonly Stemmer stemmer;
+    private readonly SnowballStemmer stemmer;
     private readonly CharTermAttribute termAtt;
     private readonly KeywordAttribute keywordAttr;
-    public SnowballFilter(TokenStream input, Stemmer stemmer) : base(input)
+    public SnowballFilter(TokenStream input, SnowballStemmer stemmer) : base(input)
     {
         this.stemmer = Objects.RequireNonNull(stemmer, "stemmer");
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
@@ -41,8 +41,8 @@ public sealed class SnowballFilter : TokenFilter
         // the factory will use the other constructor so that the program is already loaded.
         try
         {
-            Type stemClass = Class.ForName("Snowball." + name + "Stemmer").AsSubclass(typeof(global::Snowball.Stemmer));
-            stemmer = stemClass.GetConstructor().NewInstance<global::Snowball.Stemmer>();
+            Type stemClass = Class.ForName("Snowball." + name + "Stemmer").AsSubclass(typeof(SnowballStemmer));
+            stemmer = stemClass.GetConstructor().NewInstance<SnowballStemmer>();
         }
         catch (ReflectiveOperationException e)
         {
@@ -61,10 +61,14 @@ public sealed class SnowballFilter : TokenFilter
             {
                 char[] termBuffer = termAtt.Buffer;
                 int length = termAtt.Length;
-                stemmer.Current = new string(termBuffer, 0, length);
+                stemmer.SetCurrent(termBuffer, length);
                 stemmer.Stem();
-                char[] finalTerm = stemmer.Current.ToCharArray();
-                termAtt.CopyBuffer(finalTerm, 0, finalTerm.Length);
+                char[] finalTerm = stemmer.GetCurrentBuffer();
+                int newLength = stemmer.GetCurrentBufferLength();
+                if (finalTerm != termBuffer)
+                    termAtt.CopyBuffer(finalTerm, 0, newLength);
+                else
+                    termAtt.SetLength(newLength);
             }
 
             return true;
