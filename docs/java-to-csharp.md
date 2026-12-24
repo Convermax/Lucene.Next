@@ -25,12 +25,12 @@ How Java became C# here, where the translation goes wrong, and what is different
 | Java | Written | Must be |
 | --- | --- | --- |
 | `continue outer;`, `break outer;` | `continue;`, `break;`, which act on the inner loop | `goto` a label at the end of the outer body (`continue`) or after the outer loop (`break`), so that the loop's condition and increment still run |
-| An inner class that reads its outer instance | A `pclass` field nobody assigns: a crash on first use | `this` passed through the constructor. The compiler reports it as CS0649; keep that at zero |
+| An inner class that reads its outer instance | A `pclass` field nobody assigns: a crash on first use | `this` passed through the constructor. A build stops at it (CS0649) |
 | An anonymous class that captures a local variable or a parameter | `this.pclass.x`, the field of the outer class with the same name. Java often makes a copy and calls it like the field: here the copy is made and not used | The local, passed through the constructor. `find-silent-defects` lists the places where both exist |
 | `synchronized (Outer.this)` | `lock (this)`, another lock | `lock (this.pclass)` |
 | `super.foo()`, or `Outer.this.foo()` inside the inner class's own `foo()` | `Foo()`: it calls itself until the stack overflows, and that ends the process | `base.Foo()`, `this.pclass.Foo()` |
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body in the constructor that is called, or `: this()` |
-| `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. The compiler refuses the first kind (CS0114), `find-dead-overrides` lists the second |
+| `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. A build stops at the first kind (CS0114), `find-dead-overrides` lists the second |
 | A class overrides a default method of an interface that its base class leaves alone | A new `public` method that is not `virtual`: calls through the interface still reach the default | `public virtual`, or the interface named again on the class: `class FixedBitSet : BitSet, Bits`. If the base class has the method itself, `override` |
 | An enum with a field, such as `FLOAT32(4)` | The field as the number of the enum. `ordinal()`, `values()` and the index files then go by the size, not by the place | The numbers as Java counts the places, from 0 on, and the field as an extension method. See `VectorEncoding` |
 | `x instanceof Foo<?>`, `case Foo<?> f`, or the raw `Foo` | `x is Foo<object>`, which is never true for a `Foo<float[]>` | A base class or interface without type arguments under the same name, as `VectorColumn` and `TopTermsRewrite` have |
@@ -64,7 +64,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `Double.compare(a, b)`, `Float.compare`, `Arrays.sort(doubles)` | `a.CompareTo(b)`, `Array.Sort`: NaN comes first instead of last, and -0.0 equals 0.0 | `DoubleUtils.Compare`, `FloatUtils.Compare` and `Arrays.Sort` |
 | `x == 0x80000000` of an `int` | The same. The literal is unsigned in C#, so it is never equal | `x == int.MinValue` |
 | `Integer`, `Long`, `Double` that may be null | `int`, `long`, `double` | `int?`, `long?`, `double?` |
-| `x != null` where `x` became a value type, or a `T` that may be one | The same, always true: `default` of a number is 0, not null | A nullable type, or a separate answer for "none". The compiler reports the first kind as CS0472 |
+| `x != null` where `x` became a value type, or a `T` that may be one | The same, always true: `default` of a number is 0, not null | A nullable type, or a separate answer for "none". A build stops at the first kind (CS0472) |
 | `atomicLong != null` | `!=` of `AtomicInt64`, which reads the value and crashes on null | `is not null` |
 | `ByteBuffer.allocate(n)` | A pooled array: longer than `n`, and not zeroed | `buffer.Capacity` for the length, never `buffer.Array.Length`; `ByteBuffer.Wrap(new byte[n])` where the array itself is kept |
 
@@ -72,10 +72,12 @@ How Java became C# here, where the translation goes wrong, and what is different
 
 | Java | Written | Must be |
 | --- | --- | --- |
-| `a.compareTo(b)`, `startsWith`, `list.sort(null)`, a sorted collection of strings | The same call, which follows the machine's culture | `string.CompareOrdinal`, `StringComparison.Ordinal`, `StringComparer.Ordinal`. Analyzer rule CA1310 lists them |
-| `Character.toLowerCase(c)`, `toUpperCase` | `Character.ToLower(c)`, `char.ToLower(c)`, in the machine's culture: in Turkish `I` becomes `ı` | `CharUtils.ToLower(c)`, `ToUpper`. Analyzer rule CA1304 lists the others |
-| `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture. .NET also writes `3` and `True` where Java writes `3.0` and `true` | `CultureInfo.InvariantCulture`; in descriptions and explanations `JavaText.Format(x)`. Analyzer rule CA1305 lists the calls that follow the culture |
-| `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. Analyzer rule CA2241 finds what does not match its arguments |
+| `a.compareTo(b)`, `startsWith`, `list.sort(null)`, a sorted collection of strings | The same call, which follows the machine's culture | `string.CompareOrdinal`, `StringComparison.Ordinal`, `StringComparer.Ordinal`. A build stops at these calls (CA1310); sorts without a comparer `find-silent-defects` lists |
+| `Character.toLowerCase(c)`, `toUpperCase` | `Character.ToLower(c)`, `char.ToLower(c)`, in the machine's culture: in Turkish `I` becomes `ı` | `CharUtils.ToLower(c)`, `ToUpper`. A build stops at the others (CA1304, CA1311) |
+| `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture. .NET also writes `3` and `True` where Java writes `3.0` and `true` | `CultureInfo.InvariantCulture`; in descriptions and explanations `JavaText.Format(x)`. A build stops at calls that follow the culture (CA1305) |
+| `"" + list`, `sb.append(map)`, `"" + thread` | The same, which prints the name of the type: ``System.Collections.Generic.List`1[System.String]`` | `JavaText.Format(list)`. `find-silent-defects` lists them |
+| `s.hashCode()`, where an order, a file or a random choice follows it | `s.GetHashCode()`, which is another number in every process | `s.HashCode()`, Java's own |
+| `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. A build stops at a pattern that does not match its arguments (CA2241) |
 | `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)`. `find-silent-defects` lists the calls whose last argument is called an end; `substring(2, 11)` it does not see |
 | A text block, `"""` | A literal with the indentation of the source and with `\r\n` | Without the indentation its lines have in common, and with `\n` |
 | `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `s.SplitRegex("\\s+")` |

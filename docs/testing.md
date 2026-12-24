@@ -21,7 +21,7 @@ dotnet build tools/port/writer-check.cs -o .tmp/writer-check
 docker run --rm --cpus 6 --memory 3g -v "$(pwd -W)/.tmp/writer-check:/app:ro" mcr.microsoft.com/dotnet/sdk:11.0-resolute dotnet /app/writer-check.dll
 ```
 
-Built with `-p:LucenePackage=11.0.0-beta.1` they test that package instead of the checkout ([releasing.md](releasing.md)).
+Built with `-p:LucenePackage=<version>` they test that package instead of the checkout ([releasing.md](releasing.md)). This goes from beta.2 on: before, the namespaces had other names.
 
 ## The ported tests
 
@@ -59,7 +59,7 @@ env tests.locale=de-DE tests.directory=NIOFSDirectory ./Lucene.Tests.exe -method
 
 `tests.locale=de-DE` turns a culture bug from a random failure into a certain one.
 
-A failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again.
+A failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again. The library takes part: from the seed come its hashes, the ids of the segments and, in tests only, the byte order it calls native.
 
 ### The nightly tests
 

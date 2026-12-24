@@ -8,7 +8,7 @@ The Java is written for HotSpot. Translated line by line it is correct and often
 
    ```
    dotnet build tools/port/speed-check.cs -o .tmp/speed/new
-   dotnet build tools/port/speed-check.cs -o .tmp/speed/old -p:LucenePackage=11.0.0-beta.1
+   dotnet build tools/port/speed-check.cs -o .tmp/speed/old -p:LucenePackage=11.0.0-beta.2
    dotnet .tmp/speed/new/speed-check.dll --docs 60000 --mmap --out new-1.tsv
    dotnet .tmp/speed/new/speed-check.dll compare old-1.tsv,old-2.tsv new-1.tsv,new-2.tsv
    ```

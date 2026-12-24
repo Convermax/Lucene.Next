@@ -40,22 +40,23 @@ Run them after porting or repairing more than a few lines: `dotnet tools/port/fi
 | Tool in `tools/port/` | Finds |
 | --- | --- |
 | `find-translator-defects.cs` | Labeled jumps, lost initializers, rethrows, fatal errors: compares each file with its Java |
-| `find-silent-defects.cs` | Decimal casts, `Math.Round`, methods that call themselves, collections compared by reference, type tests that are never true, strings in the order of the culture, fields used in place of captured locals, dictionaries read as if a missing key gave null, iterators that move on twice, an end passed for a length, stand-ins that ignore what they are asked |
+| `find-silent-defects.cs` | Decimal casts, `Math.Round`, methods that call themselves, collections compared by reference, type tests that are never true, strings in the order of the culture, fields used in place of captured locals, dictionaries read as if a missing key gave null, iterators that move on twice, an end passed for a length, texts that show the name of a type, stand-ins that ignore what they are asked |
 | `find-stubs.cs` | Unported members a library can reach |
 | `find-dead-overrides.cs` | Overrides of interface defaults that never run |
 | `apply-java.cs`, `java2cs.cs`, `port-commit.cs` | Not checks: put a Java commit into the C# files, translate a piece of Java, take such a commit through build, tests and ledger. Run on a commit that is ported already, from its parent, the first one shows what a reviewer should look at |
 | `tidy.cs` | Not a check: takes out the using lines a file does not need and puts its white space in order. |
 | `stacks.cs` | Not a check: prints where a hanging process waits |
-| The compiler | CS0114 (method hidden, not overridden), CS0649 (outer instance never set), CS0472 (null check on a value type), CA1310 (text by culture), CA1304 (upper and lower case by culture), CA1305 (numbers by culture), CA2241 (format strings) |
 
-The projects switch warnings off. To see them: `dotnet build <project> -c Release --no-incremental --no-dependencies -p:WarningLevel=4 -p:NoWarn=`. An analyzer rule is switched on for one build with a `.globalconfig` file next to the project, not to be committed:
+### The compiler and the analyzers
 
-```
-is_global = true
-dotnet_diagnostic.CA1310.severity = warning
-```
+**A build prints no warning.** If one appears, repair the code, or decide about the rule in `.editorconfig`, not with a `#pragma` in the code.
 
-and `dotnet build <project> -c Release --no-incremental -p:EnableNETAnalyzers=true`.
+- **Errors** are the rules that have found real slips of the translation: a member hidden instead of overridden, a field nobody sets, a test that has only one answer, text and numbers by the culture of the machine, `throw e`, a short `Stream.Read`, a pattern of `string.Format`.
+- **Silent** are the rules that object to how Java does things, and all questions about `null` (CS86xx, `Nullable` is `annotations`): Java does not say what can be null, so they were 87 percent of 7,000 warnings and no help.
+
+To try a rule, set its severity in `.editorconfig` and build with `--no-incremental`.
+
+**No analyzer packages.** In December 2026 we ran eight over the whole code: Roslynator, SonarAnalyzer, Meziantou, ErrorProne.NET, IDisposableAnalyzers, SharpSource, AsyncFixer and the one for threading of Visual Studio. They reported 129,000 places by 555 rules. We held the 1,481 that looked like bugs against the Java: about 50 were slips, none of them a wrong result or a damaged index. Most of the rest is Java's style. What our own rules had missed was one kind, texts that show the name of a type, and `find-silent-defects` looks for that now.
 
 ## Mistakes that cost us time
 
