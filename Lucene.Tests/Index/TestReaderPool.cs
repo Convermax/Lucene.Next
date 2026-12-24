@@ -57,7 +57,7 @@ public class TestReaderPool : LuceneTestCase
             AssertSame(pool.Get(info, false), pool.Get(info, false));
         }
 
-        AssertNotSame(0, pool.RamBytesUsed());
+        AssertNotSame<object>(0, pool.RamBytesUsed()); // an Integer and a Long in Java, never the same
         pool.DropAll();
         foreach (SegmentCommitInfo info in segmentInfos)
         {
