@@ -7,6 +7,13 @@
     <ServerGarbageCollector>false</ServerGarbageCollector>
     <NoWarn>$(NoWarn);CS1701;CS1702</NoWarn>
   </PropertyGroup>
+  <!-- The mode kernels needs classes that neither main nor the published packages have. -->
+  <PropertyGroup Condition="'$(LucenePackage)' == '' and Exists('../../../Lucene/Internal/Vectorization/DocValuesRangeSupport.cs')">
+    <DefineConstants>$(DefineConstants);KERNELS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="!$(DefineConstants.Contains('KERNELS'))">
+    <Compile Remove="Kernels.cs" />
+  </ItemGroup>
   <!-- This checkout's code by default; with -p:LucenePackage=<version> that package. -->
   <ItemGroup Condition="'$(LucenePackage)' == ''">
     <ProjectReference Include="../../../Lucene/Lucene.csproj" />

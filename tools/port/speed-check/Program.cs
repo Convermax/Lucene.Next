@@ -20,6 +20,21 @@ using LDir = Lucene.Store.Directory;
 // Run the two builds in turn, three times or more, and compare all runs of each: compare a1.tsv,a2.tsv b1.tsv,b2.tsv takes the
 // fastest. --threads lets others search the same at the same time: what they share shows as time. --loop repeats what --only names, for a profiler: dotnet-trace collect -p <process> --profile dotnet-sampled-thread-time
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+#if KERNELS
+// Each vector kernel against its scalar twin: kernels [--only <regex>] [--out <tsv>] [--check-only]
+if (args is ["kernels", ..])
+{
+    Kernels.Run(args[1..]);
+    return;
+}
+
+if (args is ["kernels-compare", var kBefore, var kAfter])
+{
+    Kernels.Compare(kBefore, kAfter);
+    return;
+}
+
+#endif
 if (args is ["compare", var before, var after])
 {
     static Dictionary<string, double[]> Fastest(string files) => files.Split(',').SelectMany(File.ReadLines).Select(line => line.Split('\t'))
