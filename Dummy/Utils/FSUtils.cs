@@ -30,7 +30,21 @@ public static class FSUtils
             return dfs.ToRealPath(options);
         if (!Files.Exists(di))
             throw new FileNotFoundException(di.FullName);
-        return new DirectoryInfo(di.FullName);
+        return new DirectoryInfo(RealPath(di.FullName));
+    }
+
+    // Without the links in it: NativeFSLockFactory knows by the path which indexes this process has locked
+    private static string RealPath(string path)
+    {
+        string real = Path.GetPathRoot(path)!;
+        foreach (string part in path[real.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries))
+        {
+            string next = Path.Combine(real, part);
+            FileSystemInfo entry = Directory.Exists(next) ? new DirectoryInfo(next) : new FileInfo(next);
+            real = entry.ResolveLinkTarget(returnFinalTarget: true) is { } target ? RealPath(target.FullName) : next;
+        }
+
+        return real;
     }
 
     public static FileSystemInfo ToAbsolutePath(this FileSystemInfo di)

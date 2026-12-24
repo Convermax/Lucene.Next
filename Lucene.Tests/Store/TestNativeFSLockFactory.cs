@@ -170,4 +170,33 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         AssertEquals("fake close failure", suppressed[0].GetMessage());
         dir.Dispose();
     }
+
+    // reported to Lucene.NET as #1409; Java resolves the links
+    /// <summary>
+    /// An index that is locked is locked under each of its paths
+    /// </summary>
+    public virtual void TestLockThroughSymbolicLink()
+    {
+        string root = FilterPath.Unwrap(CreateTempDir()).FullName;
+        string folder = System.IO.Path.Combine(root, "index"), link = System.IO.Path.Combine(root, "link");
+        System.IO.Directory.CreateDirectory(folder);
+        try
+        {
+            System.IO.Directory.CreateSymbolicLink(link, folder);
+        }
+        catch (System.IO.IOException e)
+        {
+            AssumeNoException("no right to make links", e);
+        }
+
+        using (Lucene.Store.Directory dir = new NIOFSDirectory(new System.IO.DirectoryInfo(folder)))
+        using (Lucene.Store.Directory linked = new NIOFSDirectory(new System.IO.DirectoryInfo(link)))
+        using (dir.ObtainLock("test.lock"))
+        {
+            LockObtainFailedException e = ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), () => linked.ObtainLock("test.lock"));
+            AssertTrue(e.GetMessage(), e.GetMessage().Contains("Lock held by this virtual machine"));
+        }
+
+        System.IO.Directory.Delete(link);
+    }
 }

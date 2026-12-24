@@ -1285,7 +1285,7 @@ net-1397	issue	cleanup	no	2026-12-24	0 comments	members of 4.8 that Java depreca
 net-1398	issue	memory	no	2026-12-24	0 comments	break iterators, which only Thai analysis uses	Revisit BreakIterator/CharacterIterator for stack operations and reduced allocations
 net-1402	issue	build	no	2026-12-24	1 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Dev Analyzer: "Anonymous Class" naming and visibility rules
 net-1408	issue	docs	no	2026-12-24	1 comments	documentation or website of Lucene.NET	The Benefits of Redesigning Apache Lucene.NET Documentation with MyST Markdown
-net-1409	issue	bug	take	2026-12-24	5 comments	a path through a symbolic link is taken for another index: two writers in one folder on Linux (tried). FSUtils.ToRealPath has to resolve links	Fix issues with `FileSupport.GetCanonicalPath()` extension method
+net-1409	issue	bug	have	2026-12-24	5 comments	ours had it too: through a link two writers could open one index on Linux. FSUtils.ToRealPath follows links now, as Java does	Fix issues with `FileSupport.GetCanonicalPath()` extension method
 net-1419	issue	build	no	2026-12-24	0 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Dev Analyzer: Catch helper (extension method) rules
 net-1437	issue	build	no	2026-12-24	0 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Dev analyzer to flag `<see cref="...">` XML doc tags to private/internal members
 net-1452	issue	docs	no	2026-12-24	0 comments	documentation or website of Lucene.NET	Add Lucene.NET logo to the README - #1376
@@ -1294,7 +1294,7 @@ net-1486	issue	build	no	2026-12-24	0 comments	build, tests, analyzers or project
 net-1497	pull	build	no	2026-12-24	aefac2a8	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Resolve SonarCloud quality issues, #1274
 net-1504	issue	build	no	2026-12-24	2 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Set up Nightly builds on GitHub Actions
 net-1507	pull	docs	no	2026-12-24	5bdf9639	documentation or website of Lucene.NET	Automate website and API docs updates when a release is published, #290, #289
-net-1511	pull	bug	take	2026-12-24	0389a9fe	#1409: resolve symbolic links in the real path of the lock file	Resolve symbolic links in FileSupport.GetCanonicalPath() and remove its cache, see #1409
+net-1511	pull	bug	have	2026-12-24	0389a9fe	see net-1409	Resolve symbolic links in FileSupport.GetCanonicalPath() and remove its cache, see #1409
 net-1514	issue	speed	wait	2026-12-24	0 comments	writing files with RandomAccess.Write; measure how much of indexing it is first	Investigate write-side performance improvement opportunities
 net-1528	issue	other	no	2026-12-24	0 comments	giving repairs back to Java; a question for the maintainers, not a change	Review opportunities to contribute our changes upstream
 net-1535	pull	feature	have	2026-12-24	c980efaf	AlbanianAnalyzer is there, from Java	Add Albanian analyzer (Lucene.Net.Analysis.Sq)
