@@ -380,12 +380,12 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
 
     protected virtual Query GetRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
-        string df = locale.DateTimeFormat.ShortDatePattern;
-        // Java reads dates leniently here, 2/30 is 3/1
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, locale);
+        df.SetLenient(true);
         DateTools.Resolution? resolution = GetDateResolution(field);
         try
         {
-            part1 = DateTools.DateToString(DateTime.ParseExact(part1, df, locale, System.Globalization.DateTimeStyles.None), resolution);
+            part1 = DateTools.DateToString(df.Parse(part1), resolution);
         }
         catch (Exception)
         {
@@ -393,7 +393,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
 
         try
         {
-            DateTime d2 = DateTime.ParseExact(part2, df, locale, System.Globalization.DateTimeStyles.None);
+            DateTime d2 = df.Parse(part2);
             if (endInclusive)
             {
                 // The user can only specify the date, not the time, so make sure

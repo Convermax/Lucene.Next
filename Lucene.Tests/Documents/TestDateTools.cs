@@ -1,5 +1,4 @@
 using Lucene.Tests.Util;
-using CultureInfo = System.Globalization.CultureInfo;
 
 namespace Lucene.Documents;
 
@@ -36,7 +35,7 @@ public class TestDateTools : LuceneTestCase
     {
         long time = DateTools.StringToTime("197001010000");
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.Default);
+        Calendar cal = new GregorianCalendar(DateTools.Gmt, Locale.Default);
         cal.Clear();
         cal.Set(1970, 0, 1, 0, 0, 0); // hour, minute, second
         cal[Calendar.Millisecond] = 0;
@@ -50,7 +49,7 @@ public class TestDateTools : LuceneTestCase
     public virtual void TestDateAndTimetoString()
     {
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.Default);
+        Calendar cal = new GregorianCalendar(DateTools.Gmt, Locale.Default);
         cal.Clear();
         cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.Millisecond] = 333;
@@ -99,7 +98,7 @@ public class TestDateTools : LuceneTestCase
     public virtual void TestRound()
     {
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.Default);
+        Calendar cal = new GregorianCalendar(DateTools.Gmt, Locale.Default);
         cal.Clear();
         cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.Millisecond] = 333;
@@ -137,18 +136,11 @@ public class TestDateTools : LuceneTestCase
     {
         // Sun, 30 Oct 2005 00:00:00 +0000 -- the last second of 2005's DST in Europe/London
         long time = 1130630400;
-        try
-        {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-GB");
-            string d1 = DateTools.DateToString((time * 1000).AsMsDateTime(), DateTools.Resolution.Minute);
-            string d2 = DateTools.DateToString(((time + 3600) * 1000).AsMsDateTime(), DateTools.Resolution.Minute);
-            AssertFalse("different times", d1.Equals(d2));
-            AssertEquals("midnight", DateTools.StringToTime(d1), time * 1000);
-            AssertEquals("later", DateTools.StringToTime(d2), (time + 3600) * 1000);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = CultureInfo.InstalledUICulture;
-        }
+        // Java makes London the default time zone for this. .NET cannot, it always takes the one of the machine
+        string d1 = DateTools.DateToString((time * 1000).AsMsDateTime(), DateTools.Resolution.Minute);
+        string d2 = DateTools.DateToString(((time + 3600) * 1000).AsMsDateTime(), DateTools.Resolution.Minute);
+        AssertFalse("different times", d1.Equals(d2));
+        AssertEquals("midnight", DateTools.StringToTime(d1), time * 1000);
+        AssertEquals("later", DateTools.StringToTime(d2), (time + 3600) * 1000);
     }
 }

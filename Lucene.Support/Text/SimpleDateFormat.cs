@@ -10,7 +10,6 @@ public class SimpleDateFormat : DateFormat
     private readonly List<PatternToken> tokens;
     private TimeZoneInfo tz = TimeZoneInfo.Local;
     private DateTime defaultCenturyStartUtc;
-    internal static readonly TimeZoneInfo Gmt = TimeZoneInfo.FindSystemTimeZoneById("GMT");
 
     private readonly record struct PatternToken(bool IsField, char FieldChar, int Length, string Literal);
 

@@ -594,9 +594,8 @@ public abstract class QueryParserTestBase : LuceneTestCase
     private string GetDate(string s, DateTools.Resolution resolution)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-
-        string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
-        return GetDate(DateTime.ParseExact(s, df, System.Globalization.CultureInfo.CurrentCulture), resolution);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, System.Globalization.CultureInfo.CurrentCulture);
+        return GetDate(df.Parse(s), resolution);
     }
 
     /// <summary>
@@ -610,15 +609,15 @@ public abstract class QueryParserTestBase : LuceneTestCase
     private string GetLocalizedDate(int year, int month, int day)
     {
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
-        Calendar calendar = new GregorianCalendar(System.Globalization.CultureInfo.CurrentCulture, Locale.Default);
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, System.Globalization.CultureInfo.CurrentCulture);
+        Calendar calendar = new GregorianCalendar(TimeZoneInfo.Local, Locale.Default);
         calendar.Clear();
         calendar.Set(year, month, day);
         calendar[Calendar.HourOfDay] = 23;
         calendar[Calendar.Minute] = 59;
         calendar[Calendar.Second] = 59;
         calendar[Calendar.Millisecond] = 999;
-        return calendar.Time.ToString(df);
+        return df.Format(calendar.Time);
     }
 
     public virtual void TestDateRange()
@@ -626,7 +625,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         string startDate = GetLocalizedDate(2002, 1, 1);
         string endDate = GetLocalizedDate(2002, 1, 4);
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        Calendar endDateExpected = new GregorianCalendar(System.Globalization.CultureInfo.CurrentCulture, Locale.Default);
+        Calendar endDateExpected = new GregorianCalendar(TimeZoneInfo.Local, Locale.Default);
         endDateExpected.Clear();
         endDateExpected.Set(2002, 1, 4, 23, 59, 59);
         endDateExpected[Calendar.Millisecond] = 999;

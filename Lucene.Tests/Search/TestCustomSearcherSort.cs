@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Lucene.Documents;
 using Lucene.Index;
@@ -211,7 +210,7 @@ public class TestCustomSearcherSort : LuceneTestCase
 
         private Random random;
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        private Support.Calendar @base = new Support.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.Default);
+        private Support.Calendar @base = new Support.GregorianCalendar(TimeZoneInfo.Local, Locale.Default);
         // Just to generate some different Lucene Date strings
         public string GetLuceneDate()
         {

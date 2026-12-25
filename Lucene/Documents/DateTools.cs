@@ -18,7 +18,8 @@ namespace Lucene.Documents;
 /// </summary>
 public class DateTools
 {
-    internal static readonly TimeZoneInfo Gmt = TimeZoneInfo.FindSystemTimeZoneById("GMT");
+    // the same as GMT, which a machine without data about time zones does not know
+    internal static readonly TimeZoneInfo Gmt = TimeZoneInfo.Utc;
     private static readonly ThreadLocal<Calendar> TlCal = new ThreadLocal<Calendar>(() => Calendar.GetInstance(Gmt, Locale.Root));
 
     // indexed by format length
