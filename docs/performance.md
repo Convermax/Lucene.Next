@@ -21,6 +21,21 @@ The Java is written for HotSpot. Translated line by line it is correct and often
 
 Leave the code that mirrors Java where it is, and put the fast path next to it with a line that says what HotSpot does there. The files have to stay comparable.
 
+## Against Java's own Lucene
+
+`speed-check` keeps its index if it is told where, and `index-check/SpeedCheck.java` measures the same searches on it by the same names. It shows where we are slower than we have to be, which no comparison with our own last version does. On a server that has the JDK and Java's sources ([testing.md](testing.md)):
+
+```
+bash tools/port/server.sh run <name> 'dotnet tools/port/index-check.cs java /out/java/jdk /out/java/src /out/index
+  dotnet build tools/port/speed-check.cs -c Release -o /out/speed/<name>'
+CPUS=<a core of its own> MEMORY=8g bash tools/port/server.sh run <name> 'cd /out/speed
+  dotnet <name>/speed-check.dll --index /out/speed/index --mmap --out net-1.tsv
+  /out/java/jdk/bin/java --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED -cp /out/index/classes:/out/index/check SpeedCheck /out/speed/index --mmap --out java-1.tsv
+  dotnet <name>/speed-check.dll compare java-1.tsv net-1.tsv'
+```
+
+The first command compiles the Java, the second measures. As always, run both in turn, twice or more, and compare all runs of each. [port/STATUS.md](port/STATUS.md) has the last result.
+
 ## What the JIT leaves undone
 
 | In the Java | What .NET does with it | Instead |

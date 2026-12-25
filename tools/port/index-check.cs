@@ -437,8 +437,8 @@ static class Both
         foreach (string old in new[] { check, byJava, byUs }) if (IODir.Exists(old)) IODir.Delete(old, true);
         IODir.CreateDirectory(check);
         if (!IODir.Exists(classes)) Compile(jdk, lucene, classes);
-        string source = Path.Combine(Path.GetDirectoryName(self)!, "index-check", "IndexCheck.java"), java = Path.Combine(jdk, "bin", "java");
-        Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-encoding", "UTF-8", "-cp", classes, "-d", check, source);
+        string sources = Path.Combine(Path.GetDirectoryName(self)!, "index-check"), java = Path.Combine(jdk, "bin", "java");
+        Run(Path.Combine(jdk, "bin", "javac"), ["-nowarn", "-encoding", "UTF-8", "-cp", classes, "-d", check, .. IODir.GetFiles(sources, "*.java")]);
         string[] Java(params string[] a) => Run(java, ["-Dtests.seed=" + Seed, "--add-modules", "jdk.incubator.vector", "--enable-native-access=ALL-UNNAMED", "-cp", classes + Path.PathSeparator + check, "IndexCheck", .. a]);
         string program = Environment.ProcessPath!; bool byDotnet = Path.GetFileNameWithoutExtension(program) == "dotnet"; // or by a starter of its own
         string[] Ours(params string[] a) => Run(program, byDotnet ? [typeof(Both).Assembly.Location, .. a] : a);

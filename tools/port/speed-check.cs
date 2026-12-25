@@ -4,12 +4,15 @@
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
 //
 // usage: dotnet build tools/port/speed-check.cs -o <folder> [-p:LucenePackage=<version>]     this checkout, or that package
-//        dotnet <folder>/speed-check.dll [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--threads 1] [--loop <seconds>] [--out <file.tsv>]
+//        dotnet <folder>/speed-check.dll [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--threads 1] [--loop <seconds>] [--out <file.tsv>] [--index <folder>]
 //        dotnet <folder>/speed-check.dll compare <before.tsv,...> <after.tsv,...>            the fastest run of each
 //
 // Run two builds in turn, three times or more, and compare all runs of each. --threads lets others search the same at the same
 // time: what they share shows as time. --loop repeats what --only names, for a profiler:
 // dotnet-trace collect -p <process> --profile dotnet-sampled-thread-time
+//
+// --index keeps the index, or takes the one that is there, and then builds it once more from what it holds. index-check/SpeedCheck.java does the
+// same on the same index with Java's own Lucene: docs/performance.md.
 
 using System.Diagnostics;
 using System.Globalization;
@@ -64,12 +67,12 @@ string Pick() => words[Math.Min(words.Length - 1, Array.BinarySearch(shares, ran
 string Text(int from, int to) => string.Join(' ', Enumerable.Range(0, random.Next(from, to)).Select(_ => Pick()));
 float[] Point() { var v = new float[Dimensions]; for (int i = 0; i < v.Length; i++) v[i] = random.NextSingle() - 0.5f; return v; }
 
-string folder = Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
+string? keep = Option("--index"); bool ready = keep != null && System.IO.Directory.Exists(keep);
+string folder = keep ?? Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
 using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new DirectoryInfo(folder)) : new NIOFSDirectory(new DirectoryInfo(folder)))
 {
     var stored = new FieldType(TextField.TypeStored); stored.StoreTermVectors = true; stored.StoreTermVectorPositions = true;
-    Build("index, first run", Math.Min(documents, 40_000));
-    Build("index", documents);
+    if (!ready) { Build("index, first run", Math.Min(documents, 40_000)); Build("index", documents); }
 
     using var reader = DirectoryReader.Open(directory);
     var searcher = new IndexSearcher(reader); searcher.QueryCache = null!;
@@ -79,6 +82,14 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     string often = words[12], often2 = words[25], medium = words[300], medium2 = words[420], rare = words[6000];
     float[][] points = [.. Enumerable.Range(0, 64).Select(_ => Point())]; int next = 0;
     string page = Text(150, 151); var analyzer = new StandardAnalyzer();
+    if (keep != null)
+    {
+        // what is asked has to be the same in every run, whoever built the index
+        string questions = keep + ".questions";
+        if (!ready) File.WriteAllLines(questions, [page, .. points.Select(point => string.Join(' ', point))]);
+        string[] asked = File.ReadAllLines(questions); page = asked[0]; points = [.. asked.Skip(1).Select(line => line.Split(' ').Select(float.Parse).ToArray())];
+    }
+
     Query Term(string word) => new TermQuery(new Term("text", word));
     Query Bool(Occur occur, params string[] parts) { var b = new BooleanQuery.Builder(); foreach (string part in parts) b.Add(Term(part), occur); return b.Build(); }
     void Search(string name, Query query, Sort? sort = null) => Measure(name, () => (sort == null ? searcher.Search(query, 20) : searcher.Search(query, 20, sort)).ScoreDocs.Length);
@@ -156,6 +167,28 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
         int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
 
+    if (keep != null) Again();
+
+    void Again()
+    {
+        var made = new Doc[documents]; Again again = new(leaf, stored);
+        for (int i = 0; i < documents; i++) made[i] = again.Document(i);
+        foreach (string name in new[] { "index again, first run", "index again" })
+        {
+            string other = keep + ".again"; using LDir copy = args.Contains("--mmap") ? new MMapDirectory(new DirectoryInfo(other)) : new NIOFSDirectory(new DirectoryInfo(other));
+            var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.Create); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
+            GC.Collect(); var clock = Stopwatch.StartNew();
+            using (var writer = new IndexWriter(copy, config))
+            {
+                foreach (Doc doc in made) writer.AddDocument(doc);
+                double adding = clock.Elapsed.TotalSeconds; writer.ForceMerge(1);
+                Report(name + ", per document", adding * 1e6 / documents, 0, 0); Report(name + ", merge", (clock.Elapsed.TotalSeconds - adding) * 1e6 / documents, 0, 0);
+            }
+
+            System.IO.Directory.Delete(other, true);
+        }
+    }
+
     void Build(string name, int count)
     {
         var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.Create); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
@@ -182,7 +215,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     }
 }
 
-System.IO.Directory.Delete(folder, true);
+if (keep == null) System.IO.Directory.Delete(folder, true);
 if (Option("--out") is { } file) File.WriteAllLines(file, results);
 
 // deterministic, pronounceable, of the length words have
@@ -217,4 +250,23 @@ void Measure(string name, Func<int> action)
     Volatile.Write(ref stop, true); others.ForEach(thread => thread.Join());
     Report(name, rounds.Min(), (double)bytes / perRound / rounds.Length, (double)reads / perRound / rounds.Length);
     if (sink == int.MinValue) Console.WriteLine();
+}
+
+// the documents of an index as they were added
+sealed class Again(LeafReader leaf, FieldType stored)
+{
+    private readonly StoredFields fields = leaf.GetStoredFields(); private readonly NumericDocValues price = leaf.GetNumericDocValues("price");
+    private readonly SortedDocValues brand = leaf.GetSortedDocValues("brand"); private readonly FloatVectorValues? vectors = leaf.GetFloatVectorValues("vector"); private KnnVectorValues.DocIndexIterator? places;
+
+    public Doc Document(int i)
+    {
+        Doc was = fields.GetDocument(i), doc = new(); price.AdvanceExact(i); brand.AdvanceExact(i);
+        doc.Add(new StringField("id", was.Get("id"), Field.Store.Yes)); doc.Add(new Field("text", was.Get("text"), stored));
+        doc.Add(new IntPoint("price", (int)price.LongValue)); doc.Add(new NumericDocValuesField("price", price.LongValue));
+        doc.Add(new SortedDocValuesField("brand", Lucene.Util.BytesRef.DeepCopyOf(brand.LookupOrd(brand.OrdValue))));
+        if (vectors == null) return doc;
+        places ??= vectors.GetIterator(); if (places.DocID < i) places.Advance(i);
+        if (places.DocID == i) doc.Add(new KnnFloatVectorField("vector", (float[])vectors.GetVectorValue(places.Index).Clone()));
+        return doc;
+    }
 }
