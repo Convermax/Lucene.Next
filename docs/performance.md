@@ -16,6 +16,8 @@ The Java is written for HotSpot. Translated line by line it is correct and often
    `kernel-speed.cs` times each vector method against its scalar twin. Run the builds in turn, twice or more. It takes the fastest of many rounds, which repeats within 3 percent. Differences below 5 percent are noise, and so is "match all", which comes out one of two ways.
 2. **Measure on Linux**, which most servers run: system calls, thread-local variables and file reads cost something else there. `bash tools/port/server.sh speed <old> <new> 3` does it on a server, with both builds in turn on a core of their own, and repeats every run that somebody else on the server disturbed ([workspace.md](workspace.md)). Measure with `--threads 8` too. What threads share costs nothing with one and everything with eight.
 3. **Profile before you change anything.** `tools/port/profile.sh` names the methods. The guess is wrong about every second time. Look at the second list too, which names those that allocate: the time for that is hidden in libc and the runtime, and in a small search it is 40 percent. Profile merging as well as searching and adding documents: a checksum made byte by byte took a tenth of every merge, and no other profile showed it.
+
+   When everything is inlined and still slow, count: `perf stat -e cycles:u,instructions:u,branch-misses:u -p <process>`, divided by the matches. At four instructions a cycle the processor does not wait, and only fewer instructions help: a match with its score took 135 of them, and now takes 85. The number of instructions stays the same when others use the machine, the time does not. In a container `perf` needs the package `linux-perf` and `docker run --cap-add PERFMON --security-opt seccomp=unconfined`.
 4. **Change one thing, measure again**, and keep it only if the numbers say so. For a program, measure against what runs in production too, not only against your last version.
 5. **Prove that the results are the same**: the gate, the tests of what you touched, on both systems.
 
@@ -41,8 +43,12 @@ The first command compiles the Java, the second measures. As always, run both in
 | In the Java | What .NET does with it | Instead |
 | --- | --- | --- |
 | A loop with the comment "auto-vectorizes", or a class in `src/java25/.../vectorization` | One element at a time, always | `Vector<T>`, with a plain loop for the rest. See `SimdVectorUtilSupport`, `BM25Similarity` |
-| Small reads in a loop: `readByte` for each token, norm or value | A call for each. A method with `try`/`catch` is never inlined, nor is one behind an interface that several classes implement | Fetch what comes next too, and read from memory: `Lucene90NormsProducer`, `LZ4.Decompress` from a span, `MemorySegment.Decode` |
+| Small reads in a loop: `readByte` for each token, norm or value | A call for each. A method with `try`/`catch` is never inlined, nor is one behind an interface that several classes implement | Fetch what comes next too, and read from memory: `NormsAhead`, `IndexedDISI`, `LZ4.Decompress` from a span, `MemorySegment.Decode`. How much is better not decided each time: what the processor cannot foresee costs more than some bytes too many |
 | `LongValues.get` for each doc value | Two virtual calls and a protected read for each: four to six times the time of Java | Fetch 64 values at once as soon as several lie close together. From one in ten on that pays: `DirectBlock` |
+| `score()` for each match, which asks the postings, the norms and the similarity | At best a guard before each inlined call, registers saved for the calls that are left, every field read again: 75 instructions | Ask the usual classes by their sealed types, look up what is computed again and again, and call last whatever is rare, because a method that calls nothing else saves no registers: `TermScorer`, `NormsAhead` |
+| A small method with a loop in it, like `nextSetBit` | Never inlined | What mostly happens before the loop: `FixedBitSet.NextSetBit`, `IndexedDISI.AdvanceExact` |
+| A heap of objects, moved and compared for each document | Each move of a reference calls the garbage collector's write barrier and checks the type | Numbers: document and place in one `long`. And leave the heap alone as long as its top stays the top: `DisiPriorityQueueN`, `DisjunctionDISIApproximation` |
+| A call at which every search has another class: a collector, a comparator, the values of a field | Guesses the class once, by what the process did first, and looks for any other at every document. Each further class at the same call makes it slower for all of them | One class outside, and behind it a method with a struct as its type parameter, which is compiled for each one: `TopFieldCollector`. Measure late in a process that has done other searches before, not only alone |
 | `assert` on every step | Runs always, unless it hangs on a switch the JIT can drop | `if (Asserts.Enabled && ...)`; see [java-to-csharp.md](java-to-csharp.md) |
 | `MemorySegment.get` | `MemoryMappedViewAccessor` counts a reference on the shared handle for each value. With four threads that is seventy times slower | Pointers behind `MemorySegment`, whose arena waits for the readers |
 | A `record` made for each value or vector | Puts it on the heap. HotSpot dissolves it | `readonly record struct`: `QuantizationResult` was 1.6 MB of garbage for one search of 50,000 vectors |
@@ -51,6 +57,12 @@ The first command compiles the Java, the second measures. As always, run both in
 | A stand-in for something the JVM knows by itself, such as `VarHandle` | What we wrote. This one put every number it read on the heap as an `object`: a price range took 85 µs instead of 50 | Types instead of `Type` and `object`: `VarHandle<int>` |
 | `CRC32`, `String.getBytes`, `new String(bytes, UTF_8)`, `Arrays.sort` of numbers, which HotSpot and the JDK do many bytes at a time | What our stand-in does: a table looked up for each byte, an array copied before and cleared afterwards, a comparer called for each pair | .NET's own: `System.IO.Hashing.Crc32` (fifty times faster), `Encoding.UTF8` on spans, `TextUtils.PlainText`, `Array.Sort` |
 | `Integer.bitCount`, `Long.reverseBytes`, `Math.fma` | What our stand-in does. Some were loops and arrays | `BitOperations`, `BinaryPrimitives`: look into the stand-in when a profile shows it |
+
+Tried for the walk over matches, measured and dropped:
+
+- **Scoring a stretch of the postings at once**, for whoever asks for the scores one by one. Where all are wanted it is no faster than a short way to each, and in a conjunction a quarter slower.
+- **Turning a block of postings that is a bit set into an array** before walking it. The next bit costs less than its share of that.
+- **Finding the first of several clauses with vectors** instead of a heap. The processor cannot load eight numbers at once right after one of them was written, and waits every time.
 
 [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet/blob/main/SKILL.md), by one of the JIT's authors, explains how to write such code.
 

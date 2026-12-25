@@ -6,7 +6,7 @@ Updated 2026-12-25.
 | --- | --- |
 | Mirrors Java at | `02ea8d1dd88` of `branch_11x`, 2026-12-22 (before 11.0), with 22 changes ahead of it |
 | Runs on | `net11.0` |
-| Tests, on Linux | 13,043 of 13,511 pass, 468 are skipped; at night 3,520 more pass and none fails. One fails now and then, for which .NET is to blame |
+| Tests, on Linux | 13,055 of 13,522 pass, 467 are skipped; at night 3,521 more pass and none fails. One fails now and then, for which .NET is to blame |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
 | Against Java's own Lucene | Each reads the index of the other: same terms, values and hits, 477 checksums ([../testing.md](../testing.md)) |
 | Published | `Lucene.Next` 11.0.0-beta.1, on 2026-12-24. The next one is beta.2, and everything for it is on `main` |
@@ -22,11 +22,11 @@ Whole modules that are not ported: [README.md](README.md), "Not ported".
 
 ## Tests
 
-60 s per test, with `run-tests.mjs`, on 2026-12-25 on Linux, at `5a430952d`.
+60 s per test, with `run-tests.mjs`, on 2026-12-25 on Linux, with "Decode the documents of a range with vectors".
 
 | Project | Tests | Pass | Skipped |
 | --- | --- | --- | --- |
-| `Lucene.Tests` | 9,044 | 8,734 | 310 |
+| `Lucene.Tests` | 9,055 | 8,746 | 309 |
 | `Lucene.Tests.Analysis` | 1,975 | 1,933 | 42 |
 | `Lucene.Tests.Codecs` | 703 | 625 | 78 |
 | `Lucene.Tests.TestFramework` | 554 | 529 | 25 |
@@ -38,7 +38,7 @@ One test fails in every second or third run, and will: `TestIndexWriter.TestThre
 
 Of the skipped tests 302 run only at night and 26 are Java's monsters. 25 need the Thai dictionary of the JDK. The rest Java skips too: [../testing.md](../testing.md), "What is skipped". Tests that start a JVM are left out of the build; `writer-check startup` does what one of them is for.
 
-The nightly tests ran to their end for the first time on 2026-12-25, at `0f78e6c0d` on Linux and one commit earlier on Windows: 137 classes, 3,520 tests passed, none failed. The day before, 20 classes had run out of time. Tests share a `Random` between threads, and .NET's does not stand that: it ends up saying 0 for ever, and what should be slow "one time in 200" was slow always.
+The nightly tests ran to their end for the first time on 2026-12-25, at `0f78e6c0d` on Linux and one commit earlier on Windows: 137 classes, 3,520 tests passed, none failed. The day before, 20 classes had run out of time. Tests share a `Random` between threads, and .NET's does not stand that: it ends up saying 0 for ever, and what should be slow "one time in 200" was slow always. They ran once more on Linux after the walk over matches was gone through: 3,521 passed, none failed.
 
 Java's monsters, first run on 2026-12-25: 17 of 26 pass, among them stored fields of more than 4 GB and two billion positions, values and bytes of postings. `TestLucene90LiveDocsFormat.TestOverflow` and `Test2BDocs` fail through two faults of Java's own, which Java's code shows too ([README.md](README.md), "Faults elsewhere"). The other seven take hours and have not been through yet.
 
@@ -71,26 +71,51 @@ Vectors of bytes and of four bits, which the table leaves out, are compared 8 to
 
 ### Against Java's own Lucene
 
-On 2026-12-25, both on the same index of 200,000 made-up products, with `MMapDirectory`, on one core of a Linux server, the best of three runs. Java 25 with its vector module, .NET 11. Microseconds per operation:
+On 2026-12-25, both on the same index of 200,000 made-up products, with `MMapDirectory`, on one core of a Linux server, each the best of three runs that nobody disturbed. Java 25 with its vector module, .NET 11. "Before" is the state before the walk over matches was gone through, that is before "Look for the next bit in the same word first". Microseconds per operation:
 
-| | Java | Here | |
-| --- | --- | --- | --- |
-| Indexing a product with term vectors | 37 | 35 | 0.95 |
-| Merging, per product | 3.4 | 2.4 | 0.70 |
-| Twenty stored documents | 240 | 133 | 0.56 |
-| Words that start with a text | 548 | 523 | 0.95 |
-| A frequent word | 49 | 61 | 1.24 |
-| Three words, all required | 44 | 60 | 1.36 |
-| Five words, any of them | 100 | 144 | 1.43 |
-| A phrase | 387 | 474 | 1.23 |
-| The twenty nearest vectors | 20 | 21 | 1.08 |
-| Every value of a field | 156 | 217 | 1.39 |
-| A frequent word and a price range | 223 | 382 | 1.71 |
-| A frequent word, sorted by a text | 241 | 424 | 1.76 |
-| Every match of a frequent word with its score, one by one | 199 | 350 | 1.76 |
-| A range without an index on it | 51 | 136 | 2.65 |
+| | Java | Before | Here | Here to Java |
+| --- | --- | --- | --- | --- |
+| Indexing a product with term vectors | 39 | 38 | 38 | 0.99 |
+| Merging, per product | 4.0 | 2.5 | 2.5 | 0.61 |
+| Twenty stored documents | 228 | 140 | 140 | 0.62 |
+| Words that start with a text | 458 | 534 | 532 | 1.16 |
+| A frequent word | 50 | 63 | 56 | 1.13 |
+| Three words, all required | 44 | 62 | 57 | 1.29 |
+| Five words, any of them | 102 | 148 | 141 | 1.38 |
+| A phrase | 398 | 484 | 458 | 1.15 |
+| The twenty nearest vectors | 20 | 21 | 22 | 1.10 |
+| Every value of a field | 159 | 222 | 213 | 1.34 |
+| A frequent word and a price range | 284 | 390 | 308 | 1.08 |
+| A frequent word, sorted by a text | 244 | 425 | 278 | 1.14 |
+| A frequent word, sorted by a number | 59 | 83 | 82 | 1.40 |
+| A range without an index on it | 51 | 134 | 128 | 2.51 |
 
-Before this comparison the last one took 262 µs, every value of a field 698 and the nearest vectors 36. Since then values are read by the block (`DirectBlock`), and vectors are compared where they are in the mapped file. What is left is the price of virtual calls that HotSpot sees through and .NET does not.
+| Each match with its score, one by one | Java | Before | Here | Here to Java |
+| --- | --- | --- | --- | --- |
+| A frequent word | 197 | 352 | 207 | 1.05 |
+| Two words, both required | 196 | 306 | 250 | 1.28 |
+| Five words, any of them | 1,307 | 1,779 | 1,269 | 0.97 |
+| A phrase | 414 | 466 | 438 | 1.06 |
+| Words that start with a text | 4,517 | 5,224 | 4,274 | 0.95 |
+| The same with `ConstantScoreRewrite` | 1,152 | 1,156 | 1,035 | 0.90 |
+| All products, with a word as the filter | 209 | 182 | 162 | 0.77 |
+
+Before the first comparison the range without an index took 262 µs, every value of a field 698 and the nearest vectors 36. Then values came to be read by the block (`DirectBlock`), and vectors to be compared where they are in the mapped file. After it came the walk over matches: the score of a word, the norms, the heap of a disjunction, the collector of a sorted search. [../performance.md](../performance.md), "What the JIT leaves undone", says how.
+
+**Alone or after others.** The tables show each search in a process that has done those above it before, as a server has. .NET decides once what it expects behind a call, by what came first, and HotSpot decides anew when it was wrong. In a process that does nothing else both are faster:
+
+| Alone | Java | Before | Here | Here to Java |
+| --- | --- | --- | --- | --- |
+| A frequent word and a price range | 203 | 330 | 229 | 1.13 |
+| A frequent word, sorted by a text | 238 | 306 | 268 | 1.13 |
+| A frequent word, one by one | 199 | 309 | 204 | 1.03 |
+| Two words, both required, one by one | 177 | 229 | 203 | 1.15 |
+
+This also moves what nobody touched. Reading a term vector after all these searches takes 14.5 µs instead of 13.5, and alone 13, as before.
+
+**With `NIOFSDirectory`** the same searches gained as much: a frequent word one by one 438 to 296, five words 2,208 to 1,676, a word and a price range 545 to 468, one sorted by a text 586 to 450.
+
+**Where only some documents have the field**, as when a product and its variants are documents of their own, a match with its score takes half the time it took: 5.9 ns instead of 12.9 with a third of the documents in a row, 7.7 instead of 13.1 with four in five of them here and there.
 
 ### Vectors, against usearch
 

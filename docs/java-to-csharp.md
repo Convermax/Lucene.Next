@@ -160,6 +160,7 @@ Known to do less, and accepted:
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
 - `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six.
 - What is `final` in Java is not `sealed` here, so `TokenStream` does not check that token streams are final, and `TestAssertions` leaves that part out.
+- `DisiPriorityQueueN` has numbers in its heap, the document of each clause and its place, where Java has the clauses. So only the first clause may move on while it is in the heap, any other has to be added anew. Java's callers keep to that.
 - `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
 - `ByteSlicePool` and `ByteSliceReader` are public, and `FST.Arc.Output` can be set, for programs that write an index of their own or walk over an FST themselves.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
