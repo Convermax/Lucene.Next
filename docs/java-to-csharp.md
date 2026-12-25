@@ -163,8 +163,7 @@ Known to do less, and accepted:
 - `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
 - `ByteSlicePool` and `ByteSliceReader` are public, and `FST.Arc.Output` can be set, for programs that write an index of their own or walk over an FST themselves.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
-
-Not done yet: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.
+- `MemorySegmentIndexInput.BuildSlice` says "Already closed" when another thread closes the file at that very moment. Java lets a `NullPointerException` out. A search for vectors takes a slice for every query, so `writer-check vectors` met it.
 
 ## Lucene.Net as a reference
 

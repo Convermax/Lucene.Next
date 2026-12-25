@@ -831,8 +831,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             // we always allocate one more slice, the last one may be a 0 byte one after truncating with
             // asSlice():
             slices = ArrayUtil.CopyOfSubArray(segments, startIndex, endIndex + 1);
-            // set the last segment's limit for the sliced view.
-            slices[slices.Length - 1] = slices[slices.Length - 1].AsSlice(0L, sliceEnd & chunkSizeMask);
+            // set the last segment's limit for the sliced view. There is none if another thread has closed the file since EnsureOpen()
+            slices[slices.Length - 1] = (slices[slices.Length - 1] ?? throw AlreadyClosed(null)).AsSlice(0L, sliceEnd & chunkSizeMask);
             offset = offset & chunkSizeMask;
         }
 

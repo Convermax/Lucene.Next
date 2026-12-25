@@ -487,8 +487,8 @@ class Errors : ConcurrentDictionary<string, int>
         catch (Exception e)
         {
             while (e.InnerException != null) e = e.InnerException;
-            string message = $"{e.GetType().Name}: {e.Message.Split('\n')[0]}";
-            AddOrUpdate(message[..Math.Min(150, message.Length)], 1, (_, n) => n + 1);
+            string message = $"{e.GetType().Name}: {e.Message.Split('\n')[0]}", place = e.StackTrace?.Split('\n')[0].Trim() ?? "";
+            AddOrUpdate($"{message[..Math.Min(150, message.Length)]} {place}", 1, (_, n) => n + 1);
             onError?.Invoke();
         }
     }
