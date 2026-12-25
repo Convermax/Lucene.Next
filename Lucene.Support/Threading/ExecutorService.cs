@@ -7,9 +7,25 @@ public abstract class ExecutorService : Executor, IDisposable
     public abstract bool AwaitTermination(long v, TimeUnit unit);
     public abstract void Dispose();
 
-    public IEnumerable<CompletableFuture<T>> InvokeAll<T>(IList<Func<T>> tasks)
+    /// <summary>
+    /// Runs the tasks and returns when each has ended, one way or the other.
+    /// </summary>
+    public IList<IFuture<T>> InvokeAll<T>(IList<Func<T>> tasks)
     {
-        throw new NotImplementedException();
+        List<IFuture<T>> futures = [.. tasks.Select(task => Submit(task))];
+        foreach (IFuture<T> future in futures)
+        {
+            try
+            {
+                future.Get();
+            }
+            catch (Exception e) when (e is ExecutionException or OperationCanceledException)
+            {
+                // whoever asks this future hears of it
+            }
+        }
+
+        return futures;
     }
 
     public virtual void Shutdown()

@@ -258,7 +258,7 @@ public class TestVectorScorer : LuceneTestCase
                     var results = executor.InvokeAll(tasks);
                     executor.Shutdown();
                     AssertTrue(executor.AwaitTermination(30, TimeUnit.Seconds));
-                    AssertEquals(results.Stream().Filter(v => v.IsDone).Count(), 0L);
+                    AssertEquals(results.Stream().Filter(v => !v.IsDone).Count(), 0L);
                     foreach (var res in results)
                     {
                         AssertTrue("Unexpected exception" + res.Get(), res.Get().IsEmpty());
