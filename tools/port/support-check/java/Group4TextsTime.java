@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.text.BreakIterator;
+import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
@@ -358,6 +359,141 @@ final class Group4TextsTime {
         }
         out.digestLine("nf.format");
 
+        Locale de = Locale.GERMAN;
+        Locale[] nfLocales = { root, us, de };
+        String[] allPatterns = {
+            "000000", "0000000000000000000", "00000000000000000000",
+            "000000000", "000", "0.00", "0.000000", "0.000000000",
+            "#,##0.##", "0.###", "###,###.###", "#,###.00",
+        };
+        long[] fmtLongs = { 0L, 1L, -1L, 42L, 1234567L, Long.MAX_VALUE, Long.MIN_VALUE };
+        double[] fmtDbls = { 0.0, -0.0, 0.5, 1.5, 2.5, 3.5, -2.5, 1.235, 1234.5678, 1.005, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY };
+        for (Locale loc : nfLocales) {
+            DecimalFormatSymbols sym = DecimalFormatSymbols.getInstance(loc);
+            for (String pat : allPatterns) {
+                NumberFormat df = new DecimalFormat(pat, sym);
+                for (long lv : fmtLongs) {
+                    out.mix(df.format(lv));
+                    out.count();
+                }
+                for (double dv : fmtDbls) {
+                    out.mix(df.format(dv));
+                    out.count();
+                }
+            }
+        }
+        out.digestLine("df.allPatterns");
+
+        for (Locale loc : nfLocales) {
+            for (NumberFormat nf : new NumberFormat[] { NumberFormat.getInstance(loc), NumberFormat.getNumberInstance(loc), NumberFormat.getIntegerInstance(loc) }) {
+                for (long lv : fmtLongs) {
+                    out.mix(nf.format(lv));
+                    out.count();
+                }
+                for (double dv : fmtDbls) {
+                    out.mix(nf.format(dv));
+                    out.count();
+                }
+            }
+        }
+        out.digestLine("nf.allLocales");
+
+        String[] specialTexts = {
+            "12abc", " 12", "12 ", "\t12", "1.9", "1,9",
+            "1e3", "1E3", "1E-3", "1E+3", "1E", "1E-", "1E+", "1E0", "1E00", "1E999", "1E-999",
+            "-0", "-0.0", "+0", "0", "-0abc", ".5", "5.", "-.5", "-5.",
+            ".", ",", "-", "+", "", " ", "abc",
+            "NaN", "NaNx", "\u221E", "-\u221E", "\u221Ex", "Infinity", "-Infinity",
+            "9223372036854775807", "9223372036854775808", "-9223372036854775808", "-9223372036854775809",
+            "9999999999999999999", "1,234.56", "1.234,56", "1,2,3", "1,,2", "1,234", "1,23", "1234,", ",123",
+            "000123", "-000123", "00000000000000000042", "-00000000000000000042",
+            "1.2.3", "--1", "++1", "+-1", "-+1", "12345678901234567890123",
+            "1.000", "-1.000", "0.0", "1.5E2", "1.5E-2", "1.5e2",
+            "12.34,56", "12,34.56", "1,234E2", "1,234.5E2", "-1,234.56abc",
+            "+12", "12+3", "12-3", "0E0", "-0E0", "1E-0", "1E+0", "000", "-000",
+            "9223372036854775806.9", "9223372036854775807.0", "-9223372036854775808.0", "9223372036854775807.5",
+            "18446744073709551615", "1.7976931348623157E308", "1.7976931348623157E309", "4.9E-324",
+            "0.000000000000000000001", "1.234567890123456789",
+            "-NaN", ",-1", ",.5", "1,.5", "1.,5", "1.E2", ".E2", "0E-999", "-0E-999", "-1E-999",
+        };
+        String[] parseLabels = {
+            "inst.root", "num.root", "int.root",
+            "inst.us", "num.us", "int.us",
+            "inst.de", "num.de", "int.de",
+            "df.000000", "df.0.00", "df.grp", "df.us", "df.de",
+        };
+        NumberFormat[] parseTargets = {
+            NumberFormat.getInstance(root),
+            NumberFormat.getNumberInstance(root),
+            NumberFormat.getIntegerInstance(root),
+            NumberFormat.getInstance(us),
+            NumberFormat.getNumberInstance(us),
+            NumberFormat.getIntegerInstance(us),
+            NumberFormat.getInstance(de),
+            NumberFormat.getNumberInstance(de),
+            NumberFormat.getIntegerInstance(de),
+            new DecimalFormat("000000", rootSym),
+            new DecimalFormat("0.00", rootSym),
+            new DecimalFormat("###,###.###", rootSym),
+            new DecimalFormat("#,###.00", DecimalFormatSymbols.getInstance(us)),
+            new DecimalFormat("#,###.00", DecimalFormatSymbols.getInstance(de)),
+        };
+        CheckOut.Formatter<Number> fmtParsed = n -> {
+            if (n instanceof Long l) return "L:" + Long.toString(l);
+            if (n instanceof Integer i) return "L:" + Long.toString(i.longValue());
+            if (n instanceof Double d) return "D:" + String.format("%016x", Double.isNaN(d) ? 0x7FF8000000000000L : Double.doubleToRawLongBits(d));
+            if (n instanceof BigDecimal bd) return "BD:" + bd.toString();
+            if (n instanceof BigInteger bi) return "BD:" + bi.toString();
+            return n.getClass().getSimpleName() + ":" + n.toString();
+        };
+        for (int t = 0; t < parseTargets.length; t++) {
+            NumberFormat nf = parseTargets[t];
+            for (String text : specialTexts) {
+                out.mix(out.catchVal(() -> nf.parse(text), fmtParsed));
+            }
+            out.digestLine("parse." + parseLabels[t]);
+        }
+
+        String[] keySpecial = { "12abc", " 12", "1.9", "1e3", "1E3", "-0", "-0.0", "1,234.56", "1.234,56", "9223372036854775807", "9223372036854775808", "-9223372036854775808", "NaN", "\u221E", "-\u221E" };
+        for (int t : new int[] { 0, 2, 3, 5, 6, 8 }) {
+            NumberFormat nf = parseTargets[t];
+            String label = parseLabels[t];
+            for (String text : keySpecial) {
+                out.line("sp." + label + "." + text, out.catchVal(() -> nf.parse(text), fmtParsed));
+            }
+        }
+
+        DecimalFormat dfBd1 = new DecimalFormat("00000000000000000000", rootSym);
+        dfBd1.setParseBigDecimal(true);
+        DecimalFormat dfBd2 = new DecimalFormat("#,##0.##", rootSym);
+        dfBd2.setParseBigDecimal(true);
+        for (String text : new String[] { "0", "-0", "-0.0", "12abc", " 12", "1.90", "1e3", "12345678901234567890123", "1,234.56", "1E-3", "NaN", "\u221E" }) {
+            out.line("bd1." + text, out.catchVal(() -> dfBd1.parse(text), fmtParsed));
+            out.line("bd2." + text, out.catchVal(() -> dfBd2.parse(text), fmtParsed));
+        }
+        out.line("bd1.1E3.exact", out.catchVal(() -> ((BigDecimal)dfBd1.parse("1E3")).toBigIntegerExact(), BigInteger::toString));
+        out.line("bd2.1E3.exact", out.catchVal(() -> ((BigDecimal)dfBd2.parse("1E3")).toBigIntegerExact(), BigInteger::toString));
+
+        Rng nfRng = new Rng(0x4141_0020L);
+        String alphabet = "0123456789.,+-Ee ab";
+        String[] randTexts = new String[1000];
+        for (int i = 0; i < randTexts.length; i++) {
+            int len = nfRng.nextInt(13);
+            char[] chars = new char[len];
+            for (int j = 0; j < len; j++) {
+                chars[j] = alphabet.charAt(nfRng.nextInt(alphabet.length()));
+            }
+            randTexts[i] = new String(chars);
+        }
+        for (int t : new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }) {
+            NumberFormat nf = parseTargets[t];
+            String label = parseLabels[t];
+            for (String text : randTexts) {
+                out.mix(out.catchVal(() -> nf.parse(text), fmtParsed));
+            }
+            out.digestLine("rand." + label);
+        }
+
         out.endSection("DecimalNumberFormat");
     }
 
@@ -425,6 +561,116 @@ final class Group4TextsTime {
             out.count();
         }
         out.digestLine("dateTimeUtils");
+
+        Locale[] dfLocales = { Locale.ROOT, Locale.US };
+        String[] dfLocaleNames = { "root", "us" };
+        int[] dfStyles = { DateFormat.FULL, DateFormat.LONG, DateFormat.MEDIUM, DateFormat.SHORT };
+        long[] sampleTimes = { 1700000000000L, 1075846136333L, 946684800000L, 0L, 1577836800000L };
+        Rng dfRng = new Rng(0x4141_0021L);
+        long[] randTimes = new long[100];
+        for (int i = 0; i < randTimes.length; i++) {
+            randTimes[i] = Math.abs(dfRng.nextLong() % maxMs);
+        }
+
+        for (int li = 0; li < dfLocales.length; li++) {
+            for (int style : dfStyles) {
+                DateFormat df = DateFormat.getDateInstance(style, dfLocales[li]);
+                df.setTimeZone(gmt);
+                for (long t : sampleTimes) {
+                    Date dt = new Date(t);
+                    String formatted = df.format(dt);
+                    out.line("df." + dfLocaleNames[li] + "." + style + "." + t, formatted);
+                    out.mix(out.catchVal(() -> df.parse(formatted), d -> Long.toString(d.getTime())));
+                }
+                for (long t : randTimes) {
+                    String formatted = df.format(new Date(t));
+                    out.mix(formatted);
+                    out.mix(out.catchVal(() -> df.parse(formatted), d -> Long.toString(d.getTime())));
+                    out.count();
+                }
+            }
+        }
+        out.digestLine("df.fmtRound");
+
+        DateFormat usShort = DateFormat.getDateInstance(DateFormat.SHORT, Locale.US);
+        usShort.setTimeZone(gmt);
+        String[] usShortTexts = {
+            "1/32/24", "2/30/24", "2/30/23", "13/1/24", "0/1/24", "1/0/24", "1/-5/24", "1/366/24",
+            "1/1/24abc", " 1/1/24", "1/1/2024", "01/05/99", "12/31/00", "1/1/70", "1/1/1999", "1/1/24 12:34",
+        };
+        for (String text : usShortTexts) {
+            usShort.setLenient(true);
+            out.line("usS.L." + text, out.catchVal(() -> usShort.parse(text), d -> Long.toString(d.getTime())));
+            usShort.setLenient(false);
+            out.line("usS.S." + text, out.catchVal(() -> usShort.parse(text), d -> Long.toString(d.getTime())));
+        }
+
+        usShort.setLenient(false);
+        DateFormat usShortClone = (DateFormat)usShort.clone();
+        out.line("df.cloneLenient", out.catchVal(() -> usShortClone.parse("1/32/24"), d -> Long.toString(d.getTime())));
+        usShortClone.setLenient(true);
+        out.line("df.cloneIndep", out.catchVal(() -> usShort.parse("1/32/24"), d -> Long.toString(d.getTime())));
+
+        DateFormat usFull = DateFormat.getDateInstance(DateFormat.FULL, Locale.US);
+        usFull.setTimeZone(gmt);
+        String[] usFullTexts = {
+            "Tuesday, November 14, 2023", "Wednesday, November 14, 2023", "tuesday, november 14, 2023", "Tuesday, November 32, 2023",
+        };
+        for (String text : usFullTexts) {
+            usFull.setLenient(true);
+            out.line("usF.L." + text, out.catchVal(() -> usFull.parse(text), d -> Long.toString(d.getTime())));
+            usFull.setLenient(false);
+            out.line("usF.S." + text, out.catchVal(() -> usFull.parse(text), d -> Long.toString(d.getTime())));
+        }
+
+        DateFormat rootShort = DateFormat.getDateInstance(DateFormat.SHORT, Locale.ROOT);
+        rootShort.setTimeZone(gmt);
+        String[] rootShortTexts = {
+            " 2023-11-14", "2023- 11-14", "2023-11-14abc", "2023-13-01", "2023-02-29",
+            "2024-02-29", "2023-00-01", "2023-01-00", "2023-01-32", "2023-01--5", "07-9-17",
+        };
+        for (String text : rootShortTexts) {
+            rootShort.setLenient(true);
+            out.line("rtS.L." + text, out.catchVal(() -> rootShort.parse(text), d -> Long.toString(d.getTime())));
+            rootShort.setLenient(false);
+            out.line("rtS.S." + text, out.catchVal(() -> rootShort.parse(text), d -> Long.toString(d.getTime())));
+        }
+
+        for (int style : new int[] { DateFormat.FULL, DateFormat.LONG, DateFormat.MEDIUM }) {
+            DateFormat rf = DateFormat.getDateInstance(style, Locale.ROOT);
+            rf.setTimeZone(gmt);
+            String formatted = rf.format(d0);
+            rf.setLenient(true);
+            out.line("rt." + style + ".L", out.catchVal(() -> rf.parse(formatted), d -> Long.toString(d.getTime())));
+            rf.setLenient(false);
+            out.line("rt." + style + ".S", out.catchVal(() -> rf.parse(formatted), d -> Long.toString(d.getTime())));
+        }
+
+        for (String text : new String[] { "20040203220856333", "20040230220856333", "20040203" }) {
+            sdfMs.setLenient(true);
+            out.line("dt.L." + text, out.catchVal(() -> sdfMs.parse(text), d -> Long.toString(d.getTime())));
+            sdfMs.setLenient(false);
+            out.line("dt.S." + text, out.catchVal(() -> sdfMs.parse(text), d -> Long.toString(d.getTime())));
+        }
+
+        for (int i = 0; i < 200; i++) {
+            int y = dfRng.nextInt(100) < 50 ? 1970 + dfRng.nextInt(130) : 10 + dfRng.nextInt(90);
+            int m = dfRng.nextInt(18) - 2;
+            int day = dfRng.nextInt(39) - 3;
+            String pre = dfRng.nextInt(4) == 0 ? " " : "";
+            String suf = dfRng.nextInt(4) == 0 ? "xyz" : "";
+            String s1 = pre + m + "/" + day + "/" + y + suf;
+            String s2 = pre + y + "-" + m + "-" + day + suf;
+            usShort.setLenient(true);
+            out.mix(out.catchVal(() -> usShort.parse(s1), d -> Long.toString(d.getTime())));
+            usShort.setLenient(false);
+            out.mix(out.catchVal(() -> usShort.parse(s1), d -> Long.toString(d.getTime())));
+            rootShort.setLenient(true);
+            out.mix(out.catchVal(() -> rootShort.parse(s2), d -> Long.toString(d.getTime())));
+            rootShort.setLenient(false);
+            out.mix(out.catchVal(() -> rootShort.parse(s2), d -> Long.toString(d.getTime())));
+        }
+        out.digestLine("df.randParse");
 
         out.endSection("DateCalendar");
     }

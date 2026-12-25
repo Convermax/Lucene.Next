@@ -401,6 +401,154 @@ internal static class Group4TextsTime
         }
         @out.DigestLine("nf.format");
 
+        CultureInfo de = CultureInfo.GetCultureInfo("de");
+        CultureInfo[] nfLocales = [root, us, de];
+        string[] allPatterns =
+        [
+            "000000", "0000000000000000000", "00000000000000000000",
+            "000000000", "000", "0.00", "0.000000", "0.000000000",
+            "#,##0.##", "0.###", "###,###.###", "#,###.00",
+        ];
+        long[] fmtLongs = [0L, 1L, -1L, 42L, 1234567L, long.MaxValue, long.MinValue];
+        double[] fmtDbls = [0.0, -0.0, 0.5, 1.5, 2.5, 3.5, -2.5, 1.235, 1234.5678, 1.005, double.NaN, double.PositiveInfinity, double.NegativeInfinity];
+        foreach (CultureInfo loc in nfLocales)
+        {
+            DecimalFormatSymbols sym = DecimalFormatSymbols.GetInstance(loc);
+            foreach (string pat in allPatterns)
+            {
+                NumberFormat df = new DecimalFormat(pat, sym);
+                foreach (long lv in fmtLongs)
+                {
+                    @out.Mix(df.Format(lv));
+                    @out.Count();
+                }
+                foreach (double dv in fmtDbls)
+                {
+                    @out.Mix(df.Format(dv));
+                    @out.Count();
+                }
+            }
+        }
+        @out.DigestLine("df.allPatterns");
+
+        foreach (CultureInfo loc in nfLocales)
+        {
+            foreach (NumberFormat nf in new[] { NumberFormat.GetInstance(loc), NumberFormat.GetNumberInstance(loc), NumberFormat.GetIntegerInstance(loc) })
+            {
+                foreach (long lv in fmtLongs)
+                {
+                    @out.Mix(nf.Format(lv));
+                    @out.Count();
+                }
+                foreach (double dv in fmtDbls)
+                {
+                    @out.Mix(nf.Format(dv));
+                    @out.Count();
+                }
+            }
+        }
+        @out.DigestLine("nf.allLocales");
+
+        string[] specialTexts =
+        [
+            "12abc", " 12", "12 ", "\t12", "1.9", "1,9",
+            "1e3", "1E3", "1E-3", "1E+3", "1E", "1E-", "1E+", "1E0", "1E00", "1E999", "1E-999",
+            "-0", "-0.0", "+0", "0", "-0abc", ".5", "5.", "-.5", "-5.",
+            ".", ",", "-", "+", "", " ", "abc",
+            "NaN", "NaNx", "\u221E", "-\u221E", "\u221Ex", "Infinity", "-Infinity",
+            "9223372036854775807", "9223372036854775808", "-9223372036854775808", "-9223372036854775809",
+            "9999999999999999999", "1,234.56", "1.234,56", "1,2,3", "1,,2", "1,234", "1,23", "1234,", ",123",
+            "000123", "-000123", "00000000000000000042", "-00000000000000000042",
+            "1.2.3", "--1", "++1", "+-1", "-+1", "12345678901234567890123",
+            "1.000", "-1.000", "0.0", "1.5E2", "1.5E-2", "1.5e2",
+            "12.34,56", "12,34.56", "1,234E2", "1,234.5E2", "-1,234.56abc",
+            "+12", "12+3", "12-3", "0E0", "-0E0", "1E-0", "1E+0", "000", "-000",
+            "9223372036854775806.9", "9223372036854775807.0", "-9223372036854775808.0", "9223372036854775807.5",
+            "18446744073709551615", "1.7976931348623157E308", "1.7976931348623157E309", "4.9E-324",
+            "0.000000000000000000001", "1.234567890123456789",
+            "-NaN", ",-1", ",.5", "1,.5", "1.,5", "1.E2", ".E2", "0E-999", "-0E-999", "-1E-999",
+        ];
+        (string Label, NumberFormat Nf)[] parseTargets =
+        [
+            ("inst.root", NumberFormat.GetInstance(root)),
+            ("num.root", NumberFormat.GetNumberInstance(root)),
+            ("int.root", NumberFormat.GetIntegerInstance(root)),
+            ("inst.us", NumberFormat.GetInstance(us)),
+            ("num.us", NumberFormat.GetNumberInstance(us)),
+            ("int.us", NumberFormat.GetIntegerInstance(us)),
+            ("inst.de", NumberFormat.GetInstance(de)),
+            ("num.de", NumberFormat.GetNumberInstance(de)),
+            ("int.de", NumberFormat.GetIntegerInstance(de)),
+            ("df.000000", new DecimalFormat("000000", rootSym)),
+            ("df.0.00", new DecimalFormat("0.00", rootSym)),
+            ("df.grp", new DecimalFormat("###,###.###", rootSym)),
+            ("df.us", new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(us))),
+            ("df.de", new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(de))),
+        ];
+        static string FmtParsed(Number n)
+        {
+            Type t = n.UnderlyingType;
+            if (t == typeof(long) || t == typeof(int))
+                return "L:" + n.LongValue.ToString(CultureInfo.InvariantCulture);
+            if (t == typeof(double) || t == typeof(float))
+            {
+                double d = n.DoubleValue;
+                return "D:" + (double.IsNaN(d) ? 0x7FF8000000000000L : BitConverter.DoubleToInt64Bits(d)).ToString("x16", CultureInfo.InvariantCulture);
+            }
+            if (t == typeof(decimal) || t == typeof(BigInteger))
+                return "BD:" + ((BigDecimal)n).ToString();
+            return t.Name + ":" + n.ToString();
+        }
+        foreach (var (label, nf) in parseTargets)
+        {
+            foreach (string text in specialTexts)
+            {
+                @out.Mix(@out.CatchVal(() => nf.Parse(text), FmtParsed));
+            }
+            @out.DigestLine("parse." + label);
+        }
+
+        string[] keySpecial = ["12abc", " 12", "1.9", "1e3", "1E3", "-0", "-0.0", "1,234.56", "1.234,56", "9223372036854775807", "9223372036854775808", "-9223372036854775808", "NaN", "\u221E", "-\u221E"];
+        foreach (var (label, nf) in new[] { parseTargets[0], parseTargets[2], parseTargets[3], parseTargets[5], parseTargets[6], parseTargets[8] })
+        {
+            foreach (string text in keySpecial)
+            {
+                @out.Line($"sp.{label}.{text}", @out.CatchVal(() => nf.Parse(text), FmtParsed));
+            }
+        }
+
+        var dfBd1 = new DecimalFormat("00000000000000000000", rootSym);
+        dfBd1.SetParseBigDecimal(true);
+        var dfBd2 = new DecimalFormat("#,##0.##", rootSym);
+        dfBd2.SetParseBigDecimal(true);
+        foreach (string text in new[] { "0", "-0", "-0.0", "12abc", " 12", "1.90", "1e3", "12345678901234567890123", "1,234.56", "1E-3", "NaN", "\u221E" })
+        {
+            @out.Line($"bd1.{text}", @out.CatchVal(() => dfBd1.Parse(text), FmtParsed));
+            @out.Line($"bd2.{text}", @out.CatchVal(() => dfBd2.Parse(text), FmtParsed));
+        }
+        @out.Line("bd1.1E3.exact", @out.CatchVal(() => ((BigDecimal)dfBd1.Parse("1E3")).ToBigIntegerExact(), bi => bi.ToString(CultureInfo.InvariantCulture)));
+        @out.Line("bd2.1E3.exact", @out.CatchVal(() => ((BigDecimal)dfBd2.Parse("1E3")).ToBigIntegerExact(), bi => bi.ToString(CultureInfo.InvariantCulture)));
+
+        var nfRng = new Rng(0x4141_0020L);
+        const string alphabet = "0123456789.,+-Ee ab";
+        string[] randTexts = new string[1000];
+        for (int i = 0; i < randTexts.Length; i++)
+        {
+            int len = nfRng.NextInt(13);
+            char[] chars = new char[len];
+            for (int j = 0; j < len; j++)
+                chars[j] = alphabet[nfRng.NextInt(alphabet.Length)];
+            randTexts[i] = new string(chars);
+        }
+        foreach (var (label, nf) in new[] { parseTargets[0], parseTargets[1], parseTargets[2], parseTargets[3], parseTargets[4], parseTargets[5], parseTargets[6], parseTargets[7], parseTargets[8], parseTargets[9], parseTargets[10], parseTargets[11] })
+        {
+            foreach (string text in randTexts)
+            {
+                @out.Mix(@out.CatchVal(() => nf.Parse(text), FmtParsed));
+            }
+            @out.DigestLine("rand." + label);
+        }
+
         @out.EndSection("DecimalNumberFormat");
     }
 
@@ -469,6 +617,128 @@ internal static class Group4TextsTime
             @out.Count();
         }
         @out.DigestLine("dateTimeUtils");
+
+        CultureInfo[] dfLocales = [Locale.Root, Locale.Us];
+        string[] dfLocaleNames = ["root", "us"];
+        int[] dfStyles = [DateFormat.Full, DateFormat.Long, DateFormat.Medium, DateFormat.Short];
+        long[] sampleTimes = [1700000000000L, 1075846136333L, 946684800000L, 0L, 1577836800000L];
+        var dfRng = new Rng(0x4141_0021L);
+        long[] randTimes = new long[100];
+        for (int i = 0; i < randTimes.Length; i++)
+            randTimes[i] = Math.Abs(dfRng.NextLong() % maxMs);
+
+        for (int li = 0; li < dfLocales.Length; li++)
+        {
+            foreach (int style in dfStyles)
+            {
+                DateFormat df = DateFormat.GetDateInstance(style, dfLocales[li]);
+                df.SetTimeZone(gmt);
+                foreach (long t in sampleTimes)
+                {
+                    DateTime dt = t.AsMsDateTime();
+                    string formatted = df.Format(dt);
+                    @out.Line($"df.{dfLocaleNames[li]}.{style}.{t}", formatted);
+                    @out.Mix(@out.CatchVal(() => df.Parse(formatted), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+                }
+                foreach (long t in randTimes)
+                {
+                    string formatted = df.Format(t.AsMsDateTime());
+                    @out.Mix(formatted);
+                    @out.Mix(@out.CatchVal(() => df.Parse(formatted), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+                    @out.Count();
+                }
+            }
+        }
+        @out.DigestLine("df.fmtRound");
+
+        DateFormat usShort = DateFormat.GetDateInstance(DateFormat.Short, Locale.Us);
+        usShort.SetTimeZone(gmt);
+        string[] usShortTexts =
+        [
+            "1/32/24", "2/30/24", "2/30/23", "13/1/24", "0/1/24", "1/0/24", "1/-5/24", "1/366/24",
+            "1/1/24abc", " 1/1/24", "1/1/2024", "01/05/99", "12/31/00", "1/1/70", "1/1/1999", "1/1/24 12:34",
+        ];
+        foreach (string text in usShortTexts)
+        {
+            usShort.SetLenient(true);
+            @out.Line($"usS.L.{text}", @out.CatchVal(() => usShort.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            usShort.SetLenient(false);
+            @out.Line($"usS.S.{text}", @out.CatchVal(() => usShort.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        }
+
+        usShort.SetLenient(false);
+        DateFormat usShortClone = (DateFormat)usShort.Clone();
+        @out.Line("df.cloneLenient", @out.CatchVal(() => usShortClone.Parse("1/32/24"), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        usShortClone.SetLenient(true);
+        @out.Line("df.cloneIndep", @out.CatchVal(() => usShort.Parse("1/32/24"), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+
+        DateFormat usFull = DateFormat.GetDateInstance(DateFormat.Full, Locale.Us);
+        usFull.SetTimeZone(gmt);
+        string[] usFullTexts =
+        [
+            "Tuesday, November 14, 2023", "Wednesday, November 14, 2023", "tuesday, november 14, 2023", "Tuesday, November 32, 2023",
+        ];
+        foreach (string text in usFullTexts)
+        {
+            usFull.SetLenient(true);
+            @out.Line($"usF.L.{text}", @out.CatchVal(() => usFull.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            usFull.SetLenient(false);
+            @out.Line($"usF.S.{text}", @out.CatchVal(() => usFull.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        }
+
+        DateFormat rootShort = DateFormat.GetDateInstance(DateFormat.Short, Locale.Root);
+        rootShort.SetTimeZone(gmt);
+        string[] rootShortTexts =
+        [
+            " 2023-11-14", "2023- 11-14", "2023-11-14abc", "2023-13-01", "2023-02-29",
+            "2024-02-29", "2023-00-01", "2023-01-00", "2023-01-32", "2023-01--5", "07-9-17",
+        ];
+        foreach (string text in rootShortTexts)
+        {
+            rootShort.SetLenient(true);
+            @out.Line($"rtS.L.{text}", @out.CatchVal(() => rootShort.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            rootShort.SetLenient(false);
+            @out.Line($"rtS.S.{text}", @out.CatchVal(() => rootShort.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        }
+
+        foreach (int style in new[] { DateFormat.Full, DateFormat.Long, DateFormat.Medium })
+        {
+            DateFormat rf = DateFormat.GetDateInstance(style, Locale.Root);
+            rf.SetTimeZone(gmt);
+            string formatted = rf.Format(d0);
+            rf.SetLenient(true);
+            @out.Line($"rt.{style}.L", @out.CatchVal(() => rf.Parse(formatted), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            rf.SetLenient(false);
+            @out.Line($"rt.{style}.S", @out.CatchVal(() => rf.Parse(formatted), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        }
+
+        foreach (string text in new[] { "20040203220856333", "20040230220856333", "20040203" })
+        {
+            sdfMs.SetLenient(true);
+            @out.Line($"dt.L.{text}", @out.CatchVal(() => sdfMs.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            sdfMs.SetLenient(false);
+            @out.Line($"dt.S.{text}", @out.CatchVal(() => sdfMs.Parse(text), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        }
+
+        for (int i = 0; i < 200; i++)
+        {
+            int y = dfRng.NextInt(100) < 50 ? 1970 + dfRng.NextInt(130) : 10 + dfRng.NextInt(90);
+            int m = dfRng.NextInt(18) - 2;
+            int day = dfRng.NextInt(39) - 3;
+            string pre = dfRng.NextInt(4) == 0 ? " " : "";
+            string suf = dfRng.NextInt(4) == 0 ? "xyz" : "";
+            string s1 = pre + m + "/" + day + "/" + y + suf;
+            string s2 = pre + y + "-" + m + "-" + day + suf;
+            usShort.SetLenient(true);
+            @out.Mix(@out.CatchVal(() => usShort.Parse(s1), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            usShort.SetLenient(false);
+            @out.Mix(@out.CatchVal(() => usShort.Parse(s1), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            rootShort.SetLenient(true);
+            @out.Mix(@out.CatchVal(() => rootShort.Parse(s2), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+            rootShort.SetLenient(false);
+            @out.Mix(@out.CatchVal(() => rootShort.Parse(s2), d => d.GetTime().ToString(CultureInfo.InvariantCulture)));
+        }
+        @out.DigestLine("df.randParse");
 
         @out.EndSection("DateCalendar");
     }

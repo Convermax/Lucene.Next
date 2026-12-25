@@ -51,44 +51,14 @@ public class NumberFormat
     /// </summary>
     public virtual string Format(Number value)
     {
-        return integerOnly ? DecimalFormat.Format(value, "#,##0", 0, EffectiveCulture) : DecimalFormat.Format(value, "#,##0.###", 3, EffectiveCulture);
+        return integerOnly
+            ? DecimalFormat.Format(value, "#,##0", 0, EffectiveCulture)
+            : DecimalFormat.Format(value, "#,##0.###", 3, EffectiveCulture);
     }
 
     public virtual Number Parse(string source)
     {
-        if (string.IsNullOrWhiteSpace(source))
-        {
-            throw new ParseException(source ?? "", 0);
-        }
-
-        string text = source.Trim();
-        CultureInfo provider = EffectiveCulture;
-        if (integerOnly)
-        {
-            if (long.TryParse(text, NumberStyles.Integer | NumberStyles.AllowThousands, provider, out long l))
-            {
-                return l;
-            }
-
-            if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, provider, out double d) && double.IsFinite(d))
-            {
-                return (long)d;
-            }
-
-            throw new ParseException(source, 0);
-        }
-
-        if (long.TryParse(text, NumberStyles.Integer | NumberStyles.AllowThousands, provider, out long longVal))
-        {
-            return longVal;
-        }
-
-        if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, provider, out double doubleVal))
-        {
-            return doubleVal;
-        }
-
-        throw new ParseException(source, 0);
+        return DecimalFormat.ParseCore(source, EffectiveCulture, groupingUsed: true, parseIntegerOnly: integerOnly, parseBigDecimal: false);
     }
 
     public override bool Equals(object? obj)

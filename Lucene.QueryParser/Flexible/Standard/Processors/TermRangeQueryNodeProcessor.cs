@@ -74,7 +74,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
             try
             {
                 DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, locale);
-                // Lucene.Support.DateFormat has no SetLenient; SimpleDateFormat uses strict ParseExact.
+                df.SetLenient(true);
                 if (part1.Length > 0)
                 {
                     DateTime d1 = df.Parse(part1);
