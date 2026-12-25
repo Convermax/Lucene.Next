@@ -33,6 +33,7 @@ The alphas came from a line before it, which mirrored Java 10.0. Nobody maintain
 - Keep the file, the member order and the names of the Java. No restructuring: the two must stay comparable, file by file.
 - Run `dotnet tools/port/tidy.cs <file>...` on the C# you changed: it takes out the using lines nobody needs and puts white space in order.
 - An index that the last published package wrote must stay readable. We have no `backward-codecs`, so when Java changes the format, every program has to build its indexes anew: say so before you port it.
+- What a program notices goes into [CHANGELOG.md](CHANGELOG.md), in the same commit.
 - Say what a run showed, not what it should show. Name the build that was tested.
 - Commit locally as needed. Push and publish only when a maintainer asks.
 - A build prints no warning. Repair the code, or decide about the rule in `.editorconfig`: [docs/fixing-bugs.md](docs/fixing-bugs.md).

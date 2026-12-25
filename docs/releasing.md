@@ -26,7 +26,7 @@ FEED=C:/temp/lucene-feed
 V=11.0.0-beta.2
 ```
 
-**1. Be ready.** Everything for the release is committed, and the gate and the seven test projects pass on Windows and Linux ([testing.md](testing.md)).
+**1. Be ready.** Everything for the release is committed, [CHANGELOG.md](../CHANGELOG.md) has the version with today's date, and the gate and the seven test projects pass on Windows and Linux ([testing.md](testing.md)).
 
 **2. Make the package.**
 
@@ -58,6 +58,14 @@ Let the program refer to `$V.local1`, build it with `-p:RestoreAdditionalProject
 ```
 git push origin main
 gh workflow run nuget-publish.yml --repo Convermax/Lucene.Next --ref main -f version=$V
+```
+
+When it is there, mark the commit and tell those who watch the repository. `notes.md` is the section of the change log, with full links.
+
+```
+git tag -a v$V -m "Lucene.Next $V"
+git push origin v$V
+gh release create v$V --repo Convermax/Lucene.Next --verify-tag --prerelease --title $V --notes-file notes.md
 ```
 
 **6. Move the programs** that need what is new. Coming from `11.0.0-beta.1` or older, most names are new: the first table of [java-to-csharp.md](java-to-csharp.md) has the rules.

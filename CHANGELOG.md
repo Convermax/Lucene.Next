@@ -1,0 +1,62 @@
+# Changes
+
+What a program notices, version by version. Until 11.0.0 names and the format of the index may still change; when they do, it says so here.
+
+## 11.0.0-beta.2 (not published yet)
+
+**Most names are new.** The library now has the names of .NET, so a program that uses beta.1 does not compile without changes. The usual ones:
+
+| beta.1 | Now |
+| --- | --- |
+| `Lucene.Document`, `Lucene.Queryparser.Classic`, `Lucene.Analysis.Tokenattributes` | `Lucene.Documents`, `Lucene.QueryParsers.Classic`, `Lucene.Analysis.TokenAttributes` |
+| `reader.MaxDoc()`, `searcher.GetSimilarity()`, `searcher.SetSimilarity(x)` | The properties `MaxDoc` and `Similarity` |
+| `searcher.StoredFields()` | `searcher.GetStoredFields()` |
+| `hits.scoreDocs`, `hits.totalHits` | `hits.ScoreDocs`, `hits.TotalHits` |
+| `Occur.MUST`, `Field.Store.YES`, `NO_MORE_DOCS` | `Occur.Must`, `Field.Store.Yes`, `NoMoreDocs` |
+| `Collector`, `Bits` | `ICollector`, `IBits` |
+| `CharTermAttribute`, `CharTermAttributeImpl` | `ICharTermAttribute`, `CharTermAttribute` |
+| `SortField.Type` | `SortFieldType` |
+| `Runnable`, `IntFunction<T>` and the like | `Action`, `Func<int, T>` |
+
+[From Java to C#](docs/java-to-csharp.md#names) has the rules.
+
+**Indexes of beta.1 stay readable.** Build one anew if its texts went through a Snowball stemmer or the Brazilian analyzer: the stemmers now come from Java's own, which treat a few words differently, 69 of 280,000 in English, and the Brazilian stop words lacked "no".
+
+New:
+
+- The flexible query parser and the XML query parser.
+- An analyzer for Azerbaijani, and stemmers for seven more languages: Azerbaijani, Czech, Early Modern English, Persian, Polish, Sesotho and Ukrainian.
+- Documentation and symbols for all assemblies, and the licences, are in the package. `Dummy.dll` is called `Lucene.Support.dll`.
+- Of the dependencies only `System.IO.Hashing` is left. J2N, ConcurrentHashSet, CSharpTest.Net.Collections-NetStd2, Nito.Collections.Deque and SharpZipLib are gone.
+
+Faster, on Linux with `MMapDirectory`:
+
+- Scoring matches one by one, and sorting by a text: a third to two fifths less time.
+- Reading every value of a field: less than a third of the time. A range without an index on it: half.
+- The nearest vectors: two fifths less time.
+- Merging: a fifth less time.
+- Documents with many short stored fields: 15 percent less time and 42 percent less memory to index them, a third less time to load them.
+
+Repaired:
+
+- Through a symbolic link two writers could open the same index on Linux.
+- A function score could lose the best hits, where the field it multiplies by has a skip index or lacks a value ([Java #17051](https://github.com/apache/lucene/issues/17051)).
+- Sloppy phrases with a repeated word had a wrong score in some documents ([Java #13520](https://github.com/apache/lucene/issues/13520)).
+- Quantized vectors took the corrective terms of another vector ([Java #17076](https://github.com/apache/lucene/issues/17076), [#17167](https://github.com/apache/lucene/issues/17167)), and merging a graph with several threads linked the wrong nodes ([#17106](https://github.com/apache/lucene/issues/17106)).
+- A damaged file ends in an error, not in gigabytes of memory or a wrong answer ([Java #16500](https://github.com/apache/lucene/issues/16500), [#16791](https://github.com/apache/lucene/issues/16791), [#17171](https://github.com/apache/lucene/issues/17171)).
+- Closing an index during a search for vectors ends in `AlreadyClosedException`.
+
+## 11.0.0-beta.1 (2026-12-24)
+
+The first version that mirrors Java's `branch_11x`, as of 22 December 2026. The alphas mirrored Java 10.0.
+
+- **It cannot read the indexes of the alphas.** Build them anew.
+- **It needs .NET 11.**
+- New in Java since then, among others: vectors of 16-bit floats, vectors quantized by several threads, updates of doc values that write only what changed, merges that write several segments, an Albanian analyzer, about 40 repairs.
+
+## 11.0.0-alpha.1 to alpha.10 (July 2025 to November 2026)
+
+**Do not use them any more.**
+
+- alpha.8 and older return wrong results: exact phrases match words that are apart, and conjunctions return documents without a required word.
+- alpha.9 and alpha.10 return the right ones, but no commit is forced to the disk, one failed commit closes the writer for good, and closed readers stay in memory.
