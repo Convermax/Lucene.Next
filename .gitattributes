@@ -1,0 +1,5 @@
+# Every file stays as it is, on every system: all text has LF, and tests compare some files byte by byte
+* -text
+
+# Written by snowball2cs.cs: GitHub does not show the changes at once, and does not count the lines
+Snowball/Ext/** linguist-generated
