@@ -8,10 +8,10 @@ namespace Lucene.Support;
 /// </summary>
 public sealed class StreamTokenizer(TextReader reader)
 {
-    public const int TokenType_EndOfStream = -1;
-    public const int TokenType_EndOfLine = '\n';
-    public const int TokenType_Number = -2;
-    public const int TokenType_Word = -3;
+    public const int TokenTypeEndOfStream = -1;
+    public const int TokenTypeEndOfLine = '\n';
+    public const int TokenTypeNumber = -2;
+    public const int TokenTypeWord = -3;
 
     private enum Kind : byte { Ordinary, White, Word, Comment }
 
@@ -60,12 +60,12 @@ public sealed class StreamTokenizer(TextReader reader)
                     while (reader.Peek() is >= 0 and int next && KindOf(next) == Kind.Word)
                         word.Append((char)reader.Read());
                     StringValue = word.ToString();
-                    return TokenType = TokenType_Word;
+                    return TokenType = TokenTypeWord;
                 default:
                     return TokenType = reader.Read();
             }
         }
 
-        return TokenType = TokenType_EndOfStream;
+        return TokenType = TokenTypeEndOfStream;
     }
 }

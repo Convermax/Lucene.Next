@@ -332,7 +332,7 @@ public class SimpleWKTShapeParser
     {
         switch (stream.NextToken())
         {
-            case StreamTokenizer.TokenType_Word:
+            case StreamTokenizer.TokenTypeWord:
                 string word = stream.StringValue;
                 return word.EqualsIgnoreCase(Empty) ? Empty : word;
             case '(':
@@ -351,7 +351,7 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static double NextNumber(StreamTokenizer stream)
     {
-        if (stream.NextToken() == StreamTokenizer.TokenType_Word)
+        if (stream.NextToken() == StreamTokenizer.TokenTypeWord)
         {
             if (stream.StringValue.EqualsIgnoreCase(Nan))
             {
@@ -380,13 +380,13 @@ public class SimpleWKTShapeParser
     {
         switch (stream.TokenType)
         {
-            case StreamTokenizer.TokenType_Word:
+            case StreamTokenizer.TokenTypeWord:
                 return stream.StringValue;
-            case StreamTokenizer.TokenType_EndOfStream:
+            case StreamTokenizer.TokenTypeEndOfStream:
                 return Eof;
-            case StreamTokenizer.TokenType_EndOfLine:
+            case StreamTokenizer.TokenTypeEndOfLine:
                 return Eol;
-            case StreamTokenizer.TokenType_Number:
+            case StreamTokenizer.TokenTypeNumber:
                 return NumberName;
         }
 
@@ -400,7 +400,7 @@ public class SimpleWKTShapeParser
     {
         int type = stream.NextToken();
         stream.PushBack();
-        return type == StreamTokenizer.TokenType_Word;
+        return type == StreamTokenizer.TokenTypeWord;
     }
 
     /// <summary>
@@ -475,7 +475,7 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static void CheckEOF(StreamTokenizer stream)
     {
-        if (stream.NextToken() != StreamTokenizer.TokenType_EndOfStream)
+        if (stream.NextToken() != StreamTokenizer.TokenTypeEndOfStream)
         {
             throw new ParseException("expected end of WKT string but found additional text: " + TokenString(stream), stream.LineNumber);
         }

@@ -41,6 +41,9 @@ dotnet_diagnostic.CA2022.severity = error
 # a pattern of string.Format that does not fit its arguments
 dotnet_diagnostic.CA2241.severity = error
 
+# an underscore in a name that a program sees, as the generators of Java like it
+dotnet_diagnostic.CA1707.severity = error
+
 # Nothing: Java does the same, and means it
 # uses what is marked as obsolete
 dotnet_diagnostic.CS0618.severity = none
@@ -55,6 +58,10 @@ dotnet_diagnostic.CS9107.severity = none
 # macOS, where nobody runs this
 dotnet_diagnostic.CA1416.severity = none
 
+# Version numbers, and algorithms and character sets that are called so
+[{Version,SegmentInfos,StringHelper,StandardCharsets}.cs]
+dotnet_diagnostic.CA1707.severity = none
+
 # The generators of Java wrote these, with variables for options that are not used
 [{*TokenizerImpl,HTMLStripCharFilter}.cs]
 dotnet_diagnostic.CS0414.severity = none
@@ -65,6 +72,7 @@ dotnet_diagnostic.CS0414.severity = none
 dotnet_diagnostic.CS0162.severity = none
 # something that runs when the assembly is loaded: they are the program, nobody else loads them
 dotnet_diagnostic.CA2255.severity = none
+dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1304.severity = none
 dotnet_diagnostic.CA1305.severity = none
 dotnet_diagnostic.CA1310.severity = none

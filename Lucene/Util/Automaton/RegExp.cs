@@ -440,9 +440,9 @@ public class RegExp
     /// Constructs new <c>RegExp</c> from a string.
     /// </summary>
     /// <param name="s">regexp string</param>
-    /// <param name="syntax_flags">boolean 'or' of optional syntax constructs to be enabled</param>
+    /// <param name="syntaxFlags">boolean 'or' of optional syntax constructs to be enabled</param>
     /// <exception cref="ArgumentException">if an error occurred while parsing the regular expression</exception>
-    public RegExp(string s, int syntax_flags) : this(s, syntax_flags, 0)
+    public RegExp(string s, int syntaxFlags) : this(s, syntaxFlags, 0)
     {
     }
 
@@ -450,27 +450,27 @@ public class RegExp
     /// Constructs new <c>RegExp</c> from a string.
     /// </summary>
     /// <param name="s">regexp string</param>
-    /// <param name="syntax_flags">boolean 'or' of optional syntax constructs to be enabled</param>
-    /// <param name="match_flags">boolean 'or' of match behavior options such as case insensitivity</param>
+    /// <param name="syntaxFlags">boolean 'or' of optional syntax constructs to be enabled</param>
+    /// <param name="matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
     /// <exception cref="ArgumentException">if an error occurred while parsing the regular expression</exception>
-    public RegExp(string s, int syntax_flags, int match_flags)
+    public RegExp(string s, int syntaxFlags, int matchFlags)
     {
-        if (syntax_flags > All)
+        if (syntaxFlags > All)
         {
             throw new ArgumentException("Illegal syntax flag");
         }
 
-        if (match_flags > 0 && match_flags <= All)
+        if (matchFlags > 0 && matchFlags <= All)
         {
             throw new ArgumentException("Illegal match flag");
         }
 
-        if ((match_flags & RemovedAsciiCaseInsensitive) != 0)
+        if ((matchFlags & RemovedAsciiCaseInsensitive) != 0)
         {
             throw new ArgumentException("The ASCII_CASE_INSENSITIVE match flag (0x0100) has been removed, use CASE_INSENSITIVE");
         }
 
-        flags = syntax_flags | match_flags;
+        flags = syntaxFlags | matchFlags;
         originalString = s;
         RegExp e;
         if (s.Length == 0)
@@ -539,12 +539,12 @@ public class RegExp
     /// <summary>
     /// Constructs new <c>Automaton</c> from this <c>RegExp</c>.
     /// </summary>
-    /// <param name="automaton_provider">provider of automata for named identifiers</param>
+    /// <param name="automatonProvider">provider of automata for named identifiers</param>
     /// <exception cref="ArgumentException">if this regular expression uses a named identifier that is
     ///     not available from the automaton provider</exception>
-    public virtual Automaton ToAutomaton(AutomatonProvider automaton_provider)
+    public virtual Automaton ToAutomaton(AutomatonProvider automatonProvider)
     {
-        return ToAutomaton(null, automaton_provider);
+        return ToAutomaton(null, automatonProvider);
     }
 
     /// <summary>
@@ -558,7 +558,7 @@ public class RegExp
         return ToAutomaton(automata, null);
     }
 
-    private Automaton ToAutomaton(Dictionary<string, Automaton> automata, AutomatonProvider automaton_provider)
+    private Automaton ToAutomaton(Dictionary<string, Automaton> automata, AutomatonProvider automatonProvider)
     {
         IList<Automaton> list;
         Automaton a = null;
@@ -566,37 +566,37 @@ public class RegExp
         {
             case RegExpKind.RegexpUnion:
                 list = new List<Automaton>();
-                FindLeaves(Exp1, RegExpKind.RegexpUnion, list, automata, automaton_provider);
-                FindLeaves(Exp2, RegExpKind.RegexpUnion, list, automata, automaton_provider);
+                FindLeaves(Exp1, RegExpKind.RegexpUnion, list, automata, automatonProvider);
+                FindLeaves(Exp2, RegExpKind.RegexpUnion, list, automata, automatonProvider);
                 a = Operations.Union(list);
                 break;
             case RegExpKind.RegexpConcatenation:
                 list = new List<Automaton>();
-                FindLeaves(Exp1, RegExpKind.RegexpConcatenation, list, automata, automaton_provider);
-                FindLeaves(Exp2, RegExpKind.RegexpConcatenation, list, automata, automaton_provider);
+                FindLeaves(Exp1, RegExpKind.RegexpConcatenation, list, automata, automatonProvider);
+                FindLeaves(Exp2, RegExpKind.RegexpConcatenation, list, automata, automatonProvider);
                 a = Operations.Concatenate(list);
                 break;
             case RegExpKind.RegexpIntersection:
-                a = Operations.Intersection(Exp1.ToAutomaton(automata, automaton_provider), Exp2.ToAutomaton(automata, automaton_provider));
+                a = Operations.Intersection(Exp1.ToAutomaton(automata, automatonProvider), Exp2.ToAutomaton(automata, automatonProvider));
                 break;
             case RegExpKind.RegexpOptional:
-                a = Operations.Optional(Exp1.ToAutomaton(automata, automaton_provider));
+                a = Operations.Optional(Exp1.ToAutomaton(automata, automatonProvider));
                 break;
             case RegExpKind.RegexpRepeat:
-                a = Operations.Repeat(Exp1.ToAutomaton(automata, automaton_provider));
+                a = Operations.Repeat(Exp1.ToAutomaton(automata, automatonProvider));
                 break;
             case RegExpKind.RegexpRepeatMin:
-                a = Exp1.ToAutomaton(automata, automaton_provider);
+                a = Exp1.ToAutomaton(automata, automatonProvider);
                 a = Operations.Repeat(a, Min);
                 break;
             case RegExpKind.RegexpRepeatMinmax:
-                a = Exp1.ToAutomaton(automata, automaton_provider);
+                a = Exp1.ToAutomaton(automata, automatonProvider);
                 a = Operations.Repeat(a, Min, Max);
                 break;
             case RegExpKind.RegexpComplement:
                 // we don't support arbitrary complement, just "negated character class"
                 // this is just a list of characters (e.g. "a") or ranges (e.g. "b-d")
-                a = Exp1.ToAutomaton(automata, automaton_provider);
+                a = Exp1.ToAutomaton(automata, automatonProvider);
                 a = Operations.Complement(a, int.MaxValue);
                 break;
             case RegExpKind.RegexpChar:
@@ -643,11 +643,11 @@ public class RegExp
                     aa = automata.GetValueOrDefault(S);
                 }
 
-                if (aa == null && automaton_provider != null)
+                if (aa == null && automatonProvider != null)
                 {
                     try
                     {
-                        aa = automaton_provider(S);
+                        aa = automatonProvider(S);
                     }
                     catch (IOException e)
                     {
@@ -730,16 +730,16 @@ public class RegExp
         }
     }
 
-    private void FindLeaves(RegExp exp, RegExpKind kind, IList<Automaton> list, Dictionary<string, Automaton> automata, AutomatonProvider automaton_provider)
+    private void FindLeaves(RegExp exp, RegExpKind kind, IList<Automaton> list, Dictionary<string, Automaton> automata, AutomatonProvider automatonProvider)
     {
         if (exp.Kind == kind)
         {
-            FindLeaves(exp.Exp1, kind, list, automata, automaton_provider);
-            FindLeaves(exp.Exp2, kind, list, automata, automaton_provider);
+            FindLeaves(exp.Exp1, kind, list, automata, automatonProvider);
+            FindLeaves(exp.Exp2, kind, list, automata, automatonProvider);
         }
         else
         {
-            list.Add(exp.ToAutomaton(automata, automaton_provider));
+            list.Add(exp.ToAutomaton(automata, automatonProvider));
         }
     }
 

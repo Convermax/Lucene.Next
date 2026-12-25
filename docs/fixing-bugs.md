@@ -51,7 +51,7 @@ Run them after porting or repairing more than a few lines: `dotnet tools/port/fi
 
 **A build prints no warning.** If one appears, repair the code, or decide about the rule in `.editorconfig`, not with a `#pragma` in the code.
 
-- **Errors** are the rules that have found real slips of the translation: a member hidden instead of overridden, a field nobody sets, a test that has only one answer, text and numbers by the culture of the machine, `throw e`, a short `Stream.Read`, a pattern of `string.Format`.
+- **Errors** are the rules that have found real slips of the translation: a member hidden instead of overridden, a field nobody sets, a test that has only one answer, text and numbers by the culture of the machine, `throw e`, a short `Stream.Read`, a pattern of `string.Format`. One is there for the looks: an underscore in a public name (CA1707), which .NET leaves off by default.
 - **Silent** are the rules that object to how Java does things, and all questions about `null` (CS86xx, `Nullable` is `annotations`): Java does not say what can be null, so they were 87 percent of 7,000 warnings and no help.
 
 To try a rule, set its severity in `.editorconfig` and build with `--no-incremental`.
