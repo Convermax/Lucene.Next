@@ -214,7 +214,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // TODO: incredibly slow
-    [Theory(Skip = "Nightly")]
+    [NightlyTheory]
     [MemberData(nameof(ParametersFactory))]
     public virtual void TestBulkScorerFloats(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {

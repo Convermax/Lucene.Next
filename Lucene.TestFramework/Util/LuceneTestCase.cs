@@ -35,6 +35,18 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     }
 
     /// <summary>
+    /// The same for a test with parameters, for which xunit wants an attribute of another kind.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+    public class NightlyTheoryAttribute : TheoryAttribute
+    {
+        public NightlyTheoryAttribute() : base()
+        {
+            Skip = new NightlyAttribute().Skip;
+        }
+    }
+
+    /// <summary>
     /// Annotation for tests that should only be run during weekly builds
     /// </summary>
     [TestGroup(enabled: false, sysProperty: SyspropWeekly)]
@@ -45,7 +57,10 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     {
         public WeeklyAttribute() : base()
         {
-            Skip = "Weekly";
+            if (!JavaSystem.SystemPropertyAsBoolean(SyspropWeekly, false))
+            {
+                Skip = "Weekly";
+            }
         }
     }
 
@@ -62,7 +77,11 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
         public MonsterAttribute(string value)
         {
-            Skip = "Monster";
+            if (!JavaSystem.SystemPropertyAsBoolean(SyspropMonster, false))
+            {
+                Skip = "Monster";
+            }
+
             this.value = value;
         }
     }
