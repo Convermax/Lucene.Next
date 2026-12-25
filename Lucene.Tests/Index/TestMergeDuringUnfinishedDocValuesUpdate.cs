@@ -40,7 +40,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
             w.FlushNextBuffer();
 
             // Give "a" a "tag" value: a field new to the two segments being merged.
-            FutureTask<JavaVoid> lateUpdate = new FutureTask<JavaVoid>((Callable<JavaVoid>)(() =>
+            FutureTask<JavaVoid> lateUpdate = new FutureTask<JavaVoid>((Func<JavaVoid>)(() =>
             {
                 w.UpdateBinaryDocValue(new Term("id", "a"), "tag", new BytesRef("a"));
                 w.AddDocument(new Document());

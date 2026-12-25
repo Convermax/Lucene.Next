@@ -64,7 +64,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
         }
         innerCollector = new AnonymousLeafCollector(this);
         this.scorers = PriorityQueue<BulkScorerAndNext>.UsingComparator(scorers.Count, Comparator.ComparingInt<BulkScorerAndNext>((b) => b.Next));
-        this.scorers.AddAll(scorers.Stream().Map(v => new BulkScorerAndNext(v)));
+        this.scorers.AddAll(scorers.Select(v => new BulkScorerAndNext(v)));
     }
 
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)

@@ -180,18 +180,16 @@ public class PriorityQueue<T> : IEnumerable<T>
 
     /// <summary>
     /// <para>
-    /// Adds all elements of the collection into the queue. This method should be preferred over
-    /// calling <see cref="Add(T)"/> in loop if all elements are known in advance as it builds queue
-    /// faster.
+    /// Adds all elements into the queue. This method should be preferred over calling
+    /// <see cref="Add(T)"/> in loop if all elements are known in advance as it builds queue faster.
     /// </para>
     /// <para>
     /// If one tries to add more objects than the maxSize passed in the constructor, an <see cref="IndexOutOfRangeException"/> is thrown. Which may result in parts of elements added into the
     /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
-    /// <see cref="UpdateTop(T)"/> with remaining elements, it should skip(continue) consumed elements
-    /// with the delta size of queue.
+    /// <see cref="UpdateTop(T)"/> with remaining elements, it should skip consumed elements with the delta size of queue.
     /// </para>
     /// </summary>
-    public virtual void AddAll(ICollection<T> elements)
+    public virtual void AddAll(IEnumerable<T> elements)
     {
         // Heap with size S always takes first S elements of the array,
         // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.
@@ -202,44 +200,6 @@ public class PriorityQueue<T> : IEnumerable<T>
                 this.heap[size + 1] = element;
                 this.size++;
             }
-        }
-        finally
-        {
-            // The loop goes down to 1 as heap is 1-based not 0-based.
-            for (int i = (size >>> 1); i >= 1; i--)
-            {
-                DownHeap(i);
-            }
-        }
-    }
-
-    /// <summary>
-    /// <para>
-    /// Adds all elements of the stream into the queue. This method should be preferred over calling
-    /// <see cref="Add(T)"/> in loop if all elements are known in advance as it builds queue faster.
-    /// </para>
-    /// <para>
-    /// If one needs to map or filter element in the iteration of elements in this method, call this
-    /// method with elements wrapped by <c>Stream.Map(Func)</c> or <c>Stream.Filter(Predicate)</c>, etc. In these cases, this method should be preferred over calling
-    /// <see cref="AddAll(Stream{T})"/>.
-    /// </para>
-    /// <para>
-    /// If one tries to add more objects than the maxSize passed in the constructor, an <see cref="IndexOutOfRangeException"/> is thrown. Which may result in parts of elements added into the
-    /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
-    /// <see cref="UpdateTop(T)"/> with remaining elements, it should use a new stream, and use <c>Stream.Skip(long)</c> to skip consumed elements with the delta size of queue.
-    /// </para>
-    /// </summary>
-    public virtual void AddAll(Stream<T> elements)
-    {
-        // Heap with size S always takes first S elements of the array,
-        // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.
-        try
-        {
-            elements.ForEachOrdered((element) =>
-            {
-                this.heap[size + 1] = element;
-                this.size++;
-            });
         }
         finally
         {
@@ -382,7 +342,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// Moves the contents of this queue into a new array created by <c>newArray</c>, lowest items
     /// first
     /// </summary>
-    public virtual T[] DrainToArrayLowestFirst(IntFunction<T[]> newArray)
+    public virtual T[] DrainToArrayLowestFirst(Func<int, T[]> newArray)
     {
         T[] array = newArray(size);
         for (int i = 0; i < array.Length; i++)
@@ -397,7 +357,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// Moves the contents of this queue into a new array created by <c>newArray</c>, highest items
     /// first
     /// </summary>
-    public virtual T[] DrainToArrayHighestFirst(IntFunction<T[]> newArray)
+    public virtual T[] DrainToArrayHighestFirst(Func<int, T[]> newArray)
     {
         T[] array = newArray(size);
         for (int i = array.Length - 1; i >= 0; i--)

@@ -4,7 +4,7 @@ namespace Lucene.Search;
 
 /// <summary>
 /// Executor wrapper responsible for the execution of concurrent tasks. Used to parallelize search
-/// across segments as well as query rewrite in some cases. Exposes a single <c>InvokeAll(ICollection)</c> method that takes a collection of <see cref="Callable{T}"/>s and executes them
+/// across segments as well as query rewrite in some cases. Exposes a single <c>InvokeAll(ICollection)</c> method that takes a collection of <see cref="Func{TResult}"/>s and executes them
 /// concurrently. Once all but one task have been submitted to the executor, it tries to run as many
 /// tasks as possible on the calling thread, then waits for all tasks that have been executed in
 /// parallel on the executor to be completed and then returns a list with the obtained results.
@@ -46,10 +46,10 @@ public sealed class TaskExecutor
     /// <param name="callables">the callables to execute</param>
     /// <returns>a list containing the results from the tasks execution</returns>
     /// <remarks>"&gt;the return type of the task execution</remarks>
-    public IList<T> InvokeAll<T>(ICollection<Callable<T>> callables)
+    public IList<T> InvokeAll<T>(ICollection<Func<T>> callables)
     {
         List<RunnableFuture<T>> futures = new List<RunnableFuture<T>>(callables.Count);
-        foreach (Callable<T> callable in callables)
+        foreach (Func<T> callable in callables)
         {
             futures.Add(new Task<T>(callable, futures));
         }
@@ -61,7 +61,7 @@ public sealed class TaskExecutor
         // minimize needless forking and blocking of the current thread
         if (count > 1)
         {
-            Runnable work = () =>
+            Action work = () =>
             {
                 int id = taskId.GetAndIncrement();
                 if (id < count)
@@ -154,7 +154,7 @@ public sealed class TaskExecutor
     {
         private readonly AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
         private readonly IReadOnlyCollection<IFuture<T>> futures;
-        public Task(Callable<T> callable, IReadOnlyCollection<IFuture<T>> futures) : base(callable)
+        public Task(Func<T> callable, IReadOnlyCollection<IFuture<T>> futures) : base(callable)
         {
             this.futures = futures;
         }

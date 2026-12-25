@@ -1267,7 +1267,7 @@ public class TestDirectoryReader : LuceneTestCase
             @delegate.Shutdown();
         }
 
-        public override IList<Runnable> ShutdownNow()
+        public override IList<Action> ShutdownNow()
         {
             return @delegate.ShutdownNow();
         }
@@ -1282,7 +1282,7 @@ public class TestDirectoryReader : LuceneTestCase
             return @delegate.AwaitTermination(timeout, unit);
         }
 
-        public override void Execute(Runnable command)
+        public override void Execute(Action command)
         {
             @delegate.Execute(command);
         }

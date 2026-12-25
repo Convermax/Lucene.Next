@@ -8,8 +8,8 @@ public sealed class HeapPointReader : IPointReader
 {
     private int curRead;
     private readonly int end;
-    private readonly IntFunction<IPointValue> points;
-    internal HeapPointReader(IntFunction<IPointValue> points, int start, int end)
+    private readonly Func<int, IPointValue> points;
+    internal HeapPointReader(Func<int, IPointValue> points, int start, int end)
     {
         curRead = start - 1;
         this.end = end;

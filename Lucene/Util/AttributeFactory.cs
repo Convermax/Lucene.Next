@@ -77,7 +77,7 @@ public abstract class AttributeFactory
             {
                 // ICharTermAttribute is implemented by CharTermAttribute beside it
                 string name = attClass.GetName();
-                return Class.ForName(name.Remove(name.LastIndexOfAny(['.', '+']) + 1, 1), true, attClass.GetClassLoader()).AsSubclass(typeof(AttributeImpl));
+                return Class.ForName(name.Remove(name.LastIndexOfAny(['.', '+']) + 1, 1), true, attClass.Assembly).AsSubclass(typeof(AttributeImpl));
             }
             catch (ClassNotFoundException cnfe)
             {

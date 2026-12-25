@@ -73,5 +73,5 @@ public interface IRandomAccessInput
     /// Returns a hint whether all the contents of this input are resident in physical memory.
     /// </summary>
     /// <seealso cref="IndexInput.IsLoaded"/>
-    Optional<bool> IsLoaded => Optional<bool>.Empty();
+    bool? IsLoaded => null;
 }

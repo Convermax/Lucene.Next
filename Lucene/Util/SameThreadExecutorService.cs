@@ -7,16 +7,16 @@ namespace Lucene.Util;
 public sealed class SameThreadExecutorService : AbstractExecutorService
 {
     private volatile bool shutdown;
-    public override void Execute(Runnable command)
+    public override void Execute(Action command)
     {
         CheckShutdown();
         command();
     }
 
-    public override IList<Runnable> ShutdownNow()
+    public override IList<Action> ShutdownNow()
     {
         Shutdown();
-        return Collections.EmptyList<Runnable>();
+        return Collections.EmptyList<Action>();
     }
 
     public override void Shutdown()

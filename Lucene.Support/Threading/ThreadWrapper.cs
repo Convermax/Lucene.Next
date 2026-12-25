@@ -10,7 +10,7 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     private Action<ThreadWrapper, Exception>? uncaughtExceptionHandler;
     private static Action<ThreadWrapper, Exception>? defaultUncaughtExceptionHandler;
 
-    public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
+    public ThreadWrapper(ThreadGroup group, Action r, string name, int stackSize)
     {
         this.action = () => r();
         this.thread = new Thread(RunWrapper, stackSize);
@@ -33,14 +33,14 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         threads.Add(this.thread, this);
     }
 
-    public ThreadWrapper(Runnable r)
+    public ThreadWrapper(Action r)
     {
         this.action = () => r();
         this.thread = new Thread(RunWrapper);
         threads.Add(this.thread, this);
     }
 
-    public ThreadWrapper(Runnable r, string name) : this(r)
+    public ThreadWrapper(Action r, string name) : this(r)
     {
         this.thread.Name = name;
     }

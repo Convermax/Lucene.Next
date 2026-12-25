@@ -85,13 +85,13 @@ public class Suggester
     /// <param name="word">the misspelled word to calculate suggestions for</param>
     /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
     ///     generation by throwing an exception</param>
-    public virtual IList<string> SuggestNoTimeout(string word, Runnable checkCanceled)
+    public virtual IList<string> SuggestNoTimeout(string word, Action checkCanceled)
     {
         LinkedHashSet<Suggestion> suggestions = new LinkedHashSet<Suggestion>();
         return Suggest(word, suggestions, HandleCustomTimeoutException(checkCanceled, suggestions));
     }
 
-    private Runnable HandleCustomTimeoutException(Runnable checkCanceled, LinkedHashSet<Suggestion> suggestions)
+    private Action HandleCustomTimeoutException(Action checkCanceled, LinkedHashSet<Suggestion> suggestions)
     {
         return () =>
         {
@@ -118,14 +118,14 @@ public class Suggester
     ///     generation by throwing an exception</param>
     /// <exception cref="SuggestionTimeoutException">if the computation takes too long. Use <see cref="SuggestionTimeoutException.PartialResult"/> to get the suggestions computed up to that
     ///     point</exception>
-    public virtual IList<string> SuggestWithTimeout(string word, long timeLimitMs, Runnable checkCanceled)
+    public virtual IList<string> SuggestWithTimeout(string word, long timeLimitMs, Action checkCanceled)
     {
         LinkedHashSet<Suggestion> suggestions = new LinkedHashSet<Suggestion>();
-        Runnable checkTime = CheckTimeLimit(word, suggestions, timeLimitMs, checkCanceled);
+        Action checkTime = CheckTimeLimit(word, suggestions, timeLimitMs, checkCanceled);
         return Suggest(word, suggestions, HandleCustomTimeoutException(checkTime, suggestions));
     }
 
-    private IList<string> Suggest(string word, LinkedHashSet<Suggestion> suggestions, Runnable checkCanceled)
+    private IList<string> Suggest(string word, LinkedHashSet<Suggestion> suggestions, Action checkCanceled)
     {
         checkCanceled();
         if (word.Length >= 100)
@@ -168,7 +168,7 @@ public class Suggester
         return Postprocess(suggestions);
     }
 
-    private SuggestibleEntryCache GetSuggestibleEntryCache(Runnable checkCanceled)
+    private SuggestibleEntryCache GetSuggestibleEntryCache(Action checkCanceled)
     {
         if (useSuggestibleEntryCache && suggestibleCache == null)
         {
@@ -191,7 +191,7 @@ public class Suggester
         // The cache can be large, but will be GC-ed after the "suggest" call.
         internal readonly Dictionary<string, Optional<Root<CharsRef>>> compoundCache = new Dictionary<string, Optional<Root<CharsRef>>>();
 
-        public AnonymousHunspell(Dictionary dictionary, TimeoutPolicy policy, Runnable checkCanceled) : base(dictionary, policy, checkCanceled)
+        public AnonymousHunspell(Dictionary dictionary, TimeoutPolicy policy, Action checkCanceled) : base(dictionary, policy, checkCanceled)
         {
         }
 
@@ -211,7 +211,7 @@ public class Suggester
         }
     }
 
-    private Runnable CheckTimeLimit(string word, HashSet<Suggestion> suggestions, long timeLimitMs, Runnable checkCanceled)
+    private Action CheckTimeLimit(string word, HashSet<Suggestion> suggestions, long timeLimitMs, Action checkCanceled)
     {
         return new AnonymousRunnable(this, timeLimitMs, checkCanceled, word, suggestions).Run;
     }
@@ -242,10 +242,10 @@ public class Suggester
 
         private readonly Suggester pclass;
         private readonly long timeLimitMs;
-        private readonly Runnable checkCanceled;
+        private readonly Action checkCanceled;
         private readonly string word;
         private readonly HashSet<Suggestion> suggestions;
-        public AnonymousRunnable(Suggester pclass, long timeLimitMs, Runnable checkCanceled, string word, HashSet<Suggestion> suggestions)
+        public AnonymousRunnable(Suggester pclass, long timeLimitMs, Action checkCanceled, string word, HashSet<Suggestion> suggestions)
         {
             deadline = JavaSystem.NanoTime() + TimeUnit.Milliseconds.ToNanos(timeLimitMs);
             this.pclass = pclass;
@@ -261,7 +261,7 @@ public class Suggester
         return suggestions.Stream().FlatMap((s) => Arrays.Stream(s.result)).Distinct().ToList();
     }
 
-    private IList<string> ModifyChunksBetweenDashes(string word, Hunspell speller, Runnable checkCanceled)
+    private IList<string> ModifyChunksBetweenDashes(string word, Hunspell speller, Action checkCanceled)
     {
         IList<string> result = new List<string>();
         int chunkStart = 0;

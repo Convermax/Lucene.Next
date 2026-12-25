@@ -108,7 +108,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         // The join plans only read the graphs being joined, so they are computed while the repaired
         // base graph is rebalanced. The rebalance is one long single-threaded task and invokeAll starts
         // tasks in list order, so it goes first.
-        IList<Callable<JoinPlan>> tasks = new List<Callable<JoinPlan>>(graphs.Count + 1);
+        IList<Func<JoinPlan>> tasks = new List<Func<JoinPlan>>(graphs.Count + 1);
         int repairedNodes = 0;
         long repairNs = 0;
         AtomicInt64 rebalanceNs = new AtomicInt64();
@@ -156,7 +156,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             JoinGraphs(plans, maxOrd, cumulativeWorkTimeNs);
         }
 
-        IList<Callable<JavaVoid>> futures = new List<Callable<JavaVoid>>();
+        IList<Func<JavaVoid>> futures = new List<Func<JavaVoid>>();
         for (int i = 0; i < workers.Length; i++)
         {
             int finalI = i;
@@ -296,7 +296,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         // the others idle for most of a phase. Smaller batches keep all workers busy until the end.
         int batchSize = Math.Max(1, Math.Min(workers[0].batchSize, count / (workers.Length * MinJoinBatches)));
         AtomicInt32 progress = new AtomicInt32(0);
-        IList<Callable<JavaVoid>> futures = new List<Callable<JavaVoid>>();
+        IList<Func<JavaVoid>> futures = new List<Func<JavaVoid>>();
         foreach (ConcurrentMergeWorker worker in workers)
         {
             futures.Add(() =>
@@ -340,7 +340,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             int taskCount = Math.Min(workers.Length, MathUtils.CeilDiv(total, RepairBatchSize));
             AtomicInt32 repairProgress = new AtomicInt32(0);
             int repairLevel = level;
-            IList<Callable<JavaVoid>> tasks = new List<Callable<JavaVoid>>(taskCount);
+            IList<Func<JavaVoid>> tasks = new List<Func<JavaVoid>>(taskCount);
             for (int t = 0; t < taskCount; t++)
             {
                 ConcurrentMergeWorker worker = workers[t];

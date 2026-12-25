@@ -634,9 +634,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// </summary>
     private class CountingIndexInput : FilterIndexInput
     {
-        private readonly LongConsumer bytesRead;
+        private readonly Action<long> bytesRead;
 
-        internal CountingIndexInput(IndexInput @in, LongConsumer bytesRead) : base(@in.ToString(), @in)
+        internal CountingIndexInput(IndexInput @in, Action<long> bytesRead) : base(@in.ToString(), @in)
         {
             this.bytesRead = bytesRead;
         }
@@ -716,7 +716,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
         private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(NoPrepareFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.GetFieldsWriter(state), QuantizedScorer)
         {
-            public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+            public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, Func<int, bool> needsMergeScorer)
             {
                 MergeOneFlatVectorField(fieldInfo, mergeState);
                 return null;
@@ -745,7 +745,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
         private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter1(CapturingFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.GetFieldsWriter(state), QuantizedScorer)
         {
-            public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+            public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, Func<int, bool> needsMergeScorer)
             {
                 IMergeScorerData handle = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
                 if (handle != null)

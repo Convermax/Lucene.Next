@@ -783,7 +783,7 @@ public abstract class DoubleValuesSource
         }
     }
 
-    private static NumericDocValues AsNumericDocValues(DoubleValuesHolder @in, DoubleToLongFunction converter)
+    private static NumericDocValues AsNumericDocValues(DoubleValuesHolder @in, Func<double, long> converter)
     {
         return new AnonymousNumericDocValues(converter, @in);
     }
@@ -823,9 +823,9 @@ public abstract class DoubleValuesSource
             }
         }
 
-        private readonly DoubleToLongFunction converter;
+        private readonly Func<double, long> converter;
         private readonly DoubleValuesHolder @in;
-        public AnonymousNumericDocValues(DoubleToLongFunction converter, DoubleValuesHolder @in)
+        public AnonymousNumericDocValues(Func<double, long> converter, DoubleValuesHolder @in)
         {
             this.converter = converter;
             this.@in = @in;

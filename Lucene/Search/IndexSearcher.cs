@@ -145,7 +145,7 @@ public class IndexSearcher
         if (Asserts.Enabled && !context.IsTopLevel)
             throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader);
         reader = context.Reader;
-        this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r) => r())) : new TaskExecutor(executor);
+        this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Action r) => r())) : new TaskExecutor(executor);
         this.readerContext = context;
         leafContexts = context.Leaves;
         if (executor == null)
@@ -694,7 +694,7 @@ public class IndexSearcher
                 }
             }
 
-            IList<Callable<C>> listTasks = new List<Callable<C>>(leafSlices.Length);
+            IList<Func<C>> listTasks = new List<Func<C>>(leafSlices.Length);
             for (int i = 0; i < leafSlices.Length; ++i)
             {
                 LeafReaderContextPartition[] leaves = leafSlices[i].Partitions;

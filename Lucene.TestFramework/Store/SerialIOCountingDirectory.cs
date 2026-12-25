@@ -204,7 +204,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             return new SerializedIOCountingIndexInput(pclass, clone, context, sliceOffset, sliceLength);
         }
 
-        public override Optional<bool> IsLoaded => @in.IsLoaded;
+        public override bool? IsLoaded => @in.IsLoaded;
 
         private readonly SerialIOCountingDirectory pclass;
     }

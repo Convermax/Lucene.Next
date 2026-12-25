@@ -156,7 +156,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 throw new InvalidOperationException("Only call invokeAll if shouldFork returned true");
             try
             {
-                executor.InvokeAll(Arrays.AsList(actions.Select(a => (Callable<JavaVoid>)(() => { a.Call(); return default; })).ToArray()));
+                executor.InvokeAll(Arrays.AsList(actions.Select(a => (Func<JavaVoid>)(() => { a.Call(); return default; })).ToArray()));
             }
             catch (IOException e)
             {

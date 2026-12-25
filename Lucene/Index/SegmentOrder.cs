@@ -46,7 +46,7 @@ public abstract class SegmentOrder
         }
     }
 
-    private static SegmentOrder NumericSorter(string field, long? missingValue, bool reverse, ToLongFunction<byte[]> pointDecoder)
+    private static SegmentOrder NumericSorter(string field, long? missingValue, bool reverse, Func<byte[], long> pointDecoder)
     {
         NumericFieldReaderContextComparator comparator = new NumericFieldReaderContextComparator(field, missingValue, reverse, pointDecoder);
         return new AnonymousSegmentOrder1(comparator);
@@ -87,8 +87,8 @@ public abstract class SegmentOrder
         private readonly string field;
         private readonly bool reverse;
         private readonly long? missingValue;
-        private readonly ToLongFunction<byte[]> pointDecoder;
-        internal NumericFieldReaderContextComparator(string field, long? missingValue, bool reverse, ToLongFunction<byte[]> pointDecoder)
+        private readonly Func<byte[], long> pointDecoder;
+        internal NumericFieldReaderContextComparator(string field, long? missingValue, bool reverse, Func<byte[], long> pointDecoder)
         {
             this.field = field;
             this.missingValue = missingValue;

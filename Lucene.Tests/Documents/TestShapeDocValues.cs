@@ -74,8 +74,8 @@ public class TestShapeDocValues : LuceneTestCase
         double numYPly = 0;
         double ax, bx, cx;
         double ay, by, cy;
-        IntFunction<double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)XYEncodingUtils.Decode(x));
-        IntFunction<double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)XYEncodingUtils.Decode(y));
+        Func<int, double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)XYEncodingUtils.Decode(x));
+        Func<int, double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)XYEncodingUtils.Decode(y));
         Func<double, double, Geometry> createPoint = p is Polygon ? ((x, y) => new Point(y, x)) : ((x, y) => new XYPoint(x.FloatValue(), y.FloatValue()));
         foreach (ShapeField.DecodedTriangle t in tess)
         {
@@ -103,8 +103,8 @@ public class TestShapeDocValues : LuceneTestCase
     private Geometry ComputeBoundingBox(Geometry p)
     {
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
-        IntFunction<double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)XYEncodingUtils.Decode(x));
-        IntFunction<double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)XYEncodingUtils.Decode(y));
+        Func<int, double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)XYEncodingUtils.Decode(x));
+        Func<int, double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)XYEncodingUtils.Decode(y));
         Func<double[], double[], Geometry> createRectangle = p is Polygon ? ((min, max) => new Rectangle(min[1], max[1], min[0], max[0])) : ((min, max) => new XYRectangle(min[0].FloatValue(), max[0].FloatValue(), min[1].FloatValue(), max[1].FloatValue()));
         double ax, bx, cx;
         double ay, by, cy;

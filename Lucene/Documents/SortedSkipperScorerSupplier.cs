@@ -53,7 +53,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     /// </summary>
     /// <param name="startDocID">first doc ID to examine (inclusive)</param>
     /// <param name="predicate">tests the per-document value (ordinal or numeric) at the current doc</param>
-    protected abstract int NextDoc(int startDocID, LongPredicate predicate);
+    protected abstract int NextDoc(int startDocID, Func<long, bool> predicate);
     public override Scorer Get(long leadCost)
     {
         DocIdRange range = Range();

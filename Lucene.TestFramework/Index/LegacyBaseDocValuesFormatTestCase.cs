@@ -1231,12 +1231,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         dir.Dispose();
     }
 
-    private void DoTestNumericsVsStoredFields(double density, LongSupplier longs)
+    private void DoTestNumericsVsStoredFields(double density, Func<long> longs)
     {
         DoTestNumericsVsStoredFields(density, longs, 256);
     }
 
-    private void DoTestNumericsVsStoredFields(double density, LongSupplier longs, int minDocs)
+    private void DoTestNumericsVsStoredFields(double density, Func<long> longs, int minDocs)
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -1458,7 +1458,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
     }
 
-    private void DoTestSortedNumericsVsStoredFields(LongSupplier counts, LongSupplier values)
+    private void DoTestSortedNumericsVsStoredFields(Func<long> counts, Func<long> values)
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -2633,7 +2633,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             long min = -(((long)Random().NextInt(1 << 30)) << 32);
             long mul = Random().NextInt() & 0xFFFFFFFFL;
-            LongSupplier longs = () => min + mul * Random().NextInt(1 << 20);
+            Func<long> longs = () => min + mul * Random().NextInt(1 << 20);
             DoTestNumericsVsStoredFields(density, longs);
         }
     }
@@ -2655,7 +2655,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            LongSupplier longs = () => Random().NextBoolean() ? 0 : long.MinValue;
+            Func<long> longs = () => Random().NextBoolean() ? 0 : long.MinValue;
             DoTestNumericsVsStoredFields(1, longs);
         }
     }

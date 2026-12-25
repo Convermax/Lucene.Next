@@ -7,7 +7,6 @@
 
   <ItemGroup>
     <Compile Remove="Util\TestVirtualMethod.cs" />
-    <Compile Remove="Util\TestClassLoaderUtils.cs" />
     <Compile Remove="Store\TestStressLockFactories.cs" />
     <Compile Remove="Index\TestIndexWriterOnJRECrash.cs" />
     <Compile Remove="Util\TestJavaLoggingInfoStream.cs" />
@@ -33,7 +32,6 @@
   <ItemGroup>
     <None Include="Store\TestStressLockFactories.cs" />
     <None Include="Util\TestVirtualMethod.cs" />
-    <None Include="Util\TestClassLoaderUtils.cs" />
     <None Include="Index\TestIndexWriterOnJRECrash.cs" />
     <None Include="Util\TestJavaLoggingInfoStream.cs" />
     <None Include="Codecs\TestCodecLoadingDeadlock.cs" />

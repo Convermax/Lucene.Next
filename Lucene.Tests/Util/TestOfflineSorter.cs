@@ -52,7 +52,7 @@ public class TestOfflineSorter : LuceneTestCase
         else
         {
             int maxThreads = TestNightly ? TestUtil.NextInt(Random(), 2, 6) : 2;
-            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestOfflineSorter"));
+            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), new NamedThreadFactory("TestOfflineSorter"));
         }
     }
 

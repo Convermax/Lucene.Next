@@ -64,17 +64,17 @@ public sealed class CustomAnalyzer : Analyzer
     /// </summary>
     public static Builder CreateBuilder()
     {
-        return CreateBuilder(new ClasspathResourceLoader(typeof(CustomAnalyzer).GetClassLoader()));
+        return CreateBuilder(new ClasspathResourceLoader(typeof(CustomAnalyzer).Assembly));
     }
 
     /// <summary>
     /// Returns a builder for custom analyzers that loads all resources from the given file system base
     /// directory. Place, e.g., stop word files there. Files that are not in the given directory are
-    /// loaded from Lucene's classloader.
+    /// loaded from Lucene's assembly.
     /// </summary>
     public static Builder CreateBuilder(DirectoryInfo configDir)
     {
-        return CreateBuilder(new FilesystemResourceLoader(configDir, typeof(CustomAnalyzer).GetClassLoader()));
+        return CreateBuilder(new FilesystemResourceLoader(configDir, typeof(CustomAnalyzer).Assembly));
     }
 
     /// <summary>

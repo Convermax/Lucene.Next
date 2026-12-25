@@ -1,39 +1,32 @@
+using System.Reflection;
+
 namespace Lucene.Util;
 
 /// <summary>
-/// <para>
-/// Simple <see cref="IResourceLoader"/> that uses <c>ClassLoader.GetResourceAsStream(string)</c> and
-/// <c>Class.ForName(string, bool, ClassLoader)</c> to open resources and classes, respectively.
-/// </para>
-/// <para>
-/// To use this class with the Java Module System, you must open all modules on classpath that
-/// contain resources to the <c>org.apache.lucene.core</c> module, otherwise resources can't be
-/// looked up. It is recommended to use <see cref="ModuleResourceLoader"/> for such use cases as this would
-/// limit to certain modules.
-/// </para>
+/// Simple <see cref="IResourceLoader"/> that uses <see cref="TypeUtils.GetResourceAsStream(Assembly, string)"/> and
+/// <see cref="Class.ForName(string, bool, Assembly)"/> to open resources and classes, respectively.
 /// </summary>
-/// <seealso cref="ModuleResourceLoader"/>
 public sealed class ClasspathResourceLoader : IResourceLoader
 {
     private readonly Type clazz;
-    private readonly ClassLoader loader;
+    private readonly Assembly loader;
     /// <summary>
-    /// Creates an instance using the given classloader to load Resources and classes. Resource paths
+    /// Creates an instance using the given assembly to load resources and classes. Resource paths
     /// must be absolute.
     /// </summary>
-    public ClasspathResourceLoader(ClassLoader loader) : this(null, loader)
+    public ClasspathResourceLoader(Assembly loader) : this(null, loader)
     {
     }
 
     /// <summary>
-    /// Creates an instance using the context classloader to load Resources and classes Resources are
+    /// Creates an instance using the class's assembly to load resources and classes. Resources are
     /// resolved relative to the given class, if path is not absolute.
     /// </summary>
-    public ClasspathResourceLoader(Type clazz) : this(clazz, clazz.GetClassLoader())
+    public ClasspathResourceLoader(Type clazz) : this(clazz, clazz.Assembly)
     {
     }
 
-    private ClasspathResourceLoader(Type clazz, ClassLoader loader)
+    private ClasspathResourceLoader(Type clazz, Assembly loader)
     {
         this.clazz = clazz;
         this.loader = loader;
@@ -44,7 +37,7 @@ public sealed class ClasspathResourceLoader : IResourceLoader
         Stream stream = (clazz != null) ? clazz.GetResourceAsStream(resource) : loader.GetResourceAsStream(resource);
         if (stream == null)
         {
-            throw new IOException("Resource not found (if you use Java Module System, make sure to open " + "module and package containing resources to 'lucene.core' module): " + resource);
+            throw new IOException("Resource not found: " + resource);
         }
 
         return stream;

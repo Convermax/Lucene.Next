@@ -10,7 +10,7 @@ public class ForkJoinPool : ExecutorService
     {
     }
 
-    public override void Execute(Runnable work)
+    public override void Execute(Action work)
     {
         work();
     }
@@ -26,7 +26,7 @@ public class ForkJoinPool : ExecutorService
         base.Shutdown();
     }
 
-    public override IList<Runnable> ShutdownNow() => Array.Empty<Runnable>();
+    public override IList<Action> ShutdownNow() => Array.Empty<Action>();
 }
 
 public class ForkJoinWorkerThread

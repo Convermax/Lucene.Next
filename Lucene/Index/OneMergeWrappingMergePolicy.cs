@@ -7,13 +7,13 @@ namespace Lucene.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class OneMergeWrappingMergePolicy : FilterMergePolicy
 {
-    private readonly UnaryOperator<MergePolicy.OneMerge> wrapOneMerge;
+    private readonly Func<MergePolicy.OneMerge, MergePolicy.OneMerge> wrapOneMerge;
     /// <summary>
     /// Constructor
     /// </summary>
     /// <param name="in">- the wrapped merge policy</param>
     /// <param name="wrapOneMerge">- operator for wrapping OneMerge objects</param>
-    public OneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<MergePolicy.OneMerge> wrapOneMerge) : base(@in)
+    public OneMergeWrappingMergePolicy(MergePolicy @in, Func<MergePolicy.OneMerge, MergePolicy.OneMerge> wrapOneMerge) : base(@in)
     {
         this.wrapOneMerge = wrapOneMerge;
     }

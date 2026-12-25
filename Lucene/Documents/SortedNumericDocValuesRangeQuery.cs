@@ -90,7 +90,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         protected override long UpperValue => this.pclass.upperValue;
 
-        protected override int NextDoc(int startDocId, LongPredicate predicate)
+        protected override int NextDoc(int startDocId, Func<long, bool> predicate)
         {
             int doc = singleton.DocID;
             if (startDocId > doc)

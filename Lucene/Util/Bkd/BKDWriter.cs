@@ -738,7 +738,7 @@ public class BKDWriter : IDisposable
             this.pclass.WriteCommonPrefixes(dataOut, this.pclass.commonPrefixLengths, leafValues);
             this.pclass.scratchBytesRef1.Length = this.pclass.config.PackedBytesLength;
             this.pclass.scratchBytesRef1.Bytes = leafValues;
-            IntFunction<BytesRef> packedValues = (i) =>
+            Func<int, BytesRef> packedValues = (i) =>
             {
                 this.pclass.scratchBytesRef1.Offset = this.pclass.config.PackedBytesLength * i;
                 return this.pclass.scratchBytesRef1;
@@ -780,7 +780,7 @@ public class BKDWriter : IDisposable
     }
 
     /// <summary>
-    /// Writes the BKD tree to the provided <see cref="IndexOutput"/>s and returns a <see cref="Runnable"/> that
+    /// Writes the BKD tree to the provided <see cref="IndexOutput"/>s and returns a <see cref="Action"/> that
     /// writes the index of the tree if at least one point has been added, or <c>null</c> otherwise.
     /// </summary>
     public virtual IORunnable Finish(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut)
@@ -1091,7 +1091,7 @@ public class BKDWriter : IDisposable
         docIdsWriter.WriteDocIds(docIDs, start, count, @out);
     }
 
-    private void WriteLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int leafCardinality)
+    private void WriteLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, Func<int, BytesRef> packedValues, int leafCardinality)
     {
         int prefixLenSum = Arrays.Stream(commonPrefixLengths).Sum();
         if (prefixLenSum == config.PackedBytesLength)
@@ -1146,7 +1146,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteLowCardinalityLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
+    private void WriteLowCardinalityLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, Func<int, BytesRef> packedValues)
     {
         if (config.NumIndexDims != 1)
         {
@@ -1188,7 +1188,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteHighCardinalityLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int compressedByteOffset)
+    private void WriteHighCardinalityLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, Func<int, BytesRef> packedValues, int compressedByteOffset)
     {
         if (config.NumIndexDims != 1)
         {
@@ -1213,7 +1213,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteActualBounds(DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
+    private void WriteActualBounds(DataOutput @out, int[] commonPrefixLengths, int count, Func<int, BytesRef> packedValues)
     {
         for (int dim = 0; dim < config.NumIndexDims; ++dim)
         {
@@ -1234,7 +1234,7 @@ public class BKDWriter : IDisposable
     /// Return an array that contains the min and max values for the [offset, offset+length] interval
     /// of the given <see cref="Lucene.Util.BytesRef"/>s.
     /// </summary>
-    private static BytesRef[] ComputeMinMax(int count, IntFunction<BytesRef> packedValues, int offset, int length)
+    private static BytesRef[] ComputeMinMax(int count, Func<int, BytesRef> packedValues, int offset, int length)
     {
         if (Asserts.Enabled && !(length > 0))
             throw new InvalidOperationException("length>0");
@@ -1263,7 +1263,7 @@ public class BKDWriter : IDisposable
         };
     }
 
-    private void WriteLeafBlockPackedValuesRange(DataOutput @out, int[] commonPrefixLengths, int start, int end, IntFunction<BytesRef> packedValues)
+    private void WriteLeafBlockPackedValuesRange(DataOutput @out, int[] commonPrefixLengths, int start, int end, Func<int, BytesRef> packedValues)
     {
         for (int i = start; i < end; ++i)
         {
@@ -1278,7 +1278,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private static int RunLen(IntFunction<BytesRef> packedValues, int start, int end, int byteOffset)
+    private static int RunLen(Func<int, BytesRef> packedValues, int start, int end, int byteOffset)
     {
         BytesRef first = packedValues(start);
         byte b = first.Bytes[first.Offset + byteOffset];
@@ -1526,7 +1526,7 @@ public class BKDWriter : IDisposable
             Array.Copy(scratchBytesRef1.Bytes, scratchBytesRef1.Offset, scratch, 0, config.PackedBytesLength);
             WriteCommonPrefixes(@out, commonPrefixLengths, scratch);
             // Write the full values:
-            IntFunction<BytesRef> packedValues = (i) =>
+            Func<int, BytesRef> packedValues = (i) =>
             {
                 reader.GetValue(from + i, scratchBytesRef1);
                 return scratchBytesRef1;
@@ -1706,7 +1706,7 @@ public class BKDWriter : IDisposable
             // Write the common prefixes:
             WriteCommonPrefixes(@out, commonPrefixLengths, scratch);
             // Write the full values:
-            IntFunction<BytesRef> packedValues = (i) => heapSource.GetPackedValueSlice(from + i).PackedValue;
+            Func<int, BytesRef> packedValues = (i) => heapSource.GetPackedValueSlice(from + i).PackedValue;
             if (Asserts.Enabled && !ValuesInOrderAndBounds(config, count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(config,count,sortedDim,minPackedValue,maxPackedValue,packedValues,docIDs,0)");
             WriteLeafBlockPackedValues(@out, commonPrefixLengths, count, sortedDim, packedValues, leafCardinality);
@@ -1787,7 +1787,7 @@ public class BKDWriter : IDisposable
     }
 
     // only called from assert
-    private static bool ValuesInOrderAndBounds(BKDConfig config, int count, int sortedDim, byte[] minPackedValue, byte[] maxPackedValue, IntFunction<BytesRef> values, int[] docs, int docsOffset)
+    private static bool ValuesInOrderAndBounds(BKDConfig config, int count, int sortedDim, byte[] minPackedValue, byte[] maxPackedValue, Func<int, BytesRef> values, int[] docs, int docsOffset)
     {
         byte[] lastPackedValue = new byte[config.PackedBytesLength];
         int lastDoc = -1;

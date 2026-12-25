@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
 
 namespace Lucene.Support;
 
@@ -86,6 +87,17 @@ public static class TypeUtils
     public static Stream? GetResourceAsStream(this Type type, string res)
     {
         return FindResourceStream(type, type.Assembly, res);
+    }
+
+    // Java looks through the whole class path: here the assembly itself, those loaded beside it, and the default context.
+    public static Stream? GetResourceAsStream(this Assembly assembly, string resource)
+    {
+        return new[] { assembly }
+            .Concat(AssemblyLoadContext.GetLoadContext(assembly)!.Assemblies)
+            .Concat(AssemblyLoadContext.Default.Assemblies)
+            .Where(candidate => !candidate.IsDynamic)
+            .Select(candidate => FindResourceStream(null, candidate, resource))
+            .FirstOrDefault(stream => stream is not null);
     }
 
     internal static Stream? FindResourceStream(Type? anchorType, Assembly assembly, string resource)
@@ -258,11 +270,6 @@ public static class TypeUtils
         return type.BaseType;
     }
 
-    public static Module GetModule(this Type type)
-    {
-        throw new NotImplementedException();
-    }
-
     public static bool IsAnonymousClass(this Type type)
     {
         return type.Name.StartsWith("Anonymous", StringComparison.Ordinal);
@@ -286,11 +293,6 @@ public static class TypeUtils
     public static T Cast<T>(this Type type, object obj)
     {
         return (T)obj;
-    }
-
-    public static ClassLoader GetClassLoader(this Type type)
-    {
-        return new ClassLoader(type.Assembly);
     }
 
     public static ConstructorInfo GetConstructor<T>(this Type type, Type arg)

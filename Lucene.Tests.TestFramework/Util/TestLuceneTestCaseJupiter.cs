@@ -185,7 +185,7 @@ public class TestLuceneTestCaseJupiter
             }));
         }
 
-        private static ThreadWrapper StartThread(string name, Runnable r)
+        private static ThreadWrapper StartThread(string name, Action r)
         {
             var t = new ThreadWrapper(r, name);
             forkedThreads.Add(t);

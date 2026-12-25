@@ -147,7 +147,7 @@ public class TestPerformance : LuceneTestCase
     private void CheckSuggestionPerformance(string code, int wordCount)
     {
         Dictionary dictionary = LoadDictionary(code);
-        Runnable checkCanceled = () =>
+        Action checkCanceled = () =>
         {
         };
         Suggester @base = new Suggester(dictionary);

@@ -62,7 +62,7 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// is what the default implementation returns and what any writer returns for a field it
     /// cannot prepare for. The caller then builds the scorer itself.</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public virtual IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+    public virtual IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, Func<int, bool> needsMergeScorer)
     {
         MergeOneFlatVectorField(fieldInfo, mergeState);
         return null;

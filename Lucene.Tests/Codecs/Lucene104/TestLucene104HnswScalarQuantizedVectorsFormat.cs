@@ -343,7 +343,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 
             private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(MergeScorerCounts counts, SegmentWriteState state, ScalarEncoding encoding, FlatVectorsFormat rawVectorsFormat, Lucene104ScalarQuantizedVectorScorer scorer) : Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorsFormat.GetFieldsWriter(state), scorer)
             {
-                public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+                public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, Func<int, bool> needsMergeScorer)
                 {
                     IMergeScorerData prepared = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
                     if (prepared != null)

@@ -555,7 +555,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         }
     }
 
-    public override Optional<bool> IsLoaded
+    public override bool? IsLoaded
     {
         get
         {
@@ -572,10 +572,10 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             if (Constants.Windows && isLoaded == false)
             {
                 // see https://github.com/apache/lucene/issues/14050
-                return Optional<bool>.Empty();
+                return null;
             }
 
-            return Optional<bool>.Of(isLoaded);
+            return isLoaded;
         }
     }
 

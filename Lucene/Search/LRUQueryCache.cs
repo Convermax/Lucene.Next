@@ -161,9 +161,9 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
             lruQueryCachePartition[i] = new LRUQueryCachePartition(maxSizePerPartition, maxRamBytesUsedPerPartition, this);
         }
 
-        if (cacheCleanUpParameters != null && cacheCleanUpParameters.ScheduledThreadPoolExecutor.IsPresent())
+        if (cacheCleanUpParameters != null && cacheCleanUpParameters.ScheduledThreadPoolExecutor != null)
         {
-            this.scheduler = cacheCleanUpParameters.ScheduledThreadPoolExecutor.Get();
+            this.scheduler = cacheCleanUpParameters.ScheduledThreadPoolExecutor;
             this.scheduler.ScheduleWithFixedDelay(this.CleanUp, cacheCleanUpParameters.ScheduleDelayMs, cacheCleanUpParameters.ScheduleDelayMs, TimeUnit.Milliseconds);
         }
         else
@@ -1452,16 +1452,19 @@ public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
     {
         // 1 minute
         private long scheduleDelayMs = 60 * 1000;
-        private readonly Optional<ScheduledThreadPoolExecutor> scheduledThreadPoolExecutor;
+        private readonly ScheduledThreadPoolExecutor scheduledThreadPoolExecutor;
         public CacheCleanUpParameters(long scheduleDelayMs, ScheduledThreadPoolExecutor scheduledThreadPoolExecutor)
         {
-            this.scheduledThreadPoolExecutor = Optional<ScheduledThreadPoolExecutor>.OfNullable(scheduledThreadPoolExecutor);
+            this.scheduledThreadPoolExecutor = scheduledThreadPoolExecutor;
             this.scheduleDelayMs = scheduleDelayMs;
         }
 
         public virtual long ScheduleDelayMs => scheduleDelayMs;
 
-        public virtual Optional<ScheduledThreadPoolExecutor> ScheduledThreadPoolExecutor => scheduledThreadPoolExecutor;
+        /// <summary>
+        /// The executor used to schedule cleanup tasks, or <c>null</c> if none was provided.
+        /// </summary>
+        public virtual ScheduledThreadPoolExecutor ScheduledThreadPoolExecutor => scheduledThreadPoolExecutor;
     }
 
     /// <summary>

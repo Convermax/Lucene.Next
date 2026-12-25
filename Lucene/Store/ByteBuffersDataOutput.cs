@@ -11,7 +11,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     private static readonly byte[] EmptyByteArray = new byte[0]
     {
     };
-    public static readonly IntFunction<ByteBuffer> AllocateBbOnHeap = size => ByteBuffer.Wrap(new byte[size]);
+    public static readonly Func<int, ByteBuffer> AllocateBbOnHeap = size => ByteBuffer.Wrap(new byte[size]);
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
@@ -26,8 +26,8 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     public sealed class ByteBufferRecycler
     {
         private readonly ArrayDeque<ByteBuffer> reuse = new ArrayDeque<ByteBuffer>();
-        private readonly IntFunction<ByteBuffer> @delegate;
-        public ByteBufferRecycler(IntFunction<ByteBuffer> @delegate)
+        private readonly Func<int, ByteBuffer> @delegate;
+        public ByteBufferRecycler(Func<int, ByteBuffer> @delegate)
         {
             this.@delegate = Objects.RequireNonNull(@delegate);
         }
@@ -84,7 +84,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <summary>
     /// <see cref="ByteBuffer"/> supplier.
     /// </summary>
-    private readonly IntFunction<ByteBuffer> blockAllocate;
+    private readonly Func<int, ByteBuffer> blockAllocate;
     /// <summary>
     /// <see cref="ByteBuffer"/> recycler on <see cref="Reset"/>.
     /// </summary>
@@ -133,7 +133,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <param name="maxBitsPerBlock">maximum bits per block</param>
     /// <param name="blockAllocate">block allocator</param>
     /// <param name="blockReuse">block recycler</param>
-    public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, IntFunction<ByteBuffer> blockAllocate, Action<ByteBuffer> blockReuse)
+    public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, Func<int, ByteBuffer> blockAllocate, Action<ByteBuffer> blockReuse)
     {
         if (minBitsPerBlock < LimitMinBitsPerBlock)
         {

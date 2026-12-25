@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 
 namespace Lucene.Util;
 
@@ -15,27 +16,26 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     {
     }
 
-    public NamedSPILoader(Type clazz, ClassLoader classloader)
+    public NamedSPILoader(Type clazz, Assembly assembly)
     {
         this.clazz = clazz;
-        // if clazz' classloader is not a parent of the given one, we scan clazz's classloader, too:
-        ClassLoader clazzClassloader = clazz.GetClassLoader();
-        if (classloader == null)
+        Assembly clazzAssembly = clazz.Assembly;
+        if (assembly == null)
         {
-            classloader = clazzClassloader;
+            assembly = clazzAssembly;
         }
 
-        if (clazzClassloader != null && !IClassLoaderUtils.IsParentClassLoader(clazzClassloader, classloader))
+        if (clazzAssembly != null && clazzAssembly != assembly)
         {
-            Reload(clazzClassloader);
+            Reload(clazzAssembly);
         }
 
-        Reload(classloader);
+        Reload(assembly);
     }
 
     /// <summary>
     /// <para>
-    /// Reloads the internal SPI list from the given <see cref="ClassLoader"/>. Changes to the service list
+    /// Reloads the internal SPI list from the given <see cref="Assembly"/>. Changes to the service list
     /// are visible after the method ends, all iterators (<see cref="GetEnumerator()"/>,...) stay consistent.
     /// </para>
     /// <para>
@@ -44,14 +44,14 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new service
-    /// providers on the given classpath/classloader!</i>
+    /// providers on the given assembly!</i>
     /// </para>
     /// </summary>
-    public void Reload(ClassLoader classloader)
+    public void Reload(Assembly assembly)
     {
-        Objects.RequireNonNull(classloader, "classloader");
+        Objects.RequireNonNull(assembly, "assembly");
         LinkedHashMap<string, S> services = new LinkedHashMap<string, S>(this.services);
-        foreach (S service in ServiceLoader.Load<S>(clazz, classloader))
+        foreach (S service in ServiceLoader.Load<S>(clazz, assembly))
         {
             string name = service.Name;
             // only add the first one for each name, later services will be ignored

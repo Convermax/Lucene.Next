@@ -13,7 +13,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
     private static readonly float[] X = new float[] { 0, 1, 3, 7 };
 
     // worker 1's task, run inline by worker 0 to force the interleaving under test
-    private Runnable forkedWorker1;
+    private Action forkedWorker1;
 
     private static float Sim(int a, int b)
     {
@@ -33,7 +33,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
         {
             if (ord == 1 && node != 1 && test.forkedWorker1 != null)
             {
-                Runnable worker1 = test.forkedWorker1;
+                Action worker1 = test.forkedWorker1;
                 test.forkedWorker1 = null;
                 worker1();
             }
@@ -58,7 +58,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
         {
             // with this seed node 1 (worker 0) and node 3 (worker 1) both open a new top level
             HnswGraphBuilder.RandSeed = 42;
-            HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(new TaskExecutor(WrapperUtils.Create((Runnable r) => forkedWorker1 = r)), 2, supplier, 10, graph, null);
+            HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(new TaskExecutor(WrapperUtils.Create((Action r) => forkedWorker1 = r)), 2, supplier, 10, graph, null);
             builder.SetBatchSize(2);
             builder.Build(X.Length);
         }

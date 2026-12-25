@@ -4,7 +4,7 @@ namespace Lucene.Support;
 
 public class WrapperUtils
 {
-    public static Executor Create(Action<Runnable> action)
+    public static Executor Create(Action<Action> action)
     {
         return new ThreadPoolExecutor(action);
     }

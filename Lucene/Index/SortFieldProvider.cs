@@ -1,3 +1,4 @@
+using System.Reflection;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
@@ -38,7 +39,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INam
 
     /// <summary>
     /// <para>
-    /// Reloads the SortFieldProvider list from the given <see cref="ClassLoader"/>. Changes to the list are
+    /// Reloads the SortFieldProvider list from the given <see cref="Assembly"/>. Changes to the list are
     /// visible after the method ends, all iterators (<see cref="AvailableSortFieldProviders"/> ()},...)
     /// stay consistent.
     /// </para>
@@ -48,12 +49,12 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INam
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new
-    /// SortFieldProviders on the given classpath/classloader!</i>
+    /// SortFieldProviders on the given assembly!</i>
     /// </para>
     /// </summary>
-    public static void ReloadSortFieldProviders(ClassLoader classLoader)
+    public static void ReloadSortFieldProviders(Assembly assembly)
     {
-        Holder.GetLoader().Reload(classLoader);
+        Holder.GetLoader().Reload(assembly);
     }
 
     /// <summary>

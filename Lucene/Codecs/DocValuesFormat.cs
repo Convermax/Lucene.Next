@@ -1,4 +1,5 @@
 using Lucene.Index;
+using System.Reflection;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
@@ -104,7 +105,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSP
 
     /// <summary>
     /// <para>
-    /// Reloads the DocValues format list from the given <see cref="ClassLoader"/>. Changes to the docvalues
+    /// Reloads the DocValues format list from the given <see cref="Assembly"/>. Changes to the docvalues
     /// formats are visible after the method ends, all iterators (<see cref="AvailableDocValuesFormats"/>,...) stay consistent.
     /// </para>
     /// <para>
@@ -113,11 +114,11 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSP
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new docvalues
-    /// formats on the given classpath/classloader!</i>
+    /// formats on the given assembly!</i>
     /// </para>
     /// </summary>
-    public static void ReloadDocValuesFormats(ClassLoader classloader)
+    public static void ReloadDocValuesFormats(Assembly assembly)
     {
-        Holder.GetLoader().Reload(classloader);
+        Holder.GetLoader().Reload(assembly);
     }
 }

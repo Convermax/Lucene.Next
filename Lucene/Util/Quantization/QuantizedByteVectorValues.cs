@@ -147,16 +147,19 @@ public static class ScalarEncodingExtensions
         throw new ArgumentException("No encoding for " + bits + " bits");
     }
 
-    public static Optional<ScalarEncoding> FromWireNumber(int wireNumber)
+    /// <summary>
+    /// Returns the encoding with the given wire number, or <c>null</c> if none matches.
+    /// </summary>
+    public static ScalarEncoding? FromWireNumber(int wireNumber)
     {
         foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
         {
             if (Map[encoding].WireNumber == wireNumber)
             {
-                return Optional<ScalarEncoding>.Of(encoding);
+                return encoding;
             }
         }
-        return Optional<ScalarEncoding>.Empty();
+        return null;
     }
 }
 

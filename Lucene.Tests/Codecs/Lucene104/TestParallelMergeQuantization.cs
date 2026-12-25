@@ -194,7 +194,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         FloatVectorValues values = FloatVectorValues.FromFloats(vectors, dim);
         double[] serial = new double[dim];
         double[] parallel = new double[dim];
-        TaskExecutor sameThread = new TaskExecutor(WrapperUtils.Create((Runnable r) => r()));
+        TaskExecutor sameThread = new TaskExecutor(WrapperUtils.Create((Action r) => r()));
         TaskExecutor taskExecutor = new TaskExecutor(executor);
         int workers = 2 + Random().NextInt(3);
         AssertEquals(live, Lucene104ScalarQuantizedVectorsWriter.SumVectors(values, liveDocs, serial, sameThread, 1));

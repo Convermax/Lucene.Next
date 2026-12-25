@@ -50,7 +50,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
 
     /// <summary>
     /// <para>
-    /// Reloads the KnnVectorsFormat list from the given <see cref="ClassLoader"/>.
+    /// Reloads the KnnVectorsFormat list from the given <see cref="System.Reflection.Assembly"/>.
     /// </para>
     /// <para>
     /// <b>NOTE:</b> Only new KnnVectorsFormat are added, existing ones are never removed or
@@ -58,12 +58,12 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new KnnVectorsFormat
-    /// on the given classpath/classloader!</i>
+    /// on the given assembly!</i>
     /// </para>
     /// </summary>
-    public static void ReloadKnnVectorsFormat(ClassLoader classloader)
+    public static void ReloadKnnVectorsFormat(System.Reflection.Assembly assembly)
     {
-        Holder.GetLoader().Reload(classloader);
+        Holder.GetLoader().Reload(assembly);
     }
 
     /// <summary>

@@ -21,7 +21,7 @@ namespace Lucene.Store;
 /// <para>
 /// This class supports preloading files into physical memory upon opening. This can help improve
 /// performance of searches on a cold page cache at the expense of slowing down opening an index. See
-/// <c>SetPreload(BiPredicate)</c> for more details.
+/// <c>SetPreload(Func)</c> for more details.
 /// </para>
 /// <para>
 /// This class supports grouping of files that are part of the same logical group. This is a hint
@@ -56,20 +56,20 @@ namespace Lucene.Store;
 public class MMapDirectory : FSDirectory
 {
     /// <summary>
-    /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures all files to be preloaded upon
+    /// Argument for <see cref="SetPreload(Func{string, IOContext, bool})"/> that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> AllFiles = (_, _) => true;
+    public static readonly Func<string, IOContext, bool> AllFiles = (_, _) => true;
     /// <summary>
-    /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures no files to be preloaded upon
+    /// Argument for <see cref="SetPreload(Func{string, IOContext, bool})"/> that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> NoFiles = (_, _) => false;
+    public static readonly Func<string, IOContext, bool> NoFiles = (_, _) => false;
     /// <summary>
-    /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures files to be preloaded when they
+    /// Argument for <see cref="SetPreload(Func{string, IOContext, bool})"/> that configures files to be preloaded when they
     /// are hinted to do so.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> FilesWithPreloadHint = (_, c) => c.Hints.Contains(PreloadHint.Instance);
+    public static readonly Func<string, IOContext, bool> FilesWithPreloadHint = (_, c) => c.Hints.Contains(PreloadHint.Instance);
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared foreign Arena. For example, to set the max
@@ -79,17 +79,17 @@ public class MMapDirectory : FSDirectory
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static readonly string SharedArenaMaxPermitsSysprop = "lucene.store.MMapDirectory.sharedArenaMaxPermits";
     /// <summary>
-    /// Argument for <see cref="SetGroupingFunction(Func{string, Optional{string}})"/> that configures no grouping.
+    /// Argument for <see cref="SetGroupingFunction(Func{string, string})"/> that configures no grouping.
     /// </summary>
-    public static readonly Func<string, Optional<string>> NoGrouping = (_) => Optional<string>.Empty();
+    public static readonly Func<string, string> NoGrouping = (_) => null;
     /// <summary>
-    /// Argument for <see cref="SetGroupingFunction(Func{string, Optional{string}})"/> that configures grouping by segment.
+    /// Argument for <see cref="SetGroupingFunction(Func{string, string})"/> that configures grouping by segment.
     /// </summary>
-    public static readonly Func<string, Optional<string>> GroupBySegment = (filename) =>
+    public static readonly Func<string, string> GroupBySegment = (filename) =>
     {
         if (!CodecFilePattern.Matcher(filename).Matches())
         {
-            return Optional<string>.Empty();
+            return null;
         }
 
         string groupKey = IndexFileNames.ParseSegmentName(filename).Substring(1);
@@ -105,11 +105,11 @@ public class MMapDirectory : FSDirectory
         {
         }
 
-        return Optional<string>.Of(groupKey);
+        return groupKey;
     };
     /// <summary>
     /// <para>
-    /// Argument for <see cref="SetReadAdvice(Func{string, IOContext, Optional{ReadAdvice}})"/> that configures the read advice based on the
+    /// Argument for <see cref="SetReadAdvice(Func{string, IOContext, ReadAdvice?})"/> that configures the read advice based on the
     /// context type and hints.
     /// </para>
     /// <para>
@@ -123,27 +123,27 @@ public class MMapDirectory : FSDirectory
     /// <item><description>Otherwise, <c>Constants.DefaultReadadvice</c> is returned.</description></item>
     /// </list>
     /// </summary>
-    public static readonly Func<string, IOContext, Optional<ReadAdvice>> AdviseByContext = (string _, IOContext context) =>
+    public static readonly Func<string, IOContext, ReadAdvice?> AdviseByContext = (string _, IOContext context) =>
     {
         if (context.Context == UsageContext.Merge || context.Context == UsageContext.Flush)
         {
-            return Optional<ReadAdvice>.Of(ReadAdvice.Sequential);
+            return ReadAdvice.Sequential;
         }
 
         if (context.Hints.Contains(DataAccessHint.Random))
         {
-            return Optional<ReadAdvice>.Of(ReadAdvice.Random);
+            return ReadAdvice.Random;
         }
 
         if (context.Hints.Contains(DataAccessHint.Sequential))
         {
-            return Optional<ReadAdvice>.Of(ReadAdvice.Sequential);
+            return ReadAdvice.Sequential;
         }
 
-        return Optional<ReadAdvice>.Of(Constants.DefaultReadadvice);
+        return Constants.DefaultReadadvice;
     };
-    private Func<string, IOContext, Optional<ReadAdvice>> readAdvice = (_, _) => Optional<ReadAdvice>.Empty();
-    private BiPredicate<string, IOContext> preload = NoFiles;
+    private Func<string, IOContext, ReadAdvice?> readAdvice = (_, _) => null;
+    private Func<string, IOContext, bool> preload = NoFiles;
     /// <summary>
     /// Default max chunk size:
     ///
@@ -155,7 +155,7 @@ public class MMapDirectory : FSDirectory
     public static readonly long DefaultMaxChunkSize = Constants.JreIs64bit ? (1L << 34) : (1L << 28);
     private static readonly Optional<NativeAccess> nativeAccess = NativeAccess.Implementation;
     private static readonly int SharedArenaPermits = CheckMaxPermits(GetSharedArenaMaxPermitsSysprop());
-    private Func<string, Optional<string>> groupingFunction = GroupBySegment;
+    private Func<string, string> groupingFunction = GroupBySegment;
     internal readonly int chunkSizePower;
     internal readonly ConcurrentDictionary<string, RefCountedSharedArena> arenas = new ConcurrentDictionary<string, RefCountedSharedArena>();
     /// <summary>
@@ -232,12 +232,12 @@ public class MMapDirectory : FSDirectory
     /// Configure which files to preload in physical memory upon opening. The default implementation
     /// does not preload anything. The behavior is best effort and operating system-dependent.
     /// </summary>
-    /// <param name="preload">a <see cref="BiPredicate{T1, T2}"/> whose first argument is the file name, and second argument
+    /// <param name="preload">a <see cref="Func{T1, T2, TResult}"/> whose first argument is the file name, and second argument
     ///     is the <see cref="IOContext"/> used to open the file</param>
     /// <seealso cref="AllFiles"/>
     /// <seealso cref="FilesWithPreloadHint"/>
     /// <seealso cref="NoFiles"/>
-    public virtual void SetPreload(BiPredicate<string, IOContext> preload)
+    public virtual void SetPreload(Func<string, IOContext, bool> preload)
     {
         this.preload = preload;
     }
@@ -245,10 +245,10 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Configure <see cref="ReadAdvice"/> for certain files. The default implementation uses the <c>Constants.DefaultReadadvice</c>.
     /// </summary>
-    /// <param name="toReadAdvice">a <see cref="Func{TResult}"/> whose first argument is the file name, and second
-    ///     argument is the <see cref="IOContext"/> used to open the file. Returns <c>Optional.of(ReadAdvice)</c> to use a specific read advice, or <c>Optional.empty()</c> if a
+    /// <param name="toReadAdvice">a <see cref="Func{T1, T2, TResult}"/> whose first argument is the file name, and second
+    ///     argument is the <see cref="IOContext"/> used to open the file. Returns a <see cref="ReadAdvice"/> to use a specific read advice, or <c>null</c> if a
     ///     default should be used</param>
-    public virtual void SetReadAdvice(Func<string, IOContext, Optional<ReadAdvice>> toReadAdvice)
+    public virtual void SetReadAdvice(Func<string, IOContext, ReadAdvice?> toReadAdvice)
     {
         this.readAdvice = toReadAdvice;
     }
@@ -263,10 +263,9 @@ public class MMapDirectory : FSDirectory
     /// <see cref="NoGrouping"/>.
     /// </para>
     /// </summary>
-    /// <param name="groupingFunction">a function that accepts a file name and returns an optional group key.
-    ///     If the optional is present, then its value is the logical group to which the file belongs.
-    ///     Otherwise, the file name if not associated with any logical group.</param>
-    public virtual void SetGroupingFunction(Func<string, Optional<string>> groupingFunction)
+    /// <param name="groupingFunction">a function that accepts a file name and returns a group key, or <c>null</c>
+    ///     if the file is not associated with any logical group.</param>
+    public virtual void SetGroupingFunction(Func<string, string> groupingFunction)
     {
         this.groupingFunction = groupingFunction;
     }
@@ -289,7 +288,7 @@ public class MMapDirectory : FSDirectory
         bool confined = context.Hints.Contains(ReadOnceHint.Instance);
         // the function this input is opened with, even if setReadAdvice is called later
         var readAdviceFunction = readAdvice;
-        Func<IOContext, ReadAdvice> toReadAdvice = (c) => readAdviceFunction(name, c).OrElse(Constants.DefaultReadadvice);
+        Func<IOContext, ReadAdvice> toReadAdvice = (c) => readAdviceFunction(name, c) ?? Constants.DefaultReadadvice;
         Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
         try
         {
@@ -359,13 +358,11 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     private Arena GetSharedArena(string name, ConcurrentDictionary<string, RefCountedSharedArena> arenas)
     {
-        var group = groupingFunction.Apply(name);
-        if (group.IsEmpty())
+        string key = groupingFunction(name);
+        if (key == null)
         {
             return Arena.OfShared();
         }
-
-        string key = group.Get();
         var refCountedArena = arenas.ComputeIfAbsent(key, s => new RefCountedSharedArena(s, a => arenas.TryRemove(KeyValuePair.Create(s, a)), SharedArenaPermits));
         if (refCountedArena.Acquire())
         {

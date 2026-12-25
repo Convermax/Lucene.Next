@@ -40,12 +40,12 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <param name="targetMinStale">Minimum time until a new reader can be opened; if a refresh occurred
     ///     recently, it will wait at least this time until another refresh, even if a thread is
     ///     waiting for it.</param>
-    public ControlledRealTimeReopenThread(IndexWriter writer, ReferenceManager<T> manager, Duration targetMaxStale, Duration targetMinStale)
+    public ControlledRealTimeReopenThread(IndexWriter writer, ReferenceManager<T> manager, TimeSpan targetMaxStale, TimeSpan targetMinStale)
     {
         this.writer = writer;
         this.manager = manager;
-        this.targetMaxStaleNS = targetMaxStale.ToNanos();
-        this.targetMinStaleNS = targetMinStale.ToNanos();
+        this.targetMaxStaleNS = checked(targetMaxStale.Ticks * 100L);
+        this.targetMinStaleNS = checked(targetMinStale.Ticks * 100L);
         if (targetMaxStaleNS < targetMinStaleNS)
         {
             throw new ArgumentException("targetMaxScaleSec (= " + targetMaxStale + ") < targetMinStaleSec (=" + targetMinStale + ")");

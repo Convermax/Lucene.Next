@@ -4,10 +4,10 @@ namespace Lucene.Support;
 
 public class ThreadPoolExecutor : ExecutorService
 {
-    private readonly Action<Runnable>? action;
+    private readonly Action<Action>? action;
     private readonly object sync = new object();
-    private readonly Queue<Runnable> queue = new Queue<Runnable>();
-    private readonly Queue<Runnable> directHandoffs = new Queue<Runnable>();
+    private readonly Queue<Action> queue = new Queue<Action>();
+    private readonly Queue<Action> directHandoffs = new Queue<Action>();
     private readonly HashSet<ThreadWrapper> workers = new HashSet<ThreadWrapper>();
 
     private int corePoolSize;
@@ -20,7 +20,7 @@ public class ThreadPoolExecutor : ExecutorService
     private bool stop;
     private int idleWorkers;
 
-    public ThreadPoolExecutor(Action<Runnable> action)
+    public ThreadPoolExecutor(Action<Action> action)
     {
         this.action = action ?? throw new ArgumentNullException(nameof(action));
     }
@@ -49,7 +49,7 @@ public class ThreadPoolExecutor : ExecutorService
         }
     }
 
-    public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, LinkedBlockingQueue<Runnable> workQueue, ThreadFactory threadFactory)
+    public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, LinkedBlockingQueue<Action> workQueue, ThreadFactory threadFactory)
     {
         ArgumentNullException.ThrowIfNull(workQueue);
         Init(corePoolSize, maximumPoolSize, keepAliveTime, unit, false, threadFactory);
@@ -68,7 +68,7 @@ public class ThreadPoolExecutor : ExecutorService
         this.threadFactory = threadFactory;
     }
 
-    public override void Execute(Runnable command)
+    public override void Execute(Action command)
     {
         ArgumentNullException.ThrowIfNull(command);
         if (action is not null)
@@ -130,7 +130,7 @@ public class ThreadPoolExecutor : ExecutorService
         StartWorker(toStart);
     }
 
-    private ThreadWrapper CreateWorkerLocked(Runnable? firstTask)
+    private ThreadWrapper CreateWorkerLocked(Action? firstTask)
     {
         ThreadWrapper? self = null;
         self = threadFactory!.NewThread(() => RunWorker(firstTask, self!));
@@ -158,9 +158,9 @@ public class ThreadPoolExecutor : ExecutorService
         }
     }
 
-    private void RunWorker(Runnable? firstTask, ThreadWrapper self)
+    private void RunWorker(Action? firstTask, ThreadWrapper self)
     {
-        Runnable? task = firstTask;
+        Action? task = firstTask;
         bool completedAbruptly = true;
         try
         {
@@ -195,7 +195,7 @@ public class ThreadPoolExecutor : ExecutorService
         }
     }
 
-    private Runnable? GetTask()
+    private Action? GetTask()
     {
         long waitStart = 0;
         bool waiting = false;
@@ -320,16 +320,16 @@ public class ThreadPoolExecutor : ExecutorService
         }
     }
 
-    public override IList<Runnable> ShutdownNow()
+    public override IList<Action> ShutdownNow()
     {
         base.Shutdown();
-        List<Runnable> remaining;
+        List<Action> remaining;
         ThreadWrapper[] toInterrupt;
         lock (sync)
         {
             shutdown = true;
             stop = true;
-            remaining = new List<Runnable>(directHandoffs.Count + queue.Count);
+            remaining = new List<Action>(directHandoffs.Count + queue.Count);
             while (directHandoffs.Count > 0)
                 remaining.Add(directHandoffs.Dequeue());
             while (queue.Count > 0)

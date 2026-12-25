@@ -25,6 +25,8 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `in`, `out`, `delegate`; `field` within a property | `@in`, `@out`, `@delegate`; `this.field` or `@field`. `public string Field => field;` compiles, and is always null |
 | An anonymous class | A nested `Anonymous<Base>`, `AnonymousIntersectVisitor` for a `PointValues.IntersectVisitor`, that gets the outer instance as `pclass` |
 | JDK and JUnit classes | `Lucene.Support/`, and `Lucene.TestSupport/` for JUnit and what only tests call, both in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`) |
+| `Runnable`, `Callable<T>`, `IntFunction<T>`, `UnaryOperator<T>`, `BiPredicate<A, B>`, `IntPredicate`, `LongPredicate`, `LongConsumer`, `LongSupplier`, `ToLongFunction<T>`, `DoubleToLongFunction` | `Action`, `Func<T>`, `Func<int, T>`, `Func<T, T>`, `Func<A, B, bool>`, `Func<int, bool>`, `Func<long, bool>`, `Action<long>`, `Func<long>`, `Func<T, long>`, `Func<double, long>`. `Predicate<T>` is .NET's own |
+| `ClassLoader`, `Optional<T>`, `Duration` or `(long, TimeUnit)`, `CompletableFuture<Void>`, `Stream<T>`, `Enumeration<T>`, where a program sees them | `Assembly`; `T?` for a value, or an object that its comment says may be `null`; `TimeSpan`; `Task`; `IEnumerable<T>`; `IEnumerator<T>`. `Executor`, `ExecutorService` and what belongs to them stay. Modules have no counterpart |
 | `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore` |
 | `System.getProperty("tests.locale")` | The environment variable of the same name, dots included |
 

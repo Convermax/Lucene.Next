@@ -16,12 +16,12 @@ public class NeighborArray
     private float[] scores;
     private int[] nodes;
     private int sortedNodeSize;
-    private readonly LongConsumer onHeapMemoryUsageListener;
+    private readonly Action<long> onHeapMemoryUsageListener;
     public NeighborArray(int maxSize, bool descOrder) : this(maxSize, descOrder, null)
     {
     }
 
-    public NeighborArray(int maxSize, bool descOrder, LongConsumer onHeapMemoryUsageListener)
+    public NeighborArray(int maxSize, bool descOrder, Action<long> onHeapMemoryUsageListener)
     {
         this.maxSize = maxSize;
         nodes = new int[maxSize / 8];

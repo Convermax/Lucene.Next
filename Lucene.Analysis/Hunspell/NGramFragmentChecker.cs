@@ -74,7 +74,7 @@ public class NGramFragmentChecker : IFragmentChecker
     /// <param name="dictionary">the dictionary to traverse</param>
     /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt the traversal
     ///     by throwing an exception</param>
-    public static NGramFragmentChecker FromAllSimpleWords(int n, Dictionary dictionary, Runnable checkCanceled)
+    public static NGramFragmentChecker FromAllSimpleWords(int n, Dictionary dictionary, Action checkCanceled)
     {
         // some empirical numbers
         JavaBitSet hashes = new JavaBitSet(1 << (7 + n * 3));
@@ -116,7 +116,7 @@ public class NGramFragmentChecker : IFragmentChecker
     /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt the traversal
     ///     by throwing an exception</param>
     /// <param name="consumer">the n-gram consumer to be called for each n-gram</param>
-    public static void ProcessNGrams(int n, Dictionary dictionary, Runnable checkCanceled, NGramConsumer consumer)
+    public static void ProcessNGrams(int n, Dictionary dictionary, Action checkCanceled, NGramConsumer consumer)
     {
         WordFormGenerator gen = new AnonymousWordFormGenerator(dictionary);
         gen.GenerateAllSimpleWords(new AnonymousAction(n, consumer).Accept, checkCanceled);

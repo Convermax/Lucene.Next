@@ -3585,7 +3585,7 @@ public class TestIndexWriter : LuceneTestCase
         AtomicBoolean mergeAwaySoftDeletes = new AtomicBoolean(Random().NextBoolean());
         if (mixDeletes == false)
         {
-            indexWriterConfig.SetMergePolicy(new AnonymousOneMergeWrappingMergePolicy(indexWriterConfig.MergePolicy, new UnaryOperator<MergePolicy.OneMerge>((OneMerge towrap) => new AnonymousOneMerge(towrap.Segments, mergeAwaySoftDeletes, towrap)), mergeAwaySoftDeletes));
+            indexWriterConfig.SetMergePolicy(new AnonymousOneMergeWrappingMergePolicy(indexWriterConfig.MergePolicy, new Func<MergePolicy.OneMerge, MergePolicy.OneMerge>((OneMerge towrap) => new AnonymousOneMerge(towrap.Segments, mergeAwaySoftDeletes, towrap)), mergeAwaySoftDeletes));
         }
 
         IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
@@ -3743,7 +3743,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         private AtomicBoolean mergeAwaySoftDeletes;
 
-        public AnonymousOneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<OneMerge> wrapOneMerge, AtomicBoolean mergeAwaySoftDeletes) : base(@in, wrapOneMerge)
+        public AnonymousOneMergeWrappingMergePolicy(MergePolicy @in, Func<OneMerge, OneMerge> wrapOneMerge, AtomicBoolean mergeAwaySoftDeletes) : base(@in, wrapOneMerge)
         {
             this.mergeAwaySoftDeletes = mergeAwaySoftDeletes;
         }
@@ -4109,7 +4109,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestAbortFullyDeletedSegment()
     {
         AtomicBoolean abortMergeBeforeCommit = new AtomicBoolean();
-        OneMergeWrappingMergePolicy mergePolicy = new AnonymousOneMergeWrappingMergePolicy1(NewMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((toWrap) => new AnonymousOneMerge1(toWrap.Segments, abortMergeBeforeCommit)));
+        OneMergeWrappingMergePolicy mergePolicy = new AnonymousOneMergeWrappingMergePolicy1(NewMergePolicy(), new Func<MergePolicy.OneMerge, MergePolicy.OneMerge>((toWrap) => new AnonymousOneMerge1(toWrap.Segments, abortMergeBeforeCommit)));
         Directory dir = NewDirectory();
         IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(mergePolicy).SetCommitOnClose(false);
         IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
@@ -4124,7 +4124,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousOneMergeWrappingMergePolicy1 : OneMergeWrappingMergePolicy
     {
-        public AnonymousOneMergeWrappingMergePolicy1(MergePolicy @in, UnaryOperator<OneMerge> wrapOneMerge) : base(@in, wrapOneMerge)
+        public AnonymousOneMergeWrappingMergePolicy1(MergePolicy @in, Func<OneMerge, OneMerge> wrapOneMerge) : base(@in, wrapOneMerge)
         {
         }
 

@@ -1043,12 +1043,12 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private CompletableFuture<R> RunAsyncSegmentCheck<R>(Callable<R> asyncCallable, ExecutorService executorService)
+    private CompletableFuture<R> RunAsyncSegmentCheck<R>(Func<R> asyncCallable, ExecutorService executorService)
     {
         return CompletableFuture<R>.SupplyAsync(CallableToSupplier(asyncCallable), executorService);
     }
 
-    private Func<T> CallableToSupplier<T>(Callable<T> callable)
+    private Func<T> CallableToSupplier<T>(Func<T> callable)
     {
         return () =>
         {

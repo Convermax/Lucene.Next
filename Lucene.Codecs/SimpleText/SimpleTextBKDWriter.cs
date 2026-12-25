@@ -397,7 +397,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             }
 
             this.pclass.WriteLeafBlockDocs(@out, leafDocs, 0, leafCount);
-            IntFunction<BytesRef> packedValues = new AnonymousIntFunction(this).Apply;
+            Func<int, BytesRef> packedValues = new AnonymousIntFunction(this).Apply;
             if (Asserts.Enabled && !this.pclass.ValuesInOrderAndBounds(leafCount, 0, ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength), ArrayUtil.CopyOfSubArray(leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength, leafCount * this.pclass.config.PackedBytesLength), packedValues, leafDocs, 0))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(leafCount,0,ArrayUtil.CopyOfSubArray(leafValues,0,config.PackedBytesLength()),ArrayUtil.CopyOfSubArray(leafValues,(leafCount-1)*config.PackedBytesLength(),leafCount*config.PackedBytesLength()),packedValues,leafDocs,0)");
             this.pclass.WriteLeafBlockPackedValues(@out, this.pclass.commonPrefixLengths, leafCount, 0, packedValues);
@@ -631,7 +631,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    internal void WriteLeafBlockPackedValues(IndexOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues)
+    internal void WriteLeafBlockPackedValues(IndexOutput @out, int[] commonPrefixLengths, int count, int sortedDim, Func<int, BytesRef> packedValues)
     {
         for (int i = 0; i < count; ++i)
         {
@@ -836,7 +836,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             reader.GetValue(from, scratchBytesRef1);
             Array.Copy(scratchBytesRef1.Bytes, scratchBytesRef1.Offset, scratch1, 0, config.PackedBytesLength);
             // Write the full values:
-            IntFunction<BytesRef> packedValues = new AnonymousIntFunction1(this, reader, from).Apply;
+            Func<int, BytesRef> packedValues = new AnonymousIntFunction1(this, reader, from).Apply;
             if (Asserts.Enabled && !ValuesInOrderAndBounds(count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(count,sortedDim,minPackedValue,maxPackedValue,packedValues,docIDs,0)");
             WriteLeafBlockPackedValues(@out, commonPrefixLengths, count, sortedDim, packedValues);
@@ -977,7 +977,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             // BKDReader on recursing can regenerate it for us
             // from the index, much like how terms dict does so from the FST:
             // Write the full values:
-            IntFunction<BytesRef> packedValues = new AnonymousIntFunction2(this, heapSource, from).Apply;
+            Func<int, BytesRef> packedValues = new AnonymousIntFunction2(this, heapSource, from).Apply;
             if (Asserts.Enabled && !ValuesInOrderAndBounds(count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0))
                 throw new InvalidOperationException("ValuesInOrderAndBounds(count,sortedDim,minPackedValue,maxPackedValue,packedValues,docIDs,0)");
             WriteLeafBlockPackedValues(@out, commonPrefixLengths, count, sortedDim, packedValues);
@@ -1085,7 +1085,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     }
 
     // only called from assert
-    private bool ValuesInOrderAndBounds(int count, int sortedDim, byte[] minPackedValue, byte[] maxPackedValue, IntFunction<BytesRef> values, int[] docs, int docsOffset)
+    private bool ValuesInOrderAndBounds(int count, int sortedDim, byte[] minPackedValue, byte[] maxPackedValue, Func<int, BytesRef> values, int[] docs, int docsOffset)
     {
         byte[] lastPackedValue = new byte[config.PackedBytesLength];
         int lastDoc = -1;

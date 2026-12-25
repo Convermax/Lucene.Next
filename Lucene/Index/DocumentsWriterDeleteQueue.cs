@@ -63,13 +63,13 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
     private readonly InfoStream infoStream;
     private /*volatile*/ long maxSeqNo = long.MaxValue;
     private readonly long startSeqNo;
-    private readonly LongSupplier previousMaxSeqId;
+    private readonly Func<long> previousMaxSeqId;
     private bool advanced;
     internal DocumentsWriterDeleteQueue(InfoStream infoStream) : this(infoStream, 0, 1, () => 0)
     {
     }
 
-    private DocumentsWriterDeleteQueue(InfoStream infoStream, long generation, long startSeqNo, LongSupplier previousMaxSeqId)
+    private DocumentsWriterDeleteQueue(InfoStream infoStream, long generation, long startSeqNo, Func<long> previousMaxSeqId)
     {
         this.infoStream = infoStream;
         this.globalBufferedUpdates = new BufferedUpdates("global");
@@ -679,7 +679,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
     // would
     // implicitly reference this.nextSeqNo which holds on to this del queue. see LUCENE-9478 for
     // reference
-    private static LongSupplier GetPrevMaxSeqIdSupplier(AtomicInt64 nextSeqNo)
+    private static Func<long> GetPrevMaxSeqIdSupplier(AtomicInt64 nextSeqNo)
     {
         return () => nextSeqNo.Get() - 1;
     }

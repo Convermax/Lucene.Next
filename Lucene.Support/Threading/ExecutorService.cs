@@ -17,7 +17,7 @@ public abstract class ExecutorService : Executor, IDisposable
         this.shut = true;
     }
 
-    public abstract IList<Runnable> ShutdownNow();
+    public abstract IList<Action> ShutdownNow();
 
     public virtual IFuture<T> Submit<T>(Func<T> call)
     {

@@ -11,7 +11,7 @@ public class CyclicBarrier
         this.barrier = new Barrier(numThreads);
     }
 
-    public CyclicBarrier(int numThreads, Runnable checker)
+    public CyclicBarrier(int numThreads, Action checker)
     {
         this.numThreads = numThreads;
         this.barrier = new Barrier(numThreads, (b) => checker());

@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Lucene.Util;
 
 namespace Lucene.Analysis;
 
@@ -18,27 +17,26 @@ public sealed class AnalysisSPILoader<S>
     {
     }
 
-    public AnalysisSPILoader(Type clazz, ClassLoader classloader)
+    public AnalysisSPILoader(Type clazz, Assembly assembly)
     {
         this.clazz = clazz;
-        // if clazz' classloader is not a parent of the given one, we scan clazz's classloader, too:
-        ClassLoader clazzClassloader = clazz.GetClassLoader();
-        if (classloader == null)
+        Assembly clazzAssembly = clazz.Assembly;
+        if (assembly == null)
         {
-            classloader = clazzClassloader;
+            assembly = clazzAssembly;
         }
 
-        if (clazzClassloader != null && !IClassLoaderUtils.IsParentClassLoader(clazzClassloader, classloader))
+        if (clazzAssembly != null && clazzAssembly != assembly)
         {
-            Reload(clazzClassloader);
+            Reload(clazzAssembly);
         }
 
-        Reload(classloader);
+        Reload(assembly);
     }
 
     /// <summary>
     /// <para>
-    /// Reloads the internal SPI list from the given <see cref="ClassLoader"/>. Changes to the service list
+    /// Reloads the internal SPI list from the given <see cref="Assembly"/>. Changes to the service list
     /// are visible after the method ends, all iterators (e.g., from <see cref="AvailableServices"/>,...)
     /// stay consistent.
     /// </para>
@@ -48,17 +46,17 @@ public sealed class AnalysisSPILoader<S>
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new service
-    /// providers on the given classpath/classloader!</i>
+    /// providers on the given assembly!</i>
     /// </para>
     /// </summary>
-    public void Reload(ClassLoader classloader)
+    public void Reload(Assembly assembly)
     {
         lock (this)
         {
-            Objects.RequireNonNull(classloader, "classloader");
+            Objects.RequireNonNull(assembly, "assembly");
             LinkedHashMap<string, Type> services = new LinkedHashMap<string, Type>(this.services);
             LinkedHashSet<string> originalNames = new LinkedHashSet<string>(this.originalNames);
-            ServiceLoader.Load(clazz, classloader).Stream().ForEachOrdered((Action<Type>)((service) =>
+            ServiceLoader.Load(clazz, assembly).Stream().ForEachOrdered((Action<Type>)((service) =>
             {
                 string name = null;
                 string originalName = null;

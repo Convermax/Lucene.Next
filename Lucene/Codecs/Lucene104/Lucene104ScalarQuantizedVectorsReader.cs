@@ -558,7 +558,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             if (size > 0)
             {
                 int wireNumber = input.ReadVInt();
-                scalarEncoding = ScalarEncodingExtensions.FromWireNumber(wireNumber).OrElseThrow(() => new InvalidOperationException("Could not get ScalarEncoding from wire number: " + wireNumber));
+                scalarEncoding = ScalarEncodingExtensions.FromWireNumber(wireNumber) ?? throw new InvalidOperationException("Could not get ScalarEncoding from wire number: " + wireNumber);
                 centroid = new float[dimension];
                 input.ReadFloats(centroid, 0, dimension);
                 centroidDP = FloatUtils.IntBitsToFloat(input.ReadInt());

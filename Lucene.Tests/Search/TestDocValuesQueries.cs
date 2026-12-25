@@ -1035,7 +1035,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         DoTestPrimarySortDenseExactMatch(random, SortFieldType.Long, (i) => NumericDocValuesField.IndexedField("dv", i), (i) => NumericDocValuesField.NewSlowRangeQuery("dv", i, i));
     }
 
-    public virtual void DoTestPrimarySortDenseExactMatch(Random random, SortFieldType type, IntFunction<IIndexableField> fields, IntFunction<Query> queries)
+    public virtual void DoTestPrimarySortDenseExactMatch(Random random, SortFieldType type, Func<int, IIndexableField> fields, Func<int, Query> queries)
     {
         bool deletes = random.NextBoolean();
         Directory dir = NewDirectory();

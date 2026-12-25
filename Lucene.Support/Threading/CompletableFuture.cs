@@ -75,6 +75,13 @@ public class CompletableFuture<T1> : IFuture<T1>
         Await(TimeSpan.FromMilliseconds(Math.Clamp(unit.ToMillis(timeout), 0, int.MaxValue)));
     }
 
+    public void Get(TimeSpan timeout)
+    {
+        Await(timeout < TimeSpan.Zero ? TimeSpan.Zero : timeout);
+    }
+
+    public Task AsTask() => tcs.Task;
+
     private T1 Await(TimeSpan timeout)
     {
         var task = this.tcs.Task;

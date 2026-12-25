@@ -217,8 +217,8 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     protected override void DoAfterWriter(ExecutorService es)
     {
-        Duration minReopenSec = Duration.OfMillis((long)(1 + 5 * Random().NextDouble()));
-        Duration maxReopenSec = Duration.OfMillis((long)(minReopenSec.ToMillis() * (100 + 10 * Random().NextDouble())));
+        TimeSpan minReopenSec = TimeSpan.FromMilliseconds((long)(1 + 5 * Random().NextDouble()));
+        TimeSpan maxReopenSec = TimeSpan.FromMilliseconds((long)(minReopenSec.TotalMilliseconds * (100 + 10 * Random().NextDouble())));
         if (Verbose)
         {
             JavaSystem.Out.Println("TEST: make SearcherManager maxReopenSec=" + maxReopenSec + " minReopenSec=" + minReopenSec);
@@ -354,7 +354,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             manager.Release(searcher);
         }
 
-        ControlledRealTimeReopenThread<IndexSearcher> thread = new ControlledRealTimeReopenThread<IndexSearcher>(writer, manager, Duration.OfMillis(1), Duration.OfMillis(1));
+        ControlledRealTimeReopenThread<IndexSearcher> thread = new ControlledRealTimeReopenThread<IndexSearcher>(writer, manager, TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1));
         // start reopening
         thread.Start();
         if (Verbose)
@@ -546,7 +546,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     {
         // test behaving badly
         // should be high enough
-        Duration maxStale = Duration.OfSeconds(20);
+        TimeSpan maxStale = TimeSpan.FromSeconds(20);
         // build crap data just to store it.
         string s = "        abcdefghijklmnopqrstuvwxyz     ";
         char[] chars = s.ToCharArray();
@@ -565,7 +565,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         config.SetOpenMode(OpenMode.CreateOrAppend);
         IndexWriter iw = new IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
-        ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread<IndexSearcher>(iw, sm, maxStale, Duration.OfSeconds(0));
+        ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread<IndexSearcher>(iw, sm, maxStale, TimeSpan.Zero);
         controlledRealTimeReopenThread.SetDaemon(true);
         controlledRealTimeReopenThread.Start();
         IList<ThreadWrapper> commitThreads = new List<ThreadWrapper>();
@@ -585,7 +585,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             long l = iw.AddDocument(d);
             controlledRealTimeReopenThread.WaitForGeneration(l);
             long wait = JavaSystem.NanoTime() - start;
-            AssertTrue("waited too long for generation " + wait, wait < maxStale.ToNanos());
+            AssertTrue("waited too long for generation " + wait, wait < checked(maxStale.Ticks * 100L));
             IndexSearcher searcher = sm.Acquire();
             TopDocs td = searcher.Search(new TermQuery(new Term("count", i + "")), 10);
             sm.Release(searcher);
@@ -641,7 +641,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         SearcherManager mgr = new SearcherManager(w, new SearcherFactory());
-        nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(w, mgr, Duration.OfMillis(10), Duration.OfMillis(1));
+        nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(w, mgr, TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(1));
         nrtDeletesThread.Name = "NRTDeletes Reopen Thread";
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();

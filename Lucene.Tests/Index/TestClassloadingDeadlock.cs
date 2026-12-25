@@ -72,7 +72,7 @@ public class TestClassloadingDeadlock : JUnitAssert
         string pfName = args[1];
         string dvfName = args[2];
         var lookup = MethodHandles.GetLookup();
-        IList<Callable<object>> tasks = ListUtils.Of<Callable<object>>((() => Codec.Default), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), (() => Codec.AvailableCodecs), (() => PostingsFormat.AvailablePostingsFormats), (() => DocValuesFormat.AvailableDocValuesFormats), (() => TestSecrets.IndexWriterAccess), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
+        IList<Func<object>> tasks = ListUtils.Of<Func<object>>((() => Codec.Default), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), (() => Codec.AvailableCodecs), (() => PostingsFormat.AvailablePostingsFormats), (() => DocValuesFormat.AvailableDocValuesFormats), (() => TestSecrets.IndexWriterAccess), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
         int numTasks = tasks.Count, numThreads = numTasks * 2;
         CopyOnWriteArrayList<ThreadWrapper> allThreads = new CopyOnWriteArrayList<ThreadWrapper>();
         ExecutorService pool = Executors.NewFixedThreadPool(numThreads, new AnonymousNamedThreadFactory("deadlockchecker", allThreads));
@@ -121,7 +121,7 @@ public class TestClassloadingDeadlock : JUnitAssert
             this.allThreads = allThreads;
         }
 
-        public override ThreadWrapper NewThread(Runnable r)
+        public override ThreadWrapper NewThread(Action r)
         {
             ThreadWrapper t = base.NewThread(r);
             allThreads.Add(t);

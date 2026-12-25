@@ -33,7 +33,7 @@ public class NamedThreadFactory : ThreadFactory
     /// Creates a new <see cref="ThreadWrapper"/>
     /// </summary>
     /// <remarks>@seejava.util.concurrent.ThreadFactory#newThread(java.lang.Runnable)</remarks>
-    public override ThreadWrapper NewThread(Runnable r)
+    public override ThreadWrapper NewThread(Action r)
     {
         ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.Root, "{0}-{1}", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
         t.SetDaemon(false);

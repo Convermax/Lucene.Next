@@ -198,7 +198,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     public override NumericDocValues GetNumeric(FieldInfo fieldInfo)
     {
-        IntFunction<long> values = GetNumericNonIterator(fieldInfo);
+        Func<int, long> values = GetNumericNonIterator(fieldInfo);
         if (values == null)
         {
             return null;
@@ -234,15 +234,15 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         public override long LongValue => values(docsWithField.DocID);
 
         private readonly DocValuesIterator docsWithField;
-        private readonly IntFunction<long> values;
-        public AnonymousNumericDocValues(DocValuesIterator docsWithField, IntFunction<long> values)
+        private readonly Func<int, long> values;
+        public AnonymousNumericDocValues(DocValuesIterator docsWithField, Func<int, long> values)
         {
             this.docsWithField = docsWithField;
             this.values = values;
         }
     }
 
-    internal virtual IntFunction<long> GetNumericNonIterator(FieldInfo fieldInfo)
+    internal virtual Func<int, long> GetNumericNonIterator(FieldInfo fieldInfo)
     {
         OneField field = fields[fieldInfo.Name];
         if (Asserts.Enabled && !(field != null))
@@ -389,7 +389,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             BytesRefBuilder scratch = new BytesRefBuilder();
             DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.Root));
             DocValuesIterator docsWithField = GetBinaryDocsWithField(fieldInfo);
-            IntFunction<BytesRef> values = new AnonymousIntFunction1(this, @in, field, decoder, scratch).Apply;
+            Func<int, BytesRef> values = new AnonymousIntFunction1(this, @in, field, decoder, scratch).Apply;
             return new AnonymousBinaryDocValues(docsWithField, values);
         }
     }
@@ -472,8 +472,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         public override BytesRef BinaryValue => values(docsWithField.DocID);
 
         private readonly DocValuesIterator docsWithField;
-        private readonly IntFunction<BytesRef> values;
-        public AnonymousBinaryDocValues(DocValuesIterator docsWithField, IntFunction<BytesRef> values)
+        private readonly Func<int, BytesRef> values;
+        public AnonymousBinaryDocValues(DocValuesIterator docsWithField, Func<int, BytesRef> values)
         {
             this.docsWithField = docsWithField;
             this.values = values;

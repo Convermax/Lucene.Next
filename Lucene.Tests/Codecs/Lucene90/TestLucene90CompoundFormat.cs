@@ -424,8 +424,8 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
                 return true;
             }
 
-            ReadAdvice advice = MMapDirectory.AdviseByContext.Apply("", context).OrElseThrow();
-            ReadAdvice otherAdvice = MMapDirectory.AdviseByContext.Apply("", other).OrElseThrow();
+            ReadAdvice advice = MMapDirectory.AdviseByContext("", context) ?? throw new NoSuchElementException();
+            ReadAdvice otherAdvice = MMapDirectory.AdviseByContext("", other) ?? throw new NoSuchElementException();
             return advice == ReadAdvice.Normal || otherAdvice == ReadAdvice.Normal || advice == otherAdvice;
         }
 

@@ -722,7 +722,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             IList<string> liveDocIDs = new List<string>();
             IList<string> ids = new List<string>(docs.KeySet());
             Collections.Shuffle(ids, Random());
-            Runnable verifyTermVectors = () =>
+            Action verifyTermVectors = () =>
             {
                 try
                 {

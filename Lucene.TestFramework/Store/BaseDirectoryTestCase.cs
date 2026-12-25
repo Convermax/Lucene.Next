@@ -1753,8 +1753,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     }
                     else
                     {
-                        AssertTrue(loaded.IsPresent());
-                        AssertTrue(loaded.Get());
+                        AssertTrue(loaded.HasValue);
+                        AssertTrue(loaded.Value);
                     }
                 }
             }

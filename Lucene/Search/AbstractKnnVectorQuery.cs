@@ -84,7 +84,7 @@ public abstract class AbstractKnnVectorQuery : Query
         TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(optimisticCollectorManager, indexSearcher.Timeout);
         TaskExecutor taskExecutor = indexSearcher.TaskExecutor;
         IList<LeafReaderContext> leafReaderContexts = new List<LeafReaderContext>(reader.Leaves);
-        IList<Callable<TopDocs>> tasks = new List<Callable<TopDocs>>(leafReaderContexts.Count);
+        IList<Func<TopDocs>> tasks = new List<Func<TopDocs>>(leafReaderContexts.Count);
         foreach (LeafReaderContext context in leafReaderContexts)
         {
             tasks.Add(() => SearchLeaf(context, filterWeight, timeLimitingKnnCollectorManager));
@@ -205,7 +205,7 @@ public abstract class AbstractKnnVectorQuery : Query
         return scorer.GetIterator().Advance(doc) == doc;
     }
 
-    private TopDocs RunSearchTasks(IList<Callable<TopDocs>> tasks, TaskExecutor taskExecutor, Dictionary<int, TopDocs> perLeafResults, IList<LeafReaderContext> leafReaderContexts)
+    private TopDocs RunSearchTasks(IList<Func<TopDocs>> tasks, TaskExecutor taskExecutor, Dictionary<int, TopDocs> perLeafResults, IList<LeafReaderContext> leafReaderContexts)
     {
         IList<TopDocs> taskResults = taskExecutor.InvokeAll(tasks);
         for (int i = 0; i < taskResults.Count; i++)

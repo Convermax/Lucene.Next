@@ -768,7 +768,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         return new IndexWriter(dir, conf);
     }
 
-    private static LongSupplier BlocksOfVariousBPV()
+    private static Func<long> BlocksOfVariousBPV()
     {
         // this helps exercise GCD compression:
         long mul = TestUtil.NextInt(Random(), 1, 100);
@@ -805,7 +805,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
     }
 
-    private void DoTestSortedNumericBlocksOfVariousBitsPerValue(LongSupplier counts)
+    private void DoTestSortedNumericBlocksOfVariousBitsPerValue(Func<long> counts)
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -815,7 +815,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NumericBlockSize * 3);
-        LongSupplier values = BlocksOfVariousBPV();
+        Func<long> values = BlocksOfVariousBPV();
         IList<long[]> writeDocValues = new List<long[]>();
         for (int i = 0; i < numDocs; i++)
         {
@@ -904,7 +904,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         doc.Add(storedField);
         doc.Add(dvField);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NumericBlockSize * 3);
-        LongSupplier longs = BlocksOfVariousBPV();
+        Func<long> longs = BlocksOfVariousBPV();
         for (int i = 0; i < numDocs; i++)
         {
             if (Random().NextDouble() > density)

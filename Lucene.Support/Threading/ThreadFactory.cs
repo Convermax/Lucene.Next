@@ -2,7 +2,7 @@ namespace Lucene.Support;
 
 public class ThreadFactory
 {
-    public virtual ThreadWrapper NewThread(Runnable r)
+    public virtual ThreadWrapper NewThread(Action r)
     {
         return new ThreadWrapper(r);
     }

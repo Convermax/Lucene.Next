@@ -384,7 +384,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertEquals(func(LuceneProvider.VectorUtilSupport), func(VectorUtilSupport()));
     }
 
-    private void AssertLongReturningProviders(ToLongFunction<IVectorUtilSupport> func)
+    private void AssertLongReturningProviders(Func<IVectorUtilSupport, long> func)
     {
         AssertEquals(func(LuceneProvider.VectorUtilSupport), func(VectorUtilSupport()));
     }

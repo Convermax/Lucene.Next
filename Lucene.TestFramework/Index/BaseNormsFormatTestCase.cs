@@ -722,7 +722,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private void DoTestNormsVersusDocValues(double density, LongSupplier longs)
+    private void DoTestNormsVersusDocValues(double density, Func<long> longs)
     {
         int numDocs = AtLeast(500);
         FixedBitSet docsWithField = new FixedBitSet(numDocs);

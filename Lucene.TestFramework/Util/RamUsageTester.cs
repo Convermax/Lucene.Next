@@ -132,7 +132,7 @@ public sealed class RamUsageTester
         Predicate<Type> isSystemModule = (clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal);
         // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
         // classes:
-        if (SimpleTypes.TryGetValue(obClazz, out ToLongFunction<object>? func))
+        if (SimpleTypes.TryGetValue(obClazz, out Func<object, long>? func))
         {
             // some simple type like String where the size is easy to get from public
             // properties
@@ -218,8 +218,8 @@ public sealed class RamUsageTester
     /// their public properties. This is needed for Java 9, which does not allow to look into runtime
     /// class fields.
     /// </summary>
-    private static readonly IDictionary<Type, ToLongFunction<object>> SimpleTypes = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
-    private sealed class AnonymousIdentityHashMap : IdentityHashMap<Type, ToLongFunction<object>>
+    private static readonly IDictionary<Type, Func<object, long>> SimpleTypes = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
+    private sealed class AnonymousIdentityHashMap : IdentityHashMap<Type, Func<object, long>>
     {
         internal AnonymousIdentityHashMap()
         {
@@ -249,7 +249,7 @@ public sealed class RamUsageTester
             A<LongAdder>(typeof(LongAdder), (_) => sizeof(long) * 8);
         }
 
-        private void A<T>(Type clazz, ToLongFunction<T> func)
+        private void A<T>(Type clazz, Func<T, long> func)
         {
             base.Add(clazz, v => func((T)v));
         }

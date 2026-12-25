@@ -1,4 +1,5 @@
 using Lucene.Index;
+using System.Reflection;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
@@ -108,7 +109,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.INamedSPI
 
     /// <summary>
     /// <para>
-    /// Reloads the postings format list from the given <see cref="ClassLoader"/>. Changes to the postings
+    /// Reloads the postings format list from the given <see cref="Assembly"/>. Changes to the postings
     /// formats are visible after the method ends, all iterators (<see cref="AvailablePostingsFormats"/>,...) stay consistent.
     /// </para>
     /// <para>
@@ -117,11 +118,11 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.INamedSPI
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new postings formats
-    /// on the given classpath/classloader!</i>
+    /// on the given assembly!</i>
     /// </para>
     /// </summary>
-    public static void ReloadPostingsFormats(ClassLoader classloader)
+    public static void ReloadPostingsFormats(Assembly assembly)
     {
-        Holder.GetLoader().Reload(classloader);
+        Holder.GetLoader().Reload(assembly);
     }
 }

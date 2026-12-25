@@ -422,10 +422,10 @@ public class TernaryTree : ICloneable
         string[] k = new string[n];
         char[] v = new char[n];
         Iterator iter = new Iterator(this);
-        while (iter.HasMoreElements())
+        while (iter.MoveNext())
         {
             v[i] = iter.Value;
-            k[i++] = iter.NextElement();
+            k[i++] = iter.Current;
         }
 
         Init();
@@ -489,13 +489,13 @@ public class TernaryTree : ICloneable
         }
     }
 
-    public virtual Enumeration<string> Keys => new Iterator(this);
+    public virtual IEnumerator<string> Keys => new Iterator(this);
 
     /// <summary>
-    /// Enumeration over TST keys
+    /// Enumerator over TST keys
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public class Iterator : Enumeration<string>
+    public class Iterator : IEnumerator<string>
     {
         /// <summary>
         /// current node index
@@ -549,20 +549,51 @@ public class TernaryTree : ICloneable
             Rewind();
         }
 
+        private bool started;
+        private string current;
         public virtual void Rewind()
         {
             ns.Clear();
             ks.SetLength(0);
             cur = this.pclass.root;
+            started = false;
+            current = null;
             Run();
         }
 
-        public virtual string NextElement()
+        public virtual string Current => current;
+
+        object System.Collections.IEnumerator.Current => current;
+
+        public virtual bool MoveNext()
         {
-            string res = curkey;
-            cur = Up();
-            Run();
-            return res;
+            if (!started)
+            {
+                started = true;
+            }
+            else if (cur != -1)
+            {
+                cur = Up();
+                Run();
+            }
+
+            if (cur == -1)
+            {
+                current = null;
+                return false;
+            }
+
+            current = curkey;
+            return true;
+        }
+
+        public virtual void Reset()
+        {
+            Rewind();
+        }
+
+        public virtual void Dispose()
+        {
         }
 
         public virtual char Value
@@ -576,11 +607,6 @@ public class TernaryTree : ICloneable
 
                 return (char)0;
             }
-        }
-
-        public virtual bool HasMoreElements()
-        {
-            return (cur != -1);
         }
 
         /// <summary>

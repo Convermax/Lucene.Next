@@ -25,7 +25,7 @@ public class SuggestibleEntryCache
         }
     }
 
-    internal static SuggestibleEntryCache BuildCache(WordStorage storage, Runnable checkCanceled)
+    internal static SuggestibleEntryCache BuildCache(WordStorage storage, Action checkCanceled)
     {
         var consumer = new AnonymousAction(checkCanceled);
         storage.ProcessSuggestibleWords(1, int.MaxValue, consumer.Accept);
@@ -36,8 +36,8 @@ public class SuggestibleEntryCache
     {
         internal readonly IntObjectHashMap<SectionBuilder> builders = new IntObjectHashMap<SectionBuilder>();
         internal int maxLength;
-        private readonly Runnable checkCanceled;
-        public AnonymousAction(Runnable checkCanceled)
+        private readonly Action checkCanceled;
+        public AnonymousAction(Action checkCanceled)
         {
             this.checkCanceled = checkCanceled;
         }

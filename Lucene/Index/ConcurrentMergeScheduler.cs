@@ -1127,7 +1127,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             executor.Shutdown();
         }
 
-        public override void Execute(Runnable command)
+        public override void Execute(Action command)
         {
             bool isThreadAvailable;
             // we need to check if a thread is available before submitting the task to the executor

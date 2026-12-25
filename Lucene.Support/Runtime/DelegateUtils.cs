@@ -7,11 +7,6 @@ public static class DelegateUtils
         action(arg);
     }
 
-    public static bool Test(this IntPredicate predicate, int value)
-    {
-        return predicate(value);
-    }
-
     public static T Get<T>(this Func<T> func)
     {
         return func();

@@ -99,7 +99,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     ///     equivalent to the contiguous range [min, max] and a cheaper range check can be used in
     ///     place of the per-doc bit lookup. Computed at construction time so callers don't have to
     ///     trust an undocumented invariant about the bounds of set bits in <c>ords</c>.</param>
-    private record OrdinalSet(long Min, long Max, LongPredicate Ords, bool Contiguous)
+    private record OrdinalSet(long Min, long Max, Func<long, bool> Ords, bool Contiguous)
     {
         internal virtual bool Disjoint(DocValuesSkipper skipper)
         {

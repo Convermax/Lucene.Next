@@ -42,7 +42,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
             IOUtils.CloseWhileHandlingException(os);
         }
 
-        IResourceLoader rl = new FilesystemResourceLoader(@base, typeof(TestFilesystemResourceLoader).GetClassLoader());
+        IResourceLoader rl = new FilesystemResourceLoader(@base, typeof(TestFilesystemResourceLoader).Assembly);
         AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), Encoding.UTF8)[0]);
         // Same with full path name:
         string fullPath = @base.Resolve("template.txt").ToAbsolutePath().ToString();

@@ -304,7 +304,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(5, iw.GetDocStats().NumDocs);
         MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(false);
         AssertTrue("Should have scheduled merges", observer.NumMerges > 0);
-        AssertTrue("Merges should complete within 30 seconds", observer.Await(30000, TimeUnit.Milliseconds));
+        AssertTrue("Merges should complete within 30 seconds", observer.Await(TimeSpan.FromSeconds(30)));
         AssertEquals("All merges should be completed after await() returns true", observer.NumMerges, observer.NumCompletedMerges);
         AssertEquals(5, iw.GetDocStats().MaxDoc);
         AssertEquals(5, iw.GetDocStats().NumDocs);
@@ -344,7 +344,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         iw.DeleteDocuments(new Term("id", "2"));
         iw.Commit();
         MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(false);
-        AssertTrue("Merges should complete within 30 seconds", observer.Await(30000, TimeUnit.Milliseconds));
+        AssertTrue("Merges should complete within 30 seconds", observer.Await(TimeSpan.FromSeconds(30)));
         AssertEquals("All merges should be completed after await() returns true", observer.NumMerges, observer.NumCompletedMerges);
         iw.WaitForMerges();
         iw.Dispose();
@@ -377,7 +377,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         if (observer.NumMerges > 0)
         {
             mergeStarted.Await();
-            AssertFalse("await should timeout", observer.Await(10, TimeUnit.Milliseconds));
+            AssertFalse("await should timeout", observer.Await(TimeSpan.FromMilliseconds(10)));
             allowMergeToFinish.CountDown();
         }
 
@@ -458,11 +458,11 @@ public class TestIndexWriterMerging : LuceneTestCase
         iw.Commit();
         MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(true);
         AssertEquals("Should have zero merges", 0, observer.NumMerges);
-        AssertTrue("await with timeout should return true", observer.Await(1, TimeUnit.Seconds));
+        AssertTrue("await with timeout should return true", observer.Await(TimeSpan.FromSeconds(1)));
         AssertTrue("await should return true", observer.Await());
-        CompletableFuture<JavaVoid> future = observer.AwaitAsync();
-        AssertTrue("Future should be done", future.IsDone);
-        AssertFalse("Future should not be exceptional", future.IsCompletedExceptionally);
+        Task future = observer.AwaitAsync();
+        AssertTrue("Task should be completed", future.IsCompleted);
+        AssertTrue("Task should complete successfully", future.IsCompletedSuccessfully);
         iw.Dispose();
         dir.Dispose();
     }

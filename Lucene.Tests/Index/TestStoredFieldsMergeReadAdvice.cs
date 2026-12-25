@@ -262,8 +262,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
                 return true;
             }
 
-            ReadAdvice advice = MMapDirectory.AdviseByContext.Apply(open.name, context).OrElseThrow();
-            ReadAdvice otherAdvice = MMapDirectory.AdviseByContext.Apply(open.name, other).OrElseThrow();
+            ReadAdvice advice = MMapDirectory.AdviseByContext(open.name, context) ?? throw new NoSuchElementException();
+            ReadAdvice otherAdvice = MMapDirectory.AdviseByContext(open.name, other) ?? throw new NoSuchElementException();
             return advice == ReadAdvice.Normal || otherAdvice == ReadAdvice.Normal || advice == otherAdvice;
         }
 

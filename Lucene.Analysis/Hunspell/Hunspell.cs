@@ -26,7 +26,7 @@ public class Hunspell
     internal readonly Dictionary dictionary;
     internal readonly Stemmer stemmer;
     private readonly TimeoutPolicy policy;
-    internal readonly Runnable checkCanceled;
+    internal readonly Action checkCanceled;
     public Hunspell(Dictionary dictionary) : this(dictionary, TimeoutPolicy.ReturnPartialResult, () =>
     {
     })
@@ -38,7 +38,7 @@ public class Hunspell
     /// <param name="policy">a strategy determining what to do when API calls take too much time</param>
     /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt spell-checking
     ///     or suggestion generation by throwing an exception</param>
-    public Hunspell(Dictionary dictionary, TimeoutPolicy policy, Runnable checkCanceled)
+    public Hunspell(Dictionary dictionary, TimeoutPolicy policy, Action checkCanceled)
     {
         this.dictionary = dictionary;
         this.policy = policy;

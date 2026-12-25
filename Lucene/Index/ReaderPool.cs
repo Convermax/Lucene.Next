@@ -14,7 +14,7 @@ internal sealed class ReaderPool : IDisposable
     private readonly Directory directory;
     private readonly Directory originalDirectory;
     private readonly FieldInfos.FieldNumbers fieldNumbers;
-    private readonly LongSupplier completedDelGenSupplier;
+    private readonly Func<long> completedDelGenSupplier;
     private readonly InfoStream infoStream;
     private readonly SegmentInfos segmentInfos;
     private readonly string softDeletesField;
@@ -33,7 +33,7 @@ internal sealed class ReaderPool : IDisposable
     // to be needed and reused ie if IndexWriter#getReader is called.
     private volatile bool poolReaders;
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
-    internal ReaderPool(Directory directory, Directory originalDirectory, SegmentInfos segmentInfos, FieldInfos.FieldNumbers fieldNumbers, LongSupplier completedDelGenSupplier, InfoStream infoStream, string softDeletesField, StandardDirectoryReader reader, LiveIndexWriterConfig config)
+    internal ReaderPool(Directory directory, Directory originalDirectory, SegmentInfos segmentInfos, FieldInfos.FieldNumbers fieldNumbers, Func<long> completedDelGenSupplier, InfoStream infoStream, string softDeletesField, StandardDirectoryReader reader, LiveIndexWriterConfig config)
     {
         this.directory = directory;
         this.originalDirectory = originalDirectory;

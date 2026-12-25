@@ -579,7 +579,7 @@ public sealed class SynonymQuery : Query
 
                 return a.norm.CompareTo(b.norm);
             }));
-            pq.AddAll(toMerge.Stream().Map(impacts => new AnonymousImpactsSource.SubIterator(impacts)));
+            pq.AddAll(toMerge.Select(impacts => new AnonymousImpactsSource.SubIterator(impacts)));
 
             long sumTf = 0;
             AnonymousImpactsSource.SubIterator top = pq.Top;

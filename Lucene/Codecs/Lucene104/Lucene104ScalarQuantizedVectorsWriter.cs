@@ -224,12 +224,12 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// HNSW merges call this overload rather than <see cref="MergeOneFlatVectorField(FieldInfo, MergeState)"/>, so subclasses that customize merging must override this method too.
     /// </para>
     /// </summary>
-    public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+    public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, Func<int, bool> needsMergeScorer)
     {
         return MergeOneFlatVectorField(fieldInfo, mergeState, needsMergeScorer);
     }
 
-    private IMergeScorerData MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+    private IMergeScorerData MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState, Func<int, bool> needsMergeScorer)
     {
         // Don't need access to the random vectors, we can just use the merged
         rawVectorDelegate.MergeOneFlatVectorField(fieldInfo, mergeState);
@@ -415,7 +415,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             }
         }
 
-        return new TaskExecutor(WrapperUtils.Create((Runnable r) => r()));
+        return new TaskExecutor(WrapperUtils.Create((Action r) => r()));
     }
 
     /// <summary>
@@ -720,7 +720,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         AtomicBoolean hookDone = new AtomicBoolean(onMergingThread == null);
         AtomicInt32 nextChunk = new AtomicInt32();
         int tasksToRun = Math.Clamp(MathUtils.CeilDiv(count, chunkSize), 1, numTasks);
-        IList<Callable<JavaVoid>> tasks = new List<Callable<JavaVoid>>(tasksToRun);
+        IList<Func<JavaVoid>> tasks = new List<Func<JavaVoid>>(tasksToRun);
         for (int t = 0; t < tasksToRun; t++)
         {
             int task = t;

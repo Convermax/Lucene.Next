@@ -295,16 +295,16 @@ public abstract class IndexInput : DataInput, IDisposable
     /// <para>
     /// Returns a hint whether all the contents of this input are resident in physical memory. It's a
     /// hint because the operating system may have paged out some of the data by the time this method
-    /// returns. If the optional is true, then it's likely that the contents of this input are resident
-    /// in physical memory. A value of false does not imply that the contents are not resident in
-    /// physical memory. An empty optional is returned if it is not possible to determine.
+    /// returns. If the value is <c>true</c>, then it's likely that the contents of this input are resident
+    /// in physical memory. A value of <c>false</c> does not imply that the contents are not resident in
+    /// physical memory. <c>null</c> is returned if it is not possible to determine.
     /// </para>
     /// <para>
     /// This runs in linear time with the <see cref="Length"/> of this input / page size.
     /// </para>
     /// <para>
-    /// The default implementation returns an empty optional.
+    /// The default implementation returns <c>null</c>.
     /// </para>
     /// </summary>
-    public virtual Optional<bool> IsLoaded => Optional<bool>.Empty();
+    public virtual bool? IsLoaded => null;
 }

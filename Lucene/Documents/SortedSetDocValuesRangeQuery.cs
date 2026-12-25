@@ -148,7 +148,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             }
         }
 
-        protected override int NextDoc(int startDocId, LongPredicate predicate)
+        protected override int NextDoc(int startDocId, Func<long, bool> predicate)
         {
             int doc = singleton.DocID;
             if (startDocId > doc)

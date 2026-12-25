@@ -101,7 +101,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.Normal));
+            dir.SetReadAdvice((_, _) => ReadAdvice.Normal);
             using (IndexInput @in = dir.OpenInput("test", IOContext.Default))
             {
                 byte[] readBytes = new byte[size];
@@ -118,10 +118,10 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         var merge = IOContext.Merge(new MergeInfo(1, 2, true, 4));
         var random = new DefaultIOContext(DataAccessHint.Random);
         var sequential = new DefaultIOContext(DataAccessHint.Sequential);
-        AssertEquals(ReadAdvice.Sequential, func.Apply("a", merge).Get());
-        AssertEquals(ReadAdvice.Sequential, func.Apply("b", flush).Get());
-        AssertEquals(ReadAdvice.Sequential, func.Apply("c", sequential).Get());
-        AssertEquals(ReadAdvice.Random, func.Apply("d", random).Get());
+        AssertEquals(ReadAdvice.Sequential, func("a", merge));
+        AssertEquals(ReadAdvice.Sequential, func("b", flush));
+        AssertEquals(ReadAdvice.Sequential, func("c", sequential));
+        AssertEquals(ReadAdvice.Random, func("d", random));
         // hint types other than DataAccessHint
         IList<object> hints = new List<object>();
         hints.AddAll(Enum.GetValues<FileDataHint>().Cast<object>());
@@ -132,7 +132,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         foreach (var hint in hints)
         {
             var context = new DefaultIOContext(hint);
-            AssertEquals(Constants.DefaultReadadvice, func.Apply("e", context).Get());
+            AssertEquals(Constants.DefaultReadadvice, func("e", context));
         }
 
         var l1 = ListUtils.Of(flush, merge, random, sequential, IOContext.Default, IOContext.Readonce);
@@ -196,7 +196,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertEquals(advises == false, @in.IsEfficientFor(sequential));
                 AssertEquals("a clone reads the same pages", advises == false, @in.Clone().IsEfficientFor(sequential));
                 AssertEquals("a slice reads the same pages", advises == false, @in.Slice("slice", 0, size).IsEfficientFor(sequential));
-                dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.Normal));
+                dir.SetReadAdvice((_, _) => ReadAdvice.Normal);
                 AssertEquals("an input keeps the function it was opened with", advises == false, @in.IsEfficientFor(sequential));
                 dir.SetReadAdvice(MMapDirectory.AdviseByContext);
 
@@ -241,7 +241,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             using (IndexInput @in = dir.OpenInput("test", IOContext.Default.WithHints(PreloadHint.Instance)))
             {
                 // the data should be loaded in memory
-                AssertTrue(@in.IsLoaded.OrElse(false));
+                AssertTrue(@in.IsLoaded ?? false);
                 byte[] readBytes = new byte[size];
                 @in.ReadBytes(readBytes, 0, readBytes.Length);
                 AssertArrayEquals(bytes, readBytes);
@@ -416,7 +416,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            string key = MMapDirectory.GroupBySegment.Apply(name).OrElseThrow();
+            string key = MMapDirectory.GroupBySegment(name);
+            AssertNotNull(key);
 
             // Open the same file until the permits of the first arena are exhausted, and the arenas map
             // holds a newer arena for the group. The number of permits is at most MaxPermits, so the
@@ -467,45 +468,45 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     public virtual void TestGroupBySegmentFunc()
     {
         var func = MMapDirectory.GroupBySegment;
-        AssertEquals("0", func.Apply("_0.doc").OrElseThrow());
-        AssertEquals("51", func.Apply("_51.si").OrElseThrow());
-        AssertEquals("51-g", func.Apply("_51_1.si").OrElseThrow());
-        AssertEquals("51-g", func.Apply("_51_1_gg_ff.si").OrElseThrow());
-        AssertEquals("51-g", func.Apply("_51_2_gg_ff.si").OrElseThrow());
-        AssertEquals("51-g", func.Apply("_51_3_gg_ff.si").OrElseThrow());
-        AssertEquals("5987654321", func.Apply("_5987654321.si").OrElseThrow());
-        AssertEquals("f", func.Apply("_f.si").OrElseThrow());
-        AssertEquals("ff", func.Apply("_ff.si").OrElseThrow());
-        AssertEquals("51a", func.Apply("_51a.si").OrElseThrow());
-        AssertEquals("f51a", func.Apply("_f51a.si").OrElseThrow());
-        AssertEquals("segment", func.Apply("_segment.si").OrElseThrow());
+        AssertEquals("0", func("_0.doc"));
+        AssertEquals("51", func("_51.si"));
+        AssertEquals("51-g", func("_51_1.si"));
+        AssertEquals("51-g", func("_51_1_gg_ff.si"));
+        AssertEquals("51-g", func("_51_2_gg_ff.si"));
+        AssertEquals("51-g", func("_51_3_gg_ff.si"));
+        AssertEquals("5987654321", func("_5987654321.si"));
+        AssertEquals("f", func("_f.si"));
+        AssertEquals("ff", func("_ff.si"));
+        AssertEquals("51a", func("_51a.si"));
+        AssertEquals("f51a", func("_f51a.si"));
+        AssertEquals("segment", func("_segment.si"));
         // old style
-        AssertEquals("5", func.Apply("_5_Lucene90FieldsIndex-doc_ids_0.tmp").OrElseThrow());
-        AssertFalse(func.Apply("").IsPresent());
-        AssertFalse(func.Apply("_").IsPresent());
-        AssertFalse(func.Apply("_.si").IsPresent());
-        AssertFalse(func.Apply("foo").IsPresent());
-        AssertFalse(func.Apply("_foo").IsPresent());
-        AssertFalse(func.Apply("__foo").IsPresent());
-        AssertFalse(func.Apply("_segment").IsPresent());
-        AssertFalse(func.Apply("segment.si").IsPresent());
+        AssertEquals("5", func("_5_Lucene90FieldsIndex-doc_ids_0.tmp"));
+        AssertNull(func(""));
+        AssertNull(func("_"));
+        AssertNull(func("_.si"));
+        AssertNull(func("foo"));
+        AssertNull(func("_foo"));
+        AssertNull(func("__foo"));
+        AssertNull(func("_segment"));
+        AssertNull(func("segment.si"));
     }
 
     public virtual void TestNoGroupingFunc()
     {
         var func = MMapDirectory.NoGrouping;
-        AssertFalse(func.Apply("_0.doc").IsPresent());
-        AssertFalse(func.Apply("_0.si").IsPresent());
-        AssertFalse(func.Apply("_54.si").IsPresent());
-        AssertFalse(func.Apply("_ff.si").IsPresent());
-        AssertFalse(func.Apply("_.si").IsPresent());
-        AssertFalse(func.Apply("foo").IsPresent());
-        AssertFalse(func.Apply("_foo").IsPresent());
-        AssertFalse(func.Apply("__foo").IsPresent());
-        AssertFalse(func.Apply("_segment").IsPresent());
-        AssertFalse(func.Apply("_segment.si").IsPresent());
-        AssertFalse(func.Apply("segment.si").IsPresent());
-        AssertFalse(func.Apply("_51a.si").IsPresent());
+        AssertNull(func("_0.doc"));
+        AssertNull(func("_0.si"));
+        AssertNull(func("_54.si"));
+        AssertNull(func("_ff.si"));
+        AssertNull(func("_.si"));
+        AssertNull(func("foo"));
+        AssertNull(func("_foo"));
+        AssertNull(func("__foo"));
+        AssertNull(func("_segment"));
+        AssertNull(func("_segment.si"));
+        AssertNull(func("segment.si"));
+        AssertNull(func("_51a.si"));
     }
 
     // slice(String, long, long, IOContext) must apply the same bounds checks as the overload without

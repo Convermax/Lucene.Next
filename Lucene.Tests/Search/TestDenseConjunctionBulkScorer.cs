@@ -541,12 +541,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     {
         int maxDoc = 5_000;
         // The approximation is positioned on every doc; matches() confirms a non-trivial subset.
-        IntPredicate matching = doc => doc % 3 != 0;
+        Func<int, bool> matching = doc => doc % 3 != 0;
 
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int doc = 0; doc < maxDoc; doc++)
         {
-            if (matching.Test(doc))
+            if (matching(doc))
             {
                 expected.Set(doc);
             }
@@ -572,17 +572,17 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     /// <summary>
     /// A single dense two-phase clause using the default (unoverridden) {@code DocIDRunEnd}.
     /// </summary>
-    private static BulkScorer NewTwoPhaseScorer(int maxDoc, IntPredicate matching)
+    private static BulkScorer NewTwoPhaseScorer(int maxDoc, Func<int, bool> matching)
     {
         TwoPhaseIterator twoPhase = new AnonymousTwoPhaseIterator3(matching, maxDoc);
         return new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), Collections.SingletonList(twoPhase), maxDoc, 0F);
     }
 
-    private sealed class AnonymousTwoPhaseIterator3(IntPredicate matching, int maxDoc) : TwoPhaseIterator(DocIdSetIterator.All(maxDoc))
+    private sealed class AnonymousTwoPhaseIterator3(Func<int, bool> matching, int maxDoc) : TwoPhaseIterator(DocIdSetIterator.All(maxDoc))
     {
         public override bool Matches()
         {
-            return matching.Test(Approximation.DocID);
+            return matching(Approximation.DocID);
         }
 
         public override float MatchCost => 1F;

@@ -378,7 +378,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     private sealed class NoOpExecutor : Executor
     {
-        public override void Execute(Runnable work)
+        public override void Execute(Action work)
         {
         }
     }

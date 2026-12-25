@@ -782,6 +782,31 @@ public abstract class MergePolicy
         /// <summary>
         /// Waits if necessary for at most the given time for all merges.
         /// </summary>
+        internal virtual bool Await(TimeSpan timeout)
+        {
+            try
+            {
+                CompletableFuture<JavaVoid> future = GetMergeCompletedFutures();
+                future.Get(timeout);
+                return true;
+            }
+            catch (System.Threading.ThreadInterruptedException e)
+            {
+                throw new Util.ThreadInterruptedException(e);
+            }
+            catch (ExecutionException)
+            {
+                return false;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Waits if necessary for at most the given time for all merges.
+        /// </summary>
         internal virtual bool Await(long timeout, TimeUnit unit)
         {
             try
@@ -1204,21 +1229,20 @@ public abstract class MergePolicy
         /// no merges were scheduled.
         /// </summary>
         /// <param name="timeout">maximum time to wait</param>
-        /// <param name="unit">time unit for timeout</param>
         /// <returns><c>true</c> if all merges completed within timeout or no merges were needed, <c>false</c> on timeout or error</returns>
-        public bool Await(long timeout, TimeUnit unit)
+        public bool Await(TimeSpan timeout)
         {
-            return spec == null || spec.Await(timeout, unit);
+            return spec == null || spec.Await(timeout);
         }
 
         /// <summary>
-        /// Returns a <see cref="CompletableFuture{T}"/> that completes when all merges finish. Returns an
-        /// already-completed future if no merges were scheduled.
+        /// Returns a <see cref="Task"/> that completes when all merges finish. Returns an
+        /// already-completed task if no merges were scheduled.
         /// </summary>
-        /// <returns>future that completes when merges finish</returns>
-        public CompletableFuture<JavaVoid> AwaitAsync()
+        /// <returns>task that completes when merges finish</returns>
+        public Task AwaitAsync()
         {
-            return spec == null ? CompletableFuture<JavaVoid>.CompletedFuture(null) : spec.GetMergeCompletedFutures();
+            return spec == null ? Task.CompletedTask : spec.GetMergeCompletedFutures().AsTask();
         }
 
         public override string ToString()

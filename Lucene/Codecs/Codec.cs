@@ -1,3 +1,4 @@
+using System.Reflection;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
@@ -125,7 +126,7 @@ public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
 
     /// <summary>
     /// <para>
-    /// Reloads the codec list from the given <see cref="ClassLoader"/>. Changes to the codecs are visible
+    /// Reloads the codec list from the given <see cref="Assembly"/>. Changes to the codecs are visible
     /// after the method ends, all iterators (<see cref="AvailableCodecs"/>,...) stay consistent.
     /// </para>
     /// <para>
@@ -133,12 +134,12 @@ public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new codecs on the
-    /// given classpath/classloader!</i>
+    /// given assembly!</i>
     /// </para>
     /// </summary>
-    public static void ReloadCodecs(ClassLoader classloader)
+    public static void ReloadCodecs(Assembly assembly)
     {
-        Holder.GetLoader().Reload(classloader);
+        Holder.GetLoader().Reload(assembly);
     }
 
     /// <summary>

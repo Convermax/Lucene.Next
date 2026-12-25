@@ -232,7 +232,7 @@ public class MockRandomMergePolicy : MergePolicy
             if (executor != null && r.NextBoolean())
             {
                 // submit random work to the executor
-                Runnable dummyRunnable = () =>
+                Action dummyRunnable = () =>
                 {
                 };
                 FutureTask<JavaVoid> task = new FutureTask<JavaVoid>(dummyRunnable, null);

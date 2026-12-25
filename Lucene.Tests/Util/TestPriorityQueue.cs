@@ -164,7 +164,7 @@ public class TestPriorityQueue : LuceneTestCase
             }
         }
 
-        pq.AddAll(elements.Stream().Map<int?>(s => s.HashCode()));
+        pq.AddAll(elements.Select(s => (int?)s.HashCode()));
         AssertEquals("a".HashCode(), pq.Top);
     }
 
@@ -184,7 +184,7 @@ public class TestPriorityQueue : LuceneTestCase
             }
         }
 
-        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfRangeException), () => pq.AddAll(elements.Stream().Map<int?>(s => s.HashCode())));
+        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfRangeException), () => pq.AddAll(elements.Select(s => (int?)s.HashCode())));
         // Partly added.
         AssertEquals(10, pq.Count);
         AssertTrue(AssertHeap(pq));

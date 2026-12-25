@@ -209,7 +209,7 @@ public static class ResolutionExtensions
         return format;
     }
 
-    public static SimpleDateFormat Format(this DateTools.Resolution res)
+    internal static SimpleDateFormat Format(this DateTools.Resolution res)
     {
         return FormatMap[res];
     }

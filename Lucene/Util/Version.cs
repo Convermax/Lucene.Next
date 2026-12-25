@@ -545,30 +545,6 @@ public sealed class Version
                     version = p.GetImplementationVersion();
                     if (version == null)
                     {
-                        var module = typeof(Version).GetModule();
-                        if (module.IsNamed)
-                        {
-                            // Running as a module? Try parsing the manifest manually.
-                            try
-                            {
-                                using (var @is = module.GetResourceAsStream("/META-INF/MANIFEST.MF"))
-                                {
-                                    if (@is != null)
-                                    {
-                                        Manifest m = new Manifest(@is);
-                                        version = m.MainAttributes.GetValueOrDefault("Implementation-Version");
-                                    }
-                                }
-                            }
-                            catch (IOException e)
-                            {
-                                throw new IOException(nameof(IOException), e);
-                            }
-                        }
-                    }
-
-                    if (version == null)
-                    {
                         version = "unknown";
                     }
 

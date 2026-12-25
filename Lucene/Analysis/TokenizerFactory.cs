@@ -1,5 +1,7 @@
 using Lucene.Util;
 
+using System.Reflection;
+
 namespace Lucene.Analysis;
 
 /// <summary>
@@ -72,7 +74,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
 
     /// <summary>
     /// <para>
-    /// Reloads the factory list from the given <see cref="ClassLoader"/>. Changes to the factories are
+    /// Reloads the factory list from the given <see cref="Assembly"/>. Changes to the factories are
     /// visible after the method ends, all iterators (<see cref="AvailableTokenizers"/>,...) stay
     /// consistent.
     /// </para>
@@ -81,12 +83,12 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// </para>
     /// <para>
     /// <i>This method is expensive and should only be called for discovery of new factories on the
-    /// given classpath/classloader!</i>
+    /// given assembly!</i>
     /// </para>
     /// </summary>
-    public static void ReloadTokenizers(ClassLoader classloader)
+    public static void ReloadTokenizers(Assembly assembly)
     {
-        Holder.GetLoader().Reload(classloader);
+        Holder.GetLoader().Reload(assembly);
     }
 
     /// <summary>

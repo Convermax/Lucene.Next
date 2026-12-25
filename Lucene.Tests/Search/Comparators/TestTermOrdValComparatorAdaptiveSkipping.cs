@@ -159,7 +159,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         }
     }
 
-    private void BuildIndex(Directory dir, IntFunction<BytesRef> valueSupplier)
+    private void BuildIndex(Directory dir, Func<int, BytesRef> valueSupplier)
     {
         IndexWriterConfig config = NewIndexWriterConfig();
         // Use a LogMergePolicy to ensure segments are merged in order, preserving the document

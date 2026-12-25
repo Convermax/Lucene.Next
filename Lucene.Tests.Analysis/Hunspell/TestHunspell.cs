@@ -7,7 +7,7 @@ public class TestHunspell : StemmerTestBase
     public virtual void TestCheckCanceled()
     {
         AtomicBoolean canceled = new AtomicBoolean();
-        Runnable checkCanceled = () =>
+        Action checkCanceled = () =>
         {
             if (canceled.Get())
             {
@@ -32,7 +32,7 @@ public class TestHunspell : StemmerTestBase
         }).Suggest("apac"));
         AtomicInt32 counter = new AtomicInt32();
         string msg = "msg";
-        Runnable checkCanceled = () =>
+        Action checkCanceled = () =>
         {
             if (counter.IncrementAndGet() > 400)
             {

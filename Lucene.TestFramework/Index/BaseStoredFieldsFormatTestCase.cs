@@ -965,7 +965,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iwc.SetIndexSort(new Sort(sortFields));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         IList<string> addedIds = new List<string>();
-        Runnable verifyStoreFields = () =>
+        Action verifyStoreFields = () =>
         {
             if (addedIds.IsEmpty())
             {

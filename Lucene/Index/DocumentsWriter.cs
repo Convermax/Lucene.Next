@@ -105,7 +105,7 @@ internal sealed class DocumentsWriter : IDisposable, IAccountable
         return ApplyDeleteOrUpdate((q) => q.AddDocValuesUpdates(updates));
     }
 
-    private long ApplyDeleteOrUpdate(ToLongFunction<DocumentsWriterDeleteQueue> function)
+    private long ApplyDeleteOrUpdate(Func<DocumentsWriterDeleteQueue, long> function)
     {
         lock (this)
         {

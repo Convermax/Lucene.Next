@@ -183,7 +183,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         }
     }
 
-    internal long UpdateDocuments(IEnumerable<IEnumerable<IIndexableField>> docs, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.IFlushNotifications flushNotifications, Runnable onNewDocOnRAM)
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IIndexableField>> docs, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.IFlushNotifications flushNotifications, Action onNewDocOnRAM)
     {
         try
         {

@@ -161,7 +161,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         return @in.Prefetch(offset, length);
     }
 
-    public override Optional<bool> IsLoaded
+    public override bool? IsLoaded
     {
         get
         {

@@ -155,17 +155,17 @@ public interface IOContext
     /// <summary>
     /// Finds all hints of type <c>cls</c>
     /// </summary>
-    Stream<T> GetHints<T>(Type cls)
+    IEnumerable<T> GetHints<T>(Type cls)
     {
-        return Hints.Stream().Filter(cls.IsInstance).Map(cls.Cast<T>);
+        return Hints.Where(cls.IsInstance).Select(cls.Cast<T>);
     }
 
     /// <summary>
     /// Returns all the hints that are not of type <c>cls</c>
     /// </summary>
-    Stream<object> RemoveHints(Type cls)
+    IEnumerable<object> RemoveHints(Type cls)
     {
-        return Hints.Stream().Filter(h => !cls.IsInstance(h));
+        return Hints.Where(h => !cls.IsInstance(h));
     }
 
     /// <summary>

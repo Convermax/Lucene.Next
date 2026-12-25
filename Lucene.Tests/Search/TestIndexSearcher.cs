@@ -42,7 +42,7 @@ public class TestIndexSearcher : LuceneTestCase
     // should not throw exception
     public virtual void TestHugeN()
     {
-        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestIndexSearcher"));
+        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), new NamedThreadFactory("TestIndexSearcher"));
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader),
@@ -216,7 +216,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlicesNoLeavesWithExecutor()
     {
-        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Runnable v) => v())).Slices;
+        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Action v) => v())).Slices;
         AssertEquals(0, slices.Length);
     }
 
@@ -243,7 +243,7 @@ public class TestIndexSearcher : LuceneTestCase
 
         {
             // force creation of multiple slices, and provide an executor
-            IndexSearcher searcher = new AnonymousIndexSearcher(r, WrapperUtils.Create((Runnable v) => v()));
+            IndexSearcher searcher = new AnonymousIndexSearcher(r, WrapperUtils.Create((Action v) => v()));
             IndexSearcher.LeafSlice[] slices = searcher.Slices;
             foreach (IndexSearcher.LeafSlice slice in slices)
             {
@@ -307,7 +307,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestSegmentPartitionsSameSlice()
     {
-        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, WrapperUtils.Create((Runnable v) => v()));
+        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, WrapperUtils.Create((Action v) => v()));
         AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch((ctx) => ctx.Reader.MaxDoc > 1));
         InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = indexSearcher.Slices);
         AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());

@@ -129,12 +129,12 @@ internal static class Group6Threads
         var tf = new ThreadFactory();
         @out.Line("tpe.badZero", @out.Catch(() => Executors.NewFixedThreadPool(0, tf)));
         @out.Line("tpe.badNeg", @out.Catch(() => Executors.NewFixedThreadPool(-1, tf)));
-        @out.Line("tpe.badCoreMax", @out.Catch(() => new ThreadPoolExecutor(3, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), tf)));
-        @out.Line("tpe.badKeep", @out.Catch(() => new ThreadPoolExecutor(1, 2, -1L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), tf)));
-        @out.Line("tpe.nullUnit", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, null!, new LinkedBlockingQueue<Runnable>(), tf)));
+        @out.Line("tpe.badCoreMax", @out.Catch(() => new ThreadPoolExecutor(3, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), tf)));
+        @out.Line("tpe.badKeep", @out.Catch(() => new ThreadPoolExecutor(1, 2, -1L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), tf)));
+        @out.Line("tpe.nullUnit", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, null!, new LinkedBlockingQueue<Action>(), tf)));
         @out.Line("tpe.nullQueue", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, null!, tf)));
         @out.Line("tpe.nullSyncQ", @out.Catch(() => new ThreadPoolExecutor(0, 2, 1L, TimeUnit.Seconds, (SynchronousQueue)null!, tf)));
-        @out.Line("tpe.nullFactory", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Runnable>(), null!)));
+        @out.Line("tpe.nullFactory", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), null!)));
 
         ExecutorService @fixed = Executors.NewFixedThreadPool(2, tf)!;
         try
@@ -191,7 +191,7 @@ internal static class Group6Threads
             started.Await(5, TimeUnit.Seconds);
             single.Execute(() => { });
             single.Execute(() => { });
-            IList<Runnable> drained = single.ShutdownNow();
+            IList<Action> drained = single.ShutdownNow();
             @out.Line("shutNow.drained", drained.Count);
             @out.Line("shutNow.await", single.AwaitTermination(5, TimeUnit.Seconds));
         }
