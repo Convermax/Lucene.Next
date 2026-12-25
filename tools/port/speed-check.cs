@@ -167,7 +167,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
         int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
 
-    if (keep != null) Again();
+    if (keep != null && only.IsMatch("index again")) Again();
 
     void Again()
     {
