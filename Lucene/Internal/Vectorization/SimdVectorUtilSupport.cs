@@ -1252,12 +1252,12 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
         // D. Lemire, L. Boytsov, N. Kurz SIMD Compression and the Intersection of Sorted Integers
         // with T = Vector<int>.Count, ie. T=8 with AVX2
         // https://arxiv.org/pdf/1401.6399
-        for (; from + Vector<int>.Count < to; from += Vector<int>.Count + 1)
+        for (; from + Vector256<int>.Count < to; from += Vector256<int>.Count + 1)
         {
-            if (buffer[from + Vector<int>.Count] >= target)
+            if (buffer[from + Vector256<int>.Count] >= target)
             {
-                // each lane that is less counts as -1
-                return from - Vector.Sum(Vector.LessThan(new Vector<int>(buffer, from), new Vector<int>(target)));
+                Vector256<int> less = Vector256.LessThan(Vector256.Create(buffer, from), Vector256.Create(target));
+                return from + BitOperations.PopCount(less.ExtractMostSignificantBits());
             }
         }
 
