@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const usage = `usage:
   node run-tests.mjs run <checkout> <test project> <out.tsv> [--jobs 8] [--timeout 60] [--filter <regex>] [--container <name>]
-  node run-tests.mjs compare <before.tsv> <after.tsv>
+  node run-tests.mjs compare <before.tsv> <after.tsv> [--filter <regex>]
   node run-tests.mjs merge <out.tsv> <run.tsv>...        every test that failed in at least one of the runs
 
 run writes the tests that were skipped, each with its reason, into <out.tsv>.skipped.
@@ -135,8 +135,9 @@ function load(file) {
   );
 }
 
-function compare([before, after]) {
-  const old = load(before);
+function compare([before, after], named) {
+  const filter = new RegExp(named.filter ?? '.');
+  const old = new Map([...load(before)].filter(([name]) => filter.test(name)));
   const now = load(after);
   const names = (row) => new Set(row.names.split('|').filter(Boolean));
   let worse = 0;
@@ -188,7 +189,7 @@ const { named, rest } = options(argv);
 if (command === 'run' && rest.length === 3) {
   await run(rest, named);
 } else if (command === 'compare' && rest.length === 2) {
-  compare(rest);
+  compare(rest, named);
 } else if (command === 'merge' && rest.length > 1) {
   merge(rest);
 } else {

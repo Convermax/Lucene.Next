@@ -1,0 +1,120 @@
+name: Build
+
+# What has to hold for every change: docs/testing.md
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: ${{ matrix.part }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        part: [search, index, util, modules]
+        include:
+        # Lucene.Tests has most of the tests, and is divided so that all parts take about the same time
+        - { part: search, projects: Lucene.Tests, classes: '^Lucene\.Search\.' }
+        - { part: index, projects: Lucene.Tests, classes: '^Lucene\.(Index|Codecs)\.' }
+        - { part: util, projects: Lucene.Tests, classes: '^Lucene\.(?!Search\.|Index\.|Codecs\.)' }
+        - { part: modules, projects: Lucene.Tests.TestFramework Lucene.Tests.QueryParser Lucene.Tests.Misc Lucene.Tests.Queries Lucene.Tests.Codecs Lucene.Tests.Analysis, classes: '.' }
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.x
+
+    - name: Build, without a warning
+      run: dotnet build Lucene.sln -c Release -warnaserror
+
+    - name: The gate
+      if: matrix.part == 'modules'
+      run: |
+        dotnet tools/port/query-check.cs
+        dotnet tools/port/writer-check.cs
+
+    - name: Test, and compare with the baseline
+      run: |
+        for project in ${{ matrix.projects }}; do
+          node tools/port/run-tests.mjs run . $project results/$project.tsv --jobs 4 --timeout 300 --filter '${{ matrix.classes }}'
+          node tools/port/run-tests.mjs compare tools/port/baseline/$project.tsv results/$project.tsv --filter '${{ matrix.classes }}' || worse=1
+        done
+        exit ${worse:-0}
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: results of ${{ matrix.part }}, ${{ matrix.os }}
+        path: results/
+        if-no-files-found: ignore
+
+  java:
+    name: against Java
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/checkout@v7
+      with:
+        repository: apache/lucene
+        ref: 02ea8d1dd88666b731e700bd911795341236f58c # the commit we mirror
+        path: .tmp/java
+        sparse-checkout: lucene/core/src
+
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.x
+
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: |
+          21
+          25
+
+    - name: Each writes an index and reads both
+      run: dotnet tools/port/index-check.cs java "$JAVA_HOME_25_X64" .tmp/java .tmp/index
+
+    - name: What stands in for the classes of the JDK
+      run: PATH="$JAVA_HOME_21_X64/bin:$PATH" dotnet tools/port/support-check.cs
+
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.x
+
+    - name: Is everything tidy
+      run: dotnet tools/port/tidy.cs && git diff --exit-code
+
+    - name: Make the package
+      run: dotnet pack Lucene.Next -c Release -warnaserror -p:PackageVersion=11.0.0-ci.${{ github.run_number }} -o package
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: package
+        path: package/

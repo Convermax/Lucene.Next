@@ -141,6 +141,10 @@ docker rm -f lucene-linux-tests
 
 `Lucene.Tests` takes 7 to 14 minutes this way. Give the runner relative paths: with `MSYS_NO_PATHCONV` set, `/c/x` becomes the folder `C:\c\x`.
 
+### On GitHub
+
+`.github/workflows/build.yml` does all of this for every pull request and every push to `main`: the build without a warning, the seven projects and both gate programs on Linux and Windows, the two comparisons with Java, `tidy.cs` and the package. It takes about a quarter of an hour. What the runner wrote, and the package, are at the end of the page of the run.
+
 ## Judging a failure
 
 1. **Is it new?** Ask `compare`, not your memory.
