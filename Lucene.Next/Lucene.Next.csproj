@@ -40,7 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\LICENSE;..\README.md;..\icon.png" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE;..\NOTICE;..\README.md;..\icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <Target Name="BundleLibraries" DependsOnTargets="ResolveReferences">
