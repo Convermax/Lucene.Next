@@ -1,3 +1,5 @@
+using System.Text;
+using System.Xml;
 using Lucene.Analysis;
 using Lucene.Documents;
 using Lucene.Index;
@@ -5,19 +7,6 @@ using Lucene.Queries.Spans;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Xml;
 
@@ -27,10 +16,9 @@ public class TestCoreParser : LuceneTestCase
     private static Analyzer analyzer;
     private static CoreParser coreParser;
     private static CoreParserTestIndexData indexData;
+
     protected virtual Analyzer NewAnalyzer()
     {
-        // TODO: rewrite test (this needs to set QueryParser.enablePositionIncrements, too, for work
-        // with CURRENT):
         return new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset);
     }
 
@@ -60,14 +48,14 @@ public class TestCoreParser : LuceneTestCase
 
     public virtual void Test_DOCTYPE_TermQueryXML()
     {
-        SAXException saxe = LuceneTestCase.ExpectThrows(typeof(ParserException), typeof(SAXException), (() => Parse("DOCTYPE_TermQuery.xml")));
-        AssertTrue(saxe.GetMessage().StartsWith("External Entity resolving unsupported:"));
+        XmlException xmle = ExpectThrows<ParserException, XmlException>(typeof(ParserException), typeof(XmlException), () => Parse("DOCTYPE_TermQuery.xml"));
+        AssertTrue(xmle.Message.Contains("DTD", StringComparison.OrdinalIgnoreCase));
     }
 
     public virtual void Test_ENTITY_TermQueryXML()
     {
-        SAXException saxe = LuceneTestCase.ExpectThrows(typeof(ParserException), typeof(SAXException), (() => Parse("ENTITY_TermQuery.xml")));
-        AssertTrue(saxe.GetMessage().StartsWith("External Entity resolving unsupported:"));
+        XmlException xmle = ExpectThrows<ParserException, XmlException>(typeof(ParserException), typeof(XmlException), () => Parse("ENTITY_TermQuery.xml"));
+        AssertTrue(xmle.Message.Contains("DTD", StringComparison.OrdinalIgnoreCase));
     }
 
     public virtual void TestTermQueryEmptyXML()
@@ -90,7 +78,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestDisjunctionMaxQueryXML()
     {
         Query q = Parse("DisjunctionMaxQuery.xml");
-        Query expected = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("a", "merger")), new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("b", "verger"))), 0.3F)), 0.0F);
+        Query expected = new DisjunctionMaxQuery(Arrays.AsList<Query>(new TermQuery(new Term("a", "merger")), new DisjunctionMaxQuery(Arrays.AsList<Query>(new TermQuery(new Term("b", "verger"))), 0.3F)), 0.0F);
         AssertEquals(expected, q);
     }
 
@@ -109,7 +97,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestCustomFieldUserQueryXML()
     {
         Query q = Parse("UserInputQueryCustomField.xml");
-        long h = Searcher().Search(q, 1000).TotalHits.Value();
+        long h = Searcher().Search(q, 1000).TotalHits.Value;
         AssertEquals("UserInputQueryCustomField should produce 0 result ", 0, h);
     }
 
@@ -131,7 +119,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestSpanPositionRangeQueryXML()
     {
         Query q = Parse("SpanPositionRangeQuery.xml");
-        long h = Searcher().Search(q, 10).TotalHits.Value();
+        long h = Searcher().Search(q, 10).TotalHits.Value;
         AssertEquals("SpanPositionRangeQuery should produce 2 result ", 2, h);
         SpanQuery sq = ParseAsSpan("SpanPositionRangeQuery.xml");
         DumpResults("SpanPositionRangeQuery", sq, 5);
@@ -140,9 +128,8 @@ public class TestCoreParser : LuceneTestCase
 
     public virtual void TestSpanNearQueryWithoutSlopXML()
     {
-        // expected NumberFormatException from empty "slop" string
-        AssertThrows(typeof(NumberFormatException), (() => Parse("SpanNearQueryWithoutSlop.xml")));
-        AssertThrows(typeof(NumberFormatException), (() => ParseAsSpan("SpanNearQueryWithoutSlop.xml")));
+        AssertThrows(typeof(FormatException), () => Parse("SpanNearQueryWithoutSlop.xml"));
+        AssertThrows(typeof(FormatException), () => ParseAsSpan("SpanNearQueryWithoutSlop.xml"));
     }
 
     public virtual void TestConstantScoreQueryXML()
@@ -190,15 +177,15 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestSpanBoosts()
     {
         string topLevel = "<SpanTerm fieldName=\"field\" boost=\"2\">value</SpanTerm>";
-        using (System.IO.MemoryStream @is = new System.IO.MemoryStream(topLevel.GetBytes(StandardCharsets.Utf8)))
+        using (MemoryStream @is = new MemoryStream(Encoding.UTF8.GetBytes(topLevel)))
         {
             Query actual = CoreParser().Parse(@is);
             Query expected = new BoostQuery(new SpanTermQuery(new Term("field", "value")), 2);
             AssertEquals(expected, actual);
         }
 
-        string nested = "<SpanNear fieldName=\"field\" boost=\"2\" slop=\"8\" inOrder=\"false\">" + " <SpanTerm boost=\"4\">value1</SpanTerm>" + " <SpanTerm>value2</SpanTerm>" + "</SpanNear>";
-        using (System.IO.MemoryStream @is = new System.IO.MemoryStream(nested.GetBytes(StandardCharsets.Utf8)))
+        string nested = "<SpanNear fieldName=\"field\" boost=\"2\" slop=\"8\" inOrder=\"false\"> <SpanTerm boost=\"4\">value1</SpanTerm> <SpanTerm>value2</SpanTerm></SpanNear>";
+        using (MemoryStream @is = new MemoryStream(Encoding.UTF8.GetBytes(nested)))
         {
             Query actual = CoreParser().Parse(@is);
             Query expected = new BoostQuery(new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term("field", "value1")), new SpanTermQuery(new Term("field", "value2")) }, 8, false), 2);
@@ -273,7 +260,7 @@ public class TestCoreParser : LuceneTestCase
 
         AssertNull("for " + xmlFileName + " unexpectedly got " + q, q);
         AssertNotNull("expected a ParserException for " + xmlFileName, pe);
-        AssertEquals("expected different ParserException for " + xmlFileName, expectedParserExceptionMessage, pe.GetMessage());
+        AssertEquals("expected different ParserException for " + xmlFileName, expectedParserExceptionMessage, pe.Message);
     }
 
     protected virtual Query Parse(string xmlFileName)
@@ -283,22 +270,20 @@ public class TestCoreParser : LuceneTestCase
 
     protected virtual SpanQuery ParseAsSpan(string xmlFileName)
     {
-        return (SpanQuery)(ImplParse(xmlFileName, true));
+        return (SpanQuery)ImplParse(xmlFileName, true);
     }
 
     private Query ImplParse(string xmlFileName, bool span)
     {
-        using (System.IO.Stream xmlStream = typeof(TestCoreParser).GetResourceAsStream(xmlFileName))
+        using Stream xmlStream = typeof(TestCoreParser).GetResourceAsStream(xmlFileName);
+        AssertNotNull("Test XML file " + xmlFileName + " cannot be found", xmlStream);
+        if (span)
         {
-            AssertNotNull("Test XML file " + xmlFileName + " cannot be found", xmlStream);
-            if (span)
-            {
-                return CoreParser().ParseAsSpanQuery(xmlStream);
-            }
-            else
-            {
-                return CoreParser().Parse(xmlStream);
-            }
+            return CoreParser().ParseAsSpanQuery(xmlStream);
+        }
+        else
+        {
+            return CoreParser().Parse(xmlStream);
         }
     }
 
@@ -311,28 +296,28 @@ public class TestCoreParser : LuceneTestCase
     {
         if (Verbose)
         {
-            System.@out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
+            JavaSystem.Out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
         }
 
         IndexSearcher searcher = Searcher();
         TopDocs hits = searcher.Search(q, numDocs);
-        bool producedResults = (hits.TotalHits.Value() > 0);
+        bool producedResults = hits.TotalHits.Value > 0;
         if (!producedResults)
         {
-            System.@out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
+            JavaSystem.Out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
         }
 
         if (Verbose)
         {
             ScoreDoc[] scoreDocs = hits.ScoreDocs;
             StoredFields storedFields = searcher.GetStoredFields();
-            for (int i = 0; i < Math.Min(numDocs, hits.TotalHits.Value()); i++)
+            for (int i = 0; i < Math.Min(numDocs, hits.TotalHits.Value); i++)
             {
-                Lucene.Documents.Document ldoc = storedFields.GetDocument(scoreDocs[i].Doc);
-                System.@out.Println("[" + ldoc["date"] + "]" + ldoc["contents"]);
+                Document ldoc = storedFields.GetDocument(scoreDocs[i].Doc);
+                JavaSystem.Out.Println("[" + ldoc["date"] + "]" + ldoc["contents"]);
             }
 
-            System.@out.Println();
+            JavaSystem.Out.Println();
         }
 
         AssertTrue(qType + " produced no results", producedResults);

@@ -1,44 +1,31 @@
+using System.Xml;
 using Lucene.Queries.Spans;
-using Lucene.QueryParsers.Xml;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builder for <see cref="SpanOrQuery"/>
+/// Builder for <see cref="SpanOrQuery"/>.
 /// </summary>
 public class SpanOrBuilder : SpanBuilderBase
 {
     private readonly ISpanQueryBuilder factory;
+
     public SpanOrBuilder(ISpanQueryBuilder factory)
     {
         this.factory = factory;
     }
 
-    public override SpanQuery GetSpanQuery(Element e)
+    public override SpanQuery GetSpanQuery(XmlElement e)
     {
-        IList<SpanQuery> clausesList = new List();
-        for (Node kid = e.GetFirstChild(); kid != null; kid = kid.GetNextSibling())
+        List<SpanQuery> clausesList = new List<SpanQuery>();
+        for (XmlNode kid = e.FirstChild; kid != null; kid = kid.NextSibling)
         {
-            if (kid.GetNodeType() == Node.ELEMENT_NODE)
+            if (kid.NodeType == XmlNodeType.Element)
             {
-                SpanQuery clause = factory.GetSpanQuery((Element)(kid));
-                clausesList.Add(clause);
+                clausesList.Add(factory.GetSpanQuery((XmlElement)kid));
             }
         }
 
-        SpanQuery[] clauses = clausesList.ToArray<SpanQuery[]>();
-        return new SpanOrQuery(clauses);
+        return new SpanOrQuery(clausesList.ToArray());
     }
 }

@@ -1,45 +1,32 @@
-using Lucene.QueryParsers.Xml;
+using System.Xml;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builder for <see cref="DisjunctionMaxQuery"/>
+/// Builder for <see cref="DisjunctionMaxQuery"/>.
 /// </summary>
 public class DisjunctionMaxQueryBuilder : IQueryBuilder
 {
     private readonly IQueryBuilder factory;
+
     public DisjunctionMaxQueryBuilder(IQueryBuilder factory)
     {
         this.factory = factory;
     }
 
-    public virtual Query GetQuery(Element e)
+    public virtual Query GetQuery(XmlElement e)
     {
         float tieBreaker = DOMUtils.GetAttribute(e, "tieBreaker", 0.0F);
-        IList<Query> disjuncts = new List();
-        NodeList nl = e.GetChildNodes();
-        int nlLen = nl.GetLength();
+        List<Query> disjuncts = new List<Query>();
+        XmlNodeList nl = e.ChildNodes;
+        int nlLen = nl.Count;
         for (int i = 0; i < nlLen; i++)
         {
-            Node node = nl.Item(i);
-            if (node is Element queryElem)
+            XmlNode node = nl[i];
+            if (node is XmlElement queryElem)
             {
-                // all elements are disjuncts.
-                Query q = factory.GetQuery(queryElem);
-                disjuncts.Add(q);
+                disjuncts.Add(factory.GetQuery(queryElem));
             }
         }
 

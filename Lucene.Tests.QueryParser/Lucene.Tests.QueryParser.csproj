@@ -6,8 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Xml\**" />
     <Compile Remove="Flexible\**" />
+    <!-- Needs FuzzyLikeThisQuery from Lucene's sandbox module, which is not ported. -->
+    <Compile Remove="Xml\TestCorePlusExtensionsParser.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,8 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Xml\**" />
+    <EmbeddedResource Include="Xml\*.xml" />
+    <EmbeddedResource Include="Xml\reuters21578.txt" />
     <None Include="Flexible\**" />
+    <None Include="Xml\TestCorePlusExtensionsParser.cs" />
   </ItemGroup>
 
   <ItemGroup>

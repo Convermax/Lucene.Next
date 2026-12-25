@@ -1,35 +1,24 @@
+using System.Xml;
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Index;
-using Lucene.QueryParsers.Xml;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builds a BooleanQuery from all of the terms found in the XML element using the choice of analyzer
+/// Builder for a <see cref="BooleanQuery"/> of analyzed <see cref="TermQuery"/> clauses.
 /// </summary>
 public class TermsQueryBuilder : IQueryBuilder
 {
     private readonly Analyzer analyzer;
+
     public TermsQueryBuilder(Analyzer analyzer)
     {
         this.analyzer = analyzer;
     }
 
-    public virtual Query GetQuery(Element e)
+    public virtual Query GetQuery(XmlElement e)
     {
         string fieldName = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
         string text = DOMUtils.GetNonBlankTextOrFail(e);
@@ -37,23 +26,20 @@ public class TermsQueryBuilder : IQueryBuilder
         bq.SetMinimumNumberShouldMatch(DOMUtils.GetAttribute(e, "minimumNumberShouldMatch", 0));
         try
         {
-            using (TokenStream ts = analyzer.GetTokenStream(fieldName, text))
+            using TokenStream ts = analyzer.GetTokenStream(fieldName, text);
+            ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+            ts.Reset();
+            while (ts.IncrementToken())
             {
-                ITermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(ITermToBytesRefAttribute));
-                Term term = null;
-                ts.Reset();
-                while (ts.IncrementToken())
-                {
-                    term = new Term(fieldName, termAtt.BytesRef);
-                    bq.Add(new BooleanClause(new TermQuery(term), Occur.Should));
-                }
-
-                ts.End();
+                Term term = new Term(fieldName, termAtt.BytesRef);
+                bq.Add(new BooleanClause(new TermQuery(term), Occur.Should));
             }
+
+            ts.End();
         }
-        catch (System.IO.IOException ioe)
+        catch (IOException ioe)
         {
-            throw new Exception("Error constructing terms from index:" + ioe);
+            throw new Exception("Error constructing terms from index:" + ioe, ioe);
         }
 
         Query q = bq.Build();

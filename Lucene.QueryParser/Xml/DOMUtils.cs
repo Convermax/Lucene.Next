@@ -1,15 +1,6 @@
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
+using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Xml;
 
 namespace Lucene.QueryParsers.Xml;
 
@@ -23,71 +14,73 @@ public class DOMUtils
     {
     }
 
-    public static Element GetChildByTagOrFail(Element e, string name)
+    public static XmlElement GetChildByTagOrFail(XmlElement e, string name)
     {
-        Element kid = GetChildByTagName(e, name);
-        if (null == kid)
+        XmlElement kid = GetChildByTagName(e, name);
+        if (kid == null)
         {
-            throw new ParserException(e.GetTagName() + " missing \"" + name + "\" child element");
+            throw new ParserException(e.Name + " missing \"" + name + "\" child element");
         }
 
         return kid;
     }
 
-    public static Element GetFirstChildOrFail(Element e)
+    public static XmlElement GetFirstChildOrFail(XmlElement e)
     {
-        Element kid = GetFirstChildElement(e);
-        if (null == kid)
+        XmlElement kid = GetFirstChildElement(e);
+        if (kid == null)
         {
-            throw new ParserException(e.GetTagName() + " does not contain a child element");
+            throw new ParserException(e.Name + " does not contain a child element");
         }
 
         return kid;
     }
 
-    public static string GetAttributeOrFail(Element e, string name)
+    public static string GetAttributeOrFail(XmlElement e, string name)
     {
         string v = e.GetAttribute(name);
-        if (null == v)
+        if (v == null)
         {
-            throw new ParserException(e.GetTagName() + " missing \"" + name + "\" attribute");
+            throw new ParserException(e.Name + " missing \"" + name + "\" attribute");
         }
 
         return v;
     }
 
-    public static string GetAttributeWithInheritanceOrFail(Element e, string name)
+    public static string GetAttributeWithInheritanceOrFail(XmlElement e, string name)
     {
         string v = GetAttributeWithInheritance(e, name);
-        if (null == v)
+        if (v == null)
         {
-            throw new ParserException(e.GetTagName() + " missing \"" + name + "\" attribute");
+            throw new ParserException(e.Name + " missing \"" + name + "\" attribute");
         }
 
         return v;
     }
 
-    public static string GetNonBlankTextOrFail(Element e)
+    public static string GetNonBlankTextOrFail(XmlElement e)
     {
         string v = GetText(e);
-        if (null != v)
-            v = v.Trim();
-        if (null == v || 0 == v.Length())
+        if (v != null)
         {
-            throw new ParserException(e.GetTagName() + " has no text");
+            v = v.Trim();
+        }
+
+        if (string.IsNullOrEmpty(v))
+        {
+            throw new ParserException(e.Name + " has no text");
         }
 
         return v;
     }
 
-    /* Convenience method where there is only one child Element of a given name */
-    public static Element GetChildByTagName(Element e, string name)
+    public static XmlElement GetChildByTagName(XmlElement e, string name)
     {
-        for (Node kid = e.GetFirstChild(); kid != null; kid = kid.GetNextSibling())
+        for (XmlNode kid = e.FirstChild; kid != null; kid = kid.NextSibling)
         {
-            if ((kid.GetNodeType() == Node.ELEMENT_NODE) && (name.Equals(kid.GetNodeName())))
+            if (kid.NodeType == XmlNodeType.Element && name.Equals(kid.Name, StringComparison.Ordinal))
             {
-                return (Element)(kid);
+                return (XmlElement)kid;
             }
         }
 
@@ -95,119 +88,107 @@ public class DOMUtils
     }
 
     /// <summary>
-    /// Returns an attribute value from this node, or first parent node with this attribute defined
+    /// Returns an attribute value from this node, or first parent node with this attribute defined, or <c>null</c>.
     /// </summary>
-    /// <returns>A non-zero-length value if defined, otherwise null</returns>
-    public static string GetAttributeWithInheritance(Element element, string attributeName)
+    public static string GetAttributeWithInheritance(XmlElement element, string attributeName)
     {
         string result = element.GetAttribute(attributeName);
-        if ((result == null) || (result.IsEmpty()))
+        if (string.IsNullOrEmpty(result))
         {
-            Node n = element.GetParentNode();
-            if ((n == element) || (n == null))
+            XmlNode n = element.ParentNode;
+            if (n == element || n == null)
             {
                 return null;
             }
 
-            if (n is Element parent)
+            if (n is XmlElement parent)
             {
                 return GetAttributeWithInheritance(parent, attributeName);
             }
 
-            // we reached the top level of the document without finding attribute
             return null;
         }
 
         return result;
     }
 
-    /* Convenience method where there is only one child Element of a given name */
-    public static string GetChildTextByTagName(Element e, string tagName)
+    public static string GetChildTextByTagName(XmlElement e, string tagName)
     {
-        Element child = GetChildByTagName(e, tagName);
+        XmlElement child = GetChildByTagName(e, tagName);
         return child != null ? GetText(child) : null;
     }
 
-    /* Convenience method to append a new child with text*/
-    public static Element InsertChild(Element parent, string tagName, string text)
+    public static XmlElement InsertChild(XmlElement parent, string tagName, string text)
     {
-        Element child = parent.GetOwnerDocument().CreateElement(tagName);
+        XmlElement child = parent.OwnerDocument.CreateElement(tagName);
         parent.AppendChild(child);
         if (text != null)
         {
-            child.AppendChild(child.GetOwnerDocument().CreateTextNode(text));
+            child.AppendChild(child.OwnerDocument.CreateTextNode(text));
         }
 
         return child;
     }
 
-    public static string GetAttribute(Element element, string attributeName, string deflt)
+    public static string GetAttribute(XmlElement element, string attributeName, string deflt)
     {
         string result = element.GetAttribute(attributeName);
-        return (result == null) || (result.IsEmpty()) ? deflt : result;
+        return string.IsNullOrEmpty(result) ? deflt : result;
     }
 
-    public static float GetAttribute(Element element, string attributeName, float deflt)
+    public static float GetAttribute(XmlElement element, string attributeName, float deflt)
     {
         string result = element.GetAttribute(attributeName);
-        return (result == null) || (result.IsEmpty()) ? deflt : Float.ParseFloat(result);
+        return string.IsNullOrEmpty(result) ? deflt : float.Parse(result, CultureInfo.InvariantCulture);
     }
 
-    public static int GetAttribute(Element element, string attributeName, int deflt)
+    public static int GetAttribute(XmlElement element, string attributeName, int deflt)
     {
         string result = element.GetAttribute(attributeName);
-        return (result == null) || (result.IsEmpty()) ? deflt : int.Parse(result);
+        return string.IsNullOrEmpty(result) ? deflt : int.Parse(result, CultureInfo.InvariantCulture);
     }
 
-    public static bool GetAttribute(Element element, string attributeName, bool deflt)
+    public static bool GetAttribute(XmlElement element, string attributeName, bool deflt)
     {
         string result = element.GetAttribute(attributeName);
-        return (result == null) || (result.IsEmpty()) ? deflt : Boolean.ValueOf(result);
+        return string.IsNullOrEmpty(result) ? deflt : string.Equals(result, "true", StringComparison.OrdinalIgnoreCase);
     }
 
-    public static string GetText(Node e)
+    public static string GetText(XmlNode e)
     {
         StringBuilder sb = new StringBuilder();
         GetTextBuffer(e, sb);
         return sb.ToString();
     }
 
-    public static Element GetFirstChildElement(Element element)
+    public static XmlElement GetFirstChildElement(XmlElement element)
     {
-        for (Node kid = element.GetFirstChild(); kid != null; kid = kid.GetNextSibling())
+        for (XmlNode kid = element.FirstChild; kid != null; kid = kid.NextSibling)
         {
-            if (kid.GetNodeType() == Node.ELEMENT_NODE)
+            if (kid.NodeType == XmlNodeType.Element)
             {
-                return (Element)(kid);
+                return (XmlElement)kid;
             }
         }
 
         return null;
     }
 
-    private static void GetTextBuffer(Node e, StringBuilder sb)
+    private static void GetTextBuffer(XmlNode e, StringBuilder sb)
     {
-        for (Node kid = e.GetFirstChild(); kid != null; kid = kid.GetNextSibling())
+        for (XmlNode kid = e.FirstChild; kid != null; kid = kid.NextSibling)
         {
-            switch (kid.GetNodeType())
+            switch (kid.NodeType)
             {
-                case Node.TEXT_NODE:
-                    {
-                        sb.Append(kid.GetNodeValue());
-                        break;
-                    }
-
-                case Node.ELEMENT_NODE:
-                    {
-                        GetTextBuffer(kid, sb);
-                        break;
-                    }
-
-                case Node.ENTITY_REFERENCE_NODE:
-                    {
-                        GetTextBuffer(kid, sb);
-                        break;
-                    }
+                case XmlNodeType.Text:
+                case XmlNodeType.CDATA:
+                case XmlNodeType.SignificantWhitespace:
+                    sb.Append(kid.Value);
+                    break;
+                case XmlNodeType.Element:
+                case XmlNodeType.EntityReference:
+                    GetTextBuffer(kid, sb);
+                    break;
             }
         }
     }

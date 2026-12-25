@@ -1,31 +1,21 @@
+using System.Xml;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml;
 
 /// <summary>
-/// Factory for <see cref="IQueryBuilder"/>
+/// A <see cref="IQueryBuilder"/> implementation that delegates to builders registered by XML node name.
 /// </summary>
 public class QueryBuilderFactory : IQueryBuilder
 {
-    internal Dictionary<string, IQueryBuilder> builders = new Dictionary();
-    public virtual Query GetQuery(Element n)
+    internal readonly Dictionary<string, IQueryBuilder> builders = new Dictionary<string, IQueryBuilder>();
+
+    public virtual Query GetQuery(XmlElement n)
     {
-        IQueryBuilder builder = builders[n.GetNodeName()];
+        IQueryBuilder builder = builders.GetValueOrDefault(n.Name);
         if (builder == null)
         {
-            throw new ParserException("No QueryObjectBuilder defined for node " + n.GetNodeName());
+            throw new ParserException("No QueryObjectBuilder defined for node " + n.Name);
         }
 
         return builder.GetQuery(n);
@@ -33,11 +23,11 @@ public class QueryBuilderFactory : IQueryBuilder
 
     public virtual void AddBuilder(string nodeName, IQueryBuilder builder)
     {
-        builders.Put(nodeName, builder);
+        builders[nodeName] = builder;
     }
 
     public virtual IQueryBuilder GetQueryBuilder(string nodeName)
     {
-        return builders[nodeName];
+        return builders.GetValueOrDefault(nodeName);
     }
 }

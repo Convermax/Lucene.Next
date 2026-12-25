@@ -1,46 +1,35 @@
+using System.Globalization;
+using System.Xml;
 using Lucene.Queries.Spans;
-using Lucene.QueryParsers.Xml;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builder for <see cref="SpanNearQuery"/>
+/// Builder for <see cref="SpanNearQuery"/>.
 /// </summary>
 public class SpanNearBuilder : SpanBuilderBase
 {
     private readonly ISpanQueryBuilder factory;
+
     public SpanNearBuilder(ISpanQueryBuilder factory)
     {
         this.factory = factory;
     }
 
-    public override SpanQuery GetSpanQuery(Element e)
+    public override SpanQuery GetSpanQuery(XmlElement e)
     {
         string slopString = DOMUtils.GetAttributeOrFail(e, "slop");
-        int slop = int.Parse(slopString);
+        int slop = int.Parse(slopString, CultureInfo.InvariantCulture);
         bool inOrder = DOMUtils.GetAttribute(e, "inOrder", false);
-        IList<SpanQuery> spans = new List();
-        for (Node kid = e.GetFirstChild(); kid != null; kid = kid.GetNextSibling())
+        List<SpanQuery> spans = new List<SpanQuery>();
+        for (XmlNode kid = e.FirstChild; kid != null; kid = kid.NextSibling)
         {
-            if (kid.GetNodeType() == Node.ELEMENT_NODE)
+            if (kid.NodeType == XmlNodeType.Element)
             {
-                spans.Add(factory.GetSpanQuery((Element)(kid)));
+                spans.Add(factory.GetSpanQuery((XmlElement)kid));
             }
         }
 
-        SpanQuery[] spanQueries = spans.ToArray<SpanQuery[]>();
-        return new SpanNearQuery(spanQueries, slop, inOrder);
+        return new SpanNearQuery(spans.ToArray(), slop, inOrder);
     }
 }

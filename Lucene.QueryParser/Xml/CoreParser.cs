@@ -1,27 +1,14 @@
-using Javax.Xml;
-using Javax.Xml.Parsers;
+using System.Xml;
 using Lucene.Analysis;
 using Lucene.Queries.Spans;
 using Lucene.QueryParsers.Classic;
 using Lucene.QueryParsers.Xml.Builders;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml;
 
 /// <summary>
-/// Assembles a QueryBuilder which uses only core Lucene Query objects
+/// Assembles a QueryBuilder which uses only core Lucene Query objects.
 /// </summary>
 public class CoreParser : ISpanQueryBuilder
 {
@@ -30,19 +17,11 @@ public class CoreParser : ISpanQueryBuilder
     protected QueryParser parser;
     protected QueryBuilderFactory queryFactory;
     protected readonly SpanQueryBuilderFactory spanFactory;
-    /// <summary>
-    /// Construct an XML parser that uses a single instance QueryParser for handling UserQuery tags -
-    /// all parse operations are synchronised on this parser
-    /// </summary>
-    /// <param name="parser">A QueryParser which will be synchronized on during parse calls.</param>
+
     public CoreParser(Analyzer analyzer, QueryParser parser) : this(null, analyzer, parser)
     {
     }
 
-    /// <summary>
-    /// Constructs an XML parser that creates a QueryParser for each UserQuery request.
-    /// </summary>
-    /// <param name="defaultField">The default field name used by QueryParsers constructed for UserQuery tags</param>
     public CoreParser(string defaultField, Analyzer analyzer) : this(defaultField, analyzer, null)
     {
     }
@@ -98,18 +77,16 @@ public class CoreParser : ISpanQueryBuilder
     }
 
     /// <summary>
-    /// Parses the given stream as XML file and returns a <see cref="Query"/>. By default this disallows
-    /// external entities for security reasons.
+    /// Parses the given stream as XML and returns a <see cref="Query"/>. DTDs and external entities are prohibited by default.
     /// </summary>
-    public virtual Query Parse(System.IO.Stream xmlStream)
+    public virtual Query Parse(Stream xmlStream)
     {
-        return GetQuery(ParseXML(xmlStream).GetDocumentElement());
+        return GetQuery(ParseXML(xmlStream).DocumentElement);
     }
 
-    // for test use
-    internal virtual SpanQuery ParseAsSpanQuery(System.IO.Stream xmlStream)
+    internal virtual SpanQuery ParseAsSpanQuery(Stream xmlStream)
     {
-        return GetSpanQuery(ParseXML(xmlStream).GetDocumentElement());
+        return GetSpanQuery(ParseXML(xmlStream).DocumentElement);
     }
 
     public virtual void AddQueryBuilder(string nodeName, IQueryBuilder builder)
@@ -128,47 +105,26 @@ public class CoreParser : ISpanQueryBuilder
         spanFactory.AddBuilder(nodeName, builder);
     }
 
-    /// <summary>
-    /// Returns a SAX <c>EntityResolver</c> to be used by <c>DocumentBuilder</c>. By default this
-    /// returns <see cref="DisallowExternalEntityResolver"/>, which disallows the expansion of external
-    /// entities (for security reasons). To restore legacy behavior, override this method to return
-    /// <c>null</c>.
-    /// </summary>
-    protected virtual EntityResolver EntityResolver => DisallowExternalEntityResolver;
-
-    /// <summary>
-    /// Subclass and override to return a SAX <c>ErrorHandler</c> to be used by <c>DocumentBuilder</c>. By default this returns <c>null</c> so no error handler is used. This method
-    /// can be used to redirect XML parse errors/warnings to a custom logger.
-    /// </summary>
-    protected virtual ErrorHandler ErrorHandler => null;
-
-    private Lucene.Documents.Document ParseXML(System.IO.Stream pXmlFile)
+    protected virtual XmlReaderSettings CreateXmlReaderSettings()
     {
-        DocumentBuilderFactory dbf = DocumentBuilderFactory.NewInstance();
-        dbf.SetValidating(false);
-        try
+        return new XmlReaderSettings
         {
-            dbf.SetFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        }
-        catch (ParserConfigurationException e)
-        {
-        }
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+        };
+    }
 
-        DocumentBuilder db;
+    private XmlDocument ParseXML(Stream xmlFile)
+    {
+        XmlDocument doc = new XmlDocument
+        {
+            XmlResolver = null,
+        };
         try
         {
-            db = dbf.NewDocumentBuilder();
-        }
-        catch (Exception se)
-        {
-            throw new ParserException("XML Parser configuration error.", se);
-        }
-
-        try
-        {
-            db.SetEntityResolver(EntityResolver);
-            db.SetErrorHandler(ErrorHandler);
-            return db.Parse(pXmlFile);
+            using XmlReader reader = XmlReader.Create(xmlFile, CreateXmlReaderSettings());
+            doc.Load(reader);
+            return doc;
         }
         catch (Exception se)
         {
@@ -176,18 +132,13 @@ public class CoreParser : ISpanQueryBuilder
         }
     }
 
-    public virtual Query GetQuery(Element e)
+    public virtual Query GetQuery(XmlElement e)
     {
         return queryFactory.GetQuery(e);
     }
 
-    public virtual SpanQuery GetSpanQuery(Element e)
+    public virtual SpanQuery GetSpanQuery(XmlElement e)
     {
         return spanFactory.GetSpanQuery(e);
     }
-
-    public static readonly EntityResolver DisallowExternalEntityResolver = ((string publicId, string systemId) =>
-    {
-        throw new SAXException(String.Format(Locale.English, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
-    });
 }

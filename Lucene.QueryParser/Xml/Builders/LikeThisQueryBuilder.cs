@@ -1,84 +1,63 @@
+using System.Xml;
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Queries.Mlt;
-using Lucene.QueryParsers.Xml;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builder for <see cref="MoreLikeThisQuery"/>
+/// Builder for <see cref="MoreLikeThisQuery"/>.
 /// </summary>
 public class LikeThisQueryBuilder : IQueryBuilder
 {
     private static readonly int DefaultMaxQueryTerms = 20;
     private static readonly int DefaultMinTermFrequency = 1;
-    private static readonly float DefaultPercentTermsToMatch = 30; // default is a 3rd of selected terms must match
+    private static readonly float DefaultPercentTermsToMatch = 30;
     private readonly Analyzer analyzer;
     private readonly string[] defaultFieldNames;
+
     public LikeThisQueryBuilder(Analyzer analyzer, string[] defaultFieldNames)
     {
         this.analyzer = analyzer;
         this.defaultFieldNames = defaultFieldNames;
     }
 
-    /* (non-Javadoc)
-     * @see org.apache.lucene.xmlparser.QueryObjectBuilder#process(org.w3c.dom.Element)
-     */
-    public virtual Query GetQuery(Element e)
+    public virtual Query GetQuery(XmlElement e)
     {
-        // a comma-delimited list of fields
         string fieldsList = e.GetAttribute("fieldNames");
         string[] fields = defaultFieldNames;
-        if ((fieldsList != null) && (fieldsList.Trim().Length() > 0))
+        if (fieldsList != null && fieldsList.Trim().Length > 0)
         {
-            fields = fieldsList.Trim().Split(",");
-            // trim the fieldnames
+            fields = fieldsList.Trim().Split(',');
             for (int i = 0; i < fields.Length; i++)
             {
                 fields[i] = fields[i].Trim();
             }
         }
 
-        // Parse any "stopWords" attribute
-        // TODO MoreLikeThis needs to ideally have per-field stopWords lists - until then
-        // I use all analyzers/fields to generate multi-field compatible stop list
         string stopWords = e.GetAttribute("stopWords");
-        HashSet<string> stopWordsSet = null;
-        if ((stopWords != null) && (fields != null))
+        HashSet<object> stopWordsSet = null;
+        if (stopWords != null && fields != null)
         {
-            stopWordsSet = new HashSet();
+            stopWordsSet = new HashSet<object>();
             foreach (string field in fields)
             {
                 try
                 {
-                    using (TokenStream ts = analyzer.GetTokenStream(field, stopWords))
+                    using TokenStream ts = analyzer.GetTokenStream(field, stopWords);
+                    ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                    ts.Reset();
+                    while (ts.IncrementToken())
                     {
-                        ICharTermAttribute termAtt = ts.AddAttribute(typeof(ICharTermAttribute));
-                        ts.Reset();
-                        while (ts.IncrementToken())
-                        {
-                            stopWordsSet.Add(termAtt.ToString());
-                        }
-
-                        ts.End();
+                        stopWordsSet.Add(termAtt.ToString());
                     }
+
+                    ts.End();
                 }
-                catch (System.IO.IOException ioe)
+                catch (IOException ioe)
                 {
-                    throw new ParserException("IoException parsing stop words list in " + GetType().GetName() + ":" + ioe.GetLocalizedMessage());
+                    throw new ParserException("IoException parsing stop words list in " + GetType().GetName() + ":" + ioe.Message);
                 }
             }
         }

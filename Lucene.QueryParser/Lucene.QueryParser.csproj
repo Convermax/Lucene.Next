@@ -8,8 +8,10 @@
 
   <ItemGroup>
     <Compile Remove="Flexible\Standard\Config\NumberDateFormat.cs" />
-    <Compile Remove="Xml\**" />
     <Compile Remove="Flexible\**" />
+    <!-- Needs FuzzyLikeThisQuery from Lucene's sandbox module, which is not ported. -->
+    <Compile Remove="Xml\CorePlusExtensionsParser.cs" />
+    <Compile Remove="Xml\Builders\FuzzyLikeThisQueryBuilder.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,8 +25,9 @@
 
   <ItemGroup>
     <None Include="Flexible\Standard\Config\NumberDateFormat.cs" />
-    <None Include="Xml\**" />
     <None Include="Flexible\**" />
+    <None Include="Xml\CorePlusExtensionsParser.cs" />
+    <None Include="Xml\Builders\FuzzyLikeThisQueryBuilder.cs" />
   </ItemGroup>
 
   <ItemGroup>

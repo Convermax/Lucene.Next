@@ -1,22 +1,10 @@
+using System.Globalization;
+using System.Text;
 using Lucene.Analysis;
 using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
-using Lucene.Store;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Xml;
 
@@ -25,27 +13,28 @@ internal class CoreParserTestIndexData : IDisposable
     internal readonly Lucene.Store.Directory dir;
     internal readonly IndexReader reader;
     internal readonly IndexSearcher searcher;
+
     internal CoreParserTestIndexData(Analyzer analyzer)
     {
-        System.IO.StreamReader d = new System.IO.StreamReader(new System.IO.StreamReader(typeof(TestCoreParser).GetResourceAsStream("reuters21578.txt"), StandardCharsets.US_ASCII));
+        using StreamReader d = new StreamReader(typeof(TestCoreParser).GetResourceAsStream("reuters21578.txt"), Encoding.ASCII);
         dir = LuceneTestCase.NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(analyzer));
-        string line = d.ReadLine();
-        while (line != null)
+        using (IndexWriter writer = new IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(analyzer)))
         {
-            int endOfDate = line.IndexOf('\t');
-            string date = line.Substring(0, endOfDate).Trim();
-            string content = line.Substring(endOfDate).Trim();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            doc.Add(LuceneTestCase.NewTextField("date", date, Field.Store.Yes));
-            doc.Add(LuceneTestCase.NewTextField("contents", content, Field.Store.Yes));
-            doc.Add(new IntPoint("date3", int.Parse(date)));
-            writer.AddDocument(doc);
-            line = d.ReadLine();
+            string line = d.ReadLine();
+            while (line != null)
+            {
+                int endOfDate = line.IndexOf('\t');
+                string date = line.Substring(0, endOfDate).Trim();
+                string content = line.Substring(endOfDate).Trim();
+                Document doc = new Document();
+                doc.Add(LuceneTestCase.NewTextField("date", date, Field.Store.Yes));
+                doc.Add(LuceneTestCase.NewTextField("contents", content, Field.Store.Yes));
+                doc.Add(new IntPoint("date3", int.Parse(date, CultureInfo.InvariantCulture)));
+                writer.AddDocument(doc);
+                line = d.ReadLine();
+            }
         }
 
-        d.Dispose();
-        writer.Dispose();
         reader = DirectoryReader.Open(dir);
         searcher = LuceneTestCase.NewSearcher(reader, false);
     }

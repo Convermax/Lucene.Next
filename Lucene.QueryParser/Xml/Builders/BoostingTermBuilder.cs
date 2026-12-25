@@ -1,32 +1,19 @@
+using System.Xml;
 using Lucene.Index;
 using Lucene.Queries.Payloads;
 using Lucene.Queries.Spans;
-using Lucene.QueryParsers.Xml;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builder for <see cref="PayloadScoreQuery"/>
+/// Builder for <see cref="PayloadScoreQuery"/>.
 /// </summary>
 public class BoostingTermBuilder : SpanBuilderBase
 {
-    public override SpanQuery GetSpanQuery(Element e)
+    public override SpanQuery GetSpanQuery(XmlElement e)
     {
         string fieldName = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
         string value = DOMUtils.GetNonBlankTextOrFail(e);
-        // TODO make function and decoder pluggable somehow?
-        return new PayloadScoreQuery(new SpanTermQuery(new Term(fieldName, value)), new AveragePayloadFunction(), IPayloadDecoder.FloatDecoder);
+        return new PayloadScoreQuery(new SpanTermQuery(new Term(fieldName, value)), new AveragePayloadFunction(), bytes => bytes == null ? 1 : bytes.Bytes[bytes.Offset]);
     }
 }

@@ -1,82 +1,42 @@
+using System.Globalization;
+using System.Xml;
 using Lucene.Documents;
-using Lucene.Index;
-using Lucene.QueryParsers.Xml;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// <para>
-/// Creates a range query across 1D <see cref="PointValues"/>. The table below specifies the required
-/// attributes and the defaults if optional attributes are omitted:
-///
-/// <para><b>supported attributes</b></para>
-/// </para>
-/// <list type="table">
-/// <listheader>
-/// <term>Attribute name</term>
-/// <description>Values</description>
-/// <description>Required</description>
-/// <description>Default</description>
-/// </listheader>
-/// <item>
-/// <term>fieldName</term>
-/// <description>String</description>
-/// <description>Yes</description>
-/// <description>N/A</description>
-/// </item>
-/// <item>
-/// <term>lowerTerm</term>
-/// <description>Specified by <c>type</c></description>
-/// <description>No</description>
-/// <description>Integer.MinValue Long.MinValue Float.NegativeInfinity Double.NegativeInfinity</description>
-/// </item>
-/// <item>
-/// <term>upperTerm</term>
-/// <description>Specified by <c>type</c></description>
-/// <description>No</description>
-/// <description>Integer.MaxValue Long.MaxValue Float.PositiveInfinity Double.PositiveInfinity</description>
-/// </item>
-/// <item>
-/// <term>type</term>
-/// <description>int, long, float, double</description>
-/// <description>No</description>
-/// <description>int</description>
-/// </item>
-/// </list>
-/// <para>
-/// A <see cref="ParserException"/> will be thrown if an error occurs parsing the supplied <c>lowerTerm</c> or <c>upperTerm</c> into the numeric type specified by <c>type</c>.
-/// </para>
+/// Builder for <see cref="IntPoint"/>, <see cref="LongPoint"/>, <see cref="DoublePoint"/>, and <see cref="FloatPoint"/> range queries.
 /// </summary>
 public class PointRangeQueryBuilder : IQueryBuilder
 {
-    public virtual Query GetQuery(Element e)
+    public virtual Query GetQuery(XmlElement e)
     {
         string field = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
-        string lowerTerm = DOMUtils.GetAttribute(e, "lowerTerm", null);
-        string upperTerm = DOMUtils.GetAttribute(e, "upperTerm", null);
-        string type = DOMUtils.GetAttribute(e, "type", "int").ToLowerCase(Locale.Root);
+        string lowerTerm = DOMUtils.GetAttribute(e, "lowerTerm", (string)null);
+        string upperTerm = DOMUtils.GetAttribute(e, "upperTerm", (string)null);
+        string type = DOMUtils.GetAttribute(e, "type", "int").ToLowerInvariant();
         try
         {
             return type switch
             {
-                "int" => IntPoint.NewRangeQuery(field, (lowerTerm == null ? int.MinValue : int.Parse(lowerTerm)), (upperTerm == null ? int.MaxValue : int.Parse(upperTerm))),
-                "long" => LongPoint.NewRangeQuery(field, (lowerTerm == null ? long.MinValue : long.Parse(lowerTerm)), (upperTerm == null ? long.MaxValue : long.Parse(upperTerm))),
-                "double" => DoublePoint.NewRangeQuery(field, (lowerTerm == null ? double.NegativeInfinity : Double.ParseDouble(lowerTerm)), (upperTerm == null ? double.PositiveInfinity : Double.ParseDouble(upperTerm))),
-                "float" => FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NegativeInfinity : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.PositiveInfinity : Float.ParseFloat(upperTerm))),
-                _ => new ParserException("type attribute must be one of: [long, int, double, float]")
+                "int" => IntPoint.NewRangeQuery(
+                    field,
+                    lowerTerm == null ? int.MinValue : int.Parse(lowerTerm, CultureInfo.InvariantCulture),
+                    upperTerm == null ? int.MaxValue : int.Parse(upperTerm, CultureInfo.InvariantCulture)),
+                "long" => LongPoint.NewRangeQuery(
+                    field,
+                    lowerTerm == null ? long.MinValue : long.Parse(lowerTerm, CultureInfo.InvariantCulture),
+                    upperTerm == null ? long.MaxValue : long.Parse(upperTerm, CultureInfo.InvariantCulture)),
+                "double" => DoublePoint.NewRangeQuery(
+                    field,
+                    lowerTerm == null ? double.NegativeInfinity : double.Parse(lowerTerm, CultureInfo.InvariantCulture),
+                    upperTerm == null ? double.PositiveInfinity : double.Parse(upperTerm, CultureInfo.InvariantCulture)),
+                "float" => FloatPoint.NewRangeQuery(
+                    field,
+                    lowerTerm == null ? float.NegativeInfinity : float.Parse(lowerTerm, CultureInfo.InvariantCulture),
+                    upperTerm == null ? float.PositiveInfinity : float.Parse(upperTerm, CultureInfo.InvariantCulture)),
+                _ => throw new ParserException("type attribute must be one of: [long, int, double, float]"),
             };
         }
         catch (Exception nfe) when (nfe is FormatException or OverflowException)

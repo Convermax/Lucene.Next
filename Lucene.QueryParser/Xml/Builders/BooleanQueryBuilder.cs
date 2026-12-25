@@ -1,76 +1,65 @@
-using Lucene.QueryParsers.Xml;
+using System.Xml;
 using Lucene.Search;
-using Org.W3c.Dom;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Builder for <see cref="BooleanQuery"/>
+/// Builder for <see cref="BooleanQuery"/>.
 /// </summary>
 public class BooleanQueryBuilder : IQueryBuilder
 {
     private readonly IQueryBuilder factory;
+
     public BooleanQueryBuilder(IQueryBuilder factory)
     {
         this.factory = factory;
     }
 
-    public virtual Query GetQuery(Element e)
+    public virtual Query GetQuery(XmlElement e)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         bq.SetMinimumNumberShouldMatch(DOMUtils.GetAttribute(e, "minimumNumberShouldMatch", 0));
-        NodeList nl = e.GetChildNodes();
-        int nlLen = nl.GetLength();
+        XmlNodeList nl = e.ChildNodes;
+        int nlLen = nl.Count;
         for (int i = 0; i < nlLen; i++)
         {
-            Node node = nl.Item(i);
-            if (node.GetNodeName().Equals("Clause"))
+            XmlNode node = nl[i];
+            if (node.Name.Equals("Clause", StringComparison.Ordinal))
             {
-                Element clauseElem = (Element)(node);
+                XmlElement clauseElem = (XmlElement)node;
                 Occur occurs = GetOccursValue(clauseElem);
-                Element clauseQuery = DOMUtils.GetFirstChildOrFail(clauseElem);
+                XmlElement clauseQuery = DOMUtils.GetFirstChildOrFail(clauseElem);
                 Query q = factory.GetQuery(clauseQuery);
                 bq.Add(new BooleanClause(q, occurs));
             }
         }
 
-        Query q = bq.Build();
+        Query result = bq.Build();
         float boost = DOMUtils.GetAttribute(e, "boost", 1.0F);
         if (boost != 1F)
         {
-            q = new BoostQuery(q, boost);
+            result = new BoostQuery(result, boost);
         }
 
-        return q;
+        return result;
     }
 
-    internal static Occur GetOccursValue(Element clauseElem)
+    internal static Occur GetOccursValue(XmlElement clauseElem)
     {
         string occs = clauseElem.GetAttribute("occurs");
-        if (occs == null || "should".EqualsIgnoreCase(occs))
+        if (occs == null || "should".Equals(occs, StringComparison.OrdinalIgnoreCase))
         {
             return Occur.Should;
         }
-        else if ("must".EqualsIgnoreCase(occs))
+        else if ("must".Equals(occs, StringComparison.OrdinalIgnoreCase))
         {
             return Occur.Must;
         }
-        else if ("mustNot".EqualsIgnoreCase(occs))
+        else if ("mustNot".Equals(occs, StringComparison.OrdinalIgnoreCase))
         {
             return Occur.MustNot;
         }
-        else if ("filter".Equals(occs))
+        else if ("filter".Equals(occs, StringComparison.Ordinal))
         {
             return Occur.Filter;
         }
