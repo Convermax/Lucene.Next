@@ -2,6 +2,7 @@
 #:include shared/Tool.cs
 #:include shared/Java.cs
 #:include shared/Modules.cs
+#:include shared/Names.cs
 #:include shared/Comments.cs
 #:include shared/Translator.cs
 
@@ -20,7 +21,7 @@ string[] texts = args switch
     [var checkout, var commit, var path] => Added(checkout, commit, path),
     _ => throw Usage(),
 };
-Translator translator = new();
+Translator translator = new() { Library = Names.Load() };
 foreach (string text in texts)
 {
     try

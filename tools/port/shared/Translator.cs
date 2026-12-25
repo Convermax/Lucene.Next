@@ -293,7 +293,7 @@ static partial class Layout
 
     private enum Brace { Block, Lambda, Arms, Init }
 
-    public static List<string> Show(List<Token> t, int level)
+    public static List<string> Show(List<Token> t, int level, Names? library = null, string? currentType = null)
     {
         MarkCastsAndSigns(t);
         List<string> lines = [];
@@ -333,7 +333,7 @@ static partial class Layout
                 else
                 {
                     if (x.Blank && lines.Count > 0 && lines[^1].Trim() is not ("{" or "")) lines.Add("");
-                    IEnumerable<string> text = x.Kind == Kind.DocComment ? Documentation(x.Text) : x.Text.Split('\n');
+                    IEnumerable<string> text = x.Kind == Kind.DocComment ? Documentation(x.Text, library, currentType) : x.Text.Split('\n');
                     lines.AddRange(text.Select(line => line.Trim() != "" ? Indent(pad) + line.Trim() : ""));
                     after = false;
                 }
@@ -479,7 +479,7 @@ static partial class Layout
     }
 
     /// <summary>A Javadoc comment as C# documentation.</summary>
-    private static List<string> Documentation(string comment) => Comments.FromJavadoc(comment);
+    private static List<string> Documentation(string comment, Names? library, string? currentType) => Comments.FromJavadoc(comment, names: library, currentType: currentType);
 
     [GeneratedRegex(@"^\s*(?:(?:public|protected|internal|private) )?[A-Z]\w*\(.*\)$")]
     private static partial Regex ConstructorHead { get; }
@@ -566,6 +566,17 @@ sealed partial class Translator
     /// <summary>Names of the interfaces that ours has already.</summary>
     public HashSet<string> Existing { get; } = [];
 
+    /// <summary>Declarations read from the C# library files.</summary>
+    public Names? Library { get; set; }
+
+    private FileHints? hints;
+    private Dictionary<string, string> importedMoved = new(StringComparer.Ordinal);
+    private Dictionary<string, string> staticEnumImports = new(StringComparer.Ordinal);
+    private HashSet<string> fileClasses = new(StringComparer.Ordinal);
+    private HashSet<string> fileInterfaces = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<string>> fileBases = new(StringComparer.Ordinal);
+    private Dictionary<string, Dictionary<string, string>> renamedMembersByType = new(StringComparer.Ordinal);
+
     /// <summary>The names of anonymous classes that are in use.</summary>
     private readonly HashSet<string> taken = [];
 
@@ -584,15 +595,14 @@ sealed partial class Translator
 
     private static readonly Dictionary<string, string> Statics = new()
     {
-        ["List.copyOf"] = "ListUtils.CopyOf", ["Column.Density"] = "Column.DensityEnum", ["Density.DENSE"] = "Column.DensityEnum.DENSE",
-        ["Density.SPARSE"] = "Column.DensityEnum.SPARSE", ["IOContext.FileOpenHint"] = "object",
+        ["List.copyOf"] = "ListUtils.CopyOf", ["Column.Density"] = "Density", ["IOContext.FileOpenHint"] = "IOContext.IFileOpenHint",
         ["Float.floatToIntBits"] = "FloatUtils.FloatToIntBits", ["Float.intBitsToFloat"] = "FloatUtils.IntBitsToFloat",
         ["Float.floatToRawIntBits"] = "FloatUtils.FloatToRawIntBits", ["Double.doubleToLongBits"] = "BitConverter.DoubleToInt64Bits",
-        ["Double.longBitsToDouble"] = "BitConverter.Int64BitsToDouble", ["Long.valueOf"] = "(object)", ["VectorScorer.Bulk"] = "VectorScorer.BulkClass",
-        ["Bulk.fromRandomScorerDense"] = "VectorScorer.BulkClass.FromRandomScorerDense",
-        ["Bulk.fromRandomScorerSparse"] = "VectorScorer.BulkClass.FromRandomScorerSparse",
+        ["Double.longBitsToDouble"] = "BitConverter.Int64BitsToDouble", ["Long.valueOf"] = "(object)", ["VectorScorer.Bulk"] = "IVectorScorer.IBulkClass",
+        ["Bulk.fromRandomScorerDense"] = "IVectorScorer.IBulkClass.FromRandomScorerDense",
+        ["Bulk.fromRandomScorerSparse"] = "IVectorScorer.IBulkClass.FromRandomScorerSparse",
         ["Long.SIZE"] = "(sizeof(long) * 8)", ["Integer.SIZE"] = "(sizeof(int) * 8)", ["Long.compareUnsigned"] = "LongUtils.CompareUnsigned",
-        ["Character.MAX_RADIX"] = "Character.MaxRadix", ["Store.NO"] = "Field.Store.NO", ["Store.YES"] = "Field.Store.YES",
+        ["Character.MAX_RADIX"] = "Character.MaxRadix", ["Store.NO"] = "Field.Store.No", ["Store.YES"] = "Field.Store.Yes",
         ["java.util.Arrays.toString"] = "Arrays.ToString", ["ByteOrder.LITTLE_ENDIAN"] = "ByteOrder.LittleEndian",
         ["ByteOrder.BIG_ENDIAN"] = "ByteOrder.BigEndian", ["Float.float16ToFloat"] = "FloatUtils.Float16ToFloat",
         ["Float.floatToFloat16"] = "FloatUtils.FloatToFloat16", ["Integer.compare"] = "Integer.Compare", ["Long.compare"] = "Long.Compare",
@@ -635,10 +645,10 @@ sealed partial class Translator
         [.. "public protected private static final abstract native transient volatile synchronized default sealed".Split()];
 
     private static readonly HashSet<string> Maps =
-        ["Map", "HashMap", "LinkedHashMap", "TreeMap", "SortedMap", "NavigableMap", "ConcurrentHashMap", "ConcurrentMap"];
+        ["Map", "HashMap", "LinkedHashMap", "TreeMap", "SortedMap", "NavigableMap", "ConcurrentHashMap", "ConcurrentMap", "Dictionary", "IDictionary", "SortedDictionary", "ConcurrentDictionary", "IReadOnlyDictionary"];
 
     private static readonly HashSet<string> Collections =
-        [.. Maps, "List", "ArrayList", "Set", "HashSet", "Collection", "LinkedHashSet", "TreeSet", "Deque", "ArrayDeque", "Queue"];
+        [.. Maps, "List", "ArrayList", "IList", "Set", "HashSet", "ISet", "Collection", "ICollection", "IReadOnlyList", "IReadOnlyCollection", "LinkedHashSet", "TreeSet", "Deque", "ArrayDeque", "Queue"];
 
     private static readonly HashSet<string> References = ["BytesRef", "CharsRef", "IntsRef", "LongsRef"];
 
@@ -653,7 +663,7 @@ sealed partial class Translator
         ["IOConsumer"] = "accept", ["IOIntConsumer"] = "accept", ["LongConsumer"] = "accept", ["Predicate"] = "test", ["BiPredicate"] = "test",
         ["IntPredicate"] = "test", ["LongPredicate"] = "test", ["LongSupplier"] = "getAsLong", ["ToIntFunction"] = "applyAsInt",
         ["ToLongFunction"] = "applyAsLong", ["ToDoubleFunction"] = "applyAsDouble", ["IntToLongFunction"] = "applyAsLong",
-        ["DoubleToLongFunction"] = "applyAsLong",
+        ["DoubleToLongFunction"] = "applyAsLong", ["AttributeReflector"] = "reflect",
     };
 
     private static Dictionary<string, string> MakeTypeNames()
@@ -691,7 +701,40 @@ sealed partial class Translator
 
     public static string Capitalized(string name) => char.ToUpperInvariant(name[0]) + name[1..];
 
-    private static string TypeName(string java) => TypeNames.GetValueOrDefault(java, java);
+    private string TypeName(string java, bool hasTypeArgs = false, string? enclosing = null)
+    {
+        if (TypeNames.TryGetValue(java, out string? known)) return known;
+        return Library is not null ? Library.MapTypeName(java, hasTypeArgs, enclosing, hints, importedMoved, fileClasses, fileInterfaces) : java;
+    }
+
+    private static string StaticTypeName(string java) => TypeNames.GetValueOrDefault(java, java);
+
+    private bool IsEnumType(string typeName) => Library?.IsEnum(typeName) == true;
+
+    private bool IsKnownInterface(string name) =>
+        Library is not null ? Library.IsInterface(name, hints, fileClasses, fileInterfaces) : Interfaces.Contains(name);
+
+    private string MapDeclaredInterface(string java)
+    {
+        if (Library is not null)
+        {
+            if (Library.Interfaces.Contains("I" + java)) return "I" + java;
+            if (java.Length > 1 && java[0] == 'I' && char.IsUpper(java[1]) && Library.Interfaces.Contains(java)) return java;
+        }
+
+        return java.Length > 1 && java[0] == 'I' && char.IsUpper(java[1]) && java[1] is 'O' or 'R' ? java : "I" + java;
+    }
+
+    private string MapDeclaredClass(string java)
+    {
+        if (Library is not null && java.EndsWith("Impl", StringComparison.Ordinal) && java.Length > 4)
+        {
+            string stem = java[..^4];
+            if (Library.ImplStripped.Contains(stem)) return stem;
+        }
+
+        return java;
+    }
 
     private static string MethodName(string java) => MethodNames.TryGetValue(java, out string? name) ? name : Capitalized(java);
 
@@ -1059,11 +1102,24 @@ sealed partial class Translator
     }
 
     /// <summary>Renames the words and operators of Java to those of C#, one token after the other.</summary>
-    private sealed partial class Substitution(Translator translator, List<Token> t, Types outer)
+    private sealed partial class Substitution(Translator translator, List<Token> t, Types outer, string? defaultOwner = null)
     {
         private readonly List<Token> output = [];
         private readonly Scope scope = new(t, outer);
+        private readonly Scope localScope = new(t, Types.Empty);
         private Types types = outer;
+        private Types locals = Types.Empty;
+        private readonly List<(int Depth, string Name, bool IsEnum, bool PastSemi)> typeStack = [];
+        private int braceDepth;
+        private string? pendingType;
+        private bool pendingEnum;
+        private readonly List<(int Depth, string? SwitchType, HashSet<string> Siblings)> switchStack = [];
+        private string? pendingSwitchType;
+        private int pendingSwitchAt = -1;
+
+        private string? CurrentOwner => typeStack.Count > 0 ? typeStack[^1].Name : defaultOwner;
+
+        private bool InEnumHeader => typeStack.Count > 0 && typeStack[^1].IsEnum && !typeStack[^1].PastSemi;
 
         public List<Token> Run()
         {
@@ -1078,13 +1134,14 @@ sealed partial class Translator
 
         private void Sign(string text, Token? like = null) => Emit(Kind.Operator, text, like);
 
-        private List<Token> Inner(int from, int to) => new Substitution(translator, t.Between(from, to), types).Run();
+        private List<Token> Inner(int from, int to) => new Substitution(translator, t.Between(from, to), types, CurrentOwner).Run();
 
         /// <summary>Translates what starts at a place and gives back the next one.</summary>
         private int Take(int i)
         {
             Token x = t[i];
             types = scope.Step(i);
+            locals = localScope.Step(i);
             if (x.Mark == "declared")
             {
                 Word(x.Text, x);
@@ -1141,17 +1198,28 @@ sealed partial class Translator
         /// <summary>org.apache.lucene.x.Y</summary>
         private int Package(int i, Token x)
         {
-            Word("Lucene", x);
+            int start = i;
             i += 5;
-            while (t[i].Text == "." && char.IsLower(t[i + 1].Text[0]))
+            while (t[i].Text == "." && char.IsLower(t[i + 1].Text[0])) i += 2;
+            string leaf = t[i + 1].Text;
+            if (i + 3 < t.Count && t[i + 2].Text == "." && char.IsUpper(t[i + 3].Text[0]) && global::Names.MovedNestedType(leaf, t[i + 3].Text) is { } moved)
+            {
+                Word(moved, x);
+                return i + 4;
+            }
+
+            Word("Lucene", x);
+            int k = start + 5;
+            while (t[k].Text == "." && char.IsLower(t[k + 1].Text[0]))
             {
                 Sign(".");
-                Word(Modules.Package(t[i + 1].Text));
-                i += 2;
+                Word(Modules.Package(t[k + 1].Text));
+                k += 2;
             }
 
             Sign(".");
-            Word(t[i + 1].Text);
+            bool hasTypeArgs = i + 2 < t.Count && t[i + 2] is { Text: "<", Mark: "gen" };
+            Word(translator.TypeName(leaf, hasTypeArgs));
             return i + 2;
         }
 
@@ -1162,9 +1230,15 @@ sealed partial class Translator
             if (two is "Long.toString" or "Integer.toString" && Arguments(t, i + 3) == 2) return Put("LongUtils.ToString", x, i + 3);
             if (two == "Arrays.binarySearch" && Arguments(t, i + 3) == 2) return Put("Array.BinarySearch", x, i + 3);
             if (Statics.TryGetValue(two, out string? replacement)) return Put(replacement, x, i + 3);
+            if (n == "." && i + 2 < t.Count && char.IsUpper(name[0]) && char.IsUpper(t[i + 2].Text[0])
+                && global::Names.MovedNestedType(name, t[i + 2].Text) is { } movedNested)
+            {
+                return Put(movedNested, x, i + 3);
+            }
+
             if (name is "addAttribute" or "getAttribute" && n == "(" && t[i + 3].Text == "." && t[i + 4].Text == "class")
             {
-                return Put($"{Capitalized(name)}<{t[i + 2].Text}>", x, i + 1);
+                return Put($"{Capitalized(name)}<{translator.TypeName(t[i + 2].Text)}>", x, i + 1);
             }
 
             if (Boxed.TryGetValue(name, out string? primitive) && n == ".")
@@ -1182,23 +1256,27 @@ sealed partial class Translator
             if (two is "System.out" or "System.err") return Put("JavaSystem." + Capitalized(two[7..]), x, i + 3);
             if (n == "." && char.IsUpper(name[0]))
             {
-                if (i + 4 < t.Count && t.Reads(i + 2, "values", "(", ")") && !types.ContainsKey(name)) return Put($"Enum.GetValues<{name}>()", x, i + 5);
+                if (i + 4 < t.Count && t.Reads(i + 2, "values", "(", ")") && !types.ContainsKey(name))
+                    return Put($"Enum.GetValues<{translator.TypeName(name)}>()", x, i + 5);
+                if (i + 3 < t.Count && t.Reads(i + 2, "valueOf", "(") && !types.ContainsKey(name) && translator.IsEnumType(translator.TypeName(name)))
+                    return Put($"EnumUtils.ValueOf<{translator.TypeName(name)}>", x, i + 3);
                 if (i + 6 < t.Count && char.IsUpper(t[i + 2].Text[0]) && !IsAllUpper(t[i + 2].Text) && t.Reads(i + 3, ".", "values", "(", ")"))
                 {
-                    return Put($"Enum.GetValues<{name}.{t[i + 2].Text}>()", x, i + 7);
+                    string nested = global::Names.MovedNestedType(name, t[i + 2].Text) ?? $"{translator.TypeName(name)}.{t[i + 2].Text}";
+                    return Put($"Enum.GetValues<{nested}>()", x, i + 7);
                 }
             }
 
             if (name is "expectThrows" or "assertThrows" && n == "(" && t[i + 3].Text == "." && t[i + 4].Text == "class")
             {
-                string expected = TypeName(t[i + 2].Text);
+                string expected = translator.TypeName(t[i + 2].Text);
                 Word($"ExpectThrows<{expected}>", x);
                 Sign("(");
                 Word($"typeof({expected})");
                 return i + 5;
             }
 
-            if (n == "." && i + 2 < t.Count && t[i + 2].Text == "class") return Put($"typeof({TypeName(name)})", x, i + 3);
+            if (n == "." && i + 2 < t.Count && t[i + 2].Text == "class") return Put($"typeof({translator.TypeName(name)})", x, i + 3);
             if (two == "Map.Entry" && t[i + 3].Mark == "gen") return Put("KeyValuePair", x, i + 3);
             if (name == "Class" && n == "<" && t[i + 1].Mark == "gen") return Put("Type", x, t.Close(i + 1, "<", ">") + 1);
             return null;
@@ -1210,12 +1288,67 @@ sealed partial class Translator
             return next;
         }
 
+        private int PutWithName(string word, Token like, int next)
+        {
+            Word(word, like);
+            Sign(".");
+            Word("Name");
+            Sign("(");
+            Sign(")");
+            return next;
+        }
+
+        private bool TryFindRenamedMember(string name, out string renamed)
+        {
+            for (int k = typeStack.Count - 1; k >= 0; k--)
+            {
+                if (translator.renamedMembersByType.TryGetValue(typeStack[k].Name, out var map) && map.TryGetValue(name, out renamed!))
+                    return true;
+            }
+
+            if (defaultOwner is not null && translator.renamedMembersByType.TryGetValue(defaultOwner, out var outerMap)
+                && outerMap.TryGetValue(name, out renamed!))
+            {
+                return true;
+            }
+
+            renamed = "";
+            return false;
+        }
+
         private static bool IsAllUpper(string text) => text.Any(char.IsUpper) && !text.Any(char.IsLower);
 
         /// <summary>A name on its own.</summary>
         private int Simple(int i, Token x, string n)
         {
             string name = x.Text;
+            if (name == "switch" && n == "(")
+            {
+                pendingSwitchType = InferSwitchType(i + 1);
+                pendingSwitchAt = t.Close(i + 1) + 1;
+                return Put(name, x, i + 1);
+            }
+
+            string prev = output.Count > 0 ? output[^1].Text : "";
+            if (prev is "class" or "interface" or "enum" or "record")
+            {
+                string declared = prev == "interface" ? translator.MapDeclaredInterface(name)
+                    : prev is "class" or "record" ? translator.MapDeclaredClass(name)
+                    : name;
+                if (CurrentOwner is { } outer && global::Names.MovedNestedType(outer, name) is { } movedDecl)
+                    declared = movedDecl.Split('.')[^1];
+                pendingType = declared;
+                pendingEnum = prev == "enum";
+                return Put(declared, x, i + 1);
+            }
+
+            if (InEnumHeader && (prev is "{" or "," || output.Count > 0 && output[^1].Kind is Kind.DocComment or Kind.LineComment or Kind.BlockComment)
+                && IsAllUpper(name) && n is "," or ";" or "}" or "(")
+            {
+                string enumVal = translator.Library?.ResolveField(CurrentOwner, name, isQualified: true, hasLocal: false, translator.hints) ?? global::Names.PascalConstant(name);
+                return Put(enumVal, x, i + 1);
+            }
+
             if (name == "Entry" && translator.taken.Contains("Map.Entry") && t[i + 1].Mark == "gen") return Put("KeyValuePair", x, i + 1);
             if (name == "super") return Put("base", x, i + 1);
             if (name == "PrintStream" && n == "(" && i != 0 && t[i - 1].Text == "new" && Arguments(t, i + 1) == 3) return PrintStream(i, x);
@@ -1228,18 +1361,156 @@ sealed partial class Translator
             }
 
             if (name == "synchronized" && n == "(") return Put("lock", x, i + 1);
-            if (name == "Occur" && (n == "." || i != 0)) return Put("BooleanClause.Occur", x, i + 1);
             if ((Boxed.ContainsKey(name) || name == "Boolean") && i + 1 < t.Count && t[i + 1].Kind == Kind.Name && !IsStatementWord(t[i + 1].Text))
             {
-                return Put(TypeName(name) + "?", x, i + 1);
+                return Put(StaticTypeName(name) + "?", x, i + 1);
             }
 
             if (TypeNames.TryGetValue(name, out string? type) && n != "." && !(i != 0 && t[i - 1].Text == "class")) return Put(type, x, i + 1);
             if (IsStatementWord(name) || IsModifier(name)) return Put(name, x, i + 1);
-            bool call = x.Mark != "delegate" && (n == "(" || n == "<" && t[i + 1].Mark == "gen") && char.IsLower(name[0]);
-            if (call && !(output.Count > 0 && output[^1].Text == "new")) return Put(MethodName(name), x, i + 1);
 
+            if (translator.Library is not null && IsAllUpper(name) && !types.ContainsKey(name)
+                && (prev == "case" || switchStack.Count > 0 && (prev is "{" or "," or "or" && n is "->" or "or" or ",")))
+            {
+                var sw = switchStack.Count > 0 ? switchStack[^1] : default;
+                if (translator.Library.ResolveEnumCase(name, sw.SwitchType, sw.Siblings ?? [], translator.hints) is { } qualifiedEnum)
+                    return Put(qualifiedEnum, x, i + 1);
+            }
+
+            bool call = x.Mark != "delegate" && (n == "(" || n == "<" && t[i + 1].Mark == "gen") && char.IsLower(name[0]);
+            if (call && !(output.Count > 0 && output[^1].Text == "new"))
+            {
+                if (n == "(" && translator.Library is not null && !IsDeclarationHeader(i))
+                {
+                    int argCount = Arguments(t, i + 1);
+                    CallMatch resolved = translator.Library.ResolveCall(CurrentOwner, name, argCount, translator.hints);
+                    if (resolved.Kind == CallKind.Property && argCount == 0)
+                    {
+                        if (resolved.ReturnType is { } rt && translator.IsEnumType(rt) && IsExprConcatenated(i, i + 2, t[i + 3 < t.Count ? i + 3 : i + 2].Text))
+                            return PutWithName(resolved.Name, x, i + 3);
+                        return Put(resolved.Name, x, i + 3);
+                    }
+
+                    if (resolved.Kind == CallKind.Setter && argCount == 1 && !IsExpressionSetterForbidden())
+                    {
+                        int close = t.Close(i + 1);
+                        Word(resolved.Name, x);
+                        Sign("=");
+                        output.AddRange(Inner(i + 2, close));
+                        return close + 1;
+                    }
+
+                    if (resolved.Kind == CallKind.Method) return Put(resolved.Name, x, i + 1);
+                }
+                else if (n == "(" && translator.Library is not null && IsDeclarationHeader(i))
+                {
+                    int argCount = Arguments(t, i + 1);
+                    bool isVoid = i > 0 && t[i - 1].Text == "void";
+                    CallMatch decl = translator.Library.ResolveDeclaration(CurrentOwner, name, argCount, isVoid, translator.hints, CurrentOwner is { } co ? translator.fileBases.GetValueOrDefault(co) : null);
+                    if (decl.Kind == CallKind.Method && decl.Name != Capitalized(name))
+                        return Put(decl.Name, x, i + 1);
+                }
+
+                return Put(MethodName(name), x, i + 1);
+            }
+
+            if (n == "(" && name.EndsWith("Impl", StringComparison.Ordinal) && translator.Library is not null
+                && translator.Library.ImplStripped.Contains(name[..^4]))
+            {
+                return Put(name[..^4], x, i + 1);
+            }
+
+            if (translator.Library is not null && char.IsUpper(name[0]) && !IsAllUpper(name) && !types.ContainsKey(name)
+                && !(n == "(" && IsDeclarationHeader(i)))
+            {
+                bool hasTypeArgs = n == "<" && t[i + 1].Mark == "gen";
+                string mapped = translator.TypeName(name, hasTypeArgs, CurrentOwner);
+                if (mapped != name) return Put(mapped, x, i + 1);
+            }
+
+            if (translator.staticEnumImports.TryGetValue(name, out string? importedEnum) && !types.ContainsKey(name))
+                return Put(importedEnum, x, i + 1);
+
+            if (TryFindRenamedMember(name, out string localRenamed) && !locals.ContainsKey(name))
+            {
+                name = localRenamed;
+            }
+            else if (translator.Library is not null && !locals.ContainsKey(name) && !IsDeclarationHeader(i)
+                && (IsAllUpper(name) || char.IsLower(name[0])))
+            {
+                bool declaringNow = prev is not ("." or "return" or "throw" or "if" or "else" or "(" or "{" or "}" or ";" or "," or "=" or "==" or "!=" or "<" or ">" or "<=" or ">=" or "+" or "-" or "*" or "/" or "%" or "&&" or "||" or "!" or "?" or ":" or "case" or "new" or "yield" or "lock" or "in");
+                if (!declaringNow || IsAllUpper(name))
+                {
+                    string resolved = translator.Library.ResolveField(CurrentOwner, name, isQualified: false, hasLocal: false, translator.hints);
+                    if (resolved != name && (IsAllUpper(name) || char.IsUpper(resolved[0])))
+                        name = resolved;
+                }
+            }
+
+            if (IsEnumConcatenated(i, x, n)) return PutWithName(Escaped(name), x, i + 1);
             return Put(IsConcatenated(i, x, n) ? $"JavaText.Format({name})" : Escaped(name), x, i + 1);
+        }
+
+        private bool IsDeclarationHeader(int i)
+        {
+            if (i == 0 || i + 1 >= t.Count || t[i + 1].Text != "(") return false;
+            Token prev = t[i - 1];
+            return prev.Kind == Kind.Name && !IsStatementWord(prev.Text) && !IsModifier(prev.Text)
+                || prev is { Mark: "gen", Text: ">" } || prev.Text == "]";
+        }
+
+        private bool IsExpressionSetterForbidden() =>
+            output.Count > 0 && output[^1].Text is "return" or "(" or "," or "=>" or "=";
+
+        private bool IsEnumConcatenated(int i, Token x, string n)
+        {
+            if (!types.TryGetValue(x.Text, out Declared declared) || declared.IsArray) return false;
+            if (!translator.IsEnumType(translator.TypeName(declared.Type))) return false;
+            return IsExprConcatenated(i, i, n);
+        }
+
+        private bool IsExprConcatenated(int startIdx, int endIdx, string afterText)
+        {
+            bool IsString(int k) => k >= 0 && k < t.Count && t[k].Kind == Kind.String;
+            return startIdx > 1 && t[startIdx - 1].Text == "+" && IsString(startIdx - 2) && afterText is "+" or ")" or ";" or ","
+                || afterText == "+" && IsString(endIdx + 2) && t.At(startIdx - 1).Text is "+" or "(" or "," or "return" or "=";
+        }
+
+        private string? InferSwitchType(int openParen)
+        {
+            int close = t.Close(openParen);
+            List<Token> expr = t.Between(openParen + 1, close);
+            if (expr.Count == 1 && types.TryGetValue(expr[0].Text, out Declared d)) return translator.TypeName(d.Type);
+            if (expr.Count >= 3 && expr[^2].Text == "." && translator.Library is not null)
+            {
+                string? rootType = types.TryGetValue(expr[0].Text, out Declared rd) ? translator.TypeName(rd.Type) : char.IsUpper(expr[0].Text[0]) ? expr[0].Text : null;
+                if (rootType is not null)
+                {
+                    string member = expr[^1].Text;
+                    return translator.Library.GetMemberType(rootType, global::Names.Capitalize(member), translator.hints)
+                        ?? translator.Library.GetMemberType(rootType, global::Names.PropertyStem(member), translator.hints);
+                }
+            }
+
+            return null;
+        }
+
+        private HashSet<string> CollectSwitchSiblings(int openBrace)
+        {
+            HashSet<string> sibs = new(StringComparer.Ordinal);
+            int close = t.Close(openBrace, "{", "}");
+            for (int k = openBrace + 1, depth = 0; k < close; k++)
+            {
+                if (t[k].Text is "{" or "(") depth++;
+                else if (t[k].Text is "}" or ")") depth--;
+                else if (depth == 0 && t[k].Kind == Kind.Name && IsAllUpper(t[k].Text))
+                {
+                    if (t[k - 1].Text == "case" || k + 1 < close && t[k + 1].Text is "->" or "or")
+                        sibs.Add(t[k].Text);
+                }
+            }
+
+            return sibs;
         }
 
         /// <summary>Whether it is a float, double or boolean that is added to a string, where Java writes it in its own way.</summary>
@@ -1280,26 +1551,149 @@ sealed partial class Translator
             return t.Close(i + 1) + 1;
         }
 
+        private static string SimpleTypeName(string raw)
+        {
+            string s = raw.Trim().TrimEnd('?');
+            while (s.EndsWith("[]", StringComparison.Ordinal)) s = s[..^2];
+            int lt = s.IndexOf('<');
+            if (lt >= 0) s = s[..lt];
+            int dot = s.LastIndexOf('.');
+            if (dot >= 0) s = s[(dot + 1)..];
+            return s;
+        }
+
+        private static string? ElementType(string fullType, bool isMap)
+        {
+            int lt = fullType.IndexOf('<');
+            int gt = fullType.LastIndexOf('>');
+            if (lt < 0 || gt <= lt) return null;
+            string inner = fullType[(lt + 1)..gt];
+            List<string> args = [];
+            int start = 0, angle = 0;
+            for (int i = 0; i < inner.Length; i++)
+            {
+                if (inner[i] == '<') angle++;
+                else if (inner[i] == '>' && angle > 0) angle--;
+                else if (inner[i] == ',' && angle == 0)
+                {
+                    args.Add(inner[start..i].Trim());
+                    start = i + 1;
+                }
+            }
+
+            args.Add(inner[start..].Trim());
+            return isMap ? args.Count >= 2 ? args[1] : null : args.Count >= 1 ? args[0] : null;
+        }
+
         /// <summary>What stands before the dot that was put last.</summary>
         private Declared? Holder()
         {
             if (output.Count < 2) return null;
-            Token x = output[^2];
-            if (x.Text == ")")
+            int end = output.Count - 2;
+            List<(string Name, bool IsCall)> chain = [];
+            int k = end;
+            while (k >= 0)
             {
-                int k = output.Count - 2;
-                for (int depth = 0; k >= 0; k--)
+                Token tok = output[k];
+                if (tok.Text == "]")
                 {
-                    depth += TokenList.Nesting(output[k].Text, ")", "(");
-                    if (depth == 0) break;
+                    int open = k;
+                    for (int depth = 0; open >= 0; open--)
+                    {
+                        depth += TokenList.Nesting(output[open].Text, "]", "[");
+                        if (depth == 0) break;
+                    }
+
+                    if (open <= 0) break;
+                    chain.Add(("[]", false));
+                    k = open - 1;
+                    continue;
                 }
 
-                string method = k > 0 && output[k - 1].Kind == Kind.Name && (k < 2 || output[k - 2].Text != ".") ? output[k - 1].Text : "";
-                return types.TryGetValue(method + "(", out Declared returned) ? returned : new Declared("call", false, "");
+                if (tok.Text == ")")
+                {
+                    int open = k;
+                    for (int depth = 0; open >= 0; open--)
+                    {
+                        depth += TokenList.Nesting(output[open].Text, ")", "(");
+                        if (depth == 0) break;
+                    }
+
+                    if (open <= 0 || output[open - 1].Kind != Kind.Name) break;
+                    chain.Add((output[open - 1].Text, true));
+                    k = open - 2;
+                }
+                else if (tok.Kind == Kind.Name)
+                {
+                    chain.Add((tok.Text, false));
+                    k--;
+                }
+                else break;
+
+                if (k >= 0 && output[k].Text == ".") k--;
+                else break;
             }
 
-            if (x.Kind != Kind.Name || !(output.Count < 3 || output[^3].Text != "." || output[^4].Text == "this")) return null;
-            return types.TryGetValue(x.Text, out Declared declared) ? declared : null;
+            if (chain.Count == 0) return null;
+            chain.Reverse();
+            string name0 = chain[0].Name.TrimStart('@');
+            if (name0 == "this" && chain.Count == 1)
+                return CurrentOwner is { } co ? new Declared(co, false, co) : null;
+            if (name0 == "this")
+            {
+                chain.RemoveAt(0);
+                if (chain.Count == 0) return null;
+                name0 = chain[0].Name.TrimStart('@');
+            }
+
+            Declared? cur;
+            if (chain[0].IsCall)
+            {
+                cur = types.TryGetValue(name0 + "(", out Declared ret) ? ret
+                    : translator.Library?.GetMemberType(CurrentOwner, name0, translator.hints) is { } rt ? new Declared(SimpleTypeName(rt), rt.EndsWith("[]", StringComparison.Ordinal), rt)
+                    : new Declared("call", false, "");
+            }
+            else if (types.TryGetValue(name0, out Declared d))
+            {
+                cur = d;
+            }
+            else if (name0.Length > 0 && char.IsUpper(name0[0]))
+            {
+                cur = new Declared(name0, false, name0);
+            }
+            else if (translator.Library?.GetMemberType(CurrentOwner, name0, translator.hints) is { } ft)
+            {
+                cur = new Declared(SimpleTypeName(ft), ft.EndsWith("[]", StringComparison.Ordinal), ft);
+            }
+            else return null;
+
+            for (int c = 1; c < chain.Count && cur is { } h; c++)
+            {
+                if (chain[c].Name == "[]")
+                {
+                    if (h.IsArray && h.Full.EndsWith("[]", StringComparison.Ordinal))
+                    {
+                        string elem = h.Full[..^2];
+                        cur = new Declared(SimpleTypeName(elem), elem.EndsWith("[]", StringComparison.Ordinal), elem);
+                    }
+                    else if (ElementType(h.Full, Maps.Contains(h.Type)) is { } elem)
+                    {
+                        cur = new Declared(SimpleTypeName(elem), elem.EndsWith("[]", StringComparison.Ordinal), elem);
+                    }
+                    else
+                    {
+                        return new Declared("call", false, "");
+                    }
+                }
+                else if (translator.Library?.GetMemberType(h.Type, chain[c].Name, translator.hints) is { } nextType)
+                    cur = new Declared(SimpleTypeName(nextType), nextType.EndsWith("[]", StringComparison.Ordinal), nextType);
+                else if (chain[c].IsCall && types.TryGetValue(chain[c].Name + "(", out Declared ret))
+                    cur = ret;
+                else
+                    return new Declared("call", false, "");
+            }
+
+            return cur;
         }
 
         [GeneratedRegex(@"(?:Leaves|Clauses|GetChildren|Disjuncts) \( \)$")]
@@ -1316,43 +1710,105 @@ sealed partial class Translator
             bool collection = holder is { IsArray: false } h && Collections.Contains(h.Type);
             string before = string.Join(' ', output.Between(-5, -1));
             if (before.EndsWith("( )") && ReturnsCollection.IsMatch(before)) collection = true;
-            if (name == "length" && n != "(") return Put(IsOurLength(holder) ? "length" : "Length", x, i + 1);
+            if (name == "length" && n != "(")
+            {
+                if (holder is { IsArray: true }) return Put("Length", x, i + 1);
+                if (translator.Library is not null)
+                {
+                    if (holder is { IsArray: false, Type: not "call" } lh)
+                        return Put(translator.Library.ResolveField(translator.TypeName(lh.Type), "length", isQualified: true, hasLocal: false, translator.hints), x, i + 1);
+                    return Put("Length", x, i + 1);
+                }
+
+                return Put(IsOurLength(holder) ? "length" : "Length", x, i + 1);
+            }
+
             if (n == "(" && t[i + 2].Text == ")" && Property(i, x, holder, collection) is { } after) return after;
-            if (name == "checkIndex" && n == "(" && holder?.Type == "CheckIndex") return Put("DoCheckIndex", x, i + 1); // not the name of its class
+            if (name == "checkIndex" && n == "(" && holder?.Type == "CheckIndex") return Put("DoCheckIndex", x, i + 1);
+            if (name == "valueOf" && n == "(" && holder is { } vh && translator.IsEnumType(translator.TypeName(vh.Type)))
+            {
+                output.RemoveRange(output.Count - 2, 2);
+                return Put($"EnumUtils.ValueOf<{translator.TypeName(vh.Type)}>", x, i + 1);
+            }
+
             if (name == "remove" && n == "(" && collection && Maps.Contains(holder!.Value.Type)
                 && output.Count > 2 && output[^3].Text is not (";" or "{" or "}" or ")"))
             {
-                return Put("RemoveAt", x, i + 1); // it gives the removed value back
+                return Put("RemoveAt", x, i + 1);
             }
 
             if (name == "get" && n == "(" && collection)
             {
-                // null for a missing key, as in Java
                 if (Maps.Contains(holder!.Value.Type) && !BoxedValue.IsMatch(holder.Value.Full)) return Put("GetValueOrDefault", x, i + 1);
                 return Indexer(i);
             }
 
             if (n == "(")
             {
-                // counted for every call, so that a bracket that is never closed stops the translation
                 int count = Arguments(t, i + 1);
                 bool range = name == "substring" && count == 2 || name == "append" && count == 3;
                 if (range && !(types.TryGetValue(t[i + 2].Text, out Declared first) && first.IsArray))
                 {
                     return Put(Capitalized(name) + "FromTo", x, i + 1);
                 }
-            }
 
-            if (name == "toArray" && n == "(" && (t[i + 2].Text == "new" || t.Between(i + 2, t.Close(i + 1)).Any(y => y.Text == "::")))
-            {
-                Word("ToArray", x);
-                Sign("(");
-                Sign(")");
-                return t.Close(i + 1) + 1;
+                if (name == "toArray" && (t[i + 2].Text == "new" || t.Between(i + 2, t.Close(i + 1)).Any(y => y.Text == "::")))
+                {
+                    Word("ToArray", x);
+                    Sign("(");
+                    Sign(")");
+                    return t.Close(i + 1) + 1;
+                }
+
+                if (x.Mark != "delegate" && translator.Library is not null)
+                {
+                    string? recv = holder is { Type: not "call" } rh ? translator.TypeName(rh.Type) : null;
+                    CallMatch resolved = translator.Library.ResolveCall(recv, name, count, translator.hints);
+                    if (resolved.Kind == CallKind.Property && count == 0)
+                    {
+                        if (resolved.ReturnType is { } rt && translator.IsEnumType(rt) && IsExprConcatenated(i, i + 2, i + 3 < t.Count ? t[i + 3].Text : ""))
+                            return PutWithName(resolved.Name, x, i + 3);
+                        return Put(resolved.Name, x, i + 3);
+                    }
+
+                    if (resolved.Kind == CallKind.Setter && count == 1)
+                    {
+                        int close = t.Close(i + 1);
+                        Word(resolved.Name, x);
+                        Sign("=");
+                        output.AddRange(Inner(i + 2, close));
+                        return close + 1;
+                    }
+
+                    if (resolved.Kind == CallKind.Method) return Put(resolved.Name, x, i + 1);
+                }
             }
 
             bool call = x.Mark != "delegate" && (n == "(" || n == "<" && t[i + 1].Mark == "gen" && char.IsLower(name[0]));
-            return Put(call ? MethodName(name) : Escaped(name), x, i + 1);
+            if (call) return Put(MethodName(name), x, i + 1);
+
+            if (translator.Library is not null)
+            {
+                string? recv = holder is { Type: not "call" } rh ? translator.TypeName(rh.Type) : null;
+                if (recv is not null && global::Names.MovedNestedType(recv, name) is { } moved)
+                {
+                    output.RemoveRange(output.Count - 2, 2);
+                    return Put(moved, x, i + 1);
+                }
+
+                if (char.IsUpper(name[0]) && !IsAllUpper(name) && recv is not null)
+                {
+                    string mapped = translator.Library.MapTypeName(name, enclosingType: recv, hints: translator.hints, importedMoved: translator.importedMoved);
+                    if (mapped != name) return Put(mapped, x, i + 1);
+                }
+
+                string resolvedField = translator.Library.ResolveField(recv, name, isQualified: true, hasLocal: false, translator.hints);
+                if (recv is not null && translator.IsEnumType(recv) && IsExprConcatenated(i, i, n))
+                    return PutWithName(resolvedField, x, i + 1);
+                if (resolvedField != name) return Put(resolvedField, x, i + 1);
+            }
+
+            return Put(Escaped(name), x, i + 1);
         }
 
         private static bool IsOurLength(Declared? holder) =>
@@ -1368,7 +1824,7 @@ sealed partial class Translator
             {
                 // an array: C# gives an object back
                 int k = output.Count > 3 && output[^4].Text == "this" && output[^3].Text == "." ? output.Count - 4 : output.Count - 2;
-                string type = TypeName(array.Type) + string.Concat(Enumerable.Repeat("[]", Regex.Count(array.Full, @"\[\]")));
+                string type = translator.TypeName(array.Type) + string.Concat(Enumerable.Repeat("[]", Regex.Count(array.Full, @"\[\]")));
                 output.InsertRange(k, [TokenList.Operator("("), TokenList.Operator("("), TokenList.Name(type), TokenList.Operator(")")]);
                 Word("Clone", x);
                 Sign("(");
@@ -1406,11 +1862,39 @@ sealed partial class Translator
         /// <summary>Operators and literals.</summary>
         private int Symbol(int i, Token x, string n)
         {
+            if (x.Text == "{")
+            {
+                braceDepth++;
+                if (pendingType is not null)
+                {
+                    typeStack.Add((braceDepth, pendingType, pendingEnum, false));
+                    pendingType = null;
+                    pendingEnum = false;
+                }
+                else if (i == pendingSwitchAt)
+                {
+                    switchStack.Add((braceDepth, pendingSwitchType, CollectSwitchSiblings(i)));
+                    pendingSwitchType = null;
+                    pendingSwitchAt = -1;
+                }
+            }
+            else if (x.Text == "}")
+            {
+                if (typeStack.Count > 0 && typeStack[^1].Depth == braceDepth) typeStack.RemoveAt(typeStack.Count - 1);
+                if (switchStack.Count > 0 && switchStack[^1].Depth == braceDepth) switchStack.RemoveAt(switchStack.Count - 1);
+                if (braceDepth > 0) braceDepth--;
+            }
+            else if (x.Text == ";" && typeStack.Count > 0 && typeStack[^1].IsEnum && !typeStack[^1].PastSemi && typeStack[^1].Depth == braceDepth)
+            {
+                var top = typeStack[^1];
+                typeStack[^1] = top with { PastSemi = true };
+            }
+
             if (x.Text == "::" && MethodReference(i, x) is { } after) return after;
             if (x.Text is "==" or "!=" && n == "null" && i != 0 && t[i - 1].Kind == Kind.Name && types.TryGetValue(t[i - 1].Text, out Declared declared)
                 && declared.Type is "AtomicInteger" or "AtomicLong" or "AtomicBoolean")
             {
-                Sign(x.Text == "==" ? "is" : "is not", x); // the operator of Long and others compares the values and fails for null
+                Sign(x.Text == "==" ? "is" : "is not", x);
                 return i + 1;
             }
 
@@ -1423,7 +1907,7 @@ sealed partial class Translator
             }
             else if (x.Kind == Kind.Number && NegativeHex.IsMatch(x.Text) && !(output.Count > 2 && output[^1].Text == ")" && output[^3].Text == "("))
             {
-                Emit(Kind.Number, $"unchecked((int){x.Text})", x); // a negative int in Java, a uint here
+                Emit(Kind.Number, $"unchecked((int){x.Text})", x);
             }
             else if (x.Kind == Kind.Number) Emit(Kind.Number, Number(x.Text), x);
             else if (x.Kind == Kind.TextBlock) Emit(Kind.String, TextBlock(x.Text), x);
@@ -1435,30 +1919,77 @@ sealed partial class Translator
         {
             if (output.Count == 0) return null;
             Token target = output[^1];
-            if (t[i + 1].Text == "sum" && t.At(i - 1).Text is "Long" or "Integer" or "Double")
+            string javaMember = t[i + 1].Text;
+            if (javaMember == "sum" && t.At(i - 1).Text is "Long" or "Integer" or "Double")
             {
                 output.RemoveAt(output.Count - 1);
                 return Put("(a, b) => a + b", x, i + 2);
             }
 
-            if (target.Kind == Kind.Name && char.IsUpper(target.Text[0]) && InstanceMethod.IsMatch(t[i + 1].Text))
+            if (target.Text == "Runnable" && javaMember == "run") return null;
+            if (target.Kind == Kind.Name && char.IsUpper(target.Text[0]))
             {
-                // an instance method of the argument
-                output.RemoveAt(output.Count - 1);
-                Word("x", x);
-                Sign("=>");
-                Word("x");
-                Sign(".");
-                Word(MethodName(t[i + 1].Text));
-                Sign("(");
-                Sign(")");
-                return i + 2;
+                CallMatch? mr = translator.Library?.ResolveCall(target.Text, javaMember, 0, translator.hints);
+                if (mr is { Kind: CallKind.Property })
+                {
+                    output.RemoveAt(output.Count - 1);
+                    Word("x", x);
+                    Sign("=>");
+                    Word("x");
+                    Sign(".");
+                    Word(mr.Value.Name);
+                    return i + 2;
+                }
+
+                if (InstanceMethod.IsMatch(javaMember) || mr is { Kind: CallKind.Method })
+                {
+                    output.RemoveAt(output.Count - 1);
+                    Word("x", x);
+                    Sign("=>");
+                    Word("x");
+                    Sign(".");
+                    Word(mr is { Kind: CallKind.Method } mm ? mm.Name : MethodName(javaMember));
+                    Sign("(");
+                    Sign(")");
+                    return i + 2;
+                }
             }
 
             bool value = target.Text is ")" or "]" or "this" || target.Kind == Kind.Name && char.IsLower(target.Text[0]) && !target.Text.Contains('.');
-            if (!value || t[i + 1].Text == "new") return null;
+            if (!value || javaMember == "new") return null;
+            if (translator.Library is not null)
+            {
+                string? recv = target.Text == "this" ? CurrentOwner
+                    : target.Kind == Kind.Name && types.TryGetValue(target.Text, out Declared td) ? translator.TypeName(td.Type)
+                    : null;
+                CallMatch mr = translator.Library.ResolveCall(recv, javaMember, 0, translator.hints);
+                if (mr.Kind == CallKind.Property)
+                {
+                    bool dropThis = target.Text == "this";
+                    output.RemoveAt(output.Count - 1);
+                    Sign("(", x);
+                    Sign(")");
+                    Sign("=>");
+                    if (!dropThis)
+                    {
+                        output.Add(target);
+                        Sign(".");
+                    }
+
+                    Word(mr.Name);
+                    return i + 2;
+                }
+
+                if (mr.Kind == CallKind.Method)
+                {
+                    Sign(".", x);
+                    Word(mr.Name);
+                    return i + 2;
+                }
+            }
+
             Sign(".", x);
-            Word(MethodName(t[i + 1].Text));
+            Word(MethodName(javaMember));
             return i + 2;
         }
 
@@ -1496,7 +2027,7 @@ sealed partial class Translator
         }
     }
 
-    private List<Token> Substitute(List<Token> t, Types types) => new Substitution(this, t, types).Run();
+    private List<Token> Substitute(List<Token> t, Types types, string? owner = null) => new Substitution(this, t, types, owner).Run();
 
     /// <summary>it.hasNext() and it.next(), where each hasNext() has one next(). What stays as it is does not compile.</summary>
     private static void Iterators(List<Token> t)
@@ -1546,7 +2077,7 @@ sealed partial class Translator
 
             if (parts.Count < 2) continue;
             // NoSuchFile and FileNotFound are one here, and an AssertionError is an Exception
-            List<string> kinds = [.. parts.Select(part => TypeName(part[^1].Text))];
+            List<string> kinds = [.. parts.Select(part => StaticTypeName(part[^1].Text))];
             parts = [.. parts.Where((_, n) => !kinds.Take(n).Contains(kinds[n]) && (kinds[n] == "Exception" || !kinds.Contains("Exception")))];
             if (parts.Count == 1)
             {
@@ -1665,7 +2196,16 @@ sealed partial class Translator
     {
         for (int i = t.Count - 4; i >= 0; i--)
         {
-            if (Plain.Contains(t[i].Text) && t[i + 1] is { Text: "<", Mark: "gen" } && t[i + 2].Text == "?" && t[i + 3].Text == ">") t.RemoveRange(i + 1, 3);
+            if (t[i + 1] is not { Text: "<", Mark: "gen" } || t[i + 2].Text != "?" || t[i + 3].Text != ">") continue;
+            if (Library is not null && Library.ResolveWildcard(t[i].Text, hints) is { } plain)
+            {
+                t[i].Text = plain;
+                t.RemoveRange(i + 1, 3);
+            }
+            else if (Plain.Contains(t[i].Text))
+            {
+                t.RemoveRange(i + 1, 3);
+            }
         }
     }
 
@@ -1856,7 +2396,8 @@ sealed partial class Translator
         {
             Token x = t[i];
             if (x.Kind == Kind.Operator) opens += TokenList.Nesting(x.Text, "{", "}");
-            else if (x.Kind == Kind.Name && x.Text == "interface" && opens != 0 && t.At(i - 1).Text != "@" && !Existing.Contains(t[i + 1].Text)) places.Add(i);
+            else if (x.Kind == Kind.Name && x.Text == "interface" && opens != 0 && t.At(i - 1).Text != "@" && !Existing.Contains(t[i + 1].Text)
+                && !(Library is not null && (Library.Interfaces.Contains(t[i + 1].Text) || Library.Interfaces.Contains("I" + t[i + 1].Text)))) places.Add(i);
         }
 
         foreach (int i in Enumerable.Reverse(places))
@@ -1874,6 +2415,8 @@ sealed partial class Translator
             }
 
             delegates[t[i + 1].Text] = body[p - 1].Text;
+            fileInterfaces.Remove(t[i + 1].Text);
+            fileClasses.Add(t[i + 1].Text);
             Token word = TokenList.Name("delegate", t[i].First, t[i].Blank);
             word.Mark = "declared";
             foreach (Token y in body) y.First = y.Blank = false;
@@ -2250,8 +2793,8 @@ sealed partial class Translator
             if (depth == 0 && x.Kind == Kind.Name) last = x.Text;
         }
 
-        Body kind = Interfaces.Contains(last) ? Body.SealedPlain : Body.Sealed;
-        List<string> inner = TranslateTokens(body, types, true, level + 1, kind, [.. captured.Select(c => c.Name)], name);
+        Body kind = IsKnownInterface(last) ? Body.SealedPlain : Body.Sealed;
+        List<string> inner = TranslateTokens(body, types, true, level + 1, kind, [.. captured.Select(c => c.Name)], TypeName(last));
         string pad = new(' ', 4 * level);
         return ["", $"{pad}private sealed class {name}({parameters}) : {super}{call}", pad + "{", .. inner, pad + "}"];
     }
@@ -2266,18 +2809,379 @@ sealed partial class Translator
     private List<string> TranslateTokens(List<Token> t, Types types, bool inside, int level, Body kind, HashSet<string> given, string owner)
     {
         Types declared = Declarations.Of(t);
-        foreach (var (name, type) in declared) types = types.SetItem(name, type);
-        if (given.Count == 0 && !inside) given = [.. types.Keys.Where(n => !declared.ContainsKey(n))];
-        List<Lifted> lifted = Lift(t, types, given, owner);
-        List<Token> translated = ReorderModifiers(Loops(Substitute(t, types)), inside, kind);
-        List<string> lines = Layout.Show(translated, level);
+        Types liftTypes = types;
+        foreach (var (name, type) in declared) liftTypes = liftTypes.SetItem(name, type);
+        if (given.Count == 0 && !inside) given = [.. liftTypes.Keys.Where(n => !declared.ContainsKey(n))];
+        List<Lifted> lifted = Lift(t, liftTypes, given, owner);
+        if (Library is not null) CollectFieldAndRecordRenames(t);
+        Types subTypes = types;
+        foreach (var (name, type) in Declarations.Of(t)) subTypes = subTypes.SetItem(name, type);
+        List<Token> translated = ReorderModifiers(Loops(Substitute(t, subTypes, owner)), inside, kind);
+        if (Library is not null) ConvertProperties(translated, owner);
+        List<string> lines = Layout.Show(translated, level, Library, owner);
         foreach (Lifted anonymous in Enumerable.Reverse(lifted))
         {
             var (at, depth) = inside ? Place(lines, "new " + anonymous.Name + "(", level) : (lines.Count, level);
-            lines.Splice(at, at, Member(anonymous, types, depth));
+            lines.Splice(at, at, Member(anonymous, liftTypes, depth));
         }
 
         return lines;
+    }
+
+    /// <summary>Renames public non-static fields, static final constants, and record components in Java tokens before substitution.</summary>
+    private void CollectFieldAndRecordRenames(List<Token> t)
+    {
+        if (hints?.Namespace.Contains("Internal.Hppc", StringComparison.Ordinal) == true) return;
+        List<(int Depth, string Name, bool IsEnum, bool PastSemi)> stack = [];
+        int depth = 0;
+        for (int i = 0; i < t.Count; i++)
+        {
+            Token x = t[i];
+            if (x.Kind == Kind.Name && x.Text is "class" or "interface" or "enum" or "record" && i + 1 < t.Count && t[i + 1].Kind == Kind.Name
+                && (i == 0 || t[i - 1].Text != "."))
+            {
+                string rawName = t[i + 1].Text;
+                string csName = x.Text == "interface" ? MapDeclaredInterface(rawName)
+                    : x.Text is "class" or "record" ? MapDeclaredClass(rawName)
+                    : rawName;
+                bool isRecord = x.Text == "record";
+                bool isEnum = x.Text == "enum";
+                int k = i + 2;
+                if (k < t.Count && t[k] is { Text: "<", Mark: "gen" }) k = t.Close(k, "<", ">") + 1;
+                if (isRecord && k < t.Count && t[k].Text == "(")
+                {
+                    int close = t.Close(k);
+                    Dictionary<string, string> recMap = renamedMembersByType.TryGetValue(csName, out var rm) ? rm : renamedMembersByType[csName] = new(StringComparer.Ordinal);
+                    for (int p = k + 1; p < close; p++)
+                    {
+                        if (t[p].Kind == Kind.Name && p + 1 <= close && t[p + 1].Text is "," or ")")
+                        {
+                            string paramName = t[p].Text;
+                            if (char.IsLower(paramName[0]))
+                            {
+                                string cap = Capitalized(paramName);
+                                recMap[paramName] = cap;
+                                t[p].Text = cap;
+                                t[p].Mark = "declared";
+                            }
+                        }
+                    }
+
+                    k = close + 1;
+                }
+
+                while (k < t.Count && t[k].Text is not ("{" or ";")) k++;
+                if (k < t.Count && t[k].Text == "{") stack.Add((depth + 1, csName, isEnum, false));
+                continue;
+            }
+
+            if (x.Text == "{") depth++;
+            else if (x.Text == "}")
+            {
+                if (stack.Count > 0 && stack[^1].Depth == depth) stack.RemoveAt(stack.Count - 1);
+                if (depth > 0) depth--;
+            }
+            else if (x.Text == ";" && stack.Count > 0 && stack[^1].Depth == depth && stack[^1].IsEnum && !stack[^1].PastSemi)
+            {
+                var top = stack[^1];
+                stack[^1] = top with { PastSemi = true };
+            }
+            else if (x.Text == "=" && stack.Count > 0 && stack[^1].Depth == depth && !stack[^1].IsEnum && i > 1)
+            {
+                CheckFieldRename(t, i, stack[^1].Name);
+            }
+            else if (x.Text == ";" && stack.Count > 0 && stack[^1].Depth == depth && (!stack[^1].IsEnum || stack[^1].PastSemi) && i > 1)
+            {
+                if (t[i - 1].Kind == Kind.Name) CheckFieldRename(t, i, stack[^1].Name);
+            }
+        }
+    }
+
+    private void CheckFieldRename(List<Token> t, int stopIdx, string owner)
+    {
+        int nameIdx = stopIdx - 1;
+        if (nameIdx < 1 || t[nameIdx].Kind != Kind.Name) return;
+        int start = nameIdx - 1;
+        while (start >= 0 && t[start].Text is not (";" or "{" or "}")) start--;
+        List<Token> prefix = t.Between(start + 1, nameIdx);
+        if (prefix.Count == 0 || prefix.Any(tok => tok.Text is "(" or ")" or "return" or "throw" or "if" or "for" or "while" or "case")) return;
+        bool isPublic = prefix.Any(tok => tok.Text == "public");
+        bool isStatic = prefix.Any(tok => tok.Text == "static");
+        bool isFinal = prefix.Any(tok => tok.Text == "final");
+        string fieldName = t[nameIdx].Text;
+        if (fieldName.Length == 0 || IsStatementWord(fieldName)) return;
+        bool allUpper = fieldName.Length >= 2 && fieldName.Any(char.IsAsciiLetterUpper) && !fieldName.Any(char.IsAsciiLetterLower);
+        string? renamed = null;
+        if (isStatic && isFinal && allUpper)
+            renamed = Library!.ResolveField(owner, fieldName, isQualified: true, hasLocal: false, hints);
+        else if (isPublic && !isStatic && char.IsLower(fieldName[0]))
+            renamed = Capitalized(fieldName);
+        if (renamed is null || renamed == fieldName) return;
+        if (!renamedMembersByType.TryGetValue(owner, out var map)) renamedMembersByType[owner] = map = new(StringComparer.Ordinal);
+        map[fieldName] = renamed;
+        t[nameIdx].Text = renamed;
+        t[nameIdx].Mark = "declared";
+    }
+
+    /// <summary>Turns Java getter/setter declarations into C# properties (single-return getters use =>).</summary>
+    private void ConvertProperties(List<Token> t, string defaultOwner)
+    {
+        List<(int Open, int Close, string Name)> bodies = [];
+        List<(int Open, string Name)> stack = [];
+        for (int i = 0; i < t.Count; i++)
+        {
+            if (t[i].Kind == Kind.Name && t[i].Text is "class" or "interface" or "record" or "struct" && i + 1 < t.Count && t[i + 1].Kind == Kind.Name)
+            {
+                string tName = t[i + 1].Text;
+                int k = i + 2;
+                while (k < t.Count && t[k].Text is not ("{" or ";")) k = t[k].Text == "(" ? t.Close(k) + 1 : k + 1;
+                if (k < t.Count && t[k].Text == "{") stack.Add((k, tName));
+            }
+            else if (t[i].Text == "}" && stack.Count > 0 && t.Close(stack[^1].Open, "{", "}") == i)
+            {
+                var top = stack[^1];
+                stack.RemoveAt(stack.Count - 1);
+                bodies.Add((top.Open, i, top.Name));
+            }
+        }
+
+        if (bodies.Count == 0 && t.Count > 0 && !defaultOwner.StartsWith("Outer", StringComparison.Ordinal))
+            ConvertTypeBodyProperties(t, 0, t.Count, defaultOwner);
+        foreach (var (open, _, name) in bodies.OrderByDescending(b => b.Open))
+        {
+            int realClose = t.Close(open, "{", "}");
+            ConvertTypeBodyProperties(t, open + 1, realClose, name);
+        }
+    }
+
+    private sealed record PropCandidate(int Start, int End, int NameIdx, int ParamOpen, int ParamClose, int BodyOpen, int BodyClose, string CsName, string PropName, bool IsStatic, bool IsAbstract, string Access, int DocStart);
+
+    private void ConvertTypeBodyProperties(List<Token> t, int from, int to, string owner)
+    {
+        List<PropCandidate> getters = [];
+        List<PropCandidate> setters = [];
+
+        for (int i = from; i < to;)
+        {
+            int docStart = i;
+            while (i < to && (t[i].IsComment() || t[i].Kind == Kind.Raw)) i++;
+            int declStart = i;
+            if (declStart >= to) break;
+            int typeKw = declStart;
+            while (typeKw < to && t[typeKw].Kind == Kind.Name
+                && t[typeKw].Text is "public" or "protected" or "internal" or "private" or "static" or "abstract" or "sealed" or "partial" or "readonly" or "new" or "ref")
+            {
+                typeKw++;
+            }
+
+            if (typeKw < to && t[typeKw].Text is "class" or "interface" or "enum" or "record" or "struct")
+            {
+                while (i < to && t[i].Text is not ("{" or ";")) i = t[i].Text == "(" ? t.Close(i) + 1 : i + 1;
+                if (i < to && t[i].Text == "{") i = t.Close(i, "{", "}") + 1;
+                else i++;
+                continue;
+            }
+
+            int scan = declStart;
+            while (scan < to && t[scan].Text is not ("(" or ";" or "{" or "=")) scan++;
+            if (scan >= to || t[scan].Text != "(")
+            {
+                while (i < to && t[i].Text != ";") i = t[i].Text == "{" ? t.Close(i, "{", "}") + 1 : i + 1;
+                if (i < to) i++;
+                continue;
+            }
+
+            int pOpen = scan, pClose = t.Close(pOpen);
+            int afterP = pClose + 1;
+            while (afterP < to && t[afterP].Text == "where")
+            {
+                while (afterP < to && t[afterP].Text is not ("{" or ";")) afterP++;
+            }
+
+            int bOpen = -1, bClose = -1, declEnd;
+            if (afterP < to && t[afterP].Text == "{")
+            {
+                bOpen = afterP;
+                bClose = t.Close(bOpen, "{", "}");
+                declEnd = bClose + 1;
+            }
+            else if (afterP < to && t[afterP].Text == ";")
+            {
+                declEnd = afterP + 1;
+            }
+            else
+            {
+                i = pClose + 1;
+                continue;
+            }
+
+            int nameIdx = pOpen - 1;
+            if (nameIdx > declStart && t[nameIdx].Kind == Kind.Name && t[nameIdx].Text != owner)
+            {
+                string csName = t[nameIdx].Text;
+                List<Token> head = t.Between(declStart, nameIdx);
+                bool isVoid = head.Any(tok => tok.Text == "void");
+                bool isStatic = head.Any(tok => tok.Text == "static");
+                bool isAbstract = bOpen < 0;
+                string access = head.FirstOrDefault(tok => tok.Text is "public" or "protected" or "internal" or "private")?.Text ?? "";
+                int argCount = Arguments(t, pOpen);
+                string javaLike = char.ToLowerInvariant(csName[0]) + csName[1..];
+                if (argCount == 0 && !isVoid && csName is not ("ToString" or "GetHashCode" or "GetType" or "Clone" or "GetEnumerator" or "GetIterator" or "Next" or "Dispose" or "Clear" or "Reset" or "IncrementToken" or "Read" or "Write"))
+                {
+                    CallMatch decl = Library!.ResolveDeclaration(owner, javaLike, 0, isVoid: false, hints, fileBases.GetValueOrDefault(owner));
+                    if (decl.Kind == CallKind.Property)
+                        getters.Add(new(declStart, declEnd, nameIdx, pOpen, pClose, bOpen, bClose, csName, decl.Name, isStatic, isAbstract, access, docStart));
+                }
+                else if (argCount == 1 && isVoid && csName.Length > 3 && csName.StartsWith("Set", StringComparison.Ordinal) && char.IsUpper(csName[3]))
+                {
+                    setters.Add(new(declStart, declEnd, nameIdx, pOpen, pClose, bOpen, bClose, csName, csName[3..], isStatic, isAbstract, access, docStart));
+                }
+            }
+
+            i = declEnd;
+        }
+
+        if (getters.Count == 0) return;
+
+        Dictionary<int, PropCandidate> pairedSetterByGetterIdx = [];
+        HashSet<int> consumedSetters = [];
+        for (int g = 0; g < getters.Count; g++)
+        {
+            PropCandidate getter = getters[g];
+            for (int s = 0; s < setters.Count; s++)
+            {
+                if (consumedSetters.Contains(s)) continue;
+                PropCandidate setter = setters[s];
+                bool matches = setter.PropName == getter.PropName
+                    || getter.PropName.StartsWith("Is", StringComparison.Ordinal) && setter.PropName == getter.PropName[2..];
+                if (matches && setter.IsStatic == getter.IsStatic && setter.IsAbstract == getter.IsAbstract)
+                {
+                    pairedSetterByGetterIdx[g] = setter;
+                    consumedSetters.Add(s);
+                    break;
+                }
+            }
+        }
+
+        List<(int Start, int End, List<Token> Replacement)> edits = [];
+        for (int g = 0; g < getters.Count; g++)
+        {
+            PropCandidate getter = getters[g];
+            List<Token> header = [.. t.Between(getter.Start, getter.NameIdx).Select(tok => new Token(tok.Kind, tok.Text, tok.First, tok.Blank) { Mark = tok.Mark })];
+            Token propTok = TokenList.Name(getter.PropName, t[getter.NameIdx].First, t[getter.NameIdx].Blank);
+            propTok.Mark = "declared";
+            if (pairedSetterByGetterIdx.TryGetValue(g, out PropCandidate? setter))
+            {
+                string setAccess = setter.Access != getter.Access && setter.Access.Length > 0 ? setter.Access : "";
+                List<Token> replacement = [.. header, propTok, TokenList.Operator("{")];
+                if (getter.IsAbstract)
+                {
+                    replacement.AddRange([TokenList.Name("get", first: true), TokenList.Operator(";")]);
+                    if (setAccess.Length > 0) replacement.Add(TokenList.Name(setAccess));
+                    replacement.AddRange([TokenList.Name("set"), TokenList.Operator(";"), TokenList.Operator("}")]);
+                }
+                else
+                {
+                    replacement.AddRange(BuildAccessor(t, getter.BodyOpen, getter.BodyClose, "get", getter.IsStatic, null, ""));
+                    string? paramName = ExtractSingleParamName(t, setter.ParamOpen, setter.ParamClose);
+                    replacement.AddRange(BuildAccessor(t, setter.BodyOpen, setter.BodyClose, "set", getter.IsStatic, paramName, setAccess));
+                    replacement.Add(TokenList.Operator("}"));
+                }
+
+                edits.Add((getter.Start, getter.End, replacement));
+                int delFrom = setter.Start;
+                while (delFrom > setter.DocStart && t[delFrom - 1].Kind is Kind.DocComment or Kind.Raw) delFrom--;
+                edits.Add((delFrom, setter.End, []));
+            }
+            else if (getter.IsAbstract)
+            {
+                edits.Add((getter.Start, getter.End, [.. header, propTok, TokenList.Operator("{"), TokenList.Name("get"), TokenList.Operator(";"), TokenList.Operator("}")]));
+            }
+            else
+            {
+                List<Token> body = [.. t.Between(getter.BodyOpen + 1, getter.BodyClose).Copies()];
+                QualifyPropertyBody(body, getter.IsStatic, null);
+                if (TrySingleReturn(body, out List<Token> expr))
+                    edits.Add((getter.Start, getter.End, [.. header, propTok, TokenList.Operator("=>"), .. expr, TokenList.Operator(";")]));
+                else
+                    edits.Add((getter.Start, getter.End, [.. header, propTok, TokenList.Operator("{"), TokenList.Name("get", first: true), TokenList.Operator("{"), .. body, TokenList.Operator("}"), TokenList.Operator("}")]));
+            }
+        }
+
+        foreach (var (start, end, repl) in edits.OrderByDescending(e => e.Start))
+            t.Splice(start, end, repl);
+    }
+
+    private static List<Token> BuildAccessor(List<Token> t, int bodyOpen, int bodyClose, string kind, bool isStatic, string? paramName, string access)
+    {
+        List<Token> body = [.. t.Between(bodyOpen + 1, bodyClose).Copies()];
+        QualifyPropertyBody(body, isStatic, paramName);
+        List<Token> acc = [];
+        if (access.Length > 0) acc.Add(TokenList.Name(access, first: true));
+        acc.Add(TokenList.Name(kind, first: access.Length == 0));
+        if (kind == "get" && TrySingleReturn(body, out List<Token> expr))
+            acc.AddRange([TokenList.Operator("=>"), .. expr, TokenList.Operator(";")]);
+        else if (kind == "set" && body.Count(tok => tok.Text == ";") == 1 && body[^1].Text == ";" && !body.Any(tok => tok.Text is "if" or "for" or "while" or "return" or "throw" or "{" or "}"))
+            acc.AddRange([TokenList.Operator("=>"), .. body]);
+        else
+            acc.AddRange([TokenList.Operator("{"), .. body, TokenList.Operator("}")]);
+        return acc;
+    }
+
+    private static bool TrySingleReturn(List<Token> body, out List<Token> expr)
+    {
+        expr = [];
+        int start = 0;
+        while (start < body.Count && body[start].IsComment()) start++;
+        if (start >= body.Count || body[start].Text != "return" || body[^1].Text != ";") return false;
+        if (body.Skip(start + 1).Take(body.Count - start - 2).Any(tok => tok.Text is ";" or "{" or "}")) return false;
+        expr = body.Between(start + 1, body.Count - 1);
+        foreach (Token x in expr) x.First = x.Blank = false;
+        return expr.Count > 0;
+    }
+
+    private static string? ExtractSingleParamName(List<Token> t, int open, int close)
+    {
+        if (close <= open + 1) return null;
+        return t[close - 1].Kind == Kind.Name ? t[close - 1].Text : null;
+    }
+
+    private static void QualifyPropertyBody(List<Token> body, bool isStatic, string? paramName)
+    {
+        bool hasLocalField = false;
+        for (int j = 1; j < body.Count - 1; j++)
+        {
+            if (body[j].Kind == Kind.Name && body[j].Text == "field"
+                && body[j + 1].Text is "in" or "=" or ";" or ","
+                && (body[j - 1].Kind == Kind.Name && !IsStatementWord(body[j - 1].Text) || body[j - 1].Text is ">" or "]"))
+            {
+                hasLocalField = true;
+                break;
+            }
+        }
+
+        for (int i = body.Count - 1; i >= 0; i--)
+        {
+            Token x = body[i];
+            if (x.Kind != Kind.Name) continue;
+            if (i > 0 && body[i - 1].Text is "." or "::") continue;
+            if (i + 1 < body.Count && body[i + 1].Text == "(") continue;
+            if (paramName is not null && x.Text == paramName)
+            {
+                x.Text = "value";
+                continue;
+            }
+
+            if (x.Text == "field")
+            {
+                if (hasLocalField || isStatic) x.Text = "@field";
+                else
+                {
+                    body.InsertRange(i, [TokenList.Name("this", x.First, x.Blank), TokenList.Operator(".")]);
+                    x.First = x.Blank = false;
+                }
+            }
+        }
     }
 
     [GeneratedRegex(@"^[^=(]*\b(class|interface|enum|record|struct) \w+")]
@@ -2310,10 +3214,60 @@ sealed partial class Translator
     /// java: some members of a class, or statements when inside is false. names: extra declarations, name to Java type.
     /// target: the text of the C# file it goes to, for the names that are taken there.
     /// </summary>
-    public string Translate(string java, bool inside = true, int level = 1, IReadOnlyDictionary<string, string>? names = null, string target = "")
+    public string Translate(string java, bool inside = true, int level = 1, IReadOnlyDictionary<string, string>? names = null, string target = "", bool reserveAnonymous = true)
     {
         taken.Clear();
-        taken.UnionWith(Regex.Matches(target, @"class (Anonymous\w+)").Select(match => match.Groups[1].Value));
+        importedMoved.Clear();
+        staticEnumImports.Clear();
+        fileClasses.Clear();
+        fileInterfaces.Clear();
+        fileBases.Clear();
+        renamedMembersByType.Clear();
+        hints = Library is not null && target.Length > 0 ? Library.InspectFile(target) : null;
+        foreach (Match im in Regex.Matches(java, @"(?m)^import (static )?org\.apache\.lucene\.([\w.*]+);"))
+        {
+            bool isStatic = im.Groups[1].Success;
+            string[] parts = im.Groups[2].Value.Split('.');
+            if (isStatic && parts.Length >= 3)
+            {
+                string owner = parts[^2], item = parts[^1];
+                if (item != "*" && Library is not null)
+                {
+                    string ownerType = TypeName(owner);
+                    string resolved = Library.ResolveField(ownerType, item, isQualified: true, hasLocal: false, hints);
+                    staticEnumImports[item] = Library.IsEnum(ownerType) ? $"{ownerType}.{resolved}" : resolved;
+                }
+            }
+            else if (!isStatic && parts.Length >= 2 && char.IsUpper(parts[^2][0]) && global::Names.MovedNestedType(parts[^2], parts[^1]) is { } moved)
+            {
+                importedMoved[parts[^1]] = moved;
+            }
+        }
+
+        foreach (Match cm in Regex.Matches(java, @"\bclass (\w+)")) fileClasses.Add(cm.Groups[1].Value);
+        foreach (Match ifm in Regex.Matches(java, @"\binterface (\w+)"))
+        {
+            if (!delegates.ContainsKey(ifm.Groups[1].Value)) fileInterfaces.Add(ifm.Groups[1].Value);
+        }
+
+        foreach (Match bm in Regex.Matches(java, @"\b(class|interface|record)\s+(\w+)(?:<[^>]*>)?(?:\([^)]*\))?\s+(?:extends|implements)\s+([^{;]+)"))
+        {
+            string kind = bm.Groups[1].Value, rawName = bm.Groups[2].Value;
+            string csName = kind == "interface" ? MapDeclaredInterface(rawName) : MapDeclaredClass(rawName);
+            List<string> bases = [];
+            string clause = Regex.Replace(bm.Groups[3].Value, @"<[^>]*>", "");
+            foreach (string part in Regex.Split(clause, @"\b(?:extends|implements)\b|,"))
+            {
+                string trimmed = part.Trim();
+                if (trimmed.Length == 0) continue;
+                string simple = trimmed.Split('.')[^1].Trim();
+                if (simple.Length > 0 && char.IsUpper(simple[0])) bases.Add(TypeName(simple));
+            }
+
+            if (bases.Count > 0) fileBases[csName] = bases;
+        }
+
+        if (reserveAnonymous) taken.UnionWith(Regex.Matches(target, @"class (Anonymous\w+)").Select(match => match.Groups[1].Value));
         if (Regex.IsMatch(java, @"(?m)^import java\.util\.Map\.Entry;")) taken.Add("Map.Entry");
         java = Regex.Replace(java, @"\A/\*\n \* Licensed to.*?\*/\n", "", RegexOptions.Singleline);
         List<Token> t = Java.Scan(Regex.Replace(java, @"^(package|import) [^;]*;.*\n|\bnon-sealed\s+", "", RegexOptions.Multiline));
@@ -2363,6 +3317,8 @@ sealed partial class Translator
         text = Regex.Replace(text, @"\bThreadWrapper (\w+) = Thread\.CurrentThread\(\)", "Thread ${1} = Thread.CurrentThread")
             .Replace("Thread.CurrentThread()", "Thread.CurrentThread");
         text = Regex.Replace(text, @"\bclass (\w+)((?:<[^>\n]*>)?(?:\([^)\n]*\))?) : DocIDMerger\.Sub\b", "class ${1}${2} : DocIDMerger<${1}>.Sub");
+        text = Regex.Replace(text, @"\n\s*\{\n\s+(get;)\n\s+\}", " { $1 }");
+        text = Regex.Replace(text, @"\n\s*\{\n\s+(get;)\n\s+((?:(?:public|internal|protected|private) )?set;)\n\s+\}", " { $1 $2 }");
         return text.Replace(".Stream().MapToInt(int.IntValue).ToArray()", ".ToArray()")
             .Replace("Runnable::run", "WrapperUtils.Create((Runnable r) => r())");
     }

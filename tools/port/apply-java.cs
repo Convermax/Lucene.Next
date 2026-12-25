@@ -3,6 +3,7 @@
 #:include shared/Modules.cs
 #:include shared/Twins.cs
 #:include shared/Java.cs
+#:include shared/Names.cs
 #:include shared/Comments.cs
 #:include shared/Translator.cs
 #:include shared/SequenceMatcher.cs
@@ -21,13 +22,12 @@ using System.Text.RegularExpressions;
 
 if (args is not [var java, var commits, .. var filters]) throw Usage();
 Twins twins = new();
-Translator translator = new();
-HashSet<string> known = new(Captures(Git("grep", "-hoE", @"\binterface \w+", "--", "*.cs"), @"\binterface (\w+)"));
-translator.Existing.UnionWith(known);
+Names library = Names.Load();
+Translator translator = new() { Library = library };
+translator.Existing.UnionWith(library.Interfaces);
+translator.Existing.UnionWith(library.InterfaceJavaNames);
+translator.Plain.UnionWith(library.WildcardTypes.Keys);
 var (start, commit) = commits.Contains("..") ? Range(commits) : (commits + "^", commits); // a..b: what came of several commits
-string[] declarations = Git("grep", "-hoE", @"\b(class|interface) \w+<?", "--", "*.cs").Split('\n');
-translator.Plain.UnionWith(declarations.Where(line => line != "" && !line.EndsWith('<')).Select(DeclaredName));
-translator.Plain.IntersectWith(declarations.Where(line => line.EndsWith('<')).Select(line => DeclaredName(line)[..^1]));
 OrderedDictionary<string, string> fresh = []; // the new files, each with its Java
 
 string[] changed = Lines(Git("-C", java, "diff", "--name-status", "-M", start, commit));
@@ -52,28 +52,32 @@ foreach (string change in changed.OrderBy(line => line[0] != 'A'))
 
     string text = Show(commit, path);
     translator.Interfaces.Clear();
-    translator.Interfaces.UnionWith(known.Except(Captures(text, @"\bclass (\w+)")));
+    translator.Interfaces.UnionWith(library.Interfaces.Except(Captures(text, @"\bclass (\w+)")));
+    translator.Interfaces.UnionWith(library.InterfaceJavaNames.Except(Captures(text, @"\bclass (\w+)")));
     translator.Interfaces.UnionWith(Captures(text, @"\binterface (\w+)"));
-    List<string> after;
-    try
+    if (status == "A")
     {
-        after = Translate(text);
-    }
-    catch (Exception error)
-    {
-        Print(Cut($"{path}\n     cannot be translated: {error.Message}", 300));
-        continue;
-    }
+        List<string> after;
+        try
+        {
+            after = Translate(text, "");
+        }
+        catch (Exception error)
+        {
+            Print(Cut($"{path}\n     cannot be translated: {error.Message}", 300));
+            continue;
+        }
 
-    if (status == "A") Add(path, after);
-    else Change(path, old, after);
+        Add(path, after);
+    }
+    else Change(path, old, text);
 }
 
 ImportIntoNewFiles();
 
 string Show(string revision, string path) => Git("-C", java, "show", $"{revision}:{path}");
 
-List<string> Translate(string source) => [.. translator.Translate(source, level: 0).TrimEnd('\n').Split('\n')];
+List<string> Translate(string source, string target) => [.. translator.Translate(source, level: 0, target: target, reserveAnonymous: false).TrimEnd('\n').Split('\n')];
 
 void Add(string path, List<string> after)
 {
@@ -101,7 +105,7 @@ void ImportIntoNewFiles()
     fresh.Clear();
 }
 
-void Change(string path, string old, List<string> after)
+void Change(string path, string old, string commitText)
 {
     List<string> targets = twins.Of(old);
     if (targets.Count == 0)
@@ -114,8 +118,20 @@ void Change(string path, string old, List<string> after)
     {
         string raw = Encoding.UTF8.GetString(File.ReadAllBytes(target));
         string mark = raw.StartsWith('\uFEFF') ? "\uFEFF" : "", end = raw.Contains("\r\n") ? "\r\n" : "\n";
-        List<string> ours = [.. raw[mark.Length..].Replace("\r\n", "\n").Split('\n')];
-        List<string> before = Anonymous.Rename(Spelling.Like(Translate(Show(start, old)), ours), ours);
+        string oursText = raw[mark.Length..].Replace("\r\n", "\n");
+        List<string> ours = [.. oursText.Split('\n')];
+        List<string> after;
+        try
+        {
+            after = Translate(commitText, oursText);
+        }
+        catch (Exception error)
+        {
+            Print(Cut($"{path}\n     cannot be translated: {error.Message}", 300));
+            return;
+        }
+
+        List<string> before = Anonymous.Rename(Spelling.Like(Translate(Show(start, old), oursText), ours), ours);
         List<string> wanted = Anonymous.Rename(Spelling.Like(after, ours), before, Anonymous.Blocks(ours).Keys);
         Merger merger = new(ours, before, wanted);
         merger.Run();
@@ -149,8 +165,6 @@ static void Print(string text) => Console.WriteLine(text.Replace("\n", Environme
 static string Text(string file) => File.ReadAllText(file).Replace("\r\n", "\n");
 
 static IEnumerable<string> Captures(string text, string pattern) => Regex.Matches(text, pattern).Select(match => match.Groups[1].Value);
-
-static string DeclaredName(string declaration) => declaration.Split(default(char[]), StringSplitOptions.RemoveEmptyEntries)[1];
 
 static (string, string) Range(string commits) => commits.Split("..") is [var from, var to] ? (from, to) : throw Usage();
 
@@ -933,12 +947,13 @@ static partial class Imports
             string folder = outer > 0 ? parts[outer - 1] : "lucene", leaf = parts[outer];
             if (twins.Of(folder, leaf).FirstOrDefault() is not { } file || Twins.Space(file) is not { } space) continue;
             bool nested = outer < parts.Length - 1;
-            string wanted = nested ? $"using static {string.Join('.', [space, leaf, .. parts.Take(parts.Length - 1).Skip(outer + 1)])};" : $"using {space};";
-            if (lines.Contains(wanted) || !nested && lines.Contains($"namespace {space};")) continue;
+            bool moved = nested && outer + 1 == parts.Length - 1 && global::Names.IsMovedOuterInner(leaf, parts[^1]);
+            string wanted = nested && !moved ? $"using static {string.Join('.', [space, leaf, .. parts.Take(parts.Length - 1).Skip(outer + 1)])};" : $"using {space};";
+            if (lines.Contains(wanted) || (!nested || moved) && lines.Contains($"namespace {space};")) continue;
             int at = lines.FindLastIndex(l => OurUsing.IsMatch(l)) + 1;
             lines.Insert(at, wanted);
             // its extension methods
-            if (nested && !lines.Contains($"using {space};") && !lines.Contains($"namespace {space};")) lines.Insert(at, $"using {space};");
+            if (nested && !moved && !lines.Contains($"using {space};") && !lines.Contains($"namespace {space};")) lines.Insert(at, $"using {space};");
         }
     }
 }

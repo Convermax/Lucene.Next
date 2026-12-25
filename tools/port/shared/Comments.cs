@@ -58,7 +58,7 @@ static partial class Comments
     private static readonly HashSet<string> KnownEntities = new(StringComparer.Ordinal) { "amp", "lt", "gt", "quot", "apos" };
 
     /// <summary>Converts a Javadoc (<c>/** ... */</c> or <c>///</c>) comment into <c>///</c> XML doc lines.</summary>
-    public static List<string> FromJavadoc(string comment, Func<string, string?>? resolveCref = null, string? currentMember = null)
+    public static List<string> FromJavadoc(string comment, Func<string, string?>? resolveCref = null, string? currentMember = null, Names? names = null, string? currentType = null)
     {
         string normalized = comment.Replace("\r\n", "\n");
         List<string> lines = normalized.TrimStart().StartsWith("///", StringComparison.Ordinal)
@@ -77,11 +77,11 @@ static partial class Comments
             if (summary.Length > 0) sections.Add(new("summary", "", summary));
         }
         foreach (string block in SplitBlockTags(lines.Skip(tagIdx))) AddTagSection(sections, block);
-        return EmitSections(sections, resolveCref, currentMember);
+        return EmitSections(sections, resolveCref, currentMember, names, currentType);
     }
 
     /// <summary>Translates a Java type or member reference (e.g. <c>Foo#bar(String, int)</c>) into C# syntax.</summary>
-    public static string TranslateCref(string javaRef)
+    public static string TranslateCref(string javaRef, Names? names = null, string? currentType = null)
     {
         string s = javaRef.Trim();
         bool leadingHash = s.StartsWith('#');
@@ -91,19 +91,63 @@ static partial class Comments
         int hash = head.IndexOf('#');
         string typePart = hash >= 0 ? head[..hash] : leadingHash ? "" : head;
         string memberPart = hash >= 0 ? head[(hash + 1)..] : leadingHash ? head : "";
-        string csType = typePart.Length > 0 ? TranslateJavaType(typePart) : "";
+        string csType = typePart.Length > 0 ? TranslateJavaType(typePart, names) : "";
         if (memberPart.Length == 0 && csType.Length == 0 && tail.Length == 0) return javaRef.Trim();
         string csMember = "";
+        string csArgs = tail.Length > 0 ? TranslateArgs(tail, names) : "";
         if (memberPart.Length > 0)
         {
             bool allCaps = memberPart.Length > 1 && memberPart.All(c => char.IsUpper(c) || char.IsDigit(c) || c == '_');
             bool isCtor = csType.Length > 0 && memberPart == typePart.Split('.').Last();
-            csMember = allCaps || isCtor ? memberPart
-                : MethodMap.TryGetValue(memberPart, out string? mapped) ? mapped
-                : tail.Length > 0 || char.IsLower(memberPart[0]) ? char.ToUpperInvariant(memberPart[0]) + memberPart[1..] : memberPart;
+            if (isCtor)
+            {
+                csMember = csType.Split('.').Last();
+            }
+            else if (names is not null)
+            {
+                string? owner = csType.Length > 0 ? csType : currentType;
+                if (tail.Length > 0)
+                {
+                    int argCount = CountArgs(tail);
+                    CallMatch resolved = names.ResolveCall(owner, memberPart, argCount);
+                    if (resolved.Kind == CallKind.Property || resolved.Kind == CallKind.Setter)
+                    {
+                        csMember = resolved.Name;
+                        csArgs = "";
+                    }
+                    else if (resolved.Kind == CallKind.Method)
+                    {
+                        csMember = resolved.Name;
+                    }
+                    else
+                    {
+                        csMember = MethodMap.TryGetValue(memberPart, out string? mapped) ? mapped : Names.Capitalize(memberPart);
+                    }
+                }
+                else
+                {
+                    csMember = names.ResolveMemberInComment(owner, memberPart, 0)
+                        ?? (allCaps ? Names.PascalConstant(memberPart)
+                            : MethodMap.TryGetValue(memberPart, out string? mapped) ? mapped
+                            : char.IsLower(memberPart[0]) ? Names.Capitalize(memberPart) : memberPart);
+                }
+            }
+            else
+            {
+                csMember = allCaps ? Names.PascalConstant(memberPart)
+                    : MethodMap.TryGetValue(memberPart, out string? mapped) ? mapped
+                    : tail.Length > 0 || char.IsLower(memberPart[0]) ? char.ToUpperInvariant(memberPart[0]) + memberPart[1..] : memberPart;
+            }
         }
-        string csArgs = tail.Length > 0 ? TranslateArgs(tail) : "";
         return csType.Length > 0 && csMember.Length > 0 ? $"{csType}.{csMember}{csArgs}" : csType.Length > 0 ? csType + csArgs : csMember + csArgs;
+    }
+
+    private static int CountArgs(string parenArgs)
+    {
+        int close = FindMatching(parenArgs, 0, '(', ')');
+        if (parenArgs.Length < 2 || parenArgs[0] != '(' || close < 0) return 0;
+        string inner = parenArgs[1..close].Trim();
+        return inner.Length == 0 ? 0 : SplitTopLevelCommas(inner).Count(p => p.Length > 0);
     }
 
     private sealed record Section(string Kind, string Attr, string Body);
@@ -153,7 +197,7 @@ static partial class Comments
         }
     }
 
-    private static List<string> EmitSections(List<Section> sections, Func<string, string?>? resolveCref, string? currentMember)
+    private static List<string> EmitSections(List<Section> sections, Func<string, string?>? resolveCref, string? currentMember, Names? names, string? currentType)
     {
         List<string> output = [], seeAlso = [], remarks = [];
         void AddRemark(string text) { string t = text.Trim(); if (t.Length > 0 && !remarks.Contains(t, StringComparer.Ordinal)) remarks.Add(t); }
@@ -163,21 +207,21 @@ static partial class Comments
             switch (sec.Kind)
             {
                 case "summary":
-                    if (ConvertRichText(sec.Body, resolveCref, currentMember, true) is { } sum && sum.Trim().Length > 0) EmitWrapped(output, "summary", "", sum);
+                    if (ConvertRichText(sec.Body, resolveCref, currentMember, true, null, names, currentType) is { } sum && sum.Trim().Length > 0) EmitWrapped(output, "summary", "", sum);
                     break;
                 case "param" or "typeparam":
-                    EmitInlineOrMultiline(output, sec.Kind, $" name=\"{EscapeXmlAttr(sec.Attr)}\"", ConvertRichText(sec.Body, resolveCref, currentMember, true));
+                    EmitInlineOrMultiline(output, sec.Kind, $" name=\"{EscapeXmlAttr(sec.Attr)}\"", ConvertRichText(sec.Body, resolveCref, currentMember, true, null, names, currentType));
                     break;
                 case "returns":
-                    if (ConvertRichText(sec.Body, resolveCref, currentMember, true) is { } ret && ret.Trim().Length > 0) EmitInlineOrMultiline(output, "returns", "", ret);
+                    if (ConvertRichText(sec.Body, resolveCref, currentMember, true, null, names, currentType) is { } ret && ret.Trim().Length > 0) EmitInlineOrMultiline(output, "returns", "", ret);
                     break;
                 case "exception":
-                    string exBody = ConvertRichText(sec.Body, resolveCref, currentMember, true), exCref = MapExceptionCref(sec.Attr, resolveCref);
+                    string exBody = ConvertRichText(sec.Body, resolveCref, currentMember, true, null, names, currentType), exCref = MapExceptionCref(sec.Attr, resolveCref, names);
                     if (exCref.Length > 0) EmitInlineOrMultiline(output, "exception", $" cref=\"{EscapeXmlAttr(exCref)}\"", exBody);
                     else AddRemark($"Throws <c>{EscapeXmlText(CleanCode(sec.Attr))}</c>" + (exBody.Length > 0 ? ": " + exBody : ""));
                     break;
-                case "remarks": AddRemark(ConvertRichText(sec.Body, resolveCref, currentMember, true)); break;
-                case "see": CollectSeeAlso(sec.Body, resolveCref, currentMember, seeAlso, AddRemark); break;
+                case "remarks": AddRemark(ConvertRichText(sec.Body, resolveCref, currentMember, true, null, names, currentType)); break;
+                case "see": CollectSeeAlso(sec.Body, resolveCref, currentMember, seeAlso, AddRemark, names, currentType); break;
             }
         }
         if (remarks.Count == 1) EmitInlineOrMultiline(output, "remarks", "", remarks[0]);
@@ -186,14 +230,14 @@ static partial class Comments
         return output;
     }
 
-    private static void CollectSeeAlso(string raw, Func<string, string?>? resolveCref, string? currentMember, List<string> seeAlso, Action<string> addRemark)
+    private static void CollectSeeAlso(string raw, Func<string, string?>? resolveCref, string? currentMember, List<string> seeAlso, Action<string> addRemark, Names? names, string? currentType)
     {
         string s = raw.Trim();
         if (s.Length == 0) return;
         if (s.StartsWith("<a ", StringComparison.OrdinalIgnoreCase) && AnchorHref.Match(s) is { Success: true } am)
         {
             string href = am.Groups[1].Value is { Length: > 0 } g1 ? g1 : am.Groups[2].Value is { Length: > 0 } g2 ? g2 : am.Groups[3].Value;
-            string label = ConvertRichText(am.Groups[4].Value, resolveCref, currentMember, false).Trim();
+            string label = ConvertRichText(am.Groups[4].Value, resolveCref, currentMember, false, null, names, currentType).Trim();
             if (href.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || href.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 EmitInlineOrMultiline(seeAlso, "seealso", $" href=\"{EscapeXmlAttr(href)}\"", label.Length > 0 ? label : EscapeXmlText(href));
             else addRemark($"See {(label.Length > 0 ? label : EscapeXmlText(href))}");
@@ -201,8 +245,8 @@ static partial class Comments
         }
         if (s.StartsWith('"')) { addRemark($"See {EscapeXmlText(s)}"); return; }
         var (target, labelRaw) = SplitLinkTargetAndLabel(s);
-        string labelXml = labelRaw.Length > 0 ? ConvertRichText(labelRaw, resolveCref, currentMember, false).Trim() : "";
-        if (ResolveLinkTarget(target, resolveCref, out string display) is { } resolved)
+        string labelXml = labelRaw.Length > 0 ? ConvertRichText(labelRaw, resolveCref, currentMember, false, null, names, currentType).Trim() : "";
+        if (ResolveLinkTarget(target, resolveCref, out string display, names, currentType) is { } resolved)
         {
             if (labelXml.Length > 0) EmitInlineOrMultiline(seeAlso, "seealso", $" cref=\"{EscapeXmlAttr(resolved)}\"", labelXml);
             else seeAlso.Add($"/// <seealso cref=\"{EscapeXmlAttr(resolved)}\"/>");
@@ -210,7 +254,7 @@ static partial class Comments
         else addRemark(labelXml.Length > 0 ? $"See <c>{EscapeXmlText(CleanCode(display))}</c> ({labelXml})" : $"See <c>{EscapeXmlText(CleanCode(display))}</c>");
     }
 
-    private static string MapExceptionCref(string raw, Func<string, string?>? resolveCref)
+    private static string MapExceptionCref(string raw, Func<string, string?>? resolveCref, Names? names)
     {
         string s = raw.Trim();
         if (s.Length == 0) return "";
@@ -219,14 +263,14 @@ static partial class Comments
         if (TypeMap.TryGetValue(simple, out string? known) && (s.StartsWith("java.", StringComparison.Ordinal) || !s.Contains('.')))
             return resolveCref is null ? known : resolveCref(known) ?? "Exception";
         if (s.StartsWith("System.", StringComparison.Ordinal)) return resolveCref is null ? s : resolveCref(s) ?? s;
-        string cs = TranslateJavaType(s);
+        string cs = TranslateJavaType(s, names);
         return resolveCref is null ? cs : resolveCref(cs) ?? "";
     }
 
-    private static string? ResolveLinkTarget(string javaTarget, Func<string, string?>? resolveCref, out string display)
+    private static string? ResolveLinkTarget(string javaTarget, Func<string, string?>? resolveCref, out string display, Names? names, string? currentType)
     {
         bool explicitMember = javaTarget.TrimStart().StartsWith('#');
-        string cs = TranslateCref(javaTarget);
+        string cs = TranslateCref(javaTarget, names, currentType);
         display = cs;
         if (resolveCref is null) return cs;
         if (resolveCref(explicitMember ? "#" + cs : cs) is { } resolved) return resolved;
@@ -250,7 +294,7 @@ static partial class Comments
         output.Add($"/// {lines[^1]}</{tag}>");
     }
 
-    private static string ConvertRichText(string input, Func<string, string?>? resolveCref, string? currentMember, bool allowParagraphs, List<string>? sharedSlots = null)
+    private static string ConvertRichText(string input, Func<string, string?>? resolveCref, string? currentMember, bool allowParagraphs, List<string>? sharedSlots = null, Names? names = null, string? currentType = null)
     {
         if (input.Length == 0) return "";
         bool isRoot = sharedSlots is null;
@@ -263,32 +307,32 @@ static partial class Comments
         s = PreBlock.Replace(s, m =>
         {
             string inner = StripEnclosingCode(m.Groups[1].Value);
-            inner = ReplaceInlineBraceTags(inner, resolveCref, currentMember, true, Save);
+            inner = ReplaceInlineBraceTags(inner, resolveCref, currentMember, true, Save, names, currentType);
             return Save($"<code>\n{TrimBlankLines(RestoreSlots(EscapeXmlText(inner), slots))}\n</code>");
         });
         s = AnchorEmpty.Replace(s, "");
         s = AnchorHref.Replace(s, m =>
         {
             string href = (m.Groups[1].Value is { Length: > 0 } g1 ? g1 : m.Groups[2].Value is { Length: > 0 } g2 ? g2 : m.Groups[3].Value).Trim();
-            string label = ConvertRichText(m.Groups[4].Value, resolveCref, currentMember, false, slots).Trim();
+            string label = ConvertRichText(m.Groups[4].Value, resolveCref, currentMember, false, slots, names, currentType).Trim();
             if (href.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || href.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 return Save($"<see href=\"{EscapeXmlAttr(href)}\">{(label.Length > 0 ? label : EscapeXmlText(href))}</see>");
             if (HtmlClassLink.Match(href) is { Success: true } cm)
             {
-                string? resolved = ResolveLinkTarget(cm.Groups[1].Value + (cm.Groups[2].Success ? "#" + cm.Groups[2].Value : ""), resolveCref, out string display);
+                string? resolved = ResolveLinkTarget(cm.Groups[1].Value + (cm.Groups[2].Success ? "#" + cm.Groups[2].Value : ""), resolveCref, out string display, names, currentType);
                 if (resolved is not null) return Save(label.Length > 0 ? $"<see cref=\"{EscapeXmlAttr(resolved)}\">{label}</see>" : $"<see cref=\"{EscapeXmlAttr(resolved)}\"/>");
                 return Save(label.Length > 0 ? label : $"<c>{EscapeXmlText(CleanCode(display))}</c>");
             }
             return Save(label.Length > 0 ? label : EscapeXmlText(href));
         });
-        s = ReplaceInlineBraceTags(s, resolveCref, currentMember, false, Save);
+        s = ReplaceInlineBraceTags(s, resolveCref, currentMember, false, Save, names, currentType);
         s = CodeHtml.Replace(s, m => Save($"<c>{CleanCode(EscapeXmlPreservingSlots(m.Groups[1].Value))}</c>"));
-        s = TableHtml.Replace(s, m => Save(ConvertTable(m.Groups[1].Value, resolveCref, currentMember, slots)));
-        while (ListHtml.IsMatch(s)) s = ListHtml.Replace(s, m => Save(ConvertList(m.Groups[1].Value, m.Groups[2].Value, resolveCref, currentMember, slots)));
-        s = HeadingHtml.Replace(s, m => Save($"<para><b>{ConvertRichText(m.Groups[1].Value, resolveCref, currentMember, false, slots).Trim()}</b></para>"));
+        s = TableHtml.Replace(s, m => Save(ConvertTable(m.Groups[1].Value, resolveCref, currentMember, slots, names, currentType)));
+        while (ListHtml.IsMatch(s)) s = ListHtml.Replace(s, m => Save(ConvertList(m.Groups[1].Value, m.Groups[2].Value, resolveCref, currentMember, slots, names, currentType)));
+        s = HeadingHtml.Replace(s, m => Save($"<para><b>{ConvertRichText(m.Groups[1].Value, resolveCref, currentMember, false, slots, names, currentType).Trim()}</b></para>"));
         s = BrHtml.Replace(s, _ => Save("<br/>"));
-        s = SupHtml.Replace(s, m => m.Groups[1].Value.Trim() is var v && v is "th" or "st" or "nd" or "rd" ? v : "^" + ConvertRichText(v, resolveCref, currentMember, false, slots));
-        s = SubHtml.Replace(s, m => "_" + ConvertRichText(m.Groups[1].Value, resolveCref, currentMember, false, slots));
+        s = SupHtml.Replace(s, m => m.Groups[1].Value.Trim() is var v && v is "th" or "st" or "nd" or "rd" ? v : "^" + ConvertRichText(v, resolveCref, currentMember, false, slots, names, currentType));
+        s = SubHtml.Replace(s, m => "_" + ConvertRichText(m.Groups[1].Value, resolveCref, currentMember, false, slots, names, currentType));
         s = TtHtml.Replace(s, m => Save($"<c>{CleanCode(EscapeXmlPreservingSlots(m.Groups[1].Value))}</c>"));
         s = FormatTag.Replace(s, m => Save($"<{(m.Groups[1].Value == "/" ? "/" : "")}{(m.Groups[2].Value.ToLowerInvariant() is "strong" or "u" or "b" ? "b" : "i")}>"));
         s = ParaMarker.Replace(s, "\uE002PARA\uE003");
@@ -309,7 +353,7 @@ static partial class Comments
         return inner;
     }
 
-    private static string ReplaceInlineBraceTags(string s, Func<string, string?>? resolveCref, string? currentMember, bool insidePre, Func<string, string> save)
+    private static string ReplaceInlineBraceTags(string s, Func<string, string?>? resolveCref, string? currentMember, bool insidePre, Func<string, string> save, Names? names, string? currentType)
     {
         if (!s.Contains("{@", StringComparison.Ordinal)) return s;
         StringBuilder sb = new(s.Length);
@@ -329,7 +373,7 @@ static partial class Comments
                 case "code" or "literal": sb.Append(insidePre ? body : save($"<c>{EscapeXmlText(CleanCode(body))}</c>")); break;
                 case "link" or "linkplain":
                     var (target, labelRaw) = SplitLinkTargetAndLabel(Whitespace.Replace(body.Trim(), " "));
-                    string? resolved = ResolveLinkTarget(target, resolveCref, out string display);
+                    string? resolved = ResolveLinkTarget(target, resolveCref, out string display, names, currentType);
                     sb.Append(insidePre ? (labelRaw.Length > 0 ? labelRaw : display)
                         : resolved is not null ? save(labelRaw.Length > 0 ? $"<see cref=\"{EscapeXmlAttr(resolved)}\">{EscapeXmlText(labelRaw)}</see>" : $"<see cref=\"{EscapeXmlAttr(resolved)}\"/>")
                         : save(labelRaw.Length > 0 ? EscapeXmlText(labelRaw) : $"<c>{EscapeXmlText(CleanCode(display))}</c>"));
@@ -338,7 +382,7 @@ static partial class Comments
                     string vt = body.Trim();
                     if (vt.Length == 0 && !string.IsNullOrEmpty(currentMember)) vt = "#" + currentMember;
                     if (vt.Length == 0) break;
-                    string? vr = ResolveLinkTarget(vt, resolveCref, out string vd);
+                    string? vr = ResolveLinkTarget(vt, resolveCref, out string vd, names, currentType);
                     sb.Append(insidePre ? vd : save(vr is not null ? $"<see cref=\"{EscapeXmlAttr(vr)}\"/>" : $"<c>{EscapeXmlText(CleanCode(vd))}</c>"));
                     break;
                 case "inheritDoc": sb.Append(insidePre ? "" : save("<inheritdoc/>")); break;
@@ -350,26 +394,26 @@ static partial class Comments
         return sb.ToString();
     }
 
-    private static string ConvertList(string listKind, string inner, Func<string, string?>? resolveCref, string? currentMember, List<string> slots)
+    private static string ConvertList(string listKind, string inner, Func<string, string?>? resolveCref, string? currentMember, List<string> slots, Names? names, string? currentType)
     {
         StringBuilder sb = new($"<list type=\"{(listKind.Equals("ol", StringComparison.OrdinalIgnoreCase) ? "number" : "bullet")}\">\n");
         string[] items = LiSplit.Split(inner);
         for (int i = 1; i < items.Length; i++)
-            if (ConvertRichText(LiClose.Replace(items[i], "").Trim(), resolveCref, currentMember, false, slots).Trim() is { Length: > 0 } item)
+            if (ConvertRichText(LiClose.Replace(items[i], "").Trim(), resolveCref, currentMember, false, slots, names, currentType).Trim() is { Length: > 0 } item)
                 sb.Append($"<item><description>{item}</description></item>\n");
         return sb.Append("</list>").ToString();
     }
 
-    private static string ConvertTable(string inner, Func<string, string?>? resolveCref, string? currentMember, List<string> slots)
+    private static string ConvertTable(string inner, Func<string, string?>? resolveCref, string? currentMember, List<string> slots, Names? names, string? currentType)
     {
         StringBuilder sb = new();
-        if (CaptionHtml.Match(inner) is { Success: true } cap && ConvertRichText(cap.Groups[1].Value, resolveCref, currentMember, false, slots).Trim() is { Length: > 0 } ct)
+        if (CaptionHtml.Match(inner) is { Success: true } cap && ConvertRichText(cap.Groups[1].Value, resolveCref, currentMember, false, slots, names, currentType).Trim() is { Length: > 0 } ct)
             sb.Append($"<para><b>{ct}</b></para>\n");
         sb.Append("<list type=\"table\">\n");
         foreach (Match row in TrHtml.Matches(inner))
         {
             var cells = CellHtml.Matches(row.Groups[1].Value).Select(c =>
-                (IsHeader: c.Groups[1].Value.Equals("th", StringComparison.OrdinalIgnoreCase), Text: ConvertRichText(c.Groups[2].Value, resolveCref, currentMember, false, slots).Trim())).ToList();
+                (IsHeader: c.Groups[1].Value.Equals("th", StringComparison.OrdinalIgnoreCase), Text: ConvertRichText(c.Groups[2].Value, resolveCref, currentMember, false, slots, names, currentType).Trim())).ToList();
             if (cells.Count == 0) continue;
             string rowTag = cells.All(c => c.IsHeader) ? "listheader" : "item";
             sb.Append($"<{rowTag}>\n");
@@ -379,27 +423,45 @@ static partial class Comments
         return sb.Append("</list>").ToString();
     }
 
-    private static string TranslateJavaType(string type)
+    private static string TranslateJavaType(string type, Names? names = null)
     {
         string s = type.Trim();
-        if (s.EndsWith("...", StringComparison.Ordinal)) return TranslateJavaType(s[..^3]) + "[]";
-        if (s.EndsWith("[]", StringComparison.Ordinal)) return TranslateJavaType(s[..^2]) + "[]";
+        if (s.EndsWith("...", StringComparison.Ordinal)) return TranslateJavaType(s[..^3], names) + "[]";
+        if (s.EndsWith("[]", StringComparison.Ordinal)) return TranslateJavaType(s[..^2], names) + "[]";
         int lt = s.IndexOf('<');
-        if (lt >= 0 && s.EndsWith('>')) return $"{TranslateJavaType(s[..lt])}{{{string.Join(", ", SplitTopLevelCommas(s[(lt + 1)..^1]).Select(TranslateJavaType))}}}";
+        if (lt >= 0 && s.EndsWith('>')) return $"{TranslateJavaType(s[..lt], names)}{{{string.Join(", ", SplitTopLevelCommas(s[(lt + 1)..^1]).Select(a => TranslateJavaType(a, names)))}}}";
         if (TypeMap.TryGetValue(s, out string? mapped)) return mapped;
         if (s.StartsWith("org.apache.lucene.", StringComparison.Ordinal))
-            return string.Join('.', s["org.apache.lucene.".Length..].Split('.').Where(p => p.Length > 0).Select(p => char.IsLower(p[0]) ? Modules.Package(p) : p).Prepend("Lucene"));
+        {
+            string[] parts = [.. s["org.apache.lucene.".Length..].Split('.').Where(p => p.Length > 0).Select(p => char.IsLower(p[0]) ? Modules.Package(p) : p)];
+            if (parts.Length >= 2 && Names.MovedNestedType(parts[^2], parts[^1]) is { } moved)
+                return string.Join('.', parts[..^2].Append(moved).Prepend("Lucene"));
+            if (names is not null && parts.Length >= 1)
+                parts[^1] = names.MapTypeName(parts[^1], enclosingType: parts.Length >= 2 ? parts[^2] : null);
+            return string.Join('.', parts.Prepend("Lucene"));
+        }
         if (s.StartsWith("java.", StringComparison.Ordinal) || s.StartsWith("javax.", StringComparison.Ordinal))
             return TypeMap.GetValueOrDefault(s[(s.LastIndexOf('.') + 1)..], s);
-        return s.Contains('.') && s.Split('.').All(p => p.Length > 0 && char.IsUpper(p[0])) ? string.Join('.', s.Split('.').Select(p => TypeMap.GetValueOrDefault(p, p))) : s;
+        if (s.Contains('.') && s.Split('.').All(p => p.Length > 0 && char.IsUpper(p[0])))
+        {
+            string[] parts = s.Split('.');
+            if (parts.Length == 2 && Names.MovedNestedType(parts[0], parts[1]) is { } moved) return moved;
+            if (names is not null)
+            {
+                parts[^1] = names.MapTypeName(parts[^1], enclosingType: parts[^2]);
+                if (parts.Length >= 2) parts[^2] = names.MapTypeName(parts[^2]);
+            }
+            return string.Join('.', parts.Select(p => TypeMap.GetValueOrDefault(p, p)));
+        }
+        return names is not null ? names.MapTypeName(s) : s;
     }
 
-    private static string TranslateArgs(string parenArgs)
+    private static string TranslateArgs(string parenArgs, Names? names = null)
     {
         int close = FindMatching(parenArgs, 0, '(', ')');
         if (parenArgs.Length < 2 || parenArgs[0] != '(' || close < 0) return parenArgs;
         string inner = parenArgs[1..close].Trim();
-        return inner.Length == 0 ? "()" : "(" + string.Join(", ", SplitTopLevelCommas(inner).Where(p => p.Length > 0).Select(p => TranslateJavaType(FirstParamType(p)))) + ")";
+        return inner.Length == 0 ? "()" : "(" + string.Join(", ", SplitTopLevelCommas(inner).Where(p => p.Length > 0).Select(p => TranslateJavaType(FirstParamType(p), names))) + ")";
     }
 
     private static string FirstParamType(string p)
