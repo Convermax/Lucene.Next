@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Lucene.Codecs.Lucene104;
 using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Util;
@@ -19,6 +22,12 @@ public sealed class TermScorer : Scorer
     private readonly ImpactsDISI impactsDisi;
     private readonly MaxScoreCache maxScoreCache;
     private long[] normValues = LongsRef.EmptyLongs;
+
+    // The way to a score without a call at each step, see Score()
+    private readonly Lucene104PostingsReader.BlockPostingsEnum directPostings; // null if they or the norms are of another kind
+    private readonly NormsAhead directNorms; // null also if the field has no norms
+    private readonly float[] rawTable, normTable; // the factors of a score by frequency and by norm, if the similarity has them
+
     /// <summary>
     /// Construct a <see cref="TermScorer"/> that will iterate all documents.
     /// </summary>
@@ -31,6 +40,7 @@ public sealed class TermScorer : Scorer
         this.scorer = scorer;
         this.norms = norms;
         this.bulkScorer = scorer.AsBulkSimScorer();
+        (directPostings, directNorms, rawTable, normTable) = FindDirectWay(postingsEnum, scorer, norms);
     }
 
     /// <summary>
@@ -55,6 +65,18 @@ public sealed class TermScorer : Scorer
         this.scorer = scorer;
         this.norms = norms;
         this.bulkScorer = scorer.AsBulkSimScorer();
+        (directPostings, directNorms, rawTable, normTable) = FindDirectWay(postingsEnum, scorer, norms);
+    }
+
+    private static (Lucene104PostingsReader.BlockPostingsEnum, NormsAhead, float[], float[]) FindDirectWay(PostingsEnum postingsEnum, Similarity.SimScorer scorer, NumericDocValues norms)
+    {
+        NormsAhead ahead = norms?.GetNormsAhead();
+        if (postingsEnum is not Lucene104PostingsReader.BlockPostingsEnum postings || norms != null && ahead == null)
+        {
+            return (null, null, null, null);
+        }
+
+        return scorer is TFIDFSimilarity.TFIDFScorer factors ? (postings, ahead, factors.rawTable, factors.normTable) : (postings, ahead, [], []);
     }
 
     public override int DocID => postingsEnum.DocID;
@@ -71,6 +93,40 @@ public sealed class TermScorer : Scorer
 
     public override float Score()
     {
+        // HotSpot makes a few instructions of all the calls in ScoreSlowly(), .NET at best guards each. So the usual classes are asked directly. What
+        // they cannot answer at once is left to a method that is called last: so this one has nothing to save on the stack.
+        NormsAhead ahead = directNorms;
+        if (ahead != null)
+        {
+            int freq = directPostings.DecodedFreq;
+            if (freq != 0 && ahead.TryGet(directPostings.DocID, out byte norm))
+            {
+                return Score(freq, norm);
+            }
+        }
+
+        return ScoreSlowly();
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private float Score(int freq, byte norm)
+    {
+        float[] raws = rawTable;
+        if ((uint)freq < (uint)raws.Length)
+        {
+            return raws[freq] * Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(normTable), (int)norm);
+        }
+
+        return scorer.Score(freq, norm);
+    }
+
+    private float ScoreSlowly()
+    {
+        if (directPostings != null)
+        {
+            return Score(directPostings.Freq, directNorms == null ? (byte)1 : directNorms.Get(directPostings.DocID));
+        }
+
         var postingsEnum = this.postingsEnum;
         var norms = this.norms;
         long norm = 1L;

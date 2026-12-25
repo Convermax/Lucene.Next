@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Search;
@@ -983,6 +985,15 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
 
             SkipLevel0To(target);
+        }
+
+        /// <summary>
+        /// The frequency at once, or 0 if its block is not decoded yet.
+        /// </summary>
+        internal int DecodedFreq
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => freqFP == -1 ? Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(freqBuffer), docBufferUpto - 1) : 0;
         }
 
         public override int NextDoc()

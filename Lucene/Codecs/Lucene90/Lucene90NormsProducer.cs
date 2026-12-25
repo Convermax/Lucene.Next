@@ -407,43 +407,25 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousDenseNormsIterator1 : DenseNormsIterator
     {
-        // HotSpot inlines the read of a single byte, .NET does not: fetch the ones that follow too.
-        private readonly byte[] ahead = new byte[128];
-        private int aheadStart;
-        private int aheadLength;
+        // HotSpot inlines the read of a single byte, .NET does not.
+        private readonly NormsAhead.Dense ahead;
 
-        public override long LongValue
-        {
-            get
-            {
-                int i = doc - aheadStart;
-                if ((uint)i >= (uint)aheadLength)
-                {
-                    aheadStart = doc;
-                    aheadLength = Math.Min(ahead.Length, maxDoc - doc);
-                    slice.ReadBytes(doc, ahead, 0, aheadLength);
-                    i = 0;
-                }
+        internal override NormsAhead GetNormsAhead() => ahead;
 
-                return ahead[i];
-            }
-        }
+        public override long LongValue => ahead.Get(doc);
 
         public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
         {
-            for (int i = 0; i < size; i++)
+            ahead.Get(size, docs, values);
+            if (size > 0)
             {
-                doc = docs[i];
-                values[i] = LongValue;
+                doc = docs[size - 1];
             }
         }
 
-        private new readonly int maxDoc;
-        private readonly IRandomAccessInput slice;
         public AnonymousDenseNormsIterator1(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
         {
-            this.maxDoc = maxDoc;
-            this.slice = slice;
+            ahead = new NormsAhead.Dense(slice, maxDoc);
         }
     }
 
@@ -493,7 +475,11 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousSparseNormsIterator1 : SparseNormsIterator
     {
-        public override long LongValue => slice.ReadByte(disi.Index);
+        private readonly NormsAhead.Dense values;
+
+        internal override NormsAhead GetNormsAhead() => new NormsAhead.Sparse(disi, values);
+
+        public override long LongValue => values.Get(disi.Index);
 
         public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
         {
@@ -503,11 +489,10 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         private new readonly IndexedDISI disi;
-        private readonly IRandomAccessInput slice;
         public AnonymousSparseNormsIterator1(IndexedDISI disi, IRandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
-            this.slice = slice;
+            values = new NormsAhead.Dense(slice, (int)slice.Length);
         }
     }
 

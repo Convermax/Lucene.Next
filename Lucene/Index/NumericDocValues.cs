@@ -20,6 +20,15 @@ public abstract class NumericDocValues : DocValuesIterator
     /// </summary>
     /// <returns>numeric value</returns>
     public abstract long LongValue { get; }
+
+    /// <summary>
+    /// A way to the same values without a call for each, if they are norms of one byte, else null. It moves this iterator along.
+    /// </summary>
+    internal virtual NormsAhead GetNormsAhead()
+    {
+        return null;
+    }
+
     /// <summary>
     /// <para>
     /// Bulk retrieval of numeric doc values. This API helps reduce the performance impact of virtual

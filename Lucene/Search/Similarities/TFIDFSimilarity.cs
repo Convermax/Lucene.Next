@@ -460,6 +460,8 @@ public abstract class TFIDFSimilarity : Similarity
         private readonly float boost;
         private readonly float queryWeight;
         internal readonly float[] normTable;
+        // tf(f)*weight of the usual frequencies, which TermScorer takes from here instead of calling Score()
+        internal readonly float[] rawTable = new float[16];
         public TFIDFScorer(TFIDFSimilarity pclass, float boost, Explanation idf, float[] normTable)
         {
             this.pclass = pclass;
@@ -468,6 +470,10 @@ public abstract class TFIDFSimilarity : Similarity
             this.boost = boost;
             this.queryWeight = boost * idf.Value.FloatValue;
             this.normTable = normTable;
+            for (int freq = 1; freq < rawTable.Length; freq++)
+            {
+                rawTable[freq] = pclass.Tf(freq) * queryWeight;
+            }
         }
 
         public override float Score(float freq, long norm)
