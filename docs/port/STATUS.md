@@ -1,0 +1,192 @@
+# Status
+
+Updated 2026-12-25.
+
+| | |
+| --- | --- |
+| Mirrors Java at | `02ea8d1dd88` of `branch_11x`, 2026-12-22 (before 11.0), with 22 changes ahead of it |
+| Runs on | `net11.0` |
+| Tests, on Linux | 13,043 of 13,511 pass, 468 are skipped; at night 3,520 more pass and none fails. One fails now and then, for which .NET is to blame |
+| `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
+| Against Java's own Lucene | Each reads the index of the other: same terms, values and hits, 477 checksums ([../testing.md](../testing.md)) |
+| Published | `Lucene.Next` 11.0.0-beta.1, on 2026-12-24. The next one is beta.2, and everything for it is on `main` |
+
+## What the build leaves out
+
+- `Lucene.QueryParser`: `CorePlusExtensionsParser` and `FuzzyLikeThisQueryBuilder`, which need Java's `sandbox`. The flexible and the XML parser are in since 2026-12-25.
+- `Lucene.Analysis`: `DateRecognizerFilter`, one Hunspell decoder.
+- `Lucene.Misc`: `DirectIODirectory`, `RAFDirectory`.
+- `Lucene`: Java's Panama and native classes, replaced by `Simd*.cs`; of those that compare vectors in a mapped file the ones for bytes; lock stress tools.
+
+Whole modules that are not ported: [README.md](README.md), "Not ported".
+
+## Tests
+
+60 s per test, with `run-tests.mjs`, on 2026-12-25 on Linux, at `5a430952d`.
+
+| Project | Tests | Pass | Skipped |
+| --- | --- | --- | --- |
+| `Lucene.Tests` | 9,044 | 8,734 | 310 |
+| `Lucene.Tests.Analysis` | 1,975 | 1,933 | 42 |
+| `Lucene.Tests.Codecs` | 703 | 625 | 78 |
+| `Lucene.Tests.TestFramework` | 554 | 529 | 25 |
+| `Lucene.Tests.Queries` | 538 | 533 | 5 |
+| `Lucene.Tests.QueryParser` | 506 | 505 | 1 |
+| `Lucene.Tests.Misc` | 191 | 184 | 7 |
+
+One test fails in every second or third run, and will: `TestIndexWriter.TestThreadInterruptDeadlock`. .NET interrupts a thread that waits for a `lock`, Java never does. See [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose".
+
+Of the skipped tests 302 run only at night and 26 are Java's monsters. 25 need the Thai dictionary of the JDK. The rest Java skips too: [../testing.md](../testing.md), "What is skipped". Tests that start a JVM are left out of the build; `writer-check startup` does what one of them is for.
+
+The nightly tests ran to their end for the first time on 2026-12-25, at `0f78e6c0d` on Linux and one commit earlier on Windows: 137 classes, 3,520 tests passed, none failed. The day before, 20 classes had run out of time. Tests share a `Random` between threads, and .NET's does not stand that: it ends up saying 0 for ever, and what should be slow "one time in 200" was slow always.
+
+Java's monsters, first run on 2026-12-25: 17 of 26 pass, among them stored fields of more than 4 GB and two billion positions, values and bytes of postings. `TestLucene90LiveDocsFormat.TestOverflow` and `Test2BDocs` fail through two faults of Java's own, which Java's code shows too ([README.md](README.md), "Faults elsewhere"). The other seven take hours and have not been through yet.
+
+One race is Java's own and stays: `DocumentsWriterFlushControl.nextPendingFlush` reads `fullFlush` without the lock, in the newest Java too. An assert reports it as `expected: DWDQ`, sometimes with `pendingNumDocs n != n-1` after it, about once in a thousand runs of an extreme stress test (`writer-check documents`).
+
+## Speed
+
+Microseconds per operation on a Linux server with four virtual CPUs, 60,000 made-up products, one thread, the best of two runs of `speed-check`. The library is made for `MMapDirectory`, the last column.
+
+| | alpha.10, `NIOFSDirectory` | beta.1, `NIOFSDirectory` | beta.1, `MMapDirectory` |
+| --- | --- | --- | --- |
+| Indexing a product with term vectors | 122 | 95 | 96 |
+| A rare word | 31 | 27 | 9.5 |
+| A frequent word | 180 | 128 | 101 |
+| Three words, all required | 160 | 122 | 61 |
+| Five words, any of them | 425 | 393 | 258 |
+| A phrase | 447 | 359 | 307 |
+| Words that start with a text | 1,491 | 993 | 716 |
+| A price range | 86 | 62 | 52 |
+| A frequent word, sorted by price | 388 | 184 | 133 |
+| Counting what two words match | 232 | 80 | 51 |
+| The twenty nearest vectors | 872 | 874 | 78 |
+| Twenty stored documents | 915 | 475 | 372 |
+
+Slower than alpha.10 is one walk that touches every value, positions one by one (195 to 280). "Match all" takes 240 µs instead of 13, because Java 11 collects the whole range where Java 10 stops after a thousand hits.
+
+Vectors of bytes and of four bits, which the table leaves out, are compared 8 to 32 times faster than before 2026-12-24.
+
+[../performance.md](../performance.md) says what made the difference and how to measure.
+
+### Against Java's own Lucene
+
+On 2026-12-25, both on the same index of 200,000 made-up products, with `MMapDirectory`, on one core of a Linux server, the best of three runs. Java 25 with its vector module, .NET 11. Microseconds per operation:
+
+| | Java | Here | |
+| --- | --- | --- | --- |
+| Indexing a product with term vectors | 37 | 35 | 0.95 |
+| Merging, per product | 3.4 | 2.4 | 0.70 |
+| Twenty stored documents | 240 | 133 | 0.56 |
+| Words that start with a text | 548 | 523 | 0.95 |
+| A frequent word | 49 | 61 | 1.24 |
+| Three words, all required | 44 | 60 | 1.36 |
+| Five words, any of them | 100 | 144 | 1.43 |
+| A phrase | 387 | 474 | 1.23 |
+| The twenty nearest vectors | 20 | 21 | 1.08 |
+| Every value of a field | 156 | 217 | 1.39 |
+| A frequent word and a price range | 223 | 382 | 1.71 |
+| A frequent word, sorted by a text | 241 | 424 | 1.76 |
+| Every match of a frequent word with its score, one by one | 199 | 350 | 1.76 |
+| A range without an index on it | 51 | 136 | 2.65 |
+
+Before this comparison the last one took 262 µs, every value of a field 698 and the nearest vectors 36. Since then values are read by the block (`DirectBlock`), and vectors are compared where they are in the mapped file. What is left is the price of virtual calls that HotSpot sees through and .NET does not.
+
+### Vectors, against usearch
+
+[usearch](https://github.com/unum-cloud/usearch) 2.26.6 is a native library for nearest neighbours. Both libraries stood behind the same small class, which takes vectors by key and gives the nearest by cosine: usearch with its own settings, Lucene with 128 candidates for each new vector and 200 at least when searching. On a Linux server, files mapped.
+
+**Products of an online store,** two sets, with a vector of 3,072 floats for each product:
+
+| | usearch | Lucene |
+| --- | --- | --- |
+| **180,000 products:** the four most similar to a product, asked with its own vector, 3,000 times | | |
+| How many of them are truly the nearest | 99.1 % | 99.8 % |
+| Products that do not find themselves with their own vector | 667 | 216 |
+| One search, and searches a second with eight threads | 0.53 ms, 13,700 | 0.70 ms, 8,600 |
+| Building | 178 s | 154 s |
+| **135,000 products:** the 5,000 nearest to a question, 900 times | | |
+| How many of them are found | 98.4 % | 98.6 % |
+| One search, and searches a second with eight threads | 18.9 ms, 189 | 11.4 ms, 203 |
+| Building | 134 s | 110 s |
+
+- **Both give nearly the same answers.** 98 percent of the products get the same four from both. Of the first 60 of the 5,000 either misses less than one in a thousand.
+- **The 900 questions are made up:** vectors of products, and what a product and its 20 or 300 nearest have in common, with as much of something else added.
+- **The graph is Java's.** From 20,000 of these vectors Java's Lucene writes the same files, byte for byte but for the id and the checksum, at once and merged from four segments. A buffer of a given size is full 0.4 percent earlier here, so large indexes are merged from other parts than Java's, with the same quality.
+- **20 to 30 products in each set are not found by a vector,** with either library, not even among the 5,000 nearest to their own. No link of Lucene's graph leads to 3 and 9 of them, and at the others the search ends before it gets there. Java's graph loses as many: Java has switched off the step that links what nothing leads to (#14214), because it can take very long.
+
+**With public vectors,** which are harder than real products, at more sizes: 3,072 floats that OpenAI's text-embedding-3-large made of texts from DBpedia, one thread, 200 queries that are not in the index. Milliseconds per query, and in brackets how many percent of the truly nearest were found:
+
+| Vectors | Nearest | usearch | Lucene |
+| --- | --- | --- | --- |
+| 10,000 | 21 | 1.07 (97.2) | 1.41 (99.8) |
+| | 1,000 | 6.8 (99.2) | 3.9 (99.5) |
+| | 5,000 | 11.2 (100) | 4.8 (100) |
+| 50,000 | 21 | 1.29 (95.7) | 1.89 (99.5) |
+| | 1,000 | 11.5 (96.7) | 6.8 (97.8) |
+| | 5,000 | 34.1 (99.1) | 23.8 (100) |
+| 135,000 | 21 | 1.37 (95.4) | 1.95 (99.3) |
+| | 1,000 | 13.3 (95.6) | 7.5 (96.9) |
+| | 5,000 | 48.2 (97.8) | 27.0 (98.5) |
+| 181,000 | 21 | 1.42 (94.6) | 1.90 (99.0) |
+| | 1,000 | 14.0 (95.4) | 8.2 (96.3) |
+| | 5,000 | 51.5 (97.5) | 27.5 (97.9) |
+
+- **Many at once.** With eight threads the memory of the machine is the limit. For one page usearch then answers more searches, because Lucene looks at more vectors for its better answer.
+- **Memory.** Building needs 1.7 and 2.4 GB beside the vectors for the two sets of products, as much as with usearch.
+- **After a restart,** with the files not in memory yet, the first search for 5,000 takes 1.5 seconds with either.
+- **Catalogs of near-equal products** are hard for both. Made from these vectors, in groups of 30 and of 200 variants, Lucene finds 98 and 92 percent of the 21 nearest, usearch 95 and 92. For that the graph has to be built with 128 candidates for each vector, not Lucene's 100, and searched with 200 at least.
+
+**Floats, not 8 bits.** 8 bits need about a third less time still, but a single distance is off by up to 0.012, which matters to a program that looks at small differences. The distances of floats agree with those of usearch to six digits.
+
+### Against Lucene.Net 4.8
+
+A program that had run on Lucene.Net 4.8 moved to this library ([../from-lucene-4.8.md](../from-lucene-4.8.md)). In December 2026 both versions indexed 14 sets of products from an online store and answered 8,385 requests: what shoppers had searched for, facets, sortings, suggestions, corrected texts. No product, count or suggestion differs, and the order in one search, by two products whose scores agree to the seventh digit. For that the program brings the score formula of 4.8 along.
+
+Milliseconds per search, 4.8 → this library, for five of the sets: the mean over the requests, each at its fastest of many rounds. And requests a second with eight at once. On Linux, ten processors:
+
+| Set | All products | A text | A facet value | A suggestion | Requests a second |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 4.8 → 3.0 | 1.7 → 1.4 | 4.1 → 2.6 | 1.5 → 1.3 | 1,900 → 2,250 |
+| 2 | 6.4 → 5.8 | 2.7 → 2.7 | 7.8 → 6.8 | 1.6 → 1.5 | 550 → 650 |
+| 3 | 3.4 → 2.1 | 1.9 → 1.9 | 1.7 → 1.0 | 1.0 → 0.9 | 2,100 → 3,150 |
+| 4 | 6.7 → 4.5 | 4.5 → 3.3 | 4.9 → 3.3 | 2.1 → 1.6 | 1,000 → 1,450 |
+| 5 | 8.1 → 5.4 | 5.7 → 3.9 | 4.7 → 3.1 | 2.5 → 2.8 | 900 → 1,550 |
+
+This was with `NIOFSDirectory`; `MMapDirectory` takes another 5 to 18 percent off a single search. Why suggestions take longer in the last set is open.
+
+## The ledger
+
+Done. 315 Java commits touched a ported module between the base and the pin, about 34,000 changed library lines without the generated ones. 296 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
+
+The last two regenerate the Snowball stemmers and add an analyzer on top of them. `tools/port/snowball2cs.cs` translates what Java's generator wrote, so nobody needs Snowball itself. All 39 stemmers were compared with Java's: 10.4 million words, no difference. Our earlier ones, from Snowball's generator for C#, had stemmed 69 of 280,000 English words differently, "international" among them.
+
+An audit afterwards looked at all 799 files that Java changed in this range: no method is missing in ours, none that Java dropped is left, and every changed library line without a counterpart is one we spell differently.
+
+New with it: merges that write several segments, incremental doc-values updates, float16 vectors, vectors quantized by several merge threads, prefetching for vector search, an Albanian analyzer, about 40 bug fixes of Java's own.
+
+## Ahead of Java
+
+On 2026-12-24 every open issue and pull request of Java Lucene got a verdict, with the commits that only Java's `main` has and the open items of Lucene.NET: 2,872 rows in [upstream.tsv](upstream.tsv). 2,373 are nothing for us, 291 we have or never had the problem, 182 wait for Java or for a measurement. 26 rows stand for 22 changes we made before Java. [upstream.md](upstream.md) says how to keep it up.
+
+What they mean for a program:
+
+- **A function score could lose the best hits**, where the field it multiplies by has a skip index or lacks a value (#17051).
+- **Sloppy phrases with a repeated word had a wrong score** in some documents (#13520; an open question in Java). Lucene 4.8 does the same, so such scores differ from those of 4.8.
+- **Faster:** words that start with a text by 9 to 15 percent, counting a facet from its postings by 17 with a quarter less memory, synonyms where a segment has only one of them (#16564, #17024, #17193).
+- **Damaged files end in an error**, not in gigabytes of memory or an answer (#16500, #16791, #17171).
+- **Vectors:** quantized ones took the terms of another vector, and merging a graph with several threads linked the wrong nodes (#17076, #17167, #17106).
+
+Three faults of our own came up on the way. Through a symbolic link two writers could open one index on Linux. A repeat count too large for a number ended in the wrong exception. And one word was missing in the Brazilian stop words, because the conversion of June 2026 had not taken over the word lists.
+
+## The stand-ins
+
+One package is left that we depend on, Microsoft's `System.IO.Hashing` for CRC32. J2N, `ConcurrentHashSet`, a collection library of 2014, `Nito.Collections.Deque` and SharpZipLib are gone. `Dummy` is `Lucene.Support`, with one namespace and folders by topic, and what only tests need is in `Lucene.TestSupport`, which does not ship. What nobody could reach, 48 types and about 120 methods, is out. `support-check` runs the rest beside JDK 21, 817,000 calls in a few seconds, and finds no difference but those that [../java-to-csharp.md](../java-to-csharp.md) names.
+
+Measured on the way, on Linux: a document with 301 short stored texts is indexed in 15 percent less time with 42 percent less memory, and loaded in 31 percent less time; 20,000 products are merged in 13 percent less. `speed-check` on a server, before and after: merging 18 percent less time, words that start with a text and numbers from doc values 5 percent, the other forty measures the same. Three stand-ins were to blame: texts copied before each conversion, a checksum made byte by byte, and the bounds of a buffer checked three times for each value.
+
+## The names
+
+Since 2026-12-25 the library shows itself with the names of .NET: `reader.MaxDoc` for `maxDoc()`, `ICollector`, `Occur.Must`. [../java-to-csharp.md](../java-to-csharp.md), "Names", has the rules, and Java's code still finds its counterpart by them. About 3,900 of the 16,420 members that a program can see had looked like Java. A program made the change; of about 99,000 compiled entries of the library and its tests only those differ that were meant to. The files of an index stay as they are: beta.1 and this version read what the other one wrote, with the same answers.
+
+[../from-lucene-4.8.md](../from-lucene-4.8.md) helps programs that come from Lucene.Net 4.8.
