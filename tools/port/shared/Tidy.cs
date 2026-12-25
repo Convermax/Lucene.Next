@@ -35,7 +35,7 @@ static partial class Tidy
     {
         foreach ((string file, HashSet<int> lines) in Unneeded(files)) Save(file, Without(Text(file), lines));
         foreach (string file in files) Save(file, Polish(Text(file)));
-        IEnumerable<string> which = files.Length < 200 ? files.Prepend("--include") : LeftAlone.Prepend("--exclude");
+        IEnumerable<string> which = files.Length < 200 ? files.Prepend("--include") : LeftAlone.Append(".tmp/").Prepend("--exclude");
         Read("dotnet", ["format", "whitespace", ".", "--folder", .. which]);
         foreach (string file in files) Save(file, Polish(Text(file)));
     }
