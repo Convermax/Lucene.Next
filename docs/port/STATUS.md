@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-25.
+Updated 2026-12-26.
 
 | | |
 | --- | --- |
@@ -9,7 +9,7 @@ Updated 2026-12-25.
 | Tests, on Linux | 13,055 of 13,522 pass, 467 are skipped; at night 3,521 more pass and none fails. One fails now and then, for which .NET is to blame |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
 | Against Java's own Lucene | Each reads the index of the other: same terms, values and hits, 477 checksums ([../testing.md](../testing.md)) |
-| Published | `Lucene.Next` 11.0.0-beta.1, on 2026-12-24. The next one is beta.2, and everything for it is on `main` |
+| Published | `Lucene.Next` 11.0.0-beta.2, on 2026-12-26 |
 
 ## What the build leaves out
 

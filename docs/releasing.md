@@ -23,7 +23,7 @@ From Git Bash, in a checkout of `main`. `FEED` is an empty folder outside the re
 ```
 export MSYS_NO_PATHCONV=1
 FEED=C:/temp/lucene-feed
-V=11.0.0-beta.2
+V=11.0.0-beta.3
 ```
 
 **1. Be ready.** Everything for the release is committed, [CHANGELOG.md](../CHANGELOG.md) has the version with today's date, and the gate and the seven test projects pass on Windows and Linux ([testing.md](testing.md)).

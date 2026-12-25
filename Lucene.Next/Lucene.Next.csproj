@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The NuGet package: one for all libraries. It has no code of its own. docs/releasing.md says how to make and publish it:
-       dotnet pack Lucene.Next -c Release -p:PackageVersion=11.0.0-beta.2 -o <folder> -->
+       dotnet pack Lucene.Next -c Release -p:PackageVersion=11.0.0-beta.3 -o <folder> -->
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -69,6 +69,6 @@
   </Target>
 
   <Target Name="CheckVersion" BeforeTargets="GenerateNuspec">
-    <Error Condition="'$(PackageVersion)' == '1.0.0'" Text="Say which version this is: -p:PackageVersion=11.0.0-beta.2" />
+    <Error Condition="'$(PackageVersion)' == '1.0.0'" Text="Say which version this is: -p:PackageVersion=11.0.0-beta.3" />
   </Target>
 </Project>
