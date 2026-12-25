@@ -358,7 +358,9 @@ internal class CustomTraceListener
 
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
-    internal static readonly int TestTimeoutMs = JavaSystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SyspropNightly, false) ? 300_000 : 60_000;
+    // tests.timeout is a setting of Java's runner as well
+    internal static readonly int TestTimeoutMs = int.Parse(JavaSystem.GetProperty("tests.timeout")
+        ?? (JavaSystem.SystemPropertyAsBoolean(LuceneTestCaseParent.SyspropNightly, false) ? "300000" : "60000"));
     static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = TestTimeoutMs };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly) : base(xunitTestAssembly)
     {
