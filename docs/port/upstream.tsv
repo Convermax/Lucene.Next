@@ -2326,7 +2326,7 @@ id	kind	what	verdict	reviewed	version	note	title
 15090	pull	api	no	2026-12-24	977b7ea2	Makes the flat format of Lucene99HnswVectorsFormat injectable; we use the default	Make `flatVectorsFormat` injectable in `Lucene99HnswVectorsFormat` to allow custom format and scorers
 15100	issue	build	no	2026-12-24	2 comments	only the website, the build or the tools of the Java project	Strange "heisenbug" error in Apache Lucene codebase when opened in Eclipse regarding sealed types
 15108	issue	test	no	2026-12-24	1 comments	One seed of a doc values format test found no segments file; no cause found, no accepted fix (#15233)	TestPerFieldDocValuesFormat > testSortedNumericsMultipleValuesVsStoredFields FAILED
-15132	issue	speed	wait	2026-12-24	6 comments	Post-filtering kNN under dense filters would help filtered queries; only an idea, no code or heuristic yet	Improve kNN behavior on permissive filters
+15132	issue	speed	wait	2026-12-25	7 comments	Post-filtering kNN under dense filters would help filtered queries. A prototype is announced: 1.8 times as many queries with 1M docs and k=10, but fewer with 200k and k=100	Improve kNN behavior on permissive filters
 15136	issue	speed	no	2026-12-24	1 comments	Early termination in FirstPassGroupingCollector; grouping is not ported	Improve FirstPassGroupingCollector to support early termination and pruning/skipping
 15139	issue	speed	no	2026-12-24	8 comments	Idea only: restrict scoring to the doc range of a filter on the primary sort field; no code yet	Optimize filtering on the primary index sort field
 15142	issue	memory	no	2026-12-24	4 comments	Term buffer keeps the size of a 15 MB token. jpountz: a tokenizer should not emit such a term; no accepted change	CharTermAttributeImpl.java's termBuffer caused heap out of memory.
@@ -2680,7 +2680,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17013	pull	speed	no	2026-12-24	c2497127	off-heap bulk scoring of quantized vectors with Java memory segments; we do not quantize	Off-heap bulk scoring for Lucene104 scalar quantized vectors
 17015	issue	api	have	2026-12-24	1 comments	SynonymFilter and WordDelimiterFilter are still in our code; only their deprecation is discussed	Should we un-deprecate synonym filter and word delimiter filter?
 17016	issue	api	no	2026-12-24	5 comments	Filter was removed by #16964, which we have; nothing of ours uses it. If Java restores it, it comes with branch_11x	Restore and un-deprecate FixBrokenOffsetsFilter
-17024	pull	memory	taken	2026-12-24	649a0933	1 KB less per enum. Counting 4,000 values from postings takes 17 percent less time and a quarter less memory	Allocate postings enum buffers lazily
+17024	pull	memory	taken	2026-12-25	4a9b2bfa	1 KB less per enum. Counting 4,000 values from postings takes 17 percent less time and a quarter less memory. Since then Java only changed a comment and inlined an assert	Allocate postings enum buffers lazily
 17025	pull	feature	no	2026-12-24	ab6f6f27	Opt-in cache of fuzzy automata; rmuir: not worth the complexity, the query could build them in its constructor	Add FuzzyAutomatonCache to share Levenshtein automata across fuzzy queries
 17031	commit	speed	no	2026-12-24	c20ee1349da	only the postings format with Bloom filters, which we do not use	Reuse delegate term states in BloomFilteringPostingsFormat (#17031)
 17033	pull	other	no	2026-12-24	74168409	touches nothing we have, only suggest	Fix completion dictionary integrity checks
@@ -2765,6 +2765,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17212	issue	speed	no	2026-12-24	0 comments	Lucene Monitor is not ported	Improve QueryTermFilter Rebuild Performance in Lucene Monitor
 17213	pull	other	no	2026-12-24	528a2ae5	touches nothing we have, only monitor	GITHUB#17005 Range Query CustomQueryHandler for Lucene Monitor
 17214	pull	speed	have	2026-12-24	c1f832c9	For 10.6 only: brings there what #15627 gave to our line (TermStates.cs:228), through an interface that 11 does not need	[10.6] Restore early segment skipping for missing required terms on warm mmap indexes
+17215	pull	speed	wait	2026-12-25	d7f228d4	Merges with deletions: a rank per 64 docs in place of a packed map, 13 to 18 percent less CPU there. Opened on 2026-12-25, nobody has reviewed it	Optimize doc ID mapping during merges using live docs and rank information
 07b71af92ba	commit	cleanup	no	2026-12-24	07b71af92ba	only the layout of the source	Reformat sources with google-java-format 2.0.0
 9783e753fc5	commit	other	no	2026-12-24	9783e753fc5	the version number of 10.6.1	Add bugfix version 10.6.1
 net-263	issue	build	no	2026-12-24	3 comments	build, tests, analyzers or project work of Lucene.NET, nothing in the library	Complete ICU4N to production release
