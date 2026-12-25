@@ -29,8 +29,7 @@ internal sealed class TestRuleThreadAndTestName : TestRule
             }
             finally
             {
-                //this.pclass.testCaseThread = null;
-                //this.pclass.testMethodName = null;
+                // Java forgets both here. Our RuleChain runs the rules before the test, not around it, and each test has its own
             }
         }
 

@@ -124,7 +124,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 {
                     using (Lucene.Store.Lock @lock = directory.ObtainLock("foo.lock"))
                     {
-                        //AssertFalse(assertingLock.IsLocked());
+                        AssertFalse(assertingLock.IsHeldByCurrentThread); // whether another thread holds it shows in the next line
                         if (assertingLock.TryLock())
                         {
                             assertingLock.Unlock();

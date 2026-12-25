@@ -816,7 +816,8 @@ internal static class MethodExtensions
                     // TODO: binary search
                     if (disi.nextExistDocInBlock > targetInBlock)
                     {
-                        //assert!disi.exists;
+                        if (Asserts.Enabled && !!disi.exists)
+                            throw new InvalidOperationException("!disi.exists");
                         return false;
                     }
                     if (target == disi.doc)

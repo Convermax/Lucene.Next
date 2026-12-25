@@ -887,7 +887,8 @@ public static class PackedIntsFormatExtensions
             case PackedInts.Format.Packed:
                 return (long)Math.Ceiling((double)valueCount * bitsPerValue / 8);
         }
-        //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
+        if (Asserts.Enabled && !(bitsPerValue >= 0 && bitsPerValue <= 64))
+            throw new InvalidOperationException("" + bitsPerValue);
         // assume long-aligned
         return 8L * format.GetLongCount(packedIntsVersion, valueCount, bitsPerValue);
     }
@@ -905,9 +906,11 @@ public static class PackedIntsFormatExtensions
                     return (int)Math.Ceiling((double)valueCount / valuesPerBlock);
                 }
         }
-        //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
+        if (Asserts.Enabled && !(bitsPerValue >= 0 && bitsPerValue <= 64))
+            throw new InvalidOperationException("" + bitsPerValue);
         long byteCount = GetByteCount(format, packedIntsVersion, valueCount, bitsPerValue);
-        //assert byteCount< 8L * int.MaxValue;
+        if (Asserts.Enabled && !(byteCount < 8L * int.MaxValue))
+            throw new InvalidOperationException("byteCount<8L*int.MaxValue");
         return (int)((byteCount + 7) >>> 3);
     }
 
@@ -932,13 +935,14 @@ public static class PackedIntsFormatExtensions
         switch (format)
         {
             case PackedInts.Format.PackedSingleBlock:
-
-                //assert isSupported(bitsPerValue);
+                if (Asserts.Enabled && !IsSupported(format, bitsPerValue))
+                    throw new InvalidOperationException("isSupported(bitsPerValue)");
                 int valuesPerBlock = 64 / bitsPerValue;
                 int overhead = 64 % bitsPerValue;
                 return (float)overhead / valuesPerBlock;
         }
-        //assert isSupported(bitsPerValue);
+        if (Asserts.Enabled && !IsSupported(format, bitsPerValue))
+            throw new InvalidOperationException("isSupported(bitsPerValue)");
         return 0f;
     }
 
@@ -947,7 +951,8 @@ public static class PackedIntsFormatExtensions
     /// </summary>
     public static float GetOverheadRatio(this PackedInts.Format format, int bitsPerValue)
     {
-        //assert isSupported(bitsPerValue);
+        if (Asserts.Enabled && !IsSupported(format, bitsPerValue))
+            throw new InvalidOperationException("isSupported(bitsPerValue)");
         return GetOverheadPerValue(format, bitsPerValue) / bitsPerValue;
     }
 }

@@ -261,22 +261,15 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     dir.SetRandomIOExceptionRateOnOpen(0.05);
                     Verify(dir, docValues, null, numDims, numIndexDims, numBytesPerDim, true);
                 }
+                catch (InvalidOperationException ae) when (ae.GetMessage() != null && ae.GetMessage().Contains("does not exist; files="))
+                {
+                    // OK: likely we threw the random IOExc when IW was asserting the commit files exist
+                    done = true;
+                }
                 catch (InvalidOperationException ise)
                 {
                     done = HandlePossiblyFakeException(ise);
                 }
-                //catch (InvalidOperationException ae)
-                //{
-                //    if (ae.GetMessage() != null && ae.GetMessage().Contains("does not exist; files="))
-                //    {
-                //        // OK: likely we threw the random IOExc when IW was asserting the commit files exist
-                //        done = true;
-                //    }
-                //    else
-                //    {
-                //        throw ae;
-                //    }
-                //}
                 catch (ArgumentException iae)
                 {
                     // This just means we got a too-small maxMB for the maxPointsInLeafNode; just retry w/

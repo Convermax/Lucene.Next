@@ -72,28 +72,28 @@ internal sealed class JustCompileSearch
         }
     }
 
-    //internal sealed class JustCompileFieldComparator : FieldComparator
-    //{
-    //    public override void SetTopValue(object value)
-    //    {
-    //        throw new NotSupportedException(UnsupportedMsg);
-    //    }
+    internal sealed class JustCompileFieldComparator : FieldComparator<string>
+    {
+        public override void SetTopValue(string value)
+        {
+            throw new NotSupportedException(UnsupportedMsg);
+        }
 
-    //    public override object ObjValue(int slot)
-    //    {
-    //        throw new NotSupportedException(UnsupportedMsg);
-    //    }
+        public override string GetValue(int slot)
+        {
+            throw new NotSupportedException(UnsupportedMsg);
+        }
 
-    //    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
-    //    {
-    //        throw new NotSupportedException(UnsupportedMsg);
-    //    }
+        public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        {
+            throw new NotSupportedException(UnsupportedMsg);
+        }
 
-    //    public override int Compare(int slot1, int slot2)
-    //    {
-    //        throw new NotSupportedException(UnsupportedMsg);
-    //    }
-    //}
+        public override int Compare(int slot1, int slot2)
+        {
+            throw new NotSupportedException(UnsupportedMsg);
+        }
+    }
 
     internal sealed class JustCompileFieldComparatorSource : IFieldComparatorSource
     {

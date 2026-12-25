@@ -103,12 +103,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             return new ObjectDisposedException("Already closed: " + this);
         }
 
-        //// in Java 22 or later we can check the isAlive status of all segments
-        //// (see https://bugs.openjdk.org/browse/JDK-8310644):
-        //if (Arrays.Stream(segments).AnyMatch(Not(((s) => s.Scope.IsAlive))))
-        //{
-        //    return new ObjectDisposedException("Already closed: " + this);
-        //}
+        // Java asks here whether the segments are alive, our failed read has said so itself
+        if (e is ObjectDisposedException)
+        {
+            return new ObjectDisposedException("Already closed: " + this);
+        }
 
         // otherwise rethrow unmodified NPE/ISE (as it possibly a bug with passing a null parameter to
         // the IndexInput method):

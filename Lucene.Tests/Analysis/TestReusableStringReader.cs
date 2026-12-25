@@ -13,7 +13,7 @@ public class TestReusableStringReader : LuceneTestCase
         AssertEquals(0, reader.Read(new char[1]));
         //intentionally changed to 0 to make compatible with .NET
         AssertEquals(0, reader.Read(new char[2], 1, 1));
-        //AssertEquals(-1, reader.Read(CharBuffer.Wrap(new char[2])));
+        AssertEquals(0, reader.Read(new char[2].AsSpan()));
         reader.SetValue("foobar");
         char[] buf = new char[4];
         AssertEquals(4, reader.Read(buf));
