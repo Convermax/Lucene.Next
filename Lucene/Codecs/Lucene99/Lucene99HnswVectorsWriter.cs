@@ -393,7 +393,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             }
         }
 
-        if (flatVectorsReader is IQuantizedVectorsReader quantizedVectorsReader && fieldInfo.VectorEncoding.IsFloatingPoint())
+        if (flatVectorsReader is IQuantizedVectorsReader quantizedVectorsReader && fieldInfo.VectorEncoding.IsFloatingPoint)
         {
             return quantizedVectorsReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random));
         }

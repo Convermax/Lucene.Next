@@ -286,7 +286,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                     return 0;
                 }
 
-                return DocsWithField.RamBytesUsed + vectors.Count * (long)(RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + vectors.Count * (long)dim * FieldInfo.VectorEncoding.ByteSize();
+                return DocsWithField.RamBytesUsed + vectors.Count * (long)(RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + vectors.Count * (long)dim * FieldInfo.VectorEncoding.ByteSize;
             }
         }
     }

@@ -210,7 +210,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             }
 
             ScoreMode scoreMode = RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>());
-            if (scoreMode.NeedsScores() == false && numRequired > 0)
+            if (scoreMode.NeedsScores == false && numRequired > 0)
             {
                 numClauses -= numShoulds;
                 numShoulds = 0;

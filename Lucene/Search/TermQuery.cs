@@ -22,7 +22,7 @@ public class TermQuery : Query
         public TermWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost, TermStates termStates, TermQuery pclass) : base(pclass)
         {
             this.pclass = pclass;
-            if (scoreMode.NeedsScores() && termStates == null)
+            if (scoreMode.NeedsScores && termStates == null)
             {
                 throw new InvalidOperationException("termStates are required when scores are needed");
             }
@@ -32,7 +32,7 @@ public class TermQuery : Query
             this.similarity = searcher.Similarity;
             FieldStats fieldStats;
             TermStats termStats;
-            if (scoreMode.NeedsScores())
+            if (scoreMode.NeedsScores)
             {
                 fieldStats = searcher.GetFieldStats(this.pclass.term.Field);
                 termStats = termStates.DocFreq > 0 ? searcher.GetTermStats(this.pclass.term, termStates.DocFreq, termStates.TotalTermFreq) : null;
@@ -54,7 +54,7 @@ public class TermQuery : Query
                 // Assigning a dummy simScorer in case score is not needed to avoid unnecessary float[]
                 // allocations in case default BM25Scorer is used.
                 // See: https://github.com/apache/lucene/issues/12297
-                if (scoreMode.NeedsScores())
+                if (scoreMode.NeedsScores)
                 {
                     this.simScorer = similarity.GetScorer(boost, fieldStats, termStats);
                 }
@@ -143,7 +143,7 @@ public class TermQuery : Query
                 }
 
                 NumericDocValues norms = null;
-                if (this.pclass.scoreMode.NeedsScores())
+                if (this.pclass.scoreMode.NeedsScores)
                 {
                     norms = context.Reader.GetNormValues(this.pclass.pclass.term.Field);
                 }
@@ -154,14 +154,14 @@ public class TermQuery : Query
                 }
                 else
                 {
-                    int flags = this.pclass.scoreMode.NeedsScores() ? PostingsEnum.Freqs : PostingsEnum.None;
+                    int flags = this.pclass.scoreMode.NeedsScores ? PostingsEnum.Freqs : PostingsEnum.None;
                     return new TermScorer(termsEnum.GetPostings(null, flags), this.pclass.simScorer, norms);
                 }
             }
 
             public override BulkScorer GetBulkScorer()
             {
-                if (this.pclass.scoreMode.NeedsScores() == false)
+                if (this.pclass.scoreMode.NeedsScores == false)
                 {
                     DocIdSetIterator iterator = Get(long.MaxValue).GetIterator();
                     int maxDoc = context.Reader.MaxDoc;
@@ -316,7 +316,7 @@ public class TermQuery : Query
         TermStates termState;
         if (perReaderTermState == null || perReaderTermState.WasBuiltFor(context) == false)
         {
-            termState = TermStates.Build(searcher, term, scoreMode.NeedsScores());
+            termState = TermStates.Build(searcher, term, scoreMode.NeedsScores);
         }
         else
         {

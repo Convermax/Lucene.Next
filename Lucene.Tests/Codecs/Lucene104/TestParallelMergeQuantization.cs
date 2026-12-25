@@ -76,7 +76,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(sim);
         foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
         {
-            bool queries = encoding.IsAsymmetric() && Random().NextBoolean();
+            bool queries = encoding.IsAsymmetric && Random().NextBoolean();
             using (Directory dir = NewDirectory())
             {
                 using (IndexOutput index = dir.CreateOutput("serial.index", IOContext.Default))
@@ -269,12 +269,12 @@ public class TestParallelMergeQuantization : LuceneTestCase
         OptimizedScalarQuantizer.QuantizationResult indexCorrections;
         if (query == null)
         {
-            indexCorrections = quantizer.ScalarQuantize(vector, indexQuantized, encoding.GetBits(), centroid);
+            indexCorrections = quantizer.ScalarQuantize(vector, indexQuantized, encoding.Bits, centroid);
         }
         else
         {
             byte[][] destinations = new byte[][] { indexQuantized, queryQuantized };
-            byte[] bits = new byte[] { encoding.GetBits(), encoding.GetQueryBits() };
+            byte[] bits = new byte[] { encoding.Bits, encoding.QueryBits };
             OptimizedScalarQuantizer.QuantizationResult[] corrections = quantizer.MultiScalarQuantize(vector, destinations, bits, centroid);
             indexCorrections = corrections[0];
             byte[] queryPacked = new byte[encoding.GetQueryPackedLength(dims)];

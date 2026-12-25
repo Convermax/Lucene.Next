@@ -373,20 +373,26 @@ public abstract class SpanWeight : Weight
     }
 }
 
-public static class PostingsUtils
+public static class PostingsExtensions
 {
-    public static short GetRequiredPostings(this SpanWeight.Postings postings)
+    extension(SpanWeight.Postings postings)
     {
-        switch (postings)
+        public short RequiredPostings
         {
-            case SpanWeight.Postings.Positions:
-                return PostingsEnum.Positions;
-            case SpanWeight.Postings.Payloads:
-                return PostingsEnum.Payloads;
-            case SpanWeight.Postings.Offsets:
-                return (short)(PostingsEnum.Payloads | PostingsEnum.Offsets);
-            default:
-                throw new NotImplementedException();
+            get
+            {
+                switch (postings)
+                {
+                    case SpanWeight.Postings.Positions:
+                        return PostingsEnum.Positions;
+                    case SpanWeight.Postings.Payloads:
+                        return PostingsEnum.Payloads;
+                    case SpanWeight.Postings.Offsets:
+                        return (short)(PostingsEnum.Payloads | PostingsEnum.Offsets);
+                    default:
+                        throw new NotImplementedException();
+                }
+            }
         }
     }
 

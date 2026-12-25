@@ -55,7 +55,7 @@ internal class AssertingWeight : FilterWeight
             getCalled = true;
             if (Asserts.Enabled && !(leadCost >= 0))
                 throw new InvalidOperationException(leadCost.ToString());
-            bool canScore = this.pclass.scoreMode.NeedsScores();
+            bool canScore = this.pclass.scoreMode.NeedsScores;
             bool canSetMinCompetitiveScore = this.pclass.scoreMode == ScoreMode.TopScores && topLevelScoringClause;
             return AssertingScorer.Wrap(inScorerSupplier[leadCost], canScore, canSetMinCompetitiveScore);
         }

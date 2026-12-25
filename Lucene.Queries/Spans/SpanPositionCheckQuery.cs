@@ -42,7 +42,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         SpanWeight matchWeight = match.CreateWeight(searcher, scoreMode, boost);
-        return new SpanPositionCheckWeight(this, matchWeight, searcher, scoreMode.NeedsScores() ? GetTermStates(matchWeight) : null, boost);
+        return new SpanPositionCheckWeight(this, matchWeight, searcher, scoreMode.NeedsScores ? GetTermStates(matchWeight) : null, boost);
     }
 
     /// <summary>

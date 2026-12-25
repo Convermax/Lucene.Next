@@ -170,7 +170,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             subWeights.Add(q.CreateWeight(searcher, scoreMode, boost));
         }
 
-        return new SpanNearWeight(this, subWeights, searcher, scoreMode.NeedsScores() ? GetTermStates(subWeights) : null, boost);
+        return new SpanNearWeight(this, subWeights, searcher, scoreMode.NeedsScores ? GetTermStates(subWeights) : null, boost);
     }
 
     /// <summary>

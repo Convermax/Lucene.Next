@@ -79,7 +79,7 @@ public sealed class SpanNotQuery : SpanQuery
     {
         SpanWeight includeWeight = include.CreateWeight(searcher, scoreMode, boost);
         SpanWeight excludeWeight = exclude.CreateWeight(searcher, ScoreMode.CompleteNoScores, boost);
-        return new SpanNotWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(includeWeight) : null, includeWeight, excludeWeight, boost);
+        return new SpanNotWeight(this, searcher, scoreMode.NeedsScores ? GetTermStates(includeWeight) : null, includeWeight, excludeWeight, boost);
     }
 
     /// <summary>

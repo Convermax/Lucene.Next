@@ -50,7 +50,7 @@ internal sealed class FeatureQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        if (!scoreMode.NeedsScores())
+        if (!scoreMode.NeedsScores)
         {
             // We don't need scores (e.g. for faceting), and since features are stored as terms,
             // allow TermQuery to optimize in this case

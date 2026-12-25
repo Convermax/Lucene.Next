@@ -35,7 +35,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
 
     private ConstantScoreBulkScorer(float score, ScoreMode scoreMode, DocIdSetIterator iterator, TwoPhaseIterator twoPhase)
     {
-        if (scoreMode.NeedsScores())
+        if (scoreMode.NeedsScores)
         {
             throw new ArgumentException("ScoreMode must not need scores: " + scoreMode.Name());
         }

@@ -47,7 +47,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         IList<ScalarEncoding> encodings = new List<ScalarEncoding>();
         foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
         {
-            if (encoding.IsAsymmetric())
+            if (encoding.IsAsymmetric)
             {
                 encodings.Add(encoding);
             }

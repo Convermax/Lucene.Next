@@ -46,20 +46,10 @@ public enum DocValuesType
     // --------------------
 }
 
-public static class DocValuesTypeUtils
+public static class DocValuesTypeExtensions
 {
-    static Dictionary<DocValuesType, bool> IndexMap = new Dictionary<DocValuesType, bool>
+    extension(DocValuesType type)
     {
-        { DocValuesType.None, false },
-        { DocValuesType.Numeric, true },
-        { DocValuesType.Binary, false },
-        { DocValuesType.Sorted, true },
-        { DocValuesType.SortedNumeric, true },
-        {  DocValuesType.SortedSet, true }
-    };
-
-    public static bool SupportsSkipIndex(this DocValuesType type)
-    {
-        return IndexMap[type];
+        public bool SupportsSkipIndex => type is not (DocValuesType.None or DocValuesType.Binary);
     }
 }

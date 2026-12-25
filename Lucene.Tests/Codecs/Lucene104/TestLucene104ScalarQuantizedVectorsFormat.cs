@@ -276,7 +276,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetIterator();
                     while (docIndexIterator.NextDoc() != NoMoreDocs)
                     {
-                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(vectorValues.GetVectorValue(docIndexIterator.Index), scratch, encoding.GetBits(), centroid);
+                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(vectorValues.GetVectorValue(docIndexIterator.Index), scratch, encoding.Bits, centroid);
                         switch (encoding)
                         {
                             case ScalarEncoding.UnsignedByte:
@@ -395,7 +395,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                             VectorUtil.L2normalize(inflated);
                         }
 
-                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(inflated, scratch, encoding.GetBits(), centroid);
+                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(inflated, scratch, encoding.Bits, centroid);
                         switch (encoding)
                         {
                             case ScalarEncoding.UnsignedByte:
@@ -588,7 +588,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
 
     protected override int GetQuantizationBits()
     {
-        return encoding.GetBits();
+        return encoding.Bits;
     }
 
     /// <summary>

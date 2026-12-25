@@ -117,7 +117,7 @@ public class Lucene104Codec : Codec
     /// <param name = "mode">stored fields compression mode to use for newly flushed/merged segments.</param>
     public Lucene104Codec(Mode mode) : base("Lucene104")
     {
-        this.storedFieldsFormat = new Lucene90StoredFieldsFormat(Objects.RequireNonNull(mode).StoredMode());
+        this.storedFieldsFormat = new Lucene90StoredFieldsFormat(Objects.RequireNonNull(mode).StoredMode);
         this.defaultPostingsFormat = new Lucene104PostingsFormat();
         this.defaultDVFormat = new Lucene90DocValuesFormat();
         this.defaultKnnVectorsFormat = new Lucene99HnswVectorsFormat();
@@ -201,7 +201,7 @@ public class Lucene104Codec : Codec
     public override NormsFormat NormsFormat => normsFormat;
 }
 
-public static class Lucene100CodecModeUtils
+public static class Lucene104CodecModeExtensions
 {
     static Dictionary<Lucene104Codec.Mode, Lucene90StoredFieldsFormat.Mode> IndexMap = new Dictionary<Lucene104Codec.Mode, Lucene90StoredFieldsFormat.Mode>
     {
@@ -209,8 +209,8 @@ public static class Lucene100CodecModeUtils
         { Lucene104Codec.Mode.BestCompression, Lucene90StoredFieldsFormat.Mode.BestCompression }
     };
 
-    public static Lucene90StoredFieldsFormat.Mode StoredMode(this Lucene104Codec.Mode val)
+    extension(Lucene104Codec.Mode val)
     {
-        return IndexMap[val];
+        public Lucene90StoredFieldsFormat.Mode StoredMode => IndexMap[val];
     }
 }

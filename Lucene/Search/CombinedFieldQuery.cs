@@ -214,7 +214,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         ValidateConsistentNorms(searcher.IndexReader);
-        if (scoreMode.NeedsScores())
+        if (scoreMode.NeedsScores)
         {
             return new CombinedFieldWeight(this, searcher, scoreMode, boost);
         }
@@ -258,7 +258,7 @@ public sealed class CombinedFieldQuery : Query, IAccountable
         internal CombinedFieldWeight(CombinedFieldQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             this.pclass = query;
-            if (Asserts.Enabled && !scoreMode.NeedsScores())
+            if (Asserts.Enabled && !scoreMode.NeedsScores)
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.searcher = searcher;
             long docFreq = 0;

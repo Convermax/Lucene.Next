@@ -74,32 +74,19 @@ public enum ScoreMode
     // --------------------
 }
 
-public static class ScoreModeUtils
+public static class ScoreModeExtensions
 {
-    private static Dictionary<ScoreMode, (bool isExhaustive, bool needsScores)> PropMap = new Dictionary<ScoreMode, (bool isExhaustive, bool needsScores)>
+    extension(ScoreMode mode)
     {
-         { ScoreMode.Complete, (true, true) },
-         { ScoreMode.CompleteNoScores, (true, false) },
-         {  ScoreMode.TopScores, (false, true) },
-         { ScoreMode.TopDocs, (false, false) },
-         {  ScoreMode.TopDocsWithScores, (false, true) }
-    };
-    /// <summary>
-    /// /**
-    /// Whether this <see cref="ScoreMode"/> needs to compute scores.
-    /// </summary>
-    public static bool NeedsScores(this ScoreMode mode)
-    {
-        return PropMap[mode].needsScores;
-    }
+        /// <summary>
+        /// Whether this <see cref="ScoreMode"/> needs to compute scores.
+        /// </summary>
+        public bool NeedsScores => mode is ScoreMode.Complete or ScoreMode.TopScores or ScoreMode.TopDocsWithScores;
 
-    /// <summary>
-    /// /**
-    /// Returns <c>true</c> if for this <see cref="ScoreMode"/> it is necessary to process all documents, or
-    /// <c>false</c> if is enough to go through top documents only.
-    /// </summary>
-    public static bool IsExhaustive(this ScoreMode mode)
-    {
-        return PropMap[mode].isExhaustive;
+        /// <summary>
+        /// Returns <c>true</c> if for this <see cref="ScoreMode"/> it is necessary to process all documents, or
+        /// <c>false</c> if is enough to go through top documents only.
+        /// </summary>
+        public bool IsExhaustive => mode is ScoreMode.Complete or ScoreMode.CompleteNoScores;
     }
 }

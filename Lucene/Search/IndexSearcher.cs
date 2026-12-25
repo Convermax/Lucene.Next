@@ -662,7 +662,7 @@ public class IndexSearcher
         where C : ICollector
     {
         C firstCollector = collectorManager.NewCollector();
-        query = Rewrite(query, firstCollector.ScoreMode.NeedsScores());
+        query = Rewrite(query, firstCollector.ScoreMode.NeedsScores);
         Weight weight = CreateWeight(query, firstCollector.ScoreMode, 1);
         return Search(weight, collectorManager, firstCollector);
     }
@@ -932,7 +932,7 @@ public class IndexSearcher
     {
         IQueryCache queryCache = this.queryCache;
         Weight weight = query.CreateWeight(this, scoreMode, boost);
-        if (scoreMode.NeedsScores() == false && queryCache != null)
+        if (scoreMode.NeedsScores == false && queryCache != null)
         {
             weight = queryCache.DoCache(weight, queryCachingPolicy);
         }

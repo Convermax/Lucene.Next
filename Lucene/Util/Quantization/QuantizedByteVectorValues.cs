@@ -49,7 +49,7 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
     public abstract override QuantizedByteVectorValues Copy();
 }
 
-public static class ScalarEncodingUtils
+public static class ScalarEncodingExtensions
 {
     record ScalarEncodingInfo(int WireNumber, byte Bits, int BitsPerDim, byte QueryBits, int QueryBitsPerDim)
     {
@@ -66,24 +66,15 @@ public static class ScalarEncodingUtils
         { ScalarEncoding.DibitQueryNibble, new ScalarEncodingInfo(4, (byte) 2, 2, (byte) 4, 4) }
     };
 
-    public static byte GetBits(this ScalarEncoding enc)
+    extension(ScalarEncoding enc)
     {
-        return Map[enc].Bits;
-    }
+        public byte Bits => Map[enc].Bits;
 
-    public static byte GetQueryBits(this ScalarEncoding enc)
-    {
-        return Map[enc].QueryBits;
-    }
+        public byte QueryBits => Map[enc].QueryBits;
 
-    public static bool IsAsymmetric(this ScalarEncoding enc)
-    {
-        return Map[enc].Bits != Map[enc].QueryBits;
-    }
+        public bool IsAsymmetric => Map[enc].Bits != Map[enc].QueryBits;
 
-    public static int GetWireNumber(this ScalarEncoding enc)
-    {
-        return Map[enc].WireNumber;
+        public int WireNumber => Map[enc].WireNumber;
     }
 
     public static int GetDiscreteDimensions(this ScalarEncoding enc, int dimensions)

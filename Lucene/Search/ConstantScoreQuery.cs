@@ -146,7 +146,7 @@ public sealed class ConstantScoreQuery : Query
         // sure to not disable any of the dynamic pruning optimizations for queries sorted by field or
         // top scores.
         ScoreMode innerScoreMode;
-        if (scoreMode.IsExhaustive())
+        if (scoreMode.IsExhaustive)
         {
             innerScoreMode = ScoreMode.CompleteNoScores;
         }
@@ -156,7 +156,7 @@ public sealed class ConstantScoreQuery : Query
         }
 
         Weight innerWeight = searcher.CreateWeight(query, innerScoreMode, 1F);
-        if (scoreMode.NeedsScores())
+        if (scoreMode.NeedsScores)
         {
             return new AnonymousConstantScoreWeight(this, boost, innerWeight, scoreMode);
         }
@@ -184,7 +184,7 @@ public sealed class ConstantScoreQuery : Query
 
         public override BulkScorer GetBulkScorer()
         {
-            if (scoreMode.IsExhaustive() == false)
+            if (scoreMode.IsExhaustive == false)
             {
                 return base.GetBulkScorer();
             }

@@ -44,7 +44,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 this.pclass.UpdateGlobalMinCompetitiveScore(scorer);
             }
 
-            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHitsRelation.EqualTo && this.pclass.totalHits > this.pclass.totalHitsThreshold)
+            if (this.pclass.scoreMode.IsExhaustive == false && this.pclass.totalHitsRelation == TotalHitsRelation.EqualTo && this.pclass.totalHits > this.pclass.totalHitsThreshold)
             {
                 // for the first time hitsThreshold is reached, notify comparator about this
                 comparator.SetHitsThresholdReached();

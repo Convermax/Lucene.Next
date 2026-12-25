@@ -43,7 +43,7 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
 
     private KnnVectorsFormat GetKnnFormat(int bits)
     {
-        return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncodingUtils.FromNumBits(bits), Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, 1, null);
+        return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncodingExtensions.FromNumBits(bits), Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, 1, null);
     }
 
     // TODO: incredibly slow

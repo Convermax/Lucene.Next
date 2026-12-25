@@ -90,7 +90,7 @@ public class MultiCollector : ICollector
         int numNeedsScores = 0;
         foreach (ICollector collector in collectors)
         {
-            if (collector.ScoreMode.NeedsScores())
+            if (collector.ScoreMode.NeedsScores)
             {
                 numNeedsScores += 1;
             }
@@ -114,7 +114,7 @@ public class MultiCollector : ICollector
                 {
                     // If score modes disagree, we don't try to be smart and just use one of the COMPLETE score
                     // modes depending on whether scores are needed or not.
-                    if (scoreMode.Value.NeedsScores() || collector.ScoreMode.NeedsScores())
+                    if (scoreMode.Value.NeedsScores || collector.ScoreMode.NeedsScores)
                     {
                         scoreMode = Search.ScoreMode.Complete;
                     }

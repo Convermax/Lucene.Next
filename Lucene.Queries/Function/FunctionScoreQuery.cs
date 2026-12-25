@@ -79,7 +79,7 @@ public sealed class FunctionScoreQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         ScoreMode sm;
-        if (scoreMode.NeedsScores() && source.NeedsScores())
+        if (scoreMode.NeedsScores && source.NeedsScores())
         {
             sm = ScoreMode.Complete;
         }
@@ -89,7 +89,7 @@ public sealed class FunctionScoreQuery : Query
         }
 
         Weight inner = @in.CreateWeight(searcher, sm, 1F);
-        if (scoreMode.NeedsScores() == false)
+        if (scoreMode.NeedsScores == false)
         {
             return inner;
         }

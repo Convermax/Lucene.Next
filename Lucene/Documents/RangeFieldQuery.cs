@@ -498,7 +498,7 @@ public abstract class RangeFieldQuery : Query
     protected abstract string ToString(byte[] ranges, int dimension);
 }
 
-public static class RangeFieldQueryTypeUtils
+public static class QueryTypeExtensions
 {
     public static Relation Compare(this RangeFieldQuery.QueryType type, byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator)
     {

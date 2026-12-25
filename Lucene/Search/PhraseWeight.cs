@@ -53,7 +53,7 @@ public abstract class PhraseWeight : Weight
         PhraseMatcher matcher = GetPhraseMatcher(context, stats, false);
         if (matcher == null)
             return null;
-        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader.GetNormValues(field) : null;
+        NumericDocValues norms = scoreMode.NeedsScores ? context.Reader.GetNormValues(field) : null;
         var scorer = new PhraseScorer(matcher, scoreMode, stats, norms);
         return new DefaultScorerSupplier(scorer);
     }
@@ -79,7 +79,7 @@ public abstract class PhraseWeight : Weight
         }
 
         Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + JavaText.Format(freq));
-        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader.GetNormValues(field) : null;
+        NumericDocValues norms = scoreMode.NeedsScores ? context.Reader.GetNormValues(field) : null;
         long norm = 1L;
         if (norms != null && norms.AdvanceExact(doc))
         {

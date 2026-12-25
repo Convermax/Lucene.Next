@@ -131,7 +131,7 @@ public class TestTermQuery : LuceneTestCase
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);
             termQuery.CreateWeight(searcher, scoreMode, 1F);
             AssertEquals(scoreMode, (ScoreMode)scoreModeInWeight.Get());
-            AssertEquals(scoreMode.NeedsScores(), scorerCalled.Get());
+            AssertEquals(scoreMode.NeedsScores, scorerCalled.Get());
         }
 
         IOUtils.Dispose(reader, w, dir);

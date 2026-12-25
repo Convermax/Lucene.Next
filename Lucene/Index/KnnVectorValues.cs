@@ -87,7 +87,7 @@ public abstract class KnnVectorValues
     /// <summary>
     /// Returns the vector byte length, defaults to dimension multiplied by float byte size
     /// </summary>
-    public virtual int VectorByteLength => Dimension * Encoding.ByteSize();
+    public virtual int VectorByteLength => Dimension * Encoding.ByteSize;
 
     /// <summary>
     /// The vector encoding of these values.

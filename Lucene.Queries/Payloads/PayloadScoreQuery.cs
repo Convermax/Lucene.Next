@@ -75,7 +75,7 @@ public class PayloadScoreQuery : SpanQuery
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         SpanWeight innerWeight = wrappedQuery.CreateWeight(searcher, scoreMode, boost);
-        if (!scoreMode.NeedsScores())
+        if (!scoreMode.NeedsScores)
         {
             return innerWeight;
         }

@@ -365,7 +365,7 @@ public class TestVectorScorer : LuceneTestCase
                     foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.MaximumInnerProduct))
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
-                        if (Asserts.Enabled && !(vectorValues.Encoding.ByteSize() == 4))
+                        if (Asserts.Enabled && !(vectorValues.Encoding.ByteSize == 4))
                             throw new InvalidOperationException("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);

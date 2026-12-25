@@ -59,10 +59,10 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static object ParseGeometry(StreamTokenizer stream, ShapeType? shapeType)
     {
-        ShapeType type = ShapeTypeUtils.ForName(NextWord(stream));
+        ShapeType type = ShapeTypeExtensions.ForName(NextWord(stream));
         if (shapeType != null && shapeType != ShapeType.Geometrycollection)
         {
-            if (type.WktName().Equals(shapeType.WktName()) == false)
+            if (type.WktName.Equals(shapeType.Value.WktName) == false)
             {
                 throw new ParseException("Expected geometry type: [" + shapeType?.Name() + "], but found: [" + type.Name() + "]", stream.LineNumber);
             }
@@ -507,7 +507,7 @@ public class SimpleWKTShapeParser
     }
 }
 
-public static class ShapeTypeUtils
+public static class ShapeTypeExtensions
 {
     private static Dictionary<SimpleWKTShapeParser.ShapeType, string> shapeNameMap = new Dictionary<SimpleWKTShapeParser.ShapeType, string>
     {
@@ -523,21 +523,14 @@ public static class ShapeTypeUtils
     private static Dictionary<string, SimpleWKTShapeParser.ShapeType> shapeTypeMap = shapeNameMap.ToDictionary(kv => kv.Value, kv => kv.Key);
     private const string Bbox = "BBOX";
 
-    public static string Typename(this SimpleWKTShapeParser.ShapeType type)
+    extension(SimpleWKTShapeParser.ShapeType type)
     {
-        return shapeNameMap[type];
-    }
-    // /**
-    //  * wkt shape name
-    //  */
-    public static string WktName(this SimpleWKTShapeParser.ShapeType? type)
-    {
-        return type == SimpleWKTShapeParser.ShapeType.Envelope ? Bbox : Typename(type.Value);
-    }
+        public string TypeName => shapeNameMap[type];
 
-    public static string WktName(this SimpleWKTShapeParser.ShapeType type)
-    {
-        return WktName((SimpleWKTShapeParser.ShapeType?)type);
+        /// <summary>
+        /// wkt shape name
+        /// </summary>
+        public string WktName => type == SimpleWKTShapeParser.ShapeType.Envelope ? Bbox : type.TypeName;
     }
 
     public static SimpleWKTShapeParser.ShapeType ForName(string shapename)

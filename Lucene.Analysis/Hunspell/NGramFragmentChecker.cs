@@ -181,7 +181,7 @@ public class NGramFragmentChecker : IFragmentChecker
     public delegate void NGramConsumer(ICharSequence word, int start, int end);
 }
 
-public static class NGramConsumerHelper
+public static class NGramConsumerExtensions
 {
     /// <summary>
     /// Call <c>ProcessNGram</c> for each fragment of the length <c>n</c> in the given word

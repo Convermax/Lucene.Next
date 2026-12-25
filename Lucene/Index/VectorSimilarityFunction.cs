@@ -105,7 +105,7 @@ public enum VectorSimilarityFunction
     MaximumInnerProduct
 }
 
-public static class VectorSimilarityFunctionUtils
+public static class VectorSimilarityFunctionExtensions
 {
     public static float Compare(this VectorSimilarityFunction vsf, byte[] v1, byte[] v2)
     {

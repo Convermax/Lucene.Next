@@ -51,14 +51,14 @@ public class SpanTermQuery : SpanQuery
         IndexReaderContext topContext = searcher.TopReaderContext;
         if (termStates == null || termStates.WasBuiltFor(topContext) == false)
         {
-            context = TermStates.Build(searcher, term, scoreMode.NeedsScores());
+            context = TermStates.Build(searcher, term, scoreMode.NeedsScores);
         }
         else
         {
             context = termStates;
         }
 
-        return new SpanTermWeight(this, context, searcher, scoreMode.NeedsScores() ? Collections.SingletonMap(term, context) : null, boost);
+        return new SpanTermWeight(this, context, searcher, scoreMode.NeedsScores ? Collections.SingletonMap(term, context) : null, boost);
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -115,7 +115,7 @@ public class SpanTermQuery : SpanQuery
                 throw new InvalidOperationException("field \"" + this.pclass.term.Field + "\" was indexed without position data; cannot run SpanTermQuery (term=" + this.pclass.term.Text + ")");
             TermsEnum termsEnum = terms.GetIterator();
             termsEnum.SeekExact(this.pclass.term.Bytes, state);
-            PostingsEnum postings = termsEnum.GetPostings(null, requiredPostings.GetRequiredPostings());
+            PostingsEnum postings = termsEnum.GetPostings(null, requiredPostings.RequiredPostings);
             float positionsCost = GetTermPositionsCost(termsEnum) * PhraseToSpanTermPositionsCost;
             return new TermSpans(postings, this.pclass.term, positionsCost);
         }

@@ -203,7 +203,7 @@ internal class TrieReader
         }
         else if (targetLabel > minLabel)
         {
-            position = ChildSaveStrategyUtils.ByCode(parent.childSaveStrategy).Lookup(targetLabel, access, strategyBytesStartFp, strategyBytes, minLabel);
+            position = ChildSaveStrategyExtensions.ByCode(parent.childSaveStrategy).Lookup(targetLabel, access, strategyBytesStartFp, strategyBytes, minLabel);
         }
 
         if (position < 0)

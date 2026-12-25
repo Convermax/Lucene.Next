@@ -518,8 +518,8 @@ public class PhraseQuery : Query
             for (int i = 0; i < this.pclass.terms.Length; i++)
             {
                 Term term = this.pclass.terms[i];
-                states[i] = TermStates.Build(searcher, term, scoreMode.NeedsScores());
-                if (scoreMode.NeedsScores())
+                states[i] = TermStates.Build(searcher, term, scoreMode.NeedsScores);
+                if (scoreMode.NeedsScores)
                 {
                     TermStates ts = states[i];
                     if (ts.DocFreq > 0)

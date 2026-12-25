@@ -118,7 +118,7 @@ public sealed class BayesianScoreQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         Weight innerWeight = query.CreateWeight(searcher, scoreMode, boost);
-        if (scoreMode.NeedsScores() == false)
+        if (scoreMode.NeedsScores == false)
         {
             return innerWeight;
         }

@@ -729,7 +729,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     }
 }
 
-internal static class MethodUitls
+internal static class MethodExtensions
 {
     public static bool AdvanceWithinBlock(this IndexedDISI.Method method, IndexedDISI disi, int target)
     {

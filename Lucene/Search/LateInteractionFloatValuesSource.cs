@@ -166,7 +166,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     }
 }
 
-public static class ScoreFunctionUtils
+public static class ScoreFunctionExtensions
 {
     public static float Compare(this ScoreFunction sf, float[][] queryVector, float[][] docVector, VectorSimilarityFunction vectorSimilarityFunction)
     {

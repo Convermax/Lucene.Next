@@ -60,7 +60,7 @@ public sealed class BlockScoreQueryWrapper : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         Weight inWeight = query.CreateWeight(searcher, scoreMode, boost);
-        if (scoreMode.NeedsScores() == false)
+        if (scoreMode.NeedsScores == false)
         {
             return inWeight;
         }

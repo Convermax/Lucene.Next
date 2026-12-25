@@ -579,7 +579,7 @@ internal sealed class Stemmer
     {
         int append = dictionary.AffixData(affix, Dictionary.AffixAppend);
         bool previousWasPrefix = outerSuffix < 0 && outerPrefix >= 0;
-        if (context.IsCompound())
+        if (context.IsCompound)
         {
             if (!isPrefix && dictionary.HasFlag(append, dictionary.compoundForbid))
             {
@@ -720,12 +720,12 @@ internal sealed class Stemmer
 
     private bool IsRootCompatibleWithContext(WordContext context, int lastAffix, int entryId)
     {
-        if (!context.IsCompound() && dictionary.HasFlag(entryId, dictionary.onlyincompound))
+        if (!context.IsCompound && dictionary.HasFlag(entryId, dictionary.onlyincompound))
         {
             return false;
         }
 
-        if (context.IsCompound() && context != WordContext.CompoundRuleEnd)
+        if (context.IsCompound && context != WordContext.CompoundRuleEnd)
         {
             char cFlag = context.RequiredFlag(dictionary);
             return dictionary.HasFlag(entryId, cFlag) || dictionary.IsFlagAppendedByAffix(lastAffix, cFlag) || dictionary.HasFlag(entryId, dictionary.compoundFlag) || dictionary.IsFlagAppendedByAffix(lastAffix, dictionary.compoundFlag);

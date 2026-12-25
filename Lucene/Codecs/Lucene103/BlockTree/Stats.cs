@@ -203,7 +203,7 @@ public class Stats
                 compressionCounts.Append(", ");
             }
 
-            compressionCounts.Append(CompressionAlgorithmStatics.ByCode(code).Name());
+            compressionCounts.Append(CompressionAlgorithmExtensions.ByCode(code).Name());
             compressionCounts.Append(": ");
             compressionCounts.Append(CompressionAlgorithms[code]);
         }

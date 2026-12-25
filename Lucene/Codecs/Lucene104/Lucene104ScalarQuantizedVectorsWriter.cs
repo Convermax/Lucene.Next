@@ -73,7 +73,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     public override IFlatFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         IFlatFieldVectorsWriter rawVectorDelegate = this.rawVectorDelegate.AddField(fieldInfo);
-        if (fieldInfo.VectorEncoding.IsFloatingPoint())
+        if (fieldInfo.VectorEncoding.IsFloatingPoint)
         {
             IFieldWriter fieldWriter = IFieldWriter.Create(fieldInfo, rawVectorDelegate);
             fields.Add(fieldWriter);
@@ -128,7 +128,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         };
         for (int i = 0; i < fieldData.Vectors.Count; i++)
         {
-            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(i), scratch, encoding.GetBits(), clusterCenter);
+            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(i), scratch, encoding.Bits, clusterCenter);
             PackIndexRecord(encoding, scratch, vector);
 
             vectorData.WriteBytes(vector, vector.Length);
@@ -159,7 +159,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         };
         foreach (int ordinal in ordMap)
         {
-            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(ordinal), scratch, encoding.GetBits(), clusterCenter);
+            OptimizedScalarQuantizer.QuantizationResult corrections = scalarQuantizer.ScalarQuantize(fieldData.FloatVectorValue(ordinal), scratch, encoding.Bits, clusterCenter);
             PackIndexRecord(encoding, scratch, vector);
 
             vectorData.WriteBytes(vector, vector.Length);
@@ -179,7 +179,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         meta.WriteVInt(count);
         if (count > 0)
         {
-            meta.WriteVInt(encoding.GetWireNumber());
+            meta.WriteVInt(encoding.WireNumber);
             byte[] buffer = new byte[field.VectorDimension * sizeof(float)];
             MemoryMarshal.AsBytes<float>(clusterCenter).CopyTo(buffer);
             meta.WriteBytes(buffer, buffer.Length);
@@ -233,7 +233,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     {
         // Don't need access to the random vectors, we can just use the merged
         rawVectorDelegate.MergeOneFlatVectorField(fieldInfo, mergeState);
-        if (fieldInfo.VectorEncoding.IsFloatingPoint() == false)
+        if (fieldInfo.VectorEncoding.IsFloatingPoint == false)
         {
             return null;
         }
@@ -249,7 +249,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
         // Only asymmetric encodings have query-side records, and both FLOAT16 and FLOAT32 fields
         // score graphs with them.
-        bool prepareQueryData = encoding.IsAsymmetric() && fieldInfo.VectorEncoding.IsFloatingPoint() && needsMergeScorer(vectorCount);
+        bool prepareQueryData = encoding.IsAsymmetric && fieldInfo.VectorEncoding.IsFloatingPoint && needsMergeScorer(vectorCount);
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         IMergeScorerData mergeScorerData = WriteVectorAndQueryData(fieldInfo, mergeState, mergedCentroid, vectorCount, executor, numMergeWorkers, prepareQueryData, docsWithField);
@@ -547,7 +547,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.quantizer = quantizer;
             this.encoding = encoding;
             this.centroid = centroid;
-            this.bits = new byte[] { encoding.GetBits(), encoding.GetQueryBits() };
+            this.bits = new byte[] { encoding.Bits, encoding.QueryBits };
             this.blockSize = blockSize;
             this.discreteDims = encoding.GetDiscreteDimensions(centroid.Length);
             this.indexPackedLength = encoding switch
@@ -625,7 +625,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 OptimizedScalarQuantizer.QuantizationResult indexCorrections;
                 if (query == null)
                 {
-                    indexCorrections = quantizer.ScalarQuantize(vector, indexQuantized, encoding.GetBits(), centroid);
+                    indexCorrections = quantizer.ScalarQuantize(vector, indexQuantized, encoding.Bits, centroid);
                 }
                 else
                 {
@@ -891,7 +891,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid, TaskExecutor executor, int workers)
     {
-        if (Asserts.Enabled && !fieldInfo.VectorEncoding.IsFloatingPoint())
+        if (Asserts.Enabled && !fieldInfo.VectorEncoding.IsFloatingPoint)
             throw new InvalidOperationException("fieldInfo.GetVectorEncoding().IsFloatingPoint()");
         // clear out the centroid
         Arrays.Fill(centroid, 0);

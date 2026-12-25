@@ -26,27 +26,24 @@ public enum VectorEncoding
     Float16
 }
 
-public static class VectorEncodingUtils
+public static class VectorEncodingExtensions
 {
-    /// <summary>
-    /// The number of bytes required to encode a scalar in this format. A vector will nominally require
-    /// dimension * byteSize bytes of storage.
-    /// </summary>
-    public static int ByteSize(this VectorEncoding encoding)
+    extension(VectorEncoding encoding)
     {
-        return encoding switch
+        /// <summary>
+        /// The number of bytes required to encode a scalar in this format. A vector will nominally require
+        /// dimension * byteSize bytes of storage.
+        /// </summary>
+        public int ByteSize => encoding switch
         {
             VectorEncoding.Byte => 1,
             VectorEncoding.Float32 => 4,
             VectorEncoding.Float16 => 2,
         };
-    }
 
-    /// <summary>
-    /// Returns true if this is a floating-point encoding (<c>FLOAT32</c> or <c>FLOAT16</c>).
-    /// </summary>
-    public static bool IsFloatingPoint(this VectorEncoding encoding)
-    {
-        return encoding == VectorEncoding.Float32 || encoding == VectorEncoding.Float16;
+        /// <summary>
+        /// Returns true if this is a floating-point encoding (<c>FLOAT32</c> or <c>FLOAT16</c>).
+        /// </summary>
+        public bool IsFloatingPoint => encoding == VectorEncoding.Float32 || encoding == VectorEncoding.Float16;
     }
 }

@@ -21,7 +21,7 @@ public record BooleanClause(Query Query, Occur Occur) : ValidatedRecord
     public virtual bool IsScoring => Occur == Occur.Must || Occur == Occur.Should;
 }
 
-public static class OccurHelper
+public static class OccurExtensions
 {
     public static string Name(this Occur occur)
     {

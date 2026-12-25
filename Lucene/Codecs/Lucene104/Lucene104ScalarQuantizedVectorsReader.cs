@@ -404,7 +404,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return null;
         }
 
-        if (fi.VectorEncoding.IsFloatingPoint() == false)
+        if (fi.VectorEncoding.IsFloatingPoint == false)
         {
             throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.VectorEncoding.Name() + " expected: " + VectorEncoding.Float32.Name() + " or " + VectorEncoding.Float16.Name());
         }
@@ -431,7 +431,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         }
 
         QuantizedByteVectorValues vectorValues = GetQuantizedVectorValues(fieldInfo.Name);
-        if (fi.ScalarEncoding.IsAsymmetric() == false)
+        if (fi.ScalarEncoding.IsAsymmetric == false)
         {
             IRandomVectorScorerSupplier supplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.VectorSimilarityFunction, vectorValues);
             return ICloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Count, WrapperUtils.Create(() =>
@@ -523,7 +523,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
 
     internal static DocsWithFieldSet WriteBinarizedQueryData(QuantizedByteVectorValues quantizedByteVectorValues, ScalarEncoding encoding, IndexOutput binarizedQueryData, FloatVectorValues floatVectorValues, OptimizedScalarQuantizer binaryQuantizer)
     {
-        if (encoding.IsAsymmetric() == false)
+        if (encoding.IsAsymmetric == false)
         {
             throw new ArgumentException("encoding and queryEncoding must be different");
         }
@@ -536,7 +536,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         for (int docV = iterator.NextDoc(); docV != NoMoreDocs; docV = iterator.NextDoc())
         {
             // write index vector
-            OptimizedScalarQuantizer.QuantizationResult r = binaryQuantizer.ScalarQuantize(floatVectorValues.GetVectorValue(iterator.Index), quantizationScratch, encoding.GetQueryBits(), quantizedByteVectorValues.Centroid);
+            OptimizedScalarQuantizer.QuantizationResult r = binaryQuantizer.ScalarQuantize(floatVectorValues.GetVectorValue(iterator.Index), quantizationScratch, encoding.QueryBits, quantizedByteVectorValues.Centroid);
             docsWithField.Add(docV);
             WriteQueryRecord(binarizedQueryData, quantizationScratch, toQuery, r);
         }
@@ -558,7 +558,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             if (size > 0)
             {
                 int wireNumber = input.ReadVInt();
-                scalarEncoding = ScalarEncodingUtils.FromWireNumber(wireNumber).OrElseThrow(() => new InvalidOperationException("Could not get ScalarEncoding from wire number: " + wireNumber));
+                scalarEncoding = ScalarEncodingExtensions.FromWireNumber(wireNumber).OrElseThrow(() => new InvalidOperationException("Could not get ScalarEncoding from wire number: " + wireNumber));
                 centroid = new float[dimension];
                 input.ReadFloats(centroid, 0, dimension);
                 centroidDP = FloatUtils.IntBitsToFloat(input.ReadInt());

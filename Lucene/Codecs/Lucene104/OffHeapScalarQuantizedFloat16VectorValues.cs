@@ -78,7 +78,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         slice.ReadFloats(correctiveValues, 0, 3);
         quantizedComponentSum = slice.ReadInt();
 
-        DeQuantize(UnpackStoredBytes(), vectorValue, encoding.GetBits(), correctiveValues[0], correctiveValues[1], centroid);
+        DeQuantize(UnpackStoredBytes(), vectorValue, encoding.Bits, correctiveValues[0], correctiveValues[1], centroid);
 
         lastOrd = targetOrd;
         return vectorValue;

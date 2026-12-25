@@ -229,7 +229,7 @@ public class DateTools
     }
 }
 
-public static class ResolutionUtils
+public static class ResolutionExtensions
 {
     static Dictionary<DateTools.Resolution, SimpleDateFormat> FormatMap = Enum.GetValues<DateTools.Resolution>()
         .ToDictionary(v => v, v => ToFormat(v));

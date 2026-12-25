@@ -85,7 +85,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     {
         foreach (ScalarEncoding asymmetric in Enum.GetValues<ScalarEncoding>())
         {
-            if (asymmetric.IsAsymmetric() == false)
+            if (asymmetric.IsAsymmetric == false)
             {
                 continue;
             }
@@ -251,7 +251,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
         {
             foreach (VectorEncoding vectorEncoding in Enum.GetValues<VectorEncoding>())
             {
-                if (vectorEncoding.IsFloatingPoint() == false)
+                if (vectorEncoding.IsFloatingPoint == false)
                 { // not applicable for BYTE
                     continue;
                 }
@@ -291,7 +291,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 
                     // asymmetric encodings get their merge scorer from query data the flat writer prepared
                     // while merging; symmetric encodings ask the merged reader for it
-                    bool expectPrepared = scalarEncoding.IsAsymmetric();
+                    bool expectPrepared = scalarEncoding.IsAsymmetric;
                     AssertEquals(preparedMessage, expectPrepared ? 1 : 0, counts.prepared.Get());
                     AssertEquals(fromReaderMessage, expectPrepared ? 0 : 1, counts.fromReader.Get());
                 }

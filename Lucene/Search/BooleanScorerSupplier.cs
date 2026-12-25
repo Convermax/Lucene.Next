@@ -23,7 +23,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             throw new ArgumentException("minShouldMatch must be strictly less than the number of SHOULD clauses");
         }
 
-        if (scoreMode.NeedsScores() == false && minShouldMatch == 0 && subs[Occur.Should].Count > 0 && subs[Occur.Must].Count + subs[Occur.Filter].Count > 0)
+        if (scoreMode.NeedsScores == false && minShouldMatch == 0 && subs[Occur.Should].Count > 0 && subs[Occur.Must].Count + subs[Occur.Filter].Count > 0)
         {
             throw new ArgumentException("Cannot pass purely optional clauses if scores are not needed");
         }
@@ -151,7 +151,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
-            if (Asserts.Enabled && !scoreMode.NeedsScores())
+            if (Asserts.Enabled && !scoreMode.NeedsScores)
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             return new ReqOptSumScorer(Excl(Req(subs[Occur.Filter], subs[Occur.Must], leadCost, false), subs[Occur.MustNot], leadCost), Opt(subs[Occur.Should], minShouldMatch, scoreMode, leadCost, false), scoreMode);
         }
@@ -345,12 +345,12 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             optional.Add(ss[shouldCost]);
         }
 
-        return new BooleanScorer(optional, Math.Max(1, minShouldMatch), scoreMode.NeedsScores());
+        return new BooleanScorer(optional, Math.Max(1, minShouldMatch), scoreMode.NeedsScores);
     }
 
     internal BulkScorer FilteredOptionalBulkScorer()
     {
-        if (subs[Occur.Must].IsEmpty() == false || subs[Occur.Filter].IsEmpty() || (scoreMode.NeedsScores() && scoreMode != ScoreMode.TopScores) || subs[Occur.Should].Count <= 1 || minShouldMatch != 1)
+        if (subs[Occur.Must].IsEmpty() == false || subs[Occur.Filter].IsEmpty() || (scoreMode.NeedsScores && scoreMode != ScoreMode.TopScores) || subs[Occur.Should].Count <= 1 || minShouldMatch != 1)
         {
             return null;
         }
@@ -386,7 +386,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         {
             // In the beginning of this method, we exited early if the score mode is not either TopScores
             // or a score mode that doesn't need scores.
-            if (Asserts.Enabled && !(scoreMode.NeedsScores() == false))
+            if (Asserts.Enabled && !(scoreMode.NeedsScores == false))
                 throw new InvalidOperationException("scoreMode.NeedsScores()==false");
             filters.Add(new DisjunctionSumScorer(optionalScorers, scoreMode, cost));
             if (maxDoc >= DenseConjunctionBulkScorer.WindowSize && cost >= maxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse)
@@ -424,7 +424,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             else
             {
                 scorer = subs[Occur.Filter].GetEnumerator().Next().GetBulkScorer();
-                if (scoreMode.NeedsScores())
+                if (scoreMode.NeedsScores)
                 {
                     scorer = DisableScoring(scorer);
                 }
@@ -502,7 +502,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             else
             {
                 conjunctionScorer = requiredNoScoring[0];
-                if (scoreMode.NeedsScores())
+                if (scoreMode.NeedsScores)
                 {
                     Scorer inner = conjunctionScorer;
                     conjunctionScorer = new AnonymousFilterScorer(inner);
@@ -550,7 +550,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         if (requiredNoScoring.Count + requiredScoring.Count == 1)
         {
             Scorer req = (requiredNoScoring.IsEmpty() ? requiredScoring : requiredNoScoring).GetEnumerator().Next()[leadCost];
-            if (scoreMode.NeedsScores() == false)
+            if (scoreMode.NeedsScores == false)
             {
                 return req;
             }

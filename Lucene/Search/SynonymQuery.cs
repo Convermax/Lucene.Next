@@ -175,7 +175,7 @@ public sealed class SynonymQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        if (scoreMode.NeedsScores())
+        if (scoreMode.NeedsScores)
         {
             return new SynonymWeight(this, searcher, scoreMode, boost);
         }
@@ -200,7 +200,7 @@ public sealed class SynonymQuery : Query
         private readonly ScoreMode scoreMode;
         internal SynonymWeight(SynonymQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
-            if (Asserts.Enabled && !scoreMode.NeedsScores())
+            if (Asserts.Enabled && !scoreMode.NeedsScores)
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.pclass = query;
             this.scoreMode = scoreMode;

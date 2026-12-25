@@ -15,7 +15,7 @@ public enum DocValuesSkipIndexType
     Range
 }
 
-public static class DocValuesSkipIndexTypeUtils
+public static class DocValuesSkipIndexTypeExtensions
 {
     public static bool IsCompatibleWith(this DocValuesSkipIndexType type, DocValuesType dvType)
     {

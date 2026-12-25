@@ -858,7 +858,7 @@ public class PackedInts
     }
 }
 
-public static class PackedIntsFormatUtils
+public static class PackedIntsFormatExtensions
 {
     public static PackedInts.Format ById(int id)
     {
@@ -872,13 +872,12 @@ public static class PackedIntsFormatUtils
         throw new ArgumentException("Unknown format id: " + id);
     }
 
-    public static int GetId(this PackedInts.Format id)
+    extension(PackedInts.Format id)
     {
-        return (int)id;
+        public int Id => (int)id;
     }
 
     /// <summary>
-    /// /**
     /// Computes how many byte blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
     /// </summary>
     public static long GetByteCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
@@ -894,7 +893,6 @@ public static class PackedIntsFormatUtils
     }
 
     /// <summary>
-    /// /**
     /// Computes how many long blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
     /// </summary>
     public static int GetLongCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
@@ -914,7 +912,6 @@ public static class PackedIntsFormatUtils
     }
 
     /// <summary>
-    /// /**
     /// Tests whether the provided number of bits per value is supported by the format.
     /// </summary>
     public static bool IsSupported(this PackedInts.Format format, int bitsPerValue)
@@ -928,7 +925,6 @@ public static class PackedIntsFormatUtils
     }
 
     /// <summary>
-    /// /**
     /// Returns the overhead per value, in bits.
     /// </summary>
     public static float GetOverheadPerValue(this PackedInts.Format format, int bitsPerValue)
@@ -947,7 +943,6 @@ public static class PackedIntsFormatUtils
     }
 
     /// <summary>
-    /// /**
     /// Returns the overhead ratio (<c>overhead per value / bits per value</c>).
     /// </summary>
     public static float GetOverheadRatio(this PackedInts.Format format, int bitsPerValue)

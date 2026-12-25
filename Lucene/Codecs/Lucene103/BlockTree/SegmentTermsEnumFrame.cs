@@ -151,7 +151,7 @@ internal sealed class SegmentTermsEnumFrame
 
         try
         {
-            compressionAlg = CompressionAlgorithmStatics.ByCode((int)codeL & 0x03);
+            compressionAlg = CompressionAlgorithmExtensions.ByCode((int)codeL & 0x03);
         }
         catch (ArgumentException e)
         {

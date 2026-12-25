@@ -415,7 +415,7 @@ internal class TrieBuilder
         int maxLabel = node.childLabels[childrenNum - 1];
         if (Asserts.Enabled && !(maxLabel > minLabel))
             throw new InvalidOperationException("maxLabel>minLabel");
-        ChildSaveStrategy childSaveStrategy = ChildSaveStrategyUtils.Choose(minLabel, maxLabel, childrenNum).Value;
+        ChildSaveStrategy childSaveStrategy = ChildSaveStrategyExtensions.Choose(minLabel, maxLabel, childrenNum).Value;
         int strategyBytes = childSaveStrategy.NeedBytes(minLabel, maxLabel, childrenNum);
         if (Asserts.Enabled && !(strategyBytes > 0 && strategyBytes <= 32))
             throw new InvalidOperationException("strategyBytes>0&&strategyBytes<=32");
@@ -578,11 +578,11 @@ internal class TrieBuilder
     }
 }
 
-public static class ChildSaveStrategyUtils
+public static class ChildSaveStrategyExtensions
 {
     private static ChildSaveStrategy[] StrategiesInPriorityOrder = new ChildSaveStrategy[] { ChildSaveStrategy.Bits, ChildSaveStrategy.Array, ChildSaveStrategy.ReverseArray };
     private static ChildSaveStrategy?[] StrategiesByCode;
-    static ChildSaveStrategyUtils()
+    static ChildSaveStrategyExtensions()
     {
         ChildSaveStrategy[] vals = Enum.GetValues<ChildSaveStrategy>();
         StrategiesByCode = new ChildSaveStrategy?[vals.Length];

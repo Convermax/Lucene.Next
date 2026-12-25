@@ -25,11 +25,11 @@ internal enum WordContext
     CompoundRuleEnd
 }
 
-internal static class WordContextUtils
+internal static class WordContextExtensions
 {
-    public static bool IsCompound(this WordContext c)
+    extension(WordContext c)
     {
-        return c != WordContext.SimpleWord;
+        public bool IsCompound => c != WordContext.SimpleWord;
     }
 
     public static bool IsAffixAllowedWithoutSpecialPermit(this WordContext c, bool isPrefix)

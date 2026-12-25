@@ -600,7 +600,7 @@ public class TestMultiCollector : LuceneTestCase
                 {
                     AssertEquals(sm1, c.ScoreMode);
                 }
-                else if (sm1.NeedsScores() || sm2.NeedsScores())
+                else if (sm1.NeedsScores || sm2.NeedsScores)
                 {
                     AssertEquals(ScoreMode.Complete, c.ScoreMode);
                 }

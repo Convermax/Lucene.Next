@@ -24,7 +24,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
     {
         SpanWeight bigWeight = big.CreateWeight(searcher, scoreMode, boost);
         SpanWeight littleWeight = little.CreateWeight(searcher, scoreMode, boost);
-        return new SpanWithinWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(bigWeight, littleWeight) : null, bigWeight, littleWeight, boost);
+        return new SpanWithinWeight(this, searcher, scoreMode.NeedsScores ? GetTermStates(bigWeight, littleWeight) : null, bigWeight, littleWeight, boost);
     }
 
     /// <summary>

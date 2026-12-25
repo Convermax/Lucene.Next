@@ -119,7 +119,7 @@ public sealed class SpanOrQuery : SpanQuery
             subWeights.Add(q.CreateWeight(searcher, scoreMode, boost));
         }
 
-        return new SpanOrWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(subWeights) : null, subWeights, boost);
+        return new SpanOrWeight(this, searcher, scoreMode.NeedsScores ? GetTermStates(subWeights) : null, subWeights, boost);
     }
 
     /// <summary>

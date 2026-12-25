@@ -500,7 +500,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
 
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
-            if (scoreMode.NeedsScores() == false)
+            if (scoreMode.NeedsScores == false)
             {
                 return query.CreateWeight(searcher, scoreMode, boost);
             }

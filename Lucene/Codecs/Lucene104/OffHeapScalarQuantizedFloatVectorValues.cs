@@ -94,14 +94,14 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             case ScalarEncoding.UnsignedByte:
             case ScalarEncoding.SevenBit:
                 {
-                    DeQuantize(byteValue, vectorValue, encoding.GetBits(), correctiveValues[0], correctiveValues[1], centroid);
+                    DeQuantize(byteValue, vectorValue, encoding.Bits, correctiveValues[0], correctiveValues[1], centroid);
                     lastOrd = targetOrd;
                     return vectorValue;
                 }
         }
 
         // dequantize
-        DeQuantize(unpackedByteVectorValue, vectorValue, encoding.GetBits(), correctiveValues[0], correctiveValues[1], centroid);
+        DeQuantize(unpackedByteVectorValue, vectorValue, encoding.Bits, correctiveValues[0], correctiveValues[1], centroid);
         lastOrd = targetOrd;
         return vectorValue;
     }

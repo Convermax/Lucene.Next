@@ -38,7 +38,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
     internal OffHeapScalarQuantizedVectorValues(bool isQuerySide, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer, IndexInput slice)
     {
-        if (Asserts.Enabled && !(isQuerySide == false || encoding.IsAsymmetric()))
+        if (Asserts.Enabled && !(isQuerySide == false || encoding.IsAsymmetric))
             throw new InvalidOperationException("isQuerySide==false||encoding.IsAsymmetric()");
         this.isQuerySide = isQuerySide;
         this.dimension = dimension;

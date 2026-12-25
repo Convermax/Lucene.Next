@@ -10,13 +10,13 @@ public class TestTrie : LuceneTestCase
     public virtual void TestStrategyChoose()
     {
         // bits use 32 bytes while reverse_array use 31 bytes, choose reverse_array
-        AssertSame(ChildSaveStrategy.ReverseArray, ChildSaveStrategyUtils.Choose(0, 255, 226));
+        AssertSame(ChildSaveStrategy.ReverseArray, ChildSaveStrategyExtensions.Choose(0, 255, 226));
         // bits use 32 bytes while array use 31 bytes, choose array
-        AssertSame(ChildSaveStrategy.Array, ChildSaveStrategyUtils.Choose(0, 255, 32));
+        AssertSame(ChildSaveStrategy.Array, ChildSaveStrategyExtensions.Choose(0, 255, 32));
         // array and bits both use 32 position bytes, we choose bits.
-        AssertSame(ChildSaveStrategy.Bits, ChildSaveStrategyUtils.Choose(0, 255, 33));
+        AssertSame(ChildSaveStrategy.Bits, ChildSaveStrategyExtensions.Choose(0, 255, 33));
         // reverse_array and bits both use 32 position bytes, we choose bits.
-        AssertSame(ChildSaveStrategy.Bits, ChildSaveStrategyUtils.Choose(0, 255, 225));
+        AssertSame(ChildSaveStrategy.Bits, ChildSaveStrategyExtensions.Choose(0, 255, 225));
     }
 
     public virtual void TestRandomTerms()

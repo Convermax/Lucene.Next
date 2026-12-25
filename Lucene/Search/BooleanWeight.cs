@@ -375,7 +375,7 @@ internal sealed class BooleanWeight : Weight
             return null;
         }
 
-        if (scoreMode.NeedsScores() == false && minShouldMatch == 0 && scorers[Occur.Must].Count + scorers[Occur.Filter].Count > 0)
+        if (scoreMode.NeedsScores == false && minShouldMatch == 0 && scorers[Occur.Must].Count + scorers[Occur.Filter].Count > 0)
         {
             // Purely optional clauses are useless without scoring.
             scorers[Occur.Should].Clear();

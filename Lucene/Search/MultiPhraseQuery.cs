@@ -211,11 +211,11 @@ public class MultiPhraseQuery : Query
                     TermStates ts = termStates.GetValueOrDefault(term);
                     if (ts == null)
                     {
-                        ts = TermStates.Build(searcher, term, scoreMode.NeedsScores());
+                        ts = TermStates.Build(searcher, term, scoreMode.NeedsScores);
                         termStates.Put(term, ts);
                     }
 
-                    if (scoreMode.NeedsScores() && ts.DocFreq > 0)
+                    if (scoreMode.NeedsScores && ts.DocFreq > 0)
                     {
                         allTermStats.Add(searcher.GetTermStats(term, ts.DocFreq, ts.TotalTermFreq));
                     }

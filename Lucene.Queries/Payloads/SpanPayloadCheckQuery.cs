@@ -86,7 +86,7 @@ public class SpanPayloadCheckQuery : SpanQuery
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         SpanWeight matchWeight = match.CreateWeight(searcher, scoreMode, boost);
-        return new SpanPayloadCheckWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(matchWeight) : null, matchWeight, boost, payloadType);
+        return new SpanPayloadCheckWeight(this, searcher, scoreMode.NeedsScores ? GetTermStates(matchWeight) : null, matchWeight, boost, payloadType);
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)

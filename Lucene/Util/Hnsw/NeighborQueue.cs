@@ -173,7 +173,7 @@ public class NeighborQueue
     }
 }
 
-internal static class OrderUtils
+internal static class OrderExtensions
 {
     public static long Apply(this NeighborQueue.Order order, long v)
     {

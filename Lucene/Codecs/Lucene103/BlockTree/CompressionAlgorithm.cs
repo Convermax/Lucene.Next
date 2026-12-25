@@ -37,10 +37,10 @@ internal enum CompressionAlgorithm
     Lz4 = 0x02
 }
 
-internal static class CompressionAlgorithmStatics
+internal static class CompressionAlgorithmExtensions
 {
     private static CompressionAlgorithm[] byCode = new CompressionAlgorithm[3];
-    static CompressionAlgorithmStatics()
+    static CompressionAlgorithmExtensions()
     {
         foreach (CompressionAlgorithm alg in Enum.GetValues<CompressionAlgorithm>())
         {
@@ -49,7 +49,6 @@ internal static class CompressionAlgorithmStatics
     }
 
     /// <summary>
-    /// /**
     /// Look up a <see cref="CompressionAlgorithm"/> by its <c>CompressionAlgorithm.Code</c>.
     /// </summary>
     public static CompressionAlgorithm ByCode(int code)

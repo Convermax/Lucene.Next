@@ -1927,7 +1927,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     }
 }
 
-public static class OptionsUtils
+public static class OptionsExtensions
 {
     static Dictionary<BaseTermVectorsFormatTestCase.Options, (bool positions, bool offsets, bool payloads)> Map = new Dictionary<BaseTermVectorsFormatTestCase.Options, (bool, bool, bool)>()
         {

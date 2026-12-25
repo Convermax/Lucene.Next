@@ -77,7 +77,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         ScalarEncoding scalarEncoding = qv.ScalarEncoding;
         byte[] scratch = new byte[scalarEncoding.GetDiscreteDimensions(qv.Dimension)];
         byte[] targetQuantized;
-        if (scalarEncoding.IsAsymmetric() == false)
+        if (scalarEncoding.IsAsymmetric == false)
         {
             targetQuantized = scratch;
         }
@@ -92,7 +92,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
             VectorUtil.L2normalize(query);
         }
 
-        var targetCorrectiveTerms = quantizer.ScalarQuantize(query, scratch, scalarEncoding.GetQueryBits(), qv.Centroid);
+        var targetCorrectiveTerms = quantizer.ScalarQuantize(query, scratch, scalarEncoding.QueryBits, qv.Centroid);
         // for asymmetric encodings with 4-bit query, we need to transpose the nibbles for fast
         // scoring comparisons
         if (scalarEncoding == ScalarEncoding.SingleBitQueryNibble || scalarEncoding == ScalarEncoding.DibitQueryNibble)
@@ -140,7 +140,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         private readonly VectorSimilarityFunction similarityFunction;
         internal AsymmetricQuantizedRandomVectorScorerSupplier(QuantizedByteVectorValues queryVectors, QuantizedByteVectorValues targetVectors, VectorSimilarityFunction similarityFunction)
         {
-            if (Asserts.Enabled && !targetVectors.ScalarEncoding.IsAsymmetric())
+            if (Asserts.Enabled && !targetVectors.ScalarEncoding.IsAsymmetric)
                 throw new InvalidOperationException("targetVectors.GetScalarEncoding().IsAsymmetric()");
             this.queryVectors = queryVectors;
             this.targetVectors = targetVectors;
@@ -198,7 +198,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         private readonly VectorSimilarityFunction similarity;
         public ScalarQuantizedVectorScorerSupplier(QuantizedByteVectorValues values, VectorSimilarityFunction similarity)
         {
-            if (Asserts.Enabled && !(values.ScalarEncoding.IsAsymmetric() == false))
+            if (Asserts.Enabled && !(values.ScalarEncoding.IsAsymmetric == false))
                 throw new InvalidOperationException("values.GetScalarEncoding().IsAsymmetric()==false");
             this.targetValues = values.Copy();
             this.values = values;
@@ -286,8 +286,8 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
             ScalarEncoding.DibitQueryNibble => VectorUtil.Int4DibitDotProduct(quantizedQuery, quantizedDoc)
         };
         OptimizedScalarQuantizer.QuantizationResult indexCorrections = targetVectors.GetCorrectiveTerms(targetOrd);
-        float queryScale = ScaleLut[scalarEncoding.GetQueryBits() - 1];
-        float scale = ScaleLut[scalarEncoding.GetBits() - 1];
+        float queryScale = ScaleLut[scalarEncoding.QueryBits - 1];
+        float scale = ScaleLut[scalarEncoding.Bits - 1];
         float x1 = indexCorrections.QuantizedComponentSum;
         float ax = indexCorrections.LowerInterval;
         // Here we must scale according to the bits
