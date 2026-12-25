@@ -690,6 +690,10 @@ sealed partial class Translator
             ["NullPointerException"] = "NullReferenceException", ["EOFException"] = "EndOfStreamException",
             ["AlreadyClosedException"] = "ObjectDisposedException", ["ArithmeticException"] = "OverflowException",
             ["NumberFormatException"] = "FormatException",
+            ["Runnable"] = "Action", ["Callable"] = "Func", ["IntPredicate"] = "Func<int, bool>",
+            ["LongPredicate"] = "Func<long, bool>", ["LongConsumer"] = "Action<long>", ["LongSupplier"] = "Func<long>",
+            ["DoubleToLongFunction"] = "Func<double, long>", ["ClassLoader"] = "Assembly",
+            ["Duration"] = "TimeSpan", ["Enumeration"] = "IEnumerator",
         };
         foreach (string boxed in (string[])["Integer", "Long", "Float", "Double", "Boolean"]) types[boxed + "?"] = types[boxed] + "?";
         return types;
@@ -1366,6 +1370,11 @@ sealed partial class Translator
                 return Put(StaticTypeName(name) + "?", x, i + 1);
             }
 
+            if (n == "<" && t[i + 1].Mark == "gen" && name is "IntFunction" or "UnaryOperator" or "BiPredicate" or "ToLongFunction")
+            {
+                return GenericDelegate(i, x, name);
+            }
+
             if (TypeNames.TryGetValue(name, out string? type) && n != "." && !(i != 0 && t[i - 1].Text == "class")) return Put(type, x, i + 1);
             if (IsStatementWord(name) || IsModifier(name)) return Put(name, x, i + 1);
 
@@ -1528,6 +1537,40 @@ sealed partial class Translator
         }
 
         /// <summary>new PrintStream(stream, flush, encoding)</summary>
+        private int GenericDelegate(int i, Token x, string name)
+        {
+            int close = t.Close(i + 1, "<", ">");
+            List<Token> inner = Inner(i + 2, close);
+            Word("Func", x);
+            Emit(Kind.Operator, "<", mark: "gen");
+            switch (name)
+            {
+                case "IntFunction":
+                    Word("int");
+                    Sign(",");
+                    output.AddRange(inner);
+                    break;
+                case "UnaryOperator":
+                    output.AddRange(inner);
+                    Sign(",");
+                    output.AddRange(inner.Select(tok => new Token(tok.Kind, tok.Text) { Mark = tok.Mark }));
+                    break;
+                case "BiPredicate":
+                    output.AddRange(inner);
+                    Sign(",");
+                    Word("bool");
+                    break;
+                case "ToLongFunction":
+                    output.AddRange(inner);
+                    Sign(",");
+                    Word("long");
+                    break;
+            }
+
+            Emit(Kind.Operator, ">", mark: "gen");
+            return close + 1;
+        }
+
         private int PrintStream(int i, Token x)
         {
             int end = t.Close(i + 1);
@@ -1926,7 +1969,11 @@ sealed partial class Translator
                 return Put("(a, b) => a + b", x, i + 2);
             }
 
-            if (target.Text == "Runnable" && javaMember == "run") return null;
+            if (t.At(i - 1).Text == "Runnable" && javaMember == "run")
+            {
+                output.RemoveAt(output.Count - 1);
+                return Put("WrapperUtils.Create((Action r) => r())", x, i + 2);
+            }
             if (target.Kind == Kind.Name && char.IsUpper(target.Text[0]))
             {
                 CallMatch? mr = translator.Library?.ResolveCall(target.Text, javaMember, 0, translator.hints);
@@ -2699,6 +2746,110 @@ sealed partial class Translator
         return turned;
     }
 
+    private static bool IsDotNetDelegate(string javaName) =>
+        TypeNames.TryGetValue(javaName, out string? mapped)
+        && (mapped == "Action" || mapped.StartsWith("Action<", StringComparison.Ordinal) || mapped == "Func" || mapped.StartsWith("Func<", StringComparison.Ordinal));
+
+    /// <summary>Rewrites Optional, CompletableFuture&lt;Void&gt;, Stream, and (long, TimeUnit) in public and protected member headers.</summary>
+    private void PublicApiTypes(List<Token> t)
+    {
+        for (int i = 0; i < t.Count; i++)
+        {
+            if (t[i].Kind != Kind.Name || t[i].Text is not ("public" or "protected")) continue;
+            if (i > 0 && t[i - 1].Text is not ("{" or "}" or ";" or ")" or "]") && t[i - 1].Kind is not (Kind.DocComment or Kind.LineComment or Kind.BlockComment or Kind.Name)) continue;
+            // Walk modifiers to distinguish type declarations from member headers
+            int scan = i;
+            bool isMember = true;
+            while (scan < t.Count && t[scan].Text is not ("=" or ";" or "{"))
+            {
+                if (t[scan].Text is "class" or "interface" or "enum" or "record")
+                {
+                    isMember = false;
+                    break;
+                }
+
+                if (t[scan].Text == "(") break;
+                scan++;
+            }
+
+            if (!isMember) continue;
+
+            // Find end of member header (stopping at '=', ';', or '{')
+            int end = i;
+            int parenDepth = 0;
+            while (end < t.Count)
+            {
+                string txt = t[end].Text;
+                if (txt == "(") parenDepth++;
+                else if (txt == ")" && parenDepth > 0) parenDepth--;
+                else if (parenDepth == 0 && txt is "=" or ";" or "{") break;
+                end++;
+            }
+
+            // Rewrite inside [i, end) right-to-left so indices stay valid
+            for (int k = end - 1; k >= i; k--)
+            {
+                if (t[k] is { Kind: Kind.Name, Text: "TimeUnit" } && k >= i + 3 && t[k + 1].Kind == Kind.Name)
+                {
+                    int comma = k - 1;
+                    if (comma >= i && t[comma].Text == "final") comma--;
+                    if (comma >= i + 2 && t[comma].Text == "," && t[comma - 1].Kind == Kind.Name && t[comma - 2].Text == "long")
+                    {
+                        Token longTok = t[comma - 2];
+                        t[comma - 2] = new(Kind.Name, "TimeSpan", longTok.First, longTok.Blank) { Mark = "declared" };
+                        int removeLen = (k + 1) - comma + 1;
+                        t.RemoveRange(comma, removeLen);
+                        end -= removeLen;
+                        k = comma - 2;
+                        continue;
+                    }
+                }
+
+                if (k + 1 >= end || t[k + 1] is not { Text: "<", Mark: "gen" }) continue;
+                int close = t.Close(k + 1, "<", ">");
+                if (close >= end) continue;
+                if (t[k].Text == "CompletableFuture" && close == k + 3 && t[k + 2].Text == "Void")
+                {
+                    Token tok = t[k];
+                    t[k] = new(Kind.Name, "Task", tok.First, tok.Blank) { Mark = "declared" };
+                    t.RemoveRange(k + 1, 3);
+                    end -= 3;
+                }
+                else if (t[k].Text == "Stream")
+                {
+                    t[k] = new(Kind.Name, "IEnumerable", t[k].First, t[k].Blank) { Mark = "declared" };
+                }
+                else if (t[k].Text == "Optional")
+                {
+                    List<Token> inner = t.Between(k + 2, close);
+                    int oldLen = close - k + 1;
+                    if (inner.Count == 1 && inner[0].Kind == Kind.Name)
+                    {
+                        string innerJava = inner[0].Text;
+                        string mappedInner = TypeName(innerJava);
+                        bool isValue = Boxed.ContainsKey(innerJava) || innerJava == "Boolean"
+                            || innerJava is "boolean" or "byte" or "short" or "int" or "long" or "float" or "double" or "char"
+                            || IsEnumType(mappedInner);
+                        if (isValue)
+                        {
+                            Token tok = t[k];
+                            t[k] = new(Kind.Name, mappedInner + "?", tok.First, tok.Blank) { Mark = "declared" };
+                            t.RemoveRange(k + 1, oldLen - 1);
+                            end -= oldLen - 1;
+                            continue;
+                        }
+                    }
+
+                    (inner[0].First, inner[0].Blank) = (t[k].First, t[k].Blank);
+                    t.Splice(k, close + 1, inner);
+                    end -= oldLen - inner.Count;
+                }
+            }
+
+            i = end;
+        }
+    }
+
     /// <summary>Takes anonymous classes out: new X(args) { ... } becomes new AnonymousX(captured), the class follows as text.</summary>
     private List<Lifted> Lift(List<Token> t, Types types, HashSet<string> given, string owner)
     {
@@ -2729,7 +2880,8 @@ sealed partial class Translator
             }
 
             foreach (Token y in reached) y.Text = up + "." + y.Text;
-            string stem = "Anonymous" + parent.TakeWhile(y => y.Text != "<").Last().Text.Split('.')[^1];
+            string parentLeaf = parent.TakeWhile(y => y.Text != "<").Last().Text.Split('.')[^1];
+            string stem = "Anonymous" + parentLeaf;
             string name = Enumerable.Range(1, 999).Select(j => stem + j).Prepend(stem).First(n => !taken.Contains(n));
             taken.Add(name);
             bool needsOuter = reached.Count > 0 || whole;
@@ -2743,7 +2895,14 @@ sealed partial class Translator
                 call.Add(TokenList.Name(n));
             }
 
-            t.Splice(i, z + 1, [.. call, TokenList.Operator(")")]);
+            call.Add(TokenList.Operator(")"));
+            if (IsDotNetDelegate(parentLeaf) && delegates.TryGetValue(parentLeaf, out string? delegateMethod))
+            {
+                call.Add(TokenList.Operator("."));
+                call.Add(TokenList.Name(Capitalized(delegateMethod)));
+            }
+
+            t.Splice(i, z + 1, call);
         }
 
         return lifted;
@@ -2793,10 +2952,12 @@ sealed partial class Translator
             if (depth == 0 && x.Kind == Kind.Name) last = x.Text;
         }
 
-        Body kind = IsKnownInterface(last) ? Body.SealedPlain : Body.Sealed;
+        bool isDelegate = IsDotNetDelegate(last) && delegates.ContainsKey(last);
+        Body kind = isDelegate || IsKnownInterface(last) ? Body.SealedPlain : Body.Sealed;
         List<string> inner = TranslateTokens(body, types, true, level + 1, kind, [.. captured.Select(c => c.Name)], TypeName(last));
         string pad = new(' ', 4 * level);
-        return ["", $"{pad}private sealed class {name}({parameters}) : {super}{call}", pad + "{", .. inner, pad + "}"];
+        string header = isDelegate ? $"{pad}private sealed class {name}({parameters})" : $"{pad}private sealed class {name}({parameters}) : {super}{call}";
+        return ["", header, pad + "{", .. inner, pad + "}"];
     }
 
     private string Render(string javaType)
@@ -3297,6 +3458,7 @@ sealed partial class Translator
         Types visible = types;
         foreach (var (name, declared) in Declarations.Of(t)) visible = visible.SetItem(name, declared);
         Delegates(t, visible);
+        PublicApiTypes(t);
         return Finish(string.Join('\n', TranslateTokens(t, types, inside, level, Body.Class, [], "Outer")) + "\n");
     }
 
@@ -3320,6 +3482,6 @@ sealed partial class Translator
         text = Regex.Replace(text, @"\n\s*\{\n\s+(get;)\n\s+\}", " { $1 }");
         text = Regex.Replace(text, @"\n\s*\{\n\s+(get;)\n\s+((?:(?:public|internal|protected|private) )?set;)\n\s+\}", " { $1 $2 }");
         return text.Replace(".Stream().MapToInt(int.IntValue).ToArray()", ".ToArray()")
-            .Replace("Runnable::run", "WrapperUtils.Create((Runnable r) => r())");
+            .Replace("Runnable::run", "WrapperUtils.Create((Action r) => r())");
     }
 }
