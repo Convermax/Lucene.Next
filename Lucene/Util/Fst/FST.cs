@@ -229,7 +229,15 @@ public partial class FST
 
         public int Label => label;
 
-        public T Output => output;
+        /// <summary>
+        /// The output of this arc. Unlike in Java it can be set, for a walk of one's own that adds up
+        /// the outputs on its way.
+        /// </summary>
+        public T Output
+        {
+            get => output;
+            set => output = value;
+        }
 
         /// <summary>
         /// Ord/address to target node.

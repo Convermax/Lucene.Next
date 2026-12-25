@@ -157,6 +157,7 @@ Known to do less, and accepted:
 - `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six.
 - What is `final` in Java is not `sealed` here, so `TokenStream` does not check that token streams are final, and `TestAssertions` leaves that part out.
 - `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
+- `ByteSlicePool` and `ByteSliceReader` are public, and `FST.Arc.Output` can be set, for programs that write an index of their own or walk over an FST themselves.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 
 Not done yet: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.

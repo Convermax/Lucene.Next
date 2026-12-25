@@ -17,7 +17,7 @@ namespace Lucene.Index;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-internal sealed class ByteSlicePool
+public sealed class ByteSlicePool
 {
     /// <summary>
     /// The underlying structure consists of fixed-size blocks. We overlay variable-length slices on
