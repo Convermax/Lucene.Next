@@ -407,16 +407,6 @@ public class JUnitAssert
         Assert.Fail(reason);
     }
 
-    public static bool RandomBoolean()
-    {
-        return new Random().Next(0, 2) == 0;
-    }
-
-    public static bool Frequently()
-    {
-        return new Random().Next(0, 10) != 0;
-    }
-
     public static void AssertArrayEquals(string? descrption, Array fields1, Array fields2)
     {
         WithMessage(descrption, () => Assert.Equal(fields1, fields2));

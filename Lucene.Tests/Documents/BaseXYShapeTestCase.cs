@@ -223,7 +223,7 @@ public static class BaseXYShapeTestCaseShapeTypeUtils
                     }
                 }
             case BaseXYShapeTestCase.ShapeType.Mixed:
-                return RandomPicks.RandomFrom(new Random(), subList).NextShape();
+                return RandomPicks.RandomFrom(LuceneTestCase.Random(), subList).NextShape();
             default:
                 throw new NotImplementedException();
         }

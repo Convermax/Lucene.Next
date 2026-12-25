@@ -340,6 +340,18 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return (Volatile.Read(ref testFrameworkInfra) ?? GetDefaultTestFrameworkInfra()).ThreadRandom();
     }
 
+    // from Java's RandomizedTest
+    public static bool RandomBoolean()
+    {
+        return Random().NextBoolean();
+    }
+
+    // from Java's RandomizedTest
+    public static bool Frequently()
+    {
+        return Random().NextInt(10) != 0;
+    }
+
     /// <summary>
     /// Gets a resource from the test's classpath as {@link InputStream}.
     /// </summary>

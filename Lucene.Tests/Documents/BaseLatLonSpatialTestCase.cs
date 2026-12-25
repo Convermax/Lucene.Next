@@ -171,7 +171,6 @@ public static class BaseLatLonSpatialTestCaseShapeTypeUtils
         BaseLatLonSpatialTestCase.ShapeType.Line,
         BaseLatLonSpatialTestCase.ShapeType.Polygon
     };
-    //TODO: this instance of new Random() should be from parent class, but its go from nowhere
     public static object NextShape(this BaseLatLonSpatialTestCase.ShapeType type)
     {
         switch (type)
@@ -186,7 +185,7 @@ public static class BaseLatLonSpatialTestCaseShapeTypeUtils
                     Polygon p = GeoTestUtil.NextPolygon();
                     try
                     {
-                        Tessellator.Tessellate(p, new Random().NextBoolean());
+                        Tessellator.Tessellate(p, LuceneTestCase.Random().NextBoolean());
                         return p;
                     }
                     catch (ArgumentException)
@@ -195,7 +194,7 @@ public static class BaseLatLonSpatialTestCaseShapeTypeUtils
                     }
                 }
             case BaseLatLonSpatialTestCase.ShapeType.Mixed:
-                return RandomPicks.RandomFrom(new Random(), subList).NextShape();
+                return RandomPicks.RandomFrom(LuceneTestCase.Random(), subList).NextShape();
             default:
                 throw new NotImplementedException();
         }
