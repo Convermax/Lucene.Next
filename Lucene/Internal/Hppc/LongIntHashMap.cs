@@ -434,7 +434,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0L); /*  */
+        Arrays.Fill(keys, 0L);
     }
 
     public virtual void Release()
@@ -754,7 +754,6 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     {
         try
         {
-            /*  */
             LongIntHashMap cloned = (LongIntHashMap)base.MemberwiseClone();
             cloned.keys = (long[])keys.Clone();
             cloned.values = (int[])values.Clone();

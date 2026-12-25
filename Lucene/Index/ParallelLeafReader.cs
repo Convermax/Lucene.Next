@@ -181,12 +181,6 @@ public class ParallelLeafReader : LeafReader
     {
         StringBuilder buffer = new StringBuilder("ParallelLeafReader(");
         buffer.AppendJoin(", ", completeReaderSet);
-        //for (IEnumerator<LeafReader> iter = completeReaderSet.GetEnumerator(); iter.HasNext();)
-        //{
-        //    buffer.Append(iter.Next());
-        //    if (iter.HasNext())
-        //        buffer.Append(", ");
-        //}
 
         return buffer.Append(')').ToString();
     }

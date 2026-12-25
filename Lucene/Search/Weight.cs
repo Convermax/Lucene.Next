@@ -31,7 +31,7 @@ namespace Lucene.Search;
 /// </list>
 /// </summary>
 /// <remarks>Since: 2.9</remarks>
-public abstract class Weight /*: SegmentCacheable*/
+public abstract class Weight
 {
     protected internal readonly Query parentQuery;
     /// <summary>

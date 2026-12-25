@@ -425,7 +425,6 @@ public class MMapDirectory : FSDirectory
         }
 
         IOException newIoe = new IOException(String.Format(Locale.English, "{0}: {1} [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of {2} bytes. {3}More information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
-        //newIoe.SetStackTrace(ioe.StackTrace);
         return newIoe;
     }
 

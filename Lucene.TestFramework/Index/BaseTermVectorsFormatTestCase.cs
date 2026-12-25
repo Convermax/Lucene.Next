@@ -18,27 +18,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public enum Options
     {
-        // NONE(false, false, false)
         None,
-        // POSITIONS(true, false, false)
         Positions,
-        // OFFSETS(false, true, false)
         Offsets,
-        // PositionsAndOffsets(true, true, false)
         PositionsAndOffsets,
-        // PositionsAndPayloads(true, false, true)
         PositionsAndPayloads,
-        // PositionsAndOffsetsAndPayloads(true, true, true)
         PositionsAndOffsetsAndPayloads
-        // --------------------
-        // TODO enum body members
-        // final boolean positions, offsets, payloads;
-        // private Options(boolean positions, boolean offsets, boolean payloads) {
-        //     this.positions = positions;
-        //     this.offsets = offsets;
-        //     this.payloads = payloads;
-        // }
-        // --------------------
     }
 
     protected virtual HashSet<Options> ValidOptions()

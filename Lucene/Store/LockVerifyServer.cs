@@ -160,17 +160,4 @@ public class LockVerifyServer
             this.lockedID = lockedID;
         }
     }
-
-    //public static void DoMain(string[] args)
-    //{
-    //    if (args.Length != 2)
-    //    {
-    //        JavaSystem.Out.Println("Usage: java lucene.store.LockVerifyServer bindToIp clients\n");
-    //        System.Exit(1);
-    //    }
-
-    //    Run(args[0], int.Parse(args[1]), ((addr) =>
-    //    {
-    //    }));
-    //}
 }

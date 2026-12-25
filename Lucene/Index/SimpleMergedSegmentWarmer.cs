@@ -5,7 +5,7 @@ namespace Lucene.Index;
 /// <summary>
 /// A very simple merged segment warmer that just ensures data structures are initialized.
 /// </summary>
-public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderWarmer*/
+public class SimpleMergedSegmentWarmer
 {
     private readonly InfoStream infoStream;
     /// <summary>

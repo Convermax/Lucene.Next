@@ -383,7 +383,6 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
     {
         try
         {
-            /*  */
             CharHashSet cloned = (CharHashSet)base.MemberwiseClone();
             cloned.keys = (char[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -462,7 +461,6 @@ public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
 
     // Create a set from a variable number of arguments or an array of <code>char</code>. The elements
     // are copied from the argument to the internal buffer.
-    /*  */
     /// <summary>
     /// Create a set from a variable number of arguments or an array of <c>char</c>. The elements
     /// are copied from the argument to the internal buffer.

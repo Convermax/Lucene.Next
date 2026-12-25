@@ -940,8 +940,6 @@ public class IndexSearcher
         return weight;
     }
 
-    // Returns this searcher's top-level {@link IndexReaderContext}.
-    // <remarks>@seeIndexReader#getContext()</remarks>
     /* sugar for #getReader().TopReaderContext */
     /// <summary>
     /// Returns this searcher's top-level <see cref="IndexReaderContext"/>.

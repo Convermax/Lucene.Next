@@ -133,32 +133,6 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     /// </summary>
     public enum ScoreFunction
     {
-        // Computes the sum of max similarity between query and document vectors
-        // /**
-        //  * Computes the sum of max similarity between query and document vectors
-        //  */
-        // SumMaxSim {
-        //
-        //     @Override
-        //     public float compare(float[][] queryVector, float[][] docVector, VectorSimilarityFunction vectorSimilarityFunction) {
-        //         if (docVector.length == 0) {
-        //             return float.MinValue;
-        //         }
-        //         float result = 0f;
-        //         for (float[] q : queryVector) {
-        //             float maxSim = float.MinValue;
-        //             for (float[] d : docVector) {
-        //                 if (q.length != d.length) {
-        //                     throw new IllegalArgumentException("Provided multi-vectors are incompatible. " + "Their composing token vectors should have the same dimension, got " + q.length + " != " + d.length);
-        //                 }
-        //                 maxSim = Float.max(maxSim, vectorSimilarityFunction.compare(q, d));
-        //             }
-        //             result += maxSim;
-        //         }
-        //         return result;
-        //     }
-        // }
-        //
         /// <summary>
         /// Computes the sum of max similarity between query and document vectors
         /// </summary>

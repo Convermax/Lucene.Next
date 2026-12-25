@@ -4271,40 +4271,6 @@ public sealed class CheckIndex : IDisposable
         return assertsOn;
     }
 
-    // Command-line interface to check and exorcise corrupt segments from an index.
-    //
-    // <p>Run it like this:
-    //
-    // <pre>
-    // java -ea:lucene... lucene.index.CheckIndex pathToIndex [-exorcise] [-verbose] [-segment X] [-segment Y]
-    // </pre>
-    //
-    // <ul>
-    //   <li><code>-exorcise</code>: actually write a new segments_N file, removing any problematic
-    //       segments. *LOSES DATA*
-    //   <li><code>-segment X</code>: only check the specified segment(s). This can be specified
-    //       multiple times, to check more than one segment: <code>-segment _2 * -segment _a</code>.
-    //       You can't use this with the -exorcise option.
-    // </ul>
-    //
-    // <p><b>WARNING</b>: <code>-exorcise</code> should only be used on an emergency basis as it will
-    // cause documents (perhaps many) to be permanently removed from the index. Always make a backup
-    // copy of your index before running this! Do not run this tool on an index that is actively being
-    // written to. You have been warned!
-    //
-    // <p>Run without -exorcise, this tool will open the index, report version information and report
-    // any exceptions it hits and what action it would take if -exorcise were specified. With
-    // -exorcise, this tool will remove any segments that have issues and write a new segments_N file.
-    // This means all documents contained in the affected segments will be removed.
-    //
-    // <p>This tool exits with exit code 1 if the index cannot be opened or has any corruption, else
-    // 0.
-    //public static void Main(string[] args)
-    //{
-    //    int exitCode = DoMain(args);
-    //    JavaSystem.Exit(exitCode);
-    //}
-
     /// <summary>
     /// Run-time configuration options for CheckIndex commands.
     /// </summary>
@@ -4551,55 +4517,6 @@ public sealed class CheckIndex : IDisposable
         }
     }
 }
-
-// actual main: returns exit code instead of terminating JVM (for easy testing)
-//[SuppressForbidden(reason: "System.out required: command line tool")]
-//private static int Main(string[] args)
-//{
-//    Options opts;
-//    try
-//    {
-//        opts = ParseOptions(args);
-//    }
-//    catch (ArgumentException e)
-//    {
-//        JavaSystem.Out.Println(e.GetMessage());
-//        return 1;
-//    }
-
-//    if (AssertsOn() == false)
-//    {
-//        JavaSystem.Out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
-//    }
-
-//    JavaSystem.Out.Println("\nOpening index @ " + opts.indexPath + "\n");
-//    Lucene.Store.Directory directory;
-//    System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
-//    try
-//    {
-//        if (opts.dirImpl == null)
-//        {
-//            directory = FSDirectory.Open(path);
-//        }
-//        else
-//        {
-//            directory = CommandLineUtil.NewFSDirectory(opts.dirImpl, path);
-//        }
-//    }
-//    catch (Exception t)
-//    {
-//        JavaSystem.Out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
-//        t.PrintStackTrace(JavaSystem.Out);
-//        return 1;
-//    }
-
-//    using (Lucene.Store.Directory dir = directory)
-//    using (CheckIndex checker = new CheckIndex(dir))
-//    {
-//        opts.@out = JavaSystem.Out;
-//        return checker.DoCheck(opts);
-//    }
-//}
 
 /// <summary>
 /// Class with static variables with information about CheckIndex's -level parameter.

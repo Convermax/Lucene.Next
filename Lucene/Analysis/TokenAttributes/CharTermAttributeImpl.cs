@@ -117,15 +117,6 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         if (len > 4)
         {
             // only use instanceof check series for longer CSQs, else simply iterate
-            /*if (csq is string)
-            {
-                ((string)(csq)).GetChars(start, end, termBuffer, termLength);
-            }
-            else if (csq is StringBuilder)
-            {
-                ((StringBuilder)(csq)).GetChars(start, end, termBuffer, termLength);
-            }
-            else*/
             if (csq is ICharTermAttribute)
             {
                 Array.Copy(((ICharTermAttribute)csq).Buffer, start, termBuffer, termLength, len);
@@ -134,10 +125,6 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
             {
                 ((CharBuffer)csq).Span.Slice(start, len).CopyTo(termBuffer.AsSpan(termLength));
             }
-            /*else if (csq is StringBuffer)
-            {
-                ((StringBuffer)(csq)).GetChars(start, end, termBuffer, termLength);
-            }*/
             else
             {
                 while (start < end)

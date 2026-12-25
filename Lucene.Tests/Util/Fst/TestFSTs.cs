@@ -1,4 +1,3 @@
-//using Lucene.Tests.Util.Fst.FSTTester<Long>;
 using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
@@ -9,9 +8,6 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Fst;
 using Lucene.Util.Automaton;
-//using Lucene.Util.Fst.BytesRefFSTEnum;
-//using Lucene.Util.Fst.FST;
-//using Lucene.Util.Fst.PairOutputs;
 using static Lucene.Util.Fst.Util;
 using System.Text;
 

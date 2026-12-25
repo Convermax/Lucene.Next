@@ -405,7 +405,6 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
     {
         try
         {
-            /*  */
             IntHashSet cloned = (IntHashSet)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -484,7 +483,6 @@ public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
 
     // Create a set from a variable number of arguments or an array of <code>int</code>. The elements
     // are copied from the argument to the internal buffer.
-    /*  */
     /// <summary>
     /// Create a set from a variable number of arguments or an array of <c>int</c>. The elements
     /// are copied from the argument to the internal buffer.

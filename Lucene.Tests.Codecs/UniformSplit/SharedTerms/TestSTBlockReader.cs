@@ -38,7 +38,7 @@ public class TestSTBlockReader : LuceneTestCase
         supplier = new AnonymousBrowserSupplier(indexDictionary).Get;
     }
 
-    private sealed class AnonymousBrowserSupplier /*: IndexDictionary.BrowserSupplier*/
+    private sealed class AnonymousBrowserSupplier
     {
         public IIndexDictionary.IBrowserInterface Get()
         {

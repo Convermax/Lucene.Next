@@ -170,7 +170,6 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(0, @in.Slice((int)dst.Count, 0).Length);
     }
 
-    //[Timeout(millis: 5000)]
     public void TestEofOnArrayReadPastBufferSize()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();

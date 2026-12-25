@@ -88,7 +88,6 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             numFields = 0;
             for (IEnumerator<string> it = vectors.GetEnumerator(); it.MoveNext();)
             {
-                //it.Next();
                 numFields++;
             }
         }

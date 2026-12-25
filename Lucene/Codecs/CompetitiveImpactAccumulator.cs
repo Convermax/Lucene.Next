@@ -158,7 +158,6 @@ public sealed class CompetitiveImpactAccumulator
             if (LongUtils.CompareUnsigned(entry.Norm, newEntry.Norm) >= 0)
             {
                 // less competitive
-                //it.Remove();
                 toRemove.Add(entry);
             }
             else

@@ -30,9 +30,6 @@ public abstract class AttributeFactory
         }
     }
 
-    //private static readonly MethodHandles.Lookup lookup = MethodHandles.PublicLookup();
-    //private static readonly MethodType NO_ARG_CTOR = MethodType.GetMethodType(typeof(void));
-    //private static readonly MethodType NO_ARG_RETURNING_ATTRIBUTEIMPL = MethodType.GetMethodType(typeof(AttributeImpl));
     /// <summary>
     /// This is the default factory that creates <see cref="AttributeImpl"/>s using the class name of the
     /// supplied <see cref="IAttribute"/> interface class by taking the <c>I</c> off its name.

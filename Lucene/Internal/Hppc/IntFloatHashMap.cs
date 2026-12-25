@@ -434,7 +434,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, IAcc
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0); /*  */
+        Arrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -754,7 +754,6 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, IAcc
     {
         try
         {
-            /*  */
             IntFloatHashMap cloned = (IntFloatHashMap)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (float[])values.Clone();

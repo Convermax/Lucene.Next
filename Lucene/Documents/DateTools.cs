@@ -166,66 +166,34 @@ public class DateTools
     /// </summary>
     public enum Resolution
     {
-        // /**
-        //  * Limit a date's resolution to year granularity.
-        //  */
-        // YEAR(4)
         /// <summary>
         /// Limit a date's resolution to year granularity.
         /// </summary>
         Year = 4,
-        // /**
-        //  * Limit a date's resolution to month granularity.
-        //  */
-        // MONTH(6)
         /// <summary>
         /// Limit a date's resolution to month granularity.
         /// </summary>
         Month = 6,
-        // /**
-        //  * Limit a date's resolution to day granularity.
-        //  */
-        // DAY(8)
         /// <summary>
         /// Limit a date's resolution to day granularity.
         /// </summary>
         Day = 8,
-        // /**
-        //  * Limit a date's resolution to hour granularity.
-        //  */
-        // HOUR(10)
         /// <summary>
         /// Limit a date's resolution to hour granularity.
         /// </summary>
         Hour = 10,
-        // /**
-        //  * Limit a date's resolution to minute granularity.
-        //  */
-        // MINUTE(12)
         /// <summary>
         /// Limit a date's resolution to minute granularity.
         /// </summary>
         Minute = 12,
-        // /**
-        //  * Limit a date's resolution to second granularity.
-        //  */
-        // SECOND(14)
         /// <summary>
         /// Limit a date's resolution to second granularity.
         /// </summary>
         Second = 14,
-        // /**
-        //  * Limit a date's resolution to millisecond granularity.
-        //  */
-        // MILLISECOND(17)
         /// <summary>
         /// Limit a date's resolution to millisecond granularity.
         /// </summary>
         Millisecond = 17
-        // public String toString() {
-        //     return super.toString().toLowerCase(Locale.ROOT);
-        // }
-        // --------------------
     }
 }
 

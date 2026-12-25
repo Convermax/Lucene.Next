@@ -4,7 +4,7 @@ namespace Lucene.Index;
 /// An implementation of <see cref="QueryTimeout"/> that can be used by the <see cref="ExitableDirectoryReader"/>
 /// class to time out and exit out when a query takes a long time to rewrite.
 /// </summary>
-public class QueryTimeoutImpl /*: QueryTimeout*/
+public class QueryTimeoutImpl
 {
     /// <summary>
     /// The local variable to store the time beyond which, the processing should exit.

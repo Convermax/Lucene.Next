@@ -8,32 +8,8 @@ namespace Lucene.Codecs.Lucene103.BlockTree;
 /// </summary>
 internal enum CompressionAlgorithm
 {
-    // NoCompression(0x00) {
-    //
-    //     @Override
-    //     void read(DataInput in, byte[] out, int len) throws IOException {
-    //         in.readBytes(out, 0, len);
-    //     }
-    // }
-    //
     NoCompression = 0x00,
-    // LowercaseAscii(0x01) {
-    //
-    //     @Override
-    //     void read(DataInput in, byte[] out, int len) throws IOException {
-    //         LowercaseAsciiCompression.decompress(in, out, len);
-    //     }
-    // }
-    //
     LowercaseAscii = 0x01,
-    // LZ4(0x02) {
-    //
-    //     @Override
-    //     void read(DataInput in, byte[] out, int len) throws IOException {
-    //         lucene.util.compress.LZ4.decompress(in, len, out, 0);
-    //     }
-    // }
-    //
     Lz4 = 0x02
 }
 

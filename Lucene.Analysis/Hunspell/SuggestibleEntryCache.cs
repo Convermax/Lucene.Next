@@ -32,7 +32,7 @@ public class SuggestibleEntryCache
         return new SuggestibleEntryCache(consumer.builders, consumer.maxLength);
     }
 
-    private sealed class AnonymousAction /*: Action<FlyweightEntry>*/
+    private sealed class AnonymousAction
     {
         internal readonly IntObjectHashMap<SectionBuilder> builders = new IntObjectHashMap<SectionBuilder>();
         internal int maxLength;

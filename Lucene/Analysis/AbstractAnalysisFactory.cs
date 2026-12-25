@@ -349,7 +349,6 @@ public abstract class AbstractAnalysisFactory
             {
                 var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
-                //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
                 using (StreamReader reader = new StreamReader(loader.OpenResource(file.Trim()), decoder))
                 {
                     WordlistLoader.GetSnowballWordSet(reader, words);

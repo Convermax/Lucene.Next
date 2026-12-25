@@ -342,7 +342,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         }
     }
 
-    internal class IndicesOpenTask /*: Callable<JavaVoid>*/
+    internal class IndicesOpenTask
     {
         internal readonly IList<string> names;
         internal readonly Directory dir;

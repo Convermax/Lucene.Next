@@ -1362,7 +1362,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// <summary>
     /// Must be thread-safe: per-segment kNN searches may call it concurrently.
     /// </summary>
-    private class CountingQueryTimeout/* : QueryTimeout*/
+    private class CountingQueryTimeout
     {
         private readonly AtomicInt32 remaining;
         public CountingQueryTimeout(int count)

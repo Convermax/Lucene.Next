@@ -135,7 +135,7 @@ public class NGramFragmentChecker : IFragmentChecker
         }
     }
 
-    private sealed class AnonymousAction /*: Action*/
+    private sealed class AnonymousAction
     {
         internal DictEntry lastEntry = null;
         internal WordCase? lastEntryCase = null;

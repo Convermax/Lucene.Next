@@ -9,7 +9,6 @@ namespace Lucene.Documents;
 
 public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLonSpatialTestCase.ShapeType>
 {
-    //protected abstract override ShapeType GetShapeType();
     protected override object NextShape()
     {
         return GetShapeType().NextShape();

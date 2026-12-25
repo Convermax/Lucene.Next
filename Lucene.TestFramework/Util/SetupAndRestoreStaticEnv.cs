@@ -198,7 +198,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
         savedTimeZone = TimeZoneInfo.Local;
         TimeZoneInfo randomTimeZone = RandomTimeZone(random);
         timeZone = testTimeZone.Equals("random", StringComparison.Ordinal) ? randomTimeZone : TimeZoneInfo.FindSystemTimeZoneById(testTimeZone);
-        //TimeZone.SetDefault(timeZone);
+        // .NET cannot change the time zone of a process
         similarity = new AssertingSimilarity(new RandomSimilarity(random));
         // Check codec restrictions once at class level.
         try

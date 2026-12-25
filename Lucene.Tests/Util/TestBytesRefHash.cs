@@ -309,7 +309,6 @@ public class TestBytesRefHash : LuceneTestCase
             {
                 string str = TestUtil.RandomRealisticUnicodeString(Random(), 1, 1000);
                 hash.Add(NewBytesRef(str));
-                //AssertTrue(strings.Add(str));
                 strings.Add(str);
             }
 

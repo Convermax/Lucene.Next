@@ -598,7 +598,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertSameLanguage(expected, actual);
     }
 
-    private sealed class AnonymousAutomatonProvider/* : AutomatonProvider*/
+    private sealed class AnonymousAutomatonProvider
     {
         public Automaton GetAutomaton(string name)
         {
@@ -631,7 +631,7 @@ public class TestRegExpParsing : LuceneTestCase
         });
     }
 
-    private sealed class AnonymousAutomatonProvider1/* : AutomatonProvider*/
+    private sealed class AnonymousAutomatonProvider1
     {
         public Automaton GetAutomaton(string name)
         {

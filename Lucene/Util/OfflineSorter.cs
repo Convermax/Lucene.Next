@@ -666,7 +666,7 @@ public class OfflineSorter
     /// Sorts one in-memory partition, writes it to disk, and returns the resulting file-based
     /// partition.
     /// </summary>
-    private class SortPartitionTask/* : Callable<Partition>*/
+    private class SortPartitionTask
     {
         private readonly Directory dir;
         private readonly Partition part;
@@ -735,7 +735,7 @@ public class OfflineSorter
     /// <summary>
     /// Merges multiple file-based partitions to a single on-disk partition.
     /// </summary>
-    private class MergePartitionsTask/* : Callable<Partition>*/
+    private class MergePartitionsTask
     {
         private readonly Directory dir;
         private readonly IList<IFuture<Partition>> segmentsToMerge;

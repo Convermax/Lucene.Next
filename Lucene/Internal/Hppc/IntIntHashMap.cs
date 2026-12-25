@@ -435,7 +435,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0); /*  */
+        Arrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -750,7 +750,6 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     {
         try
         {
-            /*  */
             IntIntHashMap cloned = (IntIntHashMap)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (int[])values.Clone();

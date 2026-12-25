@@ -16,7 +16,6 @@ internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
         if (Constants.HasFastScalarFma)
         {
             return MathF.FusedMultiplyAdd(a, b, c);
-            //return Math.Fma(a, b, c);
         }
         else
         {

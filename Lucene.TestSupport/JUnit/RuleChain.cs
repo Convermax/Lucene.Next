@@ -31,7 +31,6 @@ public class RuleChain : TestRule
 
     public RuleChain Around(TestRule rule)
     {
-        //var stackTrace = new StackTrace().GetFrames().TakeWhile(t=> t.GetMethod() is MethodInfo mi ? !mi.DeclaringType.FullName.Contains("Xunit"): true).Last().t.GetMethod().DeclaringType;
         rule.Apply(new Statement(), new Description()).Evaluate();
         chain.Enqueue(rule);
         return this;

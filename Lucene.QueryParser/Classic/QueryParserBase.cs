@@ -381,7 +381,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     protected virtual Query GetRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
         string df = locale.DateTimeFormat.ShortDatePattern;
-        //df.SetLenient(true);
+        // Java reads dates leniently here, 2/30 is 3/1
         DateTools.Resolution? resolution = GetDateResolution(field);
         try
         {

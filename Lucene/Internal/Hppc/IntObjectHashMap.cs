@@ -398,7 +398,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0); /*  */
+        Arrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -716,7 +716,6 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     {
         try
         {
-            /*  */
             IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (VType[])values.Clone();

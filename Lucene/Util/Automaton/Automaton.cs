@@ -427,9 +427,6 @@ public class Automaton : IAccountable, ITransitionAccessor
                 transitions[jStart + 1], transitions[iStart + 1],
                 transitions[jStart + 2], transitions[iStart + 2]
             );
-            //SwapOne(iStart, jStart);
-            //SwapOne(iStart + 1, jStart + 1);
-            //SwapOne(iStart + 2, jStart + 2);
         }
 
         protected override int Compare(int i, int j)
@@ -516,9 +513,6 @@ public class Automaton : IAccountable, ITransitionAccessor
                 transitions[jStart + 1], transitions[iStart + 1],
                 transitions[jStart + 2], transitions[iStart + 2]
             );
-            //SwapOne(iStart, jStart);
-            //SwapOne(iStart + 1, jStart + 1);
-            //SwapOne(iStart + 2, jStart + 2);
         }
 
         protected override int Compare(int i, int j)
@@ -1005,9 +999,7 @@ public class Automaton : IAccountable, ITransitionAccessor
 
             protected override void Swap(int i, int j)
             {
-                //int iStart = 4 * i;
                 int iStart = i << 2;
-                //int jStart = 4 * j;
                 int jStart = j << 2;
                 (
                     transitions[iStart], transitions[jStart],
@@ -1021,17 +1013,11 @@ public class Automaton : IAccountable, ITransitionAccessor
                     transitions[jStart + 2], transitions[iStart + 2],
                     transitions[jStart + 3], transitions[iStart + 3]
                 );
-                //SwapOne(iStart, jStart);
-                //SwapOne(iStart + 1, jStart + 1);
-                //SwapOne(iStart + 2, jStart + 2);
-                //SwapOne(iStart + 3, jStart + 3);
             }
 
             protected override int Compare(int i, int j)
             {
-                //int iStart = 4 * i;
                 int iStart = i << 2;
-                //int jStart = 4 * j;
                 int jStart = j << 2;
                 // First src:
                 int iSrc = transitions[iStart];

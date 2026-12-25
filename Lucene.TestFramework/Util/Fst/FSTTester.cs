@@ -328,7 +328,6 @@ public class FSTTester<T> : JUnitAssert
         if (LuceneTestCase.Verbose && pairs.Count <= 20 && fst != null)
         {
             JavaSystem.Out.Println("Printing FST as dot file to stdout:");
-            //Writer w = new System.IO.StreamWriter(JavaSystem.Out, Encoding.Default);
             TextWriter w = JavaSystem.Out;
 
             Lucene.Util.Fst.Util.ToDot(fst, w, false, false);

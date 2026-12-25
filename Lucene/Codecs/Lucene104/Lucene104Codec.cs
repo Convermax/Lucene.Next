@@ -24,29 +24,14 @@ public class Lucene104Codec : Codec
     /// </summary>
     public enum Mode
     {
-        // /**
-        //  * Trade compression ratio for retrieval speed.
-        //  */
-        // BestSpeed(Lucene90StoredFieldsFormat.Mode.BestSpeed)
         /// <summary>
         /// Trade compression ratio for retrieval speed.
         /// </summary>
         BestSpeed,
-        // /**
-        //  * Trade retrieval speed for compression ratio.
-        //  */
-        // BestCompression(Lucene90StoredFieldsFormat.Mode.BestCompression)
         /// <summary>
         /// Trade retrieval speed for compression ratio.
         /// </summary>
         BestCompression
-        // --------------------
-        // TODO enum body members
-        // private final Lucene90StoredFieldsFormat.Mode storedMode;
-        // private Mode(Lucene90StoredFieldsFormat.Mode storedMode) {
-        //     this.storedMode = Objects.requireNonNull(storedMode);
-        // }
-        // --------------------
     }
 
     private readonly TermVectorsFormat vectorsFormat = new Lucene90TermVectorsFormat();

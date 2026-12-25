@@ -3,7 +3,7 @@ namespace Lucene.QueryParsers.Surround.Parser;
 /// <summary>
 /// Describes the input token stream.
 /// </summary>
-public class Token /*: java.io.Serializable*/
+public class Token
 {
     /// <summary>
     /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>

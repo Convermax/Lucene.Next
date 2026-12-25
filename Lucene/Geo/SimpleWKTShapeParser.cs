@@ -486,23 +486,13 @@ public class SimpleWKTShapeParser
     /// </summary>
     public enum ShapeType
     {
-        // POINT("point")
         Point,
-        // MULTIPOINT("multipoint")
         Multipoint,
-        // LINESTRING("linestring")
         Linestring,
-        // MULTILINESTRING("multilinestring")
         Multilinestring,
-        // POLYGON("polygon")
         Polygon,
-        // MULTIPOLYGON("multipolygon")
         Multipolygon,
-        // GEOMETRYCOLLECTION("geometrycollection")
         Geometrycollection,
-        // not part of the actual WKB spec
-        // // not part of the actual WKB spec
-        // ENVELOPE("envelope")
         Envelope
     }
 }

@@ -30,7 +30,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier
     {
         private Random r;
 
@@ -56,7 +56,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier1/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier1
     {
         private Random r;
 
@@ -81,7 +81,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier2/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier2
     {
         private Random r;
 
@@ -107,7 +107,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier3/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier3
     {
         private Random r;
 
@@ -132,7 +132,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier4/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier4
     {
         private Random r;
 
@@ -158,7 +158,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier5/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier5
     {
         private Random r;
 
@@ -183,7 +183,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier6/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier6
     {
         private Random r;
 
@@ -218,7 +218,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier7/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier7
     {
         private Random r;
 
@@ -252,7 +252,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier8/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier8
     {
         private Random r;
 
@@ -278,7 +278,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier9/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier9
     {
         private Random r;
 
@@ -303,7 +303,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier10/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier10
     {
         private Random r;
 
@@ -329,7 +329,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier11/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier11
     {
         private Random r;
 
@@ -353,7 +353,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier12/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier12
     {
         public long GetAsLong()
         {
@@ -371,7 +371,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier13/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier13
     {
         public long GetAsLong()
         {
@@ -389,7 +389,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier14/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier14
     {
         private Random r;
 
@@ -415,7 +415,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier15/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier15
     {
         private long commonValue;
         private readonly Random r;
@@ -444,7 +444,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier16/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier16
     {
         private long commonValue;
         private readonly Random r;
@@ -473,7 +473,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier17/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier17
     {
         private long commonValue;
         private long uncommonValue;
@@ -505,7 +505,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier18/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier18
     {
         private long commonValue;
         private long uncommonValue;
@@ -544,7 +544,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19(commonValues, numOtherValues, otherValues, r, N).GetAsLong);
     }
 
-    private sealed class AnonymousLongSupplier19/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier19
     {
         private long[] commonValues;
         private int numOtherValues;
@@ -588,7 +588,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier20(otherValues, commonValues, numOtherValues, r, N).GetAsLong);
     }
 
-    private sealed class AnonymousLongSupplier20/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier20
     {
         private long[] otherValues;
         private long[] commonValues;
@@ -643,7 +643,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier21/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier21
     {
         private long[] otherValues;
         private int numOtherValues;
@@ -699,7 +699,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier22/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier22
     {
         private long[] otherValues;
         private int numOtherValues;
@@ -1063,7 +1063,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousRunnable/* : Runnable*/
+    private sealed class AnonymousRunnable
     {
         private DirectoryReader reader;
         private CountDownLatch latch;

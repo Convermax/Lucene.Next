@@ -308,7 +308,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         }
     }
 
-    private sealed class AnonymousRunnable/* : Runnable*/
+    private sealed class AnonymousRunnable
     {
         private AtomicBoolean triedReopen;
         private SearcherManager searcherManager;

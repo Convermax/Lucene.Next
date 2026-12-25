@@ -128,8 +128,6 @@ public sealed class RamUsageTester
          * Consider an object. Push any references it has to the processing stack
          * and accumulate this object's shallow size.
          */
-        //try
-        //{
         long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
         Predicate<Type> isSystemModule = (clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal);
         // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
@@ -173,12 +171,6 @@ public sealed class RamUsageTester
         }
 
         return accumulator.AccumulateObject(ob, cachedInfo.AlignedShallowInstanceSize, fieldValues, stack);
-        //}
-        //catch (IllegalAccessException e)
-        //{
-        //    // this should never happen as we enabled setAccessible().
-        //    throw new Exception("Reflective field access failed?", e);
-        //}
     }
 
     private static long HandleArray(Accumulator accumulator, List<object> stack, Array ob, Type obClazz)
@@ -247,7 +239,6 @@ public sealed class RamUsageTester
             // For File and Path, we just take the length of String representation as
             // approximation:
 
-            //A<File>(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
             A<FileStream>(typeof(FileStream), (v) => v.Length / (sizeof(byte) * 8));
             A<FileSystemInfo>(typeof(FileSystemInfo), (v) => CharArraySize(v.ToString().Length));
             // Ignorable JDK classes.
@@ -304,15 +295,7 @@ public sealed class RamUsageTester
                     shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
                     if (!f.FieldType.IsPrimitive)
                     {
-                        //try
-                        //{
-                        //    f.SetAccessible(true);
                         referenceFields.Add(f);
-                        //}
-                        //catch (Exception re)
-                        //{
-                        //    throw new Exception(String.Format(Locale.ROOT, "Can't access field '{0}' of class '{1}' for RAM estimation.", f.GetName(), clazz.GetName()), re);
-                        //}
                     }
                 }
             }

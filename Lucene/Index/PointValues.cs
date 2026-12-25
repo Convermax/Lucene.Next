@@ -294,12 +294,10 @@ public abstract class PointValues
         /// root node and <c>true</c> otherwise.
         /// </summary>
         bool MoveToParent();
-        // Return the minimum packed value of the current node.
         /// <summary>
         /// Return the minimum packed value of the current node.
         /// </summary>
         byte[] MinPackedValue { get; }
-        // Return the maximum packed value of the current node.
         /// <summary>
         /// Return the maximum packed value of the current node.
         /// </summary>

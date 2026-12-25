@@ -51,15 +51,5 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
         dir.Dispose();
     }
 
-    //public virtual void TestInvalidOptions()
-    //{
-    //    ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
-    //    {
-    //        new Lucene104Codec(null);
-    //    }));
-    //    ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
-    //    {
-    //        new Lucene90StoredFieldsFormat(null);
-    //    }));
-    //}
+    // TestInvalidOptions is left out: an enum is never null
 }

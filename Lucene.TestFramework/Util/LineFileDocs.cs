@@ -12,7 +12,7 @@ public class LineFileDocs : IDisposable
     /// {@link LocalDateTime}.
     /// </summary>
     public static readonly Func<string, LocalDateTime> DateFieldValueToLocaldatetime = new AnonymousFunc().Apply;
-    private sealed class AnonymousFunc/* : Func*/
+    private sealed class AnonymousFunc
     {
         internal readonly DateTimeFormatter euroParl = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("uuuu-MM-dd").ToFormatter(Locale.Root);
         internal readonly DateTimeFormatter enwiki = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("dd-MMM-uuuu HH:mm:ss['.'SSS]").ToFormatter(Locale.Root);
@@ -172,7 +172,6 @@ public class LineFileDocs : IDisposable
                 }
             }
             var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-            //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
             reader = new StreamReader(@is, decoder, bufferSize: bufferSize);
         }
     }

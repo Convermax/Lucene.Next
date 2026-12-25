@@ -23,74 +23,12 @@ internal sealed class HotspotVMOptions
         return Accessor.Apply(Objects.RequireNonNull(name, "name"));
     }
 
-    //private static readonly string MANAGEMENT_FACTORY_CLASS = "java.lang.management.ManagementFactory";
-    //private static readonly string HOTSPOT_BEAN_CLASS = "com.sun.management.HotSpotDiagnosticMXBean";
     private static readonly Func<string, Optional<string>> Accessor;
     static HotspotVMOptions()
     {
+        // .NET has no such options. Whoever asks for Hotspot asks for a compiler that optimizes
         bool isHotspot = true;
         Func<string, Optional<string>> accessor = (name) => Optional<string>.Empty();
-        //try
-        //{
-        //    Type beanClazz = Class.ForName(HOTSPOT_BEAN_CLASS);
-        // we use reflection for this, because the management factory is not part
-        //    // of java.base module:
-        //    object hotSpotBean = Class.ForName(MANAGEMENT_FACTORY_CLASS).GetMethod("getPlatformMXBean", typeof(Type)).Invoke(null, new object[] { beanClazz });
-        //    if (hotSpotBean != null)
-        //    {
-        //        MethodInfo getVMOptionMethod = beanClazz.GetMethod("getVMOption", typeof(string));
-        //        MethodInfo getValueMethod = getVMOptionMethod.ReturnType.GetMethod("getValue");
-        //        isHotspot = true;
-        //        accessor = ((name) =>
-        //        {
-        //            try
-        //            {
-        //                object vmOption = getVMOptionMethod.Invoke(hotSpotBean,new object[] { name });
-        //                return Optional<string>.Of(getValueMethod.Invoke(vmOption , new object[0]).ToString());
-        //            }
-        //            catch (ReflectiveOperationException e)
-        //            {
-        //                return Optional<string>.Empty();
-        //            }
-        //            catch (Exception e)
-        //            {
-        //                return Optional<string>.Empty();
-        //            }
-        //        });
-        //    }
-        //}
-        //catch (ReflectiveOperationException e)
-        //{
-        //    isHotspot = false;
-        //    Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
-        //    System.Module module = typeof(HotspotVMOptions).GetModule();
-        //    ModuleLayer layer = module.Layer;
-        //    // classpath / unnamed module has no layer, so we need to check:
-        //    if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead).OrElse(false) == false)
-        //    {
-        //        log.Warning("Lucene cannot access JVM internals to optimize algorithms or calculate object sizes, unless the 'jdk.management' Java module " + "is readable [please add 'jdk.management' to modular application either by command line or its module descriptor].");
-        //    }
-        //    else
-        //    {
-        //        log.Warning("Lucene cannot optimize algorithms or calculate object sizes for JVMs that are not based on Hotspot or a compatible implementation.");
-        //    }
-        //}
-        //catch (Exception e)
-        //{
-        //    isHotspot = false;
-        //    Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
-        //    System.Module module = typeof(HotspotVMOptions).GetModule();
-        //    ModuleLayer layer = module.Layer;
-        //    // classpath / unnamed module has no layer, so we need to check:
-        //    if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead).OrElse(false) == false)
-        //    {
-        //        log.Warning("Lucene cannot access JVM internals to optimize algorithms or calculate object sizes, unless the 'jdk.management' Java module " + "is readable [please add 'jdk.management' to modular application either by command line or its module descriptor].");
-        //    }
-        //    else
-        //    {
-        //        log.Warning("Lucene cannot optimize algorithms or calculate object sizes for JVMs that are not based on Hotspot or a compatible implementation.");
-        //    }
-        //}
 
         IsHotspotVm = isHotspot;
         Accessor = accessor;

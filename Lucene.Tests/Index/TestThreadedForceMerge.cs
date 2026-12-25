@@ -112,7 +112,6 @@ public class TestThreadedForceMerge : LuceneTestCase
         }
     }
 
-    /* */
     public virtual void DoTestThreadedForceMerge()
     {
         Directory directory = NewDirectory();

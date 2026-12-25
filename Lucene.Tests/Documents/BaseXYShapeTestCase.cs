@@ -8,7 +8,6 @@ namespace Lucene.Documents;
 
 public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestCase.ShapeType>
 {
-    //protected abstract override ShapeType GetShapeType();
     protected override object NextShape()
     {
         return GetShapeType().NextShape();
@@ -186,55 +185,10 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// </summary>
     public enum ShapeType
     {
-        // POINT {
-        //
-        //     @Override
-        //     public XYPoint nextShape() {
-        //         return ShapeTestUtil.nextXYPoint();
-        //     }
-        // }
-        //
         Point,
-        // LINE {
-        //
-        //     @Override
-        //     public XYLine nextShape() {
-        //         return ShapeTestUtil.nextLine();
-        //     }
-        // }
-        //
         Line,
-        // POLYGON {
-        //
-        //     @Override
-        //     public XYPolygon nextShape() {
-        //         while (true) {
-        //             XYPolygon p = ShapeTestUtil.nextPolygon();
-        //             try {
-        //                 Tessellator.tessellate(p, true);
-        //                 return p;
-        //             } catch (IllegalArgumentException) {
-        //                 // if we can't tessellate; then random polygon generator created a malformed shape
-        //             }
-        //         }
-        //     }
-        // }
-        //
         Polygon,
-        // MIXED {
-        //
-        //     @Override
-        //     public Object nextShape() {
-        //         return RandomPicks.randomFrom(random(), subList).nextShape();
-        //     }
-        // }
-        //
         Mixed
-        // --------------------
-        // TODO enum body members
-        // private static final ShapeType[] subList = new ShapeType[] { POINT, LINE, POLYGON };
-        // public abstract Object nextShape();
-        // --------------------
     }
 }
 

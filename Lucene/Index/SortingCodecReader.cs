@@ -149,7 +149,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// Factory for SortingValuesIterator. This enables us to create new iterators as needed without
     /// recomputing the sorting mappings.
     /// </summary>
-    internal class SortingIteratorSupplier/* : Func<SortingValuesIterator>*/
+    internal class SortingIteratorSupplier
     {
         private readonly FixedBitSet docBits;
         private readonly int[] docToOrd;

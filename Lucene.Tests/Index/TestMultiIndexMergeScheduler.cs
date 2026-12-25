@@ -48,7 +48,6 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         }
     }
 
-    //[Timeout(millis: 1000 * 60 * 2)]
     public virtual void TestCloseMultiple()
     {
         // Write to many indexes and do merges on them.

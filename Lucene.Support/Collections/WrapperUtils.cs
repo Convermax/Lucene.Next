@@ -71,7 +71,6 @@ public class WrapperUtils
         public IEnumerator<T> GetEnumerator()
         {
             return action();
-            //throw new NotImplementedException();
         }
 
         IEnumerator IEnumerable.GetEnumerator()

@@ -994,8 +994,8 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 break;
             cbuf[off++] = (char)ch;
         }
-        //TODO: have no idea how it should be handled, maybe outside of this call somewhere
-        return i > 0 ? i : (len == 0 ? 0 : 0);
+
+        return i; // 0 at the end of the text, where Java returns -1
     }
 
     protected override void Dispose(bool disposing)

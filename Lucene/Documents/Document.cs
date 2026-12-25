@@ -75,7 +75,6 @@ public sealed class Document : IEnumerable<IIndexableField>
             if (field.Name.Equals(name))
             {
                 fields.Remove(field);
-                //it.Remove();
                 return;
             }
         }

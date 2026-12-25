@@ -165,10 +165,6 @@ public class TestCharTermAttributeImpl : LuceneTestCase
     public virtual void TestAppendableInterface()
     {
         CharTermAttribute t = new CharTermAttribute();
-        //Formatter formatter = new Formatter(t, Locale.ROOT);
-        //formatter.Format("%d", 1234);
-        //AssertEquals("1234", t.ToString());
-        //formatter.Format("%d", 5678);
         t.Append("12345678");
         AssertEquals("12345678", t.ToString());
         t.Append('9');

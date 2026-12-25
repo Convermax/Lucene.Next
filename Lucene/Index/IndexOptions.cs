@@ -37,25 +37,6 @@ public enum IndexOptions
     /// counts. Each term can only occur once per document, so its frequency in that sense is always 1.
     /// </summary>
     DocsAndCustomFreqs
-    // --------------------
-    // TODO enum body members
-    // /**
-    //  * Return true if the index format encoding this IndexOptions includes the bits required for the
-    //  * other index format. This function provides a partial ordering of the options. The options can't
-    //  * be totally ordered because DocsAndFreqs and DocsAndCustomFreqs, which are encoded using
-    //  * the same bits, are treated as distinct options due to their different interpretations.
-    //  */
-    // public boolean subsumes(IndexOptions other) {
-    //     // treat DocsAndCustomFreqs and DocsAndFreqs for the purpose of subsumes
-    //     if (this == DocsAndCustomFreqs) {
-    //         return DocsAndFreqs.subsumes(other);
-    //     }
-    //     if (other == DocsAndCustomFreqs) {
-    //         return subsumes(DocsAndFreqs);
-    //     }
-    //     return compareTo(other) >= 0;
-    // }
-    // --------------------
 }
 
 public static class IndexOptionsExtensions

@@ -22,7 +22,7 @@ namespace Lucene.Search;
 /// <c>FromScorer(Scorable)</c> and passing the resulting DoubleValues to <c>GetValues(LeafReaderContext, DoubleValues)</c>. The scores can then be accessed using the <c>SCORES</c> DoubleValuesSource.
 /// </para>
 /// </summary>
-public abstract class DoubleValuesSource /* : SegmentCacheable*/
+public abstract class DoubleValuesSource
 {
     /// <summary>
     /// Monotonicity direction of a decoder function

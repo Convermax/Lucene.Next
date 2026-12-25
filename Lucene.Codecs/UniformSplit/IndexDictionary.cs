@@ -93,7 +93,4 @@ public interface IIndexDictionary
     /// </para>
     /// </summary>
     public delegate IBrowserInterface BrowserSupplier();
-    //public interface BrowserSupplier : IOSupplier<BrowserInterface>
-    //{
-    //}
 }

@@ -226,7 +226,6 @@ public sealed class SynonymGraphFilter : TokenFilter
         bool doFinalCapture = false;
         int lookaheadUpto = lookaheadNextRead;
         matchStartOffset = -1;
-        //byToken:
         while (true)
         {
             // System.out.println("  cycle lookaheadUpto=" + lookaheadUpto + " maxPos=" +

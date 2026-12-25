@@ -5,17 +5,6 @@ using Xunit;
 
 namespace Lucene.Tests.Util;
 
-//[RunWith(typeof(RandomizedRunner))]
-//[TestMethodProviders(typeof(LuceneJUnit3MethodProvider), typeof(JUnit4MethodProvider))]
-//[Listeners(typeof(RunListenerPrintReproduceInfo), typeof(FailureMarker))]
-//[SeedDecorators(typeof(MixWithSuiteName))]
-//[ThreadLeakScope(Scope.SUITE)]
-//[ThreadLeakGroup(Group.MAIN)]
-//[ThreadLeakAction(Action.WARN, Action.INTERRUPT)]
-//[ThreadLeakLingering(linger: 20000)]
-//[ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
-//[TimeoutSuite(millis: 2 * TimeUnits.HOUR)]
-//[ThreadLeakFilters(defaultFilters: true, filters: new[] { typeof(QuickPatchThreadsFilter) })]
 [TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DefaultLimit, hardLimit: TestRuleLimitSysouts.DefaultHardLimit)]
 public abstract class LuceneTestCase : LuceneTestCaseParent
 {
@@ -224,7 +213,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
     protected LuceneTestCase(ITestOutputHelper? helper = default) : base(helper)
     {
-        ruleChain = RuleChain.OuterRule(testFailureMarker).Around(ignoreAfterMaxFailures).Around(threadAndTestNameRule).Around(new CallbacksToRuleAdapter(new TestRuleSetupAndRestoreInstanceEnv()))/*.Around(parentChainCallRule)*/;
+        ruleChain = RuleChain.OuterRule(testFailureMarker).Around(ignoreAfterMaxFailures).Around(threadAndTestNameRule).Around(new CallbacksToRuleAdapter(new TestRuleSetupAndRestoreInstanceEnv()));
     }
 
     private static readonly SetupAndRestoreStaticEnv setupAndRestoreClassEnv;
@@ -252,7 +241,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         setupAndRestoreClassEnv = new SetupAndRestoreStaticEnv(() => RandomizedContext.Current().GetRandom(), () => RandomizedContext.Current().GetTargetClass());
         suiteFailureMarker = new TestRuleMarkFailure();
         tempFilesSupplier = new TemporaryFilesSupplier(suiteFailureMarker, () => LuceneTestCase.Random(), () => RandomizedContext.Current().GetTargetClass());
-        classRules = RuleChain.OuterRule(new TestRuleIgnoreTestSuites()).Around(new AnonymousTestRuleAdapter()).Around(ignoreAfterMaxFailures).Around(suiteFailureMarker).Around(new VerifyTestClassNamingConvention("org.apache.lucene", new Regex("(.+\\.)(Test)([^.]+)", RegexOptions.Compiled))).Around(new TestRuleAssertionsRequired()).Around(new TestRuleLimitSysouts(suiteFailureMarker))/*.Around(new CallbacksToRuleAdapter(tempFilesSupplier))*/.Around(new NoClassHooksShadowingRule()).Around(new AnonymousNoInstanceHooksOverridesRule()).Around(classNameRule = new TestRuleStoreClassName()).Around(new TestRuleRestoreSystemProperties("user.language", "user.timezone")).Around(new CallbacksToRuleAdapter(setupAndRestoreClassEnv)).Around(new CallbacksToRuleAdapter(fieldToType = new FieldToType())).Around(new CallbacksToRuleAdapter(new AnonymousBeforeAfterCallback()));
+        classRules = RuleChain.OuterRule(new TestRuleIgnoreTestSuites()).Around(new AnonymousTestRuleAdapter()).Around(ignoreAfterMaxFailures).Around(suiteFailureMarker).Around(new VerifyTestClassNamingConvention("org.apache.lucene", new Regex("(.+\\.)(Test)([^.]+)", RegexOptions.Compiled))).Around(new TestRuleAssertionsRequired()).Around(new TestRuleLimitSysouts(suiteFailureMarker)).Around(new NoClassHooksShadowingRule()).Around(new AnonymousNoInstanceHooksOverridesRule()).Around(classNameRule = new TestRuleStoreClassName()).Around(new TestRuleRestoreSystemProperties("user.language", "user.timezone")).Around(new CallbacksToRuleAdapter(setupAndRestoreClassEnv)).Around(new CallbacksToRuleAdapter(fieldToType = new FieldToType())).Around(new CallbacksToRuleAdapter(new AnonymousBeforeAfterCallback()));
     }
 
     /// <summary>

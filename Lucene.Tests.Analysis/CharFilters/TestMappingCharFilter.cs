@@ -26,22 +26,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         normMap = builder.Build();
     }
 
-    //Disabled it due to huge unalignment with .net missing reset method on TextReader
-    //public virtual void TestReaderReset()
-    //{
-    //    CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("x"));
-    //    char[] buf = new char[10];
-    //    int len = cs.Read(buf, 0, 10);
-    //    AssertEquals(1, len);
-    //    AssertEquals('x', buf[0]);
-    //    len = cs.Read(buf, 0, 10);
-    //    AssertEquals(-1, len);
-    //    // rewind
-    //    cs.Reset();
-    //    len = cs.Read(buf, 0, 10);
-    //    AssertEquals(1, len);
-    //    AssertEquals('x', buf[0]);
-    //}
+    // TestReaderReset is left out: a TextReader has no Reset()
 
     public virtual void TestNothingChange()
     {

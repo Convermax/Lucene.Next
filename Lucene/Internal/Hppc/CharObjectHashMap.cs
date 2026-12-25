@@ -399,7 +399,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, EmptyKey); /*  */
+        Arrays.Fill(keys, EmptyKey);
     }
 
     public virtual void Release()
@@ -718,7 +718,6 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     {
         try
         {
-            /*  */
             CharObjectHashMap<VType> cloned = (CharObjectHashMap<VType>)base.MemberwiseClone();
             cloned.keys = (char[])keys.Clone();
             cloned.values = (VType?[])values.Clone();

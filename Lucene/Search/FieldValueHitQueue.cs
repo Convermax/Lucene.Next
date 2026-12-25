@@ -22,7 +22,7 @@ public partial class FieldValueHitQueue
         }
     }
 
-    internal class EntryLessThan /*: LessThan<Entry>*/
+    internal class EntryLessThan
     {
         // All these are required by this class's API - need to return arrays.
         // Therefore, even in the case of a single comparator, store an array

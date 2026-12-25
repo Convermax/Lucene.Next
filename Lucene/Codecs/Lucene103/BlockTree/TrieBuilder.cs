@@ -492,21 +492,11 @@ internal class TrieBuilder
 
     internal enum ChildSaveStrategy
     {
-        // /**
-        //  * Store children labels in a bitset, this is likely the most efficient storage as we can
-        //  * compute position with bitCount instruction, so we give it the highest priority.
-        //  */
         /// <summary>
         /// Store children labels in a bitset, this is likely the most efficient storage as we can
         /// compute position with bitCount instruction, so we give it the highest priority.
         /// </summary>
         Bits = 2,
-        // /**
-        //  * Store labels in an array and lookup with binary search.
-        //  *
-        //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
-        //  */
-        //
         /// <summary>
         /// <para>
         /// Store labels in an array and lookup with binary search.
@@ -516,12 +506,6 @@ internal class TrieBuilder
         /// </para>
         /// </summary>
         Array = 1,
-        // /**
-        //  * Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
-        //  * label) for [1, 2, 4, 6, 7, 8, 9, 10].
-        //  *
-        //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
-        //  */
         /// <summary>
         /// <para>
         /// Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
@@ -532,23 +516,6 @@ internal class TrieBuilder
         /// </para>
         /// </summary>
         ReverseArray = 0
-        // --------------------
-        // TODO enum body members
-        // static ChildSaveStrategy choose(int minLabel, int maxLabel, int labelCnt) {
-        //     ChildSaveStrategy childSaveStrategy = null;
-        //     int strategyBytes = int.MaxValue;
-        //     for (ChildSaveStrategy strategy : ChildSaveStrategy.StrategiesInPriorityOrder) {
-        //         int strategyCost = strategy.needBytes(minLabel, maxLabel, labelCnt);
-        //         if (strategyCost < strategyBytes) {
-        //             childSaveStrategy = strategy;
-        //             strategyBytes = strategyCost;
-        //         }
-        //     }
-        //     assert childSaveStrategy != null;
-        //     assert strategyBytes > 0 && strategyBytes <= 32;
-        //     return childSaveStrategy;
-        // }
-        // --------------------
     }
 
     /// <summary>

@@ -528,7 +528,6 @@ public class CheckHits : JUnitAssert
         }
 
         public override T Search<C, T>(Query query, ICollectorManager<C, T> collectorManager)
-        //where C : Collector
         {
             CheckExplanations(query);
             return base.Search(query, collectorManager);

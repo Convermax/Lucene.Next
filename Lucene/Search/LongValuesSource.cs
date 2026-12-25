@@ -20,7 +20,7 @@ namespace Lucene.Search;
 /// and then call <see cref="DoubleValuesSource.ToLongValuesSource()"/>.
 /// </para>
 /// </summary>
-public abstract class LongValuesSource /*: SegmentCacheable*/
+public abstract class LongValuesSource
 {
     /// <summary>
     /// <para>

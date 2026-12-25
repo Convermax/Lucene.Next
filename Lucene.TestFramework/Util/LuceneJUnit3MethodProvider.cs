@@ -387,7 +387,6 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
             ?? (FactAttribute?)testClass.Class.GetCustomAttribute<SkippableFactAttribute>()
             ?? (FactAttribute?)testClass.Class.GetCustomAttribute<AwaitsFixAttribute>()
             ?? (FactAttribute?)testClass.Class.GetCustomAttribute<NightlyAttribute>();
-        //defaultFactAttribute.Timeout = discoveryOptions.GetValue<int>("longRunningTestSeconds") * 1000;
         foreach (var method in testClass.Methods)
         {
             var testMethod = new XunitTestMethod(testClass, method, []);

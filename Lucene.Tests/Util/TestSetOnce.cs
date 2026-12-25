@@ -1,5 +1,4 @@
 using Lucene.Tests.Util;
-//using Lucene.Util.SetOnce;
 
 namespace Lucene.Util;
 

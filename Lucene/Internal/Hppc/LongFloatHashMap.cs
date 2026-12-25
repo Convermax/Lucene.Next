@@ -435,7 +435,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, I
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0L); /*  */
+        Arrays.Fill(keys, 0L);
     }
 
     public virtual void Release()
@@ -755,7 +755,6 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, I
     {
         try
         {
-            /*  */
             LongFloatHashMap cloned = (LongFloatHashMap)base.MemberwiseClone();
             cloned.keys = (long[])keys.Clone();
             cloned.values = (float[])values.Clone();

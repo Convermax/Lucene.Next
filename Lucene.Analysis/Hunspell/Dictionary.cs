@@ -1017,7 +1017,6 @@ public class Dictionary
     private static Encoding ReplacingDecoder(Encoding charset)
     {
         return Encoding.GetEncoding(charset.CodePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
-        //return charset.NewDecoder().OnMalformedInput(CodingErrorAction.REPLACE);
     }
 
     /// <summary>

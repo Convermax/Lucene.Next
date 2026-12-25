@@ -77,7 +77,7 @@ public class TopDocs
     }
 
     // LessThan that just sorts by relevance score, descending:
-    private class ScoreLessThan /*: PriorityQueue<ShardRef>.LessThan<ShardRef>*/
+    private class ScoreLessThan
     {
         private readonly ScoreDoc[][] shardHits;
         private readonly IComparer<ScoreDoc> tieBreakerComparator;
@@ -114,7 +114,7 @@ public class TopDocs
         }
     }
 
-    private class ShardRefLessThan /*: PriorityQueue<ShardRef>.LessThan<ShardRef> */
+    private class ShardRefLessThan
     {
         // These are really FieldDoc instances:
         internal readonly ScoreDoc[][] shardHits;

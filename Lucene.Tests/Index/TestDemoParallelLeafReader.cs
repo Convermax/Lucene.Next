@@ -310,7 +310,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
         }
 
-        private class ParallelReaderClosed/* : IndexReader.ClosedListener*/
+        private class ParallelReaderClosed
         {
             private readonly SegmentIDAndGen segIDGen;
             private readonly Directory dir;

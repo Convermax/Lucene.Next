@@ -9,41 +9,7 @@ public class SelectorBenchmark
     private static readonly int Loops = 800;
     internal enum SelectorFactory
     {
-        // IntroSelector("IntroSelector", (arr, _) -> {
-        //     return new IntroSelector() {
-        //
-        //         Entry pivot;
-        //
-        //         @Override
-        //         protected void swap(int i, int j) {
-        //             ArrayUtil.swap(arr, i, j);
-        //         }
-        //
-        //         @Override
-        //         protected void setPivot(int i) {
-        //             pivot = arr[i];
-        //         }
-        //
-        //         @Override
-        //         protected int comparePivot(int j) {
-        //             return pivot.compareTo(arr[j]);
-        //         }
-        //     };
-        // })
         IntroSelector
-        // --------------------
-        // TODO enum body members
-        // final String name;
-        // final Builder builder;
-        // SelectorFactory(String name, Builder builder) {
-        //     this.name = name;
-        //     this.builder = builder;
-        // }
-        // interface Builder {
-        //
-        //     Selector build(Entry[] arr, Strategy strategy);
-        // }
-        // --------------------
     }
 
     public static void Entry(string[] args)

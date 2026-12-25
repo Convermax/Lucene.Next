@@ -776,7 +776,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         return new AnonymousLongSupplier(min, mul).GetAsLong;
     }
 
-    private sealed class AnonymousLongSupplier/* : LongSupplier*/
+    private sealed class AnonymousLongSupplier
     {
         internal int i = Lucene90DocValuesFormat.NumericBlockSize;
         internal int maxDelta;

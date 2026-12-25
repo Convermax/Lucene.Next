@@ -7,7 +7,7 @@ namespace Lucene.Misc.Index;
 /// Use this selector to rearrange an index where documents can be uniquely identified based on
 /// <see cref="BinaryDocValues"/>
 /// </summary>
-public class BinaryDocValueSelector : IndexRearranger.IDocumentSelector/*, Serializable*/
+public class BinaryDocValueSelector : IndexRearranger.IDocumentSelector
 {
     private readonly string field;
     private readonly HashSet<BytesRef> keySet;

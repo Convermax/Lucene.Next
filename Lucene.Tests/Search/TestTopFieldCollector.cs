@@ -1,7 +1,6 @@
 using static Lucene.Search.SortField;
 using Lucene.Documents;
 using Lucene.Index;
-//using Lucene.Search.FieldValueHitQueue;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;

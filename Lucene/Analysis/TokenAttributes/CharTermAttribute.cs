@@ -15,12 +15,6 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// <param name="offset">the index in the buffer of the first character to copy</param>
     /// <param name="length">the number of characters to copy</param>
     void CopyBuffer(char[] buffer, int offset, int length);
-    // Returns the internal termBuffer character array which you can then directly alter. If the array
-    // is too small for your token, use {@link #resizeBuffer(int)} to increase it. After altering the
-    // buffer be sure to call {@link #setLength} to record the number of valid characters that were
-    // placed into the termBuffer.
-    //
-    // <p><b>NOTE</b>: The returned buffer may be larger than the valid {@link #length()}.
     /// <summary>
     /// <para>
     /// Returns the internal termBuffer character array which you can then directly alter. If the array
@@ -34,9 +28,6 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// </summary>
     char[] Buffer { get; }
 
-    // Grows the termBuffer to at least size newSize, preserving the existing content.
-    // <param name = "newSize">minimum size of the new termBuffer</param>
-    // <returns>newly created termBuffer with {@code length >= newSize}</returns>
     /// <summary>
     /// Grows the termBuffer to at least size newSize, preserving the existing content.
     /// </summary>
@@ -55,9 +46,6 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// <c>Appendable</c> interface.
     /// </summary>
     ICharTermAttribute SetEmpty();
-    // the following methods are redefined to get rid of IOException declaration:
-    //CharTermAttribute Append(ICharSequence csq);
-    //CharTermAttribute Append(ICharSequence csq, int start, int end);
     new ICharTermAttribute Append(char c);
     /// <summary>
     /// <para>

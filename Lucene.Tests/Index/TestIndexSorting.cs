@@ -1977,7 +1977,7 @@ public class TestIndexSorting : LuceneTestCase
         dir.Dispose();
     }
 
-    internal class UpdateRunnable/* : Runnable*/
+    internal class UpdateRunnable
     {
         private readonly int numDocs;
         private readonly Random random;
@@ -2167,7 +2167,7 @@ public class TestIndexSorting : LuceneTestCase
         sortedDir.Dispose();
     }
 
-    internal class DVUpdateRunnable/* : Runnable*/
+    internal class DVUpdateRunnable
     {
         private readonly int numDocs;
         private readonly Random random;

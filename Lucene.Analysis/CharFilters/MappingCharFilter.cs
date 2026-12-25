@@ -39,16 +39,6 @@ public class MappingCharFilter : BaseCharFilter
         }
     }
 
-    //This method intentionally left there to cause compilation warns/error in case we actually using it in some place we dont aware of
-    public virtual void Reset()
-    {
-        throw new NotImplementedException("There is no resetting in net framework and does not seems like we using it anywhere");
-        //input.Reset();
-        //buffer.Reset(input);
-        //replacement = null;
-        //inputOff = 0;
-    }
-
     public override int Read()
     {
         // System.out.println("\nread");

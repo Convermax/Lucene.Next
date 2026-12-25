@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Lucene.Analysis.Hunspell;
 
-public class TestHunspell : StemmerTestBase /* LuceneTestCase */
+public class TestHunspell : StemmerTestBase
 {
     public virtual void TestCheckCanceled()
     {

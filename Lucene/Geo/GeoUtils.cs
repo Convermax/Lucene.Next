@@ -259,30 +259,8 @@ public sealed class GeoUtils
     /// </summary>
     public enum WindingOrder
     {
-        // CW(-1)
         Cw = -1,
-        // COLINEAR(0)
         Colinear = 0,
-        // CCW(1)
         Ccw = 1
-        // --------------------
-        // TODO enum body members
-        // private final int sign;
-        // WindingOrder(int sign) {
-        //     this.sign = sign;
-        // }
-        // public int sign() {
-        //     return sign;
-        // }
-        // public static WindingOrder fromSign(final int sign) {
-        //     if (sign == CW.sign)
-        //         return CW;
-        //     if (sign == COLLINEAR.sign)
-        //         return COLLINEAR;
-        //     if (sign == CCW.sign)
-        //         return CCW;
-        //     throw new IllegalArgumentException("Invalid WindingOrder sign: " + sign);
-        // }
-        // --------------------
     }
 }

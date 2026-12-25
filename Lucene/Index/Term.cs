@@ -94,11 +94,9 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
         // the term might not be text, but usually is. so we make a best effort
         var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
-        //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
         try
         {
             return decoder.GetString(termText.Bytes, termText.Offset, termText.Length);
-            //return decoder.Decode(ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
         }
         catch (DecoderFallbackException)
         {

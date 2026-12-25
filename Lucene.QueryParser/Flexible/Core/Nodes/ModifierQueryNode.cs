@@ -36,46 +36,6 @@ public class ModifierQueryNode : QueryNodeImpl
         ModNone,
         ModNot,
         ModReq
-        // --------------------
-        // TODO enum body members
-        // @Override
-        // public String toString() {
-        //     switch(this) {
-        //         case ModNone:
-        //             return "MOD_NONE";
-        //         case ModNot:
-        //             return "MOD_NOT";
-        //         case ModReq:
-        //             return "MOD_REQ";
-        //     }
-        //     // this code is never executed
-        //     return "MOD_DEFAULT";
-        // }
-        // public String toDigitString() {
-        //     switch(this) {
-        //         case ModNone:
-        //             return "";
-        //         case ModNot:
-        //             return "-";
-        //         case ModReq:
-        //             return "+";
-        //     }
-        //     // this code is never executed
-        //     return "";
-        // }
-        // public String toLargeString() {
-        //     switch(this) {
-        //         case ModNone:
-        //             return "";
-        //         case ModNot:
-        //             return "NOT ";
-        //         case ModReq:
-        //             return "+";
-        //     }
-        //     // this code is never executed
-        //     return "";
-        // }
-        // --------------------
     }
 
     private Modifier modifier;

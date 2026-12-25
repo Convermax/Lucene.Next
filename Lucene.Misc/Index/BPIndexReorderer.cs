@@ -122,7 +122,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    private abstract class BaseRecursiveAction/* : Callable<JavaVoid>*/
+    private abstract class BaseRecursiveAction
     {
         protected readonly TaskExecutor executor;
         protected readonly int depth;

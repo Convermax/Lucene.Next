@@ -171,27 +171,14 @@ public static class ScalarEncodingExtensions
 /// </summary>
 public enum ScalarEncoding
 {
-    // /**
-    //  * Each dimension is quantized to 8 bits and treated as an unsigned value.
-    //  */
     /// <summary>
     /// Each dimension is quantized to 8 bits and treated as an unsigned value.
     /// </summary>
     UnsignedByte,
-    // /**
-    //  * Each dimension is quantized to 4 bits two values are packed into each output byte.
-    //  */
     /// <summary>
     /// Each dimension is quantized to 4 bits two values are packed into each output byte.
     /// </summary>
     PackedNibble,
-    // /**
-    //  * Each dimension is quantized to 7 bits and treated as a signed value.
-    //  *
-    //  * <p>This is intended for backwards compatibility with older iterations of scalar quantization.
-    //  * This setting will produce an index the same size as {@link #UnsignedByte} but will produce
-    //  * less accurate vector comparisons.
-    //  */
     /// <summary>
     /// <para>
     /// Each dimension is quantized to 7 bits and treated as a signed value.
@@ -203,13 +190,6 @@ public enum ScalarEncoding
     /// </para>
     /// </summary>
     SevenBit,
-    // /**
-    //  * Each dimension is quantized to a single bit and packed into bytes. During query time, the
-    //  * query vector is quantized to 4 bits per dimension.
-    //  *
-    //  * <p>This is the most space efficient encoding, and will produce an index 8x smaller than
-    //  * {@link #UnsignedByte}. However, this comes at the cost of accuracy.
-    //  */
     /// <summary>
     /// <para>
     /// Each dimension is quantized to a single bit and packed into bytes. During query time, the
@@ -221,14 +201,6 @@ public enum ScalarEncoding
     /// </para>
     /// </summary>
     SingleBitQueryNibble,
-    // /**
-    //  * Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
-    //  * query vector is quantized to 4 bits per dimension.
-    //  *
-    //  * <p>This encoding produces an index 4x smaller than {@link #UnsignedByte}, offering a balance
-    //  * between the compression of {@link #SingleBitQueryNibble} and the accuracy of {@link
-    //  * #PackedNibble}.
-    //  */
     /// <summary>
     /// <para>
     /// Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
@@ -240,39 +212,4 @@ public enum ScalarEncoding
     /// </para>
     /// </summary>
     DibitQueryNibble
-    // --------------------
-    // TODO enum body members
-    // public static ScalarEncoding fromNumBits(int bits) {
-    //     for (ScalarEncoding encoding : Values) {
-    //         if (encoding.bits == bits) {
-    //             return encoding;
-    //         }
-    //     }
-    //     throw new IllegalArgumentException("No encoding for " + bits + " bits");
-    // }
-    // /**
-    //  * The number used to identify this encoding on the wire, rather than relying on ordinal.
-    //  */
-    // }
-    // /**
-    //  * Return the number of dimensions that can be packed into a single byte.
-    //  */
-    // public int getDocBitsPerDim() {
-    //     return this.bitsPerDim;
-    // }
-    // public int getQueryBitsPerDim() {
-    //     return this.queryBitsPerDim;
-    // }
-    // /**
-    //  * Returns the encoding for the given wire number, or empty if unknown.
-    //  */
-    // public static Optional<ScalarEncoding> fromWireNumber(int wireNumber) {
-    //     for (ScalarEncoding encoding : Values) {
-    //         if (encoding.wireNumber == wireNumber) {
-    //             return Optional.of(encoding);
-    //         }
-    //     }
-    //     return Optional.empty();
-    // }
-    // --------------------
 }

@@ -331,7 +331,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         return () => false;
     }
 
-    private class CountingQueryTimeout /*: QueryTimeout*/
+    private class CountingQueryTimeout
     {
         private int counter = 0;
         public virtual bool ShouldExit()

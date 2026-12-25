@@ -18,7 +18,6 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         ctrl.UpdateStalled(true);
         waitThreads = WaitThreads(AtLeast(1), ctrl);
         Start(waitThreads);
-        //AwaitState(ThreadState.TIMED_WAITING, waitThreads);
         AwaitState(ThreadState.WaitSleepJoin, waitThreads);
         AssertTrue(ctrl.HasBlocked);
         AssertTrue(ctrl.AnyStalledThreads());
@@ -312,7 +311,6 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     {
         foreach (ThreadWrapper thread in threads)
         {
-            //if (ThreadState.TERMINATED != thread.GetState())
             if (ThreadState.Stopped != thread.State)
                 return false;
         }

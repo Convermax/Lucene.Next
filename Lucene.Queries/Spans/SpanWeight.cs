@@ -19,15 +19,6 @@ public abstract class SpanWeight : Weight
         Positions,
         Payloads,
         Offsets
-        // --------------------
-        // TODO enum body members
-        // public abstract int getRequiredPostings();
-        // public Postings atLeast(Postings postings) {
-        //     if (postings.compareTo(this) > 0)
-        //         return postings;
-        //     return this;
-        // }
-        // --------------------
     }
 
     protected readonly Similarity similarity;

@@ -33,37 +33,9 @@ public class ProximityQueryNode : BooleanQueryNode
     /// </summary>
     public enum Type
     {
-        // PARAGRAPH {
-        //
-        //     @Override
-        //     ICharSequence toQueryString() {
-        //         return "WITHIN PARAGRAPH";
-        //     }
-        // }
-        //
         Paragraph,
-        // SENTENCE {
-        //
-        //     @Override
-        //     ICharSequence toQueryString() {
-        //         return "WITHIN SENTENCE";
-        //     }
-        // }
-        //
         Sentence,
-        // NUMBER {
-        //
-        //     @Override
-        //     ICharSequence toQueryString() {
-        //         return "WITHIN";
-        //     }
-        // }
-        //
         Number
-        // --------------------
-        // TODO enum body members
-        // abstract ICharSequence toQueryString();
-        // --------------------
     }
 
     /// <summary>

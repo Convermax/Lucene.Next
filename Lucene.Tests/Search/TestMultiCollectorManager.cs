@@ -166,7 +166,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         return generated;
     }
 
-    private sealed class SimpleCollectorManager : ICollectorManager</*SimpleListCollector*/ICollector, IList<int>>
+    private sealed class SimpleCollectorManager : ICollectorManager<ICollector, IList<int>>
     {
         private readonly Predicate<int> predicate;
         internal SimpleCollectorManager()

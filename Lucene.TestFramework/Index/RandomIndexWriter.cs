@@ -33,7 +33,7 @@ public class RandomIndexWriter : IDisposable
         return MockIndexWriter(r, dir, conf, new AnonymousTestPoint(random).Apply);
     }
 
-    private sealed class AnonymousTestPoint /*: TestPoint*/
+    private sealed class AnonymousTestPoint
     {
         private Random random;
 

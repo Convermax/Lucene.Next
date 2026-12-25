@@ -398,7 +398,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0L); /*  */
+        Arrays.Fill(keys, 0L);
     }
 
     public virtual void Release()
@@ -716,7 +716,6 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     {
         try
         {
-            /*  */
             LongObjectHashMap<VType> cloned = (LongObjectHashMap<VType>)base.MemberwiseClone();
             cloned.keys = (long[])keys.Clone();
             cloned.values = (VType[])values.Clone();

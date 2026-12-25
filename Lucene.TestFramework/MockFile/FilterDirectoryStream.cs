@@ -45,11 +45,6 @@ public class FilterDirectoryStream : DirectoryStream<FileSystemInfo>
             return this.pclass.fileSystem.parent.WrapPath(delegateIterator.Next());
         }
 
-        //public void Remove()
-        //{
-        //    delegateIterator.Remove();
-        //}
-
         private readonly FilterDirectoryStream pclass;
         private readonly IPeekableEnumerator<FileSystemInfo> delegateIterator;
         public AnonymousIEnumerator(FilterDirectoryStream pclass, IEnumerator<FileSystemInfo> delegateIterator)

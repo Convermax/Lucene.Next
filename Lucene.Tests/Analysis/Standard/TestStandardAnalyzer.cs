@@ -776,7 +776,7 @@ internal class SpoonFeedMaxCharsReaderWrapper : TextReader, IDisposable
         this.maxChars = maxChars;
     }
 
-    public new /*override*/ void Dispose()
+    public new void Dispose()
     {
         @in.Dispose();
     }

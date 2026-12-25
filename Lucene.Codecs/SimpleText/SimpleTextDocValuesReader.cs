@@ -258,7 +258,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         return new AnonymousIntFunction(this, @in, field, decoder, scratch).Apply;
     }
 
-    private sealed class AnonymousIntFunction/* : IntFunction<long>*/
+    private sealed class AnonymousIntFunction
     {
         public long Apply(int docID)
         {
@@ -394,7 +394,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         }
     }
 
-    private sealed class AnonymousIntFunction1/* : IntFunction<BytesRef>*/
+    private sealed class AnonymousIntFunction1
     {
         internal readonly BytesRefBuilder term = new BytesRefBuilder();
         internal readonly BytesRefBuilder termByteArray = new BytesRefBuilder();

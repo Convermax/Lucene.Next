@@ -10,7 +10,6 @@ namespace Lucene.Tests.Util;
 [DetectThreadLeaks(scope: DetectThreadLeaks.Scope.Suite)]
 [DetectThreadLeaks.LingerTime(millis: 20000)]
 [DetectThreadLeaks.ExcludeThreads(typeof(SystemThreadFilter), typeof(IsSystemThread))]
-//[Timeout(value: 2, unit: TimeUnit.HOURS)]
 [Execution(value: ExecutionMode.SameThread, reason: "single-threaded for backward compatibility.")]
 [ExtendWith(typeof(EnsureSequentialExecution))]
 [TestMethodOrder(typeof(CustomMethodOrderer))]

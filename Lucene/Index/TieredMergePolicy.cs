@@ -330,7 +330,6 @@ public class TieredMergePolicy : MergePolicy
             {
                 mergingBytes += segSizeDocs.SizeInBytes;
                 toRemove.Add(segSizeDocs);
-                //iter.Remove();
                 // if this segment is merging, then its deletes are being reclaimed already.
                 // only count live docs in the total max doc
                 totalMaxDoc += segSizeDocs.MaxDoc - segSizeDocs.DelCount;
@@ -374,7 +373,6 @@ public class TieredMergePolicy : MergePolicy
             double segDelPct = 100 * (double)segSizeDocs.DelCount / (double)segSizeDocs.MaxDoc;
             if (segSizeDocs.SizeInBytes > maxMergedSegmentBytes / 2 && (totalDelPct <= deletesPctAllowed || segDelPct <= deletesPctAllowed))
             {
-                //iter.Remove();
                 toRemove.Add(segSizeDocs);
                 tooBigCount++;
                 totIndexBytes -= segSizeDocs.SizeInBytes;
@@ -470,7 +468,6 @@ public class TieredMergePolicy : MergePolicy
                 if (toBeMerged.Contains(segSizeDocs.SegInfo))
                 {
                     toRemove.Add(segSizeDocs);
-                    //iter.Remove();
                 }
             }
             foreach (var item in toRemove)
@@ -724,7 +721,6 @@ public class TieredMergePolicy : MergePolicy
             if (isOriginal == null)
             {
                 toRemove.Add(segSizeDocs);
-                //iter.Remove();
             }
             else
             {
@@ -732,7 +728,6 @@ public class TieredMergePolicy : MergePolicy
                 {
                     forceMergeRunning = true;
                     toRemove.Add(segSizeDocs);
-                    //iter.Remove();
                 }
                 else
                 {
@@ -784,14 +779,12 @@ public class TieredMergePolicy : MergePolicy
             // Let the scoring handle whether to merge large segments.
             if (maxSegmentCount == int.MaxValue && isOriginal == false)
             {
-                //iter.Remove();
                 toRemove.Add(segSizeDocs);
             }
 
             // Don't try to merge a segment with no deleted docs that's over the max size.
             if (maxSegmentCount != int.MaxValue && segSizeDocs.SizeInBytes >= maxMergeBytes)
             {
-                //iter.Remove();
                 toRemove.Add(segSizeDocs);
             }
         }
@@ -948,7 +941,6 @@ public class TieredMergePolicy : MergePolicy
             if (merging.Contains(segSizeDocs.SegInfo) || pctDeletes <= forceMergeDeletesPctAllowed)
             {
                 toRemove.Add(segSizeDocs);
-                //iter.Remove();
             }
         }
 

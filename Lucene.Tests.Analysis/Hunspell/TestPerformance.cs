@@ -5,7 +5,6 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
-//[TestCaseOrdering(typeof(TestCaseOrdering.AlphabeticOrder))]
 public class TestPerformance : LuceneTestCase
 {
     private static DirectoryInfo corporaDir;

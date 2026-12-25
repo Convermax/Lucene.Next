@@ -383,7 +383,6 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
     {
         try
         {
-            /*  */
             LongHashSet cloned = (LongHashSet)base.MemberwiseClone();
             cloned.keys = (long[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -462,7 +461,6 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
 
     // Create a set from a variable number of arguments or an array of <code>long</code>. The elements
     // are copied from the argument to the internal buffer.
-    /*  */
     /// <summary>
     /// Create a set from a variable number of arguments or an array of <c>long</c>. The elements
     /// are copied from the argument to the internal buffer.

@@ -1235,10 +1235,6 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
 
     private sealed class LookaheadSuccess : Exception
     {
-        //public override Exception FillInStackTrace()
-        //{
-        //    return this;
-        //}
     }
 
     private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();

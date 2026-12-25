@@ -20,8 +20,6 @@ public sealed class CollectionUtil
         internal readonly IComparer<T> comp;
         internal ListIntroSorter(IList<T> list, IComparer<T> comp) : base()
         {
-            //if (!(list is RandomAccess))
-            //    throw new ArgumentException("CollectionUtil can only sort random access lists in-place.");
             this.list = list;
             this.comp = comp;
         }

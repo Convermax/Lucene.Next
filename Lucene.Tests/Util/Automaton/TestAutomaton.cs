@@ -1078,7 +1078,6 @@ public class TestAutomaton : LuceneTestCase
                                 BytesRef term = it.Current;
                                 if (term.Length > 0 && (term.Bytes[term.Offset] & 0xFF) == prefix)
                                 {
-                                    //it.Remove();
                                     toRemove.Add(term);
                                 }
                             }

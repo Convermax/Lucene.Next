@@ -33,7 +33,6 @@ public class TestIntLongHashMap : LuceneTestCase
     /// <summary>
     /// Create a new array of a given type and copy the arguments to this array.
     /// </summary>
-     /*  */
     private long[] NewvArray(params long[] elements)
     {
         return elements;
@@ -119,7 +118,6 @@ public class TestIntLongHashMap : LuceneTestCase
         }
     }
 
-    /* */
     public virtual void TestEnsureCapacity()
     {
         AtomicInt32 expands = new AtomicInt32();
@@ -199,7 +197,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertTrue(map.IndexOf(key2) < 0);
     }
 
-    /* */
     public virtual void TestCloningConstructor()
     {
         map.Put(key1, value1);
@@ -208,7 +205,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertSameMap(map, new IntLongHashMap(map));
     }
 
-    /* */
     public virtual void TestFromArrays()
     {
         map.Put(key1, value1);
@@ -229,7 +225,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(value3, map.GetOrDefault(key1, value3));
     }
 
-    /* */
     public virtual void TestPut()
     {
         map.Put(key1, value1);
@@ -241,7 +236,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(0L, map[key2]);
     }
 
-    /* */
     public virtual void TestPutOverExistingKey()
     {
         map.Put(key1, value1);
@@ -256,7 +250,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(1, map.Count);
     }
 
-    /* */
     public virtual void TestPutWithExpansions()
     {
         int COUNT = 10000;
@@ -275,7 +268,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(values.Count, map.Count);
     }
 
-    /* */
     public virtual void TestPutAll()
     {
         map.Put(key1, value1);
@@ -292,7 +284,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(3, map.Count);
     }
 
-    /* */
     public virtual void TestPutIfAbsent()
     {
         AssertTrue(map.PutIfAbsent(key1, value1));
@@ -312,7 +303,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(value3, map.AddTo(key1, value2));
     }
 
-    /* */
     public virtual void TestRemove()
     {
         map.Put(key1, value1);
@@ -323,7 +313,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(0, map.assigned);
     }
 
-    /* */
     public virtual void TestEmptyKey()
     {
         int empty = 0;
@@ -354,7 +343,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(0L, map.Remove(empty));
     }
 
-    /* */
     public virtual void TestMapKeySet()
     {
         map.Put(key1, value3);
@@ -363,7 +351,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertSortedListEquals(map.Keys.ToArray(), key1, key2, key3);
     }
 
-    /* */
     public virtual void TestMapKeySetIterator()
     {
         map.Put(key1, value3);
@@ -379,7 +366,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(counted, map.Count);
     }
 
-    /* */
     public virtual void TestClear()
     {
         map.Put(key1, value1);
@@ -396,7 +382,6 @@ public class TestIntLongHashMap : LuceneTestCase
         TestPutWithExpansions();
     }
 
-    /* */
     public virtual void TestRelease()
     {
         map.Put(key1, value1);
@@ -409,7 +394,6 @@ public class TestIntLongHashMap : LuceneTestCase
         TestPutWithExpansions();
     }
 
-    /* */
     public virtual void TestIterable()
     {
         map.Put(key1, value1);
@@ -431,7 +415,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertFalse(map.GetEnumerator().MoveNext());
     }
 
-    /* */
     public virtual void TestBug_HPPC73_FullCapacityGet()
     {
         AtomicInt32 reallocations = new AtomicInt32();
@@ -568,9 +551,6 @@ public class TestIntLongHashMap : LuceneTestCase
         }
     }
 
-    /*
-     *
-     */
     public virtual void TestClone()
     {
         this.map.Put(key1, value1);
@@ -582,7 +562,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertSortedListEquals(cloned.Keys.ToArray(), key2, key3);
     }
 
-    /* */
     public virtual void TestMapValues()
     {
         map.Put(key1, value3);
@@ -596,7 +575,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertSortedListEquals(map.Values.ToArray(), value1, value2, value2);
     }
 
-    /* */
     public virtual void TestMapValuesIterator()
     {
         map.Put(key1, value3);
@@ -612,7 +590,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(counted, map.Count);
     }
 
-    /* */
     public virtual void TestEqualsSameClass()
     {
         IntLongHashMap l1 = NewInstance();
@@ -629,7 +606,6 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertNotEquals(l1, l3);
     }
 
-    /* */
     public virtual void TestEqualsSubClass()
     {
         IntLongHashMap l1 = NewInstance();

@@ -94,10 +94,6 @@ public class TestMaxFailuresRule : WithNestedTests
         }
     }
 
-    //[ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
-    //[ThreadLeakAction(ThreadLeakAction.Action.WARN)]
-    //[ThreadLeakScope(Scope.TEST)]
-    //[ThreadLeakLingering(linger: 500)]
     public class Nested2 : WithNestedTests.AbstractNestedTest
     {
         public static readonly int TotalIters = 10;

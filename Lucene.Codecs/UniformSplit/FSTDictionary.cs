@@ -114,7 +114,7 @@ public class FSTDictionary : IIndexDictionary
     /// Provides stateful <see cref="GetBrowser"/> to seek in the <see cref="FSTDictionary"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public class BrowserSupplier/* : IndexDictionary.BrowserSupplier*/
+    public class BrowserSupplier
     {
         protected readonly IndexInput dictionaryInput;
         protected readonly BlockDecoder blockDecoder;

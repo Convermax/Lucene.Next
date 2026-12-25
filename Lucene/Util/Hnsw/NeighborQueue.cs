@@ -10,30 +10,8 @@ public class NeighborQueue
 {
     internal enum Order
     {
-        // MinHeap {
-        //
-        //     @Override
-        //     long apply(long v) {
-        //         return v;
-        //     }
-        // }
-        //
         MinHeap,
-        // MaxHeap {
-        //
-        //     @Override
-        //     long apply(long v) {
-        //         // This cannot be just `-v` since long.MinValue doesn't have a positive counterpart. It
-        //         // needs a function that returns MaxValue for MinValue and vice-versa.
-        //         return -1 - v;
-        //     }
-        // }
-        //
         MaxHeap
-        // --------------------
-        // TODO enum body members
-        // abstract long apply(long v);
-        // --------------------
     }
 
     private readonly TernaryLongHeap heap;

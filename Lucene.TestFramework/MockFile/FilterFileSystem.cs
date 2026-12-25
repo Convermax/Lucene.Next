@@ -75,11 +75,6 @@ public class FilterFileSystem : FileSystem
             return this.pclass.parent.WrapPath(iterator.Next());
         }
 
-        //public void Remove()
-        //{
-        //    iterator.Remove();
-        //}
-
         private readonly FilterFileSystem pclass;
         private readonly IPeekableEnumerator<FileSystemInfo> iterator;
         public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<FileSystemInfo> iterator)
@@ -113,11 +108,6 @@ public class FilterFileSystem : FileSystem
         {
             return new FilterFileStore(iterator.Next(), this.pclass.parent.GetScheme());
         }
-
-        //public void Remove()
-        //{
-        //    iterator.Remove();
-        //}
 
         private readonly FilterFileSystem pclass;
         private readonly IPeekableEnumerator<FileStore> iterator;

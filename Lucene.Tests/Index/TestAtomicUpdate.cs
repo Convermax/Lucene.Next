@@ -138,7 +138,6 @@ public class TestAtomicUpdate : LuceneTestCase
         }
     }
 
-    /* */
     public virtual void TestAtomicUpdates()
     {
         Directory directory;

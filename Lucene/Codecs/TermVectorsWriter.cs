@@ -250,7 +250,6 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
             numFields = 0;
             for (IEnumerator<string> it = vectors.GetEnumerator(); it.MoveNext();)
             {
-                //it.Next();
                 numFields++;
             }
         }

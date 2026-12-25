@@ -328,7 +328,6 @@ internal sealed class ReaderPool : IDisposable
                 // in the end, in case we hit an exception;
                 // otherwise we could over-decref if close() is
                 // called again:
-                //it.Remove();
                 // NOTE: it is allowed that these decRefs do not
                 // actually close the SRs; this happens when a
                 // near real-time reader is kept open after the

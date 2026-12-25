@@ -539,10 +539,7 @@ public static class CollectionUtils
     {
         Collections.Sort(list, val);
     }
-    //public static bool IsEmpty<TK, TV>(this AbstractMap<TK,TV> list)
-    //{
-    //    throw new NotImplementedException();
-    //}
+
     public static char CharAt(this string str, int index)
     {
         return str[index];

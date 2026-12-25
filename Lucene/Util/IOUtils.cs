@@ -181,7 +181,6 @@ public sealed class IOUtils
     public static StreamReader GetDecodingReader(Stream stream, Encoding charSet)
     {
         var resEncoding = Encoding.GetEncoding(charSet.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-        //CharsetDecoder charSetDecoder = charSet.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
         return new StreamReader(stream, resEncoding);
     }
 

@@ -435,7 +435,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0); /*  */
+        Arrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -755,7 +755,6 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, I
     {
         try
         {
-            /*  */
             IntDoubleHashMap cloned = (IntDoubleHashMap)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (double[])values.Clone();

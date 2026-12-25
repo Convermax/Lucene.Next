@@ -603,7 +603,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         dir.Dispose();
     }
 
-    private sealed class AnonymousRunnable/* : Runnable*/
+    private sealed class AnonymousRunnable
     {
         public void Run()
         {

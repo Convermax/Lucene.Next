@@ -205,10 +205,6 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         int leadIndex = tmpLeadIndex;
         return new AnonymousImpactsSource(impactsEnums, leadIndex);
     }
-    //protected class SubIterator
-    //{
-    //    internal readonly IEnumerator<Impact> iterator;
-    //    internal Impact current;
 
     private sealed class AnonymousImpacts : Impacts
     {

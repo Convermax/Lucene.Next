@@ -76,7 +76,6 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, IResourceLoaderAwar
             {
                 string key = itr.Current;
                 tokArgs.Put(key.ReplaceAll("^tokenizerFactory\\.", ""), args[key]);
-                //itr.Remove();
             }
             args.Clear();
         }
@@ -177,7 +176,6 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, IResourceLoaderAwar
         IList<string> files = SplitFileNames(synonyms);
         foreach (string file in files)
         {
-            //decoder.Reset();
             parser.Parse(new StreamReader(loader.OpenResource(file), decoder));
         }
 

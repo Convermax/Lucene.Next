@@ -143,7 +143,7 @@ public class TestIndexReaderClose : LuceneTestCase
         w.w.Directory.Dispose();
     }
 
-    private sealed class CountListener/* : IndexReader.ClosedListener*/
+    private sealed class CountListener
     {
         private readonly AtomicInt32 count;
         private readonly object coreCacheKey;
@@ -160,7 +160,7 @@ public class TestIndexReaderClose : LuceneTestCase
         }
     }
 
-    private sealed class FaultyListener /*: IndexReader.ClosedListener*/
+    private sealed class FaultyListener
     {
         public void OnClose(IndexReader.CacheKey cacheKey)
         {

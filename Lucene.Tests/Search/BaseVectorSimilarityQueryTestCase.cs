@@ -530,7 +530,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         return dir;
     }
 
-    private class CountingQueryTimeout/* : QueryTimeout*/
+    private class CountingQueryTimeout
     {
         private int remaining;
         public CountingQueryTimeout(int count)

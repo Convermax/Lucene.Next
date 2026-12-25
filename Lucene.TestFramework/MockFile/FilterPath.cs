@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Tests.MockFile;
 
-public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ IUnwrappable<FileSystemInfo>
+public class FilterPath : VirtualFileSystemInfo, IUnwrappable<FileSystemInfo>
 {
     /// <summary>
     /// The underlying {@code Path} instance.
@@ -200,11 +200,6 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ I
         {
             return this.pclass.Wrap(iterator.Next());
         }
-
-        //public void Remove()
-        //{
-        //    iterator.Remove();
-        //}
 
         private readonly IPeekableEnumerator<FileSystemInfo> iterator;
         private readonly FilterPath pclass;

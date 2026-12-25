@@ -89,7 +89,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         return new AnonymousQueryTimeout(timeallowed).ShouldExit;
     }
 
-    private sealed class AnonymousQueryTimeout/* : QueryTimeout*/
+    private sealed class AnonymousQueryTimeout
     {
         internal int counter = 0;
         public bool ShouldExit()

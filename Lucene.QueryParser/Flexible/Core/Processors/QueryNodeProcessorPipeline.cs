@@ -171,22 +171,6 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         return this.processors.LastIndexOf(o);
     }
 
-    ///// <summary>
-    ///// </summary>
-    ///// <remarks>@seeList#listIterator()</remarks>
-    //public virtual ListIterator<QueryNodeProcessor> ListIterator()
-    //{
-    //    return this.processors.ListIterator();
-    //}
-
-    ///// <summary>
-    ///// </summary>
-    ///// <remarks>@seeList#listIterator(int)</remarks>
-    //public virtual ListIterator<QueryNodeProcessor> ListIterator(int index)
-    //{
-    //    return this.processors.ListIterator(index);
-    //}
-
     /// <remarks>See <c>IList.Remove(object)</c></remarks>
     public virtual bool Remove(object o)
     {

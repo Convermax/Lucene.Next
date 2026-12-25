@@ -216,7 +216,7 @@ public class Suggester
         return new AnonymousRunnable(this, timeLimitMs, checkCanceled, word, suggestions).Run;
     }
 
-    private sealed class AnonymousRunnable/* : Runnable*/
+    private sealed class AnonymousRunnable
     {
         internal readonly long deadline;
         internal int invocationCounter = 100;

@@ -182,7 +182,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     }
 
     internal ThreadLocal<ThreadWrapper> doFail = new ThreadLocal<ThreadWrapper>();
-    private class TestPoint1 /*: RandomIndexWriter.TestPoint*/
+    private class TestPoint1
     {
         internal Random r = new Random(Random().NextInt());
         public virtual void Apply(string name)
@@ -309,7 +309,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     }
 
     // LUCENE-1198
-    private sealed class TestPoint2 /*: RandomIndexWriter.TestPoint*/
+    private sealed class TestPoint2
     {
         internal bool doFail;
         public void Apply(string name)
@@ -404,7 +404,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
     }
 
-    private sealed class TestPoint3 /*: RandomIndexWriter.TestPoint*/
+    private sealed class TestPoint3
     {
         internal bool doFail;
         internal bool failed;
@@ -1204,7 +1204,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     }
 
     // LUCENE-1347
-    private sealed class TestPoint4 /*: RandomIndexWriter.TestPoint*/
+    private sealed class TestPoint4
     {
         internal bool doFail;
         public void Apply(string name)

@@ -46,12 +46,6 @@ public sealed class IndexUpgrader
         JavaSystem.Exit(1);
     }
 
-    // Main method to run {code IndexUpgrader} from the command-line.
-    //public static void DoMain(string[] args)
-    //{
-    //    ParseArgs(args).Upgrade();
-    //}
-
     /// <summary>
     /// Parse arguments.
     /// </summary>

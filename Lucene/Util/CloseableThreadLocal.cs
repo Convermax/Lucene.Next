@@ -101,7 +101,6 @@ public class CloseableThreadLocal<T> : IDisposable
                 if (!t.IsAlive)
                 {
                     toRemove.Add(t);
-                    //it.Remove();
                 }
                 else
                 {

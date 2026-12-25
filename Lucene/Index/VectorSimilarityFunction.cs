@@ -9,52 +9,10 @@ namespace Lucene.Index;
 /// </summary>
 public enum VectorSimilarityFunction
 {
-    // Euclidean distance
-    // /**
-    //  * Euclidean distance
-    //  */
-    // EUCLIDEAN {
-    //
-    //     @Override
-    //     public float compare(float[] v1, float[] v2) {
-    //         return normalizeDistanceToUnitInterval(squareDistance(v1, v2));
-    //     }
-    //
-    //     @Override
-    //     public float compare(byte[] v1, byte[] v2) {
-    //         return 1 / (1f + squareDistance(v1, v2));
-    //     }
-    // }
-    //
     /// <summary>
     /// Euclidean distance
     /// </summary>
     Euclidean,
-    // Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
-    // similarity. In order to use it, all vectors must be normalized, including both document and
-    // query vectors. Using dot product with vectors that are not normalized can result in errors or
-    // poor search results. Floating point vectors must be normalized to be of unit length, while byte
-    // vectors should simply all have the same norm.
-    // /**
-    //  * Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
-    //  * similarity. In order to use it, all vectors must be normalized, including both document and
-    //  * query vectors. Using dot product with vectors that are not normalized can result in errors or
-    //  * poor search results. Floating point vectors must be normalized to be of unit length, while byte
-    //  * vectors should simply all have the same norm.
-    //  */
-    // DotProduct {
-    //
-    //     @Override
-    //     public float compare(float[] v1, float[] v2) {
-    //         return normalizeToUnitInterval(dotProduct(v1, v2));
-    //     }
-    //
-    //     @Override
-    //     public float compare(byte[] v1, byte[] v2) {
-    //         return dotProductScore(v1, v2);
-    //     }
-    // }
-    //
     /// <summary>
     /// Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
     /// similarity. In order to use it, all vectors must be normalized, including both document and
@@ -63,28 +21,6 @@ public enum VectorSimilarityFunction
     /// vectors should simply all have the same norm.
     /// </summary>
     DotProduct,
-    // Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
-    // vectors to unit length, and instead use {@link VectorSimilarityFunction#DotProduct}. You
-    // should only use this function if you need to preserve the original vectors and cannot normalize
-    // them in advance. The similarity score is normalised to assure it is positive.
-    // /**
-    //  * Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
-    //  * vectors to unit length, and instead use {@link VectorSimilarityFunction#DotProduct}. You
-    //  * should only use this function if you need to preserve the original vectors and cannot normalize
-    //  * them in advance. The similarity score is normalised to assure it is positive.
-    //  */
-    //
-    //     @Override
-    //     public float compare(float[] v1, float[] v2) {
-    //         return normalizeToUnitInterval(cosine(v1, v2));
-    //     }
-    //
-    //     @Override
-    //     public float compare(byte[] v1, byte[] v2) {
-    //         return (1 + cosine(v1, v2)) / 2;
-    //     }
-    // }
-    //
     /// <summary>
     /// Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
     /// vectors to unit length, and instead use <see cref="VectorSimilarityFunction.DotProduct"/>. You
@@ -92,11 +28,6 @@ public enum VectorSimilarityFunction
     /// them in advance. The similarity score is normalised to assure it is positive.
     /// </summary>
     Cosine,
-    // /**
-    //  * Maximum inner product. This is like {@link VectorSimilarityFunction#DotProduct}, but does not
-    //  * require normalization of the inputs. Should be used when the embedding vectors store useful
-    //  * information within the vector magnitude
-    //  */
     /// <summary>
     /// Maximum inner product. This is like <see cref="VectorSimilarityFunction.DotProduct"/>, but does not
     /// require normalization of the inputs. Should be used when the embedding vectors store useful

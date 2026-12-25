@@ -123,7 +123,6 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
                     string argKey = splitKey[1];
                     filterArgs.Put(argKey, argValue); // argKey is guaranteed unique, don't need to check for duplicates
                     toRemove.Add(entry.Key);
-                    //iterator.Remove();
                 }
             }
         }

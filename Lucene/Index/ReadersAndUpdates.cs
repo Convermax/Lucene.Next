@@ -1136,7 +1136,6 @@ internal sealed class ReadersAndUpdates
                     {
                         // not yet applied
                         newUpdates.Add(update);
-                        //updates[upto] = update;
                         upto++;
                     }
                     else
@@ -1148,7 +1147,6 @@ internal sealed class ReadersAndUpdates
                 if (upto == 0)
                 {
                     toRemove.Add(ent.Key);
-                    //it.Remove();
                 }
                 else
                 {

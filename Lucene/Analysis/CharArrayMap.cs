@@ -444,7 +444,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     private EntrySet entrySet = null;
-    //private CharArraySet keySet = null;
     private ICollection<object> keySet = null;
 
     internal virtual EntrySet CreateEntrySet()
@@ -472,13 +471,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// Returns an <see cref="CharArraySet"/> view on the map's keys. The set will use the same <c>matchVersion</c> as this map.
     /// </summary>
     public virtual ICollection<object> KeySet()
-    //public virtual CharArraySet KeySet()
     {
         if (keySet == null)
         {
             // prevent adding of entries
             keySet = new AnonymousCharArrayList(this);
-            //keySet = new AnonymousCharArraySet((this));
         }
 
         return keySet;
@@ -544,38 +541,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return $"[{string.Join(", ", this.Select(v => new string((char[])v)))}]";
         }
     }
-    //private sealed class AnonymousCharArraySet<T> : CharArraySet
-    //    where T : class
-    //{
-    //    internal AnonymousCharArraySet(CharArrayMap<T> map) : base(map)
-    //    {
-    //    }
-
-    //    public override bool Add(object o)
-    //    {
-    //        throw new NotSupportedException();
-    //    }
-
-    //    public override bool Add(ICharSequence text)
-    //    {
-    //        throw new NotSupportedException();
-    //    }
-
-    //    public override bool Add(string text)
-    //    {
-    //        throw new NotSupportedException();
-    //    }
-
-    //    public override bool Add(char[] text)
-    //    {
-    //        throw new NotSupportedException();
-    //    }
-    //}
 
     /// <summary>
     /// public iterator class so efficient methods are exposed to users
     /// </summary>
-    public class EntryIterator : JavaIteratorAdapter<MapEntry/*KeyValuePair<object, V>*/>
+    public class EntryIterator : JavaIteratorAdapter<MapEntry>
     {
         private int pos = -1;
         private int lastPos;
@@ -651,7 +621,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         private readonly CharArrayMap<V> pclass;
     }
 
-    public sealed class MapEntry/* : KeyValuePair<object, V>*/
+    public sealed class MapEntry
     {
         private readonly int pos;
         private readonly bool allowModify;
@@ -694,7 +664,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySet : IEnumerable<MapEntry> /* : AbstractSet<MapEntry>*/
+    public sealed class EntrySet : IEnumerable<MapEntry>
     {
         private readonly bool allowModify;
         internal EntrySet(bool allowModify, CharArrayMap<V> pclass)
@@ -796,7 +766,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         }
 
         throw new NullReferenceException("Given map is null");
-        //return new CharArrayMap<V>(map, false);
     }
 
     /// <summary>
