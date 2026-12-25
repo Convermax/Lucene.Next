@@ -127,7 +127,7 @@ public class TestDirectoryReader : LuceneTestCase
         IndexWriter writer = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType3 = new FieldType();
-        customType3.SetStored(true);
+        customType3.IsStored = true;
         doc.Add(new StringField("keyword", "test1", Field.Store.Yes));
         doc.Add(new TextField("text", "test1", Field.Store.Yes));
         doc.Add(new Field("unindexed", "test1", customType3));
@@ -168,17 +168,17 @@ public class TestDirectoryReader : LuceneTestCase
         }
 
         FieldType customType5 = new FieldType(TextField.TypeStored);
-        customType5.SetStoreTermVectors(true);
+        customType5.StoreTermVectors = true;
         FieldType customType6 = new FieldType(TextField.TypeStored);
-        customType6.SetStoreTermVectors(true);
+        customType6.StoreTermVectors = true;
         customType6.StoreTermVectorOffsets = true;
         FieldType customType7 = new FieldType(TextField.TypeStored);
-        customType7.SetStoreTermVectors(true);
-        customType7.SetStoreTermVectorPositions(true);
+        customType7.StoreTermVectors = true;
+        customType7.StoreTermVectorPositions = true;
         FieldType customType8 = new FieldType(TextField.TypeStored);
-        customType8.SetStoreTermVectors(true);
+        customType8.StoreTermVectors = true;
         customType8.StoreTermVectorOffsets = true;
-        customType8.SetStoreTermVectorPositions(true);
+        customType8.StoreTermVectorPositions = true;
         for (int i = 0; i < 5 * mergeFactor; i++)
         {
             doc = new Document();
@@ -266,17 +266,17 @@ public class TestDirectoryReader : LuceneTestCase
         // new termvector fields
         int mergeFactor = ((LogMergePolicy)writer.Config.MergePolicy).MergeFactor;
         FieldType customType5 = new FieldType(TextField.TypeStored);
-        customType5.SetStoreTermVectors(true);
+        customType5.StoreTermVectors = true;
         FieldType customType6 = new FieldType(TextField.TypeStored);
-        customType6.SetStoreTermVectors(true);
+        customType6.StoreTermVectors = true;
         customType6.StoreTermVectorOffsets = true;
         FieldType customType7 = new FieldType(TextField.TypeStored);
-        customType7.SetStoreTermVectors(true);
-        customType7.SetStoreTermVectorPositions(true);
+        customType7.StoreTermVectors = true;
+        customType7.StoreTermVectorPositions = true;
         FieldType customType8 = new FieldType(TextField.TypeStored);
-        customType8.SetStoreTermVectors(true);
+        customType8.StoreTermVectors = true;
         customType8.StoreTermVectorOffsets = true;
-        customType8.SetStoreTermVectorPositions(true);
+        customType8.StoreTermVectorPositions = true;
         for (int i = 0; i < 5 * mergeFactor; i++)
         {
             Document doc = new Document();
@@ -457,7 +457,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Document doc = new Document();
         FieldType customType3 = new FieldType();
-        customType3.SetStored(true);
+        customType3.IsStored = true;
         doc.Add(NewStringField("keyword", "test1", Field.Store.Yes));
         doc.Add(NewTextField("text", "test1", Field.Store.Yes));
         doc.Add(NewField("unindexed", "test1", customType3));
@@ -469,7 +469,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Document doc = new Document();
         FieldType customType3 = new FieldType();
-        customType3.SetStored(true);
+        customType3.IsStored = true;
         doc.Add(NewStringField("keyword2", "test1", Field.Store.Yes));
         doc.Add(NewTextField("text2", "test1", Field.Store.Yes));
         doc.Add(NewField("unindexed2", "test1", customType3));
@@ -481,17 +481,17 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Document doc = new Document();
         FieldType customType5 = new FieldType(TextField.TypeStored);
-        customType5.SetStoreTermVectors(true);
+        customType5.StoreTermVectors = true;
         FieldType customType6 = new FieldType(TextField.TypeStored);
-        customType6.SetStoreTermVectors(true);
+        customType6.StoreTermVectors = true;
         customType6.StoreTermVectorOffsets = true;
         FieldType customType7 = new FieldType(TextField.TypeStored);
-        customType7.SetStoreTermVectors(true);
-        customType7.SetStoreTermVectorPositions(true);
+        customType7.StoreTermVectors = true;
+        customType7.StoreTermVectorPositions = true;
         FieldType customType8 = new FieldType(TextField.TypeStored);
-        customType8.SetStoreTermVectors(true);
+        customType8.StoreTermVectors = true;
         customType8.StoreTermVectorOffsets = true;
-        customType8.SetStoreTermVectorPositions(true);
+        customType8.StoreTermVectorPositions = true;
         doc.Add(NewTextField("tvnot", "tvnot", Field.Store.Yes));
         doc.Add(NewField("termvector", "termvector", customType5));
         doc.Add(NewField("tvoffset", "tvoffset", customType6));
@@ -707,8 +707,8 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetTokenized(false);
-        customType.SetOmitNorms(true);
+        customType.IsTokenized = false;
+        customType.OmitNorms = true;
         doc.Add(NewField("id", id, customType));
         return doc;
     }

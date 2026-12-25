@@ -67,7 +67,7 @@ float[] Point() { var v = new float[Dimensions]; for (int i = 0; i < v.Length; i
 string folder = Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
 using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new DirectoryInfo(folder)) : new NIOFSDirectory(new DirectoryInfo(folder)))
 {
-    var stored = new FieldType(TextField.TypeStored); stored.SetStoreTermVectors(true); stored.SetStoreTermVectorPositions(true);
+    var stored = new FieldType(TextField.TypeStored); stored.StoreTermVectors = true; stored.StoreTermVectorPositions = true;
     Build("index, first run", Math.Min(documents, 40_000));
     Build("index", documents);
 

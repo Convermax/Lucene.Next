@@ -154,7 +154,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     {
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         Field f = new Field("f", docText, customType);
         doc.Add(f);
         return doc;
@@ -262,7 +262,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         Field f = new Field("lyrics", "", customType);
         Document doc = new Document();
         doc.Add(f);

@@ -44,7 +44,7 @@ public sealed class DelimitedPayloadTokenFilter : TokenFilter
             {
                 if (buffer[i] == delimiter)
                 {
-                    payAtt.SetPayload(encoder.Encode(buffer, i + 1, length - (i + 1)));
+                    payAtt.Payload = encoder.Encode(buffer, i + 1, length - (i + 1));
                     // simply set a new length
                     termAtt.SetLength(i);
                     return true;
@@ -52,7 +52,7 @@ public sealed class DelimitedPayloadTokenFilter : TokenFilter
             }
 
             // we have not seen the delimiter
-            payAtt.SetPayload(null);
+            payAtt.Payload = null;
             return true;
         }
         else

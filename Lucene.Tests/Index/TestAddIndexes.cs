@@ -487,15 +487,15 @@ public class TestAddIndexes : LuceneTestCase
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType));
         for (int i = 0; i < 60; i++)
             writer.AddDocument(doc);
         Document doc2 = new Document();
         FieldType customType2 = new FieldType();
-        customType2.SetStored(true);
+        customType2.IsStored = true;
         doc2.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType2));
         doc2.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType2));
         doc2.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType2));
@@ -1351,7 +1351,7 @@ public class TestAddIndexes : LuceneTestCase
             IndexWriter w = new IndexWriter(dirs[i], new IndexWriterConfig(new MockAnalyzer(Random())));
             Document d = new Document();
             FieldType customType = new FieldType(TextField.TypeStored);
-            customType.SetStoreTermVectors(true);
+            customType.StoreTermVectors = true;
             d.Add(new Field("c", "v", customType));
             w.AddDocument(d);
             w.Dispose();
@@ -1400,7 +1400,7 @@ public class TestAddIndexes : LuceneTestCase
             IndexWriter w = new IndexWriter(toAdd, conf);
             Document doc = new Document();
             FieldType customType = new FieldType();
-            customType.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+            customType.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
             doc.Add(NewField("foo", "bar", customType));
             w.AddDocument(doc);
             w.Dispose();

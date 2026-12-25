@@ -30,7 +30,7 @@ public class TestThreadedForceMerge : LuceneTestCase
             int iterFinal = iter;
             ((LogMergePolicy)writer.Config.MergePolicy).MergeFactor = 1000;
             FieldType customType = new FieldType(StringField.TypeStored);
-            customType.SetOmitNorms(true);
+            customType.OmitNorms = true;
             for (int i = 0; i < 200; i++)
             {
                 Document d = new Document();

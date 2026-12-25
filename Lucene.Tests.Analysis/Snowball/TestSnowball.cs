@@ -40,7 +40,7 @@ public class TestSnowball : BaseTokenStreamTestCase
         AssertEquals("wrd", typeAtt.Type);
         AssertEquals(3, posIncAtt.PositionIncrement);
         AssertEquals(77, flagsAtt.Flags);
-        AssertEquals(new BytesRef(new byte[] { 0, 1, 2, 3 }), payloadAtt.GetPayload());
+        AssertEquals(new BytesRef(new byte[] { 0, 1, 2, 3 }), payloadAtt.Payload);
     }
 
     private sealed class TestTokenStream : TokenStream
@@ -68,7 +68,7 @@ public class TestSnowball : BaseTokenStreamTestCase
             offsetAtt.SetOffset(2, 7);
             typeAtt.Type = "wrd";
             posIncAtt.PositionIncrement = 3;
-            payloadAtt.SetPayload(new BytesRef(new byte[] { 0, 1, 2, 3 }));
+            payloadAtt.Payload = new BytesRef(new byte[] { 0, 1, 2, 3 });
             flagsAtt.Flags = 77;
             return true;
         }

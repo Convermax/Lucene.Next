@@ -110,7 +110,7 @@ public class TestManyFields : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, iwc);
         int upto = 0;
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
+        ft.OmitNorms = true;
         int firstDocCount = -1;
         for (int iter = 0; iter < 10; iter++)
         {

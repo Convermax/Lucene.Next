@@ -163,7 +163,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedNumericType = new FieldType();
-        storedNumericType.SetStored(true);
+        storedNumericType.IsStored = true;
         storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         int[] allDocs = new[]
@@ -303,7 +303,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedOnly = new FieldType();
-        storedOnly.SetStored(true);
+        storedOnly.IsStored = true;
         storedOnly.Freeze();
         // 5 batch docs, but only docs 1 and 3 have a stored value.
         int[] docIds = new[]
@@ -336,9 +336,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType indexedType = new FieldType();
-        indexedType.SetIndexOptions(IndexOptions.Docs);
-        indexedType.SetOmitNorms(true);
-        indexedType.SetTokenized(false);
+        indexedType.IndexOptions = IndexOptions.Docs;
+        indexedType.OmitNorms = true;
+        indexedType.IsTokenized = false;
         indexedType.Freeze();
         // 6 batch docs, only docs 2 and 5 have a term.
         int[] docIds = new[]
@@ -368,7 +368,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedOnly = new FieldType();
-        storedOnly.SetStored(true);
+        storedOnly.IsStored = true;
         storedOnly.Freeze();
         // Row-sparse stored column: only docs 0 and 3 have a stored value.
         int[] storedDocIds = new[]
@@ -512,7 +512,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             FieldType storedOnly = new FieldType();
-            storedOnly.SetStored(true);
+            storedOnly.IsStored = true;
             storedOnly.Freeze();
             int[] docIds = new[]
             {
@@ -536,7 +536,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             FieldType storedOnly = new FieldType();
-            storedOnly.SetStored(true);
+            storedOnly.IsStored = true;
             storedOnly.Freeze();
             // Batch size 3, but the column advertises a value at doc 5.
             int[] docIds = new[]
@@ -1116,7 +1116,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("id", StringField.TypeNotStored, new int[] { 0, 1, 2 }, ids)));
         // Batch B: 3 docs, one stored numeric column.
         FieldType storedNumericType = new FieldType();
-        storedNumericType.SetStored(true);
+        storedNumericType.IsStored = true;
         storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         long[] storedValues = new long[]
@@ -1566,7 +1566,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // Field types used on the batch path.
         FieldType binStoredType = new FieldType();
         binStoredType.DocValuesType = DocValuesType.Binary;
-        binStoredType.SetStored(true);
+        binStoredType.IsStored = true;
         binStoredType.Freeze();
         FieldType lpointType = new FieldType();
         lpointType.SetDimensions(1, sizeof(long));

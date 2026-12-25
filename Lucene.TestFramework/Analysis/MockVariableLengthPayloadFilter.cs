@@ -24,7 +24,7 @@ public sealed class MockVariableLengthPayloadFilter : TokenFilter
         {
             random.NextBytes(bytes);
             payload.Length = random.NextInt(Maxlength);
-            payloadAtt.SetPayload(payload);
+            payloadAtt.Payload = payload;
             return true;
         }
         else

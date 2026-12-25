@@ -135,7 +135,7 @@ public class TestSimilarity2 : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
+        ft.OmitNorms = true;
         ft.Freeze();
         doc.Add(NewField("foo", "bar", ft));
         iw.AddDocument(doc);
@@ -213,7 +213,7 @@ public class TestSimilarity2 : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.Docs);
+        ft.IndexOptions = IndexOptions.Docs;
         ft.Freeze();
         Field f = NewField("foo", "bar", ft);
         doc.Add(f);
@@ -242,8 +242,8 @@ public class TestSimilarity2 : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.Docs);
-        ft.SetOmitNorms(true);
+        ft.IndexOptions = IndexOptions.Docs;
+        ft.OmitNorms = true;
         ft.Freeze();
         Field f = NewField("foo", "bar", ft);
         doc.Add(f);

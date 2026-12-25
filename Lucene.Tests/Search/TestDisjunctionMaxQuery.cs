@@ -56,7 +56,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     private static readonly FieldType nonAnalyzedType = new FieldType(TextField.TypeStored);
     static TestDisjunctionMaxQuery()
     {
-        nonAnalyzedType.SetTokenized(false);
+        nonAnalyzedType.IsTokenized = false;
     }
 
     public override void SetUp()

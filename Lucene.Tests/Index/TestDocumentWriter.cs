@@ -137,7 +137,7 @@ public class TestDocumentWriter : LuceneTestCase
             if (state != null)
             {
                 RestoreState(state);
-                payloadAtt.SetPayload(null);
+                payloadAtt.Payload = null;
                 posIncrAtt.PositionIncrement = 0;
                 termAtt.SetEmpty().Append("b");
                 state = null;
@@ -155,7 +155,7 @@ public class TestDocumentWriter : LuceneTestCase
             if (first)
             {
                 // set payload on first position only
-                payloadAtt.SetPayload(new BytesRef(new byte[] { 100 }));
+                payloadAtt.Payload = new BytesRef(new byte[] { 100 });
                 first = false;
             }
 
@@ -260,14 +260,14 @@ public class TestDocumentWriter : LuceneTestCase
         Document doc = new Document();
         // f1 has no norms
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         FieldType customType2 = new FieldType();
-        customType2.SetStored(true);
+        customType2.IsStored = true;
         doc.Add(NewField("f1", "v1", customType));
         doc.Add(NewField("f1", "v2", customType2));
         // f2 has no TF
         FieldType customType3 = new FieldType(TextField.TypeNotStored);
-        customType3.SetIndexOptions(IndexOptions.Docs);
+        customType3.IndexOptions = IndexOptions.Docs;
         Field f = NewField("f2", "v1", customType3);
         doc.Add(f);
         doc.Add(NewField("f2", "v2", customType2));
@@ -382,37 +382,37 @@ public class TestDocumentWriter : LuceneTestCase
         {
             FieldType illegalFT = new FieldType();
             // cannot index a tokenized binary field
-            illegalFT.SetTokenized(true);
-            illegalFT.SetIndexOptions(IndexOptions.Docs);
+            illegalFT.IsTokenized = true;
+            illegalFT.IndexOptions = IndexOptions.Docs;
             illegalFT.Freeze();
             illegalFieldTypes.Add(illegalFT);
         }
 
         {
             FieldType illegalFT = new FieldType();
-            illegalFT.SetTokenized(false);
+            illegalFT.IsTokenized = false;
             // cannot index positions on a binary field
-            illegalFT.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+            illegalFT.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
             illegalFT.Freeze();
             illegalFieldTypes.Add(illegalFT);
         }
 
         {
             FieldType illegalFT = new FieldType();
-            illegalFT.SetTokenized(false);
-            illegalFT.SetIndexOptions(IndexOptions.Docs);
-            illegalFT.SetStoreTermVectors(true);
+            illegalFT.IsTokenized = false;
+            illegalFT.IndexOptions = IndexOptions.Docs;
+            illegalFT.StoreTermVectors = true;
             // cannot index term vector positions
-            illegalFT.SetStoreTermVectorPositions(true);
+            illegalFT.StoreTermVectorPositions = true;
             illegalFT.Freeze();
             illegalFieldTypes.Add(illegalFT);
         }
 
         {
             FieldType illegalFT = new FieldType();
-            illegalFT.SetTokenized(false);
-            illegalFT.SetIndexOptions(IndexOptions.Docs);
-            illegalFT.SetStoreTermVectors(true);
+            illegalFT.IsTokenized = false;
+            illegalFT.IndexOptions = IndexOptions.Docs;
+            illegalFT.StoreTermVectors = true;
             // cannot index term vector offsets
             illegalFT.StoreTermVectorOffsets = true;
             illegalFT.Freeze();
@@ -442,54 +442,54 @@ public class TestDocumentWriter : LuceneTestCase
         IList<FieldType> legalFieldTypes = new List<FieldType>();
         {
             FieldType ft = new FieldType();
-            ft.SetTokenized(false);
-            ft.SetIndexOptions(IndexOptions.Docs);
-            ft.SetOmitNorms(false);
+            ft.IsTokenized = false;
+            ft.IndexOptions = IndexOptions.Docs;
+            ft.OmitNorms = false;
             ft.Freeze();
             legalFieldTypes.Add(ft);
         }
 
         {
             FieldType ft = new FieldType();
-            ft.SetTokenized(false);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
-            ft.SetOmitNorms(false);
+            ft.IsTokenized = false;
+            ft.IndexOptions = IndexOptions.DocsAndFreqs;
+            ft.OmitNorms = false;
             ft.Freeze();
             legalFieldTypes.Add(ft);
         }
 
         {
             FieldType ft = new FieldType();
-            ft.SetTokenized(false);
-            ft.SetIndexOptions(IndexOptions.Docs);
-            ft.SetOmitNorms(true);
+            ft.IsTokenized = false;
+            ft.IndexOptions = IndexOptions.Docs;
+            ft.OmitNorms = true;
             ft.Freeze();
             legalFieldTypes.Add(ft);
         }
 
         {
             FieldType ft = new FieldType();
-            ft.SetTokenized(false);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
-            ft.SetOmitNorms(true);
+            ft.IsTokenized = false;
+            ft.IndexOptions = IndexOptions.DocsAndFreqs;
+            ft.OmitNorms = true;
             ft.Freeze();
             legalFieldTypes.Add(ft);
         }
 
         {
             FieldType ft = new FieldType();
-            ft.SetTokenized(false);
-            ft.SetIndexOptions(IndexOptions.Docs);
-            ft.SetStoreTermVectors(true);
+            ft.IsTokenized = false;
+            ft.IndexOptions = IndexOptions.Docs;
+            ft.StoreTermVectors = true;
             ft.Freeze();
             legalFieldTypes.Add(ft);
         }
 
         {
             FieldType ft = new FieldType();
-            ft.SetTokenized(false);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
-            ft.SetStoreTermVectors(true);
+            ft.IsTokenized = false;
+            ft.IndexOptions = IndexOptions.DocsAndFreqs;
+            ft.StoreTermVectors = true;
             ft.Freeze();
             legalFieldTypes.Add(ft);
         }

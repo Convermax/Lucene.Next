@@ -138,7 +138,7 @@ public class TestSynonymQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
+        ft.OmitNorms = true;
         doc.Add(new Field("f", "c", ft));
         w.AddDocument(doc);
         for (int i = 0; i < 10; ++i)
@@ -472,7 +472,7 @@ public class TestSynonymQuery : LuceneTestCase
     {
         // Without norms, scores only depend on the frequency of "a"
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
+        ft.OmitNorms = true;
         // The default codec writes impacts for every block, unlike some random postings formats.
         // LogMergePolicy keeps docs in insertion order when merging down to one segment.
         IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NewLogMergePolicy());

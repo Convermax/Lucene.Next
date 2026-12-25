@@ -98,7 +98,7 @@ public class TestSimilarity : LuceneTestCase
         Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
         FieldType fieldType = new FieldType(TextField.TypeStored);
-        fieldType.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
+        fieldType.IndexOptions = IndexOptions.DocsAndCustomFreqs;
         Document d1 = new Document();
         d1.Add(new Field("field", "a c", fieldType));
         Document d2 = new Document();
@@ -180,7 +180,7 @@ public class TestSimilarity : LuceneTestCase
             };
             RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq)).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
             FieldType type = new FieldType(TextField.TypeStored);
-            type.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
+            type.IndexOptions = IndexOptions.DocsAndCustomFreqs;
             Document d1 = new Document();
             d1.Add(new Field("field", "a c", type));
             Document d2 = new Document();

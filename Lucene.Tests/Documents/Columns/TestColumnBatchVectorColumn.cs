@@ -377,7 +377,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean);
-        bad.SetStored(true);
+        bad.IsStored = true;
         bad.Freeze();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } }))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));
@@ -391,8 +391,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean);
-        bad.SetIndexOptions(IndexOptions.Docs);
-        bad.SetTokenized(false);
+        bad.IndexOptions = IndexOptions.Docs;
+        bad.IsTokenized = false;
         bad.Freeze();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } }))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));

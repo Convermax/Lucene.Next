@@ -902,24 +902,24 @@ public class TestField : LuceneTestCase
     public virtual void TestTokenizedBinaryField()
     {
         FieldType ft = new FieldType();
-        ft.SetTokenized(true);
-        ft.SetIndexOptions(IndexOptions.Docs);
+        ft.IsTokenized = true;
+        ft.IndexOptions = IndexOptions.Docs;
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 
     public virtual void TestOffsetsBinaryField()
     {
         FieldType ft = new FieldType();
-        ft.SetTokenized(false);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IsTokenized = false;
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 
     public virtual void TestTermVectorsOffsetsBinaryField()
     {
         FieldType ft = new FieldType();
-        ft.SetTokenized(false);
-        ft.SetStoreTermVectors(true);
+        ft.IsTokenized = false;
+        ft.StoreTermVectors = true;
         ft.StoreTermVectorOffsets = true;
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }

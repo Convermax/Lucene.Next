@@ -23,14 +23,10 @@ public class PayloadAttribute : AttributeImpl, IPayloadAttribute
         this.payload = payload;
     }
 
-    public virtual BytesRef GetPayload()
+    public virtual BytesRef Payload
     {
-        return this.payload;
-    }
-
-    public virtual void SetPayload(BytesRef payload)
-    {
-        this.payload = payload;
+        get => this.payload;
+        set => this.payload = value;
     }
 
     public override void Clear()
@@ -77,7 +73,7 @@ public class PayloadAttribute : AttributeImpl, IPayloadAttribute
     public override void CopyTo(AttributeImpl target)
     {
         IPayloadAttribute t = (IPayloadAttribute)target;
-        t.SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
+        t.Payload = (payload == null) ? null : BytesRef.DeepCopyOf(payload);
     }
 
     public override void ReflectWith(AttributeReflector reflector)

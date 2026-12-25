@@ -30,7 +30,7 @@ public sealed class DoubleField : Field
         fieldType.DocValuesType = DocValuesType.SortedNumeric;
         fieldType.Freeze();
         FieldTypeStored = new FieldType(fieldType);
-        FieldTypeStored.SetStored(true);
+        FieldTypeStored.IsStored = true;
         FieldTypeStored.Freeze();
     }
 

@@ -19,12 +19,12 @@ public sealed class TextField : Field
     public static readonly FieldType TypeStored = new FieldType();
     static TextField()
     {
-        TypeNotStored.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        TypeNotStored.SetTokenized(true);
+        TypeNotStored.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        TypeNotStored.IsTokenized = true;
         TypeNotStored.Freeze();
-        TypeStored.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        TypeStored.SetTokenized(true);
-        TypeStored.SetStored(true);
+        TypeStored.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        TypeStored.IsTokenized = true;
+        TypeStored.IsStored = true;
         TypeStored.Freeze();
     }
 

@@ -36,7 +36,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         small = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), small, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetMergePolicy(NewLogMergePolicy()));
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetTokenized(false);
+        customType.IsTokenized = false;
         for (int i = 0; i < data.Length; i++)
         {
             Document doc = new Document();

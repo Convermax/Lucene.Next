@@ -85,11 +85,11 @@ public class TestIndexWriterMerging : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush));
         Document document = new Document();
         FieldType customType = new FieldType();
-        customType.SetStored(true);
+        customType.IsStored = true;
         FieldType customType1 = new FieldType(TextField.TypeStored);
-        customType1.SetTokenized(false);
-        customType1.SetStoreTermVectors(true);
-        customType1.SetStoreTermVectorPositions(true);
+        customType1.IsTokenized = false;
+        customType1.StoreTermVectors = true;
+        customType1.StoreTermVectorPositions = true;
         customType1.StoreTermVectorOffsets = true;
         Field idField = NewStringField("id", "", Field.Store.No);
         document.Add(idField);
@@ -136,11 +136,11 @@ public class TestIndexWriterMerging : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NewLogMergePolicy(50)));
         Document document = new Document();
         FieldType customType = new FieldType();
-        customType.SetStored(true);
+        customType.IsStored = true;
         FieldType customType1 = new FieldType(TextField.TypeNotStored);
-        customType1.SetTokenized(false);
-        customType1.SetStoreTermVectors(true);
-        customType1.SetStoreTermVectorPositions(true);
+        customType1.IsTokenized = false;
+        customType1.StoreTermVectors = true;
+        customType1.StoreTermVectorPositions = true;
         customType1.StoreTermVectorOffsets = true;
         Field storedField = NewField("stored", "stored", customType);
         document.Add(storedField);
@@ -188,11 +188,11 @@ public class TestIndexWriterMerging : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NewLogMergePolicy(50)));
         FieldType customType = new FieldType();
-        customType.SetStored(true);
+        customType.IsStored = true;
         FieldType customType1 = new FieldType(TextField.TypeNotStored);
-        customType1.SetTokenized(false);
-        customType1.SetStoreTermVectors(true);
-        customType1.SetStoreTermVectorPositions(true);
+        customType1.IsTokenized = false;
+        customType1.StoreTermVectors = true;
+        customType1.StoreTermVectorPositions = true;
         customType1.StoreTermVectorOffsets = true;
         Document document = new Document();
         Field storedField = NewField("stored", "stored", customType);
@@ -478,7 +478,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         IndexWriter iw = new IndexWriter(dir, conf);
         Document document = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
+        customType.StoreTermVectors = true;
         document.Add(NewField("tvtest", "a b c", customType));
         for (int i = 0; i < 177; i++)
             iw.AddDocument(document);
@@ -491,7 +491,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         Directory directory = NewDirectory();
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetTokenized(false);
+        customType.IsTokenized = false;
         Field idField = NewField("id", "", customType);
         doc.Add(idField);
         for (int pass = 0; pass < 2; pass++)

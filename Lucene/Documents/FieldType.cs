@@ -95,7 +95,7 @@ public class FieldType : IIndexableFieldType
     /// The default is <c>false</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetStored(bool)"/>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
     public virtual bool IsStored
     {
         get
@@ -104,20 +104,9 @@ public class FieldType : IIndexableFieldType
         }
         set
         {
-            SetStored(value);
+            CheckIfFrozen();
+            this.stored = value;
         }
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> to store this field.
-    /// </summary>
-    /// <param name="value">true if this field should be stored.</param>
-    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>See <c>Stored()</c></remarks>
-    public virtual void SetStored(bool value)
-    {
-        CheckIfFrozen();
-        this.stored = value;
     }
 
     /// <summary>
@@ -128,7 +117,7 @@ public class FieldType : IIndexableFieldType
     /// The default is <c>true</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetTokenized(bool)"/>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
     public virtual bool IsTokenized
     {
         get
@@ -137,20 +126,9 @@ public class FieldType : IIndexableFieldType
         }
         set
         {
-            SetTokenized(value);
+            CheckIfFrozen();
+            this.tokenized = value;
         }
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> to tokenize this field's contents via the configured <see cref="Lucene.Analysis.Analyzer"/>.
-    /// </summary>
-    /// <param name="value">true if this field should be tokenized.</param>
-    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>See <c>Tokenized()</c></remarks>
-    public virtual void SetTokenized(bool value)
-    {
-        CheckIfFrozen();
-        this.tokenized = value;
     }
 
     /// <summary>
@@ -161,7 +139,7 @@ public class FieldType : IIndexableFieldType
     /// The default is <c>false</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetStoreTermVectors(bool)"/>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
     public virtual bool StoreTermVectors
     {
         get
@@ -170,20 +148,9 @@ public class FieldType : IIndexableFieldType
         }
         set
         {
-            SetStoreTermVectors(value);
+            CheckIfFrozen();
+            this.storeTermVectors = value;
         }
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> if this field's indexed form should be also stored into term vectors.
-    /// </summary>
-    /// <param name="value">true if this field should store term vectors.</param>
-    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>See <c>StoreTermVectors()</c></remarks>
-    public virtual void SetStoreTermVectors(bool value)
-    {
-        CheckIfFrozen();
-        this.storeTermVectors = value;
     }
 
     /// <summary>
@@ -210,7 +177,7 @@ public class FieldType : IIndexableFieldType
     /// The default is <c>false</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetStoreTermVectorPositions(bool)"/>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
     public virtual bool StoreTermVectorPositions
     {
         get
@@ -219,20 +186,9 @@ public class FieldType : IIndexableFieldType
         }
         set
         {
-            SetStoreTermVectorPositions(value);
+            CheckIfFrozen();
+            this.storeTermVectorPositions = value;
         }
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> to also store token positions into the term vector for this field.
-    /// </summary>
-    /// <param name="value">true if this field should store term vector positions.</param>
-    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>See <c>StoreTermVectorPositions()</c></remarks>
-    public virtual void SetStoreTermVectorPositions(bool value)
-    {
-        CheckIfFrozen();
-        this.storeTermVectorPositions = value;
     }
 
     /// <summary>
@@ -258,7 +214,7 @@ public class FieldType : IIndexableFieldType
     /// The default is <c>false</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetOmitNorms(bool)"/>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
     public virtual bool OmitNorms
     {
         get
@@ -267,20 +223,9 @@ public class FieldType : IIndexableFieldType
         }
         set
         {
-            SetOmitNorms(value);
+            CheckIfFrozen();
+            this.omitNorms = value;
         }
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> to omit normalization values for the field.
-    /// </summary>
-    /// <param name="value">true if this field should omit norms.</param>
-    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>See <c>OmitNorms()</c></remarks>
-    public virtual void SetOmitNorms(bool value)
-    {
-        CheckIfFrozen();
-        this.omitNorms = value;
     }
 
     /// <summary>
@@ -291,7 +236,7 @@ public class FieldType : IIndexableFieldType
     /// The default is <c>IndexOptions.DocsAndFreqsAndPositions</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetIndexOptions(IndexOptions)"/>
+    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
     public virtual IndexOptions IndexOptions
     {
         get
@@ -300,20 +245,9 @@ public class FieldType : IIndexableFieldType
         }
         set
         {
-            SetIndexOptions(value);
+            CheckIfFrozen();
+            this.indexOptions = value;
         }
-    }
-
-    /// <summary>
-    /// Sets the indexing options for the field:
-    /// </summary>
-    /// <param name="value">indexing options</param>
-    /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <remarks>See <c>IndexOptions()</c></remarks>
-    public virtual void SetIndexOptions(IndexOptions value)
-    {
-        CheckIfFrozen();
-        this.indexOptions = value;
     }
 
     /// <summary>

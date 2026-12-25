@@ -21,8 +21,8 @@ public class TestPayloadsOnVectors : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorPayloads = true;
         customType.StoreTermVectorOffsets = Random().NextBoolean();
         TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, true);
@@ -31,7 +31,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         doc.Add(field);
         writer.AddDocument(doc);
         Token withPayload = new Token("withPayload", 0, 11);
-        withPayload.SetPayload(new BytesRef("test"));
+        withPayload.Payload = new BytesRef("test");
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         field.SetTokenStream(ts);
@@ -64,8 +64,8 @@ public class TestPayloadsOnVectors : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorPayloads = true;
         customType.StoreTermVectorOffsets = Random().NextBoolean();
         TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, true);
@@ -73,7 +73,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Field field = new Field("field", ts, customType);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
-        withPayload.SetPayload(new BytesRef("test"));
+        withPayload.Payload = new BytesRef("test");
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         Field field2 = new Field("field", ts, customType);
@@ -104,8 +104,8 @@ public class TestPayloadsOnVectors : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(false);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = false;
         customType.StoreTermVectorPayloads = true;
         customType.StoreTermVectorOffsets = Random().NextBoolean();
         doc.Add(new Field("field", "foo", customType));

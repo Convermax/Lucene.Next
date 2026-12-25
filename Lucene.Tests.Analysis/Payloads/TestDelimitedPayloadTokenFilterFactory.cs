@@ -16,7 +16,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
         {
             IPayloadAttribute payAttr = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             AssertNotNull(payAttr);
-            byte[] payData = payAttr.GetPayload().Bytes;
+            byte[] payData = payAttr.Payload.Bytes;
             AssertNotNull(payData);
             float payFloat = PayloadHelper.DecodeFloat(payData);
             AssertEquals(0.1F, payFloat, 0.0F);
@@ -37,7 +37,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
         {
             IPayloadAttribute payAttr = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             AssertNotNull(payAttr);
-            byte[] payData = payAttr.GetPayload().Bytes;
+            byte[] payData = payAttr.Payload.Bytes;
             AssertNotNull(payData);
             float payFloat = PayloadHelper.DecodeFloat(payData);
             AssertEquals(0.1F, payFloat, 0.0F);

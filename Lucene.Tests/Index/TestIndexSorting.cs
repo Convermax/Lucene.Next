@@ -2515,7 +2515,7 @@ public class TestIndexSorting : LuceneTestCase
 
             ClearAttributes();
             term.Append("#all#");
-            payload.SetPayload(NewBytesRef(Convert.ToString(pos)));
+            payload.Payload = NewBytesRef(Convert.ToString(pos));
             offset.SetOffset(off, off);
             --pos;
             ++off;
@@ -2533,10 +2533,10 @@ public class TestIndexSorting : LuceneTestCase
     {
         int numDocs = AtLeast(100);
         FieldType POSITIONS_TYPE = new FieldType(TextField.TypeNotStored);
-        POSITIONS_TYPE.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        POSITIONS_TYPE.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         POSITIONS_TYPE.Freeze();
         FieldType TERM_VECTORS_TYPE = new FieldType(TextField.TypeNotStored);
-        TERM_VECTORS_TYPE.SetStoreTermVectors(true);
+        TERM_VECTORS_TYPE.StoreTermVectors = true;
         TERM_VECTORS_TYPE.Freeze();
         Analyzer a = new AnonymousAnalyzer();
         IList<Document> docs = new List<Document>();
@@ -3183,8 +3183,8 @@ public class TestIndexSorting : LuceneTestCase
         config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
         IndexWriter w = new IndexWriter(dir, config);
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
-        ft.SetTokenized(false);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
+        ft.IsTokenized = false;
         ft.Freeze();
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("sort", 0L));
@@ -3244,8 +3244,8 @@ public class TestIndexSorting : LuceneTestCase
         config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
         IndexWriter w = new IndexWriter(dir, config);
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        ft.SetTokenized(true);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        ft.IsTokenized = true;
         ft.Freeze();
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("sort", 0L));
@@ -3315,8 +3315,8 @@ public class TestIndexSorting : LuceneTestCase
         config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
         IndexWriter w = new IndexWriter(dir, config);
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        ft.SetTokenized(true);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
+        ft.IsTokenized = true;
         ft.Freeze();
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("sort", 0L));

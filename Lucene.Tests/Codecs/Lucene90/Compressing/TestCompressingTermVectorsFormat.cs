@@ -25,7 +25,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
     public virtual void TestDictionaryReuse()
     {
         FieldType type = new FieldType(TextField.TypeNotStored);
-        type.SetStoreTermVectors(true);
+        type.StoreTermVectors = true;
         type.Freeze();
         using (Directory dir = NewDirectory())
         {
@@ -76,7 +76,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         doc.Add(new Field("foo", "this is a test", ft));
         iw.AddDocument(doc);
         LeafReader ir = GetOnlyLeafReader(iw.GetReader());
@@ -108,7 +108,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         {
             Document subdoc = new Document();
             FieldType subft = new FieldType(TextField.TypeNotStored);
-            subft.SetStoreTermVectors(true);
+            subft.StoreTermVectors = true;
             subdoc.Add(new Field("text", "not very long at all", subft));
             iw.AddDocument(subdoc);
             // force flush
@@ -131,7 +131,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         // add one more doc and merge again
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         doc.Add(new Field("text", "not very long at all", ft));
         iw.AddDocument(doc);
         iw.ForceMerge(1);

@@ -28,7 +28,7 @@ public class TypeAsPayloadTokenFilter : TokenFilter
             string type = typeAtt.Type;
             if (type != null && !type.IsEmpty())
             {
-                payloadAtt.SetPayload(new BytesRef(type));
+                payloadAtt.Payload = new BytesRef(type);
             }
 
             return true;

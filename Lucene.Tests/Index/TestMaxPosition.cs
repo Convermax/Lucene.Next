@@ -17,7 +17,7 @@ public class TestMaxPosition : LuceneTestCase
         t1.PositionIncrement = 2;
         if (Random().NextBoolean())
         {
-            t1.SetPayload(new BytesRef(new byte[] { 0x1 }));
+            t1.Payload = new BytesRef(new byte[] { 0x1 });
         }
 
         Token t2 = new Token("foo", 4, 7);
@@ -25,7 +25,7 @@ public class TestMaxPosition : LuceneTestCase
         t2.PositionIncrement = IndexWriter.MaxPosition;
         if (Random().NextBoolean())
         {
-            t2.SetPayload(new BytesRef(new byte[] { 0x1 }));
+            t2.Payload = new BytesRef(new byte[] { 0x1 });
         }
 
         doc.Add(new TextField("foo", new CannedTokenStream(new Token[] { t1, t2 })));
@@ -50,14 +50,14 @@ public class TestMaxPosition : LuceneTestCase
         Token t1 = new Token("foo", 0, 3);
         if (Random().NextBoolean())
         {
-            t1.SetPayload(new BytesRef(new byte[] { 0x1 }));
+            t1.Payload = new BytesRef(new byte[] { 0x1 });
         }
 
         Token t2 = new Token("foo", 4, 7);
         t2.PositionIncrement = IndexWriter.MaxPosition;
         if (Random().NextBoolean())
         {
-            t2.SetPayload(new BytesRef(new byte[] { 0x1 }));
+            t2.Payload = new BytesRef(new byte[] { 0x1 });
         }
 
         doc.Add(new TextField("foo", new CannedTokenStream(new Token[] { t1, t2 })));

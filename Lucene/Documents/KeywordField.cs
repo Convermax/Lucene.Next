@@ -27,13 +27,13 @@ public class KeywordField : Field
     private static readonly FieldType FieldTypeStored;
     static KeywordField()
     {
-        fieldType.SetIndexOptions(IndexOptions.Docs);
-        fieldType.SetOmitNorms(true);
-        fieldType.SetTokenized(false);
+        fieldType.IndexOptions = IndexOptions.Docs;
+        fieldType.OmitNorms = true;
+        fieldType.IsTokenized = false;
         fieldType.DocValuesType = DocValuesType.SortedSet;
         fieldType.Freeze();
         FieldTypeStored = new FieldType(fieldType);
-        FieldTypeStored.SetStored(true);
+        FieldTypeStored.IsStored = true;
         FieldTypeStored.Freeze();
     }
 

@@ -31,7 +31,7 @@ public abstract class ShapeDocValuesField : Field
     static ShapeDocValuesField()
     {
         fieldType.DocValuesType = DocValuesType.Binary;
-        fieldType.SetOmitNorms(true);
+        fieldType.OmitNorms = true;
         fieldType.Freeze();
     }
 

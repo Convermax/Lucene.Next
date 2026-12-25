@@ -64,17 +64,17 @@ public class PayloadHelper
             {
                 if (fieldName.Equals(FieldName))
                 {
-                    payloadAtt.SetPayload(new BytesRef(this.pclass.payloadField));
+                    payloadAtt.Payload = new BytesRef(this.pclass.payloadField);
                 }
                 else if (fieldName.Equals(MultiField))
                 {
                     if (numSeen % 2 == 0)
                     {
-                        payloadAtt.SetPayload(new BytesRef(this.pclass.payloadMultiField1));
+                        payloadAtt.Payload = new BytesRef(this.pclass.payloadMultiField1);
                     }
                     else
                     {
-                        payloadAtt.SetPayload(new BytesRef(this.pclass.payloadMultiField2));
+                        payloadAtt.Payload = new BytesRef(this.pclass.payloadMultiField2);
                     }
 
                     numSeen++;

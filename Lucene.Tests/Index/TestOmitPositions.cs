@@ -16,7 +16,7 @@ public class TestOmitPositions : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
         Field f = NewField("foo", "this is a test test", ft);
         doc.Add(f);
         for (int i = 0; i < 100; i++)
@@ -47,16 +47,16 @@ public class TestOmitPositions : LuceneTestCase
         Document d = new Document();
         // f1: docs only
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.Docs);
+        ft.IndexOptions = IndexOptions.Docs;
         Field f1 = NewField("f1", "This field has docs only", ft);
         d.Add(f1);
         FieldType ft2 = new FieldType(TextField.TypeNotStored);
-        ft2.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        ft2.IndexOptions = IndexOptions.DocsAndFreqs;
         // f2: docs and freqs
         Field f2 = NewField("f2", "This field has docs and freqs", ft2);
         d.Add(f2);
         FieldType ft3 = new FieldType(TextField.TypeNotStored);
-        ft3.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+        ft3.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
         // f3: docs/freqs/positions
         Field f3 = NewField("f3", "This field has docs and freqs and positions", ft3);
         d.Add(f3);
@@ -97,7 +97,7 @@ public class TestOmitPositions : LuceneTestCase
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document d = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
         Field f1 = NewField("f1", "This field has term freqs", ft);
         d.Add(f1);
         for (int i = 0; i < 30; i++)

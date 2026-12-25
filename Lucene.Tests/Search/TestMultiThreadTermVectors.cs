@@ -21,8 +21,8 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         directory = NewDirectory();
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetTokenized(false);
-        customType.SetStoreTermVectors(true);
+        customType.IsTokenized = false;
+        customType.StoreTermVectors = true;
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();

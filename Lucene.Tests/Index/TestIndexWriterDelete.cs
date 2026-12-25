@@ -40,7 +40,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter modifier = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)));
         FieldType custom1 = new FieldType();
-        custom1.SetStored(true);
+        custom1.IsStored = true;
         for (int i = 0; i < keywords.Length; i++)
         {
             Document doc = new Document();
@@ -820,7 +820,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexWriter modifier = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy()));
         dir.FailOn(failure.Reset());
         FieldType custom1 = new FieldType();
-        custom1.SetStored(true);
+        custom1.IsStored = true;
         for (int i = 0; i < keywords.Length; i++)
         {
             Document subdoc = new Document();
@@ -982,7 +982,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.Commit();
         dir.FailOn(failure.Reset());
         FieldType custom1 = new FieldType();
-        custom1.SetStored(true);
+        custom1.IsStored = true;
         for (int i = 0; i < keywords.Length; i++)
         {
             Document doc = new Document();

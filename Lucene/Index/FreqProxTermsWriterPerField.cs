@@ -55,7 +55,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         }
         else
         {
-            BytesRef payload = payloadAttribute.GetPayload();
+            BytesRef payload = payloadAttribute.Payload;
             if (payload != null && payload.Length > 0)
             {
                 WriteVInt(1, (proxCode << 1) | 1);

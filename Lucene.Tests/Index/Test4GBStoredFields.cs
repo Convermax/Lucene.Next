@@ -43,7 +43,7 @@ public class Test4GBStoredFields : LuceneTestCase
 
         Document doc = new Document();
         FieldType ft = new FieldType();
-        ft.SetStored(true);
+        ft.IsStored = true;
         ft.Freeze();
         int valueLength = RandomNumbers.RandomIntBetween(Random(), 1 << 13, 1 << 20);
         byte[] value = new byte[valueLength];

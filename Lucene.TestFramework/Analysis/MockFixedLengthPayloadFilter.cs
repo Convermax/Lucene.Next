@@ -28,7 +28,7 @@ public sealed class MockFixedLengthPayloadFilter : TokenFilter
         if (input.IncrementToken())
         {
             random.NextBytes(bytes);
-            payloadAtt.SetPayload(payload);
+            payloadAtt.Payload = payload;
             return true;
         }
         else

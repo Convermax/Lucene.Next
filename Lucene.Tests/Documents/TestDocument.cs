@@ -19,7 +19,7 @@ public class TestDocument : LuceneTestCase
     {
         Document doc = new Document();
         FieldType ft = new FieldType();
-        ft.SetStored(true);
+        ft.IsStored = true;
         Field stringFld = new Field("string", binaryVal, ft);
         StoredField binaryFld = new StoredField("binary", binaryVal.GetBytes(Encoding.UTF8));
         StoredField binaryFld2 = new StoredField("binary", binaryVal2.GetBytes(Encoding.UTF8));
@@ -90,7 +90,7 @@ public class TestDocument : LuceneTestCase
     public virtual void TestConstructorExceptions()
     {
         FieldType ft = new FieldType();
-        ft.SetStored(true);
+        ft.IsStored = true;
         // okay
         new Field("name", "value", ft);
         // okay
@@ -105,8 +105,8 @@ public class TestDocument : LuceneTestCase
         new Field("name", "value", ft);
         Document doc = new Document();
         FieldType ft2 = new FieldType();
-        ft2.SetStored(true);
-        ft2.SetStoreTermVectors(true);
+        ft2.IsStored = true;
+        ft2.StoreTermVectors = true;
         doc.Add(new Field("name", "value", ft2));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
@@ -203,10 +203,10 @@ public class TestDocument : LuceneTestCase
     {
         Document doc = new Document();
         FieldType stored = new FieldType();
-        stored.SetStored(true);
+        stored.IsStored = true;
         FieldType indexedNotTokenized = new FieldType();
-        indexedNotTokenized.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        indexedNotTokenized.SetTokenized(false);
+        indexedNotTokenized.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        indexedNotTokenized.IsTokenized = false;
         doc.Add(new StringField("keyword", "test1", Field.Store.Yes));
         doc.Add(new StringField("keyword", "test2", Field.Store.Yes));
         doc.Add(new TextField("text", "test1", Field.Store.Yes));

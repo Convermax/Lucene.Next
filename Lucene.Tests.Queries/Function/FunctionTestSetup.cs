@@ -136,14 +136,14 @@ public abstract class FunctionTestSetup : LuceneTestCase
         Field f;
         int scoreAndID = i + 1;
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetTokenized(false);
-        customType.SetOmitNorms(true);
+        customType.IsTokenized = false;
+        customType.OmitNorms = true;
         // for debug purposes
         f = NewField(IdField, Id2String(scoreAndID), customType);
         d.Add(f);
         d.Add(new SortedDocValuesField(IdField, new BytesRef(Id2String(scoreAndID))));
         FieldType customType2 = new FieldType(TextField.TypeNotStored);
-        customType2.SetOmitNorms(true);
+        customType2.OmitNorms = true;
         f = NewField(TextFieldName, "text of doc" + scoreAndID + TextLine(i), customType2); // for regular search
         d.Add(f);
         // for function scoring

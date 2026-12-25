@@ -79,7 +79,7 @@ public class TestBoolean2 : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         // we'll make a ton of docs, disable store/norms/vectors
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
+        ft.OmitNorms = true;
         Document doc = new Document();
         for (int filler = 0; filler < PreFillerDocs; filler++)
         {

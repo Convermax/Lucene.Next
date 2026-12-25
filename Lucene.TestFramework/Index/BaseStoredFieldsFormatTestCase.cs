@@ -34,7 +34,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         int fieldCount = TestUtil.NextInt(rand, 1, 5);
         IList<int> fieldIDs = new List<int>();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetTokenized(false);
+        customType.IsTokenized = false;
         Field idField = NewField("id", "", customType);
         for (int i = 0; i < fieldCount; i++)
         {
@@ -48,7 +48,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         FieldType customType2 = new FieldType();
-        customType2.SetStored(true);
+        customType2.IsStored = true;
         for (int i = 0; i < docCount; i++)
         {
             Document doc = new Document();
@@ -143,7 +143,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType();
-        customType.SetStored(true);
+        customType.IsStored = true;
         doc.Add(NewField("zzz", "a b c", customType));
         doc.Add(NewField("aaa", "a b c", customType));
         doc.Add(NewField("zzz", "1 2 3", customType));
@@ -288,7 +288,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType onlyStored = new FieldType();
-        onlyStored.SetStored(true);
+        onlyStored.IsStored = true;
         doc.Add(new Field("field", "value", onlyStored));
         doc.Add(new StringField("field2", "value", Field.Store.Yes));
         w.AddDocument(doc);
@@ -308,7 +308,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         FieldType ft = new FieldType();
-        ft.SetStored(true);
+        ft.IsStored = true;
         ft.Freeze();
         string @string = TestUtil.RandomSimpleString(Random(), 50);
         byte[] bytes = @string.GetBytes(Encoding.UTF8);
@@ -526,7 +526,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         FieldType type = new FieldType(StringField.TypeStored);
-        type.SetIndexOptions(IndexOptions.None);
+        type.IndexOptions = IndexOptions.None;
         type.Freeze();
         IntPoint id = new IntPoint("id", 0);
         StoredField idStored = new StoredField("id", 0);
@@ -757,7 +757,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         bigDoc1.Add(idField);
         bigDoc2.Add(idField);
         FieldType onlyStored = new FieldType(StringField.TypeStored);
-        onlyStored.SetIndexOptions(IndexOptions.None);
+        onlyStored.IndexOptions = IndexOptions.None;
         Field smallField = new Field("fld", RandomByteArray(Random().NextInt(10), 256), onlyStored);
         int numFields = RandomNumbers.RandomIntBetween(Random(), 500000, 1000000);
         for (int i = 0; i < numFields; ++i)
@@ -925,7 +925,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         FieldType storeType = new FieldType(TextField.TypeStored);
-        storeType.SetStored(true);
+        storeType.IsStored = true;
         Func<string, Document> documentFactory = (id) =>
         {
             Document doc = new Document();

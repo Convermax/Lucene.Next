@@ -19,8 +19,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType(StringField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd", customType);
         doc.Add(f);
@@ -71,8 +71,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd", customType);
         doc.Add(f);
@@ -103,8 +103,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd   ", customType);
         doc.Add(f);
@@ -138,8 +138,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         using (TokenStream stream = new CachingTokenFilter(analyzer.GetTokenStream("field", "abcd   ")))
         {
             FieldType customType = new FieldType(TextField.TypeNotStored);
-            customType.SetStoreTermVectors(true);
-            customType.SetStoreTermVectorPositions(true);
+            customType.StoreTermVectors = true;
+            customType.StoreTermVectorPositions = true;
             customType.StoreTermVectorOffsets = true;
             Field f = new Field("field", stream, customType);
             doc.Add(f);
@@ -172,8 +172,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset)));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd the", customType);
         doc.Add(f);
@@ -204,8 +204,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd the  ", customType);
         Field f2 = NewField("field", "crunch man", customType);
@@ -244,8 +244,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "", customType);
         Field f2 = NewField("field", "crunch man", customType);
@@ -279,8 +279,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd", customType);
         doc.Add(f);
@@ -317,7 +317,7 @@ public class TestTermVectorsWriter : LuceneTestCase
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
             Document document = new Document();
             FieldType customType = new FieldType();
-            customType.SetStored(true);
+            customType.IsStored = true;
             Field storedField = NewField("stored", "stored", customType);
             document.Add(storedField);
             writer.AddDocument(document);
@@ -325,8 +325,8 @@ public class TestTermVectorsWriter : LuceneTestCase
             document = new Document();
             document.Add(storedField);
             FieldType customType2 = new FieldType(StringField.TypeNotStored);
-            customType2.SetStoreTermVectors(true);
-            customType2.SetStoreTermVectorPositions(true);
+            customType2.StoreTermVectors = true;
+            customType2.StoreTermVectorPositions = true;
             customType2.StoreTermVectorOffsets = true;
             Field termVectorField = NewField("termVector", "termVector", customType2);
             document.Add(termVectorField);
@@ -365,7 +365,7 @@ public class TestTermVectorsWriter : LuceneTestCase
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
             Document document = new Document();
             FieldType customType = new FieldType();
-            customType.SetStored(true);
+            customType.IsStored = true;
             Field storedField = NewField("stored", "stored", customType);
             document.Add(storedField);
             writer.AddDocument(document);
@@ -373,8 +373,8 @@ public class TestTermVectorsWriter : LuceneTestCase
             document = new Document();
             document.Add(storedField);
             FieldType customType2 = new FieldType(StringField.TypeNotStored);
-            customType2.SetStoreTermVectors(true);
-            customType2.SetStoreTermVectorPositions(true);
+            customType2.StoreTermVectors = true;
+            customType2.StoreTermVectorPositions = true;
             customType2.StoreTermVectorOffsets = true;
             Field termVectorField = NewField("termVector", "termVector", customType2);
             document.Add(termVectorField);
@@ -398,12 +398,12 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
         Document document = new Document();
         FieldType customType = new FieldType();
-        customType.SetStored(true);
+        customType.IsStored = true;
         Field storedField = NewField("stored", "stored", customType);
         document.Add(storedField);
         FieldType customType2 = new FieldType(StringField.TypeNotStored);
-        customType2.SetStoreTermVectors(true);
-        customType2.SetStoreTermVectorPositions(true);
+        customType2.StoreTermVectors = true;
+        customType2.StoreTermVectorPositions = true;
         customType2.StoreTermVectorOffsets = true;
         Field termVectorField = NewField("termVector", "termVector", customType2);
         document.Add(termVectorField);
@@ -435,8 +435,8 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document document = new Document();
         FieldType customType2 = new FieldType(TextField.TypeNotStored);
-        customType2.SetStoreTermVectors(true);
-        customType2.SetStoreTermVectorPositions(true);
+        customType2.StoreTermVectors = true;
+        customType2.StoreTermVectorPositions = true;
         customType2.StoreTermVectorOffsets = true;
         document.Add(NewField("tvtest", "a b c", customType2));
         iw.AddDocument(document);
@@ -446,7 +446,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         // Make first segment
         iw.Commit();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
+        customType.StoreTermVectors = true;
         document = new Document();
         document.Add(NewField("tvtest", "a b c", customType));
         iw.AddDocument(document);
@@ -464,7 +464,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document document = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetStoreTermVectors(true);
+        customType.StoreTermVectors = true;
         document.Add(NewField("tvtest", "a b c", customType));
         iw.AddDocument(document);
         iw.Commit();
@@ -475,7 +475,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         iw.Commit();
         iw.ForceMerge(1);
         FieldType customType2 = new FieldType(TextField.TypeNotStored);
-        customType2.SetStoreTermVectors(true);
+        customType2.StoreTermVectors = true;
         document.Add(NewField("tvtest", "a b c", customType2));
         document = new Document();
         iw.AddDocument(document);
@@ -495,38 +495,38 @@ public class TestTermVectorsWriter : LuceneTestCase
         // no vectors + vectors
         a = new FieldType(TextField.TypeNotStored);
         b = new FieldType(TextField.TypeNotStored);
-        b.SetStoreTermVectors(true);
+        b.StoreTermVectors = true;
         DoTestMixup(a, b);
         // vectors + vectors with pos
         a = new FieldType(TextField.TypeNotStored);
-        a.SetStoreTermVectors(true);
+        a.StoreTermVectors = true;
         b = new FieldType(TextField.TypeNotStored);
-        b.SetStoreTermVectors(true);
-        b.SetStoreTermVectorPositions(true);
+        b.StoreTermVectors = true;
+        b.StoreTermVectorPositions = true;
         DoTestMixup(a, b);
         // vectors + vectors with off
         a = new FieldType(TextField.TypeNotStored);
-        a.SetStoreTermVectors(true);
+        a.StoreTermVectors = true;
         b = new FieldType(TextField.TypeNotStored);
-        b.SetStoreTermVectors(true);
+        b.StoreTermVectors = true;
         b.StoreTermVectorOffsets = true;
         DoTestMixup(a, b);
         // vectors with pos + vectors with pos + off
         a = new FieldType(TextField.TypeNotStored);
-        a.SetStoreTermVectors(true);
-        a.SetStoreTermVectorPositions(true);
+        a.StoreTermVectors = true;
+        a.StoreTermVectorPositions = true;
         b = new FieldType(TextField.TypeNotStored);
-        b.SetStoreTermVectors(true);
-        b.SetStoreTermVectorPositions(true);
+        b.StoreTermVectors = true;
+        b.StoreTermVectorPositions = true;
         b.StoreTermVectorOffsets = true;
         DoTestMixup(a, b);
         // vectors with pos + vectors with pos + pay
         a = new FieldType(TextField.TypeNotStored);
-        a.SetStoreTermVectors(true);
-        a.SetStoreTermVectorPositions(true);
+        a.StoreTermVectors = true;
+        a.StoreTermVectorPositions = true;
         b = new FieldType(TextField.TypeNotStored);
-        b.SetStoreTermVectors(true);
-        b.SetStoreTermVectorPositions(true);
+        b.StoreTermVectors = true;
+        b.StoreTermVectorPositions = true;
         b.StoreTermVectorPayloads = true;
         DoTestMixup(a, b);
     }
@@ -569,7 +569,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         Document doc = new Document();
         iw.AddDocument(doc);
         FieldType ft = new FieldType(StoredField.Type);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         ft.Freeze();
         doc.Add(new Field("field", "value", ft));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>

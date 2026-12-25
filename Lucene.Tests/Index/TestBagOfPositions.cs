@@ -53,19 +53,19 @@ public class TestBagOfPositions : LuceneTestCase
         FieldType fieldType = new FieldType(TextField.TypeNotStored);
         if (Random().NextBoolean())
         {
-            fieldType.SetOmitNorms(true);
+            fieldType.OmitNorms = true;
         }
 
         int options = Random().NextInt(3);
         if (options == 0)
         {
             // we dont actually need positions
-            fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
-            fieldType.SetStoreTermVectors(true); // but enforce term vectors when we do this so we check SOMETHING
+            fieldType.IndexOptions = IndexOptions.DocsAndFreqs;
+            fieldType.StoreTermVectors = true; // but enforce term vectors when we do this so we check SOMETHING
         }
         else if (options == 1)
         {
-            fieldType.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            fieldType.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];

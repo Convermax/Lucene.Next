@@ -20,13 +20,7 @@ namespace Lucene.Analysis.TokenAttributes;
 public interface IPayloadAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// Returns this Token's payload.
+    /// Gets or sets this Token's payload.
     /// </summary>
-    /// <remarks>See <c>SetPayload(BytesRef)</c></remarks>
-    BytesRef GetPayload();
-    /// <summary>
-    /// Sets this Token's payload.
-    /// </summary>
-    /// <remarks>See <c>GetPayload()</c></remarks>
-    void SetPayload(BytesRef payload);
+    BytesRef Payload { get; set; }
 }

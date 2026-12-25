@@ -57,7 +57,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             Field idField = NewTextField("id", "", Field.Store.No);
             doc.Add(idField);
             FieldType customType = new FieldType(TextField.TypeNotStored);
-            customType.SetStoreTermVectors(true);
+            customType.StoreTermVectors = true;
             doc.Add(NewField("test", "", customType));
             idField.SetStringValue("1");
             iw.AddDocument(doc);

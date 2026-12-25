@@ -28,7 +28,7 @@ public class TestDocsAndPositions : LuceneTestCase
         {
             Document doc = new Document();
             FieldType customType = new FieldType(TextField.TypeNotStored);
-            customType.SetOmitNorms(true);
+            customType.OmitNorms = true;
             doc.Add(NewField(fieldName, "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10", customType));
             writer.AddDocument(doc);
         }
@@ -99,7 +99,7 @@ public class TestDocsAndPositions : LuceneTestCase
         int term = Random().NextInt(max);
         int[][] positionsInDoc = new int[numDocs][];
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
@@ -195,7 +195,7 @@ public class TestDocsAndPositions : LuceneTestCase
         int term = Random().NextInt(max);
         int[] freqInDoc = new int[numDocs];
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
@@ -290,7 +290,7 @@ public class TestDocsAndPositions : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int howMany = 1000;
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         for (int i = 0; i < 39; i++)
         {
             Document doc = new Document();

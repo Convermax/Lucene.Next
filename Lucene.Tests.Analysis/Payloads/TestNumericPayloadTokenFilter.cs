@@ -22,10 +22,10 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
             {
                 seenDogs = true;
                 AssertTrue(typeAtt.Type + " is not equal to " + "D", typeAtt.Type.Equals("D") == true);
-                AssertTrue("payloadAtt.getPayload() is null and it shouldn't be", payloadAtt.GetPayload() != null);
-                byte[] bytes = payloadAtt.GetPayload().Bytes; // safe here to just use the bytes, otherwise we should use offset, length
-                AssertTrue(bytes.Length + " does not equal: " + payloadAtt.GetPayload().Length, bytes.Length == payloadAtt.GetPayload().Length);
-                AssertTrue(payloadAtt.GetPayload().Offset + " does not equal: " + 0, payloadAtt.GetPayload().Offset == 0);
+                AssertTrue("payloadAtt.getPayload() is null and it shouldn't be", payloadAtt.Payload != null);
+                byte[] bytes = payloadAtt.Payload.Bytes; // safe here to just use the bytes, otherwise we should use offset, length
+                AssertTrue(bytes.Length + " does not equal: " + payloadAtt.Payload.Length, bytes.Length == payloadAtt.Payload.Length);
+                AssertTrue(payloadAtt.Payload.Offset + " does not equal: " + 0, payloadAtt.Payload.Offset == 0);
                 float pay = PayloadHelper.DecodeFloat(bytes);
                 AssertTrue(pay + " does not equal: " + 3, pay == 3);
             }

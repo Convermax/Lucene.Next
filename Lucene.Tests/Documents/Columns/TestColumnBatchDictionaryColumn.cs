@@ -151,7 +151,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedSorted = new FieldType(SortedDocValuesField.Type);
-        storedSorted.SetStored(true);
+        storedSorted.IsStored = true;
         storedSorted.Freeze();
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", storedSorted, Colors, new int[] { 0, 1 }, new int[] { 2, 0 })));
         DirectoryReader r = DirectoryReader.Open(w);
@@ -333,7 +333,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         // StoredType returning a numeric type should be rejected during validation
         FieldType storedSorted = new FieldType(SortedDocValuesField.Type);
-        storedSorted.SetStored(true);
+        storedSorted.IsStored = true;
         storedSorted.Freeze();
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
@@ -349,9 +349,9 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType stringType = new FieldType();
-        stringType.SetIndexOptions(IndexOptions.Docs);
-        stringType.SetOmitNorms(true);
-        stringType.SetTokenized(false);
+        stringType.IndexOptions = IndexOptions.Docs;
+        stringType.OmitNorms = true;
+        stringType.IsTokenized = false;
         stringType.Freeze();
         // ords 0,2,0 → "blue","red","blue"
         w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("tag", stringType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 2, 0 })));
@@ -370,9 +370,9 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType invertedDvType = new FieldType();
-        invertedDvType.SetIndexOptions(IndexOptions.Docs);
-        invertedDvType.SetOmitNorms(true);
-        invertedDvType.SetTokenized(false);
+        invertedDvType.IndexOptions = IndexOptions.Docs;
+        invertedDvType.OmitNorms = true;
+        invertedDvType.IsTokenized = false;
         invertedDvType.DocValuesType = DocValuesType.Sorted;
         invertedDvType.Freeze();
         // ords 0,2,0 → "blue","red","blue"
@@ -401,10 +401,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType invertedStoredType = new FieldType();
-        invertedStoredType.SetIndexOptions(IndexOptions.Docs);
-        invertedStoredType.SetOmitNorms(true);
-        invertedStoredType.SetTokenized(false);
-        invertedStoredType.SetStored(true);
+        invertedStoredType.IndexOptions = IndexOptions.Docs;
+        invertedStoredType.OmitNorms = true;
+        invertedStoredType.IsTokenized = false;
+        invertedStoredType.IsStored = true;
         invertedStoredType.Freeze();
         // ords 0,1,2 → "blue","green","red"
         w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 })));
@@ -428,10 +428,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType invertedStoredType = new FieldType();
-        invertedStoredType.SetIndexOptions(IndexOptions.Docs);
-        invertedStoredType.SetOmitNorms(true);
-        invertedStoredType.SetTokenized(false);
-        invertedStoredType.SetStored(true);
+        invertedStoredType.IndexOptions = IndexOptions.Docs;
+        invertedStoredType.OmitNorms = true;
+        invertedStoredType.IsTokenized = false;
+        invertedStoredType.IsStored = true;
         invertedStoredType.Freeze();
         // ords 0,1,2 → "blue","green","red"; storedType overridden to STRING
         w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 }, StoredValueType.String)));

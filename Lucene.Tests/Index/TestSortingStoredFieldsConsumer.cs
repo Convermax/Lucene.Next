@@ -128,7 +128,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
                     doc.Add(new NumericDocValuesField("sort", 10 - i));
                     doc.Add(new StoredField("stored", i));
                     FieldType withVectors = new FieldType(TextField.TypeNotStored);
-                    withVectors.SetStoreTermVectors(true);
+                    withVectors.StoreTermVectors = true;
                     doc.Add(new Field("vectors", "a b c", withVectors));
                     writer.AddDocument(doc);
                 }

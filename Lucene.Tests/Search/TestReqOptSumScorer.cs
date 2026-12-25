@@ -104,8 +104,8 @@ public class TestReqOptSumScorer : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
-        ft.SetTokenized(true);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
+        ft.IsTokenized = true;
         ft.Freeze();
         for (int i = 0; i < 1024; i++)
         {

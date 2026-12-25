@@ -309,7 +309,7 @@ public class TestLongPostings : LuceneTestCase
             iwc.SetMaxBufferedDocs(-1);
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
             FieldType ft = new FieldType(TextField.TypeNotStored);
-            ft.SetIndexOptions(options);
+            ft.IndexOptions = options;
             for (int idx = 0; idx < NUM_DOCS; idx++)
             {
                 Document doc = new Document();

@@ -890,9 +890,9 @@ public class TestQueryParser : QueryParserTestBase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), ramDir, analyzer);
         Document doc = new Document();
         FieldType fieldType = new FieldType();
-        fieldType.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        fieldType.SetTokenized(true);
-        fieldType.SetStored(true);
+        fieldType.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        fieldType.IsTokenized = true;
+        fieldType.IsStored = true;
         Field field = new Field(FieldName, content, fieldType);
         doc.Add(field);
         writer.AddDocument(doc);

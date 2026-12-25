@@ -39,7 +39,7 @@ public class TestOmitTf : LuceneTestCase
     private static readonly FieldType normalType = new FieldType(TextField.TypeNotStored);
     static TestOmitTf()
     {
-        omitType.SetIndexOptions(IndexOptions.Docs);
+        omitType.IndexOptions = IndexOptions.Docs;
     }
 
     // Make sure first adding docs that do not omitTermFreqAndPositions for
@@ -270,7 +270,7 @@ public class TestOmitTf : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.Docs);
+        ft.IndexOptions = IndexOptions.Docs;
         ft.Freeze();
         Field f = NewField("foo", "bar", ft);
         doc.Add(f);

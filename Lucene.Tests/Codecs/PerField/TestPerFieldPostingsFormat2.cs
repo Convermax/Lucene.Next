@@ -204,8 +204,8 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
                 for (int k = 0; k < num; k++)
                 {
                     FieldType customType = new FieldType(TextField.TypeNotStored);
-                    customType.SetTokenized(Random().NextBoolean());
-                    customType.SetOmitNorms(Random().NextBoolean());
+                    customType.IsTokenized = Random().NextBoolean();
+                    customType.OmitNorms = Random().NextBoolean();
                     Field field = NewField("" + k, TestUtil.RandomRealisticUnicodeString(Random(), 128), customType);
                     doc.Add(field);
                 }
@@ -285,9 +285,9 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
         // turn on vectors for the checkindex cross-check
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         ft.StoreTermVectorOffsets = true;
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectorPositions = true;
         Field idField = new Field("id", "", ft);
         Field dateField = new Field("date", "", ft);
         doc.Add(idField);

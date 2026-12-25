@@ -46,8 +46,8 @@ public class Test2BPostingsBytes : LuceneTestCase
 
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
-        ft.SetOmitNorms(true);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
+        ft.OmitNorms = true;
         MyTokenStream tokenStream = new MyTokenStream();
         Field field = new Field("field", tokenStream, ft);
         doc.Add(field);

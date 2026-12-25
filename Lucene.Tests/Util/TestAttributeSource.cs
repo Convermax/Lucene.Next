@@ -136,14 +136,14 @@ public class TestAttributeSource : LuceneTestCase
         // test clone()
         PayloadAttribute clone = src.Clone();
         // modify one byte, srcBytes shouldn't change
-        clone.GetPayload().Bytes[0] = 10;
-        AssertEquals("clone() wasn't deep", 1, src.GetPayload().Bytes[0]);
+        clone.Payload.Bytes[0] = 10;
+        AssertEquals("clone() wasn't deep", 1, src.Payload.Bytes[0]);
         // test copyTo()
         clone = new PayloadAttribute();
         src.CopyTo(clone);
         // modify one byte, srcBytes shouldn't change
-        clone.GetPayload().Bytes[0] = 10;
-        AssertEquals("clone() wasn't deep", 1, src.GetPayload().Bytes[0]);
+        clone.Payload.Bytes[0] = 10;
+        AssertEquals("clone() wasn't deep", 1, src.Payload.Bytes[0]);
     }
 
     public virtual void TestRemoveAllAttributes()

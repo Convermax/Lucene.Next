@@ -226,9 +226,9 @@ public class TestLazyDocument : LuceneTestCase
         public override void StringField(FieldInfo fieldInfo, string value)
         {
             FieldType ft = new FieldType(TextField.TypeStored);
-            ft.SetStoreTermVectors(fieldInfo.HasTermVectors);
-            ft.SetOmitNorms(fieldInfo.OmitsNorms);
-            ft.SetIndexOptions(fieldInfo.IndexOptions);
+            ft.StoreTermVectors = fieldInfo.HasTermVectors;
+            ft.OmitNorms = fieldInfo.OmitsNorms;
+            ft.IndexOptions = fieldInfo.IndexOptions;
             Objects.RequireNonNull(value, "String value should not be null");
             doc.Add(new Field(fieldInfo.Name, value, ft));
         }

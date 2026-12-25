@@ -165,8 +165,8 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Default set of stopwords. If null means to allow stop words.
     /// </summary>
-    /// <seealso cref="SetStopWords"/>
-    /// <seealso cref="GetStopWords"/>
+    /// <seealso cref="StopWords"/>
+    /// <seealso cref="StopWords"/>
     public static readonly HashSet<object> DefaultStopWords = null;
     /// <summary>
     /// Current set of stop words.
@@ -333,24 +333,15 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Returns the field names that will be used when generating the 'More Like This' query. The
-    /// default field names that will be used is <see cref="DefaultFieldNames"/>.
-    /// </summary>
-    /// <returns>the field names that will be used when generating the 'More Like This' query.</returns>
-    public string[] GetFieldNames()
-    {
-        return fieldNames;
-    }
-
-    /// <summary>
-    /// Sets the field names that will be used when generating the 'More Like This' query. Set this to
+    /// Gets or sets the field names that will be used when generating the 'More Like This' query. Set this to
     /// null for the field names to be determined at runtime from the IndexReader provided in the
     /// constructor.
     /// </summary>
-    /// <param name="fieldNames">the field names that will be used when generating the 'More Like This' query.</param>
-    public void SetFieldNames(string[] fieldNames)
+    /// <value>The field names that will be used when generating the 'More Like This' query.</value>
+    public string[] FieldNames
     {
-        this.fieldNames = fieldNames;
+        get => fieldNames;
+        set => this.fieldNames = value;
     }
 
     /// <summary>
@@ -374,25 +365,16 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Set the set of stopwords. Any word in this set is considered "uninteresting" and ignored. Even
+    /// Gets or sets the set of stopwords. Any word in this set is considered "uninteresting" and ignored. Even
     /// if your Analyzer allows stopwords, you might want to tell the MoreLikeThis code to ignore them,
     /// as for the purposes of document similarity it seems reasonable to assume that "a stop word is
     /// never interesting".
     /// </summary>
-    /// <param name="stopWords">set of stopwords, if null it means to allow stop words</param>
-    /// <seealso cref="GetStopWords"/>
-    public void SetStopWords(HashSet<object> stopWords)
+    /// <value>Set of stopwords, if null it means to allow stop words</value>
+    public HashSet<object> StopWords
     {
-        this.stopWords = stopWords;
-    }
-
-    /// <summary>
-    /// Get the current stop words being used.
-    /// </summary>
-    /// <seealso cref="SetStopWords"/>
-    public HashSet<object> GetStopWords()
-    {
-        return stopWords;
+        get => stopWords;
+        set => this.stopWords = value;
     }
 
     /// <summary>

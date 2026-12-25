@@ -378,12 +378,12 @@ public class TestPayloads : LuceneTestCase
             if (offset + payloadData.length <= payloadData.data.Length && !termAttribute.ToString().EndsWith("NO PAYLOAD"))
             {
                 BytesRef p = new BytesRef(payloadData.data, offset, payloadData.length);
-                payloadAtt.SetPayload(p);
+                payloadAtt.Payload = p;
                 offset += payloadData.length;
             }
             else
             {
-                payloadAtt.SetPayload(null);
+                payloadAtt.Payload = null;
             }
 
             return true;
@@ -504,7 +504,7 @@ public class TestPayloads : LuceneTestCase
             first = false;
             ClearAttributes();
             termAtt.Append(term);
-            payloadAtt.SetPayload(new BytesRef(payload));
+            payloadAtt.Payload = new BytesRef(payload);
             return true;
         }
 
@@ -587,7 +587,7 @@ public class TestPayloads : LuceneTestCase
         doc.Add(field);
         writer.AddDocument(doc);
         Token withPayload = new Token("withPayload", 0, 11);
-        withPayload.SetPayload(new BytesRef("test"));
+        withPayload.Payload = new BytesRef("test");
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         field.SetTokenStream(ts);
@@ -622,7 +622,7 @@ public class TestPayloads : LuceneTestCase
         field.SetTokenStream(ts);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
-        withPayload.SetPayload(new BytesRef("test"));
+        withPayload.Payload = new BytesRef("test");
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         Field field2 = new Field("field", ts, TextField.TypeNotStored);

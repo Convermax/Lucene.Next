@@ -215,7 +215,7 @@ public class TestSortingCodecReader : LuceneTestCase
 
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
                     FieldType ft = new FieldType(StringField.TypeNotStored);
-                    ft.SetStoreTermVectors(true);
+                    ft.StoreTermVectors = true;
                     doc.Add(new Field("term_vectors", "test" + docId, ft));
                     if (Rarely() == false)
                     {

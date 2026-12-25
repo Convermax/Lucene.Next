@@ -790,8 +790,8 @@ public class TestStressIndexing2 : LuceneTestCase
         {
             Document d = new Document();
             FieldType customType1 = new FieldType(TextField.TypeStored);
-            customType1.SetTokenized(false);
-            customType1.SetOmitNorms(true);
+            customType1.IsTokenized = false;
+            customType1.OmitNorms = true;
             List<Field> fields = new List<Field>();
             string idString = GetIdString();
             Field idField = NewField("id", idString, customType1);
@@ -809,14 +809,14 @@ public class TestStressIndexing2 : LuceneTestCase
                         case 0:
                             break;
                         case 1:
-                            ft.SetStoreTermVectors(true);
+                            ft.StoreTermVectors = true;
                             break;
                         case 2:
-                            ft.SetStoreTermVectors(true);
-                            ft.SetStoreTermVectorPositions(true);
+                            ft.StoreTermVectors = true;
+                            ft.StoreTermVectorPositions = true;
                             break;
                         case 3:
-                            ft.SetStoreTermVectors(true);
+                            ft.StoreTermVectors = true;
                             ft.StoreTermVectorOffsets = true;
                             break;
                     }
@@ -824,24 +824,24 @@ public class TestStressIndexing2 : LuceneTestCase
                     switch (NextInt(4))
                     {
                         case 0:
-                            ft.SetStored(true);
-                            ft.SetOmitNorms(true);
-                            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+                            ft.IsStored = true;
+                            ft.OmitNorms = true;
+                            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
                             break;
                         case 1:
-                            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-                            ft.SetTokenized(true);
+                            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+                            ft.IsTokenized = true;
                             break;
                         case 2:
-                            ft.SetStored(true);
-                            ft.SetStoreTermVectors(false);
+                            ft.IsStored = true;
+                            ft.StoreTermVectors = false;
                             ft.StoreTermVectorOffsets = false;
-                            ft.SetStoreTermVectorPositions(false);
+                            ft.StoreTermVectorPositions = false;
                             break;
                         case 3:
-                            ft.SetStored(true);
-                            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-                            ft.SetTokenized(true);
+                            ft.IsStored = true;
+                            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+                            ft.IsTokenized = true;
                             break;
                     }
 

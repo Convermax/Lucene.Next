@@ -461,11 +461,11 @@ public class TestPayloadSpans : LuceneTestCase
                 {
                     if (entities.Contains(token))
                     {
-                        payloadAtt.SetPayload(new BytesRef(token + ":Entity:" + pos));
+                        payloadAtt.Payload = new BytesRef(token + ":Entity:" + pos);
                     }
                     else
                     {
-                        payloadAtt.SetPayload(new BytesRef(token + ":Noise:" + pos));
+                        payloadAtt.Payload = new BytesRef(token + ":Noise:" + pos);
                     }
                 }
 

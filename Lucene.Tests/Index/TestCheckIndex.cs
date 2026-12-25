@@ -79,8 +79,8 @@ public class TestCheckIndex : BaseTestCheckIndex
                     Token token1 = new AnonymousToken("bar", 0, 3);
                     Token token2 = new AnonymousToken1("bar", 4, 8);
                     FieldType ft = new FieldType(TextField.TypeNotStored);
-                    ft.SetStoreTermVectors(true);
-                    ft.SetStoreTermVectorPositions(true);
+                    ft.StoreTermVectors = true;
+                    ft.StoreTermVectorPositions = true;
                     ft.StoreTermVectorPayloads = true;
                     doc.Add(new Field("termvector", new CannedTokenStream(token1, token2), ft));
                     w.AddDocument(doc);
@@ -153,7 +153,7 @@ public class TestCheckIndex : BaseTestCheckIndex
     {
         public AnonymousToken(string text, int start, int end) : base(text, start, end)
         {
-            SetPayload(new BytesRef("pay1"));
+            Payload = new BytesRef("pay1");
         }
     }
 
@@ -161,7 +161,7 @@ public class TestCheckIndex : BaseTestCheckIndex
     {
         public AnonymousToken1(string text, int start, int end) : base(text, start, end)
         {
-            SetPayload(new BytesRef("pay2"));
+            Payload = new BytesRef("pay2");
         }
     }
 

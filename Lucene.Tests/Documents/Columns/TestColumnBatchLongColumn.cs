@@ -215,7 +215,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + NUMERIC doc values
         FieldType storedNumericType = new FieldType();
-        storedNumericType.SetStored(true);
+        storedNumericType.IsStored = true;
         storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         int[] docIds = new[]
@@ -260,7 +260,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored only — no doc values, no points
         FieldType storedOnlyType = new FieldType();
-        storedOnlyType.SetStored(true);
+        storedOnlyType.IsStored = true;
         storedOnlyType.Freeze();
         int[] docIds = new[]
         {
@@ -295,7 +295,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + points
         FieldType storedPointType = new FieldType();
-        storedPointType.SetStored(true);
+        storedPointType.IsStored = true;
         storedPointType.SetDimensions(1, sizeof(int));
         storedPointType.Freeze();
         int[] raw = new[]
@@ -457,7 +457,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedNumericType = new FieldType();
-        storedNumericType.SetStored(true);
+        storedNumericType.IsStored = true;
         storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         long[] values = new long[]
@@ -493,7 +493,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         int[] raw = new[]
         {
@@ -526,7 +526,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         long[] raw = new[]
         {
@@ -553,7 +553,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         float[] raw = new[]
         {
@@ -586,7 +586,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         double[] raw = new[]
         {
@@ -620,7 +620,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         float[] raw = new[]
@@ -664,7 +664,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         int[] raw = new[]
@@ -710,7 +710,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         double[] raw = new[]

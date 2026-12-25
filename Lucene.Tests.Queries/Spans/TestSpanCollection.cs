@@ -16,7 +16,7 @@ public class TestSpanCollection : LuceneTestCase
     public static readonly FieldType Offsets = new FieldType(TextField.TypeStored);
     static TestSpanCollection()
     {
-        Offsets.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        Offsets.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
     }
 
     public override void Dispose()

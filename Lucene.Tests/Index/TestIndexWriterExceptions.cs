@@ -26,17 +26,17 @@ public class TestIndexWriterExceptions : LuceneTestCase
         internal static readonly FieldType custom5 = new FieldType(TextField.TypeStored);
         static DocCopyIterator()
         {
-            custom1.SetStoreTermVectors(true);
-            custom1.SetStoreTermVectorPositions(true);
+            custom1.StoreTermVectors = true;
+            custom1.StoreTermVectorPositions = true;
             custom1.StoreTermVectorOffsets = true;
-            custom2.SetStored(true);
-            custom2.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-            custom3.SetStored(true);
-            custom4.SetStoreTermVectors(true);
-            custom4.SetStoreTermVectorPositions(true);
+            custom2.IsStored = true;
+            custom2.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+            custom3.IsStored = true;
+            custom4.StoreTermVectors = true;
+            custom4.StoreTermVectorPositions = true;
             custom4.StoreTermVectorOffsets = true;
-            custom5.SetStoreTermVectors(true);
-            custom5.SetStoreTermVectorPositions(true);
+            custom5.StoreTermVectors = true;
+            custom5.StoreTermVectorPositions = true;
             custom5.StoreTermVectorOffsets = true;
         }
 
@@ -1947,7 +1947,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
         doc.Add(new Field("foo", new AnonymousTokenStream(), ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
@@ -2337,7 +2337,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 doc.Add(NewTextField("text_payloads", TestUtil.RandomAnalysisString(Random(), 6, true), Field.Store.No));
                 // ensure we get some vectors
                 FieldType ft = new FieldType(TextField.TypeNotStored);
-                ft.SetStoreTermVectors(true);
+                ft.StoreTermVectors = true;
                 doc.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
                 doc.Add(new IntPoint("point", Random().NextInt()));
                 doc.Add(new IntPoint("point2d", Random().NextInt(), Random().NextInt()));

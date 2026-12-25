@@ -81,13 +81,13 @@ public sealed class FeatureField : Field
     private static readonly FieldType FieldTypeStoreTermVectors = new FieldType();
     static FeatureField()
     {
-        fieldType.SetTokenized(false);
-        fieldType.SetOmitNorms(true);
-        fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
-        FieldTypeStoreTermVectors.SetTokenized(false);
-        FieldTypeStoreTermVectors.SetOmitNorms(true);
-        FieldTypeStoreTermVectors.SetIndexOptions(IndexOptions.DocsAndFreqs);
-        FieldTypeStoreTermVectors.SetStoreTermVectors(true);
+        fieldType.IsTokenized = false;
+        fieldType.OmitNorms = true;
+        fieldType.IndexOptions = IndexOptions.DocsAndFreqs;
+        FieldTypeStoreTermVectors.IsTokenized = false;
+        FieldTypeStoreTermVectors.OmitNorms = true;
+        FieldTypeStoreTermVectors.IndexOptions = IndexOptions.DocsAndFreqs;
+        FieldTypeStoreTermVectors.StoreTermVectors = true;
     }
 
     private float featureValue;

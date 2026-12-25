@@ -68,9 +68,9 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         TeeSinkTokenFilter tee = new TeeSinkTokenFilter(tokenStream);
         TokenStream sink = tee.NewSinkTokenStream();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         ft.StoreTermVectorOffsets = true;
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectorPositions = true;
         Field f1 = new Field("field", tee, ft);
         Field f2 = new Field("field", sink, ft);
         doc.Add(f1);

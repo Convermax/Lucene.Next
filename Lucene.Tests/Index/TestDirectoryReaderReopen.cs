@@ -92,12 +92,12 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         {
             int M = 3;
             FieldType customType = new FieldType(TextField.TypeStored);
-            customType.SetTokenized(false);
+            customType.IsTokenized = false;
             FieldType customType2 = new FieldType(TextField.TypeStored);
-            customType2.SetTokenized(false);
-            customType2.SetOmitNorms(true);
+            customType2.IsTokenized = false;
+            customType2.OmitNorms = true;
             FieldType customType3 = new FieldType();
-            customType3.SetStored(true);
+            customType3.IsStored = true;
             for (int i = 0; i < 4; i++)
             {
                 for (int j = 0; j < M; j++)
@@ -543,10 +543,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         sb.Append("a");
         sb.Append(n);
         FieldType customType2 = new FieldType(TextField.TypeStored);
-        customType2.SetTokenized(false);
-        customType2.SetOmitNorms(true);
+        customType2.IsTokenized = false;
+        customType2.OmitNorms = true;
         FieldType customType3 = new FieldType();
-        customType3.SetStored(true);
+        customType3.IsStored = true;
         doc.Add(new TextField("field1", sb.ToString(), Field.Store.Yes));
         doc.Add(new Field("fielda", sb.ToString(), customType2));
         doc.Add(new Field("fieldb", sb.ToString(), customType3));
@@ -1215,12 +1215,12 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         {
             int M = 3;
             FieldType customType = new FieldType(TextField.TypeStored);
-            customType.SetTokenized(false);
+            customType.IsTokenized = false;
             FieldType customType2 = new FieldType(TextField.TypeStored);
-            customType2.SetTokenized(false);
-            customType2.SetOmitNorms(true);
+            customType2.IsTokenized = false;
+            customType2.OmitNorms = true;
             FieldType customType3 = new FieldType();
-            customType3.SetStored(true);
+            customType3.IsStored = true;
             for (int i = 0; i < 4; i++)
             {
                 for (int j = 0; j < M; j++)

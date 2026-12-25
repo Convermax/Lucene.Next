@@ -44,7 +44,7 @@ public class TestIntervals : LuceneTestCase
     private static readonly FieldType fieldType = new FieldType(TextField.TypeStored);
     static TestIntervals()
     {
-        fieldType.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        fieldType.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
     }
 
     public TestIntervals()

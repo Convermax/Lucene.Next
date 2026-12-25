@@ -48,8 +48,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
             Document doc = new Document();
             FieldType customType = new FieldType(TextField.TypeStored);
-            customType.SetStoreTermVectors(true);
-            customType.SetStoreTermVectorPositions(true);
+            customType.StoreTermVectors = true;
+            customType.StoreTermVectorPositions = true;
             customType.StoreTermVectorOffsets = true;
             doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
             doc.Add(new NumericDocValuesField("dv", 5));
@@ -346,8 +346,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
         for (int i = 0; i < 6; i++)

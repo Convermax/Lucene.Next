@@ -16,7 +16,7 @@ public class TestTokenOffsetPayloadTokenFilter : BaseTokenStreamTestCase
         nptf.Reset();
         while (nptf.IncrementToken())
         {
-            BytesRef pay = payloadAtt.GetPayload();
+            BytesRef pay = payloadAtt.Payload;
             AssertTrue("pay is null and it shouldn't be", pay != null);
             byte[] data = pay.Bytes;
             int start = PayloadHelper.DecodeInt(data, 0);

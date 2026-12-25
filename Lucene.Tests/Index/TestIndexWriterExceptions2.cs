@@ -67,7 +67,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                 doc.Add(NewTextField("text_payloads", TestUtil.RandomAnalysisString(Random(), 6, true), Field.Store.No));
                 // ensure we get some vectors
                 FieldType ft = new FieldType(TextField.TypeNotStored);
-                ft.SetStoreTermVectors(true);
+                ft.StoreTermVectors = true;
                 doc.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
                 doc.Add(new IntPoint("point", Random().NextInt()));
                 doc.Add(new IntPoint("point2d", Random().NextInt(), Random().NextInt()));

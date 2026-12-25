@@ -23,7 +23,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
         FieldType textWithTermVectorsType = new FieldType(TextField.TypeStored);
-        textWithTermVectorsType.SetStoreTermVectors(true);
+        textWithTermVectorsType.StoreTermVectors = true;
         Field text = new Field("text", "", textWithTermVectorsType);
         doc.Add(text);
         Field termString = new StringField("string", "", Field.Store.Yes);

@@ -13,8 +13,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     private static FieldType InvertedType()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        type.SetTokenized(true);
+        type.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        type.IsTokenized = true;
         type.Freeze();
         return type;
     }
@@ -220,7 +220,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestConstructorRejectsNonIndexed()
     {
         FieldType type = new FieldType();
-        type.SetTokenized(true);
+        type.IsTokenized = true;
         type.Freeze();
         ExpectThrows(typeof(ArgumentException), () => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") }));
     }
@@ -228,8 +228,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestConstructorRejectsNonTokenized()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        type.SetTokenized(false);
+        type.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        type.IsTokenized = false;
         type.Freeze();
         ExpectThrows(typeof(ArgumentException), () => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") }));
     }
@@ -237,9 +237,9 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestRejectsStored()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        type.SetTokenized(true);
-        type.SetStored(true);
+        type.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        type.IsTokenized = true;
+        type.IsStored = true;
         type.Freeze();
         AssertAddBatchRejected(type);
     }
@@ -247,8 +247,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestRejectsDocValues()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        type.SetTokenized(true);
+        type.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        type.IsTokenized = true;
         type.DocValuesType = DocValuesType.Sorted;
         type.Freeze();
         AssertAddBatchRejected(type);
@@ -257,8 +257,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     public virtual void TestRejectsPoints()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-        type.SetTokenized(true);
+        type.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        type.IsTokenized = true;
         type.SetDimensions(1, sizeof(int));
         type.Freeze();
         AssertAddBatchRejected(type);

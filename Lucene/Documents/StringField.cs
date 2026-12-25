@@ -20,14 +20,14 @@ public sealed class StringField : Field
     public static readonly FieldType TypeStored = new FieldType();
     static StringField()
     {
-        TypeNotStored.SetOmitNorms(true);
-        TypeNotStored.SetIndexOptions(IndexOptions.Docs);
-        TypeNotStored.SetTokenized(false);
+        TypeNotStored.OmitNorms = true;
+        TypeNotStored.IndexOptions = IndexOptions.Docs;
+        TypeNotStored.IsTokenized = false;
         TypeNotStored.Freeze();
-        TypeStored.SetOmitNorms(true);
-        TypeStored.SetIndexOptions(IndexOptions.Docs);
-        TypeStored.SetStored(true);
-        TypeStored.SetTokenized(false);
+        TypeStored.OmitNorms = true;
+        TypeStored.IndexOptions = IndexOptions.Docs;
+        TypeStored.IsStored = true;
+        TypeStored.IsTokenized = false;
         TypeStored.Freeze();
     }
 

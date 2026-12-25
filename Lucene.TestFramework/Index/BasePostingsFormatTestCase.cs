@@ -763,7 +763,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        ft.IndexOptions = IndexOptions.DocsAndFreqs;
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1031,7 +1031,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1214,9 +1214,9 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         Token token1 = new Token("bar", 0, 3);
-        token1.SetPayload(new BytesRef("pay1"));
+        token1.Payload = new BytesRef("pay1");
         Token token2 = new Token("bar", 4, 7);
-        token2.SetPayload(new BytesRef("pay2"));
+        token2.Payload = new BytesRef("pay2");
         doc.Add(new TextField("foo", new CannedTokenStream(token1, token2)));
         iw.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1390,11 +1390,11 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         Token token1 = new Token("bar", 0, 3);
-        token1.SetPayload(new BytesRef("pay1"));
+        token1.Payload = new BytesRef("pay1");
         Token token2 = new Token("bar", 4, 7);
-        token2.SetPayload(new BytesRef("pay2"));
+        token2.Payload = new BytesRef("pay2");
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         doc.Add(new Field("foo", new CannedTokenStream(token1, token2), ft));
         iw.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1579,7 +1579,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             }
 
             FieldType ft = new FieldType();
-            ft.SetIndexOptions(opts);
+            ft.IndexOptions = opts;
             ft.Freeze();
             int numFields = Random().NextInt(5);
             for (int j = 0; j < numFields; ++j)

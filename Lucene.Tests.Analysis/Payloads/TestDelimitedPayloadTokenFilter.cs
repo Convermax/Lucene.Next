@@ -99,7 +99,7 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
         IPayloadAttribute payloadAtt = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
-        BytesRef payload = payloadAtt.GetPayload();
+        BytesRef payload = payloadAtt.Payload;
         if (payload != null)
         {
             AssertTrue(payload.Length + " does not equal: " + expectPay.Length, payload.Length == expectPay.Length);
@@ -118,7 +118,7 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
-        BytesRef payload = payAtt.GetPayload();
+        BytesRef payload = payAtt.Payload;
         if (payload != null)
         {
             AssertTrue(payload.Length + " does not equal: " + expectPay.Length, payload.Length == expectPay.Length);

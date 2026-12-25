@@ -180,11 +180,11 @@ public class TestPayloadScoreQuery : LuceneTestCase
             {
                 if (numSeen % 4 == 0)
                 {
-                    payAtt.SetPayload(new BytesRef(payload2));
+                    payAtt.Payload = new BytesRef(payload2);
                 }
                 else
                 {
-                    payAtt.SetPayload(new BytesRef(payload4));
+                    payAtt.Payload = new BytesRef(payload4);
                 }
 
                 numSeen++;

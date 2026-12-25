@@ -66,7 +66,7 @@ public class TestLucene90TermVectorsFormat : BaseTermVectorsFormatTestCase
             using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec)))
             {
                 FieldType ft = new FieldType(TextField.TypeNotStored);
-                ft.SetStoreTermVectors(true);
+                ft.StoreTermVectors = true;
                 for (int i = 0; i < 100; ++i)
                 {
                     Document doc = new Document();

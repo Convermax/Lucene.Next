@@ -103,7 +103,7 @@ public class TestCustomTermFreq : LuceneTestCase
     private static FieldType GetTermDocFieldType()
     {
         FieldType fieldType = new FieldType(TextField.TypeNotStored);
-        fieldType.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
+        fieldType.IndexOptions = IndexOptions.DocsAndCustomFreqs;
         return fieldType;
     }
 
@@ -113,7 +113,7 @@ public class TestCustomTermFreq : LuceneTestCase
         // fields. These will sum term frequencies rather than counts and have more places where they
         // may overflow these aggregates.
         FieldType fieldType = new FieldType(TextField.TypeNotStored);
-        fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        fieldType.IndexOptions = IndexOptions.DocsAndFreqs;
         return fieldType;
     }
 
@@ -277,7 +277,7 @@ public class TestCustomTermFreq : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType fieldType = new FieldType(TextField.TypeNotStored);
-        fieldType.SetIndexOptions(IndexOptions.Docs);
+        fieldType.IndexOptions = IndexOptions.Docs;
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
         Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
@@ -294,7 +294,7 @@ public class TestCustomTermFreq : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         FieldType fieldType = new FieldType(TextField.TypeNotStored);
-        fieldType.SetIndexOptions(IndexOptions.Docs);
+        fieldType.IndexOptions = IndexOptions.Docs;
         Document doc = new Document();
         doc.Add(new Field("field", "this field should be indexed", fieldType));
         w.AddDocument(doc);
@@ -350,8 +350,8 @@ public class TestCustomTermFreq : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType fieldType = GetTermDocFieldType();
-        fieldType.SetStoreTermVectors(true);
-        fieldType.SetStoreTermVectorPositions(true);
+        fieldType.StoreTermVectors = true;
+        fieldType.StoreTermVectorPositions = true;
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -368,7 +368,7 @@ public class TestCustomTermFreq : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType fieldType = GetTermDocFieldType();
-        fieldType.SetStoreTermVectors(true);
+        fieldType.StoreTermVectors = true;
         fieldType.StoreTermVectorOffsets = true;
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
@@ -386,12 +386,12 @@ public class TestCustomTermFreq : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document doc = new Document();
         FieldType fieldType = GetTermDocFieldType();
-        fieldType.SetStoreTermVectors(true);
+        fieldType.StoreTermVectors = true;
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
         doc = new Document();
-        fieldType.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
+        fieldType.IndexOptions = IndexOptions.DocsAndCustomFreqs;
         field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 50, 60 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);

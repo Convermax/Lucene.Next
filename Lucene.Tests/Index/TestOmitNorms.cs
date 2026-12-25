@@ -16,14 +16,14 @@ public class TestOmitNorms : LuceneTestCase
         Document d = new Document();
         // this field will have norms
         FieldType fieldType1 = new FieldType(TextField.TypeNotStored);
-        fieldType1.SetOmitNorms(false);
-        fieldType1.SetStoreTermVectors(false);
+        fieldType1.OmitNorms = false;
+        fieldType1.StoreTermVectors = false;
         Field f1 = new Field("f1", "This field has norms", fieldType1);
         d.Add(f1);
         // this field will NOT have norms
         FieldType fieldType2 = new FieldType(TextField.TypeNotStored);
-        fieldType2.SetOmitNorms(true);
-        fieldType2.SetStoreTermVectors(false);
+        fieldType2.OmitNorms = true;
+        fieldType2.StoreTermVectors = false;
         Field f2 = new Field("f2", "This field has NO norms in all docs", fieldType2);
         d.Add(f2);
         for (int i = 0; i < 30; i++)
@@ -61,7 +61,7 @@ public class TestOmitNorms : LuceneTestCase
         Field f1 = NewTextField("f1", "This field has norms", Field.Store.No);
         d.Add(f1);
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         Field f2 = NewField("f2", "This field has NO norms in all docs", customType);
         d.Add(f2);
         for (int i = 0; i < 5; i++)
@@ -107,7 +107,7 @@ public class TestOmitNorms : LuceneTestCase
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document d = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         Field f1 = NewField("f1", "This field has no norms", customType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)

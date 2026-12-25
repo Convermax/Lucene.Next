@@ -368,7 +368,7 @@ public class TestIndexableField : LuceneTestCase
             get
             {
                 FieldType ft = new FieldType(StoredField.Type);
-                ft.SetStoreTermVectors(true);
+                ft.StoreTermVectors = true;
                 ft.Freeze();
                 return ft;
             }

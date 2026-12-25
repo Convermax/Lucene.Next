@@ -87,7 +87,7 @@ public class LikeThisQueryBuilder : IQueryBuilder
         mlt.MaxQueryTerms = DOMUtils.GetAttribute(e, "maxQueryTerms", DefaultMaxQueryTerms);
         mlt.MinTermFrequency = DOMUtils.GetAttribute(e, "minTermFrequency", DefaultMinTermFrequency);
         mlt.PercentTermsToMatch = DOMUtils.GetAttribute(e, "percentTermsToMatch", DefaultPercentTermsToMatch) / 100;
-        mlt.SetStopWords(stopWordsSet);
+        mlt.StopWords = stopWordsSet;
         int minDocFreq = DOMUtils.GetAttribute(e, "minDocFreq", -1);
         if (minDocFreq >= 0)
         {

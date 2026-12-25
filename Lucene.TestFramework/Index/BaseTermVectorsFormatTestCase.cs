@@ -39,8 +39,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     protected virtual FieldType FieldType(Options options)
     {
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(options.Positions());
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = options.Positions();
         ft.StoreTermVectorOffsets = options.Offsets();
         ft.StoreTermVectorPayloads = options.Payloads();
         ft.Freeze();
@@ -277,7 +277,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 termAtt.SetLength(0).Append(terms[i]);
                 piAtt.PositionIncrement = positionsIncrements[i];
                 oAtt.SetOffset(startOffsets[i], endOffsets[i]);
-                pAtt.SetPayload(payloads[i]);
+                pAtt.Payload = payloads[i];
                 ++i;
                 return true;
             }
@@ -930,7 +930,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1024,8 +1024,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = true;
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1196,8 +1196,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = true;
         ft.StoreTermVectorOffsets = true;
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
@@ -1377,7 +1377,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         ft.StoreTermVectorOffsets = true;
         doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
@@ -1557,12 +1557,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         Token token1 = new Token("bar", 0, 3);
-        token1.SetPayload(NewBytesRef("pay1"));
+        token1.Payload = NewBytesRef("pay1");
         Token token2 = new Token("bar", 4, 7);
-        token2.SetPayload(NewBytesRef("pay2"));
+        token2.Payload = NewBytesRef("pay2");
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = true;
         ft.StoreTermVectorPayloads = true;
         doc.Add(new Field("foo", new CannedTokenStream(token1, token2), ft));
         iw.AddDocument(doc);
@@ -1733,12 +1733,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         Token token1 = new Token("bar", 0, 3);
-        token1.SetPayload(NewBytesRef("pay1"));
+        token1.Payload = NewBytesRef("pay1");
         Token token2 = new Token("bar", 4, 7);
-        token2.SetPayload(NewBytesRef("pay2"));
+        token2.Payload = NewBytesRef("pay2");
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = true;
         ft.StoreTermVectorPayloads = true;
         ft.StoreTermVectorOffsets = true;
         doc.Add(new Field("foo", new CannedTokenStream(token1, token2), ft));

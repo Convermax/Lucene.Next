@@ -138,8 +138,8 @@ public class Test2BTerms : LuceneTestCase
             Document doc = new Document();
             MyTokenStream ts = new MyTokenStream(Random(), TERMS_PER_DOC);
             FieldType customType = new FieldType(TextField.TypeNotStored);
-            customType.SetIndexOptions(IndexOptions.Docs);
-            customType.SetOmitNorms(true);
+            customType.IndexOptions = IndexOptions.Docs;
+            customType.OmitNorms = true;
             Field field = new Field("field", ts, customType);
             doc.Add(field);
             // w.setInfoStream(System.out);

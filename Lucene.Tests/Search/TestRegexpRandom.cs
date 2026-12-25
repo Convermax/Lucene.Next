@@ -19,7 +19,7 @@ public class TestRegexpRandom : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetOmitNorms(true);
+        customType.OmitNorms = true;
         Field field = NewField("field", "", customType);
         doc.Add(field);
         NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.Root));

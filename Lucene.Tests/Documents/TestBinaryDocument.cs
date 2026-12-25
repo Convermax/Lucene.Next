@@ -14,7 +14,7 @@ public class TestBinaryDocument : LuceneTestCase
     public virtual void TestBinaryFieldInIndex()
     {
         FieldType ft = new FieldType();
-        ft.SetStored(true);
+        ft.IsStored = true;
         StoredField binaryFldStored = new StoredField("binaryStored", binaryValStored.GetBytes(Encoding.UTF8));
         Field stringFldStored = new Field("stringStored", binaryValStored, ft);
         Document doc = new Document();
@@ -46,7 +46,7 @@ public class TestBinaryDocument : LuceneTestCase
     public virtual void TestBinaryFieldFromDataInputInIndex()
     {
         FieldType ft = new FieldType();
-        ft.SetStored(true);
+        ft.IsStored = true;
         byte[] byteArray = binaryValStored.GetBytes(Encoding.UTF8);
         StoredFieldDataInput storedFieldDataInput = new StoredFieldDataInput(new ByteArrayDataInput(byteArray));
         StoredField binaryFldStored = new StoredField("binaryStored", storedFieldDataInput);

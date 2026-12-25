@@ -240,7 +240,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         IndexWriter iw = new IndexWriter(oneDocIndex, new IndexWriterConfig(new MockAnalyzer(Random())));
         Document oneDoc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetStoreTermVectors(true);
+        customType.StoreTermVectors = true;
         Field customField = new Field("field", "contents", customType);
         oneDoc.Add(customField);
         oneDoc.Add(new NumericDocValuesField("field", 5));

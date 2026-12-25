@@ -91,9 +91,9 @@ public class TestMultiOutputMerge : LuceneTestCase
 
         // postings with positions, offsets and norms, plus term vectors
         FieldType text = new FieldType(TextField.TypeNotStored);
-        text.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        text.SetStoreTermVectors(true);
-        text.SetStoreTermVectorPositions(true);
+        text.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
+        text.StoreTermVectors = true;
+        text.StoreTermVectorPositions = true;
         text.StoreTermVectorOffsets = true;
         text.Freeze();
         d.Add(new Field("text", TextFor(ord), text));

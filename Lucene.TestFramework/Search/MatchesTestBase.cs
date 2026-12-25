@@ -24,21 +24,21 @@ public abstract class MatchesTestBase : LuceneTestCase
     private static readonly FieldType Offsets = new FieldType(TextField.TypeStored);
     static MatchesTestBase()
     {
-        Offsets.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        Offsets.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         MatchesTestBase2();
     }
 
     private static readonly FieldType Docs = new FieldType(TextField.TypeStored);
     static void MatchesTestBase2()
     {
-        Docs.SetIndexOptions(IndexOptions.Docs);
+        Docs.IndexOptions = IndexOptions.Docs;
         MatchesTestBase3();
     }
 
     private static readonly FieldType docsAndFreqs = new FieldType(TextField.TypeStored);
     static void MatchesTestBase3()
     {
-        docsAndFreqs.SetIndexOptions(IndexOptions.DocsAndFreqs);
+        docsAndFreqs.IndexOptions = IndexOptions.DocsAndFreqs;
     }
 
     public override void Dispose()

@@ -171,7 +171,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             if (keywordAtt != null)
                 keywordAtt.IsKeyword = (i & 1) == 0;
             if (payloadAtt != null)
-                payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00, unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 }));
+                payloadAtt.Payload = new BytesRef(new byte[] { 0x00, unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 });
             // all 1's
             if (flagsAtt != null)
                 flagsAtt.Flags = ~0;
@@ -226,7 +226,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 if (payloads[i] != null)
                 {
-                    AssertEquals("payloads " + i, new BytesRef(payloads[i]), payloadAtt.GetPayload());
+                    AssertEquals("payloads " + i, new BytesRef(payloads[i]), payloadAtt.Payload);
                 }
                 else
                 {
@@ -323,7 +323,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (keywordAtt != null)
             keywordAtt.IsKeyword = true;
         if (payloadAtt != null)
-            payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00, unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 }));
+            payloadAtt.Payload = new BytesRef(new byte[] { 0x00, unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 });
         // all 1's
         if (flagsAtt != null)
             flagsAtt.Flags = ~0;
@@ -756,9 +756,9 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             FieldType ft = new FieldType(TextField.TypeNotStored);
             if (random.NextBoolean())
             {
-                ft.SetStoreTermVectors(true);
+                ft.StoreTermVectors = true;
                 ft.StoreTermVectorOffsets = random.NextBoolean();
-                ft.SetStoreTermVectorPositions(random.NextBoolean());
+                ft.StoreTermVectorPositions = random.NextBoolean();
                 if (ft.StoreTermVectorPositions)
                 {
                     ft.StoreTermVectorPayloads = random.NextBoolean();
@@ -767,22 +767,22 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
             if (random.NextBoolean())
             {
-                ft.SetOmitNorms(true);
+                ft.OmitNorms = true;
             }
 
             switch (random.NextInt(4))
             {
                 case 0:
-                    ft.SetIndexOptions(IndexOptions.Docs);
+                    ft.IndexOptions = IndexOptions.Docs;
                     break;
                 case 1:
-                    ft.SetIndexOptions(IndexOptions.DocsAndFreqs);
+                    ft.IndexOptions = IndexOptions.DocsAndFreqs;
                     break;
                 case 2:
-                    ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
+                    ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
                     break;
                 default:
-                    ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+                    ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
                     break;
             }
 

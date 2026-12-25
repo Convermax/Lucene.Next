@@ -36,7 +36,7 @@ internal sealed class MockPayloadFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            payloadAttr.SetPayload(new BytesRef(("pos: " + pos).GetBytes(Encoding.UTF8)));
+            payloadAttr.Payload = new BytesRef(("pos: " + pos).GetBytes(Encoding.UTF8));
             int posIncr;
             if (pos == 0 || i % 2 == 1)
             {

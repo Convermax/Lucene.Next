@@ -34,7 +34,7 @@ public class Test2BPositions : LuceneTestCase
 
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
+        ft.OmitNorms = true;
         Field field = new Field("field", new MyTokenStream(), ft);
         doc.Add(field);
         int numDocs = (int.MaxValue / 26) + 1;

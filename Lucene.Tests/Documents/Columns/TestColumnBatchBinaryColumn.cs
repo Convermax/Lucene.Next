@@ -114,7 +114,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + SORTED doc values
         FieldType storedSortedType = new FieldType();
-        storedSortedType.SetStored(true);
+        storedSortedType.IsStored = true;
         storedSortedType.DocValuesType = DocValuesType.Sorted;
         storedSortedType.Freeze();
         int[] docIds = new[]
@@ -159,9 +159,9 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // StringField-like: DOCS, omitNorms, non-tokenized
         FieldType stringType = new FieldType();
-        stringType.SetIndexOptions(IndexOptions.Docs);
-        stringType.SetOmitNorms(true);
-        stringType.SetTokenized(false);
+        stringType.IndexOptions = IndexOptions.Docs;
+        stringType.OmitNorms = true;
+        stringType.IsTokenized = false;
         stringType.Freeze();
         int[] docIds = new[]
         {
@@ -192,9 +192,9 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Inverted + SORTED doc values (like a StringField with doc values)
         FieldType invertedDvType = new FieldType();
-        invertedDvType.SetIndexOptions(IndexOptions.Docs);
-        invertedDvType.SetOmitNorms(true);
-        invertedDvType.SetTokenized(false);
+        invertedDvType.IndexOptions = IndexOptions.Docs;
+        invertedDvType.OmitNorms = true;
+        invertedDvType.IsTokenized = false;
         invertedDvType.DocValuesType = DocValuesType.Sorted;
         invertedDvType.Freeze();
         int[] docIds = new[]
@@ -274,10 +274,10 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Inverted + stored + SORTED doc values
         FieldType allType = new FieldType();
-        allType.SetIndexOptions(IndexOptions.Docs);
-        allType.SetOmitNorms(true);
-        allType.SetTokenized(false);
-        allType.SetStored(true);
+        allType.IndexOptions = IndexOptions.Docs;
+        allType.OmitNorms = true;
+        allType.IsTokenized = false;
+        allType.IsStored = true;
         allType.DocValuesType = DocValuesType.Sorted;
         allType.Freeze();
         int[] docIds = new[]
@@ -323,9 +323,9 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType stringType = new FieldType();
-        stringType.SetIndexOptions(IndexOptions.Docs);
-        stringType.SetOmitNorms(true);
-        stringType.SetTokenized(false);
+        stringType.IndexOptions = IndexOptions.Docs;
+        stringType.OmitNorms = true;
+        stringType.IsTokenized = false;
         stringType.Freeze();
         // Only doc 1 out of 3 has a term
         int[] docIds = new[]
@@ -416,7 +416,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + SortedNumeric DV + 4-byte points
         FieldType allType = new FieldType();
-        allType.SetStored(true);
+        allType.IsStored = true;
         allType.DocValuesType = DocValuesType.SortedNumeric;
         allType.SetDimensions(1, sizeof(int));
         allType.Freeze();
@@ -469,7 +469,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + SortedNumeric doc values (multi-valued)
         FieldType storedSortedNumericType = new FieldType();
-        storedSortedNumericType.SetStored(true);
+        storedSortedNumericType.IsStored = true;
         storedSortedNumericType.DocValuesType = DocValuesType.SortedNumeric;
         storedSortedNumericType.Freeze();
         // Doc 0 has two values (10, 20), doc 1 has one value (30)
@@ -526,7 +526,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         string[] raw = new[]
         {
@@ -559,7 +559,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", type, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") }, StoredValueType.DataInput))));
         w.Dispose();

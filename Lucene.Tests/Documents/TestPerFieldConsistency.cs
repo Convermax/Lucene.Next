@@ -16,11 +16,11 @@ public class TestPerFieldConsistency : LuceneTestCase
             indexOptions = RandomPicks.RandomFrom(random, Enum.GetValues<IndexOptions>());
         }
 
-        fieldType.SetIndexOptions(indexOptions);
-        fieldType.SetStoreTermVectors(random.NextBoolean());
+        fieldType.IndexOptions = indexOptions;
+        fieldType.StoreTermVectors = random.NextBoolean();
         if (fieldType.StoreTermVectors)
         {
-            fieldType.SetStoreTermVectorPositions(random.NextBoolean());
+            fieldType.StoreTermVectorPositions = random.NextBoolean();
             if (fieldType.StoreTermVectorPositions)
             {
                 fieldType.StoreTermVectorPayloads = random.NextBoolean();
@@ -28,8 +28,8 @@ public class TestPerFieldConsistency : LuceneTestCase
             }
         }
 
-        fieldType.SetOmitNorms(random.NextBoolean());
-        fieldType.SetStored(random.NextBoolean());
+        fieldType.OmitNorms = random.NextBoolean();
+        fieldType.IsStored = random.NextBoolean();
         fieldType.Freeze();
         return new Field(fieldName, "randomValue", fieldType);
     }

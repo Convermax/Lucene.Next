@@ -59,7 +59,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
                 break;
             // System.out.println("id="+System.identityHashCode(nextToken) + " " + t);
             // System.out.println("payload=" + (int)nextToken.getPayload().toByteArray()[0]);
-            AssertEquals(b, payloadAtt.GetPayload().Bytes[0]);
+            AssertEquals(b, payloadAtt.Payload.Bytes[0]);
         }
     }
 
@@ -236,7 +236,7 @@ internal sealed class PayloadSetter : TokenFilter
         if (!hasNext)
             return false;
         // reuse the payload / byte[]
-        payloadAtt.SetPayload(p);
+        payloadAtt.Payload = p;
         data[0]++;
         return true;
     }

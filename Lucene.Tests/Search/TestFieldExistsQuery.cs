@@ -526,8 +526,8 @@ public class TestFieldExistsQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int randomNumDocs = TestUtil.NextInt(Random(), 10, 100);
         FieldType noNormsFieldType = new FieldType();
-        noNormsFieldType.SetOmitNorms(true);
-        noNormsFieldType.SetIndexOptions(IndexOptions.Docs);
+        noNormsFieldType.OmitNorms = true;
+        noNormsFieldType.IndexOptions = IndexOptions.Docs;
         Document doc = new Document();
         doc.Add(new TextField("text", "always here", Field.Store.No));
         doc.Add(new TextField("text_s", "", Field.Store.No));

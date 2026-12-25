@@ -62,17 +62,17 @@ public class TestPayloadTermQuery : LuceneTestCase
             {
                 if (fieldName.Equals("field"))
                 {
-                    payloadAtt.SetPayload(new BytesRef(payloadField));
+                    payloadAtt.Payload = new BytesRef(payloadField);
                 }
                 else if (fieldName.Equals("multiField"))
                 {
                     if (numSeen % 2 == 0)
                     {
-                        payloadAtt.SetPayload(new BytesRef(payloadMultiField1));
+                        payloadAtt.Payload = new BytesRef(payloadMultiField1);
                     }
                     else
                     {
-                        payloadAtt.SetPayload(new BytesRef(payloadMultiField2));
+                        payloadAtt.Payload = new BytesRef(payloadMultiField2);
                     }
 
                     numSeen++;

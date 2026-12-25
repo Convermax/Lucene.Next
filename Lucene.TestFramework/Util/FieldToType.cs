@@ -51,17 +51,17 @@ internal class FieldToType : IBeforeAfterCallback
             if (!newType.IsStored && random.NextBoolean())
             {
                 // randomly store it
-                newType.SetStored(true);
+                newType.IsStored = true;
             }
 
             if (newType.IndexOptions != IndexOptions.None && newType.IndexOptions != IndexOptions.DocsAndCustomFreqs)
             {
                 if (!newType.StoreTermVectors && random.NextBoolean())
                 {
-                    newType.SetStoreTermVectors(true);
+                    newType.StoreTermVectors = true;
                     if (!newType.StoreTermVectorPositions)
                     {
-                        newType.SetStoreTermVectorPositions(random.NextBoolean());
+                        newType.StoreTermVectorPositions = random.NextBoolean();
                         if (newType.StoreTermVectorPositions)
                         {
                             if (!newType.StoreTermVectorPayloads)

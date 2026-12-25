@@ -17,7 +17,7 @@ public class TestToken : LuceneTestCase
         AssertEquals("hello", t.ToString());
         AssertEquals("word", t.Type);
         AssertEquals(0, t.Flags);
-        AssertNull(t.GetPayload());
+        AssertNull(t.Payload);
     }
 
     public virtual void TestClone()
@@ -31,10 +31,10 @@ public class TestToken : LuceneTestCase
         AssertEquals(t.ToString(), copy.ToString());
         AssertNotSame(buf, copy.Buffer);
         BytesRef pl = new BytesRef(new byte[] { 1, 2, 3, 4 });
-        t.SetPayload(pl);
+        t.Payload = pl;
         copy = AssertCloneIsEqual(t);
-        AssertEquals(pl, copy.GetPayload());
-        AssertNotSame(pl, copy.GetPayload());
+        AssertEquals(pl, copy.Payload);
+        AssertNotSame(pl, copy.Payload);
     }
 
     public virtual void TestCopyTo()
@@ -52,10 +52,10 @@ public class TestToken : LuceneTestCase
         AssertEquals(t.ToString(), copy.ToString());
         AssertNotSame(buf, copy.Buffer);
         BytesRef pl = new BytesRef(new byte[] { 1, 2, 3, 4 });
-        t.SetPayload(pl);
+        t.Payload = pl;
         copy = AssertCopyIsEqual(t);
-        AssertEquals(pl, copy.GetPayload());
-        AssertNotSame(pl, copy.GetPayload());
+        AssertEquals(pl, copy.Payload);
+        AssertNotSame(pl, copy.Payload);
     }
 
     public interface ISenselessAttribute : Lucene.Util.IAttribute

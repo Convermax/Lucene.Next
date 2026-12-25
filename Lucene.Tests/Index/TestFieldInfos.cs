@@ -74,7 +74,7 @@ public class TestFieldInfos : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         FieldType type1 = new FieldType();
-        type1.SetStored(true);
+        type1.IsStored = true;
         type1.PutAttribute("testKey1", "testValue1");
         Document d1 = new Document();
         d1.Add(new Field("f1", "v1", type1));
@@ -126,7 +126,7 @@ public class TestFieldInfos : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
         Document d1 = new Document();
         FieldType type1 = new FieldType();
-        type1.SetStored(true);
+        type1.IsStored = true;
         type1.PutAttribute("att1", "attdoc1");
         d1.Add(new Field("f1", "v1", type1));
         // add field with the same name and an extra attribute
@@ -138,7 +138,7 @@ public class TestFieldInfos : LuceneTestCase
         type1.PutAttribute("att2", "attdoc2");
         type1.PutAttribute("att3", "attdoc2");
         FieldType type2 = new FieldType();
-        type2.SetStored(true);
+        type2.IsStored = true;
         type2.PutAttribute("att4", "attdoc2");
         d2.Add(new Field("f1", "v2", type1));
         d2.Add(new Field("f2", "v2", type2));

@@ -1013,7 +1013,7 @@ public class TestBooleanScorer : LuceneTestCase
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         FieldType fieldType = new FieldType();
-        fieldType.SetIndexOptions(IndexOptions.Docs);
+        fieldType.IndexOptions = IndexOptions.Docs;
         for (int i = 0; i < 50; i++)
         {
             Document doc = new Document();

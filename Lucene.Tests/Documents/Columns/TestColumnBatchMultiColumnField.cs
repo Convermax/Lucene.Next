@@ -15,9 +15,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     private static FieldType InvertedType()
     {
         FieldType type = new FieldType();
-        type.SetIndexOptions(IndexOptions.Docs);
-        type.SetTokenized(false);
-        type.SetOmitNorms(true);
+        type.IndexOptions = IndexOptions.Docs;
+        type.IsTokenized = false;
+        type.OmitNorms = true;
         type.Freeze();
         return type;
     }
@@ -28,7 +28,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     private static FieldType StoredBinaryType()
     {
         FieldType type = new FieldType();
-        type.SetStored(true);
+        type.IsStored = true;
         type.Freeze();
         return type;
     }
@@ -251,10 +251,10 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         // A field type that is both stored and inverted, matching the merged schema produced by
         // composing storedBinaryType() + invertedType() in a batch.
         FieldType combined = new FieldType();
-        combined.SetStored(true);
-        combined.SetIndexOptions(IndexOptions.Docs);
-        combined.SetTokenized(false);
-        combined.SetOmitNorms(true);
+        combined.IsStored = true;
+        combined.IndexOptions = IndexOptions.Docs;
+        combined.IsTokenized = false;
+        combined.OmitNorms = true;
         combined.Freeze();
         // doc 0 via addDocument establishes the FieldInfo (and the frozen-field fast path).
         Document doc = new Document();

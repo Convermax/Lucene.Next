@@ -282,14 +282,14 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         if (r.NextBoolean())
         {
             IndexOptions[] values = Enum.GetValues<IndexOptions>();
-            type.SetIndexOptions(values[r.NextInt(values.Length)]);
-            type.SetOmitNorms(r.NextBoolean());
+            type.IndexOptions = values[r.NextInt(values.Length)];
+            type.OmitNorms = r.NextBoolean();
             if (r.NextBoolean())
             {
-                type.SetStoreTermVectors(true);
+                type.StoreTermVectors = true;
                 if (type.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions))
                 {
-                    type.SetStoreTermVectorPositions(r.NextBoolean());
+                    type.StoreTermVectorPositions = r.NextBoolean();
                     type.StoreTermVectorOffsets = r.NextBoolean();
                     if (type.StoreTermVectorPositions)
                     {

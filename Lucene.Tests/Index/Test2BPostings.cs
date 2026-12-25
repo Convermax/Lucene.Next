@@ -32,8 +32,8 @@ public class Test2BPostings : LuceneTestCase
 
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetOmitNorms(true);
-        ft.SetIndexOptions(IndexOptions.Docs);
+        ft.OmitNorms = true;
+        ft.IndexOptions = IndexOptions.Docs;
         Field field = new Field("field", new MyTokenStream(), ft);
         doc.Add(field);
         int numDocs = (int.MaxValue / 26) + 1;

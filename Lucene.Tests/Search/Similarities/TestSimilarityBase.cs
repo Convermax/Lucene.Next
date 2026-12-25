@@ -85,7 +85,7 @@ public class TestSimilarityBase : LuceneTestCase
         {
             Document d = new Document();
             FieldType ft = new FieldType(TextField.TypeStored);
-            ft.SetIndexOptions(IndexOptions.None);
+            ft.IndexOptions = IndexOptions.None;
             d.Add(NewField(FieldId, Convert.ToString(i), ft));
             d.Add(NewTextField(FieldBody, docs[i], Field.Store.Yes));
             writer.AddDocument(d);

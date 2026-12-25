@@ -19,14 +19,14 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         // with norms
         Dir = NewDirectory();
         FieldType fieldType = new FieldType(TextField.TypeNotStored);
-        fieldType.SetOmitNorms(true);
+        fieldType.OmitNorms = true;
         if (Random().NextBoolean())
         {
-            fieldType.SetIndexOptions(IndexOptions.DocsAndFreqs);
+            fieldType.IndexOptions = IndexOptions.DocsAndFreqs;
         }
         else
         {
-            fieldType.SetIndexOptions(IndexOptions.DocsAndCustomFreqs);
+            fieldType.IndexOptions = IndexOptions.DocsAndCustomFreqs;
         }
 
         IIndexableField field = NewField("field", "value", fieldType);

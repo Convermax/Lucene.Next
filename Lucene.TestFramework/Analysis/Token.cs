@@ -71,20 +71,13 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
 
     /// <summary>
     /// {@inheritDoc}
+    /// <para>{@inheritDoc}</para>
     /// </summary>
     /// <remarks>@seePayloadAttribute</remarks>
-    public virtual BytesRef GetPayload()
+    public virtual BytesRef Payload
     {
-        return this.payload;
-    }
-
-    /// <summary>
-    /// {@inheritDoc}
-    /// </summary>
-    /// <remarks>@seePayloadAttribute</remarks>
-    public virtual void SetPayload(BytesRef payload)
-    {
-        this.payload = payload;
+        get => this.payload;
+        set => this.payload = value;
     }
 
     /// <summary>
@@ -147,14 +140,14 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     {
         base.CopyTo(target);
         ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).Flags = flags;
-        ((IPayloadAttribute)target).SetPayload(payload);
+        ((IPayloadAttribute)target).Payload = payload;
     }
 
     public override void CopyTo(AttributeImpl target)
     {
         base.CopyTo(target);
         ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).Flags = flags;
-        ((IPayloadAttribute)target).SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
+        ((IPayloadAttribute)target).Payload = (payload == null) ? null : BytesRef.DeepCopyOf(payload);
     }
 
     public override void ReflectWith(AttributeReflector reflector)

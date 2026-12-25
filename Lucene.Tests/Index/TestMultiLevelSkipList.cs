@@ -107,7 +107,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
             bool hasNext = input.IncrementToken();
             if (hasNext)
             {
-                payloadAtt.SetPayload(new BytesRef(new byte[] { (byte)payloadCount.IncrementAndGet() }));
+                payloadAtt.Payload = new BytesRef(new byte[] { (byte)payloadCount.IncrementAndGet() });
             }
 
             return hasNext;

@@ -23,11 +23,11 @@ public class TestPostingsOffsets : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         if (Random().NextBoolean())
         {
-            ft.SetStoreTermVectors(true);
-            ft.SetStoreTermVectorPositions(Random().NextBoolean());
+            ft.StoreTermVectors = true;
+            ft.StoreTermVectorPositions = Random().NextBoolean();
             ft.StoreTermVectorOffsets = Random().NextBoolean();
         }
 
@@ -92,12 +92,12 @@ public class TestPostingsOffsets : LuceneTestCase
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         FieldType ft = new FieldType(TextField.TypeStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         if (Random().NextBoolean())
         {
-            ft.SetStoreTermVectors(true);
+            ft.StoreTermVectors = true;
             ft.StoreTermVectorOffsets = Random().NextBoolean();
-            ft.SetStoreTermVectorPositions(Random().NextBoolean());
+            ft.StoreTermVectorPositions = Random().NextBoolean();
         }
 
         int numDocs = AtLeast(500);
@@ -210,12 +210,12 @@ public class TestPostingsOffsets : LuceneTestCase
         FieldType ft = new FieldType(TextField.TypeNotStored);
         // TODO: randomize what IndexOptions we use; also test
         // changing this up in one IW buffered segment...:
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         if (Random().NextBoolean())
         {
-            ft.SetStoreTermVectors(true);
+            ft.StoreTermVectors = true;
             ft.StoreTermVectorOffsets = Random().NextBoolean();
-            ft.SetStoreTermVectorPositions(Random().NextBoolean());
+            ft.StoreTermVectorPositions = Random().NextBoolean();
         }
 
         for (int docCount = 0; docCount < numDocs; docCount++)
@@ -376,10 +376,10 @@ public class TestPostingsOffsets : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         FieldType customType3 = new FieldType(TextField.TypeStored);
-        customType3.SetStoreTermVectors(true);
-        customType3.SetStoreTermVectorPositions(true);
+        customType3.StoreTermVectors = true;
+        customType3.StoreTermVectorPositions = true;
         customType3.StoreTermVectorOffsets = true;
-        customType3.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        customType3.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         doc.Add(new Field("content3", "here is more content with aaa aaa aaa", customType3));
         doc.Add(new Field("content3", "here is more content with aaa aaa aaa", customType3));
         iw.AddDocument(doc);
@@ -437,7 +437,7 @@ public class TestPostingsOffsets : LuceneTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             FieldType ft = new FieldType(TextField.TypeNotStored);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
             doc.Add(new Field("foo", "bar", ft));
             doc.Add(new Field("foo", "bar", ft));
             iw.AddDocument(doc);
@@ -472,16 +472,16 @@ public class TestPostingsOffsets : LuceneTestCase
         Token t1 = new Token("foo", 0, int.MaxValue - 500);
         if (Random().NextBoolean())
         {
-            t1.SetPayload(new BytesRef("test"));
+            t1.Payload = new BytesRef("test");
         }
 
         Token t2 = new Token("foo", int.MaxValue - 500, int.MaxValue);
         TokenStream tokenStream = new CannedTokenStream(new Token[] { t1, t2 });
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
         // store some term vectors for the checkindex cross-check
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = true;
         ft.StoreTermVectorOffsets = true;
         Field field = new Field("foo", tokenStream, ft);
         doc.Add(field);
@@ -498,10 +498,10 @@ public class TestPostingsOffsets : LuceneTestCase
         try
         {
             FieldType ft = new FieldType(TextField.TypeNotStored);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
             // store some term vectors for the checkindex cross-check
-            ft.SetStoreTermVectors(true);
-            ft.SetStoreTermVectorPositions(true);
+            ft.StoreTermVectors = true;
+            ft.StoreTermVectorPositions = true;
             ft.StoreTermVectorOffsets = true;
             Document doc = new Document();
             doc.Add(new Field("body", new CannedTokenStream(field1), ft));
@@ -531,10 +531,10 @@ public class TestPostingsOffsets : LuceneTestCase
         try
         {
             FieldType ft = new FieldType(TextField.TypeNotStored);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;
             // store some term vectors for the checkindex cross-check
-            ft.SetStoreTermVectors(true);
-            ft.SetStoreTermVectorPositions(true);
+            ft.StoreTermVectors = true;
+            ft.StoreTermVectorPositions = true;
             ft.StoreTermVectorOffsets = true;
             Document doc = new Document();
             doc.Add(new Field("body", new CannedTokenStream(tokens), ft));

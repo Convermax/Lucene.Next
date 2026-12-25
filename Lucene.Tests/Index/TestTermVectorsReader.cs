@@ -91,24 +91,24 @@ public class TestTermVectorsReader : LuceneTestCase
             FieldType customType = new FieldType(TextField.TypeNotStored);
             if (testFieldsStorePos[i] && testFieldsStoreOff[i])
             {
-                customType.SetStoreTermVectors(true);
-                customType.SetStoreTermVectorPositions(true);
+                customType.StoreTermVectors = true;
+                customType.StoreTermVectorPositions = true;
                 customType.StoreTermVectorOffsets = true;
             }
             else if (testFieldsStorePos[i] && !testFieldsStoreOff[i])
             {
-                customType.SetStoreTermVectors(true);
-                customType.SetStoreTermVectorPositions(true);
+                customType.StoreTermVectors = true;
+                customType.StoreTermVectorPositions = true;
             }
             else if (!testFieldsStorePos[i] && testFieldsStoreOff[i])
             {
-                customType.SetStoreTermVectors(true);
-                customType.SetStoreTermVectorPositions(true);
+                customType.StoreTermVectors = true;
+                customType.StoreTermVectorPositions = true;
                 customType.StoreTermVectorOffsets = true;
             }
             else
             {
-                customType.SetStoreTermVectors(true);
+                customType.StoreTermVectors = true;
             }
 
             doc.Add(new Field(testFields[i], "", customType));
@@ -376,7 +376,7 @@ public class TestTermVectorsReader : LuceneTestCase
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         ft.StoreTermVectorPayloads = true;
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
@@ -396,7 +396,7 @@ public class TestTermVectorsReader : LuceneTestCase
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(false);
+        ft.StoreTermVectors = false;
         ft.StoreTermVectorOffsets = true;
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
@@ -416,8 +416,8 @@ public class TestTermVectorsReader : LuceneTestCase
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(false);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectors = false;
+        ft.StoreTermVectorPositions = true;
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -436,7 +436,7 @@ public class TestTermVectorsReader : LuceneTestCase
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TypeNotStored);
-        ft.SetStoreTermVectors(false);
+        ft.StoreTermVectors = false;
         ft.StoreTermVectorPayloads = true;
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
@@ -456,7 +456,7 @@ public class TestTermVectorsReader : LuceneTestCase
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.Type);
-        ft.SetStoreTermVectors(true);
+        ft.StoreTermVectors = true;
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -475,7 +475,7 @@ public class TestTermVectorsReader : LuceneTestCase
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.Type);
-        ft.SetStoreTermVectorPositions(true);
+        ft.StoreTermVectorPositions = true;
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>

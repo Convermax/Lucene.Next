@@ -16,8 +16,8 @@ public class BaseTestCheckIndex : LuceneTestCase
         {
             Document doc = new Document();
             FieldType customType = new FieldType(TextField.TypeStored);
-            customType.SetStoreTermVectors(true);
-            customType.SetStoreTermVectorPositions(true);
+            customType.StoreTermVectors = true;
+            customType.StoreTermVectorPositions = true;
             customType.StoreTermVectorOffsets = true;
             doc.Add(NewField("field", "aaa" + i, customType));
             writer.AddDocument(doc);

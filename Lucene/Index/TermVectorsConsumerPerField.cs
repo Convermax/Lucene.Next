@@ -214,7 +214,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
             }
             else
             {
-                payload = payloadAttribute.GetPayload();
+                payload = payloadAttribute.Payload;
             }
 
             int pos = fieldState.position - postings.lastPositions[termID];

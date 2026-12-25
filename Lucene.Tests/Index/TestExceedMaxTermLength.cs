@@ -30,8 +30,8 @@ public class TestExceedMaxTermLength : LuceneTestCase
         try
         {
             FieldType ft = new FieldType();
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-            ft.SetStored(Random().NextBoolean());
+            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+            ft.IsStored = Random().NextBoolean();
             ft.Freeze();
             Document doc = new Document();
             if (Random().NextBoolean())
@@ -74,9 +74,9 @@ public class TestExceedMaxTermLength : LuceneTestCase
         try
         {
             FieldType ft = new FieldType();
-            ft.SetIndexOptions(RandomPicks.RandomFrom(Random(), Arrays.AsList(IndexOptions.Docs, IndexOptions.DocsAndFreqs)));
-            ft.SetStored(Random().NextBoolean());
-            ft.SetTokenized(false);
+            ft.IndexOptions = RandomPicks.RandomFrom(Random(), Arrays.AsList(IndexOptions.Docs, IndexOptions.DocsAndFreqs));
+            ft.IsStored = Random().NextBoolean();
+            ft.IsTokenized = false;
             ft.Freeze();
             Document doc = new Document();
             if (Random().NextBoolean())

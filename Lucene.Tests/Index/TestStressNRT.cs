@@ -51,7 +51,7 @@ public class TestStressNRT : LuceneTestCase
         int nReadThreads = TestUtil.NextInt(Random(), 1, TestNightly ? 10 : 5);
         InitModel(ndocs);
         FieldType storedOnlyType = new FieldType();
-        storedOnlyType.SetStored(true);
+        storedOnlyType.IsStored = true;
         if (Verbose)
         {
             JavaSystem.Out.Println("\n");

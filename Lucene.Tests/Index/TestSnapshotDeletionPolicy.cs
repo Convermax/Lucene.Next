@@ -109,8 +109,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // delete again:
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
-        customType.SetStoreTermVectors(true);
-        customType.SetStoreTermVectorPositions(true);
+        customType.StoreTermVectors = true;
+        customType.StoreTermVectorPositions = true;
         customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("content", "aaa", customType));
         writer.AddDocument(doc);
@@ -128,8 +128,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             int iterations = 0;
             Document doc = new Document();
             FieldType customType = new FieldType(TextField.TypeStored);
-            customType.SetStoreTermVectors(true);
-            customType.SetStoreTermVectorPositions(true);
+            customType.StoreTermVectors = true;
+            customType.StoreTermVectorPositions = true;
             customType.StoreTermVectorOffsets = true;
             doc.Add(NewField("content", "aaa", customType));
             do

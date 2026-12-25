@@ -16,7 +16,7 @@ public class StoredField : Field
     static StoredField()
     {
         Type = new FieldType();
-        Type.SetStored(true);
+        Type.IsStored = true;
         Type.Freeze();
     }
 

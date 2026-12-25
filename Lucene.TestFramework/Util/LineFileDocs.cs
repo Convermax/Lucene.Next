@@ -204,10 +204,10 @@ public class LineFileDocs : IDisposable
             title = new KeywordField("title", "", Field.Store.No);
             doc.Add(title);
             FieldType ft = new FieldType(TextField.TypeStored);
-            ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
-            ft.SetStoreTermVectors(true);
+            ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+            ft.StoreTermVectors = true;
             ft.StoreTermVectorOffsets = true;
-            ft.SetStoreTermVectorPositions(true);
+            ft.StoreTermVectorPositions = true;
             titleTokenized = new Field("titleTokenized", "", ft);
             doc.Add(titleTokenized);
             body = new Field("body", "", ft);

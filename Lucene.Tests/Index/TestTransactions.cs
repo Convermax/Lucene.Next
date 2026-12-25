@@ -178,7 +178,7 @@ public class TestTransactions : LuceneTestCase
         {
             // Add 10 docs:
             FieldType customType = new FieldType(StringField.TypeNotStored);
-            customType.SetStoreTermVectors(true);
+            customType.StoreTermVectors = true;
             for (int j = 0; j < 10; j++)
             {
                 Document d = new Document();

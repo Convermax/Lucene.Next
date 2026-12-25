@@ -124,7 +124,7 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.MinDocFreq = 1;
         mlt.MinTermFreq = 1;
         mlt.MinWordLen = 1;
-        mlt.SetFieldNames(new string[] { "one_percent" });
+        mlt.FieldNames = new string[] { "one_percent" };
         BooleanQuery query = (BooleanQuery)mlt.Like("one_percent", new StringReader("tenth tenth all"));
         IList<BooleanClause> clauses = query.Clauses;
         AssertTrue(clauses.Count == 2);
@@ -148,7 +148,7 @@ public class TestMoreLikeThis : LuceneTestCase
     public virtual void TestBoostFactor()
     {
         Dictionary<string, float> originalValues = GetOriginalValues();
-        mlt.SetFieldNames(new string[] { "text" });
+        mlt.FieldNames = new string[] { "text" };
         mlt.IsBoost = true;
         // this mean that every term boost factor will be multiplied by this
         // number
@@ -171,7 +171,7 @@ public class TestMoreLikeThis : LuceneTestCase
     private Dictionary<string, float> GetOriginalValues()
     {
         Dictionary<string, float> originalValues = new Dictionary<string, float>();
-        mlt.SetFieldNames(new string[] { "text" });
+        mlt.FieldNames = new string[] { "text" };
         mlt.IsBoost = true;
         BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader("lucene release"));
         ICollection<BooleanClause> clauses = query.Clauses;
@@ -188,7 +188,7 @@ public class TestMoreLikeThis : LuceneTestCase
     // LUCENE-3326
     public virtual void TestMultiFields()
     {
-        mlt.SetFieldNames(new string[] { "text", "foobar" });
+        mlt.FieldNames = new string[] { "text", "foobar" };
         mlt.Like("foobar", new StringReader("this is a test"));
     }
 
@@ -197,7 +197,7 @@ public class TestMoreLikeThis : LuceneTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Keyword, false);
         mlt.Analyzer = analyzer;
-        mlt.SetFieldNames(new string[] { "text" });
+        mlt.FieldNames = new string[] { "text" };
         BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader("lucene"), new StringReader("lucene release"), new StringReader("apache"), new StringReader("apache lucene"));
         ICollection<BooleanClause> clauses = query.Clauses;
         AssertEquals("Expected 2 clauses only!", 2, clauses.Count);
@@ -213,7 +213,7 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.MinTermFreq = 3;
         string mltField1 = "text";
         string mltField2 = "text2";
-        mlt.SetFieldNames(new string[] { mltField1, mltField2 });
+        mlt.FieldNames = new string[] { mltField1, mltField2 };
         Dictionary<string, ICollection<object>> seedDocument = new Dictionary<string, ICollection<object>>();
         string textValue = "apache apache lucene lucene lucene";
         seedDocument.Put(mltField1, Arrays.AsList<object>(textValue));
@@ -234,7 +234,7 @@ public class TestMoreLikeThis : LuceneTestCase
     {
         mlt.MinTermFreq = 3;
         string mltField = "text";
-        mlt.SetFieldNames(new string[] { mltField });
+        mlt.FieldNames = new string[] { mltField };
         Dictionary<string, ICollection<object>> seedDocument = new Dictionary<string, ICollection<object>>();
         string sampleField2 = "text2";
         string textValue1 = "apache apache lucene lucene";
@@ -264,7 +264,7 @@ public class TestMoreLikeThis : LuceneTestCase
     {
         mlt.MinTermFreq = 2;
         string mltField = "text";
-        mlt.SetFieldNames(new string[] { mltField });
+        mlt.FieldNames = new string[] { mltField };
         Dictionary<string, ICollection<object>> seedDocument = new Dictionary<string, ICollection<object>>();
         string notMltField = "text2";
         string textValue1 = "apache apache lucene lucene";
@@ -329,7 +329,7 @@ public class TestMoreLikeThis : LuceneTestCase
         // setup MLT query
         mlt = this.GetDefaultMoreLikeThis(reader);
         mlt.MaxQueryTerms = topN;
-        mlt.SetFieldNames(new string[] { "text" });
+        mlt.FieldNames = new string[] { "text" };
         // perform MLT query
         string likeText = "";
         foreach (string text in GenerateStrSeq(0, numDocs))
@@ -457,7 +457,7 @@ public class TestMoreLikeThis : LuceneTestCase
             // setup MLT query
             MoreLikeThis mlt = this.GetDefaultMoreLikeThis(reader);
             mlt.MaxQueryTerms = maxQueryTerms;
-            mlt.SetFieldNames(new string[] { ForSale, NotForSale });
+            mlt.FieldNames = new string[] { ForSale, NotForSale };
             // perform MLT query
             BooleanQuery query = (BooleanQuery)mlt.Like(inputDocId);
             ICollection<BooleanClause> clauses = query.Clauses;
@@ -497,7 +497,7 @@ public class TestMoreLikeThis : LuceneTestCase
         // define an analyzer with delimited term frequency, e.g. "foo|2 bar|3"
         Analyzer analyzer = new AnonymousAnalyzer();
         mlt.Analyzer = analyzer;
-        mlt.SetFieldNames(new string[] { "text" });
+        mlt.FieldNames = new string[] { "text" };
         mlt.IsBoost = true;
         double boost10 = ((BooleanQuery)mlt.Like("text", new StringReader("lucene|10 release|1"))).Clauses.Stream().Map(v => v.Query).Map(v => (BoostQuery)v).Filter((x) => ((TermQuery)x.Query).Term.Text.Equals("lucene")).MapToDouble(v => v.Boost).Sum();
         double boost1 = ((BooleanQuery)mlt.Like("text", new StringReader("lucene|1 release|1"))).Clauses.Stream().Map(v => v.Query).Map(v => (BoostQuery)v).Filter((x) => ((TermQuery)x.Query).Term.Text.Equals("lucene")).MapToDouble(v => v.Boost).Sum();

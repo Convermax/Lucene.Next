@@ -33,7 +33,7 @@ public class MoreLikeThisQuery : Query
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         MoreLikeThis mlt = new MoreLikeThis(indexSearcher.IndexReader);
-        mlt.SetFieldNames(moreLikeFields);
+        mlt.FieldNames = moreLikeFields;
         mlt.Analyzer = analyzer;
         mlt.MinTermFreq = minTermFrequency;
         if (minDocFreq >= 0)
@@ -42,7 +42,7 @@ public class MoreLikeThisQuery : Query
         }
 
         mlt.MaxQueryTerms = maxQueryTerms;
-        mlt.SetStopWords(stopWords);
+        mlt.StopWords = stopWords;
         BooleanQuery bq = (BooleanQuery)mlt.Like(fieldName, new StringReader(likeText));
         BooleanQuery.Builder newBq = new BooleanQuery.Builder();
         foreach (BooleanClause clause in bq)
@@ -99,14 +99,10 @@ public class MoreLikeThisQuery : Query
         set => this.moreLikeFields = value;
     }
 
-    public virtual HashSet<object> GetStopWords()
+    public virtual HashSet<object> StopWords
     {
-        return stopWords;
-    }
-
-    public virtual void SetStopWords(HashSet<object> stopWords)
-    {
-        this.stopWords = stopWords;
+        get => stopWords;
+        set => this.stopWords = value;
     }
 
     public virtual int MinDocFreq

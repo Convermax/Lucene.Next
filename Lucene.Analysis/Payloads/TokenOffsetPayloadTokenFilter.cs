@@ -25,7 +25,7 @@ public class TokenOffsetPayloadTokenFilter : TokenFilter
             PayloadHelper.EncodeInt(offsetAtt.StartOffset, data, 0);
             PayloadHelper.EncodeInt(offsetAtt.EndOffset, data, 4);
             BytesRef payload = new BytesRef(data);
-            payAtt.SetPayload(payload);
+            payAtt.Payload = payload;
             return true;
         }
         else

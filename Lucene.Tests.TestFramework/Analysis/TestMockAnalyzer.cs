@@ -267,10 +267,10 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), NewDirectory(), a);
         Document doc = new Document();
         FieldType ft = new FieldType();
-        ft.SetIndexOptions(IndexOptions.Docs);
-        ft.SetTokenized(true);
-        ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(true);
+        ft.IndexOptions = IndexOptions.Docs;
+        ft.IsTokenized = true;
+        ft.StoreTermVectors = true;
+        ft.StoreTermVectorPositions = true;
         ft.StoreTermVectorOffsets = true;
         doc.Add(new Field("f", "a", ft));
         doc.Add(new Field("f", "a", ft));
