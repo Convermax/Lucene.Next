@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Lucene.Search;
 
 namespace Lucene.Util;
@@ -374,8 +375,16 @@ public sealed class FixedBitSet : BitSet, IBits
         return val;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override int NextSetBit(int index)
     {
+        // HotSpot inlines the whole search, .NET only what has no loop. Mostly the next bit is in the same word.
+        long word = bits[index >> 6] >>> index;
+        if (word != 0)
+        {
+            return index + LongUtils.NumberOfTrailingZeros(word);
+        }
+
         // Override with a version that skips the bound check on the result since we know it will not
         // go OOB:
         return NextSetBitInRange(index, numBits);
