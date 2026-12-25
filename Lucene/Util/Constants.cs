@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Lucene.Store;
 
 namespace Lucene.Util;
@@ -22,9 +23,9 @@ public sealed class Constants
     /// </summary>
     public static readonly string JvmName = GetSysProp("java.vm.name", Unknown);
     /// <summary>
-    /// The value of <c>System.getProperty("os.name")</c>. *
+    /// The name of the system as Java's <c>System.getProperty("os.name")</c> has it, without the version of Windows.
     /// </summary>
-    public static readonly string OsName = Environment.OSVersion.VersionString;
+    public static readonly string OsName = OperatingSystem.IsLinux() ? "Linux" : OperatingSystem.IsWindows() ? "Windows" : OperatingSystem.IsMacOS() ? "Mac OS X" : RuntimeInformation.OSDescription;
     /// <summary>
     /// True iff running on Linux.
     /// </summary>
@@ -46,17 +47,17 @@ public sealed class Constants
     /// </summary>
     public static readonly bool FreeBsd = OperatingSystem.IsFreeBSD();
     /// <summary>
-    /// The value of <c>System.getProperty("os.arch")</c>.
+    /// The kind of processor as Java's <c>System.getProperty("os.arch")</c> has it.
     /// </summary>
-    public static readonly string OsArch = GetSysProp("os.arch", Unknown);
+    public static readonly string OsArch = RuntimeInformation.ProcessArchitecture switch { Architecture.X64 => "amd64", Architecture.Arm64 => "aarch64", Architecture a => a.ToString().ToLowerInvariant() };
     /// <summary>
-    /// The value of <c>System.getProperty("os.version")</c>.
+    /// The version of the system.
     /// </summary>
-    public static readonly string OsVersion = GetSysProp("os.version", Unknown);
+    public static readonly string OsVersion = Environment.OSVersion.Version.ToString();
     /// <summary>
-    /// The value of <c>System.getProperty("java.vendor")</c>.
+    /// What stands for Java here, <c>.NET 11.0.1</c> for example.
     /// </summary>
-    public static readonly string JavaVendor = GetSysProp("java.vendor", Unknown);
+    public static readonly string JavaVendor = RuntimeInformation.FrameworkDescription;
     /// <summary>
     /// True iff the Java runtime is a client runtime and C2 compiler is not enabled.
     /// </summary>
